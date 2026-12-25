@@ -6,7 +6,13 @@ title: Network
 Manages a [Virtual Private Clould Network](https://cloud.google.com/vpc/docs/vpc)
 
 ```js
-provider.compute.makeNetwork({ name: "network" });
+exports.createResources = () => [
+  {
+    type: "Network",
+    group: "compute",
+    properties: () => ({ name: "network" }),
+  },
+];
 ```
 
 ### Examples

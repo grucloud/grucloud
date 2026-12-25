@@ -1,18 +1,29 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, map, flatMap } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  flatMap,
+  get,
+  identity,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./Route53RecoveryReadinessCommon");
+import { Tagger } from "./Route53RecoveryReadinessCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceSetArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const ResourceSetDependencies = {
   apiGatewayStage: { type: "Stage", group: "APIGateway" },
@@ -41,13 +52,10 @@ const ResourceSetDependencies = {
   },
 };
 
-const pickId = pipe([pick(["ResourceSetName"])]);
+const pickId = pipe(pick(["ResourceSetName"]));
 
 const findDependenciesResourceSet = ({ live, lives, config }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     () => live,
     get("ResourceSetType"),
     tap((ResourceSetType) => {
@@ -55,7 +63,7 @@ const findDependenciesResourceSet = ({ live, lives, config }) =>
     }),
     callProp("split", "::"),
     ([prefix, group, type]) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(group);
           assert(type);
@@ -63,7 +71,7 @@ const findDependenciesResourceSet = ({ live, lives, config }) =>
         () => live,
         get("Resources"),
         map(({ ResourceArn }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(ResourceArn);
             }),
@@ -76,26 +84,23 @@ const findDependenciesResourceSet = ({ live, lives, config }) =>
             get("id"),
             tap((id) => {
               assert(id);
-            }),
-          ])()
+            })
+          )()
         ),
-        (ids) => ({ type, group, ids }),
-      ])(),
-  ])();
+        (ids) => ({ type, group, ids })
+      )()
+  )();
 
 const findDependenciesReadinessScope = ({ live, lives, config }) =>
-  pipe([
+  pipe(
     () => live,
     get("Resources"),
     flatMap(({ ReadinessScopes }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         () => ReadinessScopes,
         map(
-          pipe([
-            (id) => id,
+          pipe(
+            identity,
             lives.getById({
               type: "Cell",
               group: "Route53RecoveryReadiness",
@@ -104,26 +109,24 @@ const findDependenciesReadinessScope = ({ live, lives, config }) =>
             get("id"),
             tap((id) => {
               assert(id);
-            }),
-          ])
-        ),
-      ])()
+            })
+          )
+        )
+      )()
     ),
-    tap((params) => {
-      assert(true);
-    }),
-    (ids) => ({ type: "Cell", group: "Route53RecoveryReadiness", ids }),
-  ])();
+
+    (ids) => ({ type: "Cell", group: "Route53RecoveryReadiness", ids })
+  )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-exports.Route53RecoveryReadinessResourceSet = ({}) => ({
+export const Route53RecoveryReadinessResourceSet = ({}) => ({
   type: "ResourceSet",
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",
   region: "us-west-2",
   inferName: () => get("ResourceSetName"),
-  findName: () => pipe([get("ResourceSetName")]),
-  findId: () => pipe([get("ResourceSetArn")]),
+  findName: () => pipe(get("ResourceSetName")),
+  findId: () => pipe(get("ResourceSetArn")),
 
   dependencies: {
     cells: {
@@ -131,7 +134,7 @@ exports.Route53RecoveryReadinessResourceSet = ({}) => ({
       group: "Route53RecoveryReadiness",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Resources"), flatMap(get("ReadinessScopes"))]),
+        pipe(get("Resources"), flatMap(get("ReadinessScopes"))),
     },
     ...ResourceSetDependencies,
   },
@@ -140,14 +143,14 @@ exports.Route53RecoveryReadinessResourceSet = ({}) => ({
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         assign({
-          Resources: pipe([
+          Resources: pipe(
             get("Resources"),
             map(
               assign({
-                ReadinessScopes: pipe([
+                ReadinessScopes: pipe(
                   get("ReadinessScopes"),
                   map(
                     replaceWithName({
@@ -156,25 +159,25 @@ exports.Route53RecoveryReadinessResourceSet = ({}) => ({
                       lives,
                       path: "id",
                     })
-                  ),
-                ]),
-                ResourceArn: pipe([
+                  )
+                ),
+                ResourceArn: pipe(
                   get("ResourceArn"),
                   replaceWithName({
-                    groupType: pipe([
+                    groupType: pipe(
                       () => live.ResourceSetType,
-                      callProp("replace", "AWS::", ""),
-                    ])(),
+                      callProp("replace", "AWS::", "")
+                    )(),
                     providerConfig,
                     lives,
                     path: "id",
-                  }),
-                ]),
+                  })
+                ),
               })
-            ),
-          ]),
-        }),
-      ])(),
+            )
+          ),
+        })
+      )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#getResourceSet-property
   getById: {
@@ -190,36 +193,31 @@ exports.Route53RecoveryReadinessResourceSet = ({}) => ({
   create: {
     method: "createResourceSet",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#updateResourceSet-property
   update: {
     method: "updateResourceSet",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#deleteResourceSet-property
   destroy: { method: "deleteResourceSet", pickId },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
-      ({ name }) => ({ ResourceSetName: name }),
-      getById({}),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+    pipe(({ name }) => ({ ResourceSetName: name }), getById({})),
   findDependencies: ({ live, lives, config }) => [
     findDependenciesResourceSet({ live, lives, config }),
     findDependenciesReadinessScope({ live, lives, config }),
   ],
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -227,11 +225,11 @@ exports.Route53RecoveryReadinessResourceSet = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ResourceSetName: name,
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

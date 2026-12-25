@@ -1,37 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, filterLiveDefault } = require("./LightsailCommon");
+import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("relationalDatabaseName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ relationalDatabaseName }) => {
     assert(relationalDatabaseName);
   }),
-  pick(["relationalDatabaseName"]),
-]);
+  pick(["relationalDatabaseName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
-    ({ name, location, ...other }) => ({
-      relationalDatabaseName: name,
-      availabilityZone: location.availabilityZone,
-      ...other,
-    }),
-  ]);
+  pipe(({ name, location, ...other }) => ({
+    relationalDatabaseName: name,
+    availabilityZone: location.availabilityZone,
+    ...other,
+  }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailDatabase = ({ compare }) => ({
+export const LightsailDatabase = ({ compare }) => ({
   type: "Database",
   package: "lightsail",
   client: "Lightsail",
@@ -59,30 +56,32 @@ exports.LightsailDatabase = ({ compare }) => ({
     { path: "masterUserPassword", suffix: "MASTER_USER_PASSWORD" },
   ],
   compare: compare({
-    filterTarget: () => pipe([omit(["masterUserPassword"])]),
-    filterAll: () => pipe([omit(["engineVersion"])]),
+    filterTarget: () => pipe(omit(["masterUserPassword"])),
+    filterAll: () => pipe(omit(["engineVersion"])),
   }),
   filterLive: filterLiveDefault,
   findName: () =>
-    pipe([
+    pipe(
       get("relationalDatabaseName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("relationalDatabaseName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ relationalDatabaseName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ relationalDatabaseName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   ignoreErrorCodes: ["DoesNotExist"],
   configDefault: ({
     name,
@@ -91,7 +90,7 @@ exports.LightsailDatabase = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -102,8 +101,8 @@ exports.LightsailDatabase = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getRelationalDatabase-property
   getById: {
@@ -121,9 +120,9 @@ exports.LightsailDatabase = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createRelationalDatabase-property
   create: {
     method: "createRelationalDatabase",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("state"), "available")]),
-    isInstanceError: pipe([eq(get("state"), "error")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("state"), "available")),
+    isInstanceError: pipe(eq(get("state"), "error")),
     // getErrorMessage: get("StatusMessage", "error"),
   },
   // TODO update
@@ -131,7 +130,7 @@ exports.LightsailDatabase = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#updateRelationalDatabaseParameters-property
   update: {
     method: "updateRelationalDatabase",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteRelationalDatabase-property
   destroy: {

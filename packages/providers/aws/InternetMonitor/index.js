@@ -1,1 +1,1 @@
-module.exports = require("./InternetMonitorSpec");
+export { default } from "./InternetMonitorSpec.js";

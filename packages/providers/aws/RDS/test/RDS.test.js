@@ -1,21 +1,25 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RDS", async function () {
-  it("DBCluster", () =>
-    pipe([
+describe("RDS", function () {
+  it(
+    "DBCluster",
+    pipe(
       () => ({
         groupType: "RDS::DBCluster",
         livesNotFound: ({ config }) => [
           { DBClusterIdentifier: "cluster-12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBClusterEndpoint", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBClusterEndpoint",
+    pipe(
       () => ({
         groupType: "RDS::DBClusterEndpoint",
         livesNotFound: ({ config }) => [
@@ -25,10 +29,12 @@ describe("RDS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBClusterParameterGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBClusterParameterGroup",
+    pipe(
       () => ({
         groupType: "RDS::DBClusterParameterGroup",
         livesNotFound: ({ config }) => [
@@ -37,10 +43,12 @@ describe("RDS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBClusterSnapshot", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBClusterSnapshot",
+    pipe(
       () => ({
         groupType: "RDS::DBClusterSnapshot",
         livesNotFound: ({ config }) => [
@@ -49,36 +57,44 @@ describe("RDS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBInstance", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBInstance",
+    pipe(
       () => ({
         groupType: "RDS::DBInstance",
         livesNotFound: ({ config }) => [
           { DBInstanceIdentifier: "instance-12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBEngineVersion", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBEngineVersion",
+    pipe(
       () => ({
         groupType: "RDS::DBEngineVersion",
         livesNotFound: ({ config }) => [{ Engine: "1", EngineVersion: "1" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DBProxy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBProxy",
+    pipe(
       () => ({
         groupType: "RDS::DBProxy",
         livesNotFound: ({ config }) => [{ DBProxyName: "dbProxy-12345" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DBProxyTargetGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBProxyTargetGroup",
+    pipe(
       () => ({
         groupType: "RDS::DBProxyTargetGroup",
         livesNotFound: ({ config }) => [
@@ -86,58 +102,71 @@ describe("RDS", async function () {
         ],
         nameNotFound: "myproxy::myTarget",
       }),
-      awsResourceTest,
-    ])());
-  it("DBSnapshot", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBSnapshot",
+    pipe(
       () => ({
         groupType: "RDS::DBSnapshot",
         livesNotFound: ({ config }) => [
           { DBSnapshotIdentifier: "instance-12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DBSubnetGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DBSubnetGroup",
+    pipe(
       () => ({
         groupType: "RDS::DBSubnetGroup",
         livesNotFound: ({ config }) => [{ DBSubnetGroupName: "a12344" }],
       }),
-      awsResourceTest,
-    ])());
-  it("EventSubscription", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "EventSubscription",
+    pipe(
       () => ({
         groupType: "RDS::EventSubscription",
         livesNotFound: ({ config }) => [{ SubscriptionName: "s123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ExportTask", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ExportTask",
+    pipe(
       () => ({
         groupType: "RDS::ExportTask",
         livesNotFound: ({ config }) => [{ ExportTaskIdentifier: "s123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("GlobalCluster", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GlobalCluster",
+    pipe(
       () => ({
         groupType: "RDS::GlobalCluster",
         livesNotFound: ({ config }) => [
           { GlobalClusterIdentifier: "dbProxy-12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("OptionGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OptionGroup",
+    pipe(
       () => ({
         groupType: "RDS::OptionGroup",
         livesNotFound: ({ config }) => [{ OptionGroupName: "o-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

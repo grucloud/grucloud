@@ -1,27 +1,8 @@
-const assert = require("assert");
+import { describe, it } from "node:test";
+import { pipe, tryCatch } from "riocuru";
 
-const { pipe, tryCatch, tap } = require("rubico");
+import { downloadDiscovery } from "../GcpDownloadSpec.js";
 
-const { downloadDiscovery } = require("../GcpDownloadSpec");
-
-describe("GcpDownloadSpec", async function () {
-  before(async function () {});
-  after(async () => {});
-  it.only(
-    "download",
-    tryCatch(
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        downloadDiscovery,
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-      (error) => {
-        throw error;
-      }
-    )
-  );
+describe("GcpDownloadSpec", function () {
+  it("download", pipe(downloadDiscovery));
 });

@@ -1,45 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, first, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("WindowId");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["WindowId"]),
   tap(({ WindowId }) => {
     assert(WindowId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
-        ({ WindowId }) => ({
-          ResourceId: WindowId,
-          ResourceType: "MaintenanceWindow",
-        }),
+      Tags: pipe(
+        all({ ResourceId: get("WindowId"), ResourceType: "MaintenanceWindow" }),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMMaintenanceWindow = () => ({
+export const SSMMaintenanceWindow = () => ({
   type: "MaintenanceWindow",
   package: "ssm",
   client: "SSM",
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("WindowId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Name"),
   propertiesDefault: { Enabled: true },
   omitProperties: [
@@ -57,7 +63,7 @@ exports.SSMMaintenanceWindow = () => ({
   getList: {
     method: "describeMaintenanceWindows",
     getParam: "WindowIdentities",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   create: {
     method: "createMaintenanceWindow",
@@ -67,28 +73,30 @@ exports.SSMMaintenanceWindow = () => ({
     method: "updateMaintenanceWindow",
     extraParam: { Overwrite: true },
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   destroy: { method: "deleteMaintenanceWindow", pickId },
   getByName:
     ({ getById, endpoint }) =>
     ({ name, lives, config }) =>
-      pipe([
+      pipe(
         () => ({ Filters: [{ Key: "Name", Values: [name] }] }),
         endpoint().describeMaintenanceWindows,
         get("WindowIdentities"),
-        first,
-      ])(),
-  tagger: ({ config }) =>
-    Tagger({
+        first
+      )(),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "MaintenanceWindow" })]),
+      additionalParams: pipe(() => ({ ResourceType: "MaintenanceWindow" })),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

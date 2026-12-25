@@ -1,37 +1,45 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DirectoryService", async function () {
-  it("ConditionalForwarder", () =>
-    pipe([
+describe("DirectoryService", function () {
+  it(
+    "ConditionalForwarder",
+    pipe(
       () => ({
         groupType: "DirectoryService::ConditionalForwarder",
         livesNotFound: ({ config }) => [
           { DirectoryId: "d-1234567890", RemoteDomainName: "corp.pippo.com" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Directory", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Directory",
+    pipe(
       () => ({
         groupType: "DirectoryService::Directory",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Region", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Region",
+    pipe(
       () => ({
         groupType: "DirectoryService::Region",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
-  it("SharedDirectory", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SharedDirectory",
+    pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectory",
         livesNotFound: ({ config }) => [
@@ -42,24 +50,29 @@ describe("DirectoryService", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("SharedDirectoryAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "SharedDirectoryAccepter",
+    pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectoryAccepter",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Trust", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Trust",
+    pipe(
       () => ({
         groupType: "DirectoryService::Trust",
         livesNotFound: ({ config }) => [
           { TrustId: "t-1234567890", DirectoryId: "d-1234567890" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,45 +1,45 @@
-const assert = require("assert");
-const {
+import assert from "assert";
+import {
+  all,
   assign,
-  tryCatch,
-  pipe,
-  tap,
-  switchCase,
+  defaultsDeep,
   eq,
+  flatten,
   get,
+  identity,
+  includes,
+  isEmpty,
+  isIn,
   map,
   not,
-} = require("rubico");
-const {
-  isEmpty,
-  defaultsDeep,
-  flatten,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
   unless,
-  includes,
-} = require("rubico/x");
+} from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+import { retryCall, retryCallOnError } from "./Retry.js";
+import { getByNameCore, rejectHttpError } from "./Common.js";
+const logger = createLogger({ prefix: "CoreClient" });
 
-const logger = require("./logger")({ prefix: "CoreClient" });
-const { tos } = require("./tos");
-const identity = (x) => x;
-const { retryCall, retryCallOnError } = require("./Retry");
-const { getByNameCore, logError, axiosErrorToJSON } = require("./Common");
-
-const shouldRetryOnExceptionCreateDefault = pipe([
+const shouldRetryOnExceptionCreateDefault = pipe(
   get("error.response.status"),
-  (status) => pipe([() => [409, 429], includes(status)])(),
-]);
+  isIn([409, 429])
+);
 
-const shouldRetryOnExceptionDeleteDefault = pipe([
+const shouldRetryOnExceptionDeleteDefault = pipe(
   get("error.response.status"),
-  (status) => pipe([() => [409, 429], includes(status)])(),
-]);
+  isIn([409, 429])
+);
 
-module.exports = CoreClient = ({
+const CoreClient = ({
   spec,
   type,
   config,
   lives,
-  axios,
+  httpClient,
   pathGet = ({ id }) => `/${id}`,
   pathCreate = () => `/`,
   pathDelete = ({ id }) => `/${id}`,
@@ -58,13 +58,13 @@ module.exports = CoreClient = ({
   }),
   findName = ({}) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("name"),
         tap((name) => {
           assert(name, `missing name in live ${JSON.stringify(live)}`);
-        }),
-      ])(),
+        })
+      )(),
   findId = () => get("id"),
   findTargetId = () => get("id"),
   decorate = () => identity,
@@ -82,7 +82,7 @@ module.exports = CoreClient = ({
   shouldRetryOnExceptionCreate = shouldRetryOnExceptionCreateDefault,
   shouldRetryOnExceptionDelete = shouldRetryOnExceptionDeleteDefault,
   onCreateFilterPayload = identity,
-  onCreateExpectedException = pipe([() => false]),
+  onCreateExpectedException = pipe(() => false),
   findDependencies,
   isUpById,
   isDownById,
@@ -92,7 +92,7 @@ module.exports = CoreClient = ({
   create,
   destroy,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       //assert(lives);
       assert(spec);
@@ -110,7 +110,7 @@ module.exports = CoreClient = ({
       findName,
       isDefault,
       managedByOther,
-      cannotBeDeleted: cannotBeDeleted || managedByOther,
+      cannotBeDeleted: cannotBeDeleted ?? managedByOther,
       isUpById,
       isDownById,
       getList,
@@ -119,15 +119,12 @@ module.exports = CoreClient = ({
       create,
       destroy,
       configDefault,
-      axios,
-    }),
-    tap((params) => {
-      assert(true);
+      httpClient,
     }),
     defaultsDeep({
       getById: ({ name, id }) =>
         tryCatch(
-          pipe([
+          pipe(
             tap(() => {
               logger.info(
                 `getById ${JSON.stringify({ type: spec.type, name, id })}`
@@ -135,112 +132,78 @@ module.exports = CoreClient = ({
               assert(!isEmpty(id), `getById ${type}: invalid id`);
               assert(!spec.listOnly);
             }),
-            () => pathGet({ id }),
-            (path) =>
-              retryCallOnError({
-                name: `getById type ${spec.type}, name: ${name}, path: ${path}`,
-                fn: () =>
-                  axios.request(path, {
-                    method: verbGet,
-                  }),
-                shouldRetryOnException: shouldRetryOnExceptionGetById,
-                config,
-              }),
+            () => ({ id }),
+            pathGet,
+            (path) => ({
+              name: `getById type ${spec.type}, name: ${name}, path: ${path}`,
+              fn: () =>
+                httpClient.request(path, {
+                  method: verbGet,
+                }),
+              shouldRetryOnException: shouldRetryOnExceptionGetById,
+              config,
+            }),
+            retryCallOnError,
             get("data"),
-            (data) => onResponseGet({ id, data }),
-            tap((params) => {
-              assert(true);
-            }),
-            decorate({ axios, lives }),
-            tap((data) => {
-              //logger.debug(`getById result: ${tos(data)}`);
-            }),
-          ]),
-          switchCase([
+            (data) => ({ id, data }),
+            onResponseGet,
+            decorate({ httpClient, lives })
+          ),
+          switchCase(
             eq(get("response.status"), 404),
-            () => {},
-            (error) => {
-              logError("getById", error);
-              throw axiosErrorToJSON(error);
-            },
-            () => {},
-          ])
+            undefined,
+            rejectHttpError({ prefix: "getById" })
+          )
         )(),
       getList: tryCatch(
-        pipe([
-          tap((params) => {
-            //logger.debug(`getList ${spec.groupType}`);
-          }),
+        pipe(
           pathList,
-          tap((params) => {
-            assert(true);
-          }),
           unless(Array.isArray, (path) => [path]),
           map.pool(5, (path) =>
-            pipe([
-              () =>
-                retryCallOnError({
-                  name: `getList type: ${spec.groupType}, path ${path}`,
-                  fn: () =>
-                    axios.request(path, {
-                      method: verbList,
-                    }),
-                  isExpectedException: listIsExpectedException,
-                  shouldRetryOnException: shouldRetryOnExceptionList,
-                  config,
-                }),
-              tap((params) => {
-                assert(true);
-              }),
-              get("data"),
-              tap((data) => {
-                // logger.debug(`getList ${spec.groupType}, ${tos(data)}`);
-              }),
-              onResponseList({ axios, lives, path }),
-              switchCase([
-                Array.isArray,
-                map(decorate({ axios, lives })),
-                pipe([
-                  tap((params) => {
-                    assert(true);
+            pipe(
+              () => ({
+                name: `getList type: ${spec.groupType}, path ${path}`,
+                fn: () =>
+                  httpClient.request(path, {
+                    method: verbList,
                   }),
-                  () => [],
-                ]),
-              ]),
-            ])()
+                isExpectedException: listIsExpectedException,
+                shouldRetryOnException: shouldRetryOnExceptionList,
+                config,
+              }),
+              retryCallOnError,
+              get("data"),
+              onResponseList({ httpClient, lives, path }),
+              switchCase(
+                Array.isArray,
+                map(decorate({ httpClient, lives })),
+                pipe(() => [])
+              )
+            )()
           ),
-          flatten,
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
-        (error) => {
-          logError(`getList ${spec.type}`, error);
-          throw axiosErrorToJSON(error);
-        }
+          flatten
+        ),
+        rejectHttpError({ prefix: `getList ${spec.type}` })
       ),
     }),
     (client) =>
-      pipe([
-        () => client,
+      pipe(
+        client,
         defaultsDeep({
           getByName: getByNameCore(client),
-          isUpById: pipe([client.getById, isInstanceUp]),
-          isDownById: pipe([
-            client.getById,
-            tap((params) => {
-              assert(true);
-            }),
-            isInstanceDown,
-          ]),
-        }),
-      ])(),
+          // client.getById is a stage: composed, not called.
+          // eslint-disable-next-line riocuru/no-eager-computed-pipe
+          isUpById: pipe(client.getById, isInstanceUp),
+          // eslint-disable-next-line riocuru/no-eager-computed-pipe
+          isDownById: pipe(client.getById, isInstanceDown),
+        })
+      ),
     assign({
       create:
         ({ isUpById }) =>
         ({ name, payload, dependencies = () => ({}) }) =>
           tryCatch(
-            pipe([
+            pipe(
               tap(() => {
                 // logger.debug(
                 //   `create ${type}/${name}, payload: ${tos(payload)}`
@@ -250,33 +213,26 @@ module.exports = CoreClient = ({
                 assert(!spec.singleton);
                 assert(!spec.listOnly);
               }),
-              () => ({ dependencies: dependencies(), name, payload }),
+              all({ dependencies: () => dependencies(), name, payload }),
               pathCreate,
               tap((path) => {
                 logger.info(`create ${spec.groupType}/${name}, path: ${path}`);
               }),
               (path) =>
-                pipe([
-                  () =>
-                    retryCallOnError({
-                      name: `create ${spec.type}/${name}`,
-                      isExpectedException: onCreateExpectedException,
-                      shouldRetryOnException: shouldRetryOnExceptionCreate,
-                      fn: () =>
-                        axios.request(path, {
-                          method: verbCreate,
-                          data: onCreateFilterPayload(payload),
-                        }),
-                      config: { ...config, repeatCount: 0 },
-                    }),
-                  tap((result) => {
-                    // logger.info(
-                    //   `created ${spec.type}/${name}, status: ${
-                    //     result.status
-                    //   }, data: ${tos(result.data)}`
-                    // );
+                pipe(
+                  () => ({
+                    name: `create ${spec.type}/${name}`,
+                    isExpectedException: onCreateExpectedException,
+                    shouldRetryOnException: shouldRetryOnExceptionCreate,
+                    fn: () =>
+                      httpClient.request(path, {
+                        method: verbCreate,
+                        data: onCreateFilterPayload(payload),
+                      }),
+                    config: { ...config, repeatCount: 0 },
                   }),
-                  switchCase([
+                  retryCallOnError,
+                  switchCase(
                     eq(get("response.status"), 409),
                     () => {
                       logger.error(
@@ -284,36 +240,36 @@ module.exports = CoreClient = ({
                       );
                       //TODO get by id ?
                     },
-                    pipe([
+                    pipe(
                       tap((result) => {
                         assert(result);
                       }),
                       get("data"),
-                      onResponseCreate({ name, payload, axios }),
+                      onResponseCreate({ name, payload, httpClient }),
                       (data) =>
-                        pipe([
+                        pipe(
                           () => data,
                           findTargetId({ path }),
                           tap((id) => {
                             logger.debug(
                               `create: ${spec.type}/${name} findTargetId ${id}`
                             );
-                            if (!id) {
-                              assert(
-                                id,
-                                `no target id from result: ${tos(data)}`
-                              );
-                            }
+                            assert(
+                              id,
+                              `no target id from result: ${tos(data)}`
+                            );
                           }),
                           (id) =>
-                            pipe([
-                              () =>
-                                retryCall({
-                                  name: `create isUpById ${spec.type}/${name}, id: ${id}`,
-                                  fn: () =>
-                                    isUpById({ type: spec.type, name, id }),
-                                  config,
-                                }),
+                            pipe(
+                              () => ({
+                                name: `create isUpById ${spec.type}/${name}, id: ${id}`,
+                                fn: pipe(
+                                  () => ({ type: spec.type, name, id }),
+                                  isUpById
+                                ),
+                                config,
+                              }),
+                              retryCall,
                               () => data,
                               spec.create.postCreate({
                                 name,
@@ -321,105 +277,92 @@ module.exports = CoreClient = ({
                                 dependencies: dependencies(),
                                 // TODO
                                 //config,
-                              }),
-                            ])(),
-                        ])(),
-                    ]),
-                  ]),
-                ])(),
-            ]),
-            (error) => {
-              logError(`create ${type}/${name}`, error);
-              throw axiosErrorToJSON(error);
-            }
+                              })
+                            )()
+                        )()
+                    )
+                  )
+                )()
+            ),
+            rejectHttpError({ prefix: `create ${type}/${name}` })
           )(),
       update:
         ({ isUpById }) =>
         ({ id, name, payload, dependencies = () => ({}) }) =>
           tryCatch(
-            pipe([
+            pipe(
               tap(() => {
                 logger.info(`update ${tos({ type, name, id })}`);
               }),
-              () => ({ id, name, payload, dependencies: dependencies() }),
-              tap((params) => {
-                assert(true);
-              }),
+              all({ id, name, payload, dependencies: () => dependencies() }),
               pathUpdate,
-              (path) =>
-                retryCallOnError({
-                  name: `update type ${spec.type}, path: ${path}`,
-                  fn: () =>
-                    axios.request(path, {
-                      method: verbUpdate,
-                      data: payload,
-                    }),
-                  isExpectedResult: () => true,
-                  config: { ...config, repeatCount: 0 },
-                }),
+              (path) => ({
+                name: `update type ${spec.type}, path: ${path}`,
+                fn: () =>
+                  httpClient.request(path, {
+                    method: verbUpdate,
+                    data: payload,
+                  }),
+                isExpectedResult: () => true,
+                config: { ...config, repeatCount: 0 },
+              }),
+              retryCallOnError,
               get("data"),
               onResponseUpdate,
-              tap(() =>
-                retryCall({
-                  name: `update type: ${spec.type}, name: ${name}, isDownById`,
-                  fn: () => isUpById({ id, name }),
-                  config,
-                })
+              tap(
+                pipe(
+                  () => ({
+                    name: `update type: ${spec.type}, name: ${name}, isDownById`,
+                    fn: pipe(() => ({ id, name }), isUpById),
+                    config,
+                  }),
+                  retryCall
+                )
               ),
               spec.destroy.postDestroy({ name, id }),
               tap((data) => {
                 logger.info(`update ${tos({ name, type, id, data })} updated`);
-              }),
-            ]),
-            (error) => {
-              logError(`update ${type}/${name}`, error);
-              throw axiosErrorToJSON(error);
-            }
+              })
+            ),
+            rejectHttpError({ prefix: `update ${type}/${name}` })
           )(),
       destroy:
         ({ isDownById }) =>
         ({ id, name, dependencies = () => ({}) }) =>
           tryCatch(
-            pipe([
+            pipe(
               tap(() => {
                 //logger.info(`destroy ${tos({ type, name, id })}`);
                 assert(!spec.singleton);
                 assert(!spec.listOnly);
                 assert(!isEmpty(id), `destroy ${type}: invalid id`);
               }),
-              () => ({ id, name, dependencies: dependencies() }),
+              all({ id, name, dependencies: () => dependencies() }),
               pathDelete,
-              (path) =>
-                retryCallOnError({
-                  name: `destroy type ${spec.groupType}, path: ${path}`,
-                  fn: () => axios.delete(path),
-                  isExpectedResult: () => true,
-                  config: { ...config, repeatCount: 0 },
-                  isExpectedException: eq(get("response.status"), 404),
-                  shouldRetryOnException: shouldRetryOnExceptionDelete,
-                }),
+              (path) => ({
+                name: `destroy type ${spec.groupType}, path: ${path}`,
+                fn: () => httpClient.delete(path),
+                isExpectedResult: () => true,
+                config: { ...config, repeatCount: 0 },
+                isExpectedException: eq(get("response.status"), 404),
+                shouldRetryOnException: shouldRetryOnExceptionDelete,
+              }),
+              retryCallOnError,
               get("data"),
               onResponseDelete,
-              tap(() =>
-                retryCall({
-                  name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
-                  fn: () => isDownById({ id, name }),
-                  config,
-                })
-              ),
-              tap((data) => {
-                // logger.info(
-                //   `destroy ${tos({ name, type, id, data })} destroyed`
-                // );
-              }),
-            ]),
-            (error) => {
-              logError(`delete ${type}/${name}`, error);
-              throw axiosErrorToJSON(error);
-            }
+              tap(
+                pipe(
+                  () => ({
+                    name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
+                    fn: pipe(() => ({ id, name }), isDownById),
+                    config,
+                  }),
+                  retryCall
+                )
+              )
+            ),
+            rejectHttpError({ prefix: `delete ${type}/${name}` })
           )(),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    })
+  )();
+export default CoreClient;

@@ -1,61 +1,75 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, disassociate } = require("./WorkSpacesWebCommon");
+import {
+  Tagger,
+  assignTags,
+  associate,
+  disassociate,
+} from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("trustStoreArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ trustStoreArn }) => {
     assert(trustStoreArn);
   }),
-  pick(["trustStoreArn"]),
-]);
+  pick(["trustStoreArn"])
+);
 
-const filterPayload = pipe([
-  assign({ certificateList: pipe([get("certificateList"), pluck("body")]) }),
-]);
+const filterPayload = pipe(
+  assign({ certificateList: pipe(get("certificateList"), pluck("body")) })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      certificateList: pipe([
+      certificateList: pipe(
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#listTrustStoreCertificates-property
         pickId,
         endpoint().listTrustStoreCertificates,
         ({ trustStoreArn, certificateList }) =>
-          pipe([
+          pipe(
             () => certificateList,
             map(
-              pipe([
+              pipe(
                 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getTrustStoreCertificate-property
                 pick(["thumbprint"]),
                 defaultsDeep({ trustStoreArn }),
                 endpoint().getTrustStoreCertificate,
-                get("certificate"),
-              ])
-            ),
-          ])(),
-      ]),
-    }),
-  ]);
+                get("certificate")
+              )
+            )
+          )()
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
-exports.WorkSpacesWebTrustStore = () => ({
+export const WorkSpacesWebTrustStore = () => ({
   type: "TrustStore",
   package: "workspaces-web",
   client: "WorkSpacesWeb",
@@ -65,36 +79,26 @@ exports.WorkSpacesWebTrustStore = () => ({
   inferName:
     ({}) =>
     ({}) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   // TODO
   findName:
     ({ lives, config }) =>
     ({}) =>
-      pipe([
-        tap(() => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   findId: () =>
-    pipe([
+    pipe(
       get("trustStoreArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     portals: {
       type: "Portal",
       group: "WorkSpacesWeb",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("associatedPortalArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("associatedPortalArns")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getTrustStore-property
@@ -108,28 +112,28 @@ exports.WorkSpacesWebTrustStore = () => ({
   getList: {
     method: "listTrustStores",
     getParam: "trustStores",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createTrustStore-property
   create: {
     filterPayload,
     method: "createTrustStore",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate: ({ endpoint, resolvedDependencies: { portals } }) =>
-      pipe([
+      pipe(
         associate({
           endpoint,
           portals,
           method: "associateTrustStore",
           arnKey: "trustStoreArn",
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updateTrustStore-property
   update: {
     method: "updateTrustStore",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deleteTrustStore-property
   destroy: {
@@ -144,10 +148,12 @@ exports.WorkSpacesWebTrustStore = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -155,14 +161,10 @@ exports.WorkSpacesWebTrustStore = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
-      tap(() => {
-        assert(vpc);
-        assert(subnets);
-      }),
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

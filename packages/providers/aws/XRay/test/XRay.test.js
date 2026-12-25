@@ -1,21 +1,25 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("XRay", async function () {
-  it("EncryptionConfig", () =>
-    pipe([
+describe("XRay", function () {
+  it(
+    "EncryptionConfig",
+    pipe(
       () => ({
         groupType: "XRay::EncryptionConfig",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Group", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Group",
+    pipe(
       () => ({
         groupType: "XRay::Group",
         livesNotFound: ({ config }) => [
@@ -26,20 +30,24 @@ describe("XRay", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ResourcePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourcePolicy",
+    pipe(
       () => ({
         groupType: "XRay::ResourcePolicy",
         livesNotFound: ({ config }) => [
           { PolicyName: "p123", PolicyRevisionId: "4" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SamplingRule", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SamplingRule",
+    pipe(
       () => ({
         groupType: "XRay::SamplingRule",
         livesNotFound: ({ config }) => [
@@ -50,6 +58,7 @@ describe("XRay", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

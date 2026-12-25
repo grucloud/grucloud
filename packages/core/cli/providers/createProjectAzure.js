@@ -1,24 +1,31 @@
-const assert = require("assert");
-const { pipe, get, tap, assign, eq, map, tryCatch } = require("rubico");
-const {
-  findIndex,
-  find,
+import assert from "assert";
+import {
+  all,
   append,
-  prepend,
+  assign,
   callProp,
-  when,
-  identity,
-  unless,
-  isEmpty,
+  eq,
+  find,
+  findIndex,
+  get,
   includes,
-} = require("rubico/x");
-const path = require("path");
-const os = require("os");
-const fs = require("fs").promises;
-
+  isEmpty,
+  map,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
+import path from "path";
+import os from "os";
+import { promises as fs } from "fs";
+import { runShellCommands } from "../runShellCommands.js";
+import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 //const logger = require("../../logger")({ prefix: "Azure" });
 
-const { runShellCommands } = require("../runShellCommands");
 assert(runShellCommands);
 const RolesDefault = [
   "Owner",
@@ -42,48 +49,40 @@ const NamespacesDefault = [
   "Microsoft.Web",
 ];
 
-const { execCommandShell, myPrompts } = require("./createProjectCommon");
-
-const isAzPresent = pipe([
+const isAzPresent = pipe(
   () => "az version",
-  tryCatch(pipe([execCommandShell()]), (error) => {
+  tryCatch(pipe(execCommandShell()), (error) => {
     console.error(
       "The az CLI is not installed.\nVisit https://docs.microsoft.com/en-us/cli/azure/install-azure-cli to install az\n"
     );
     process.exit(-1);
-  }),
-]);
+  })
+);
 
 // az account show
-const isAuthenticated = pipe([
+const isAuthenticated = pipe(
   () => "az account show",
-  tryCatch(
-    pipe([
-      execCommandShell(),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
-    (error) => pipe([azLogin, isAuthenticated])()
-  ),
-]);
+  tryCatch(pipe(execCommandShell()), (error) =>
+    pipe(azLogin, isAuthenticated)()
+  )
+);
 
-const azLogin = pipe([
+const azLogin = pipe(
   () => "az login",
-  tryCatch(pipe([execCommandShell()]), (error) => {
-    throw Error("Could not authenticate");
-  }),
-]);
+  tryCatch(pipe(execCommandShell()), () =>
+    Promise.reject(Error("Could not authenticate"))
+  )
+);
 
 const promptSubscribtionId = (params) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(params);
     }),
     () => `az account list`,
     execCommandShell(),
     (accounts) =>
-      pipe([
+      pipe(
         () => accounts,
         map(({ name, id }) => ({
           title: `${id} - ${name}`,
@@ -92,77 +91,71 @@ const promptSubscribtionId = (params) =>
         })),
         (choices) => ({
           type: "select",
-          name: "subscriptionId",
           message: "Select the Subscription Id",
           choices,
         }),
         assign({
-          initial: pipe([
+          initial: pipe(
             () => accounts,
             findIndex(get("isDefault")),
-            when(eq(identity, -1), () => 0),
-          ]),
+            when(eq(-1), 0)
+          ),
         }),
-        myPrompts,
-        get("subscriptionId"),
+        promptOrExit,
         (subscriptionId) =>
-          pipe([
+          pipe(
             () => accounts,
             find(eq(get("id"), subscriptionId)),
             tap((account) => {
               assert(account);
-            }),
-          ])(),
-      ])(),
-  ])();
+            })
+          )()
+      )()
+  )();
 
-const fetchAppIdPassword = pipe([
+const fetchAppIdPassword = pipe(
   tap(({ projectName }) => {
     assert(projectName);
   }),
   ({ projectName }) => ({
     type: "text",
-    name: "servicePrincipal",
     message: "Service Principal",
     initial: `sp-${projectName}`,
-    validate: (servicePrincipal) =>
-      isEmpty(servicePrincipal) ? `should not be empty` : true,
+    validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  myPrompts,
-  get("servicePrincipal"),
+  promptOrExit,
   unless(
     isEmpty,
-    pipe([
+    pipe(
       prepend("az ad sp create-for-rbac -n http://"),
       execCommandShell(),
       tap(({ appId, password }) => {
         assert(appId);
         assert(password);
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);
 
-const fetchServicePrincipalObjectId = pipe([
+const fetchServicePrincipalObjectId = pipe(
   tap((appId) => {
     assert(appId);
   }),
   (appId) => `az ad sp show --id ${appId} --query "id" --output tsv`,
   execCommandShell(),
-  callProp("replace", os.EOL, ""),
-]);
+  callProp("replace", os.EOL, "")
+);
 
-const registerNamespaces = () =>
-  pipe([
-    () => NamespacesDefault,
-    map(prepend("az provider register --namespace ")),
-    runShellCommands({
-      text: "Register namespaces",
-    }),
-  ])();
+const registerNamespaces = pipe(
+  () => NamespacesDefault,
+  map(prepend("az provider register --namespace ")),
+  runShellCommands({
+    text: "Register namespaces",
+  })
+);
 
 const consentPermission = ({ principalId, resourceId, appRoleId }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(principalId);
       assert(resourceId);
@@ -181,15 +174,13 @@ const consentPermission = ({ principalId, resourceId, appRoleId }) =>
       ignoreError: includes(
         "Permission being assigned already exists on the object"
       ),
-    }),
-  ])();
-
-exports.consentPermission = consentPermission;
+    })
+  )();
 
 const addAppPermission =
   ({ appRoleId, resourceId }) =>
   ({ app: { appId }, objectId, graphObjectId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(appRoleId);
         assert(resourceId);
@@ -205,11 +196,11 @@ const addAppPermission =
         text: "Add permission https://graph.microsoft.com/Application.Read.All",
       }),
       () => ({ principalId: objectId, resourceId: graphObjectId, appRoleId }),
-      consentPermission,
-    ])();
+      consentPermission
+    )();
 
 const createRoleAssignments = ({ account: { id }, app: { appId } }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(appId);
       assert(id);
@@ -221,11 +212,11 @@ const createRoleAssignments = ({ account: { id }, app: { appId } }) =>
     ),
     runShellCommands({
       text: "Role Assignments",
-    }),
-  ])();
+    })
+  )();
 
 const writeEnv = ({ location, dirs, app, account }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(dirs);
       assert(dirs.destination);
@@ -234,14 +225,14 @@ const writeEnv = ({ location, dirs, app, account }) =>
       assert(location);
     }),
     assign({
-      content: pipe([
+      content: pipe(
         () => `AZURE_TENANT_ID=${account.tenantId}
 AZURE_SUBSCRIPTION_ID=${account.id}
 AZURE_CLIENT_ID=${app.appId}
 AZURE_CLIENT_SECRET=${app.password}
 AZURE_LOCATION=${location}
-`,
-      ]),
+`
+      ),
       filename: () => path.resolve(dirs.destination, "auth.env"),
     }),
     tap(({ filename }) => {
@@ -249,71 +240,65 @@ AZURE_LOCATION=${location}
         `Writing environment variables AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET and AZURE_LOCATION to ${filename}`
       );
     }),
-    ({ content, filename }) => fs.writeFile(filename, content),
-  ])();
+    ({ content, filename }) => fs.writeFile(filename, content)
+  )();
 
 const findDefaultLocation = ({ config, choices }) =>
-  pipe([
+  pipe(
     () => choices,
     findIndex(eq(get("value"), config.location)),
-    when(eq(identity, -1), () => 0),
-  ])();
+    when(eq(-1), 0)
+  )();
 
 const promptLocation = ({ config = {} }) =>
-  pipe([
-    tap(() => {
-      assert(true);
-    }),
+  pipe(
     () => `az account list-locations`,
     execCommandShell(),
     callProp("sort", (a, b) =>
       a.regionalDisplayName.localeCompare(b.regionalDisplayName)
     ),
-    map(({ regionalDisplayName, name }) => ({
-      title: name,
-      description: regionalDisplayName,
-      value: name,
-    })),
+    map(
+      all({
+        title: get("name"),
+        description: get("regionalDisplayName"),
+        value: get("name"),
+      })
+    ),
     (choices) => ({
-      type: "autocomplete",
+      type: "select",
       limit: 40,
-      name: "location",
       message: "Select a location",
       choices,
       initial: findDefaultLocation({ config, choices }),
     }),
-    myPrompts,
-    get("location"),
-  ])();
+    promptOrExit
+  )();
 
 const createConfig = ({}) =>
-  pipe([
+  pipe(
     () => "",
     append(`const pkg = require("./package.json");\n`),
     append(`module.exports = () => ({\n`),
     append("  projectName: pkg.name,\n"),
-    append("});"),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    append("});")
+  )();
 
 const graphPrincipalId = "00000003-0000-0000-c000-000000000000";
 
-exports.createProjectAzure = ({}) =>
-  pipe([
+export const createProjectAzure = ({}) =>
+  pipe(
     tap(isAzPresent),
     tap(isAuthenticated),
     assign({ account: promptSubscribtionId }),
     assign({ app: fetchAppIdPassword }),
     assign({
-      objectId: pipe([get("app.appId"), fetchServicePrincipalObjectId]),
+      objectId: pipe(get("app.appId"), fetchServicePrincipalObjectId),
     }),
     assign({
-      graphObjectId: pipe([
+      graphObjectId: pipe(
         () => graphPrincipalId,
-        fetchServicePrincipalObjectId,
-      ]),
+        fetchServicePrincipalObjectId
+      ),
     }),
     tap(
       addAppPermission({
@@ -326,5 +311,7 @@ exports.createProjectAzure = ({}) =>
     assign({ location: promptLocation }),
     assign({ config: createConfig }),
     tap(registerNamespaces),
-    tap(writeEnv),
-  ]);
+    tap(writeEnv)
+  );
+
+export { consentPermission };

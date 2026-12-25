@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DirectConnect", async function () {
-  it("BgpPeer", () =>
-    pipe([
+describe("DirectConnect", function () {
+  it(
+    "BgpPeer",
+    pipe(
       () => ({
         groupType: "DirectConnect::BGPPeer",
         livesNotFound: ({ config }) => [
@@ -18,18 +20,22 @@ describe("DirectConnect", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Connection", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Connection",
+    pipe(
       () => ({
         groupType: "DirectConnect::Connection",
         livesNotFound: ({ config }) => [{ connectionId: "dxcon-ffabc123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ConnectionAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ConnectionAssociation",
+    pipe(
       () => ({
         groupType: "DirectConnect::ConnectionAssociation",
         livesNotFound: ({ config }) => [
@@ -37,108 +43,134 @@ describe("DirectConnect", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it.skip("ConnectionConfirmation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "ConnectionConfirmation",
+    pipe(
       () => ({
         groupType: "DirectConnect::ConnectionConfirmation",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Gateway", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Gateway",
+    pipe(
       () => ({
         groupType: "DirectConnect::Gateway",
         livesNotFound: ({ config }) => [
           { directConnectGatewayId: "f73c8c46-8288-4464-8c22-cda54e212db8" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("GatewayAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "GatewayAssociation",
+    pipe(
       () => ({
         groupType: "DirectConnect::GatewayAssociation",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("GatewayAssociationProposal", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "GatewayAssociationProposal",
+    pipe(
       () => ({
         groupType: "DirectConnect::GatewayAssociationProposal",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedConnection", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedConnection",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedConnection",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedPrivateVirtualInterface", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedPrivateVirtualInterface",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedPrivateVirtualInterface",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedPrivateVirtualInterfaceAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedPrivateVirtualInterfaceAccepter",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedPrivateVirtualInterfaceAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedPublicVirtualInterface", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedPublicVirtualInterface",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedPublicVirtualInterface",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedPublicVirtualInterfaceAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedPublicVirtualInterfaceAccepter",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedPublicVirtualInterfaceAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedTransitVirtualInterface", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedTransitVirtualInterface",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedTransitVirtualInterface",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("HostedTransitVirtualInterfaceAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "HostedTransitVirtualInterfaceAccepter",
+    pipe(
       () => ({
         groupType: "DirectConnect::HostedTransitVirtualInterfaceAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Lag", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Lag",
+    pipe(
       () => ({
         groupType: "DirectConnect::Lag",
         livesNotFound: ({ config }) => [{ lagId: "dxlag-fg02ox79" }],
       }),
-      awsResourceTest,
-    ])());
-  it("MacSecKeyAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MacSecKeyAssociation",
+    pipe(
       () => ({
         groupType: "DirectConnect::MacSecKeyAssociation",
         livesNotFound: ({ config }) => [
@@ -151,16 +183,19 @@ describe("DirectConnect", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("VirtualInterface", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "VirtualInterface",
+    pipe(
       () => ({
         groupType: "DirectConnect::VirtualInterface",
         livesNotFound: ({ config }) => [
           { virtualInterfaceId: "dxvif-ffvpcwkq" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -2,7 +2,7 @@
 //"appconfiguration",
 //"dns",
 //"webpubsub",
-exports.SpecGroupDirs = [
+export const SpecGroupDirs = [
   "app",
   "authorization",
   "compute",

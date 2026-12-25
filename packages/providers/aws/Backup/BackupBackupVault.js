@@ -1,32 +1,43 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, map, pick, or } = require("rubico");
-const { defaultsDeep, when, identity, callProp } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  or,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags, managedByEFS } = require("./BackupCommon");
+import { Tagger, assignTags, managedByEFS } from "./BackupCommon.js";
 
 const buildArn = () => get("BackupVaultArn");
 
 const decorate = ({ endpoint, live }) =>
-  pipe([defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() }));
 
-const pickId = pipe([pick(["BackupVaultName"])]);
+const pickId = pipe(pick(["BackupVaultName"]));
 
 const managedByOther = () =>
-  or([
+  or(
     eq(get("BackupVaultName"), "Default"), //
-    managedByEFS,
-  ]);
+    managedByEFS
+  );
 
-exports.BackupBackupVault = ({ spec, config }) => ({
+export const BackupBackupVault = ({ spec, config }) => ({
   type: "BackupVault",
   package: "backup",
   client: "Backup",
   inferName: () => get("BackupVaultName"),
-  findName: () => pipe([get("BackupVaultName")]),
-  findId: () => pipe([get("BackupVaultName")]),
+  findName: () => pipe(get("BackupVaultName")),
+  findId: () => pipe(get("BackupVaultName")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
@@ -46,7 +57,7 @@ exports.BackupBackupVault = ({ spec, config }) => ({
       type: "Key",
       group: "KMS",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) => pipe([get("EncryptionKeyArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("EncryptionKeyArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#describeBackupVault-property
@@ -59,48 +70,50 @@ exports.BackupBackupVault = ({ spec, config }) => ({
   getList: {
     method: "listBackupVaults",
     getParam: "BackupVaultList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#createBackupVault-property
   create: {
     method: "createBackupVault",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     filterPayload: ({ Tags, ...other }) =>
-      pipe([() => ({ ...other, BackupVaultTags: Tags })])(),
+      pipe(other, assign({ BackupVaultTags: Tags }))(),
   },
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe([
-        () => {
-          throw Error("No AWS API to update a BackupVault");
-        },
-      ])(),
+    ({ pickId, payload, diff, live }) =>
+      pipe(
+        () => "No AWS API to update a BackupVault",
+        Error,
+        (err) => Promise.reject(err)
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVault-property
   destroy: {
     method: "deleteBackupVault",
     pickId,
     preDestroy: ({ endpoint, getById }) =>
       tap(
-        pipe([
+        pipe(
           pick(["BackupVaultName"]),
           endpoint().listRecoveryPointsByBackupVault,
           get("RecoveryPoints"),
           map.pool(
             20,
-            pipe([
+            pipe(
               pick(["BackupVaultName", "RecoveryPointArn"]),
-              endpoint().deleteRecoveryPoint,
-            ])
-          ),
-        ])
+              endpoint().deleteRecoveryPoint
+            )
+          )
+        )
       ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -108,7 +121,7 @@ exports.BackupBackupVault = ({ spec, config }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -121,6 +134,6 @@ exports.BackupBackupVault = ({ spec, config }) => ({
       when(
         () => kmsKey,
         defaultsDeep({ EncryptionKeyArn: getField(kmsKey, "Arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

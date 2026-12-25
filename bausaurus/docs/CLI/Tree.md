@@ -39,12 +39,10 @@ gc t
 
 A kubernetes cluster running on AWS EKS:
 
-![tree-eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/starhackit/eks-lean/resources-mindmap.svg)
+![tree-eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EKS/eks-simple/artifacts/resources-mindmap.svg)
 
 ### Full
 
 ```sh
 gc tree --full --svg-file resources-all-mindmap.svg
 ```
-
-![tree-eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/starhackit/eks-lean/resources-all-mindmap.svg)

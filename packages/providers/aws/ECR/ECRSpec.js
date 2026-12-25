@@ -1,33 +1,32 @@
-const assert = require("assert");
-const { tap, map, pipe } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { ECRRepository } = require("./EcrRepository");
-const { ECRRegistry } = require("./EcrRegistry");
+import { ECRRepository } from "./EcrRepository.js";
+import { ECRRegistry } from "./EcrRegistry.js";
 
 const GROUP = "ECR";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     ECRRegistry({ compare }),
     ECRRepository({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

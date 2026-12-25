@@ -1,1 +1,1 @@
-module.exports = require("./MemoryDBSpec");
+export { default } from "./MemoryDBSpec.js";

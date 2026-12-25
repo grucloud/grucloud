@@ -1,21 +1,25 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("GuardDuty", async function () {
-  it("Detector", () =>
-    pipe([
+describe("GuardDuty", function () {
+  it(
+    "Detector",
+    pipe(
       () => ({
         groupType: "GuardDuty::Detector",
         livesNotFound: ({ config }) => [
           { DetectorId: "6ec26c9c512c30d9260aeb71fdb9a9db" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Filter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Filter",
+    pipe(
       () => ({
         groupType: "GuardDuty::Filter",
         livesNotFound: ({ config }) => [
@@ -25,28 +29,34 @@ describe("GuardDuty", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("InviteAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "InviteAccepter",
+    pipe(
       () => ({
         groupType: "GuardDuty::InviteAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("IpSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "IpSet",
+    pipe(
       () => ({
         groupType: "GuardDuty::IPSet",
         livesNotFound: ({ config }) => [
           { DetectorId: "6ec26c9c512c30d9260aeb71fdb9a9db", IpSetId: "ip123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Member", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Member",
+    pipe(
       () => ({
         groupType: "GuardDuty::Member",
         livesNotFound: ({ config }) => [
@@ -56,19 +66,23 @@ describe("GuardDuty", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationAdminAccount", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
+    pipe(
       () => ({
         groupType: "GuardDuty::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ AdminAccountId: "1234567890" }],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationConfiguration",
+    pipe(
       () => ({
         groupType: "GuardDuty::OrganizationConfiguration",
         livesNotFound: ({ config }) => [
@@ -76,10 +90,12 @@ describe("GuardDuty", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("PublishingDestination", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PublishingDestination",
+    pipe(
       () => ({
         groupType: "GuardDuty::PublishingDestination",
         livesNotFound: ({ config }) => [
@@ -89,10 +105,12 @@ describe("GuardDuty", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ThreatIntelSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ThreatIntelSet",
+    pipe(
       () => ({
         groupType: "GuardDuty::ThreatIntelSet",
         livesNotFound: ({ config }) => [
@@ -102,6 +120,7 @@ describe("GuardDuty", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

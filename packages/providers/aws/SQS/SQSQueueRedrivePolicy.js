@@ -1,9 +1,8 @@
-const { getField } = require("@grucloud/core/ProviderCommon");
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import assert from "node:assert";
+import { defaultsDeep, get, pipe, tap, tryCatch } from "riocuru";
 
-const {
+import {
   createSNSAttribute,
   updateSNSAttribute,
   getByIdSNSAttribute,
@@ -11,34 +10,34 @@ const {
   destroySNSAttribute,
   getByNameSQSAttribute,
   ignoreErrorCodes,
-} = require("./SQSCommon");
+} from "./SQSCommon.js";
 
-exports.SQSQueueRedrivePolicy = () => ({
+export const SQSQueueRedrivePolicy = () => ({
   type: "QueueRedrivePolicy",
   package: "sqs",
   client: "SQS",
   ignoreErrorCodes,
   inferName: ({ dependenciesSpec: { sqsQueue } }) =>
-    pipe([
+    pipe(
       () => sqsQueue,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("QueueName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("QueueUrl"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: {},
   dependencies: {
     sqsQueue: {
@@ -46,23 +45,23 @@ exports.SQSQueueRedrivePolicy = () => ({
       group: "SQS",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Attributes.QueueArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     sqsDeadLetterQueue: {
       type: "Queue",
       group: "SQS",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Attributes.RedrivePolicy.deadLetterTargetArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   omitProperties: [
@@ -88,7 +87,7 @@ exports.SQSQueueRedrivePolicy = () => ({
     dependencies: { sqsQueue, sqsDeadLetterQueue },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(sqsQueue);
       }),
@@ -103,6 +102,6 @@ exports.SQSQueueRedrivePolicy = () => ({
             ),
           },
         },
-      }),
-    ])(),
+      })
+    )(),
 });

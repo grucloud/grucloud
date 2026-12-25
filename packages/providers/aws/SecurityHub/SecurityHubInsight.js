@@ -1,52 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InsightArn }) => {
     assert(InsightArn);
   }),
-  pick(["InsightArn"]),
-]);
+  pick(["InsightArn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const extractName = pipe([
+const extractName = pipe(
   get("Name"),
   tap((Name) => {
     assert(Name);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubInsight = () => ({
+export const SecurityHubInsight = () => ({
   type: "Insight",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
   omitProperties: ["InsightArn"],
-  inferName: () => pipe([extractName]),
-  findName: () => pipe([extractName]),
+  inferName: () => pipe(extractName),
+  findName: () => pipe(extractName),
   findId: () =>
-    pipe([
+    pipe(
       get("InsightArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
@@ -54,14 +53,14 @@ exports.SecurityHubInsight = () => ({
   getById: {
     method: "getInsights",
     getField: "Insights",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ InsightArn }) => {
         assert(InsightArn);
       }),
       ({ InsightArn }) => ({
         InsightArns: [InsightArn],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getInsights-property
@@ -73,17 +72,17 @@ exports.SecurityHubInsight = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createInsight-property
   create: {
     method: "createInsight",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateInsight-property
   update: {
     method: "updateInsight",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteInsight-property
   destroy: {
@@ -97,5 +96,5 @@ exports.SecurityHubInsight = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

@@ -1,12 +1,28 @@
-const assert = require("assert");
+import {
+  all,
+  callProp,
+  eq,
+  filter,
+  filterOut,
+  find,
+  get,
+  isDeepEqual,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  uniq,
+  when,
+} from "riocuru";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
-const { map, pipe, get, tap, filter, switchCase } = require("rubico");
-const { isEmpty, find, uniq, isDeepEqual } = require("rubico/x");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleIamPolicy" });
-const { tos } = require("@grucloud/core/tos");
-const { ServiceAccountEmail } = require("./GoogleCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleIamPolicy" });
+import { tos } from "@grucloud/core/tos.js";
+import { ServiceAccountEmail } from "./GoogleCommon.js";
 
 const rolesDefault = [
   "iam.serviceAccountAdmin",
@@ -21,10 +37,11 @@ const rolesDefault = [
 ];
 
 const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
-  pipe([
-    () => map((role) => `roles/${role}`)(rolesToAdd),
+  pipe(
+    () => pipe(rolesToAdd, map(prepend("roles/"))),
     (rolesToAddPrefixed) =>
-      pipe([
+      pipe(
+        currentBindings,
         tap(() => {
           console.log(
             `Bind ${rolesToAdd.length} roles: ${rolesToAdd.join(
@@ -32,50 +49,56 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
             )} to member: ${member}`
           );
         }),
-        map(({ role, members }) => {
-          if (rolesToAddPrefixed.includes(role)) {
-            return { role, members: uniq([...members, member]) };
-          } else {
-            return { role, members };
-          }
-        }),
+        map(({ role, members }) => ({
+          role,
+          members: pipe(
+            members,
+            when(
+              () => rolesToAddPrefixed.includes(role),
+              pipe((members) => [...members, member], uniq)
+            )
+          ),
+        })),
         (bindings) =>
-          pipe([
+          pipe(
             () =>
-              filter(
-                (role) => !find((binding) => binding.role === role)(bindings)
-              )(rolesToAddPrefixed),
+              pipe(
+                rolesToAddPrefixed,
+                filterOut((role) => pipe(bindings, find(eq(get("role"), role))))
+              ),
             map((role) => ({ role, members: [member] })),
-            (newBindings) => [...bindings, ...newBindings],
-          ])(),
+            (newBindings) => [...bindings, ...newBindings]
+          )(),
         tap((xx) => {
           logger.debug("bindingsAdd");
-        }),
-      ])(currentBindings),
-  ])();
+        })
+      )
+  )();
 
 const bindingsRemove = ({ currentBindings, memberToRemove }) =>
-  pipe([
+  pipe(
+    currentBindings,
     tap(() => {
       console.log(`Remove Bindings for member: ${memberToRemove}`);
     }),
-    map(({ role, members }) => {
-      return {
-        role,
-        members: pipe([
+    map(
+      all({
+        role: get("role"),
+        members: pipe(
+          get("members"),
           filter((member) => member != memberToRemove),
-          filter((member) => !member.startsWith("deleted:")),
-        ])(members),
-      };
-    }),
-    filter((binding) => !isEmpty(binding.members)),
+          filterOut(callProp("startsWith", "deleted:"))
+        ),
+      })
+    ),
+    filterOut(pipe(get("members"), isEmpty)),
     tap((xx) => {
       logger.debug("bindingsRemove");
-    }),
-  ])(currentBindings);
+    })
+  );
 
-const createAxiosIam = ({ projectId, accessToken }) =>
-  AxiosMaker({
+const createHttpClientIam = ({ projectId, accessToken }) =>
+  HttpClient({
     baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -88,103 +111,118 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
     projectId,
   })}`;
 
-exports.iamPolicyAdd = async ({
-  accessToken,
-  projectId,
-  serviceAccountName,
-}) => {
-  const axios = createAxiosIam({ projectId, accessToken });
-  const member = MemberServiceAccount({ serviceAccountName, projectId });
-
-  return pipe([
-    tap(() => {
-      logger.debug("getting iam policy");
+export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
+  pipe(
+    all({
+      httpClient: pipe(() => ({ projectId, accessToken }), createHttpClientIam),
+      member: pipe(
+        () => ({ serviceAccountName, projectId }),
+        MemberServiceAccount
+      ),
     }),
-    () => axios.post(":getIamPolicy"),
-    get("data"),
-    (currentPolicy) =>
-      pipe([
-        () => ({
-          etag: currentPolicy.etag,
-          bindings: bindingsAdd({
-            currentBindings: currentPolicy.bindings,
-            rolesToAdd: rolesDefault,
-            member,
-          }),
-        }),
-        switchCase([
-          (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings, newPolicy.bindings),
-          pipe([
-            tap((newPolicy) => {
-              logger.debug(`updating iam policy`);
-              logger.debug(tos(currentPolicy));
-              logger.debug(`new policy:`);
-              logger.debug(tos(newPolicy));
-            }),
-            (policy) => axios.post(":setIamPolicy", { policy }),
-            tap((xx) => {
-              logger.debug("iam policy updated");
-            }),
-          ]),
-          tap(() => {
-            console.log(`Iam policy already up to date`);
-          }),
-        ]),
-      ])(),
-  ])();
-};
-
-exports.iamPolicyRemove = async ({
-  accessToken,
-  projectId,
-  serviceAccountName,
-}) => {
-  const axios = createAxiosIam({ projectId, accessToken });
-  const memberToRemove = MemberServiceAccount({
-    serviceAccountName,
-    projectId,
-  });
-
-  console.log(`Removing Iam binding for member ${memberToRemove} `);
-
-  return pipe([
-    tap(() => {
-      logger.debug("getting iam policy");
-    }),
-    () => axios.post(":getIamPolicy"),
-    get("data"),
-    (currentPolicy) =>
-      pipe([
+    ({ httpClient, member }) =>
+      pipe(
         tap(() => {
-          logger.debug("iamPolicyRemove ");
+          logger.debug("getting iam policy");
         }),
+        () => ":getIamPolicy",
+        httpClient.post,
+        get("data"),
+        (currentPolicy) =>
+          pipe(
+            all({
+              etag: () => currentPolicy.etag,
+              bindings: pipe(
+                () => ({
+                  currentBindings: currentPolicy.bindings,
+                  rolesToAdd: rolesDefault,
+                  member,
+                }),
+                bindingsAdd
+              ),
+            }),
+            switchCase(
+              not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+              pipe(
+                tap((newPolicy) => {
+                  logger.debug(`updating iam policy`);
+                  logger.debug(tos(currentPolicy));
+                  logger.debug(`new policy:`);
+                  logger.debug(tos(newPolicy));
+                }),
+                (policy) => httpClient.post(":setIamPolicy", { policy }),
+                tap((xx) => {
+                  logger.debug("iam policy updated");
+                })
+              ),
+              tap(() => {
+                console.log(`Iam policy already up to date`);
+              })
+            )
+          )()
+      )()
+  )();
+
+export const iamPolicyRemove = ({
+  accessToken,
+  projectId,
+  serviceAccountName,
+}) =>
+  pipe(
+    all({
+      httpClient: pipe(() => ({ projectId, accessToken }), createHttpClientIam),
+      memberToRemove: pipe(
         () => ({
-          etag: currentPolicy.etag,
-          bindings: bindingsRemove({
-            currentBindings: currentPolicy.bindings,
-            memberToRemove,
-          }),
+          serviceAccountName,
+          projectId,
         }),
-        switchCase([
-          (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings, newPolicy.bindings),
-          pipe([
-            tap((newPolicy) => {
-              logger.debug(`updating iam policy`);
-              logger.debug(tos(currentPolicy));
-              logger.debug(`new policy:`);
-              logger.debug(tos(newPolicy));
+        MemberServiceAccount
+      ),
+    }),
+    tap(({ memberToRemove }) => {
+      console.log(`Removing Iam binding for member ${memberToRemove} `);
+    }),
+    ({ httpClient, memberToRemove }) =>
+      pipe(
+        tap(() => {
+          logger.debug("getting iam policy");
+        }),
+        () => ":getIamPolicy",
+        httpClient.post,
+        get("data"),
+        (currentPolicy) =>
+          pipe(
+            tap(() => {
+              logger.debug("iamPolicyRemove ");
             }),
-            (policy) => axios.post(":setIamPolicy", { policy }),
-            tap((xx) => {
-              logger.debug("iam policy updated");
+            all({
+              etag: () => currentPolicy.etag,
+              bindings: pipe(
+                () => ({
+                  currentBindings: currentPolicy.bindings,
+                  memberToRemove,
+                }),
+                bindingsRemove
+              ),
             }),
-          ]),
-          tap(() => {
-            console.log(`Iam policy already up to date`);
-          }),
-        ]),
-      ])(),
-  ])();
-};
+            switchCase(
+              not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+              pipe(
+                tap((newPolicy) => {
+                  logger.debug(`updating iam policy`);
+                  logger.debug(tos(currentPolicy));
+                  logger.debug(`new policy:`);
+                  logger.debug(tos(newPolicy));
+                }),
+                (policy) => httpClient.post(":setIamPolicy", { policy }),
+                tap((xx) => {
+                  logger.debug("iam policy updated");
+                })
+              ),
+              tap(() => {
+                console.log(`Iam policy already up to date`);
+              })
+            )
+          )()
+      )()
+  )();

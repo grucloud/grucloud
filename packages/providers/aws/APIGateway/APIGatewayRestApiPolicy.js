@@ -1,40 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, not, and } = require("rubico");
-const { defaultsDeep, when, callProp, first, includes } = require("rubico/x");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  first,
+  get,
+  includes,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../IAM/IAMCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   ignoreErrorCodes,
   filterPayloadRestApiPolicy,
-} = require("./APIGatewayCommon");
+} from "./APIGatewayCommon.js";
 
 const assignPolicy = () =>
-  pipe([
+  pipe(
     when(
       get("policy"),
-      pipe([
+      pipe(
         assign({
-          policy: pipe([
+          policy: pipe(
             get("policy"),
             callProp("replaceAll", "\\", ""),
             JSON.parse,
-            sortStatements,
-          ]),
-        }),
-      ])
-    ),
-  ]);
+            sortStatements
+          ),
+        })
+      )
+    )
+  );
 
-const decorate = ({ endpoint, live }) => pipe([assignPolicy()]);
+const decorate = ({ endpoint, live }) => pipe(assignPolicy());
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.APIGatewayRestApiPolicy = () => ({
+export const APIGatewayRestApiPolicy = () => ({
   type: "RestApiPolicy",
   package: "api-gateway",
   client: "APIGateway",
@@ -43,16 +55,16 @@ exports.APIGatewayRestApiPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(restApi);
         }),
-        () => `${restApi}`,
-      ])(),
+        () => `${restApi}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ id }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(id);
         }),
@@ -62,24 +74,24 @@ exports.APIGatewayRestApiPolicy = () => ({
           group: "APIGateway",
           providerName: config.providerName,
         }),
-        get("name", id),
-      ])(),
+        get("name", id)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        policy: pipe([
+        policy: pipe(
           get("policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     restApi: {
@@ -87,55 +99,53 @@ exports.APIGatewayRestApiPolicy = () => ({
       group: "APIGateway",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     //...buildDependenciesPolicy({ policyKey: "policy" }),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#getRestApi-property
   getById: {
     method: "getRestApi",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ id }) => {
         assert(id);
       }),
-      ({ id }) => ({ restApiId: id }),
-    ]),
+      ({ id }) => ({ restApiId: id })
+    ),
     decorate,
   },
   getList: {
-    filterResource: pipe([get("policy")]),
+    filterResource: pipe(get("policy")),
     method: "getRestApis",
     getParam: "items",
     decorate: ({ endpoint }) =>
-      pipe([pick(["id", "policy"]), decorate({ endpoint })]),
+      pipe(pick(["id", "policy"]), decorate({ endpoint })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateRestApi-property
   create: {
     filterPayload: filterPayloadRestApiPolicy,
     method: "updateRestApi",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateRestApi-property
   update: {
     method: "updateRestApi",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayloadRestApiPolicy])(),
+      pipe(() => payload, filterPayloadRestApiPolicy)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateRestApi-property
   destroy: {
     method: "updateRestApi",
-    pickId: pipe([
-      ({ id }) => ({
-        restApiId: id,
-        patchOperations: [{ op: "replace", path: "/policy", value: "" }],
-      }),
-    ]),
+    pickId: pipe(({ id }) => ({
+      restApiId: id,
+      patchOperations: [{ op: "replace", path: "/policy", value: "" }],
+    })),
     isInstanceDown: () => true,
   },
   getByName: getByNameCore,
@@ -146,13 +156,13 @@ exports.APIGatewayRestApiPolicy = () => ({
     dependencies: { restApi },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(restApi);
       }),
       () => otherProps,
       defaultsDeep({
         id: getField(restApi, "id"),
-      }),
-    ])(),
+      })
+    )(),
 });

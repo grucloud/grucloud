@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ElasticLoadBalancingV2", async function () {
-  it("Listener", () =>
-    pipe([
+describe("ElasticLoadBalancingV2", function () {
+  it(
+    "Listener",
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Listener",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LoadBalancer", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoadBalancer",
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::LoadBalancer",
         livesNotFound: ({ config }) => [
@@ -31,10 +35,12 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TargetGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TargetGroup",
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroup",
         livesNotFound: ({ config }) => [
@@ -45,10 +51,12 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TargetGroupAttachments", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TargetGroupAttachments",
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroupAttachments",
         livesNotFound: ({ config }) => [
@@ -67,11 +75,13 @@ describe("ElasticLoadBalancingV2", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   //TargetGroupArn
-  it("Rule", () =>
-    pipe([
+  it(
+    "Rule",
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Rule",
         livesNotFound: ({ config }) => [
@@ -82,6 +92,7 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

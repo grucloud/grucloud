@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project Gcp Iam Policy
-skinparam monochrome true
-+ Infra
-++ google
-+++ iam
-++++ ServiceAccount (1)
-++++ Policy (1)
-@endmindmap

@@ -1,47 +1,56 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, fork, flatMap } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StreamArn, TableName }) => {
     assert(StreamArn);
     assert(TableName);
   }),
-  pick(["StreamArn", "TableName"]),
-]);
+  pick(["StreamArn", "TableName"])
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ StreamArn, TableName }) => {
       assert(StreamArn);
       assert(TableName);
     }),
     ({ TableName, StreamArn }) =>
-      `table-kinesis-stream::${TableName}::${StreamArn}`,
-  ]);
+      `table-kinesis-stream::${TableName}::${StreamArn}`
+  );
 
-exports.DynamoDBKinesisStreamingDestination = () => ({
+export const DynamoDBKinesisStreamingDestination = () => ({
   type: "KinesisStreamingDestination",
   package: "dynamodb",
   client: "DynamoDB",
   inferName: ({ dependenciesSpec: { table, kinesisStream } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(table);
         assert(kinesisStream);
       }),
-      () => `table-kinesis-stream::${table}::${kinesisStream}`,
-    ]),
+      () => `table-kinesis-stream::${table}::${kinesisStream}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
+      pipe(
+        all({
           table: () => live.TableName,
-          stream: pipe([
+          stream: pipe(
             () => live,
             get("StreamArn"),
             lives.getById({
@@ -49,11 +58,11 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
               group: "Kinesis",
               providerName: config.providerName,
             }),
-            get("name", live.StreamArn),
-          ]),
+            get("name", live.StreamArn)
+          ),
         }),
-        ({ table, stream }) => `table-kinesis-stream::${table}::${stream}`,
-      ])(),
+        ({ table, stream }) => `table-kinesis-stream::${table}::${stream}`
+      )(),
   findId,
   omitProperties: ["TableName", "StreamArn", "DestinationStatus"],
   dependencies: {
@@ -62,7 +71,7 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
       group: "DynamoDB",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TableName"),
           lives.getByName({
             type: "Table",
@@ -72,8 +81,8 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     kinesisStream: {
       type: "Stream",
@@ -95,7 +104,7 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Table",
@@ -103,14 +112,14 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
         }),
         pluck("live"),
         flatMap(({ TableName }) =>
-          pipe([
+          pipe(
             () => ({ TableName }),
             endpoint().describeKinesisStreamingDestination,
             get("KinesisDataStreamDestinations"),
-            map(pipe([defaultsDeep({ TableName })])),
-          ])()
-        ),
-      ])(),
+            map(pipe(defaultsDeep({ TableName })))
+          )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcs-property
   getByName: getByNameCore,
   configDefault: ({
@@ -118,14 +127,14 @@ exports.DynamoDBKinesisStreamingDestination = () => ({
     dependencies: { table, kinesisStream },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(table);
         assert(kinesisStream);
       }),
-      () => ({
-        TableName: getField(table, "TableName"),
-        StreamArn: getField(kinesisStream, "StreamARN"),
-      }),
-    ])(),
+      all({
+        TableName: () => getField(table, "TableName"),
+        StreamArn: () => getField(kinesisStream, "StreamARN"),
+      })
+    )(),
 });

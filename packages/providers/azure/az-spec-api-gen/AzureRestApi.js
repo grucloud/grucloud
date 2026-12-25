@@ -1,68 +1,68 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  flatMap,
-  not,
-  assign,
+import assert from "node:assert";
+import {
+  all,
   and,
-  fork,
-  switchCase,
-  pick,
-  reduce,
-  gte,
-} = require("rubico");
-const {
-  prepend,
-  when,
+  assign,
   callProp,
-  find,
-  unless,
-  isEmpty,
-  first,
-  last,
-  flatten,
-  includes,
-  keys,
-  values,
-  size,
   defaultsDeep,
+  eq,
+  filter,
+  filterOut,
+  find,
   findIndex,
-  identity,
+  first,
+  flatMap,
+  flatten,
+  get,
+  gte,
+  includes,
+  isEmpty,
+  keys,
+  last,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  reduce,
+  set,
+  size,
+  switchCase,
+  tap,
   uniq,
-} = require("rubico/x");
+  unless,
+  values,
+  when,
+} from "riocuru";
 
-const path = require("path");
-const fs = require("fs").promises;
-const { camelCase, snakeCase, pascalCase } = require("change-case");
-const pluralize = require("pluralize");
-const SwaggerParser = require("@apidevtools/swagger-parser");
+import path from "node:path";
+import fs from "node:fs/promises";
+import { camelCase, snakeCase, pascalCase } from "@grucloud/change-case";
+import { plural, singular } from "@grucloud/pluralize";
+import SwaggerParser from "@apidevtools/swagger-parser";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { isSubstituable } = require("../AzureCommon");
-const { writeDoc } = require("./AzureDoc");
-const { ResourcesExcludes } = require("../AzureResourcesExcludes");
-const {
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { isSubstituable } from "../AzureCommon.js";
+import { writeDoc } from "./AzureDoc.js";
+import { ResourcesExcludes } from "../AzureResourcesExcludes.js";
+import {
   buildPickPropertiesObject,
   buildPickProperties,
-} = require("./buildPickProperties");
-const { buildOmitPropertiesObject } = require("./buildOmitProperties");
-const { buildDefaultPropertiesObject } = require("./buildDefaultProperties");
-const {
+} from "./buildPickProperties.js";
+import { buildOmitPropertiesObject } from "./buildOmitProperties.js";
+import { buildDefaultPropertiesObject } from "./buildDefaultProperties.js";
+import {
   buildDependenciesFromBodyObject,
   PreDefinedDependenciesMap,
-} = require("./buildDependenciesFromBody");
+} from "./buildDependenciesFromBody.js";
 
-const {
+import {
   isSecret,
   isPreviousProperties,
   isOmit,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const OpertionIdReplaceMap = {
   Servers_Get: "FlexibleServers_Get",
@@ -74,100 +74,79 @@ const OpertionIdReplaceMap = {
   BlobServices_GetServiceProperties: "BlobServices_Get",
 };
 
-const findGroupInPath = pipe([
+const findGroupInPath = pipe(
   callProp("split", "/"),
   find(callProp("startsWith", "Microsoft.")),
   tap((path) => {
     assert(path);
   }),
   callProp("split", "."),
-  last,
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  last
+);
 
 //TODO do we still need this ?
 const selectMethod = (methods) =>
-  pipe([
+  pipe(
     () => methods,
     get("put"),
     when(isEmpty, () => methods.delete),
     tap.if(isEmpty, () => {
       assert("method should have put or delete");
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    })
+  )();
 
 const resourceNameFromOperationId = ({ operationId }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(operationId);
     }),
     () => OpertionIdReplaceMap[operationId],
     when(isEmpty, () => operationId),
     callProp("split", "_"),
-    fork({
-      parentName: pipe([first, pluralize.singular]),
-      subName: pipe([last, callProp("replace", "Get", "")]),
+    all({
+      parentName: pipe(first, singular),
+      subName: pipe(last, callProp("replace", "Get", "")),
     }),
     tap(({ parentName, subName }) => {
       assert(parentName);
     }),
     assign({
-      shortName: switchCase([
+      shortName: switchCase(get("subName"), get("subName"), get("parentName")),
+      type: switchCase(
+        and(get("subName"), ({ parentName, subName }) =>
+          pipe(subName, includes(singular(parentName)))
+        ),
         get("subName"),
-        get("subName"),
-        get("parentName"),
-      ]),
-      type: switchCase([
-        ({ parentName, subName }) =>
-          subName && includes(pluralize.singular(parentName))(subName),
-        ({ subName }) => subName,
-        ({ parentName, subName }) => `${parentName}${subName}`,
-      ]),
+        ({ parentName, subName }) => `${parentName}${subName}`
+      ),
     }),
     tap(({ type }) => {
       assert(type);
-    }),
-  ])();
+    })
+  )();
 
-const assignSwaggerPaths = pipe([
+const assignSwaggerPaths = pipe(
   get("paths"),
   map.entries(([path, methods]) => [
     path,
-    pipe([() => methods, map(assign({ path: () => path }))])(),
-  ]),
-]);
+    pipe(() => methods, map(assign({ path: () => path })))(),
+  ])
+);
 
 const findGetAllByOutputSchema =
   ({ paths }) =>
   (methods) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(methods);
         //console.log(`findGetAllByOutputSchema ${methods.get.operationId}`);
       }),
       () => methods,
       get("get.responses.200.schema"),
-      tap((schema) => {
-        if (!schema.description) {
-          assert(true);
-        }
-      }),
       (schema) =>
-        pipe([
+        pipe(
           () => paths,
-          filter(
-            get("get.responses.200.schema.properties.value.items.description")
-          ),
-          tap((params) => {
-            // console.log("description:", size(schema.description));
-            // console.log(schema.description);
-            // console.log("descriptions:");
-          }),
+
           // tap(
           //   forEach(
           //     pipe([
@@ -180,11 +159,16 @@ const findGetAllByOutputSchema =
           //   )
           // ),
           filter(
-            eq(
+            and(
               get(
                 "get.responses.200.schema.properties.value.items.description"
               ),
-              schema.description
+              eq(
+                get(
+                  "get.responses.200.schema.properties.value.items.description"
+                ),
+                schema.description
+              )
             )
           ),
           tap.if(gte(size, 1), (results) => {
@@ -215,18 +199,14 @@ const findGetAllByOutputSchema =
             //   ])
             // )(paths);
             //console.log(`done`);
-          }),
-          tap((params) => {
-            assert(true);
-          }),
-          ,
-        ])(),
-    ])();
+          })
+        )()
+    )();
 
 const findGetAllOnSubscription =
   ({ paths, names }) =>
   (methods) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(methods);
         assert(paths);
@@ -235,48 +215,41 @@ const findGetAllOnSubscription =
       () => methods.get.path,
       callProp("split", "/"),
       (pathArray) =>
-        pipe([
+        pipe(
           () => pathArray,
-          findIndex(eq(identity, "providers")),
+          findIndex(eq("providers")),
           (index) =>
-            pipe([
+            pipe(
               () => pathArray,
               callProp("slice", index, index + 3),
-              tap((params) => {
-                assert(true);
-              }),
+
               callProp("join", "/"),
-              tap((params) => {
-                assert(true);
-              }),
+
               prepend("/subscriptions/{subscriptionId}/"),
               (path) =>
                 when(
                   () => path.match(new RegExp(`${names.type}s`, "ig")),
-                  pipe([
+                  pipe(
                     () => paths,
                     filter(
-                      pipe([
+                      pipe(
                         get("get.path", ""),
-                        callProp("match", new RegExp(`^${path}$`, "ig")),
-                      ])
+                        callProp("match", new RegExp(`^${path}$`, "ig"))
+                      )
                     ),
                     values,
                     first,
-                    get("get"),
-                    tap((params) => {
-                      assert(true);
-                    }),
-                  ])
-                )(),
-            ])(),
-        ])(),
-    ])();
+                    get("get")
+                  )
+                )()
+            )()
+        )()
+    )();
 
 const findGetAllByOperationId =
   ({ paths }) =>
   (methods) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(methods);
         assert(paths);
@@ -284,57 +257,55 @@ const findGetAllByOperationId =
       () => methods.get.operationId,
       callProp("replace", "Get", "List"),
       (operationId) =>
-        pipe([
+        pipe(
           () => paths,
           filter(
-            pipe([
+            pipe(
               get("get.operationId", ""),
-              callProp("match", new RegExp(`^${operationId}$`, "ig")),
-            ])
+              callProp("match", new RegExp(`^${operationId}$`, "ig"))
+            )
           ),
           tap.if(gte(size, 2), (results) => {
             assert(true);
             console.log(
-              `findGetAllByOperationId: multiple ${operationId}: ${pipe([
+              `findGetAllByOperationId: multiple ${operationId}: ${pipe(
                 () => results,
                 values,
-                map(get("get.operationId")),
-                tap((params) => {
-                  assert(true);
-                }),
-                callProp("join", ", "),
-              ])()}`
+                pluck("get.operationId"),
+
+                callProp("join", ", ")
+              )()}`
             );
           }),
           values,
           first,
-          get("get"),
+          get("get")
           // tap.if(isEmpty, () => {
           //   assert(true);
           //   console.log(
           //     `findGetAllByOperationId cannot find getAll: ${methods.get.operationId}`
           //   );
           // }),
-        ])(),
-    ])();
+        )()
+    )();
 
 const findGetAllByParentPath =
   ({ paths }) =>
   (methods) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(methods);
         assert(paths);
       }),
       () => methods.get.path,
       callProp("split", "/"),
-      switchCase([
-        pipe([last, isSubstituable]),
-        pipe([
+      switchCase(
+        pipe(last, isSubstituable),
+        pipe(
           callProp("slice", 0, -1), // Remove the last one
           callProp("join", "/"),
           (getAllPath) =>
-            pipe([
+            pipe(
               () => paths,
               find(eq(get("get.path"), getAllPath)),
               // tap.if(isEmpty, () => {
@@ -342,15 +313,15 @@ const findGetAllByParentPath =
               //     `findGetAllByParentPath cannot find getAll: ${methods.get.path}, ${methods.get.operationId}`
               //   );
               // }),
-              get("get"),
-            ])(),
-        ]),
-        () => undefined,
-      ]),
-    ])();
+              get("get")
+            )()
+        ),
+        undefined
+      )
+    )();
 
 const makeResourceDir = ({ filename }) =>
-  pipe([() => filename, callProp("replace", /^(.+)specification\//, "")])();
+  pipe(() => filename, callProp("replace", /^(.+)specification\//, ""))();
 
 const findResources = ({
   filename,
@@ -360,146 +331,123 @@ const findResources = ({
   apiVersion,
   swagger,
 }) =>
-  pipe([
+  pipe(
     () => paths,
-    filter(
-      or([and([get("get"), get("put")]), and([get("get"), get("delete")])])
-    ),
-    tap((params) => {
-      assert(true);
-    }),
+    filter(or(and(get("get"), get("put")), and(get("get"), get("delete")))),
+
     map((methods) =>
-      pipe([
+      pipe(
         () => resourceNameFromOperationId(methods.get),
-        tap((params) => {
-          assert(true);
-        }),
-        (names) => ({
-          ...names,
-          group: findGroupInPath(filename),
-          groupDir,
-          apiVersion,
-          methods: pipe([
-            () => methods,
-            assign({
-              getAll: (methods) =>
-                pipe([
-                  () => methods,
-                  findGetAllOnSubscription({ paths, names }),
-                  when(isEmpty, () =>
-                    findGetAllByOperationId({ paths })(methods)
-                  ),
-                  when(isEmpty, () =>
-                    findGetAllByOutputSchema({ paths })(methods)
-                  ),
-                  when(isEmpty, () =>
-                    findGetAllByParentPath({ paths })(methods)
-                  ),
-                  tap.if(isEmpty, (params) => {
-                    // console.log(
-                    //   "no getAll for ",
-                    //   methods.get.operationId,
-                    //   methods.get.path
-                    // );
-                  }),
-                ])(),
-            }),
-          ])(),
-          dir: makeResourceDir({ filename }),
-          swagger,
-        }),
-      ])()
+
+        assign({
+          group: () => findGroupInPath(filename),
+          groupDir: () => groupDir,
+          apiVersion: () => apiVersion,
+          methods: (names) =>
+            pipe(
+              () => methods,
+              assign({
+                getAll: (methods) =>
+                  pipe(
+                    () => methods,
+                    findGetAllOnSubscription({ paths, names }),
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByOperationId({ paths }))
+                    ),
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByOutputSchema({ paths }))
+                    ),
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByParentPath({ paths }))
+                    )
+                  )(),
+              })
+            )(),
+          dir: pipe(() => ({ filename }), makeResourceDir),
+          swagger: () => swagger,
+        })
+      )()
     ),
-    values,
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    values
+  )();
 
 const processSwagger = (filename) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(filename);
       console.log(`parsing ${filename}`);
     }),
     () => SwaggerParser.dereference(filename, {}),
     (swagger) =>
-      pipe([
+      pipe(
         () => swagger,
         assignSwaggerPaths,
-        tap((params) => {
-          assert(true);
-        }),
-        (paths) =>
-          findResources({
-            filename,
-            paths,
-            swagger,
-            apiVersion: swagger.info.version,
-          }),
-      ])(),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
 
-exports.processSwagger = processSwagger;
+        (paths) => ({
+          filename,
+          paths,
+          swagger,
+          apiVersion: swagger.info.version,
+        }),
+        findResources
+      )()
+  )();
+
+export { processSwagger };
 
 const walkDir = () => (dir) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(dir);
     }),
     () => fs.readdir(dir, { withFileTypes: true }),
     flatMap(
-      switchCase([
+      switchCase(
         callProp("isDirectory"),
         // Directory
-        pipe([
-          switchCase([
-            pipe([get("name"), includes("example")]),
-            () => undefined,
-            pipe([({ name }) => path.resolve(dir, name), walkDir()]),
-          ]),
-        ]),
+        pipe(
+          switchCase(
+            pipe(get("name"), includes("example")),
+            undefined,
+            pipe(({ name }) => path.resolve(dir, name), walkDir())
+          )
+        ),
         // is json ?
-        pipe([get("name"), callProp("endsWith", ".json")]),
-        pipe([({ name }) => [path.resolve(dir, name)]]),
-        () => undefined,
-      ])
-    ),
-  ])();
+        pipe(get("name"), callProp("endsWith", ".json")),
+        pipe(({ name }) => [path.resolve(dir, name)]),
+        undefined
+      )
+    )
+  )();
 
 const listPerGroup =
   ({ directorySpec }) =>
   (groupDir) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(directorySpec);
         assert(groupDir);
       }),
       () => path.resolve(directorySpec, groupDir, "resource-manager"),
       walkDir(),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       map.pool(5, processSwagger),
       flatten,
       //private ?
-      filter(not(pipe([get("apiVersion"), includes("preview")]))),
-      reduce((myMap, resource) => {
-        myMap.set(resource.type, resource);
-        return myMap;
-      }, new Map()),
-      (myMap) => [...myMap.values()],
-      callProp("sort", (a, b) => a.type.localeCompare(b.type)),
-    ])();
+      filterOut(pipe(get("apiVersion"), includes("preview"))),
+      map((resource) => [resource.type, resource]),
+      (entries) => new Map(entries),
+      values,
+      callProp("sort", (a, b) => a.type.localeCompare(b.type))
+    )();
 
-const addResourceGroupDependency = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const addResourceGroupDependency = pipe(
   get("get.parameters"),
   filter(get("required")),
-  switchCase([
+  switchCase(
     find(eq(get("name"), "resourceGroupName")),
     () => ({
       resourceGroup: {
@@ -509,11 +457,11 @@ const addResourceGroupDependency = pipe([
         parent: true,
       },
     }),
-    () => undefined,
-  ]),
-]);
+    undefined
+  )
+);
 
-const addManagedIdentityDependency = pipe([
+const addManagedIdentityDependency = pipe(
   get("put.parameters"),
   find(eq(get("in"), "body")),
   get("schema.properties.identity.properties.userAssignedIdentities"),
@@ -524,34 +472,32 @@ const addManagedIdentityDependency = pipe([
       createOnly: true,
       list: true,
     },
-  })),
-]);
+  }))
+);
 
 const findIndexOfParams = ({ name }) =>
-  pipe([
+  pipe(
     tap((path) => {
       assert(path);
       assert(name);
     }),
     callProp("split", "/"),
-    findIndex(includes(`{${name}}`)),
-  ]);
+    findIndex(includes(`{${name}}`))
+  );
 
 const findResourcesByParentPath = ({ path, resources, index }) =>
-  pipe([
+  pipe(
     () => path,
     callProp("split", "/"),
     callProp("slice", 0, index + 1),
     callProp("join", "/"),
-    tap((params) => {
-      assert(true);
-    }),
+
     (pathParent) =>
-      pipe([() => resources, find(eq(get("methods.get.path"), pathParent))])(),
-  ])();
+      pipe(() => resources, find(eq(get("methods.get.path"), pathParent)))()
+  )();
 
 const findResourcesByParameterType = ({ path, group, resources, index }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(index > 0);
       //console.log(`findResourcesByParameterType ${path}`);
@@ -559,40 +505,30 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
     () => path,
     callProp("split", "/"),
     (arr) => arr[index - 1], //TODO use slice or at ?
-    tap((paramType) => {
-      //assert(paramType, `not paramType in ${path}, index: ${index}`);
-    }),
+
     unless(
       isEmpty,
-      pipe([
-        pluralize.singular,
-        (paramType) =>
-          pipe([
-            () => resources,
-            filter(
-              pipe([
-                and([
-                  pipe([
-                    get("parentName", ""),
-                    callProp("match", new RegExp(paramType, "gi")),
-                  ]),
-                  eq(get("group"), group),
-                ]),
-              ])
-            ),
-            tap((params) => {
-              assert(true);
-            }),
-            first,
-          ])(),
-      ])
-    ),
-  ])();
+      pipe(singular, (paramType) =>
+        pipe(
+          () => resources,
+          find(
+            and(
+              pipe(
+                get("parentName", ""),
+                callProp("match", new RegExp(paramType, "gi"))
+              ),
+              eq(get("group"), group)
+            )
+          )
+        )()
+      )
+    )
+  )();
 
 const findParameterTypeFromPath =
   ({ resources, group, method: { path, operationId } }) =>
   ({ name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(resources);
         assert(operationId);
@@ -600,24 +536,27 @@ const findParameterTypeFromPath =
       () => path,
       findIndexOfParams({ name }),
       (index) =>
-        pipe([
-          () => findResourcesByParentPath({ path, resources, index }),
-          tap((params) => {
-            assert(true);
-          }),
-          when(isEmpty, () =>
-            findResourcesByParameterType({ path, resources, index, group })
+        pipe(
+          () => ({ path, resources, index }),
+          findResourcesByParentPath,
+
+          when(
+            isEmpty,
+            pipe(
+              () => ({ path, resources, index, group }),
+              findResourcesByParameterType
+            )
           ),
           tap.if(isEmpty, (params) => {
             assert(true);
-          }),
-        ])(),
-    ])();
+          })
+        )()
+    )();
 
 const isParamLastOfUrl =
   ({ path }) =>
   (name) =>
-    pipe([() => path, callProp("split", "/"), last, includes(name)])();
+    pipe(() => path, callProp("split", "/"), last, includes(name))();
 
 const addDependencyFromPath = ({
   resources,
@@ -625,33 +564,25 @@ const addDependencyFromPath = ({
   group,
   method: { parameters, path },
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(resources);
       assert(path);
       assert(group);
     }),
     () => parameters,
-    filter(get("required")),
-    filter(eq(get("in"), "path")),
-    filter(not(eq(get("name"), "resourceGroupName"))),
-    filter(not(eq(get("name"), "subscriptionId"))),
-    filter(not(eq(get("name"), "scope"))),
-    filter(not(pipe([get("name"), isParamLastOfUrl({ path })]))),
-    tap((params) => {
-      assert(true);
-    }),
-    switchCase([
-      eq(size, 0),
-      () => {
-        // assert(false, "should have size >= 1");
-      },
+    filter(and(get("required"), eq(get("in"), "path"))),
+    filterOut(eq(get("name"), "resourceGroupName")),
+    filterOut(eq(get("name"), "subscriptionId")),
+    filterOut(eq(get("name"), "scope")),
+    filterOut(pipe(get("name"), isParamLastOfUrl({ path }))),
+
+    switchCase(
+      isEmpty,
+      undefined,
       // eq(size, 1),
       // () => undefined,
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         //callProp("slice", 0, -1),
         map(
           assign({
@@ -665,7 +596,7 @@ const addDependencyFromPath = ({
         filter(get("parameterType")),
         reduce(
           (acc, { name, parameterType }) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(parameterType, `no parameterType ${name}`);
               }),
@@ -679,26 +610,23 @@ const addDependencyFromPath = ({
                   name,
                   parent: true,
                 },
-              }),
-            ])(),
+              })
+            )(),
           {}
-        ),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-    ]),
-  ])();
+        )
+      )
+    )
+  )();
 
 const findDependenciesSameGroupStrict = ({ depName, group }) =>
-  pipe([
+  pipe(
     filter((resource) =>
-      pipe([
-        and([
+      pipe(
+        and(
           () => depName.match(new RegExp(`${resource.type}$`, "ig")),
-          () => group === resource.group,
-        ]),
-      ])()
+          eq(group, resource.group)
+        )
+      )()
     ),
     tap.if(gte(size, 2), (results) => {
       console.log(
@@ -706,80 +634,52 @@ const findDependenciesSameGroupStrict = ({ depName, group }) =>
         results
       );
     }),
-    first,
-  ]);
+    first
+  );
 
 const findDependenciesDepMatchesResource = ({ depName, group, type }) =>
-  pipe([
+  pipe(
     filter((resource) =>
-      pipe([
-        and([
+      pipe(
+        and(
           () => depName.match(new RegExp(`${resource.type}`, "ig")),
-          eq(group, resource.group),
-        ]),
-      ])()
+          eq(group, resource.group)()
+        )
+      )()
     ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      // console.log(
-      //   "findDependenciesDepMatchesResource Mutiple dependencies ",
-      //   depName,
-      //   group,
-      //   type,
-      //   results
-      // );
-    }),
-    switchCase([eq(size, 1), first, () => undefined]),
-  ]);
+
+    switchCase(eq(size, 1), first, undefined)
+  );
 
 const findDependenciesSameGroup = ({ depName, group, type }) =>
-  pipe([
+  pipe(
     filter((resource) =>
-      pipe([
-        and([
-          or([() => resource.type.match(new RegExp(depName, "ig"))]),
-          eq(group, resource.group),
-        ]),
-      ])()
+      pipe(
+        and(
+          or(() => resource.type.match(new RegExp(depName, "ig"))),
+          eq(group, resource.group)()
+        )
+      )()
     ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      // console.log(
-      //   "findDependenciesSameGroup Mutiple dependencies ",
-      //   depName,
-      //   group,
-      //   type,
-      //   results
-      // );
-    }),
-    switchCase([eq(size, 1), first, () => undefined]),
-  ]);
+
+    switchCase(eq(size, 1), first, undefined)
+  );
 
 const findDependenciesAllGroup = ({ depName }) =>
-  pipe([
-    filter((resource) =>
-      pipe([() => depName.match(new RegExp(`^${resource.type}$`, "ig"))])()
-    ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      //console.log("findDependenciesAllGroup Mutiple dependencies ", results);
-    }),
-    first,
-  ]);
+  pipe(
+    find((resource) => depName.match(new RegExp(`^${resource.type}$`, "ig")))
+  );
 
-const microsoftTypeToGruCloud = pipe([
+const microsoftTypeToGruCloud = pipe(
   tap((type) => {
     assert(type);
   }),
   callProp("split", "/"),
-  fork({
-    group: pipe([first, callProp("split", "."), last]),
-    type: pipe([last, pluralize.singular, pascalCase]),
-  }),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  all({
+    group: pipe(first, callProp("split", "."), last),
+    type: pipe(last, singular, pascalCase),
+  })
+);
 
 const findDependenciesFromResources = ({
   resources,
@@ -789,7 +689,7 @@ const findDependenciesFromResources = ({
   pathId,
   allowedResources,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(type);
       assert(group);
@@ -797,9 +697,9 @@ const findDependenciesFromResources = ({
       assert(pathId);
       assert(resources);
     }),
-    switchCase([
+    switchCase(
       () => allowedResources,
-      pipe([
+      pipe(
         () => allowedResources,
         first,
         get("type"),
@@ -807,68 +707,63 @@ const findDependenciesFromResources = ({
           assert(type);
         }),
         microsoftTypeToGruCloud,
-        defaultsDeep({ pathId }),
-      ]),
-      pipe([
+        defaultsDeep({ pathId })
+      ),
+      pipe(
         () => depId,
         callProp("replace", /Id$/gi, ""),
         callProp("replace", /Resource$/i, ""),
         callProp("replace", "[]", ""),
-        pluralize.singular,
-        tap((params) => {
-          assert(true);
-        }),
+        singular,
+
         unless(isEmpty, (depName) =>
-          pipe([
+          pipe(
             () => resources,
-            filter(not(eq(get("type"), type))),
-            (resources) => {
-              for (fn of [
-                findDependenciesSameGroupStrict,
-                findDependenciesDepMatchesResource,
-                findDependenciesSameGroup,
-                findDependenciesAllGroup,
-              ]) {
-                const dep = fn({ depName, type, group })(resources);
-                if (!isEmpty(dep)) {
-                  return dep;
-                }
-              }
-            },
+            filterOut(eq(get("type"), type)),
+            // The first finder returning a dependency wins.
+            (resources) =>
+              pipe(
+                [
+                  findDependenciesSameGroupStrict,
+                  findDependenciesDepMatchesResource,
+                  findDependenciesSameGroup,
+                  findDependenciesAllGroup,
+                ],
+                reduce(
+                  (dep, fn) =>
+                    pipe(
+                      dep,
+                      when(
+                        isEmpty,
+                        pipe(() => resources, fn({ depName, type, group }))
+                      )
+                    ),
+                  null
+                ),
+                when(isEmpty, undefined)
+              ),
             pick(["group", "type", "parent"]),
-            tap((params) => {
-              assert(true);
-            }),
-            unless(isEmpty, defaultsDeep({ pathId })),
-          ])()
-        ),
-      ]),
-    ]),
-  ])();
+
+            unless(isEmpty, defaultsDeep({ pathId }))
+          )()
+        )
+      )
+    )
+  )();
 
 const findPreDefinedDependencies = ({ depId, pathId }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(depId);
       assert(pathId);
     }),
     () => PreDefinedDependenciesMap[depId],
-    tap((params) => {
-      assert(true);
-    }),
-    unless(
-      isEmpty,
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep({ pathId }),
-      ])
-    ),
-  ])();
+
+    unless(isEmpty, pipe(defaultsDeep({ pathId })))
+  )();
 
 const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(resources);
       assert(group);
@@ -879,66 +774,59 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
     find(eq(get("in"), "body")),
     get("schema", {}),
     (schema) =>
-      pipe([
+      pipe(
         () => schema,
         buildDependenciesFromBodyObject({ swagger }),
         map(({ depId, pathId, allowedResources }) =>
-          pipe([
-            () => findPreDefinedDependencies({ depId, pathId }),
-            when(isEmpty, () =>
-              findDependenciesFromResources({
-                resources,
-                type,
-                group,
-                depId,
-                pathId,
-                allowedResources,
-              })
-            ),
-          ])()
+          pipe(
+            () => ({ depId, pathId }),
+            findPreDefinedDependencies,
+            when(
+              isEmpty,
+              pipe(
+                () => ({
+                  resources,
+                  type,
+                  group,
+                  depId,
+                  pathId,
+                  allowedResources,
+                }),
+                findDependenciesFromResources
+              )
+            )
+          )()
         ),
-        map(
-          when(
-            pipe([get("pathId"), includes("[]")]),
-            assign({ list: () => true })
-          )
-        ),
-        filter(not(and([eq(get("type"), type), eq(get("group"), group)]))),
-        filter(not(isEmpty)),
-        tap((params) => {
-          assert(true);
-        }),
+        map(when(pipe(get("pathId"), includes("[]")), set("list", true))),
+        filterOut(and(eq(get("type"), type), eq(get("group"), group))),
+        filterOut(isEmpty),
+
         reduce(
           (acc, { group, type, pathId, list }) =>
-            pipe([
+            pipe(
               () => type,
               camelCase,
-              when(() => list, pluralize.plural),
+              when(() => list, plural),
               (varName) => ({
                 ...acc,
-                [varName]: pipe([
-                  () => ({
-                    type,
-                    group,
-                    createOnly: true,
-                    pathId,
-                    list,
-                  }),
-                ])(),
-              }),
-            ])(),
+                [varName]: pipe(() => ({
+                  type,
+                  group,
+                  createOnly: true,
+                  pathId,
+                  list,
+                }))(),
+              })
+            )(),
           {}
-        ),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
-  ])();
+        )
+      )()
+  )();
 
 const addDependencies = ({ resources }) =>
   assign({
     dependencies: ({ methods, type, group, swagger }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(resources);
           assert(swagger);
@@ -959,75 +847,72 @@ const addDependencies = ({ resources }) =>
             methods,
             method: methods.get,
           }),
-        }),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        })
+      )(),
   });
 
 const buildOmitReadOnly =
   ({ parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             isPreviousProperties({ parentPath, key }),
-            pipe([() => undefined]),
+            pipe(() => undefined),
             isOmit({ key, obj }),
-            pipe([() => [[...parentPath, key]]]),
-            pipe([
+            pipe(() => [[...parentPath, key]]),
+            pipe(
               get("properties"),
               buildOmitReadOnly({
                 parentPath: [...parentPath, key],
                 accumulator,
-              }),
-            ]),
-          ]),
-        ])(),
+              })
+            )
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
 const buildEnvironmentVariables =
   ({ parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             isSecret(key),
-            pipe([() => [[...parentPath, key]]]),
+            pipe(() => [[...parentPath, key]]),
             isPreviousProperties({ parentPath, key }),
-            pipe([() => undefined]),
-            pipe([
+            pipe(() => undefined),
+            pipe(
               get("properties"),
               buildEnvironmentVariables({
                 parentPath: [...parentPath, key],
                 accumulator,
-              }),
-            ]),
-          ]),
-        ])(),
+              })
+            )
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
 const getSchemaFromMethods = ({ method }) =>
-  pipe([
+  pipe(
     get("methods"),
     tap((methods) => {
       assert(methods);
@@ -1041,13 +926,13 @@ const getSchemaFromMethods = ({ method }) =>
       assert(schema);
     }),
     (schema) =>
-      pipe([
+      pipe(
         () => schema,
-        switchCase([
+        switchCase(
           eq(get("properties"), undefined),
           get("allOf[1].properties"),
-          get("properties"),
-        ]),
+          get("properties")
+        )
         //TODO
         // tap.if(
         //   (properties) => !properties,
@@ -1057,17 +942,14 @@ const getSchemaFromMethods = ({ method }) =>
         //       `no properties: schema: ${JSON.stringify(schema, null, 4)}`
         //     );
         //   }
-        // ),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
-  ]);
+        // )
+      )()
+  );
 
 const pickPropertiesGet =
   ({ swagger }) =>
   (resource) =>
-    pipe([
+    pipe(
       () => resource,
       getSchemaFromMethods({ method: "get" }),
       buildPickProperties({ swagger }),
@@ -1075,20 +957,20 @@ const pickPropertiesGet =
         assert(Array.isArray(params));
       }),
       map(
-        pipe([
+        pipe(
           tap((params) => {
             assert(
               Array.isArray(params),
               `not an array:${JSON.stringify(params)}`
             );
           }),
-          callProp("join", "."),
-        ])
-      ),
-    ])();
+          callProp("join", ".")
+        )
+      )
+    )();
 
 const pickResourceInfo = ({ swagger, ...other }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(other);
       assert(swagger);
@@ -1096,7 +978,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
     () => other,
     pick(["type", "group", "apiVersion", "dependencies", "methods"]),
     assign({
-      omitProperties: pipe([
+      omitProperties: pipe(
         get("methods"),
         tap((methods) => {
           assert(methods);
@@ -1116,19 +998,18 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           accumulator: [],
         }),
         map(callProp("join", ".")),
-        uniq,
-      ]),
+        uniq
+      ),
       //pickProperties: pickPropertiesGet({ swagger }),
       pickPropertiesCreate: (resource) =>
-        pipe([
+        pipe(
           () => resource,
-          get("methods.put"),
-          get("parameters"),
+          get("methods.put.parameters"),
           find(eq(get("in"), "body")),
-          switchCase([
+          switchCase(
             isEmpty,
-            () => pickPropertiesGet({ swagger })(resource),
-            pipe([
+            pipe(() => resource, pickPropertiesGet({ swagger })),
+            pipe(
               get("schema"),
               tap((schema) => {
                 assert(schema);
@@ -1138,34 +1019,31 @@ const pickResourceInfo = ({ swagger, ...other }) =>
                 parentPath: [],
                 accumulator: [],
               }),
-              map(callProp("join", ".")),
-            ]),
-          ]),
-          uniq,
-        ])(),
-      environmentVariables: pipe([
+              map(callProp("join", "."))
+            )
+          ),
+          uniq
+        )(),
+      environmentVariables: pipe(
         getSchemaFromMethods({ method: "get" }),
         buildEnvironmentVariables({}),
         map(
-          fork({
-            path: pipe([callProp("join", ".")]),
-            suffix: pipe([last, snakeCase, callProp("toUpperCase")]),
+          all({
+            path: pipe(callProp("join", ".")),
+            suffix: pipe(last, snakeCase, callProp("toUpperCase")),
           })
-        ),
-      ]),
+        )
+      ),
       propertiesDefaultArray: (resource) =>
-        pipe([
+        pipe(
           () => resource,
-          get("methods.put"),
-          get("parameters"),
+          get("methods.put.parameters"),
           find(eq(get("in"), "body")),
-          tap((params) => {
-            assert(true);
-          }),
+
           get("schema"),
           when(
             isEmpty,
-            pipe([
+            pipe(
               () => resource,
               get("methods"),
               tap((methods) => {
@@ -1178,126 +1056,102 @@ const pickResourceInfo = ({ swagger, ...other }) =>
               get("responses.200.schema"),
               tap((schema) => {
                 assert(schema);
-              }),
-            ])
+              })
+            )
           ),
           buildDefaultPropertiesObject({
             swagger,
             parentPath: [],
             accumulator: [],
           }),
-          tap((params) => {
-            assert(true);
-          }),
+
           filter(([keys, defaultValue]) => defaultValue != null),
           map(([keys, defaultValue]) =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
+            pipe(
               () => keys,
               callProp("join", "."),
-              (path) => [path, defaultValue],
-            ])()
-          ),
-          tap((params) => {
-            assert(true);
-          }),
-        ])(),
-      methods: pipe([
+              (path) => [path, defaultValue]
+            )()
+          )
+        )(),
+      methods: pipe(
         get("methods"),
         map.entries(([key, value]) => [
           key,
-          pipe([
+          pipe(
             () => value,
-            tap((params) => {
-              assert(true);
-            }),
-            pick(["path", "operationId"]),
-          ])(),
-        ]),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
+
+            pick(["path", "operationId"])
+          )(),
+        ])
+      ),
     }),
     omitIfEmpty([
       "environmentVariables",
       "omitProperties",
       "propertiesDefaultArray",
-    ]),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    ])
+  )();
 
 const filterGetAll = ({ name, dependencies, methods }) =>
-  pipe([
-    fork({
-      dependenciesCountComputed: pipe([() => dependencies, size]),
-      dependenciesCountInPath: pipe([
+  pipe(
+    all({
+      dependenciesCountComputed: pipe(() => dependencies, size),
+      dependenciesCountInPath: pipe(
         () => methods,
         get("getAll.parameters"),
-        when(isEmpty, () => get("get.parameters")(methods)),
-        tap.if(isEmpty, () => {
-          //assert(false, "no get or getAll parameter");
-        }),
+        when(isEmpty, () => pipe(methods, get("get.parameters"))),
+
         filter(
-          and([
+          and(
             eq(get("in"), "path"),
             get("required"),
             not(eq(get("name"), "subscriptionId")),
-            not(eq(get("name"), "scope")),
-          ])
+            not(eq(get("name"), "scope"))
+          )
         ),
-        size,
-      ]),
+        size
+      ),
     }),
     ({ dependenciesCountComputed, dependenciesCountInPath }) =>
-      dependenciesCountComputed >= dependenciesCountInPath,
-    tap.if(eq(identity, false), () => {
-      //TODO
-      // console.log(
-      //   `filterGetAll mismatch deps ${methods.get.operationId}, ${methods.get.path} `
-      // );
-    }),
-  ])();
+      gte(dependenciesCountComputed, dependenciesCountInPath)()
+  )();
 
 //const filterNoDependency = pipe([get("dependencies"), not(isEmpty)]);
 
 const filterExclusion = ({ group, type }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(group);
       assert(type);
     }),
     () => ResourcesExcludes,
-    not(includes(`${group}::${type}`)),
-  ])();
+    not(includes(`${group}::${type}`))
+  )();
 
 //TODO
 const filterNoSubscription = ({ methods }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(methods);
     }),
     get("get.path", ""),
-    callProp("startsWith", "/subscription/"),
-  ])();
+    callProp("startsWith", "/subscription/")
+  )();
+
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
 
 const writeSchema = ({ outputSchemaFile }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(outputSchemaFile);
     }),
     map(pickResourceInfo),
-    tap((params) => {
-      assert(true);
-    }),
+
     (json) => JSON.stringify(json, null, 4),
     //TODO prettier
-    (content) => fs.writeFile(outputSchemaFile, content),
-  ]);
+    writeFileTo(outputSchemaFile)
+  );
 
 const processSwaggerFiles = ({
   directorySpec = path.resolve(
@@ -1311,37 +1165,32 @@ const processSwaggerFiles = ({
   outputSchemaFile,
   filterDirs = [],
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(directorySpec);
     }),
     () => fs.readdir(directorySpec, { withFileTypes: true }),
     filter(callProp("isDirectory")),
     filter(
-      or([
+      or(
         () => isEmpty(filterDirs),
-        ({ name }) => pipe([() => filterDirs, includes(name)])(),
-      ])
+        ({ name }) => pipe(() => filterDirs, includes(name))()
+      )
     ),
-    map.series(pipe([get("name"), listPerGroup({ directorySpec })])),
+    map.series(pipe(get("name"), listPerGroup({ directorySpec }))),
     flatten,
-    filter(not(isEmpty)),
+    filterOut(isEmpty),
     //filter(filterNoSubscription),
     filter(filterExclusion),
-    tap((params) => {
-      assert(true);
-    }),
-    (resources) =>
-      pipe([() => resources, map(addDependencies({ resources }))])(),
+
+    (resources) => pipe(() => resources, map(addDependencies({ resources })))(),
     //filter(filterNoDependency),
     filter(filterGetAll),
-    tap((params) => {
-      assert(true);
-    }),
-    fork({
+
+    all({
       doc: writeDoc({ directoryDoc }),
       schema: writeSchema({ outputSchemaFile }),
-    }),
-  ])();
+    })
+  )();
 
-exports.processSwaggerFiles = processSwaggerFiles;
+export { processSwaggerFiles };

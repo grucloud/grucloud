@@ -26,8 +26,8 @@ exports.createResources = () => [
 
 ## Code Examples
 
-- [simple stream](https://github.com/grucloud/grucloud/blob/main/examples/aws/kinesis/kinesis-stream)
-- [sererless-patterns dynamodb-kinesis](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/dynamodb-kinesis)
+- [simple stream](https://github.com/grucloud/grucloud/tree/main/examples/aws/Kinesis/kinesis-stream)
+- [sererless-patterns dynamodb-kinesis](https://github.com/grucloud/grucloud/tree/main/examples/aws/DynamoDb/dynamodb-kinesis)
 
 ## Properties
 

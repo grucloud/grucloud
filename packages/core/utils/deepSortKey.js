@@ -1,35 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, map, switchCase } = require("rubico");
-const { isObject, identity, callProp, isIn } = require("rubico/x");
-
+import {
+  callProp,
+  identity,
+  isIn,
+  isObject,
+  map,
+  pipe,
+  switchCase,
+} from "riocuru";
 const deepSortKey = (input = {}) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       Array.isArray,
-      pipe([map((obj) => deepSortKey(input)(obj))]),
+      pipe(map((obj) => deepSortKey(input)(obj))),
       isObject,
-      pipe([
+      pipe(
         Object.entries,
         callProp("sort", (a, b) => a[0].localeCompare(b[0])),
         map(([key, value]) =>
-          pipe([
+          pipe(
             () => value,
-            switchCase([
-              () => isIn(input.keysExclude)(key),
+            switchCase(
+              () => pipe(key, isIn(input.keysExclude)),
               identity,
               Array.isArray,
-              pipe([map((obj) => deepSortKey(input)(obj))]),
+              pipe(map((obj) => deepSortKey(input)(obj))),
               isObject,
-              pipe([(obj) => deepSortKey(input)(obj)]),
-              identity,
-            ]),
-            (obj) => [key, obj],
-          ])()
+              pipe((obj) => deepSortKey(input)(obj)),
+              identity
+            ),
+            (obj) => [key, obj]
+          )()
         ),
-        Object.fromEntries,
-      ]),
-      identity,
-    ]),
-  ]);
+        Object.fromEntries
+      ),
+      identity
+    )
+  );
 
-exports.deepSortKey = deepSortKey;
+export { deepSortKey };

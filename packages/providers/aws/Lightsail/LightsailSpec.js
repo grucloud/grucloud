@@ -1,47 +1,36 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "Lightsail";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
-const { LightsailBucket } = require("./LightsailBucket");
+import { LightsailBucket } from "./LightsailBucket.js";
 
-const { LightsailCertificate } = require("./LightsailCertificate");
-const { LightsailContainerService } = require("./LightsailContainerService");
-const { LightsailDatabase } = require("./LightsailDatabase");
-const { LightsailDatabaseSnapshot } = require("./LightsailDatabaseSnapshot");
-const { LightsailDisk } = require("./LightsailDisk");
-const { LightsailDiskAttachment } = require("./LightsailDiskAttachment");
-const { LightsailDomain } = require("./LightsailDomain");
-const { LightsailInstance } = require("./LightsailInstance");
-const {
-  LightsailInstancePublicPorts,
-} = require("./LightsailInstancePublicPorts");
+import { LightsailCertificate } from "./LightsailCertificate.js";
+import { LightsailContainerService } from "./LightsailContainerService.js";
+import { LightsailDatabase } from "./LightsailDatabase.js";
+import { LightsailDatabaseSnapshot } from "./LightsailDatabaseSnapshot.js";
+import { LightsailDisk } from "./LightsailDisk.js";
+import { LightsailDiskAttachment } from "./LightsailDiskAttachment.js";
+import { LightsailDomain } from "./LightsailDomain.js";
+import { LightsailInstance } from "./LightsailInstance.js";
+import { LightsailInstancePublicPorts } from "./LightsailInstancePublicPorts.js";
 
-const { LightsailKeyPair } = require("./LightsailKeyPair");
-const { LightsailLoadBalancer } = require("./LightsailLoadBalancer");
-const {
-  LightsailLoadBalancerCertificate,
-} = require("./LightsailLoadBalancerCertificate");
-const {
-  LightsailLoadBalancerCertificateAttachment,
-} = require("./LightsailLoadBalancerCertificateAttachment");
+import { LightsailKeyPair } from "./LightsailKeyPair.js";
+import { LightsailLoadBalancer } from "./LightsailLoadBalancer.js";
+import { LightsailLoadBalancerCertificate } from "./LightsailLoadBalancerCertificate.js";
+import { LightsailLoadBalancerCertificateAttachment } from "./LightsailLoadBalancerCertificateAttachment.js";
 
-const {
-  LightsailLoadBalancerAttachment,
-} = require("./LightsailLoadBalancerAttachment");
+import { LightsailLoadBalancerAttachment } from "./LightsailLoadBalancerAttachment.js";
 
-const { LightsailStaticIp } = require("./LightsailStaticIp");
-const {
-  LightsailStaticIpAttachment,
-} = require("./LightsailStaticIpAttachment");
+import { LightsailStaticIp } from "./LightsailStaticIp.js";
+import { LightsailStaticIpAttachment } from "./LightsailStaticIpAttachment.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     LightsailBucket({}),
     LightsailCertificate({ compare }),
@@ -62,13 +51,13 @@ module.exports = pipe([
     LightsailStaticIpAttachment({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

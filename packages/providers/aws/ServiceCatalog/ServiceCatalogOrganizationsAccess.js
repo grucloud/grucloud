@@ -1,29 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, eq, get, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { eq, get, pipe, switchCase, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  () => ({}),
-]);
+const pickId = pipe(() => ({}));
 const isDisabled = eq(get("AccessStatus"), "DISABLED");
-const cannotBeDeleted = () => pipe([isDisabled]);
+const cannotBeDeleted = () => pipe(isDisabled);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogOrganizationsAccess = () => ({
+export const ServiceCatalogOrganizationsAccess = () => ({
   type: "OrganizationsAccess",
   package: "service-catalog",
   client: "ServiceCatalog",
@@ -54,15 +48,15 @@ exports.ServiceCatalogOrganizationsAccess = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updateOrganizationsAccess-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => payload,
-        switchCase([
+        switchCase(
           isDisabled,
           endpoint().disableAWSOrganizationsAccess,
-          endpoint().enableAWSOrganizationsAccess,
-        ]),
-      ])(),
+          endpoint().enableAWSOrganizationsAccess
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#disableAWSOrganizationsAccess-property
   destroy: {
     method: "disableAWSOrganizationsAccess",
@@ -76,5 +70,5 @@ exports.ServiceCatalogOrganizationsAccess = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

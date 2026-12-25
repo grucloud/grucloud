@@ -15,6 +15,7 @@
     "plan": "gc plan",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
+    "init": "gc init",
     "onDeployed": "gc run --onDeployed",
     "onDestroyed": "gc run --onDestroyed",
     "test": "node test/iac.test.js"
@@ -25,7 +26,6 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-google": "^13.2.5",
     "ping": "0.4.1",
-    "rubico": "1.9.6",
     "ssh2": "1.17.0"
   }
 }

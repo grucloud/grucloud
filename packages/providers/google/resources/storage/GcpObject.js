@@ -1,289 +1,265 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const querystring = require("querystring");
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import querystring from "node:querystring";
 
-const { pipe, tap, eq, map, get, filter, tryCatch, not } = require("rubico");
-const { callProp, find, isEmpty, when } = require("rubico/x");
-const {
+import {
+  and,
+  assign,
+  callProp,
+  eq,
+  find,
+  first,
+  get,
+  last,
+  pipe,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  all,
+} from "riocuru";
+import {
   logError,
-  axiosErrorToJSON,
-  mapPoolSize,
-  convertError,
-} = require("@grucloud/core/Common");
-const { md5FileBase64 } = require("@grucloud/core/utils/md5");
+  httpErrorToJSON,
+  rejectHttpError,
+} from "@grucloud/core/Common.js";
+import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
-const GoogleClient = require("../../GoogleClient");
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
+import GoogleClient from "../../GoogleClient.js";
 
-const {
+import {
   GCP_STORAGE_BASE_URL,
   GCP_STORAGE_UPLOAD_URL,
-} = require("./GcpStorageCommon");
-const { isDownByIdCore } = require("@grucloud/core/Common");
-const { buildLabel } = require("../../GoogleCommon");
-const logger = require("@grucloud/core/logger")({ prefix: "GcpObject" });
-const { tos } = require("@grucloud/core/tos");
+} from "./GcpStorageCommon.js";
+import { buildLabel } from "../../GoogleCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpObject" });
+import { tos } from "@grucloud/core/tos.js";
 
-const findName = () => pipe([({ bucket, name }) => `${bucket}::${name}`]);
+const findName = () => pipe(({ bucket, name }) => `${bucket}::${name}`);
 const findId = () => get("id");
 const findTargetId = () => get("id");
 
 const objectPath = ({ bucket, name }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(bucket);
       assert(name);
     }),
-    () => `/${bucket}/o/${querystring.escape(name)}`,
-  ])();
+    () => `/${bucket}/o/${querystring.escape(name)}`
+  )();
 
-exports.GcpObject = ({ spec, config: configProvider }) => {
-  assert(spec);
-  assert(configProvider);
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "Bucket",
+        group: "storage",
+        ids: pipe(
+          () => live,
+          get("bucket"),
+          (bucket) => [
+            pipe(
+              lives.getByType({
+                type: "Bucket",
+                group: "storage",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.name"), bucket)),
+              get("id")
+            )(),
+          ]
+        )(),
+      },
+    ];
 
-  const { providerName } = configProvider;
-
-  const client = GoogleClient({
-    spec,
-    config: configProvider,
-    findTargetId,
-  });
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_STORAGE_BASE_URL,
-    url: "/b",
-    config: configProvider,
-  });
-
-  const axiosUpload = createAxiosMakerGoogle({
-    baseURL: GCP_STORAGE_BASE_URL,
-    config: configProvider,
-    contentType: "application/x-www-form-urlencoded",
-  });
-
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "Bucket",
-      group: "storage",
-      ids: pipe([
-        () => live,
-        get("bucket"),
-        (bucket) => [
-          pipe([
-            lives.getByType({
-              type: "Bucket",
-              group: "storage",
-              providerName,
-            }),
-            find(eq(get("live.name"), bucket)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
-    },
-  ];
-
-  const getBucket = ({ name, dependencies }) => {
-    assert(name);
-    const { bucket } = dependencies();
-    if (!bucket) {
-      throw {
-        code: 422,
-        message: `object '${name}' is missing the bucket dependency'`,
-      };
-    }
-    return bucket;
-  };
-
-  const getObject = tryCatch(
-    pipe([
+const getObject = ({ httpClient, config }) =>
+  tryCatch(
+    pipe(
       objectPath,
-      (path) =>
-        retryCallOnError({
-          name: `getObject ${path}`,
-          fn: () => axios.get(path),
-          config: configProvider,
-          isExpectedException: eq(get("response.status"), 404),
-        }),
-      get("data"),
-      tap((result) => {
-        //logger.debug(`getObject ${tos(result)}`);
+      (path) => ({
+        name: `getObject ${path}`,
+        fn: () => httpClient.get(path),
+        config,
+        isExpectedException: eq(get("response.status"), 404),
       }),
-    ]),
-    (error) => {
-      logError(`getObject`, error);
-      throw axiosErrorToJSON(error);
-    }
+      retryCallOnError,
+      get("data")
+    ),
+    rejectHttpError({ prefix: "getObject" })
   );
 
-  const getList = ({ resources = [] } = {}) =>
-    pipe([
-      () => resources,
-      tap(() => {
-        logger.debug(`getList #resources ${resources.length}`);
-      }),
-      map.pool(mapPoolSize, (resource) =>
-        pipe([
-          () => resource,
-          getBucket,
-          tryCatch(
-            pipe([
-              (bucket) =>
-                getObject({ bucket: bucket.name, name: resource.name }),
-            ]),
-            (error, params) => ({
-              error: convertError({
-                error,
-                procedure: "getObjects",
-                params,
-              }),
-            })
-          ),
-        ])()
-      ),
-      tap((result) => {
-        logger.debug(`getList #items ${result.length}`);
-      }),
-      filter(not(isEmpty)),
-      when(pipe([filter(get("error")), not(isEmpty)]), (objects) => {
-        const error = new Error("get object error");
-        error.status = 500;
-        error.objects = objects;
-        throw error;
-      }),
-      tap((result) => {
-        logger.debug(`getList result: ${tos(result)}`);
-      }),
-    ])();
-
-  const getByName = ({ name, dependencies, properties }) =>
-    pipe([
+const getByName =
+  ({ httpClient, config }) =>
+  ({ name, dependencies, properties }) =>
+    pipe(
       tap((obj) => {
         logger.debug(`getByName ${name}`);
         assert(properties);
       }),
       () => name,
       callProp("split", "::"),
-      ([bucket, name]) => getObject({ bucket, name }),
+      all({ bucket: first, name: get(1) }),
+      getObject({ httpClient, config }),
       tap((result) => {
         logger.debug(`getByName name: ${name}, result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
-  const getById = ({ id }) => getByName({ name: id });
+const putTo =
+  ({ client, url }) =>
+  (data) =>
+    client.put(url, data);
 
-  const isDownById = isDownByIdCore({ getById, getList, findId });
-
-  const create = ({ name, payload, dependencies }) =>
-    pipe([
+const create =
+  ({ httpClient, httpClientUpload, config }) =>
+  ({ name, payload, dependencies }) =>
+    pipe(
       tap((obj) => {
         logger.info(`create ${name}`);
         assert(name, "missing name");
         assert(dependencies().bucket, "missing bucket dependencies");
       }),
-      () =>
-        retryCallOnError({
-          name: `upload ${name} sessionId`,
-          fn: pipe([
-            () => payload.source,
-            md5FileBase64,
-            (md5Hash) =>
-              axios.request(
-                `/b/${
-                  dependencies().bucket.name
-                }/o?uploadType=resumable&name=${querystring.escape(
-                  payload.name
-                )}`,
-                {
-                  baseURL: GCP_STORAGE_UPLOAD_URL,
-                  method: "POST",
-                  data: {
-                    ...payload,
-                    metadata: buildLabel(configProvider),
-                    md5Hash,
-                  },
-                }
-              ),
-          ]),
-          config: configProvider,
-        }),
+      () => ({
+        name: `upload ${name} sessionId`,
+        fn: pipe(
+          () => payload.source,
+          md5FileBase64,
+          (md5Hash) =>
+            httpClient.request(
+              `/b/${
+                dependencies().bucket.name
+              }/o?uploadType=resumable&name=${querystring.escape(
+                payload.name
+              )}`,
+              {
+                baseURL: GCP_STORAGE_UPLOAD_URL,
+                method: "POST",
+                data: {
+                  ...payload,
+                  metadata: buildLabel(config),
+                  md5Hash,
+                },
+              }
+            )
+        ),
+        config,
+      }),
+      retryCallOnError,
       get("headers.location"),
-      (sessionUri) =>
-        retryCallOnError({
-          name: `upload ${name} content`,
-          fn: async () =>
-            axiosUpload.put(
-              sessionUri,
-              payload.content || (await fs.readFile(payload.source))
-            ),
-          config: configProvider,
-        }),
+      (sessionUri) => ({
+        name: `upload ${name} content`,
+        fn: pipe(
+          () => payload.content ?? fs.readFile(payload.source),
+          putTo({ client: httpClientUpload, url: sessionUri })
+        ),
+        config,
+      }),
+      retryCallOnError,
       get("data"),
       tap((obj) => {
         logger.info(`object created ${name}`);
-      }),
-    ])();
+      })
+    )();
 
-  const update = create;
-
-  const destroy = ({ live }) =>
-    pipe([
+const destroy =
+  ({ httpClient, config }) =>
+  ({ live }) =>
+    pipe(
       () => live,
       tryCatch(
-        pipe([
+        pipe(
           tap(({ bucket, name }) => {
             assert(bucket);
             assert(name);
             logger.info(`destroy object name: ${bucket}::${name}`);
           }),
           objectPath,
-          (path) =>
-            retryCallOnError({
-              name: `destroy object ${path}`,
-              fn: () => axios.delete(path),
-              config: configProvider,
-            }),
+          (path) => ({
+            name: `destroy object ${path}`,
+            fn: () => httpClient.delete(path),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap(() => {
             logger.debug(`destroyed object ${live.id}`);
-          }),
-        ]),
-        (error, { bucket, name }) => {
-          logError(`destroyed ${bucket}::${name}`, error);
-          throw axiosErrorToJSON(error);
-        }
-      ),
-    ])();
+          })
+        ),
+        pipe(
+          tap((error, { bucket, name }) =>
+            pipe(
+              () => ({ prefix: `destroyed ${bucket}::${name}`, error }),
+              logError
+            )()
+          ),
+          httpErrorToJSON,
+          (error) => Promise.reject(error)
+        )
+      )
+    )();
 
-  return {
+export const GcpObject = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  assign({
+    client: pipe(
+      ({ spec, config }) => ({ spec, config, findTargetId }),
+      GoogleClient
+    ),
+    httpClient: pipe(
+      ({ config }) => ({
+        baseURL: GCP_STORAGE_BASE_URL,
+        url: "/b",
+        config,
+      }),
+      createHttpClientGoogle
+    ),
+    httpClientUpload: pipe(
+      ({ config }) => ({
+        baseURL: GCP_STORAGE_BASE_URL,
+        config,
+        contentType: "application/x-www-form-urlencoded",
+      }),
+      createHttpClientGoogle
+    ),
+  }),
+  ({ client, httpClient, httpClientUpload, config }) => ({
     ...client,
     findName,
     findId,
-    create,
-    update,
-    destroy,
-    getByName,
-    findDependencies,
-  };
-};
+    create: create({ httpClient, httpClientUpload, config }),
+    update: create({ httpClient, httpClientUpload, config }),
+    destroy: destroy({ httpClient, config }),
+    getByName: getByName({ httpClient, config }),
+    findDependencies: findDependencies({ config }),
+  })
+);
 
-exports.isGcpObjectOurMinion = ({ resource, config }) => {
-  const { managedByKey, managedByValue } = config;
-  assert(managedByKey);
-  if (!resource) {
-    return;
-  }
-  const { metadata = {} } = resource;
-
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
-
-  const isMinion = Object.keys(metadata).some((key) =>
-    isGruLabel(key, metadata[key])
-  );
-
-  logger.debug(`isOurMinion: ${isMinion}`);
-  return isMinion;
-};
+export const isGcpObjectOurMinion = ({ resource, config }) =>
+  pipe(
+    tap(() => {
+      assert(config.managedByKey);
+    }),
+    () => resource,
+    switchCase(
+      Boolean,
+      pipe(
+        get("metadata", {}),
+        Object.entries,
+        some(
+          and(eq(first, config.managedByKey), eq(last, config.managedByValue))
+        ),
+        tap((isMinion) => {
+          logger.debug(`isOurMinion: ${isMinion}`);
+        })
+      ),
+      undefined
+    )
+  )();

@@ -1,140 +1,134 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  get,
-  tap,
-  tryCatch,
-  switchCase,
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
   eq,
-  not,
-  or,
   filter,
+  filterOut,
+  first,
+  flatMap,
+  flatten,
+  get,
+  identity,
+  isEmpty,
+  isIn,
+  isFunction,
+  map,
+  not,
+  objOf,
+  omit,
+  or,
+  pipe,
+  pluck,
   reduce,
   set,
-  omit,
-  assign,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isFunction,
-  includes,
-  pluck,
-  flatten,
-  isEmpty,
-  identity,
+  switchCase,
+  tap,
+  tryCatch,
   uniq,
+  unless,
   when,
-} = require("rubico/x");
-const os = require("os");
-const path = require("path");
-const fs = require("fs").promises;
-const yaml = require("js-yaml");
+} from "riocuru";
+import os from "node:os";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { load } from "@grucloud/yaml";
 
-const logger = require("@grucloud/core/logger")({ prefix: "K8sProvider" });
-const { tos } = require("@grucloud/core/tos");
-const CoreProvider = require("@grucloud/core/CoreProvider");
-const { compare, omitIfEmpty } = require("@grucloud/core/Common");
-const { shellRun } = require("@grucloud/core/utils/shellRun");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sProvider" });
+import { tos } from "@grucloud/core/tos.js";
+import CoreProvider from "@grucloud/core/CoreProvider.js";
+import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
+import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
-const {
+import {
   compareK8s,
   isOurMinion,
   findUser,
   inferNameNamespace,
   inferNameNamespaceLess,
-} = require("./K8sCommon");
-const { K8sUtils, toApiVersion } = require("./K8sUtils");
-const {
+} from "./K8sCommon.js";
+import { K8sUtils, toApiVersion } from "./K8sUtils.js";
+import {
   createResourceNamespaceless,
   createResourceNamespace,
-} = require("./K8sDumpster");
-const {
-  isOurMinionPersistentVolumeClaim,
-} = require("./K8sPersistentVolumeClaim");
+} from "./K8sDumpster.js";
+import { isOurMinionPersistentVolumeClaim } from "./K8sPersistentVolumeClaim.js";
 
 const cannotBeDeletedDefault =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
         assert(live);
       }),
       () => live,
       get("metadata.annotations"),
-      switchCase([
+      switchCase(
         eq(get(config.managedByKey), config.managedByValue),
-        () => false,
-        () => true,
-      ]),
-      tap((result) => {
-        //logger.debug(`cannotBeDeletedDefault ${live.metadata.name}: ${result}`);
-      }),
-    ])();
+        false,
+        true
+      )
+    )();
 
 const findDependenciesService = ({ live, lives, config }) =>
-  pipe([
+  pipe(
     () => live,
     get("spec.selector.matchLabels.app"),
     (label) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Service",
         }),
         pluck("live"),
         filter(eq(get("spec.selector.app"), label)),
-        pluck("metadata"),
-      ])(),
-  ])();
+        pluck("metadata")
+      )()
+  )();
 
 const findNamespace = get("metadata.namespace", "");
 
 const findDependenciesConfig = ({ live }) =>
-  pipe([
+  pipe(
     () => live,
     get("spec.template.spec.containers"),
     pluck("env"),
     flatten,
     pluck("valueFrom"),
     pluck("configMapKeyRef"),
-    filter(not(isEmpty)),
-    tap((xxx) => {
-      assert(true);
-    }),
+    filterOut(isEmpty),
+
     pluck("name"),
     uniq,
-    map((name) => ({ name, namespace: findNamespace(live) })),
-  ])();
+    map((name) => ({ name, namespace: findNamespace(live) }))
+  )();
 
-const resourceKey = pipe([
+const resourceKey = pipe(
   tap((resource) => {
     assert(resource.providerName);
     assert(resource.type);
     assert(resource.name);
   }),
   ({ providerName, type, properties, name, id }) =>
-    `${providerName}${type}::${name || id}`,
-  tap((params) => {
-    assert(true);
-  }),
-]);
+    `${providerName}${type}::${name ?? id}`
+);
 
-const fnSpecs = pipe([
+export const fnSpecs = pipe(
   () => [
     // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#apiservice-v1-apiregistration-k8s-io
     {
       type: "APIService",
       inferName: inferNameNamespaceLess,
-      Client: ({ config, spec }) =>
-        createResourceNamespaceless({
-          baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/apiservices`,
-          configKey: "apiService",
-          apiVersion: "apiregistration.k8s.io/v1",
-          kind: "APIService",
-        })({ config, spec }),
+      Client: createResourceNamespaceless({
+        baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/apiservices`,
+        configKey: "apiService",
+        apiVersion: "apiregistration.k8s.io/v1",
+        kind: "APIService",
+      }),
     },
     {
       type: "ConfigMap",
@@ -189,22 +183,19 @@ const fnSpecs = pipe([
         findDependencies: ({ live, lives }) => [
           {
             type: "ClusterRole",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("roleRef.name"),
-              (name) => [{ name, namespace: findNamespace(live) }],
-            ])(),
+              (name) => [{ name, namespace: findNamespace(live) }]
+            )(),
           },
           {
             type: "ServiceAccount",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("subjects"),
-              filter(eq(get("kind"), "ServiceAccount")),
-              tap((xxx) => {
-                assert(true);
-              }),
-            ])(),
+              filter(eq(get("kind"), "ServiceAccount"))
+            )(),
           },
         ],
       }),
@@ -300,87 +291,84 @@ const fnSpecs = pipe([
       ],
       compare: compareK8s({
         filterTarget: () =>
-          pipe([
-            assign({
-              spec: pipe([
-                get("spec"),
-                assign({
-                  template: pipe([
-                    get("template"),
-                    assign({
-                      spec: pipe([
-                        get("spec"),
-                        when(
-                          get("volumes"),
-                          assign({
-                            volumes: pipe([
-                              get("volumes"),
-                              map(
-                                pipe([
-                                  when(
-                                    get("configMap"),
-                                    defaultsDeep({
-                                      configMap: { defaultMode: 420 },
-                                    })
-                                  ),
-                                  when(
-                                    get("secret"),
-                                    defaultsDeep({
-                                      secret: { defaultMode: 420 },
-                                    })
-                                  ),
-                                ])
-                              ),
-                            ]),
-                          })
-                        ),
+          assign({
+            spec: pipe(
+              get("spec"),
+              assign({
+                template: pipe(
+                  get("template"),
+                  assign({
+                    spec: pipe(
+                      get("spec"),
+                      when(
+                        get("volumes"),
                         assign({
-                          containers: pipe([
-                            get("containers"),
+                          volumes: pipe(
+                            get("volumes"),
                             map(
-                              pipe([
-                                omitIfEmpty(["env"]),
+                              pipe(
                                 when(
-                                  get("volumeMounts"),
-                                  assign({
-                                    volumeMounts: pipe([
-                                      get("volumeMounts"),
-                                      map(
-                                        when(
-                                          eq(get("readOnly"), false),
-                                          omit(["readOnly"])
-                                        )
-                                      ),
-                                    ]),
+                                  get("configMap"),
+                                  defaultsDeep({
+                                    configMap: { defaultMode: 420 },
                                   })
                                 ),
                                 when(
-                                  get("ports"),
-                                  assign({
-                                    ports: pipe([
-                                      get("ports"),
-                                      map(defaultsDeep({ protocol: "TCP" })),
-                                    ]),
+                                  get("secret"),
+                                  defaultsDeep({
+                                    secret: { defaultMode: 420 },
                                   })
-                                ),
-                                defaultsDeep({
-                                  imagePullPolicy: "IfNotPresent",
-                                  resources: {},
-                                  terminationMessagePath:
-                                    "/dev/termination-log",
-                                  terminationMessagePolicy: "File",
-                                }),
-                              ])
-                            ),
-                          ]),
-                        }),
-                      ]),
-                    }),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                                )
+                              )
+                            )
+                          ),
+                        })
+                      ),
+                      assign({
+                        containers: pipe(
+                          get("containers"),
+                          map(
+                            pipe(
+                              omitIfEmpty(["env"]),
+                              when(
+                                get("volumeMounts"),
+                                assign({
+                                  volumeMounts: pipe(
+                                    get("volumeMounts"),
+                                    map(
+                                      when(
+                                        eq(get("readOnly"), false),
+                                        omit(["readOnly"])
+                                      )
+                                    )
+                                  ),
+                                })
+                              ),
+                              when(
+                                get("ports"),
+                                assign({
+                                  ports: pipe(
+                                    get("ports"),
+                                    map(defaultsDeep({ protocol: "TCP" }))
+                                  ),
+                                })
+                              ),
+                              defaultsDeep({
+                                imagePullPolicy: "IfNotPresent",
+                                resources: {},
+                                terminationMessagePath: "/dev/termination-log",
+                                terminationMessagePolicy: "File",
+                              })
+                            )
+                          )
+                        ),
+                      })
+                    ),
+                  })
+                ),
+              })
+            ),
+          }),
       }),
       Client: ({ config, spec }) =>
         createResourceNamespace({
@@ -424,55 +412,42 @@ const fnSpecs = pipe([
         apiVersion: "networking.k8s.io/v1",
         kind: "Ingress",
         cannotBeDeleted: cannotBeDeletedDefault,
-        isInstanceUp: pipe([
+        isInstanceUp: pipe(
           get("status"),
           tap((status) => {
             logger.debug(`isInstanceUp ingress status: ${tos(status)}`);
           }),
           get("loadBalancer.ingress"),
           first,
-          not(isEmpty),
-        ]),
+          not(isEmpty)
+        ),
         findDependencies: ({ live }) => [
           {
             type: "Service",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("spec.rules"),
               tap((rules) => {
                 logger.debug(`ingress findDependencies ${rules}`);
               }),
+              flatMap(get("http.paths", [])),
+              pluck("backend"),
               map(
-                pipe([
-                  pluck("paths"),
-                  flatten,
-                  get("backend"),
-                  switchCase([
+                all({
+                  // service.name for minikube, serviceName for EKS
+                  name: switchCase(
                     get("service.name"),
-                    pipe([
-                      // for minikube
-                      get("service.name"),
-                      (name) => [{ name, namespace: findNamespace(live) }],
-                    ]),
-                    pipe([
-                      // EKS
-                      get("serviceName"),
-                      (name) => [
-                        {
-                          name,
-                          namespace: findNamespace(live),
-                        },
-                      ],
-                    ]),
-                  ]),
-                ])
+                    get("service.name"),
+                    get("serviceName")
+                  ),
+                  namespace: () => findNamespace(live),
+                })
               ),
-              flatten,
-              filter(not(isEmpty)),
+              filter(get("name")),
               tap((results) => {
                 logger.debug(`ingress findDependencies ${tos(results)}`);
-              }),
-            ])(),
+              })
+            )(),
           },
         ],
       }),
@@ -518,27 +493,25 @@ const fnSpecs = pipe([
         apiVersion: "v1",
         kind: "Namespace",
         cannotBeDeleted: () =>
-          pipe([
+          pipe(
             get("metadata.name", ""),
-            or([
-              (name) => name.startsWith("default"),
-              (name) => name.startsWith("kube"),
-            ]),
-          ]),
+            or(
+              callProp("startsWith", "default"),
+              callProp("startsWith", "kube")
+            )
+          ),
       }),
       //TODO use compareK8s
       compare: compare({
-        filterTarget: () => pipe([omit(["apiVersion", "kind"])]),
+        filterTarget: () => omit(["apiVersion", "kind"]),
         filterLive: () =>
-          pipe([
-            omit([
-              "spec",
-              "metadata.uid",
-              "metadata.resourceVersion",
-              "metadata.creationTimestamp",
-              "metadata.labels",
-              "status",
-            ]),
+          omit([
+            "spec",
+            "metadata.uid",
+            "metadata.resourceVersion",
+            "metadata.creationTimestamp",
+            "metadata.labels",
+            "status",
           ]),
       }),
     },
@@ -575,8 +548,7 @@ const fnSpecs = pipe([
         configKey: "persistentVolume",
         apiVersion: "v1",
         kind: "PersistentVolume",
-        isInstanceUp: (instance) =>
-          includes(get("status.phase")(instance))(["Available", "Bound"]),
+        isInstanceUp: pipe(get("status.phase"), isIn(["Available", "Bound"])),
       }),
     },
     {
@@ -594,33 +566,29 @@ const fnSpecs = pipe([
         },
       },
       inferName: inferNameNamespace,
-      Client: ({ config, spec }) =>
-        createResourceNamespace({
-          baseUrl: ({ namespace, apiVersion }) =>
-            `/api/${apiVersion}/namespaces/${namespace}/persistentvolumeclaims`,
-          pathList: ({ apiVersion }) =>
-            `/api/${apiVersion}/persistentvolumeclaims`,
-          configKey: "secret",
-          apiVersion: "v1",
-          kind: "PersistentVolumeClaim",
-          findDependencies: ({ live, lives }) => [
-            {
-              type: "PersistentVolume",
-              ids: pipe([
-                () => live,
-                tap((xxx) => {
-                  logger.debug(``, lives);
-                }),
-                get("spec.volumeName"),
-                (volumeName) => [{ namespace: "default", name: volumeName }],
-                filter(not(isEmpty)),
-                tap((xxx) => {
-                  assert(true);
-                }),
-              ])(),
-            },
-          ],
-        })({ config, spec }),
+      Client: createResourceNamespace({
+        baseUrl: ({ namespace, apiVersion }) =>
+          `/api/${apiVersion}/namespaces/${namespace}/persistentvolumeclaims`,
+        pathList: ({ apiVersion }) =>
+          `/api/${apiVersion}/persistentvolumeclaims`,
+        configKey: "secret",
+        apiVersion: "v1",
+        kind: "PersistentVolumeClaim",
+        findDependencies: ({ live, lives }) => [
+          {
+            type: "PersistentVolume",
+            ids: pipe(
+              () => live,
+              tap((xxx) => {
+                logger.debug(``, lives);
+              }),
+              get("spec.volumeName"),
+              (volumeName) => [{ namespace: "default", name: volumeName }],
+              filterOut(isEmpty)
+            )(),
+          },
+        ],
+      }),
       isOurMinion: isOurMinionPersistentVolumeClaim,
     },
     {
@@ -668,59 +636,56 @@ const fnSpecs = pipe([
         findDependencies: ({ live, lives }) => [
           {
             type: "ReplicaSet",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("metadata.ownerReferences"),
               filter(eq(get("kind"), "ReplicaSet")),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
           {
             type: "StatefulSet",
-            ids: pipe([
+            ids: pipe(
               tap(() => {
                 logger.debug(`${lives}`);
               }),
               () => live,
               get("metadata.ownerReferences"),
               filter(eq(get("kind"), "StatefulSet")),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
           {
             type: "ConfigMap",
-            ids: pipe([
-              tap(() => {
-                assert(true);
-              }),
+            ids: pipe(
               () => live,
               get("spec.volumes"),
               filter(get("configMap")),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
           {
             type: "Secret",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("spec.volumes"),
               filter(get("secret")),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
           {
             type: "PersistentVolumeClaim",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("spec.volumes"),
               filter(get("persistentVolumeClaim")),
-              map(get("persistentVolumeClaim.claimName")),
-              filter(not(isEmpty)),
+              pluck("persistentVolumeClaim.claimName"),
+              filterOut(isEmpty),
               map((name) => ({
                 name,
                 namespace: findNamespace(live),
-              })),
-            ])(),
+              }))
+            )(),
           },
         ],
       }),
@@ -793,11 +758,11 @@ const fnSpecs = pipe([
         findDependencies: ({ live }) => [
           {
             type: "Role",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("roleRef.name"),
-              (name) => [{ name, namespace: findNamespace(live) }],
-            ])(),
+              (name) => [{ name, namespace: findNamespace(live) }]
+            )(),
           },
         ],
       }),
@@ -824,27 +789,26 @@ const fnSpecs = pipe([
         filterAll:
           () =>
           ({ live, target }) =>
-            pipe([
+            pipe(
               () => ({ live, target }),
               set(
                 "live.data",
-                pipe([
+                pipe(
                   () => live,
                   get("data", {}),
                   map.entries(([key, value]) => [
                     key,
-                    pipe([
+                    pipe(
                       () => target,
                       get("data", {}),
-                      // Cannnot use rubico 'get' because the key may contain a dot
-                      (data) => data[key],
-                      switchCase([isEmpty, identity, () => value]),
-                    ])(),
-                  ]),
-                ])()
+                      get([key]),
+                      unless(isEmpty, () => value)
+                    )(),
+                  ])
+                )()
               ),
-              omitIfEmpty(["live.data", "target.data"]),
-            ])(),
+              omitIfEmpty(["live.data", "target.data"])
+            )(),
       }),
     },
     {
@@ -856,7 +820,7 @@ const fnSpecs = pipe([
         },
       },
       compare: compareK8s({
-        filterAll: () => pipe([omit(["spec.clusterIP", "spec.type"])]),
+        filterAll: () => omit(["spec.clusterIP", "spec.type"]),
       }),
       omitProperties: ["spec.clusterIPs", "spec.externalTrafficPolicy"],
       propertiesDefault: {
@@ -886,6 +850,8 @@ const fnSpecs = pipe([
         namespace: {
           type: "Namespace",
         },
+        // The AWS role that the pods assume: { name: "my-role", provider: "aws" }
+        role: { type: "Role", group: "IAM", providerType: "aws" },
       },
       inferName: inferNameNamespace,
       Client: createResourceNamespace({
@@ -899,11 +865,11 @@ const fnSpecs = pipe([
         findDependencies: ({ live }) => [
           {
             type: "Secret",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("secrets"),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
         ],
       }),
@@ -984,11 +950,11 @@ const fnSpecs = pipe([
         findDependencies: ({ live, lives }) => [
           {
             type: "Deployment",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("metadata.ownerReferences"),
-              map(({ name }) => ({ name, namespace: findNamespace(live) })),
-            ])(),
+              map(({ name }) => ({ name, namespace: findNamespace(live) }))
+            )(),
           },
         ],
       }),
@@ -1008,23 +974,14 @@ const fnSpecs = pipe([
       }),
     },
   ],
-  map(defaultsDeep({ resourceKey, isOurMinion, compare: compareK8s() })),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  map(defaultsDeep({ resourceKey, isOurMinion, compare: compareK8s() }))
+);
 
 const readKubeConfig = ({
   kubeConfigFile = path.resolve(os.homedir(), ".kube/config"),
 }) =>
   tryCatch(
-    pipe([
-      () => fs.readFile(kubeConfigFile, "utf-8"),
-      yaml.load,
-      tap((kubeConfig) => {
-        //logger.info(tos(kubeConfig));
-      }),
-    ]),
+    pipe(() => fs.readFile(kubeConfigFile, "utf-8"), load),
     (error) => {
       logger.error(
         `Cannot read kube config file: ${kubeConfigFile}, error: ${error}`
@@ -1034,34 +991,29 @@ const readKubeConfig = ({
   )();
 
 //AWS EKS
-const getAuthTokenExec = pipe([
+const getAuthTokenExec = pipe(
   get("exec"),
   ({ command, args }) => `${command} ${args.join(" ")}`,
   shellRun,
   JSON.parse,
-  get("status.token"),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  get("status.token")
+);
 
 //GCP GKE
-const getAuthTokenAuthProvider = pipe([
+const getAuthTokenAuthProvider = pipe(
   get("auth-provider.config"),
   (cmd) => `${cmd["cmd-path"]} ${cmd["cmd-args"]}`,
   shellRun,
   JSON.parse,
-  get("credential.access_token"),
-]);
+  get("credential.access_token")
+);
 
 const getAuthToken = ({ kubeConfig }) =>
-  pipe([
+  pipe(
     () => kubeConfig,
     findUser,
-    tap((params) => {
-      assert(true);
-    }),
-    switchCase([
+
+    switchCase(
       // GCP GKE
       get("auth-provider.config"),
       getAuthTokenAuthProvider,
@@ -1071,142 +1023,143 @@ const getAuthToken = ({ kubeConfig }) =>
       // Azure AKS
       get("token"),
       get("token"),
-      () => {
-        logger.error(`getAuthToken: cannot get token`);
-        return undefined;
-      },
-    ]),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+      pipe(
+        tap(() => {
+          logger.error(`getAuthToken: cannot get token`);
+        }),
+        () => undefined
+      )
+    )
+  )();
 
 const providerType = "k8s";
 
-const getListHof = ({ getList, spec }) =>
-  tryCatch(getList, (error, params) =>
-    pipe([
-      () => {
-        throw error;
-      },
-    ])()
-  );
+const getListHof = ({ getList, spec }) => getList;
 
-exports.K8sProvider = ({
+const manifestToSpec = (manifests = []) =>
+  pipe(
+    tap(() => {
+      logger.info(`manifestToSpec ${manifests.length}`);
+    }),
+    () => manifests,
+    filter(eq(get("kind"), "CustomResourceDefinition")),
+    pluck("spec"),
+    map(({ names, scope, versions, group }) =>
+      switchCase(
+        eq(() => scope, "Namespaced"),
+        () => ({
+          type: names.kind,
+          inferName: inferNameNamespace,
+          dependsOn: ["Namespace", "CustomResourceDefinition"],
+          Client: createResourceNamespace({
+            baseUrl: ({ namespace, apiVersion }) =>
+              `/apis/${apiVersion}/namespaces/${namespace}/${names.plural}`,
+            pathList: ({ apiVersion }) => `/apis/${apiVersion}/${names.plural}`,
+            configKey: names.singular,
+            apiVersion: toApiVersion({ group, versions }),
+            kind: names.kind,
+          }),
+          isOurMinion,
+          compare: compareK8s(),
+        }),
+        () => ({
+          type: names.kind,
+          inferName: inferNameNamespaceLess,
+          dependsOn: ["CustomResourceDefinition"],
+          Client: createResourceNamespaceless({
+            baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/${names.plural}`,
+            configKey: names.singular,
+            apiVersion: toApiVersion({ group, versions }),
+            kind: names.kind,
+          }),
+          isOurMinion,
+          compare: compareK8s(),
+        })
+      )()
+    ),
+    tap(() => {
+      logger.info("manifestToSpec ");
+    })
+  )();
+
+export const K8sProvider = ({
   name = providerType,
   manifests = [],
   stage = "dev",
   config,
   configs = [],
   ...other
-}) => {
-  config && assert(isFunction(config), "config must be a function");
-
-  //TODO use common mergedConfig
-  const mergeConfig = ({ config, configs }) =>
-    pipe([
-      () => [...configs, config],
-      filter((x) => x),
-      reduce((acc, config) => defaultsDeep(config(acc))(acc), {
-        stage,
-        accessToken: () => accessToken,
-        kubeConfig: () => {
-          assert(kubeConfig, "kubeConfig not set, provider not started");
-          return kubeConfig;
-        },
-      }),
-      tap((merged) => {
-        //logger.info(`mergeConfig : ${tos(merged)}`);
-      }),
-    ])();
-
-  let mergedConfig = mergeConfig({ config, configs });
-
-  const info = () => mergedConfig;
-
-  let accessToken;
-  let kubeConfig;
-
-  const start = pipe([
+}) =>
+  pipe(
     tap(() => {
-      logger.info("start k8s");
+      assert(
+        or(
+          not(() => config),
+          () => isFunction(config)
+        )(),
+        "config must be a function"
+      );
     }),
-    () =>
-      readKubeConfig({
-        kubeConfigFile: mergedConfig.kubeConfigFile,
-      }),
-    switchCase([
-      isEmpty,
-      () => {},
-      pipe([
-        tap((newKubeConfig) => {
-          kubeConfig = newKubeConfig;
-        }),
-        (kubeConfig) => getAuthToken({ kubeConfig }),
-        (token) => {
-          logger.info(`start set accessToken to ${token}`);
-          accessToken = token;
-        },
-      ]),
-    ]),
-  ]);
-
-  const manifestToSpec = (manifests = []) =>
-    pipe([
-      tap(() => {
-        logger.info(`manifestToSpec ${manifests.length}`);
-      }),
-      () => manifests,
-      filter(eq(get("kind"), "CustomResourceDefinition")),
-      map(get("spec")),
-      map(({ names, scope, versions, group }) =>
-        switchCase([
-          () => scope === "Namespaced",
-          () => ({
-            type: names.kind,
-            inferName: inferNameNamespace,
-            dependsOn: ["Namespace", "CustomResourceDefinition"],
-            Client: createResourceNamespace({
-              baseUrl: ({ namespace, apiVersion }) =>
-                `/apis/${apiVersion}/namespaces/${namespace}/${names.plural}`,
-              pathList: ({ apiVersion }) =>
-                `/apis/${apiVersion}/${names.plural}`,
-              configKey: names.singular,
-              apiVersion: toApiVersion({ group, versions }),
-              kind: names.kind,
-            }),
-            isOurMinion,
-            compare: compareK8s(),
+    // Set by start and read later: assign copies its input, so what changes is kept in one shared object.
+    () => ({ session: { accessToken: undefined, kubeConfig: undefined } }),
+    assign({
+      //TODO use common mergedConfig
+      mergedConfig: ({ session }) =>
+        pipe(
+          () => [...configs, config],
+          filter(identity),
+          reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
+            stage,
+            accessToken: () => session.accessToken,
+            kubeConfig: () =>
+              pipe(
+                tap(() => {
+                  assert(
+                    session.kubeConfig,
+                    "kubeConfig not set, provider not started"
+                  );
+                }),
+                () => session.kubeConfig
+              )(),
+          })
+        )(),
+    }),
+    assign({
+      start: ({ mergedConfig, session }) =>
+        pipe(
+          tap(() => {
+            logger.info("start k8s");
           }),
           () => ({
-            type: names.kind,
-            inferName: inferNameNamespaceLess,
-            dependsOn: ["CustomResourceDefinition"],
-            Client: createResourceNamespaceless({
-              baseUrl: ({ apiVersion }) =>
-                `/apis/${apiVersion}/${names.plural}`,
-              configKey: names.singular,
-              apiVersion: toApiVersion({ group, versions }),
-              kind: names.kind,
-            }),
-            isOurMinion,
-            compare: compareK8s(),
+            kubeConfigFile: mergedConfig.kubeConfigFile,
           }),
-        ])()
-      ),
-      tap((xxx) => {
-        logger.info("manifestToSpec ");
-      }),
-    ])();
-
-  return CoreProvider({
-    ...other,
-    type: providerType,
-    name,
-    makeConfig: () => mergedConfig,
-    fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
-    start,
-    info,
-    getListHof,
-  });
-};
+          readKubeConfig,
+          switchCase(
+            isEmpty,
+            undefined,
+            pipe(
+              tap((newKubeConfig) => {
+                session.kubeConfig = newKubeConfig;
+              }),
+              objOf("kubeConfig"),
+              getAuthToken,
+              tap((token) => {
+                logger.info(`start has accessToken: ${!!token}`);
+                session.accessToken = token;
+              })
+            )
+          )
+        ),
+    }),
+    ({ mergedConfig, start }) => ({
+      ...other,
+      type: providerType,
+      name,
+      makeConfig: () => mergedConfig,
+      fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
+      start,
+      info: () => mergedConfig,
+      getListHof,
+    }),
+    CoreProvider
+  )();

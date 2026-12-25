@@ -3,6 +3,7 @@
   "version": "13.0.0-alpha.0",
   "description": "GruCloud Test Runner",
   "main": "index.js",
+  "type": "module",
   "private": true,
   "bin": {
     "gc-test": "./TestRunnerApp.js"
@@ -11,7 +12,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "mocha './test/*.test.js'",
+    "test": "node --test --test-timeout=300000 './test/*.test.js'",
     "start": "node ./TestRunnerApp.js  -i ../../../examples/aws -c 'gc p'",
     "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'"
   },
@@ -30,14 +31,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
-    "commander": "10.0.1",
-    "rubico": "1.9.6",
-    "shelljs": "0.8.5",
-    "spinnies": "0.5.1",
-    "winston": "3.8.2"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0",
-    "mocha-junit-reporter": "2.2.0"
+    "@grucloud/commander": "^13.2.5",
+    "@grucloud/spinnies": "^13.2.5",
+    "riocuru": "0.10.4"
   }
 }

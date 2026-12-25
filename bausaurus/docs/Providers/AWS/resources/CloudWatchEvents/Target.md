@@ -85,8 +85,8 @@ exports.createResources = () => [
 
 - [simple example](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudWatchEvent/event)
 - [s3-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/S3/s3-eventbridge)
-- [eventbridge-sfn-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/S3/serverless-patterns/eventbridge-sfn-terraform)
-- [sfn-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/S3/serverless-patterns/sfn-eventbridge)
+- [eventbridge-sfn-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudWatchEvent/eventbridge-sfn-terraform)
+- [sfn-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-eventbridge)
 
 ## List
 

@@ -1,19 +1,23 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Organisations", async function () {
-  it("Account", () =>
-    pipe([
+describe("Organisations", function () {
+  it(
+    "Account",
+    pipe(
       () => ({
         groupType: "Organisations::Account",
         livesNotFound: ({ config }) => [{ AccountId: "123456789012" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Organisation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Organisation",
+    pipe(
       () => ({
         groupType: "Organisations::Organisation",
         livesNotFound: ({ config }) => [{}],
@@ -21,26 +25,32 @@ describe("Organisations", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("OrganisationalUnit", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganisationalUnit",
+    pipe(
       () => ({
         groupType: "Organisations::OrganisationalUnit",
         livesNotFound: ({ config }) => [{ Id: "ou-941x-2jykk4x1" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Policy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Policy",
+    pipe(
       () => ({
         groupType: "Organisations::Policy",
         livesNotFound: ({ config }) => [{ PolicyId: "p-783rdhim" }],
       }),
-      awsResourceTest,
-    ])());
-  it("PolicyAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PolicyAttachment",
+    pipe(
       () => ({
         groupType: "Organisations::PolicyAttachment",
         livesNotFound: ({ config }) => [
@@ -49,10 +59,12 @@ describe("Organisations", async function () {
         //TODO
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Root", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Root",
+    pipe(
       () => ({
         groupType: "Organisations::Root",
         livesNotFound: ({ config }) => [{}],
@@ -60,6 +72,7 @@ describe("Organisations", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

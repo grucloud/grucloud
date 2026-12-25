@@ -1,51 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TemplateName }) => {
     assert(TemplateName);
   }),
-  pick(["TemplateName"]),
-]);
+  pick(["TemplateName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2EmailTemplate = () => ({
+export const SESV2EmailTemplate = () => ({
   type: "EmailTemplate",
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("TemplateName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("TemplateName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TemplateName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getEmailTemplate-property
   getById: {
@@ -57,17 +56,17 @@ exports.SESV2EmailTemplate = () => ({
   getList: {
     method: "listEmailTemplates",
     getParam: "TemplatesMetadata",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createEmailTemplate-property
   create: {
     method: "createEmailTemplate",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#updateEmailTemplate-property
   update: {
     method: "updateEmailTemplate",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteEmailTemplate-property
   destroy: {
@@ -81,5 +80,5 @@ exports.SESV2EmailTemplate = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

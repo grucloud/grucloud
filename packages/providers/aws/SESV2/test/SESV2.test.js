@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SESV2", async function () {
-  it("ConfigurationSet", () =>
-    pipe([
+describe("SESV2", function () {
+  it(
+    "ConfigurationSet",
+    pipe(
       () => ({
         groupType: "SESV2::ConfigurationSet",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ConfigurationSetEventDestination", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ConfigurationSetEventDestination",
+    pipe(
       () => ({
         groupType: "SESV2::ConfigurationSetEventDestination",
         livesNotFound: ({ config }) => [
@@ -27,10 +31,12 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ContactList", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ContactList",
+    pipe(
       () => ({
         groupType: "SESV2::ContactList",
         livesNotFound: ({ config }) => [
@@ -39,10 +45,12 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DedicatedIp", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DedicatedIp",
+    pipe(
       () => ({
         groupType: "SESV2::DedicatedIp",
         livesNotFound: ({ config }) => [
@@ -52,10 +60,12 @@ describe("SESV2", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("DedicatedIpPool", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DedicatedIpPool",
+    pipe(
       () => ({
         groupType: "SESV2::DedicatedIpPool",
         livesNotFound: ({ config }) => [
@@ -64,10 +74,12 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("EmailIdentity", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "EmailIdentity",
+    pipe(
       () => ({
         groupType: "SESV2::EmailIdentity",
         livesNotFound: ({ config }) => [
@@ -76,10 +88,12 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("EmailTemplate", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "EmailTemplate",
+    pipe(
       () => ({
         groupType: "SESV2::EmailTemplate",
         livesNotFound: ({ config }) => [
@@ -88,6 +102,7 @@ describe("SESV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

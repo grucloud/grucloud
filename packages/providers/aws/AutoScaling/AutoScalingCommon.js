@@ -1,22 +1,31 @@
-const assert = require("assert");
-const { map, pipe, tap, get, filter, pick, not, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  filterOut,
+  get,
+  map,
+  objOf,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-exports.compare = compareAws({
-  getLiveTags: pipe([
+export const compare = compareAws({
+  getLiveTags: pipe(
     get("Tags", []),
-    filter(not(eq(get("Key"), "AmazonECSManaged"))),
-    map(pick(["Key", "Value"])),
-  ]),
+    filterOut(eq(get("Key"), "AmazonECSManaged")),
+    map(pick(["Key", "Value"]))
+  ),
 });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#createOrUpdateTags-property
-exports.tagResource =
+export const tagResource =
   ({ ResourceType, property }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(live);
@@ -28,19 +37,17 @@ exports.tagResource =
           ResourceId: live[property],
         })
       ),
-      tap((params) => {
-        assert(true);
-      }),
-      (Tags) => ({ Tags }),
-      endpoint().createOrUpdateTags,
-    ]);
+
+      objOf("Tags"),
+      endpoint().createOrUpdateTags
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#deleteTags-property
-exports.untagResource =
+export const untagResource =
   ({ ResourceType, property }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(live);
@@ -50,6 +57,6 @@ exports.untagResource =
         ResourceType,
         ResourceId: live[property],
       })),
-      (Tags) => ({ Tags }),
-      endpoint().deleteTags,
-    ]);
+      objOf("Tags"),
+      endpoint().deleteTags
+    );

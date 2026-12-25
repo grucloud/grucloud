@@ -1,10 +1,8 @@
-const assert = require("assert");
-const { tap, pipe, eq, get, omit } = require("rubico");
-const { when } = require("rubico/x");
+import { eq, get, omit, pipe, when } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -13,28 +11,19 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      (Tags) => ({ ResourceArn: id, Tags }),
-      endpoint().tagResource,
-    ]);
+    pipe((Tags) => ({ ResourceArn: id, Tags }), endpoint().tagResource);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
-      (TagKeys) => ({ ResourceArn: id, TagKeys }),
-      endpoint().untagResource,
-    ]);
+    pipe((TagKeys) => ({ ResourceArn: id, TagKeys }), endpoint().untagResource);
 
 // put it in decorate
-exports.omitEncryptionConfiguration = when(
+export const omitEncryptionConfiguration = when(
   eq(get("EncryptionConfiguration.Type"), "AWS_OWNED_KMS_KEY"),
   omit(["EncryptionConfiguration"])
 );

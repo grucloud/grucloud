@@ -1,52 +1,58 @@
-const assert = require("assert");
-const {
-  map,
-  tap,
-  pipe,
-  get,
-  pick,
-  assign,
-  switchCase,
-  eq,
+import assert from "node:assert";
+import {
+  all,
   and,
-} = require("rubico");
-const {
-  pluck,
-  unless,
-  isEmpty,
-  first,
-  when,
   append,
-  identity,
+  assign,
+  callProp,
+  eq,
   find,
+  first,
+  get,
+  identity,
+  isEmpty,
   last,
-} = require("rubico/x");
-const {
+  map,
+  maxBy,
+  objOf,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import createLogger from "@grucloud/core/logger.js";
+import {
   createEndpoint,
   compareAws,
   replaceRegion,
   replaceRegionAll,
   replaceOwner,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const createEC2 = () => createEndpoint("ec2", "EC2");
-exports.createEC2 = createEC2;
+const logger = createLogger({ prefix: "EC2Common" });
 
-const getTargetTags = pipe([get("TagSpecifications"), first, get("Tags")]);
+const createEC2 = () =>
+  createEndpoint({ packageName: "ec2", entryPoint: "EC2" });
+export { createEC2 };
 
-exports.compareEC2 = compareAws({
+const getTargetTags = pipe(get("TagSpecifications"), first, get("Tags"));
+
+export const compareEC2 = compareAws({
   getTargetTags,
   omitTargetKey: "TagSpecifications",
 });
 
-exports.buildAvailabilityZone = pipe([
+export const buildAvailabilityZone = pipe(
   get("AvailabilityZone"),
   last,
-  (az) => () => "`${config.region}" + az + "`",
-]);
+  (az) => () => "`${config.region}" + az + "`"
+);
 
-exports.findDefaultWithVpcDependency = ({ resources, dependencies }) =>
-  pipe([
+export const findDefaultWithVpcDependency = ({ resources, dependencies }) =>
+  pipe(
     tap(() => {
       assert(resources);
       assert(dependencies);
@@ -54,59 +60,56 @@ exports.findDefaultWithVpcDependency = ({ resources, dependencies }) =>
     }),
     () => resources,
     find(
-      and([
+      and(
         get("isDefault"),
-        eq(get("live.VpcId"), get("vpc.live.VpcId")(dependencies)),
-      ])
-    ),
-  ])();
+        eq(get("live.VpcId"), pipe(dependencies, get("vpc.live.VpcId")))
+      )
+    )
+  )();
 
-exports.replacePeeringInfo = ({ resourceType, providerConfig }) =>
-  pipe([
+export const replacePeeringInfo = ({ resourceType, providerConfig }) =>
+  pipe(
     get(resourceType),
     assign({
-      OwnerId: pipe([get("OwnerId"), replaceOwner({ providerConfig })]),
-      Region: pipe([get("Region"), replaceRegionAll({ providerConfig })]),
-    }),
-  ]);
+      OwnerId: pipe(get("OwnerId"), replaceOwner({ providerConfig })),
+      Region: pipe(get("Region"), replaceRegionAll({ providerConfig })),
+    })
+  );
 
-exports.assignIpamRegion = ({ providerConfig }) =>
+export const assignIpamRegion = ({ providerConfig }) =>
   assign({
-    IpamRegion: pipe([get("IpamRegion"), replaceRegion({ providerConfig })]),
+    IpamRegion: pipe(get("IpamRegion"), replaceRegion({ providerConfig })),
   });
 
-exports.getResourceNameFromTag =
+export const getResourceNameFromTag =
   () =>
   ({ Tags }) =>
-    pipe([
+    pipe(
       () => Tags,
       find(eq(get("Key"), "Name")),
       when(
         isEmpty,
-        pipe([
-          () => Tags,
-          find(eq(get("Key"), "aws:cloudformation:logical-id")),
-        ])
+        pipe(() => Tags, find(eq(get("Key"), "aws:cloudformation:logical-id")))
       ),
-      get("Value"),
-    ])();
+      get("Value")
+    )();
 
-exports.findDependenciesVpc = ({ live }) => ({
+export const findDependenciesVpc = ({ live }) => ({
   type: "Vpc",
   group: "EC2",
   ids: [live.VpcId],
 });
 
-exports.findDependenciesSubnet = ({ live }) => ({
+export const findDependenciesSubnet = ({ live }) => ({
   type: "Subnet",
   group: "EC2",
-  ids: pipe([() => live, get("Associations"), pluck("SubnetId")])(),
+  ids: pipe(() => live, get("Associations"), pluck("SubnetId"))(),
 });
 
-exports.imageDescriptionFromId =
+export const imageDescriptionFromId =
   ({ config }) =>
   ({ ImageId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(ImageId);
@@ -116,43 +119,88 @@ exports.imageDescriptionFromId =
       createEC2()(config)().describeImages,
       get("Images"),
       first,
-      pick(["Description"]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      pick(["Description"])
+    )();
 
-exports.fetchImageIdFromDescription = ({ config }) =>
-  pipe([
+// The ECS agent of an instance needs the network to stop the containers:
+// without it, the service stays in the DRAINING status.
+// The ingress rules matter too: the agent may go through a VPC endpoint, which has a security group.
+export const destroyAfterNetworkUsers = ["ECS::Service"];
+
+// Anybody can publish an image with the description of another one:
+// the images of these owners are searched first.
+// 099720109477 is Canonical
+const imageOwners = ["self", "amazon", "099720109477"];
+
+// "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
+const replaceImageVersion = callProp(
+  "replace",
+  /(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
+  "*"
+);
+
+const findNewestImage = ({ describeImages }) =>
+  pipe(
+    ({ Description, Owners }) => ({
+      Owners,
+      // AWS hides the deprecated images, some after 3 months only
+      IncludeDeprecated: true,
+      Filters: [
+        { Name: "description", Values: [Description] },
+        { Name: "state", Values: ["available"] },
+      ],
+    }),
+    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
+    describeImages,
+    get("Images", []),
+    maxBy("CreationDate")
+  );
+
+// The image with this description, or its newest version when AWS has removed it.
+export const fetchImageIdFromDescription = ({
+  config,
+  describeImages = (params) => createEC2()(config)().describeImages(params),
+}) =>
+  pipe(
     tap((params) => {
       assert(config);
     }),
     unless(isEmpty, ({ Description }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(Description);
         }),
-        // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
-        () => ({
-          Filters: [
-            {
-              Name: "description",
-              Values: [Description],
-            },
-          ],
+        () => ({ Description, Owners: imageOwners }),
+        findNewestImage({ describeImages }),
+        // AWS has removed it: its newest version
+        when(
+          isEmpty,
+          pipe(
+            () => Description,
+            all({
+              Description: replaceImageVersion,
+              Owners: () => imageOwners,
+            }),
+            findNewestImage({ describeImages })
+          )
+        ),
+        // The image of another owner
+        when(
+          isEmpty,
+          pipe(() => ({ Description }), findNewestImage({ describeImages }))
+        ),
+        tap((image) => {
+          assert(image, `no ImageId for description ${Description}`);
+          logger.info(
+            `image '${Description}': ${image.ImageId} '${image.Description}'`
+          );
         }),
-        createEC2()(config)().describeImages,
-        get("Images"),
-        first,
-        get("ImageId"),
-        tap((ImageId) => {
-          assert(ImageId, `no ImageId for description ${Description}`);
-        }),
-      ])()
-    ),
-  ]);
+        get("ImageId")
+      )()
+    )
+  );
 
-exports.assignUserDataToBase64 = when(
+export const assignUserDataToBase64 = when(
   get("UserData"),
   assign({
     UserData: ({ UserData }) =>
@@ -160,41 +208,41 @@ exports.assignUserDataToBase64 = when(
   })
 );
 
-exports.appendCidrSuffix = ({
+export const appendCidrSuffix = ({
   DestinationCidrBlock,
   DestinationIpv6CidrBlock,
 }) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       () => DestinationCidrBlock,
       append(`::${DestinationCidrBlock}`),
       () => DestinationIpv6CidrBlock,
       append(`::${DestinationIpv6CidrBlock}`),
-      identity, // Vpc Endpoint
-    ]),
-  ]);
+      identity // Vpc Endpoint
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTags-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([(Tags) => ({ Resources: [id], Tags }), endpoint().createTags]);
+    pipe((Tags) => ({ Resources: [id], Tags }), endpoint().createTags);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTags-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
-      map((Key) => ({ Key })),
+    pipe(
+      map(objOf("Key")),
       (Tags) => ({ Resources: [id], Tags }),
-      endpoint().deleteTags,
-    ]);
+      endpoint().deleteTags
+    );
 
-exports.getLaunchTemplateIdFromTags = pipe([
+export const getLaunchTemplateIdFromTags = pipe(
   tap((live) => {
     assert(live);
   }),
   get("Tags"),
   find(eq(get("Key"), "aws:ec2launchtemplate:id")),
-  get("Value"),
-]);
+  get("Value")
+);

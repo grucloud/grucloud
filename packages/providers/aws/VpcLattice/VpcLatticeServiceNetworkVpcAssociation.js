@@ -1,21 +1,32 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, eq, map } = require("rubico");
-const { defaultsDeep, isIn, prepend, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  map,
+  not,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 const managedByOther = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(config.accountId());
     }),
-    not(eq(get("createdBy"), config.accountId())),
-  ]);
+    not(eq(get("createdBy"), config.accountId()))
+  );
 
-const toServiceNetworkVpcAssociationIdentifier = pipe([
+const toServiceNetworkVpcAssociationIdentifier = pipe(
   tap(({ id, serviceNetworkId, vpcId }) => {
     assert(id);
     assert(serviceNetworkId);
@@ -26,37 +37,37 @@ const toServiceNetworkVpcAssociationIdentifier = pipe([
     serviceNetworkIdentifier: serviceNetworkId,
     vpcIdentifier: vpcId,
     ...other,
-  }),
-]);
+  })
+);
 
-const { Tagger, assignTags } = require("./VpcLatticeCommon");
+import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ serviceNetworkVpcAssociationIdentifier }) => {
     assert(serviceNetworkVpcAssociationIdentifier);
   }),
-  pick(["serviceNetworkVpcAssociationIdentifier"]),
-]);
+  pick(["serviceNetworkVpcAssociationIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toServiceNetworkVpcAssociationIdentifier,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
+export const VpcLatticeServiceNetworkVpcAssociation = () => ({
   type: "ServiceNetworkVpcAssociation",
   package: "vpc-lattice",
   client: "VPCLattice",
@@ -81,17 +92,17 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
   inferName:
     ({ dependenciesSpec: { vpc, serviceNetwork } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
           assert(serviceNetwork);
         }),
-        () => `${serviceNetwork}::${vpc}`,
-      ])(),
+        () => `${serviceNetwork}::${vpc}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ serviceNetworkName, vpcIdentifier }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpcIdentifier);
           assert(serviceNetworkName);
@@ -106,15 +117,15 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
         tap((name) => {
           assert(name);
         }),
-        prepend(`${serviceNetworkName}::`),
-      ])(),
+        prepend(`${serviceNetworkName}::`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   dependencies: {
@@ -123,24 +134,24 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
       group: "EC2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("vpcIdentifier"),
           tap((vpcIdentifier) => {
             assert(vpcIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
     serviceNetwork: {
       type: "ServiceNetwork",
       group: "VpcLattice",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("serviceNetworkArn"),
           tap((serviceNetworkArn) => {
             assert(serviceNetworkArn);
-          }),
-        ]),
+          })
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -158,58 +169,58 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#listServiceNetworkVpcAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ServiceNetwork", group: "VpcLattice" },
-          pickKey: pipe([
-            pick(["serviceNetworkIdentifier"]),
-            tap(({ serviceNetworkIdentifier }) => {
-              assert(serviceNetworkIdentifier);
+    pipe(
+      {
+        parent: { type: "ServiceNetwork", group: "VpcLattice" },
+        pickKey: pipe(
+          pick(["serviceNetworkIdentifier"]),
+          tap(({ serviceNetworkIdentifier }) => {
+            assert(serviceNetworkIdentifier);
+          })
+        ),
+        method: "listServiceNetworkVpcAssociations",
+        getParam: "items",
+        config,
+        decorate: () =>
+          pipe(
+            tap(({ id }) => {
+              assert(id);
             }),
-          ]),
-          method: "listServiceNetworkVpcAssociations",
-          getParam: "items",
-          config,
-          decorate: () =>
-            pipe([
-              tap(({ id }) => {
-                assert(id);
-              }),
-              ({ id }) => ({
-                serviceNetworkVpcAssociationIdentifier: id,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            ({ id }) => ({
+              serviceNetworkVpcAssociationIdentifier: id,
+            }),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createServiceNetworkVpcAssociation-property
   create: {
     method: "createServiceNetworkVpcAssociation",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         defaultsDeep(payload),
         tap(({ id }) => {
           assert(id);
         }),
         ({ id }) => ({
           serviceNetworkVpcAssociationIdentifier: id,
-        }),
-      ]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("status"), isIn(["CREATE_FAILED"])]),
-    getErrorMessage: pipe([get("failureMessage", "CREATE_FAILED")]),
+        })
+      ),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("status"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: pipe(get("failureMessage", "CREATE_FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateServiceNetworkVpcAssociation-property
   update: {
     method: "updateServiceNetworkVpcAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         toServiceNetworkVpcAssociationIdentifier,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteServiceNetworkVpcAssociation-property
   destroy: {
@@ -217,10 +228,12 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -228,7 +241,7 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
     dependencies: { securityGroups, vpc, serviceNetwork },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
         assert(serviceNetwork);
@@ -245,11 +258,11 @@ exports.VpcLatticeServiceNetworkVpcAssociation = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          securityGroupIds: pipe([
+          securityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

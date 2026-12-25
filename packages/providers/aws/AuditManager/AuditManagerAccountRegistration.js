@@ -1,46 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      delegatedAdminAccount: pipe([
+      delegatedAdminAccount: pipe(
         endpoint().getOrganizationAdminAccount,
-        get("adminAccountId"),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-      kmsKey: pipe([
+        get("adminAccountId")
+      ),
+      kmsKey: pipe(
         () => ({ attribute: "ALL" }),
         endpoint().getSettings,
-        tap((params) => {
-          assert(true);
-        }),
-        get("settings"),
-        get("kmsKey"),
-      ]),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
 
-const findName = () => pipe([() => "default"]);
+        get("settings.kmsKey")
+      ),
+    })
+  );
+
+const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerAccountRegistration = () => ({
+export const AuditManagerAccountRegistration = () => ({
   type: "AccountRegistration",
   package: "auditmanager",
   client: "AuditManager",
@@ -78,13 +68,13 @@ exports.AuditManagerAccountRegistration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#registerAccount-property
   create: {
     method: "registerAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("status"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("status"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#registerAccount-property
   update: {
     method: "registerAccount",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deregisterAccount-property
   destroy: {
@@ -100,7 +90,7 @@ exports.AuditManagerAccountRegistration = () => ({
     dependencies: { kmsKey, accountDelegatedAdmin },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => accountDelegatedAdmin,
@@ -113,6 +103,6 @@ exports.AuditManagerAccountRegistration = () => ({
         defaultsDeep({
           kmsKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

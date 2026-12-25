@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SQS", async function () {
-  it("Queue", () =>
-    pipe([
+describe("SQS", function () {
+  it(
+    "Queue",
+    pipe(
       () => ({
         groupType: "SQS::Queue",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("QueueRedriveAllowPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "QueueRedriveAllowPolicy",
+    pipe(
       () => ({
         groupType: "SQS::QueueRedriveAllowPolicy",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("QueueRedrivePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "QueueRedrivePolicy",
+    pipe(
       () => ({
         groupType: "SQS::QueueRedrivePolicy",
         livesNotFound: ({ config }) => [
@@ -44,6 +50,7 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

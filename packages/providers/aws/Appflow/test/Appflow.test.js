@@ -1,23 +1,28 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Appflow", async function () {
-  it("Flow", () =>
-    pipe([
+describe("Appflow", function () {
+  it(
+    "Flow",
+    pipe(
       () => ({
         groupType: "Appflow::Flow",
         livesNotFound: ({ config }) => [{ flowName: "123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ConnectorProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ConnectorProfile",
+    pipe(
       () => ({
         groupType: "Appflow::ConnectorProfile",
         livesNotFound: ({ config }) => [{ connectorProfileName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

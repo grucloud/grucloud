@@ -1,53 +1,58 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
+import assert from "node:assert";
+import { defaultsDeep, eq, find, get, pipe, tap } from "riocuru";
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+      })
+    );
+
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "Bucket",
+        group: "storage",
+        ids: pipe(
+          () => live,
+          get("bucketName"),
+          (bucketName) => [
+            pipe(
+              lives.getByType({
+                type: "Bucket",
+                group: "storage",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.name"), bucketName)),
+              get("id")
+            )(),
+          ]
+        )(),
+      },
+    ];
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/backendBuckets/insert
-exports.GcpBackendBucket = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-
-  const { projectId, managedByDescription, providerName } = config;
-
-  const isInstanceUp = get("selfLink");
-
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-    })(properties);
-
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "Bucket",
-      group: "storage",
-      ids: pipe([
-        () => live,
-        get("bucketName"),
-        (bucketName) => [
-          pipe([
-            lives.getByType({
-              type: "Bucket",
-              group: "storage",
-              providerName,
-            }),
-            find(eq(get("live.name"), bucketName)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
-    },
-  ];
-
-  return GoogleClient({
+export const GcpBackendBucket = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  ({ spec, config }) => ({
     spec,
     baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/global/backendBuckets`,
+    url: `/projects/${config.projectId}/global/backendBuckets`,
     config,
-    configDefault,
-    isInstanceUp,
-    findDependencies,
-  });
-};
+    configDefault: configDefault({ config }),
+    isInstanceUp: get("selfLink"),
+    findDependencies: findDependencies({ config }),
+  }),
+  GoogleClient
+);

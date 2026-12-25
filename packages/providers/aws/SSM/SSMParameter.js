@@ -1,59 +1,69 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit, tryCatch } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { assignTags, Tagger } = require("./SSMCommon");
+import { buildTags } from "../AwsCommon.js";
+import { assignTags, Tagger } from "./SSMCommon.js";
 
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
 const buildArn = () => get("Name");
 
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       pick(["Name"]),
       tryCatch(
-        pipe([defaultsDeep({ WithDecryption: true }), endpoint().getParameter]),
+        pipe(defaultsDeep({ WithDecryption: true }), endpoint().getParameter),
         // InvalidKeyId
         (error, input) =>
-          pipe([
+          pipe(
             () => input,
             defaultsDeep({ WithDecryption: false }),
-            endpoint().getParameter,
-          ])()
+            endpoint().getParameter
+          )()
       ),
       get("Parameter"),
       defaultsDeep(live),
-      assignTags({ endpoint, ResourceType: "Parameter" }),
+      assignTags({ endpoint, ResourceType: "Parameter" })
       // assign({
       //   Value: pipe([
       //     get("Value"),
       //     tryCatch(JSON.parse, (error, value) => value),
       //   ]),
       // }),
-    ])();
+    )();
 
 const ignoreErrorCodes = ["ParameterNotFound"];
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMParameter = () => ({
+export const SSMParameter = () => ({
   type: "Parameter",
   package: "ssm",
   client: "SSM",
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("ARN"),
       tap((ARN) => {
         assert(ARN);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Name"),
   ignoreResource: () =>
-    pipe([get("name"), callProp("startsWith", "/cdk-bootstrap/")]),
+    pipe(get("name"), callProp("startsWith", "/cdk-bootstrap/")),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -76,9 +86,9 @@ exports.SSMParameter = () => ({
   getById: {
     method: "describeParameters",
     getField: "Parameters",
-    pickId: pipe([
-      ({ Name }) => ({ Filters: [{ Key: "Name", Values: [Name] }] }),
-    ]),
+    pickId: pipe(({ Name }) => ({
+      Filters: [{ Key: "Name", Values: [Name] }],
+    })),
     decorate,
   },
   getList: {
@@ -97,19 +107,20 @@ exports.SSMParameter = () => ({
   update: {
     method: "putParameter",
     extraParam: { Overwrite: true },
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   destroy: { method: "deleteParameter", pickId },
   getByName:
     ({ getById }) =>
     ({ name, lives, config }) =>
-      pipe([() => ({ Name: name }), getById({ lives, config })])(),
-  tagger: ({ config }) =>
-    Tagger({
+      pipe(() => ({ Name: name }), getById({ lives, config }))(),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "Parameter" })]),
+      additionalParams: pipe(() => ({ ResourceType: "Parameter" })),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -117,19 +128,19 @@ exports.SSMParameter = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
-      when(() => kmsKey, defaultsDeep({ KeyId: getField(kmsKey, "Arn") })),
-    ])(),
+      when(() => kmsKey, defaultsDeep({ KeyId: getField(kmsKey, "Arn") }))
+    )(),
   onDeployed: ({ resultCreate, lives, config }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(resultCreate);
         assert(lives);
         assert(config);
-      }),
-    ])(),
+      })
+    )(),
 });

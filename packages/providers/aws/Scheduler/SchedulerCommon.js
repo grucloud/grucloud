@@ -1,10 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { v4: uuidv4 } = require("uuid");
+import assert from "node:assert";
+import { assign, get, pipe, tap } from "riocuru";
+import { randomUUID } from "node:crypto";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,6 +12,6 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignClientToken = assign({
-  ClientToken: uuidv4,
+export const assignClientToken = assign({
+  ClientToken: () => randomUUID(),
 });

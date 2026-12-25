@@ -1,23 +1,20 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws, isOurMinion } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
+import { compareAws, isOurMinion } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { ElasticLoadBalancingV2LoadBalancer } = require("./ELBLoadBalancer");
+import { ElasticLoadBalancingV2LoadBalancer } from "./ELBLoadBalancer.js";
 
-const { ElasticLoadBalancingV2TargetGroup } = require("./ELBTargetGroup");
-const {
-  ElasticLoadBalancingV2TargetGroupAttachments,
-} = require("./ELBTargetGroupAttachments");
-const { ElasticLoadBalancingV2Listener } = require("./ELBListener");
-const { ElasticLoadBalancingV2Rule } = require("./ELBRule");
+import { ElasticLoadBalancingV2TargetGroup } from "./ELBTargetGroup.js";
+import { ElasticLoadBalancingV2TargetGroupAttachments } from "./ELBTargetGroupAttachments.js";
+import { ElasticLoadBalancingV2Listener } from "./ELBListener.js";
+import { ElasticLoadBalancingV2Rule } from "./ELBRule.js";
 
 const GROUP = "ElasticLoadBalancingV2";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     ElasticLoadBalancingV2Listener({ compare }),
     ElasticLoadBalancingV2LoadBalancer({ compare }),
@@ -26,9 +23,9 @@ module.exports = pipe([
     ElasticLoadBalancingV2TargetGroupAttachments({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion })
+    )
+  )
+);

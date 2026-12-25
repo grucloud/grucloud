@@ -1,29 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const {
-  Route53RecoveryReadinessCell,
-} = require("./Route53RecoveryReadinessCell");
-const {
-  Route53RecoveryReadinessRecoveryGroup,
-} = require("./Route53RecoveryReadinessRecoveryGroup");
+import { compareAws } from "../AwsCommon.js";
+import { Route53RecoveryReadinessCell } from "./Route53RecoveryReadinessCell.js";
+import { Route53RecoveryReadinessRecoveryGroup } from "./Route53RecoveryReadinessRecoveryGroup.js";
 
-const {
-  Route53RecoveryReadinessReadinessCheck,
-} = require("./Route53RecoveryReadinessReadinessCheck");
+import { Route53RecoveryReadinessReadinessCheck } from "./Route53RecoveryReadinessReadinessCheck.js";
 
-const {
-  Route53RecoveryReadinessResourceSet,
-} = require("./Route53RecoveryReadinessResourceSet");
+import { Route53RecoveryReadinessResourceSet } from "./Route53RecoveryReadinessResourceSet.js";
 
 const GROUP = "Route53RecoveryReadiness";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     Route53RecoveryReadinessCell({}),
     Route53RecoveryReadinessReadinessCheck({}),
@@ -31,12 +22,12 @@ module.exports = pipe([
     Route53RecoveryReadinessResourceSet({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

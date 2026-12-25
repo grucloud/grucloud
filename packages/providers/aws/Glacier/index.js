@@ -1,1 +1,1 @@
-module.exports = require("./GlacierSpec");
+export { default } from "./GlacierSpec.js";

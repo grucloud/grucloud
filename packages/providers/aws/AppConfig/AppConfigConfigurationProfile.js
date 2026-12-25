@@ -1,55 +1,64 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, pick } = require("rubico");
-const {
-  defaultsDeep,
-  when,
+import assert from "node:assert";
+import {
+  all,
   append,
+  assign,
+  defaultsDeep,
+  get,
   identity,
-  keys,
   includes,
-} = require("rubico/x");
+  keys,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const managedByOther = () => pipe([get("Tags"), keys, includes("Owner")]);
+const managedByOther = () => pipe(get("Tags"), keys, includes("Owner"));
 
-const pickId = pipe([
-  ({ Id, ApplicationId }) => ({ ConfigurationProfileId: Id, ApplicationId }),
-]);
+const pickId = pipe(
+  all({
+    ConfigurationProfileId: get("Id"),
+    ApplicationId: get("ApplicationId"),
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Id, ApplicationId }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:application/${ApplicationId}/configurationprofile/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/${ApplicationId}/configurationprofile/${Id}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-exports.AppConfigConfigurationProfile = () => ({
+export const AppConfigConfigurationProfile = () => ({
   type: "ConfigurationProfile",
   package: "appconfig",
   client: "AppConfig",
@@ -62,7 +71,7 @@ exports.AppConfigConfigurationProfile = () => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ApplicationId"),
         lives.getById({
@@ -71,9 +80,9 @@ exports.AppConfigConfigurationProfile = () => ({
           providerName: config.providerName,
         }),
         get("name", live.ApplicationId),
-        append(`::${live.Name}`),
-      ])(),
-  findId: () => pipe([get("Id")]),
+        append(`::${live.Name}`)
+      )(),
+  findId: () => pipe(get("Id")),
   dependencies: {
     application: {
       type: "Application",
@@ -83,7 +92,7 @@ exports.AppConfigConfigurationProfile = () => ({
     },
     // TODO  Add Secrets manager
   },
-  filterLive: () => pipe([omitIfEmpty(["ValidatorTypes"])]),
+  filterLive: () => pipe(omitIfEmpty(["ValidatorTypes"])),
   managedByOther,
   cannotBeDeleted: managedByOther,
   getByName: getByNameCore,
@@ -94,61 +103,60 @@ exports.AppConfigConfigurationProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listConfigurationProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Application", group: "AppConfig" },
-          pickKey: pipe([({ Id }) => ({ ApplicationId: Id })]),
-          method: "listConfigurationProfiles",
-          getParam: "Items",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Application", group: "AppConfig" },
+        pickKey: pipe(({ Id }) => ({ ApplicationId: Id })),
+        method: "listConfigurationProfiles",
+        getParam: "Items",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createConfigurationProfile-property
   create: {
     method: "createConfigurationProfile",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateConfigurationProfile-property
   update: {
     method: "updateConfigurationProfile",
     filterParams: ({ payload, live }) =>
-      pipe([
-        () => payload,
-        defaultsDeep({ ConfigurationProfileId: live.Id }),
-      ])(),
+      pipe(() => payload, defaultsDeep({ ConfigurationProfileId: live.Id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteConfigurationProfile-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
-          ({ Id, ApplicationId }) => ({
-            ConfigurationProfileId: Id,
-            ApplicationId,
+        pipe(
+          all({
+            ConfigurationProfileId: get("Id"),
+            ApplicationId: get("ApplicationId"),
           }),
           endpoint().listHostedConfigurationVersions,
           get("Items"),
           map(
-            pipe([
+            pipe(
               pick([
                 "VersionNumber",
                 "ApplicationId",
                 "ConfigurationProfileId",
               ]),
-              endpoint().deleteHostedConfigurationVersion,
-            ])
-          ),
-        ])
+              endpoint().deleteHostedConfigurationVersion
+            )
+          )
+        )
       ),
     method: "deleteConfigurationProfile",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -156,7 +164,7 @@ exports.AppConfigConfigurationProfile = () => ({
     dependencies: { application, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ApplicationId: getField(application, "Id"),
@@ -165,6 +173,6 @@ exports.AppConfigConfigurationProfile = () => ({
       when(
         () => iamRole,
         assign({ RetrievalRoleArn: getField(iamRole, "Arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

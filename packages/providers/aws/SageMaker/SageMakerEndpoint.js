@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SageMakerCommon");
+import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EndpointArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EndpointName }) => {
     assert(EndpointName);
   }),
-  pick(["EndpointName"]),
-]);
+  pick(["EndpointName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerEndpoint = () => ({
+export const SageMakerEndpoint = () => ({
   type: "Endpoint",
   package: "sagemaker",
   client: "SageMaker",
@@ -50,26 +49,26 @@ exports.SageMakerEndpoint = () => ({
     "ShadowProductionVariants",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     endpointConfig: {
@@ -88,20 +87,20 @@ exports.SageMakerEndpoint = () => ({
   getList: {
     method: "listEndpoints",
     getParam: "Endpoints",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createEndpoint-property
   create: {
     method: "createEndpoint",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("EndpointStatus"), isIn(["InService"])]),
-    isInstanceError: pipe([get("EndpointStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("EndpointStatus"), isIn(["InService"])),
+    isInstanceError: pipe(get("EndpointStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateEndpoint-property
   update: {
     method: "updateEndpoint",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteEndpoint-property
   destroy: {
@@ -109,10 +108,12 @@ exports.SageMakerEndpoint = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -120,7 +121,7 @@ exports.SageMakerEndpoint = () => ({
     dependencies: { endpointConfig },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpointConfig);
       }),
@@ -128,6 +129,6 @@ exports.SageMakerEndpoint = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         EndpointConfigName: endpointConfig.config.EndpointConfigName,
-      }),
-    ])(),
+      })
+    )(),
 });

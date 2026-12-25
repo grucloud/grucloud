@@ -7,9 +7,7 @@ exports.config = config;
 
 const createResources = ({ provider, resources: { namespace } }) => {
   assert(namespace, "This redis module requires a namespace");
-
   const { redis } = provider.config;
-
   assert(redis);
   assert(redis.label);
   assert(redis.serviceName);
@@ -17,87 +15,86 @@ const createResources = ({ provider, resources: { namespace } }) => {
   assert(redis.image);
   assert(redis.port);
 
-  provider.makeStatefulSet({
-    properties: ({}) => ({
-      metadata: {
-        name: redis.statefulSetName,
-        namespace: namespace.name,
-        labels: {
-          app: redis.label,
-        },
-      },
-      spec: {
-        serviceName: redis.serviceName,
-        replicas: 1,
-        selector: {
-          matchLabels: {
+  return [
+    {
+      type: "StatefulSet",
+      properties: ({}) => ({
+        metadata: {
+          name: redis.statefulSetName,
+          namespace: namespace.name,
+          labels: {
             app: redis.label,
           },
         },
-        template: {
-          metadata: {
-            labels: {
+        spec: {
+          serviceName: redis.serviceName,
+          replicas: 1,
+          selector: {
+            matchLabels: {
               app: redis.label,
             },
           },
-          spec: {
-            containers: [
-              {
-                name: "redis",
-                image: redis.image,
-                ports: [
-                  {
-                    containerPort: redis.port,
-                    name: "redis",
-                  },
-                ],
-                readinessProbe: {
-                  exec: {
-                    command: ["redis-cli", "ping"],
-                  },
-                  initialDelaySeconds: 4,
-                  timeoutSeconds: 2,
-                },
-                livenessProbe: {
-                  exec: {
-                    command: ["redis-cli", "ping"],
-                  },
-                  initialDelaySeconds: 45,
-                  timeoutSeconds: 2,
-                },
+          template: {
+            metadata: {
+              labels: {
+                app: redis.label,
               },
-            ],
+            },
+            spec: {
+              containers: [
+                {
+                  name: "redis",
+                  image: redis.image,
+                  ports: [
+                    {
+                      containerPort: redis.port,
+                      name: "redis",
+                    },
+                  ],
+                  readinessProbe: {
+                    exec: {
+                      command: ["redis-cli", "ping"],
+                    },
+                    initialDelaySeconds: 4,
+                    timeoutSeconds: 2,
+                  },
+                  livenessProbe: {
+                    exec: {
+                      command: ["redis-cli", "ping"],
+                    },
+                    initialDelaySeconds: 45,
+                    timeoutSeconds: 2,
+                  },
+                },
+              ],
+            },
           },
         },
-      },
-    }),
-  });
+      }),
+    },
 
-  provider.makeService({
-    properties: () => ({
-      metadata: {
-        name: redis.serviceName,
-        namespace: namespace.name,
-      },
-      spec: {
-        selector: {
-          app: redis.label,
+    {
+      type: "Service",
+      properties: () => ({
+        metadata: {
+          name: redis.serviceName,
+          namespace: namespace.name,
         },
-        clusterIP: "None", // Headless service
-        ports: [
-          {
-            protocol: "TCP",
-            port: redis.port,
-            targetPort: redis.port,
+        spec: {
+          selector: {
+            app: redis.label,
           },
-        ],
-      },
-    }),
-  });
-
-  // return {
-  //   service,
-  //   statefulSet,
-  // };
+          clusterIP: "None", // Headless service
+          ports: [
+            {
+              protocol: "TCP",
+              port: redis.port,
+              targetPort: redis.port,
+            },
+          ],
+        },
+      }),
+    },
+  ];
 };
 exports.createResources = createResources;

@@ -1,19 +1,18 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { RAMPermission } = require("./RAMPermission");
-const { RAMPrincipalAssociation } = require("./RAMPrincipalAssociation");
-const { RAMResourceAssociation } = require("./RAMResourceAssociation");
-const { RAMResourceShare } = require("./RAMResourceShare");
+import { compareAws } from "../AwsCommon.js";
+import { RAMPermission } from "./RAMPermission.js";
+import { RAMPrincipalAssociation } from "./RAMPrincipalAssociation.js";
+import { RAMResourceAssociation } from "./RAMResourceAssociation.js";
+import { RAMResourceShare } from "./RAMResourceShare.js";
 
 const GROUP = "RAM";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     RAMPermission({}),
     RAMPrincipalAssociation({}),
@@ -21,13 +20,13 @@ module.exports = pipe([
     RAMResourceShare({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

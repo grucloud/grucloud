@@ -1,8 +1,0 @@
-@startmindmap
-title Resources for project ec2-simple
-skinparam monochrome true
-+ Infra
-++ aws
-+++ EC2
-++++ Instance (1)
-@endmindmap

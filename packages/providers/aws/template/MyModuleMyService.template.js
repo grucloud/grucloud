@@ -1,50 +1,45 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
+import assert from "node:assert";
+import {
+  all,
   and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  pluck,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = require("rubico/x");
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-// const {
-//   Tagger,
-//   //assignTags,
-// } = require("./MyModuleCommon");
+import { Tagger } from "./MyModuleCommon.js";
 
 //////////////
 // buildArn
 //////////////
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 //////////
 // pickId
@@ -57,12 +52,12 @@ const buildArn = () =>
 //   ({ name }) => ({ loadBalancerName: name }),
 // ]);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MyId }) => {
     assert(MyId);
   }),
-  pick(["MyId"]),
-]);
+  pick(["MyId"])
+);
 
 //////////
 // decorate
@@ -91,16 +86,16 @@ const pickId = pipe([
 // });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     //({ name, ...other }) => ({ loadBalancerName: name, ...other }),
     //assign({ MyJSON: pipe([get("MyJSON"), JSON.parse]) }),
     //assignTags({ endpoint }),
     //liveToTags
     //assignArn({ config }),
-  ]);
+  );
 ////////////////////
 // managedByOther
 ////////////////////
@@ -163,19 +158,19 @@ const decorate = ({ endpoint, config }) =>
 // ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.MyModuleMyResource = () => ({
+export const MyModuleMyResource = () => ({
   type: "MyResource",
   package: "myModule",
   client: "MyModule",
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
 
   // inferName: ({
   //   dependenciesSpec: { loadBalancer },
@@ -189,12 +184,12 @@ exports.MyModuleMyResource = () => ({
   //   ])(),
 
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
 
   // findName:
   // ({ lives, config }) =>
@@ -254,12 +249,12 @@ exports.MyModuleMyResource = () => ({
   //     ({ vpc, hostedZone }) => `zone-assoc::${hostedZone}::${vpc}`,
   //   ])(),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // findId:()=> pipe([
   //   ({ resourceShareArn, associatedEntity }) =>
   //     `${resourceShareArn}::${associatedEntity}`,
@@ -378,7 +373,7 @@ exports.MyModuleMyResource = () => ({
 
     method: "listMyResources",
     getParam: "MyResources",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
     //decorate,
     //decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
   },
@@ -456,7 +451,7 @@ exports.MyModuleMyResource = () => ({
     // configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
 
     method: "createMyResource",
-    pickCreated: ({ payload }) => pipe([get("MyResource")]),
+    pickCreated: ({ payload }) => pipe(get("MyResource")),
     // pickCreated: ({ payload }) => pipe([() => payload]),
     // pickCreated: ({ payload }) => pipe([identity]),
 
@@ -510,7 +505,7 @@ exports.MyModuleMyResource = () => ({
   update: {
     method: "updateMyResource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
     // filterParams: ({  payload, diff, live }) =>
     //   pipe([
     //     () => payload,
@@ -600,13 +595,13 @@ exports.MyModuleMyResource = () => ({
   //   ]),
 
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        apiStages: pipe([
+        apiStages: pipe(
           get("apiStages"),
           map(
             assign({
-              apiId: pipe([
+              apiId: pipe(
                 get("apiId"),
                 replaceWithName({
                   groupType: "APIGateway::RestApi",
@@ -614,18 +609,20 @@ exports.MyModuleMyResource = () => ({
                   pathLive: "live.id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+          )
+        ),
+      })
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
       //additionalParams: pipe([pick(["InstanceArn"])]),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -633,7 +630,7 @@ exports.MyModuleMyResource = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         // cluster: getField(cluster, "clusterArn"),
@@ -647,7 +644,7 @@ exports.MyModuleMyResource = () => ({
         //   value: "value",
         // }),
         //Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
+      })
 
       // Optional dependency for IAM Role
       // when(
@@ -685,5 +682,5 @@ exports.MyModuleMyResource = () => ({
       //     ])(),
       //   })
       // ),
-    ])(),
+    )(),
 });

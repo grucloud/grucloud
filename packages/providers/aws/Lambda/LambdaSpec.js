@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { LambdaAlias } = require("./LambdaAlias");
-const { LambdaEventSourceMapping } = require("./LambdaEventSourceMapping");
-const { LambdaFunction } = require("./Function");
-const { LambdaLayer } = require("./Layer");
-const { LambdaPermission } = require("./LambdaPermission");
+import { LambdaAlias } from "./LambdaAlias.js";
+import { LambdaEventSourceMapping } from "./LambdaEventSourceMapping.js";
+import { LambdaFunction } from "./Function.js";
+import { LambdaLayer } from "./Layer.js";
+import { LambdaPermission } from "./LambdaPermission.js";
 
 const GROUP = "Lambda";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     LambdaAlias({}),
     LambdaEventSourceMapping({ compare }),
@@ -23,12 +22,12 @@ module.exports = pipe([
     LambdaPermission({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const md5File = require("md5-file");
-const { pipe, tap } = require("rubico");
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { callProp, pipe, tap } from "riocuru";
 
-exports.md5FileBase64 = pipe([
-  md5File,
-  (md5) => new Buffer.from(md5, "hex").toString("base64"),
-]);
+const md5File = (encoding) => (file) =>
+  pipe(
+    "md5",
+    createHash,
+    tap((hash) => pipeline(createReadStream(file), hash)),
+    callProp("digest", encoding)
+  );
 
-exports.md5FileHex = pipe([
-  md5File,
-  (md5) => new Buffer.from(md5, "hex").toString("hex"),
-]);
+export const md5FileBase64 = md5File("base64");
+export const md5FileHex = md5File("hex");

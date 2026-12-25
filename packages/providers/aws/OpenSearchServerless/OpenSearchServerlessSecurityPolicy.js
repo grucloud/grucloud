@@ -1,49 +1,46 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  filterOut,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
   pipe,
   tap,
-  get,
-  pick,
-  flatMap,
-  filter,
-  not,
   tryCatch,
-  map,
-  assign,
-} = require("rubico");
-const { defaultsDeep, isEmpty } = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ name, type }) => {
     assert(name);
     assert(type);
   }),
-  pick(["name", "type"]),
-]);
+  pick(["name", "type"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const filterPayload = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  assign({ policy: pipe([get("policy"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ policy: pipe(get("policy"), JSON.stringify) })
+);
 
 const findName =
   () =>
   ({ name, type }) =>
-    pipe([() => `${type}::${name}`])();
+    pipe(() => `${type}::${name}`)();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
+export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   type: "SecurityPolicy",
   package: "opensearchserverless",
   client: "OpenSearchServerless",
@@ -52,7 +49,6 @@ exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: findName,
-  dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     vpcEndpoints: {
@@ -60,7 +56,7 @@ exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
       group: "OpenSearchServerless",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("policy"), flatMap(get("SourceVPCEs.SourceVPCEs"))]),
+        pipe(get("policy"), flatMap(get("SourceVPCEs.SourceVPCEs"))),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#getSecurityPolicy-property
@@ -72,41 +68,41 @@ exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#listSecurityPolicies-property
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["encryption", "network"],
       flatMap(
         tryCatch(
           (type) =>
-            pipe([
+            pipe(
               () => ({
                 type,
               }),
               endpoint().listSecurityPolicies,
               get("securityPolicySummaries"),
-              map(pipe([getById({})])),
-            ])(),
+              map(pipe(getById({})))
+            )(),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )
       ),
-      filter(not(isEmpty)),
-    ]),
+      filterOut(isEmpty)
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createSecurityPolicy-property
   create: {
     filterPayload,
     method: "createSecurityPolicy",
-    pickCreated: ({ payload }) => pipe([get("securityPolicyDetail")]),
+    pickCreated: ({ payload }) => pipe(get("securityPolicyDetail")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#updateSecurityPolicy-property
   update: {
     method: "updateSecurityPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#deleteSecurityPolicy-property
   destroy: {
@@ -120,11 +116,5 @@ exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
     properties: { tag, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      () => otherProps,
-    ])(),
+  }) => pipe(() => otherProps)(),
 });

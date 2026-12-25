@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("KMS", async function () {
-  it.skip("CustomKeyStore", () =>
-    pipe([
+describe("KMS", function () {
+  it.skip(
+    "CustomKeyStore",
+    pipe(
       () => ({
         groupType: "KMS::CustomKeyStore",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Key", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Key",
+    pipe(
       () => ({
         groupType: "KMS::Key",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ReplicaKey", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ReplicaKey",
+    pipe(
       () => ({
         groupType: "KMS::ReplicaKey",
         livesNotFound: ({ config }) => [
@@ -38,6 +44,7 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,56 +1,65 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, set, eq } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  objOf,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     //when(pipe([]))
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html
-exports.CodeBuildReportGroup = () => ({
+export const CodeBuildReportGroup = () => ({
   type: "ReportGroup",
   package: "codebuild",
   client: "CodeBuild",
   propertiesDefault: {},
   omitProperties: ["status", "arn", "created", "lastModified"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         eq(
           get("exportConfig.s3Destination.bucketOwner"),
@@ -60,8 +69,8 @@ exports.CodeBuildReportGroup = () => ({
           "exportConfig.s3Destination.bucketOwner",
           () => () => "config.accountId()"
         )
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     s3Bucket: {
@@ -83,35 +92,35 @@ exports.CodeBuildReportGroup = () => ({
   getById: {
     method: "batchGetReportGroups",
     getField: "reportGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ arn }) => {
         assert(arn);
       }),
-      ({ arn }) => ({ reportGroupArns: [arn] }),
-    ]),
+      ({ arn }) => ({ reportGroupArns: [arn] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#listReportGroups-property
   getList: {
     method: "listReportGroups",
     getParam: "reportGroups",
-    decorate: ({ getById }) => pipe([(arn) => ({ arn }), getById]),
+    decorate: ({ getById }) => pipe(objOf("arn"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#createReportGroup-property
   create: {
     method: "createReportGroup",
-    pickCreated: ({ payload }) => pipe([get("reportGroup")]),
+    pickCreated: ({ payload }) => pipe(get("reportGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#updateReportGroup-property
   update: {
     method: "updateReportGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#deleteReportGroup-property
   destroy: {
     method: "deleteReportGroup",
-    pickId: pipe([pickId, defaultsDeep({ deleteReports: true })]),
+    pickId: pipe(pickId, defaultsDeep({ deleteReports: true })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -121,7 +130,7 @@ exports.CodeBuildReportGroup = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -138,6 +147,6 @@ exports.CodeBuildReportGroup = () => ({
         set("exportConfig.s3Destination.encryptionKey", () =>
           getField(kmsKey, "Arn")
         )
-      ),
-    ])(),
+      )
+    )(),
 });

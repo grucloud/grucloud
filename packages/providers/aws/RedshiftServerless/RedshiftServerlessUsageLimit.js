@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, flatMap, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, flatMap, get, map, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ usageLimitId }) => {
     assert(usageLimitId);
   }),
-  pick(["usageLimitId"]),
-]);
+  pick(["usageLimitId"])
+);
 
 const decorate = ({}) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessUsageLimit = () => ({
+export const RedshiftServerlessUsageLimit = () => ({
   type: "UsageLimit",
   package: "redshift-serverless",
   client: "RedshiftServerless",
@@ -29,17 +28,17 @@ exports.RedshiftServerlessUsageLimit = () => ({
   inferName:
     ({ dependenciesSpec: { workgroup } }) =>
     ({ usageType }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(workgroup);
           assert(usageType);
         }),
-        () => `usage-limit::${workgroup}::${usageType}`,
-      ])(),
+        () => `usage-limit::${workgroup}::${usageType}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.usageType);
         }),
@@ -53,21 +52,21 @@ exports.RedshiftServerlessUsageLimit = () => ({
           group: "RedshiftServerless",
         }),
         get("name"),
-        (workgroup) => `usage-limit::${workgroup}::${live.usageType}`,
-      ])(),
+        (workgroup) => `usage-limit::${workgroup}::${live.usageType}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("usageLimitArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     workgroup: {
       type: "Workgroup",
       group: "RedshiftServerless",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("resourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("resourceArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
@@ -82,14 +81,14 @@ exports.RedshiftServerlessUsageLimit = () => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Workgroup",
           group: "RedshiftServerless",
           providerName: config.providerName,
         }),
         flatMap(({ live }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.workgroupArn);
             }),
@@ -97,19 +96,19 @@ exports.RedshiftServerlessUsageLimit = () => ({
               resourceArn: live.workgroupArn,
             }),
             endpoint().listUsageLimits,
-            get("usageLimits"),
-          ])()
-        ),
-      ])(),
+            get("usageLimits")
+          )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#createUsageLimit-property
   create: {
     method: "createUsageLimit",
-    pickCreated: ({ payload }) => pipe([get("usageLimit")]),
+    pickCreated: ({ payload }) => pipe(get("usageLimit")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#updateUsageLimit-property
   update: {
     method: "updateUsageLimit",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#deleteUsageLimit-property
   destroy: {
@@ -123,13 +122,13 @@ exports.RedshiftServerlessUsageLimit = () => ({
     dependencies: { workgroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(workgroup);
       }),
       () => otherProps,
       defaultsDeep({
         resourceArn: getField(workgroup, "workgroupArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

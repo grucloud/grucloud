@@ -1,13 +1,12 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { WorkSpacesDirectory } = require("./WorkSpacesDirectory");
-const { WorkSpacesIpGroup } = require("./WorkSpacesIpGroup");
-const { WorkSpacesWorkspace } = require("./WorkSpacesWorkspace");
+import { WorkSpacesDirectory } from "./WorkSpacesDirectory.js";
+import { WorkSpacesIpGroup } from "./WorkSpacesIpGroup.js";
+import { WorkSpacesWorkspace } from "./WorkSpacesWorkspace.js";
 
 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html
 const GROUP = "WorkSpaces";
@@ -15,20 +14,20 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     WorkSpacesDirectory({}),
     WorkSpacesIpGroup({}),
     WorkSpacesWorkspace({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

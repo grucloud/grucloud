@@ -1,61 +1,64 @@
-const assert = require("assert");
-const { pipe, tap, map, reduce, switchCase } = require("rubico");
-const { isObject, identity } = require("rubico/x");
-
+import assert from "assert";
+import {
+  identity,
+  isObject,
+  map,
+  pipe,
+  reduce,
+  switchCase,
+  tap,
+} from "riocuru";
 const deepReject = (predicate) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(predicate);
     }),
-    switchCase([
+    switchCase(
       Array.isArray,
-      pipe([map((obj) => deepReject(predicate)(obj))]),
+      pipe(map((obj) => deepReject(predicate)(obj))),
       isObject,
-      pipe([
+      pipe(
         Object.entries,
         reduce(
           (acc, [key, value]) =>
-            pipe([
+            pipe(
               () => value,
-              switchCase([
+              switchCase(
                 Array.isArray,
-                pipe([
+                pipe(
                   map((obj) => deepReject(predicate)(obj)),
                   (result) => ({
                     ...acc,
                     [key]: result,
-                  }),
-                ]),
+                  })
+                ),
                 () => value instanceof Date,
-                pipe([
-                  switchCase([
+                pipe(
+                  switchCase(
                     () => predicate([key, value]),
                     () => acc,
-                    () => ({ ...acc, [key]: value.toUTCString() }),
-                  ]),
-                ]),
+                    () => ({ ...acc, [key]: value.toUTCString() })
+                  )
+                ),
                 isObject,
-                pipe([
-                  () => deepReject(predicate)(value),
-                  (result) => ({
-                    ...acc,
-                    [key]: result,
-                  }),
-                ]),
-                pipe([
-                  switchCase([
+                pipe(deepReject(predicate), (result) => ({
+                  ...acc,
+                  [key]: result,
+                })),
+                pipe(
+                  switchCase(
                     () => predicate([key, value]),
                     () => acc,
-                    () => ({ ...acc, [key]: value }),
-                  ]),
-                ]),
-              ]),
-            ])(),
+                    () => ({ ...acc, [key]: value })
+                  )
+                )
+              )
+            )(),
           {}
-        ),
-      ]),
-      identity,
-    ]),
-  ]);
+        )
+      ),
+      identity
+    )
+  );
 
-exports.deepReject = deepReject;
+export { deepReject };

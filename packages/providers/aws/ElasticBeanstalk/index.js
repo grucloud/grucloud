@@ -1,1 +1,1 @@
-module.exports = require("./ElasticBeanstalkSpec");
+export { default } from "./ElasticBeanstalkSpec.js";

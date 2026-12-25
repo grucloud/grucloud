@@ -1,130 +1,94 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  omit,
-  eq,
-  or,
-  any,
-  switchCase,
+import assert from "node:assert";
+import {
   assign,
-} = require("rubico");
-const { defaultsDeep, first, unless, prepend, isEmpty } = require("rubico/x");
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  omit,
+  or,
+  pick,
+  pipe,
+  prepend,
+  some,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { findLiveById } = require("@grucloud/core/generatorUtils");
+import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
-const {
+import {
   buildTags,
-  hasKeyInTags,
+  findFirstName,
   findNameInTagsOrId,
   findValueInTags,
-} = require("../AwsCommon");
-const {
+  hasKeyInTags,
+} from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   buildAvailabilityZone,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VolumeId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const managedByOther = ({ lives, config }) =>
-  or([
+  or(
     hasKeyInTags({
       key: "kubernetes.io/cluster/",
     }),
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
       }),
       get("Attachments", []),
-      any(({ Device, InstanceId }) =>
-        pipe([
+      some(({ Device, InstanceId }) =>
+        pipe(
           () => InstanceId,
           lives.getById({
             providerName: config.providerName,
             type: "Instance",
             group: "EC2",
           }),
-          tap((instance) => {
-            //assert(instance, `cannot find ec2 instanceId: ${InstanceId}`);
-          }),
-          eq(get("live.RootDeviceName"), Device),
-        ])()
-      ),
-    ]),
-  ]);
+
+          eq(get("live.RootDeviceName"), Device)
+        )()
+      )
+    )
+  );
 
 const cannotBeDeleted = () =>
-  pipe([get("Attachments"), first, get("DeleteOnTermination")]);
-
-const findInstanceId = pipe([get("Attachments"), first, get("InstanceId")]);
-
-const findNamespaceFromInstanceId = ({ live, lives }) =>
-  pipe([
-    lives.getByType({
-      type: "Instance",
-      group: "EC2",
-      providerName: config.providerName,
-    }),
-    find(eq(get("live.InstanceId"), findInstanceId(live))),
-    unless(
-      isEmpty,
-      pipe([
-        tap(({ live }) => {
-          assert(live);
-        }),
-        ({ live }) => awsEC2.findNamespace({ live, lives }),
-      ])
-    ),
-    tap((namespace) => {
-      logger.debug(`findNamespaceFromInstanceId ${namespace}`);
-    }),
-  ])();
-
-const findNamespace =
-  ({ lives, config }) =>
-  (live) =>
-    pipe([
-      () => live,
-      findNamespaceInTags({ live, config }),
-      when(isEmpty, () => findNamespaceFromInstanceId({ lives, config })(live)),
-      tap((namespace) => {
-        logger.debug(`findNamespace`, namespace);
-      }),
-    ])();
+  pipe(get("Attachments"), first, get("DeleteOnTermination"));
 
 const findNameKubernetes = ({ lives, config }) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       managedByOther({ lives, config }),
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         findValueInTags({ key: "kubernetes.io/created-for/pvc/name" }),
-        tap((pvcName) => {
-          //assert(pvcName);
-        }),
-        unless(isEmpty, prepend("kubernetes-")),
-      ]),
-      () => undefined,
-    ]),
-  ]);
+
+        unless(isEmpty, prepend("kubernetes-"))
+      ),
+      undefined
+    )
+  );
 
 const findNameEC2 = ({ lives, config }) =>
-  switchCase([
+  switchCase(
     managedByOther({ lives, config }),
-    pipe([
+    pipe(
       get("Attachments"),
       first,
       get("InstanceId"),
@@ -134,21 +98,22 @@ const findNameEC2 = ({ lives, config }) =>
         group: "EC2",
       }),
       get("name"),
-      prepend("vol-"),
-    ]),
-    () => undefined,
-  ]);
+      prepend("vol-")
+    ),
+    undefined
+  );
 
-const findName = (params) => (live) => {
-  const fns = [findNameKubernetes, findNameEC2, findNameInTagsOrId({ findId })];
-  for (fn of fns) {
-    const name = fn(params)(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-  assert(false, "should have a name");
-};
+const findName = (params) =>
+  pipe(
+    findFirstName([
+      findNameKubernetes(params),
+      findNameEC2(params),
+      findNameInTagsOrId({ findId })(params),
+    ]),
+    tap((name) => {
+      assert(name, "should have a name");
+    })
+  );
 
 const setupEbsVolume = ({
   deviceMounted = "/dev/xvdf",
@@ -169,41 +134,41 @@ mount ${deviceMounted} ${mountPoint}
 echo ${deviceMounted} ${mountPoint} defaults,nofail 0 2 >> /etc/fstab
 `;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VolumeId }) => {
     assert(VolumeId);
   }),
-  pick(["VolumeId"]),
-]);
+  pick(["VolumeId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ VolumeId }) => {
           assert(VolumeId);
         }),
         ({ VolumeId }) =>
           `arn:${config.partition}:ec2:${
             config.region
-          }:${config.accountId()}:volume/${VolumeId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:volume/${VolumeId}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Volume = () => ({
+export const EC2Volume = () => ({
   type: "Volume",
   package: "ec2",
   client: "EC2",
@@ -225,26 +190,24 @@ exports.EC2Volume = () => ({
   },
   setupEbsVolume,
   filterLive: () =>
-    pipe([
+    pipe(
       assign({
         AvailabilityZone: buildAvailabilityZone,
-      }),
-    ]),
+      })
+    ),
   //TODO do we need that ?
   ignoreResource:
     ({ lives }) =>
     (resource) =>
-      pipe([
+      pipe(
         () => resource,
-        or([
+        or(
           get("managedByOther"),
-          pipe([
+          pipe(
             get("live.Attachments"),
-            tap((params) => {
-              assert(true);
-            }),
-            any(({ Device, InstanceId }) =>
-              pipe([
+
+            some(({ Device, InstanceId }) =>
+              pipe(
                 () => InstanceId,
                 findLiveById({
                   type: "Instance",
@@ -252,15 +215,12 @@ exports.EC2Volume = () => ({
                   lives,
                   providerName: resource.providerName,
                 }),
-                eq(get("live.RootDeviceName"), Device),
-              ])()
-            ),
-            tap((params) => {
-              assert(true);
-            }),
-          ]),
-        ]),
-      ])(),
+                eq(get("live.RootDeviceName"), Device)
+              )()
+            )
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getVolume-property
   getById: {
     pickId: ({ VolumeId }) => ({ VolumeIds: [VolumeId] }),
@@ -296,7 +256,7 @@ exports.EC2Volume = () => ({
     dependencies,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Size: 10,
@@ -309,6 +269,6 @@ exports.EC2Volume = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

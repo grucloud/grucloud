@@ -1,46 +1,57 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, not, omit, map } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AmplifyCommon");
-const {
+import { Tagger } from "./AmplifyCommon.js";
+import {
   replaceAccountAndRegion,
   buildDependenciesFromEnv,
   replaceEnv,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("appArn"),
     tap((appArn) => {
       assert(appArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ appId }) => {
     assert(appId);
   }),
-  pick(["appId"]),
-]);
+  pick(["appId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
-const isGitRepo = pipe([
+    })
+  );
+const isGitRepo = pipe(
   get("repository"),
-  callProp("startsWith", "https://github.com/"),
-]);
+  callProp("startsWith", "https://github.com/")
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
-exports.AmplifyApp = ({ compare }) => ({
+export const AmplifyApp = ({ compare }) => ({
   type: "App",
   package: "amplify",
   client: "Amplify",
@@ -54,85 +65,85 @@ exports.AmplifyApp = ({ compare }) => ({
     "defaultDomain",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("appId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     {
       path: "oauthToken",
       suffix: "APP_OAUTHTOKEN",
-      rejectEnvironmentVariable: () => pipe([isGitRepo]),
+      rejectEnvironmentVariable: () => pipe(isGitRepo),
     },
     {
       path: "accessToken",
       suffix: "APP_ACCESSTOKEN",
-      rejectEnvironmentVariable: () => pipe([not(isGitRepo)]),
+      rejectEnvironmentVariable: () => pipe(not(isGitRepo)),
     },
     // enableBasicAuth
     {
       path: "basicAuthCredentials",
       suffix: "APP_BASICAUTHCREDENTIALS",
-      rejectEnvironmentVariable: () => pipe([not(get("enableBasicAuth"))]),
+      rejectEnvironmentVariable: () => pipe(not(get("enableBasicAuth"))),
     },
   ],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("iamServiceRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("iamServiceRoleArn")),
     },
     ...buildDependenciesFromEnv({
       pathEnvironment: "environmentVariables",
     }),
   },
   ignoreErrorCodes: ["NotFoundException"],
-  compare: compare({ filterAll: () => pipe([omit(["accessToken"])]) }),
+  compare: compare({ filterAll: () => pipe(omit(["accessToken"])) }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("environmentVariables"),
         assign({
-          environmentVariables: pipe([
+          environmentVariables: pipe(
             get("environmentVariables"),
-            map(replaceEnv({ lives, providerConfig })),
-          ]),
+            map(replaceEnv({ lives, providerConfig }))
+          ),
         })
       ),
       when(
         get("productionBranch"),
         assign({
-          productionBranch: pipe([
+          productionBranch: pipe(
             get("productionBranch"),
             assign({
-              thumbnailUrl: pipe([
+              thumbnailUrl: pipe(
                 get("thumbnailUrl"),
                 replaceAccountAndRegion({
                   providerConfig,
                   lives,
-                }),
-              ]),
-            }),
-          ]),
+                })
+              ),
+            })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#getApp-property
   getById: {
     method: "getApp",
@@ -144,18 +155,18 @@ exports.AmplifyApp = ({ compare }) => ({
   getList: {
     method: "listApps",
     getParam: "apps",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createApp-property
   create: {
     method: "createApp",
-    pickCreated: ({ payload }) => pipe([get("app")]),
+    pickCreated: ({ payload }) => pipe(get("app")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#updateApp-property
   update: {
     method: "updateApp",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#deleteApp-property
   destroy: {
@@ -163,10 +174,12 @@ exports.AmplifyApp = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -174,7 +187,7 @@ exports.AmplifyApp = ({ compare }) => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -182,6 +195,6 @@ exports.AmplifyApp = ({ compare }) => ({
       when(
         () => iamRole,
         assign({ iamServiceRoleArn: () => getField(iamRole, "Arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

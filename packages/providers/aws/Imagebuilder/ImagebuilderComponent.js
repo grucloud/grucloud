@@ -1,79 +1,78 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ componentBuildVersionArn: arn }),
-]);
+  ({ arn }) => ({ componentBuildVersionArn: arn })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     (live) =>
       tryCatch(
-        pipe([
+        pipe(
           () => ({ componentArn: live.arn }),
           endpoint().getComponentPolicy,
           get("policy"),
           JSON.parse,
-          (policy) => ({ ...live, policy }),
-        ]),
+          (policy) => ({ ...live, policy })
+        ),
         () => live
-      )(),
-  ]);
+      )()
+  );
 
 const putComponentPolicy = ({ endpoint, config }) =>
-  pipe([
-    ({ arn, policy }) => ({ componentArn: arn, policy }),
-    endpoint().putComponentPolicy,
-  ]);
+  pipe(
+    all({ componentArn: get("arn"), policy: get("policy") }),
+    endpoint().putComponentPolicy
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderComponent = () => ({
+export const ImagebuilderComponent = () => ({
   type: "Component",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["owner", "arn", "state", "kmsKeyId", "dateCreated"],
   dependencies: {
     kmsKey: {
@@ -95,22 +94,22 @@ exports.ImagebuilderComponent = () => ({
   getList: {
     method: "listComponents",
     getParam: "componentVersionList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createComponent-property
   create: {
     method: "createComponent",
     pickCreated: ({ payload }) =>
-      pipe([
-        ({ componentBuildVersionArn }) => ({ arn: componentBuildVersionArn }),
-      ]),
+      pipe(({ componentBuildVersionArn }) => ({
+        arn: componentBuildVersionArn,
+      })),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
-          tap.if(get("policy"), pipe([putComponentPolicy({ endpoint, live })])),
-        ])(),
+          tap.if(get("policy"), pipe(putComponentPolicy({ endpoint, live })))
+        )(),
   },
   // No Update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteComponent-property
@@ -119,10 +118,12 @@ exports.ImagebuilderComponent = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,7 +131,7 @@ exports.ImagebuilderComponent = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -140,6 +141,6 @@ exports.ImagebuilderComponent = () => ({
         defaultsDeep({
           kmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

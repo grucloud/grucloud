@@ -1,79 +1,81 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork } = require("rubico");
-const { defaultsDeep, find, isObject, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isObject,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignArnAttachment } = require("./NetworkManagerCommon");
+import { Tagger, assignArnAttachment } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AttachmentId"),
     tap((AttachmentId) => {
       assert(AttachmentId);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AttachmentId }) => {
     assert(AttachmentId);
   }),
-  pick(["AttachmentId"]),
-]);
+  pick(["AttachmentId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArnAttachment({ config }),
-  ]);
+    assignArnAttachment({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
+export const NetworkManagerSiteToSiteVpnAttachment = () => ({
   type: "SiteToSiteVpnAttachment",
   package: "networkmanager",
   client: "NetworkManager",
   propertiesDefault: {},
-  omitProperties: [
-    "CoreNetworkId",
-    "CoreNetworkArn",
-    "AttachmentId",
-    "State",
-    "ResourceArn",
-    "AttachmentPolicyRuleNumber",
-    "OwnerAccountId",
-  ],
   inferName: ({ dependenciesSpec: { coreNetwork, vpnConnection } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpnConnection);
       }),
       () => vpnConnection,
       when(isObject, get("name")),
-      (vpnConnection) => `site2site-attach::${coreNetwork}::${vpnConnection}`,
-    ]),
+      prepend(`site2site-attach::${coreNetwork}::`)
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ResourceArn);
         }),
         () => live,
-        fork({
-          coreNetworkName: pipe([
+        all({
+          coreNetworkName: pipe(
             tap(() => {
               assert(live.CoreNetworkId);
             }),
@@ -83,21 +85,21 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
               group: "NetworkManager",
               providerName: config.providerName,
             }),
-            get("name", live.CoreNetworkId),
-          ]),
-          vpnConnectionName: pipe([
+            get("name", live.CoreNetworkId)
+          ),
+          vpnConnectionName: pipe(
             lives.getByType({
               type: "VpnConnection",
               group: "EC2",
               // Cross region
             }),
-            find(pipe([eq(get("live.Arn"), live.ResourceArn)])),
-            get("name", live.ResourceArn),
-          ]),
+            find(pipe(eq(get("live.Arn"), live.ResourceArn))),
+            get("name", live.ResourceArn)
+          ),
         }),
         ({ coreNetworkName, vpnConnectionName }) =>
-          `site2site-attach::${coreNetworkName}::${vpnConnectionName}`,
-      ])(),
+          `site2site-attach::${coreNetworkName}::${vpnConnectionName}`
+      )(),
   findId,
   dependencies: {
     coreNetwork: {
@@ -105,12 +107,12 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
       group: "NetworkManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CoreNetworkId"),
           tap((CoreNetworkId) => {
             assert(CoreNetworkId);
-          }),
-        ]),
+          })
+        ),
     },
     vpnConnection: {
       type: "VpnConnection",
@@ -119,7 +121,7 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.ResourceArn);
             }),
@@ -128,11 +130,8 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
               group: "EC2",
             }),
             find(eq(get("live.Arn"), live.ResourceArn)),
-            get("id"),
-            tap((id) => {
-              //assert(id);
-            }),
-          ])(),
+            get("id")
+          )(),
     },
   },
   omitProperties: [
@@ -160,13 +159,13 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
     enhanceParams: () => () => ({ AttachmentType: "SITE_TO_SITE_VPN" }),
     method: "listAttachments",
     getParam: "Attachments",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createSiteToSiteVpnAttachment-property
   create: {
     method: "createSiteToSiteVpnAttachment",
     pickCreated: ({ payload: { VpnConnectionArn, CoreNetworkId }, endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(VpnConnectionArn);
         }),
@@ -176,10 +175,10 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
         }),
         endpoint().listAttachments,
         get("Attachments"),
-        find(eq(get("ResourceArn"), VpnConnectionArn)),
-      ]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("State"), "FAILED")]),
+        find(eq(get("ResourceArn"), VpnConnectionArn))
+      ),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("State"), "FAILED")),
   },
   // TODO up update function
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteSiteToSiteAttachment-property
@@ -188,10 +187,12 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -199,16 +200,19 @@ exports.NetworkManagerSiteToSiteVpnAttachment = () => ({
     dependencies: { coreNetwork, vpnConnection },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpnConnection);
       }),
-      () => ({
-        CoreNetworkId: getField(coreNetwork, "CoreNetworkId"),
-        VpnConnectionArn: getField(vpnConnection, "Arn"),
-        Tags: buildTags({ config, namespace, name, UserTags: Tags }),
+      all({
+        CoreNetworkId: () => getField(coreNetwork, "CoreNetworkId"),
+        VpnConnectionArn: () => getField(vpnConnection, "Arn"),
+        Tags: pipe(
+          () => ({ config, namespace, name, UserTags: Tags }),
+          buildTags
+        ),
       }),
-      defaultsDeep(otherProps),
-    ])(),
+      defaultsDeep(otherProps)
+    )(),
 });

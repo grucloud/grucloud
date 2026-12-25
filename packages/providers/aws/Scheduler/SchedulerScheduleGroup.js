@@ -1,47 +1,44 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignClientToken } = require("./SchedulerCommon");
+import { Tagger, assignClientToken } from "./SchedulerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         buildArn(),
-        (ResourceArn) => ({
-          ResourceArn,
-        }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
-const cannotBeDeleted = () => pipe([eq(get("Name"), "default")]);
+const cannotBeDeleted = () => pipe(eq(get("Name"), "default"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ScheduleGroupr.html
-exports.SchedulerScheduleGroup = ({ compare }) => ({
+export const SchedulerScheduleGroup = ({ compare }) => ({
   type: "ScheduleGroup",
   package: "scheduler",
   client: "Scheduler",
@@ -55,19 +52,19 @@ exports.SchedulerScheduleGroup = ({ compare }) => ({
   managedByOther: cannotBeDeleted,
   cannotBeDeleted,
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ScheduleGroupr.html#getScheduleGroup-property
   getById: {
     method: "getScheduleGroup",
@@ -83,20 +80,21 @@ exports.SchedulerScheduleGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ScheduleGroupr.html#createScheduleGroup-property
   create: {
     method: "createScheduleGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("State"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("State"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ScheduleGroupr.html#deleteScheduleGroup-property
   destroy: {
     method: "deleteScheduleGroup",
-    pickId: pipe([pickId, assignClientToken]),
+    pickId: pipe(pickId, assignClientToken),
   },
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+  getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -104,10 +102,10 @@ exports.SchedulerScheduleGroup = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

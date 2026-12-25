@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { isOurMinionFactory, compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { isOurMinionFactory, compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { RDSDBCluster } = require("./RDSDBCluster");
-const { RDSDBClusterEndpoint } = require("./RDSDBClusterEndpoint");
-const { RDSDBClusterParameterGroup } = require("./RDSDBClusterParameterGroup");
-const { RDSDBClusterSnapshot } = require("./RDSDBClusterSnapshot");
-const { RDSDBEngineVersion } = require("./RDSDBEngineVersion");
-const { RDSDBInstance } = require("./RDSDBInstance");
-const { RDSDBSubnetGroup } = require("./RDSDBSubnetGroup");
-const { RDSDBProxy } = require("./RDSDBProxy");
-const { RDSDBProxyTargetGroup } = require("./RDSDBProxyTargetGroup");
-const { RDSDBSnapshot } = require("./RDSDBSnapshot");
-const { RDSEventSubscription } = require("./RDSEventSubscription");
-const { RDSExportTask } = require("./RDSExportTask");
-const { RDSGlobalCluster } = require("./RDSGlobalCluster");
-const { RDSOptionGroup } = require("./RDSOptionGroup");
+import { RDSDBCluster } from "./RDSDBCluster.js";
+import { RDSDBClusterEndpoint } from "./RDSDBClusterEndpoint.js";
+import { RDSDBClusterParameterGroup } from "./RDSDBClusterParameterGroup.js";
+import { RDSDBClusterSnapshot } from "./RDSDBClusterSnapshot.js";
+import { RDSDBEngineVersion } from "./RDSDBEngineVersion.js";
+import { RDSDBInstance } from "./RDSDBInstance.js";
+import { RDSDBSubnetGroup } from "./RDSDBSubnetGroup.js";
+import { RDSDBProxy } from "./RDSDBProxy.js";
+import { RDSDBProxyTargetGroup } from "./RDSDBProxyTargetGroup.js";
+import { RDSDBSnapshot } from "./RDSDBSnapshot.js";
+import { RDSEventSubscription } from "./RDSEventSubscription.js";
+import { RDSExportTask } from "./RDSExportTask.js";
+import { RDSGlobalCluster } from "./RDSGlobalCluster.js";
+import { RDSOptionGroup } from "./RDSOptionGroup.js";
 
 const GROUP = "RDS";
 const compareRDS = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     RDSDBCluster({ compare: compareRDS }),
     RDSDBClusterEndpoint({ compare: compareRDS }),
@@ -40,13 +39,13 @@ module.exports = pipe([
     RDSOptionGroup({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compareRDS({}),
         isOurMinion: isOurMinionFactory({ tags: "TagList" }),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,12 +1,14 @@
-const pkg = require("./package.json");
-const { pipe, tap, get, not } = require("rubico");
-const { isIn } = require("rubico/x");
+import { createRequire } from "node:module";
+const pkg = createRequire(import.meta.url)("./package.json");
+import { get, isIn, not, pipe } from "riocuru";
 
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   includeGroups: ["Firehose", "IAM", "S3", "Lambda", "SNS", "SQS"],
-  filterTags: pipe([
+  filterTags: pipe(
     get("Key"),
-    not(isIn(["pattern", "repository", "deployed_by"])),
-  ]),
+    not(isIn(["pattern", "repository", "deployed_by"]))
+  ),
 });
+
+export { config as default, config as "module.exports" };

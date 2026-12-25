@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Firehose", async function () {
-  it("DeliveryStream", () =>
-    pipe([
+describe("Firehose", function () {
+  it(
+    "DeliveryStream",
+    pipe(
       () => ({
         groupType: "Firehose::DeliveryStream",
         livesNotFound: ({ config }) => [
@@ -14,6 +16,7 @@ describe("Firehose", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,1 +1,1 @@
-module.exports = require("./ApplicationInsightsSpec");
+export { default } from "./ApplicationInsightsSpec.js";

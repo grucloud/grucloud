@@ -1,68 +1,67 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, map, pipe, tap, when } from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ infrastructureConfigurationArn: arn }),
-]);
+  ({ arn }) => ({ infrastructureConfigurationArn: arn })
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => live,
       JSON.stringify,
       JSON.parse,
-      omitIfEmpty(["instanceMetadataOptions", "logging.s3Logs", "logging"]),
-    ])();
+      omitIfEmpty(["instanceMetadataOptions", "logging.s3Logs", "logging"])
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderInfrastructureConfiguration = () => ({
+export const ImagebuilderInfrastructureConfiguration = () => ({
   type: "InfrastructureConfiguration",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: { terminateInstanceOnFailure: true },
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "arn",
     "dateCreated",
@@ -76,29 +75,29 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
       type: "InstanceProfile",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("instanceProfileName"),
           lives.getByName({
             type: "InstanceProfile",
             group: "IAM",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     keyPair: {
       type: "KeyPair",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("keyPair"),
           lives.getByName({
             type: "KeyPair",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -114,7 +113,7 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("snsTopicArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("snsTopicArn")),
     },
     s3Bucket: {
       type: "Bucket",
@@ -123,7 +122,7 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getInfrastructureConfiguration-property
   getById: {
     method: "getInfrastructureConfiguration",
@@ -135,17 +134,15 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
   getList: {
     method: "listInfrastructureConfigurations",
     getParam: "infrastructureConfigurationSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createInfrastructureConfiguration-property
   create: {
     method: "createInfrastructureConfiguration",
     pickCreated: ({ payload }) =>
-      pipe([
-        ({ infrastructureConfigurationArn }) => ({
-          arn: infrastructureConfigurationArn,
-        }),
-      ]),
+      pipe(({ infrastructureConfigurationArn }) => ({
+        arn: infrastructureConfigurationArn,
+      })),
     // The value supplied for parameter 'instanceProfileName'
     shouldRetryOnExceptionMessages: [
       "The value supplied for parameter 'instanceProfileName'",
@@ -155,7 +152,7 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
   update: {
     method: "updateInfrastructureConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteInfrastructureConfiguration-property
   destroy: {
@@ -163,10 +160,12 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -174,7 +173,7 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
     dependencies: { instanceProfile, securityGroups, subnet, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -188,10 +187,10 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          securityGroupIds: pipe([
+          securityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
@@ -205,6 +204,6 @@ exports.ImagebuilderInfrastructureConfiguration = () => ({
         defaultsDeep({
           snsTopic: getField(snsTopic, "Attributes.TopicArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

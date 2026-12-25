@@ -1,67 +1,77 @@
-const assert = require("assert");
-const { get, eq, pipe, tap, any, assign } = require("rubico");
-const { defaultsDeep, find, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pipe,
+  some,
+  tap,
+  when,
+} from "riocuru";
 
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
-const { buildLabel } = require("../../GoogleCommon");
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+import { buildLabel } from "../../GoogleCommon.js";
 
-// https://cloud.google.com/compute/docs/reference/rest/v1/disks
-exports.GcpDisk = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, zone } = config;
-  assert(zone);
-
-  const configDefault = ({ name, properties }) =>
-    pipe([
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
       () => properties,
       when(
         get("type"),
         assign({
           type: ({ type }) =>
-            `projects/${projectId}/zones/${zone}/diskTypes/${type}`,
+            `projects/${config.projectId}/zones/${config.zone}/diskTypes/${type}`,
         })
       ),
       defaultsDeep({
         name,
         labels: buildLabel(config),
+      })
+    )();
+
+const managedByOther =
+  ({ lives, config }) =>
+  (live) =>
+    pipe(
+      tap(() => {
+        assert(lives);
+        assert(live);
       }),
-    ])();
+      lives.getByType({
+        type: "Instance",
+        group: "compute",
+        providerName: config.providerName,
+      }),
+      some(
+        pipe(
+          get("live.disks"),
+          find(eq(get("source"), live.selfLink)),
+          get("boot")
+        )
+      )
+    )();
 
-  const isInstanceUp = eq(get("status"), "READY");
-
-  const managedByOther =
-    ({ lives, config }) =>
-    (live) =>
-      pipe([
-        tap(() => {
-          assert(lives);
-          assert(live);
-        }),
-        lives.getByType({
-          type: "Instance",
-          group: "compute",
-          providerName: config.providerName,
-        }),
-        any(
-          pipe([
-            get("live.disks"),
-            find(eq(get("source"), live.selfLink)),
-            get("boot"),
-          ])
-        ),
-      ])();
-
-  return GoogleClient({
+// https://cloud.google.com/compute/docs/reference/rest/v1/disks
+export const GcpDisk = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+    assert(config.zone);
+  }),
+  ({ spec, config }) => ({
     spec,
     baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/zones/${zone}/disks`,
+    url: `/projects/${config.projectId}/zones/${config.zone}/disks`,
     config,
-    isInstanceUp,
-    configDefault,
+    isInstanceUp: eq(get("status"), "READY"),
+    configDefault: configDefault({ config }),
     managedByOther,
     cannotBeDeleted: managedByOther,
-  });
-};
+  }),
+  GoogleClient
+);

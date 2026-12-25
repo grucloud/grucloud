@@ -1,83 +1,86 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
   eq,
   filter,
-  not,
-  assign,
+  filterOut,
+  first,
+  get,
   map,
-} = require("rubico");
-const { defaultsDeep, first, pluck, when } = require("rubico/x");
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { replaceWithName, omitIfEmpty } = require("@grucloud/core/Common");
+import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger, managedByOtherAccount } = require("./RAMCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, managedByOtherAccount } from "./RAMCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("resourceShareArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["resourceShareArn"]),
   tap(({ resourceShareArn }) => {
     assert(resourceShareArn);
-  }),
-]);
-const isDeleted = pipe([eq(get("status"), "DELETED")]);
+  })
+);
+const isDeleted = pipe(eq(get("status"), "DELETED"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ resourceShareArn }) => {
       assert(endpoint);
       assert(config);
       assert(resourceShareArn);
     }),
     assign({
-      permissionArns: pipe([
+      permissionArns: pipe(
         pickId,
         endpoint().listResourceSharePermissions,
         get("permissions"),
         filter(eq(get("permissionType"), "CUSTOMER_MANAGED")),
-        pluck("arn"),
-      ]),
+        pluck("arn")
+      ),
     }),
-    omitIfEmpty(["permissionArns"]),
-  ]);
+    omitIfEmpty(["permissionArns"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html
-exports.RAMResourceShare = ({}) => ({
+export const RAMResourceShare = ({}) => ({
   type: "ResourceShare",
   package: "ram",
   client: "RAM",
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("resourceShareArn"),
       tap((resourceShareArn) => {
         assert(resourceShareArn);
-      }),
-    ]),
+      })
+    ),
   managedByOther: managedByOtherAccount,
   cannotBeDeleted: managedByOtherAccount,
   ignoreErrorCodes: ["UnknownResourceException"],
@@ -94,15 +97,15 @@ exports.RAMResourceShare = ({}) => ({
       type: "Permissions",
       group: "RAM",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("permissionArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("permissionArns")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("permissionArns"),
         assign({
-          permissionArns: pipe([
+          permissionArns: pipe(
             get("permissionArns"),
             map(
               replaceWithName({
@@ -111,24 +114,24 @@ exports.RAMResourceShare = ({}) => ({
                 providerConfig,
                 lives,
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#getResourceShares-property
   getById: {
     method: "getResourceShares",
     getField: "resourceShares",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ resourceShareArn }) => {
         assert(resourceShareArn);
       }),
       ({ resourceShareArn }) => ({
         resourceShareArns: [resourceShareArn],
         resourceOwner: "SELF",
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#getResourceShares-property
@@ -136,22 +139,22 @@ exports.RAMResourceShare = ({}) => ({
     enhanceParams: () => () => ({ resourceOwner: "SELF" }),
     method: "getResourceShares",
     getParam: "resourceShares",
-    transformListPre: () => pipe([filter(not(isDeleted))]),
-    decorate: ({ endpoint, config }) => pipe([decorate({ endpoint, config })]),
+    transformListPre: () => pipe(filterOut(isDeleted)),
+    decorate: ({ endpoint, config }) => pipe(decorate({ endpoint, config })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#createResourceShare-property
   create: {
     method: "createResourceShare",
-    pickCreated: ({ payload }) => pipe([get("resourceShare")]),
-    isInstanceUp: pipe([eq(get("status"), "ACTIVE")]),
-    isInstanceError: pipe([eq(get("status"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("resourceShare")),
+    isInstanceUp: pipe(eq(get("status"), "ACTIVE")),
+    isInstanceError: pipe(eq(get("status"), "FAILED")),
     getErrorMessage: get("statusMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#updateResourceShare-property
   update: {
     method: "updateResourceShare",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#deleteResourceShare-property
   destroy: {
@@ -160,7 +163,7 @@ exports.RAMResourceShare = ({}) => ({
     isInstanceDown: isDeleted,
   },
   getByName: ({ getList, endpoint }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         name,
         resourceShareStatus: "ACTIVE",
@@ -168,12 +171,14 @@ exports.RAMResourceShare = ({}) => ({
       }),
       endpoint().getResourceShares,
       get("resourceShares"),
-      first,
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      first
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -181,7 +186,7 @@ exports.RAMResourceShare = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         name: name,
@@ -193,6 +198,6 @@ exports.RAMResourceShare = ({}) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

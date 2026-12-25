@@ -1,26 +1,35 @@
-const assert = require("assert");
-const { map, pipe, tap, eq, get, assign, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore, buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { Tagger, ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 
-const pickId = pipe([pick(["VpcLinkId"])]);
+const pickId = pipe(pick(["VpcLinkId"]));
 
 const buildArn =
   ({ config }) =>
   ({ VpcLinkId }) =>
     `arn:${config.partition}:apigateway:${config.region}::/vpclinks/${VpcLinkId}`;
 
-exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
+export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
   type: "VpcLink",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("VpcLinkId"),
   getByName: getByNameCore,
   ignoreErrorCodes,
@@ -51,7 +60,7 @@ exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
   getById: {
     method: "getVpcLink",
     pickId,
-    decorate: ({ endpoint }) => pipe([assign({})]),
+    decorate: ({ endpoint }) => pipe(assign({})),
   },
   getList: { method: "getVpcLinks", getParam: "Items" },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createVpcLink-property
@@ -63,10 +72,12 @@ exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
   },
   update: { method: "updateVpcLink" },
   destroy: { method: "deleteVpcLink", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -74,7 +85,7 @@ exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
@@ -83,20 +94,20 @@ exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

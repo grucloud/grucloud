@@ -1,70 +1,72 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, prepend, first } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ resourceArn }) => {
     assert(resourceArn);
   }),
-  pick(["resourceArn"]),
-]);
+  pick(["resourceArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      policy: pipe([
+      policy: pipe(
         get("policy"),
         JSON.parse,
         sortStatements,
         assign({
-          Statement: pipe([
-            get("Statement"),
-            omit(["Resource"]),
-            (Statement) => [Statement],
+          Statement: pipe(get("Statement"), omit(["Resource"]), (Statement) => [
+            Statement,
           ]),
-        }),
-      ]),
-    }),
-  ]);
+        })
+      ),
+    })
+  );
 
-const filterPayload = pipe([
-  assign({ policy: pipe([get("policy"), JSON.stringify]) }),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+const filterPayload = pipe(
+  assign({ policy: pipe(get("policy"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessResourcePolicy = () => ({
+export const RedshiftServerlessResourcePolicy = () => ({
   type: "ResourcePolicy",
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},
   omitProperties: ["resourceArn"],
   inferName: ({ dependenciesSpec: { snapshot } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(snapshot);
       }),
-      () => snapshot,
-    ]),
+      () => snapshot
+    ),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("resourceArn"),
-      tap((params) => {
-        assert(true);
-      }),
+
       lives.getById({
         type: "Snapshot",
         group: "RedshiftServerless",
@@ -73,51 +75,46 @@ exports.RedshiftServerlessResourcePolicy = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findId: () => pipe([get("resourceArn"), prepend("policy::")]),
+      })
+    ),
+  findId: () => pipe(get("resourceArn"), prepend("policy::")),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       assign({
-        policy: pipe([
+        policy: pipe(
           get("policy"),
-          tap((params) => {
-            assert(true);
-          }),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   dependencies: {
     accounts: {
       type: "Account",
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("policy.Statement"),
           first,
           get("Principal.AWS"),
           tap((ids) => {
             assert(ids);
-          }),
-        ]),
+          })
+        ),
     },
     snapshot: {
       type: "Snapshot",
       group: "RedshiftServerless",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("resourceArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#batchGetRumMetricDefinitions-property
@@ -129,33 +126,33 @@ exports.RedshiftServerlessResourcePolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#listRumResourcePolicys-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Snapshot", group: "RedshiftServerless" },
-          pickKey: pipe([
-            tap(({ snapshotArn }) => {
-              assert(snapshotArn);
-            }),
-            ({ snapshotArn }) => ({ resourceArn: snapshotArn }),
-          ]),
-          method: "getResourcePolicy",
-          getParam: "resourcePolicy",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Snapshot", group: "RedshiftServerless" },
+        pickKey: pipe(
+          tap(({ snapshotArn }) => {
+            assert(snapshotArn);
+          }),
+          ({ snapshotArn }) => ({ resourceArn: snapshotArn })
+        ),
+        method: "getResourcePolicy",
+        getParam: "resourcePolicy",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#putRumResourcePolicy-property
   create: {
     filterPayload,
     method: "putResourcePolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#putRumResourcePolicy-property
   update: {
     method: "putResourcePolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#deleteRumResourcePolicy-property
   destroy: {
@@ -170,11 +167,11 @@ exports.RedshiftServerlessResourcePolicy = () => ({
     dependencies: { snapshot },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(snapshot);
       }),
       () => otherProps,
-      defaultsDeep({ resourceArn: getField(snapshot, "snapshotArn") }),
-    ])(),
+      defaultsDeep({ resourceArn: getField(snapshot, "snapshotArn") })
+    )(),
 });

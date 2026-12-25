@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Budgets";
 
@@ -12,18 +11,18 @@ const GROUP = "Budgets";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-const { BudgetsBudget } = require("./BudgetsBudget");
+import { BudgetsBudget } from "./BudgetsBudget.js";
 
-module.exports = pipe([
+export default pipe(
   () => [BudgetsBudget({ compare })],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="270.39" height="224" viewBox="-40 -72 270.39 224" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="270.39" height="224" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="-24" y="-40" font-size="22" font-weight="bold" fill="#383838">Project memorydb-iam</text>
+<text x="36.52" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="202.67" height="136" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="124" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="186.67" height="88" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="84" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="box"><title>User::my-user</title>
+<rect x="0" y="24" width="154.67" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="46" font-size="16" font-weight="bold" fill="#707070">MemoryDB::User</text>
+<text x="12" y="68" font-size="16" font-weight="normal" fill="#383838">my-user</text></g></svg>

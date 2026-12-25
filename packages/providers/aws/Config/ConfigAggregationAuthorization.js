@@ -1,41 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ConfigServiceCommon");
+import { Tagger, assignTags } from "./ConfigServiceCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AggregationAuthorizationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AuthorizedAccountId, AuthorizedAwsRegion }) => {
     assert(AuthorizedAccountId);
     assert(AuthorizedAwsRegion);
   }),
-  pick(["AuthorizedAccountId", "AuthorizedAwsRegion"]),
-]);
+  pick(["AuthorizedAccountId", "AuthorizedAwsRegion"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 const findName =
   ({ lives, config }) =>
   ({ AuthorizedAwsRegion, AuthorizedAccountId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(AuthorizedAccountId);
         assert(AuthorizedAwsRegion);
@@ -47,11 +46,11 @@ const findName =
         providerName: config.providerName,
       }),
       get("name", AuthorizedAccountId),
-      append(`::${AuthorizedAwsRegion}`),
-    ])();
+      append(`::${AuthorizedAwsRegion}`)
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
-exports.ConfigAggregationAuthorization = () => ({
+export const ConfigAggregationAuthorization = () => ({
   type: "AggregationAuthorization",
   package: "config-service",
   client: "ConfigService",
@@ -64,13 +63,13 @@ exports.ConfigAggregationAuthorization = () => ({
   inferName:
     ({ dependenciesSpec: { account } }) =>
     ({ AuthorizedAwsRegion }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
           assert(AuthorizedAwsRegion);
         }),
-        () => `${account}::${AuthorizedAwsRegion}`,
-      ])(),
+        () => `${account}::${AuthorizedAwsRegion}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -80,12 +79,12 @@ exports.ConfigAggregationAuthorization = () => ({
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AuthorizedAccountId"),
           tap((AuthorizedAccountId) => {
             assert(AuthorizedAccountId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeAggregationAuthorizations-property
@@ -93,13 +92,13 @@ exports.ConfigAggregationAuthorization = () => ({
     method: "describeAggregationAuthorizations",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.AuthorizedAccountId);
         }),
         get("AggregationAuthorizations"),
-        find(eq(get("AuthorizedAccountId", ""), live.AuthorizedAccountId)),
-      ]),
+        find(eq(get("AuthorizedAccountId", ""), live.AuthorizedAccountId))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeAggregationAuthorizations-property
   getList: {
@@ -110,12 +109,12 @@ exports.ConfigAggregationAuthorization = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putAggregationAuthorization-property
   create: {
     method: "putAggregationAuthorization",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putAggregationAuthorization-property
   update: {
     method: "putAggregationAuthorization",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteAggregationAuthorization-property
   destroy: {
@@ -123,10 +122,12 @@ exports.ConfigAggregationAuthorization = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -134,7 +135,7 @@ exports.ConfigAggregationAuthorization = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(account);
       }),
@@ -142,6 +143,6 @@ exports.ConfigAggregationAuthorization = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         AuthorizedAccountId: getField(account, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

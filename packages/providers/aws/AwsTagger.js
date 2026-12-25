@@ -1,8 +1,7 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { when } = require("rubico/x");
+import assert from "node:assert";
+import { pipe, tap, when } from "riocuru";
 
-exports.createTagger =
+export const createTagger =
   ({
     methodTagResource = "tagResource",
     methodUnTagResource = "untagResource",
@@ -14,7 +13,7 @@ exports.createTagger =
     tagResource:
       ({ endpoint, endpointConfig }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((Tags) => {
             assert(Tags);
             assert(endpoint);
@@ -26,15 +25,13 @@ exports.createTagger =
             () => additionalParams,
             (input) => ({ ...input, ...additionalParams(live) })
           ),
-          tap((params) => {
-            assert(true);
-          }),
-          endpoint(endpointConfig)[methodTagResource],
-        ]),
+
+          endpoint(endpointConfig)[methodTagResource]
+        ),
     untagResource:
       ({ endpoint, endpointConfig }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((TagKeys) => {
             assert(TagKeys);
             assert(endpoint()[methodUnTagResource]);
@@ -48,6 +45,6 @@ exports.createTagger =
             () => additionalParams,
             (input) => ({ ...input, ...additionalParams(live) })
           ),
-          endpoint(endpointConfig)[methodUnTagResource],
-        ]),
+          endpoint(endpointConfig)[methodUnTagResource]
+        ),
   });

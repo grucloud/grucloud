@@ -1,118 +1,146 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Lightsail", async function () {
-  it("Bucket", () =>
-    pipe([
+describe("Lightsail", function () {
+  it(
+    "Bucket",
+    pipe(
       () => ({
         groupType: "Lightsail::Bucket",
         livesNotFound: ({ config }) => [{ bucketName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Certificate", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Certificate",
+    pipe(
       () => ({
         groupType: "Lightsail::Certificate",
         livesNotFound: ({ config }) => [{ certificateName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ContainerService", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ContainerService",
+    pipe(
       () => ({
         groupType: "Lightsail::ContainerService",
         livesNotFound: ({ config }) => [{ serviceName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("ContainerServiceDeploymentVersion", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "ContainerServiceDeploymentVersion",
+    pipe(
       () => ({
         groupType: "Lightsail::ContainerServiceDeploymentVersion",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Database", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Database",
+    pipe(
       () => ({
         groupType: "Lightsail::Database",
         livesNotFound: ({ config }) => [{ relationalDatabaseName: "db123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DatabaseSnapshot", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DatabaseSnapshot",
+    pipe(
       () => ({
         groupType: "Lightsail::DatabaseSnapshot",
         livesNotFound: ({ config }) => [
           { relationalDatabaseSnapshotName: "db123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Disk", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Disk",
+    pipe(
       () => ({
         groupType: "Lightsail::Disk",
         livesNotFound: ({ config }) => [{ diskName: "d123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DiskAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DiskAttachment",
+    pipe(
       () => ({
         groupType: "Lightsail::DiskAttachment",
         livesNotFound: ({ config }) => [{ diskName: "d123" }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Domain", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Domain",
+    pipe(
       () => ({
         groupType: "Lightsail::Domain",
         livesNotFound: ({ config }) => [{ domainName: "d123.com" }],
         nameNotFound: "d123.com",
       }),
-      awsResourceTest,
-    ])());
-  it("Instance", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Instance",
+    pipe(
       () => ({
         groupType: "Lightsail::Instance",
         livesNotFound: ({ config }) => [{ instanceName: "i123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("InstancePublicPorts", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "InstancePublicPorts",
+    pipe(
       () => ({
         groupType: "Lightsail::InstancePublicPorts",
         livesNotFound: ({ config }) => [{ instanceName: "i123", portInfo: {} }],
       }),
-      awsResourceTest,
-    ])());
-  it("KeyPair", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "KeyPair",
+    pipe(
       () => ({
         groupType: "Lightsail::KeyPair",
         livesNotFound: ({ config }) => [{ keyPairName: "k123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("LoadBalancer", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoadBalancer",
+    pipe(
       () => ({
         groupType: "Lightsail::LoadBalancer",
         livesNotFound: ({ config }) => [{ loadBalancerName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("LoadBalancerAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoadBalancerAttachment",
+    pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerAttachment",
         livesNotFound: ({ config }) => [
@@ -120,10 +148,12 @@ describe("Lightsail", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("LoadBalancerCertificate", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoadBalancerCertificate",
+    pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerCertificate",
         livesNotFound: ({ config }) => [
@@ -131,10 +161,12 @@ describe("Lightsail", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("LoadBalancerCertificateAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoadBalancerCertificateAttachment",
+    pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerCertificateAttachment",
         livesNotFound: ({ config }) => [
@@ -143,22 +175,27 @@ describe("Lightsail", async function () {
         skipDelete: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("StaticIp", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StaticIp",
+    pipe(
       () => ({
         groupType: "Lightsail::StaticIp",
         livesNotFound: ({ config }) => [{ staticIpName: "ip123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("StaticIpAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StaticIpAttachment",
+    pipe(
       () => ({
         groupType: "Lightsail::StaticIpAttachment",
         livesNotFound: ({ config }) => [{ staticIpName: "ip123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

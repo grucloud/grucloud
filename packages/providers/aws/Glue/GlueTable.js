@@ -1,46 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, unless, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./GlueCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./GlueCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name", "DatabaseName", "CatalogId"]),
-]);
+  pick(["Name", "DatabaseName", "CatalogId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    omitIfEmpty(["PartitionKeys"]),
-  ]);
+    omitIfEmpty(["PartitionKeys"])
+  );
 
 const filterPayload = ({ CatalogId, DatabaseName, Tags, ...other }) =>
-  pipe([
-    () => ({ TableInput: other, CatalogId, DatabaseName, Tags }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+  pipe(() => ({ TableInput: other, CatalogId, DatabaseName, Tags }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueTable = () => ({
+export const GlueTable = () => ({
   type: "Table",
   package: "glue",
   client: "Glue",
@@ -64,47 +68,47 @@ exports.GlueTable = () => ({
     "VersionId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     database: {
       type: "Database",
       group: "Glue",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DatabaseName"),
           lives.getByName({
             type: "Database",
             group: "Glue",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("StorageDescriptor.Location"),
           callProp("replace", "s3://", ""),
           lives.getById({
@@ -112,22 +116,22 @@ exports.GlueTable = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     // TODO add glue Schema
     // TODO kinesis stream
   },
   ignoreErrorCodes: ["EntityNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        CatalogId: pipe([
+        CatalogId: pipe(
           get("CatalogId"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getTable-property
   getById: {
     method: "getTable",
@@ -137,34 +141,34 @@ exports.GlueTable = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getTables-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Database", group: "Glue" },
-          pickKey: pipe([
-            ({ Name, CatalogId }) => ({ DatabaseName: Name, CatalogId }),
-          ]),
-          method: "getTables",
-          getParam: "TableList",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Database", group: "Glue" },
+        pickKey: pipe(
+          all({ DatabaseName: get("Name"), CatalogId: get("CatalogId") })
+        ),
+        method: "getTables",
+        getParam: "TableList",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createTable-property
   create: {
     filterPayload,
     method: "createTable",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateTable-property
   update: {
     method: "updateTable",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
-        defaultsDeep({ Name: payload.name }),
-      ])(),
+        defaultsDeep({ Name: payload.name })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteTable-property
   destroy: {
@@ -172,10 +176,12 @@ exports.GlueTable = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -183,10 +189,10 @@ exports.GlueTable = () => ({
     dependencies: { database },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         DatabaseName: getField(database, "Name"),
-      }),
-    ])(),
+      })
+    )(),
 });

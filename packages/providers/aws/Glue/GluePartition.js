@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DatabaseName, PartitionValues, TableName, CatalogId }) => {
     assert(DatabaseName);
     assert(PartitionValues);
     assert(TableName);
   }),
-  pick(["DatabaseName", "PartitionValues", "TableName", "CatalogId"]),
-]);
+  pick(["DatabaseName", "PartitionValues", "TableName", "CatalogId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ DatabaseName, TableName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(DatabaseName);
         assert(TableName);
       }),
-      () => `${DatabaseName}::${TableName}`,
-    ])();
+      () => `${DatabaseName}::${TableName}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GluePartition = () => ({
+export const GluePartition = () => ({
   type: "Partition",
   package: "glue",
   client: "Glue",
@@ -48,13 +47,13 @@ exports.GluePartition = () => ({
   inferName:
     ({ dependenciesSpec: { database, table } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(database);
           assert(table);
         }),
-        () => `${database}::${table}`,
-      ])(),
+        () => `${database}::${table}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: ["EntityNotFoundException", "InvalidInputException"],
@@ -63,24 +62,24 @@ exports.GluePartition = () => ({
       type: "Database",
       group: "Glue",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DatabaseName"),
           tap((DatabaseName) => {
             assert(DatabaseName);
-          }),
-        ]),
+          })
+        ),
     },
     table: {
       type: "Table",
       group: "Glue",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TableName"),
           tap((TableName) => {
             assert(TableName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getPartition-property
@@ -92,33 +91,33 @@ exports.GluePartition = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getPartitions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Table", group: "Glue" },
-          pickKey: pipe([
-            ({ DatabaseName, Name, CatalogId }) => ({
-              DatabaseName,
-              TableName: Name,
-              CatalogId,
-            }),
-          ]),
-          method: "getPartitions",
-          getParam: "Partitions",
-          config,
-          decorate: () => pipe([decorate({ config })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Table", group: "Glue" },
+        pickKey: pipe(
+          all({
+            DatabaseName: get("DatabaseName"),
+            TableName: get("Name"),
+            CatalogId: get("CatalogId"),
+          })
+        ),
+        method: "getPartitions",
+        getParam: "Partitions",
+        config,
+        decorate: () => pipe(decorate({ config })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createPartition-property
   create: {
     method: "createPartition",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updatePartition-property
   update: {
     method: "updatePartition",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deletePartition-property
   destroy: {
@@ -133,15 +132,15 @@ exports.GluePartition = () => ({
     dependencies: { database, table },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(database);
         assert(table);
       }),
       () => otherProps,
       defaultsDeep({
-        DatabaseName: get("config.Name")(database),
-        TableName: get("config.Name")(table),
-      }),
-    ])(),
+        DatabaseName: pipe(database, get("config.Name")),
+        TableName: pipe(table, get("config.Name")),
+      })
+    )(),
 });

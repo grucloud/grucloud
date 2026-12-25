@@ -1,57 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53DelegationSet = () => ({
+export const Route53DelegationSet = () => ({
   type: "DelegationSet",
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
   omitProperties: ["Id", "NameServers"],
   inferName: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("CallerReference"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("CallerReference"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchDelegationSet"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDelegationSet-property
   getById: {
@@ -69,7 +62,7 @@ exports.Route53DelegationSet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createReusableDelegationSet-property
   create: {
     method: "createReusableDelegationSet",
-    pickCreated: ({ payload }) => pipe([get("DelegationSet")]),
+    pickCreated: ({ payload }) => pipe(get("DelegationSet")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteReusableDelegationSet-property
   destroy: {
@@ -78,5 +71,5 @@ exports.Route53DelegationSet = () => ({
   },
   getByName: getByNameCore,
   configDefault: ({ properties: { ...otherProps }, dependencies: {} }) =>
-    pipe([() => otherProps, defaultsDeep({})])(),
+    pipe(() => otherProps)(),
 });

@@ -1,11 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit, set, assign } = require("rubico");
-const { defaultsDeep, first, find, callProp, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  find,
+  first,
+  get,
+  identity,
+  omit,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { assignDiffTags } = require("./ServiceCatalogCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { assignDiffTags } from "./ServiceCatalogCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 //
 const productIdToId = ({ ProductId, Id, ...other }) => ({
@@ -23,15 +37,15 @@ const toDescription = ({ ShortDescription, ...other }) => ({
   Description: ShortDescription,
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -54,31 +68,32 @@ const decorate = ({ endpoint, config }) =>
         ProductId,
         ProvisioningArtifactSummaries,
       }) =>
-        pipe([
+        pipe(
           () => ProvisioningArtifactSummaries,
           first,
           tap(({ Id }) => {
             assert(Id);
             assert(ProductId);
           }),
-          ({ Id }) => ({ ProductId, ProvisioningArtifactId: Id }),
+          all({ ProductId, ProvisioningArtifactId: get("Id") }),
           endpoint().describeProvisioningArtifact,
           ({ Info, ProvisioningArtifactDetail }) => ({
-            ...pick(["Name", "Description", "Type", "SourceRevision"])(
-              ProvisioningArtifactDetail
+            ...pipe(
+              ProvisioningArtifactDetail,
+              pick(["Name", "Description", "Type", "SourceRevision"])
             ),
             Info: { LoadTemplateFromURL: Info.TemplateUrl },
-          }),
-        ])(),
+          })
+        )(),
     }),
     omit(["ProvisioningArtifactSummaries"]),
     toDescription,
     toProductType,
-    productIdToId,
-  ]);
+    productIdToId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogProduct = () => ({
+export const ServiceCatalogProduct = () => ({
   type: "Product",
   package: "service-catalog",
   client: "ServiceCatalog",
@@ -92,50 +107,50 @@ exports.ServiceCatalogProduct = () => ({
     "ProvisioningArtifactParameters.Info",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     s3Template: {
       type: "Object",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ProvisioningArtifactParameters.Info.LoadTemplateFromURL"),
           (LoadTemplateFromURL) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Object",
                 group: "S3",
                 providerName: config.providerName,
               }),
               find(
-                pipe([
+                pipe(
                   get("live.signedUrl"),
-                  callProp("startsWith", LoadTemplateFromURL),
-                ])
+                  callProp("startsWith", LoadTemplateFromURL)
+                )
               ),
-              get("id"),
-            ])(),
-        ]),
+              get("id")
+            )()
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#describeProductAsAdmin-property
@@ -149,24 +164,24 @@ exports.ServiceCatalogProduct = () => ({
     method: "searchProductsAsAdmin",
     getParam: "ProductViewDetails",
     decorate: ({ getById }) =>
-      pipe([get("ProductViewSummary"), productIdToId, getById]),
+      pipe(get("ProductViewSummary"), productIdToId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createProduct-property
   create: {
     method: "createProduct",
     pickCreated: ({ payload }) =>
-      pipe([get("ProductViewDetail.ProductViewSummary"), productIdToId]),
+      pipe(get("ProductViewDetail.ProductViewSummary"), productIdToId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updateProduct-property
   update: {
     method: "updateProduct",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         omit(["Tags", "Type"]),
         assignDiffTags({ diff }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#de leteProduct-property
   destroy: {
@@ -181,26 +196,26 @@ exports.ServiceCatalogProduct = () => ({
     dependencies: { s3Template },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
       when(
         () => s3Template?.live,
-        pipe([
+        pipe(
           set(
             "ProvisioningArtifactParameters.Info.LoadTemplateFromURL",
-            pipe([
+            pipe(
               () => getField(s3Template, "signedUrl"),
-              (url) =>
-                pipe([
-                  () => url,
-                  callProp("replace", new URL(url).search, ""),
-                ])(),
-            ])
-          ),
-        ])
-      ),
-    ])(),
+              all({
+                url: identity,
+                search: pipe((url) => new URL(url), get("search")),
+              }),
+              ({ url, search }) => url.replace(search, "")
+            )
+          )
+        )
+      )
+    )(),
 });

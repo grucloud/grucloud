@@ -1,19 +1,22 @@
-const assert = require("assert");
-const logger = require("@grucloud/core/logger")({ prefix: "AzTag" });
-const { tos } = require("@grucloud/core/tos");
-exports.isOurMinion = ({ live, config }) => {
-  //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
-  const { managedByKey, managedByValue } = config;
-  assert(managedByKey);
-  const { tags = {} } = live;
+import { and, eq, first, get, last, pipe, some, tap } from "riocuru";
+import assert from "node:assert";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AzTag" });
+import { tos } from "@grucloud/core/tos.js";
+const isGruLabel = ({ managedByKey, managedByValue }) =>
+  and(eq(first, managedByKey), eq(last, managedByValue));
 
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
-
-  const isMinion = !!Object.keys(tags).some((key) =>
-    isGruLabel(key, tags[key])
-  );
-
-  logger.debug(`isOurMinion isMinion: ${isMinion}`);
-  return isMinion;
-};
+export const isOurMinion = ({ live, config }) =>
+  pipe(
+    tap(() => {
+      //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
+      assert(config.managedByKey);
+    }),
+    () => live,
+    get("tags", {}),
+    Object.entries,
+    some(isGruLabel(config)),
+    tap((isMinion) => {
+      logger.debug(`isOurMinion isMinion: ${isMinion}`);
+    })
+  )();

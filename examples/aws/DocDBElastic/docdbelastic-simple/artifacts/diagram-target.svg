@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="820.51" height="520" viewBox="-40 -72 820.51 520" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="820.51" height="520" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="224.15" y="-40" font-size="22" font-weight="bold" fill="#383838">Project docdbelastic-simple</text>
+<text x="311.58" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="788.51" height="432" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="420" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="772.51" height="384" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="380" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>Cluster::my-cluster -&gt; Subnet::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a</title>
+<path d="M232.02,200L269.36,200C286.36,200 286.36,126 303.36,126L303.36,126" fill="none" stroke="#707070"></path>
+<polygon points="313.36,126 303.36,122.5 303.36,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::my-cluster -&gt; Subnet::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b</title>
+<path d="M232.02,200L269.36,200C286.36,200 286.36,274 303.36,274L303.36,274" fill="none" stroke="#707070"></path>
+<polygon points="313.36,274 303.36,270.5 303.36,277.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::my-cluster -&gt; SecurityGroup::sg::my-vpc-vpc::default</title>
+<path d="M232.02,200L269.36,200L303.36,200L347.8,200" fill="none" stroke="#707070"></path>
+<polygon points="357.8,200 347.8,196.5 347.8,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a -&gt; Vpc::my-vpc-vpc</title>
+<path d="M587.62,52L590.74,52C607.74,52 607.74,200 624.74,200L624.74,200" fill="none" stroke="#707070"></path>
+<polygon points="634.74,200 624.74,196.5 624.74,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b -&gt; Vpc::my-vpc-vpc</title>
+<path d="M587.62,348L590.74,348C607.74,348 607.74,200 624.74,200L624.74,200" fill="none" stroke="#707070"></path>
+<polygon points="634.74,200 624.74,196.5 624.74,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a -&gt; RouteTable::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a</title>
+<path d="M269.36,89L269.36,89C286.36,89 286.36,52 303.36,52L306.48,52" fill="none" stroke="#707070"></path>
+<polygon points="316.48,52 306.48,48.5 306.48,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a -&gt; Subnet::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a</title>
+<path d="M269.36,89L269.36,89C286.36,89 286.36,126 303.36,126L303.36,126" fill="none" stroke="#707070"></path>
+<polygon points="313.36,126 303.36,122.5 303.36,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b -&gt; RouteTable::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b</title>
+<path d="M269.36,311L269.36,311C286.36,311 286.36,348 303.36,348L306.48,348" fill="none" stroke="#707070"></path>
+<polygon points="316.48,348 306.48,344.5 306.48,351.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b -&gt; Subnet::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b</title>
+<path d="M269.36,311L269.36,311C286.36,311 286.36,274 303.36,274L303.36,274" fill="none" stroke="#707070"></path>
+<polygon points="313.36,274 303.36,270.5 303.36,277.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::my-vpc-vpc::default -&gt; Vpc::my-vpc-vpc</title>
+<path d="M546.3,200L590.74,200L624.74,200L624.74,200" fill="none" stroke="#707070"></path>
+<polygon points="634.74,200 624.74,196.5 624.74,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a -&gt; Vpc::my-vpc-vpc</title>
+<path d="M590.74,126L590.74,126C607.74,126 607.74,200 624.74,200L624.74,200" fill="none" stroke="#707070"></path>
+<polygon points="634.74,200 624.74,196.5 624.74,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b -&gt; Vpc::my-vpc-vpc</title>
+<path d="M590.74,274L590.74,274C607.74,274 607.74,200 624.74,200L624.74,200" fill="none" stroke="#707070"></path>
+<polygon points="634.74,200 624.74,196.5 624.74,203.5" fill="#707070"></polygon></g>
+<g class="box"><title>Cluster::my-cluster</title>
+<rect x="37.34" y="172" width="194.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="49.34" y="194" font-size="16" font-weight="bold" fill="#707070">DocDBElastic::Cluster</text>
+<text x="49.34" y="216" font-size="16" font-weight="normal" fill="#383838">my-cluster</text></g>
+<g class="box"><title>RouteTable::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a</title>
+<rect x="316.48" y="24" width="271.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="328.48" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="328.48" y="68" font-size="16" font-weight="normal" fill="#383838">my-vpc-vpc::my-vpc-rtb-private1-...</text></g>
+<g class="box"><title>RouteTable::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b</title>
+<rect x="316.48" y="320" width="271.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="328.48" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="328.48" y="364" font-size="16" font-weight="normal" fill="#383838">my-vpc-vpc::my-vpc-rtb-private2-...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private1-us-east-1a::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a</title>
+<rect x="0" y="61" width="269.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="83" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="12" y="105" font-size="16" font-weight="normal" fill="#383838">rt-assoc::my-vpc-vpc::my-vpc-rtb...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::my-vpc-vpc::my-vpc-rtb-private2-us-east-1b::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b</title>
+<rect x="0" y="283" width="269.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="305" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="12" y="327" font-size="16" font-weight="normal" fill="#383838">rt-assoc::my-vpc-vpc::my-vpc-rtb...</text></g>
+<g class="box"><title>SecurityGroup::sg::my-vpc-vpc::default</title>
+<rect x="357.8" y="172" width="188.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="369.8" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="369.8" y="216" font-size="16" font-weight="normal" fill="#383838">sg::my-vpc-vpc::default</text></g>
+<g class="box"><title>Subnet::my-vpc-vpc::my-vpc-subnet-private1-us-east-1a</title>
+<rect x="313.36" y="98" width="277.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="325.36" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="325.36" y="142" font-size="16" font-weight="normal" fill="#383838">my-vpc-vpc::my-vpc-subnet-privat...</text></g>
+<g class="box"><title>Subnet::my-vpc-vpc::my-vpc-subnet-private2-us-east-1b</title>
+<rect x="313.36" y="246" width="277.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="325.36" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="325.36" y="290" font-size="16" font-weight="normal" fill="#383838">my-vpc-vpc::my-vpc-subnet-privat...</text></g>
+<g class="box"><title>Vpc::my-vpc-vpc</title>
+<rect x="634.74" y="172" width="105.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="646.74" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="646.74" y="216" font-size="16" font-weight="normal" fill="#383838">my-vpc-vpc</text></g></svg>

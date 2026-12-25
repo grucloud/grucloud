@@ -1,11 +1,11 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { all, pipe, tap } from "riocuru";
 
-const { generatorMain, filterModel } = require("@grucloud/core/generatorUtils");
+import { generatorMain, filterModel } from "@grucloud/core/generatorUtils.js";
 
-const { configTpl } = require("./configTpl");
+import { configTpl } from "./configTpl.js";
 
-exports.generateCode = ({
+export const generateCode = ({
   specs,
   providers,
   providerName,
@@ -13,28 +13,28 @@ exports.generateCode = ({
   commandOptions,
   programOptions,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(specs);
       assert(providerName);
     }),
-    () =>
-      generatorMain({
-        name: "gcp2gc",
-        providers,
-        providerName,
-        providerConfig,
-        providerType: "google",
-        specs,
-        commandOptions,
-        programOptions,
-        configTpl,
-        filterModel: filterModel({ field: "labels" }),
-      }),
+    all({
+      name: "gcp2gc",
+      providers,
+      providerName,
+      providerConfig: () => providerConfig,
+      providerType: "google",
+      specs,
+      commandOptions,
+      programOptions,
+      configTpl: () => configTpl,
+      filterModel: pipe(() => ({ field: "labels" }), filterModel),
+    }),
+    generatorMain
     // () =>
     //   downloadAssets({
     //     writersSpec,
     //     commandOptions,
     //     programOptions,
     //   }),
-  ])();
+  )();

@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, pluck, first } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, first, get, pick, pipe, pluck, tap } from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CodeArtifactCommon");
+import { Tagger, assignTags } from "./CodeArtifactCommon.js";
 
 const toDomain = ({ domainName, name, ...other }) => ({
   domain: domainName,
@@ -14,35 +13,35 @@ const toDomain = ({ domainName, name, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ domain, repository }) => {
     assert(repository);
     assert(domain);
   }),
-  pick(["domain", "repository"]),
-]);
+  pick(["domain", "repository"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toDomain,
     omitIfEmpty(["externalConnections", "upstreams"]),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 const associateExternalConnection =
   ({ endpoint, live }) =>
   ({ externalConnections, domain, repository, domainOwner }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(domain);
@@ -50,23 +49,18 @@ const associateExternalConnection =
       }),
       () => externalConnections,
       first,
-      ({ externalConnectionName }) => ({
-        externalConnection: externalConnectionName,
+      all({
+        externalConnection: get("externalConnectionName"),
         domain,
         repository,
         domainOwner,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-      endpoint().associateExternalConnection,
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+
+      endpoint().associateExternalConnection
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
-exports.CodeArtifactRepository = () => ({
+export const CodeArtifactRepository = () => ({
   type: "Repository",
   package: "codeartifact",
   client: "Codeartifact",
@@ -80,45 +74,45 @@ exports.CodeArtifactRepository = () => ({
     "createdTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     domain: {
       type: "Domain",
       group: "CodeArtifact",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("domain"),
           tap((domain) => {
             assert(domain);
-          }),
-        ]),
+          })
+        ),
     },
     upsteamRepositories: {
       type: "Repository",
       group: "CodeArtifact",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("upstreams"), pluck("repositoryName")]),
+        pipe(get("upstreams"), pluck("repositoryName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#describeRepository-property
@@ -132,27 +126,27 @@ exports.CodeArtifactRepository = () => ({
   getList: {
     method: "listRepositories",
     getParam: "repositories",
-    decorate: ({ getById }) => pipe([toDomain, getById]),
+    decorate: ({ getById }) => pipe(toDomain, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#createRepository-property
   create: {
     method: "createRepository",
-    pickCreated: ({ payload }) => pipe([get("repository"), toDomain]),
+    pickCreated: ({ payload }) => pipe(get("repository"), toDomain),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("externalConnections"),
-            pipe([associateExternalConnection({ endpoint, live })])
-          ),
-        ])(),
+            pipe(associateExternalConnection({ endpoint, live }))
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#updateRepository-property
   update: {
     method: "updateRepository",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#deleteRepository-property
   destroy: {
@@ -160,10 +154,12 @@ exports.CodeArtifactRepository = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -171,7 +167,7 @@ exports.CodeArtifactRepository = () => ({
     dependencies: { domain },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(domain);
       }),
@@ -186,6 +182,6 @@ exports.CodeArtifactRepository = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("VpcLattice", async function () {
-  it("AccessLogSubscription", () =>
-    pipe([
+describe("VpcLattice", function () {
+  it(
+    "AccessLogSubscription",
+    pipe(
       () => ({
         groupType: "VpcLattice::AccessLogSubscription",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("VpcLatticeAuthPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "VpcLatticeAuthPolicy",
+    pipe(
       () => ({
         groupType: "VpcLattice::AuthPolicy",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Listener", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Listener",
+    pipe(
       () => ({
         groupType: "VpcLattice::Listener",
         livesNotFound: ({ config }) => [
@@ -39,10 +45,12 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("VpcLatticeResourcePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "VpcLatticeResourcePolicy",
+    pipe(
       () => ({
         groupType: "VpcLattice::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -53,10 +61,12 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Rule", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Rule",
+    pipe(
       () => ({
         groupType: "VpcLattice::Rule",
         livesNotFound: ({ config }) => [
@@ -67,30 +77,36 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Service", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Service",
+    pipe(
       () => ({
         groupType: "VpcLattice::Service",
         livesNotFound: ({ config }) => [
           { serviceIdentifier: "svc-12345678901234567" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ServiceNetwork", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ServiceNetwork",
+    pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetwork",
         livesNotFound: ({ config }) => [
           { serviceNetworkIdentifier: "sn-12345678901234567" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ServiceNetworkServiceAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ServiceNetworkServiceAssociation",
+    pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetworkServiceAssociation",
         livesNotFound: ({ config }) => [
@@ -100,10 +116,12 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ServiceNetworkVpcAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ServiceNetworkVpcAssociation",
+    pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetworkVpcAssociation",
         livesNotFound: ({ config }) => [
@@ -112,16 +130,19 @@ describe("VpcLattice", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TargetGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TargetGroup",
+    pipe(
       () => ({
         groupType: "VpcLattice::TargetGroup",
         livesNotFound: ({ config }) => [
           { targetGroupIdentifier: "tg-12345678901234567" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,13 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, get, assign } = require("rubico");
-const { when } = require("rubico/x");
-const Axios = require("axios");
-const { decodeJwt } = require("jose");
-
-const logger = require("./logger")({ prefix: "JWT" });
+import assert from "assert";
+import {
+  all,
+  assign,
+  every,
+  get,
+  identity,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { decodeJwt } from "@grucloud/jose";
+import { httpRequest } from "./HttpClient.js";
+import createLogger from "./logger.js";
+const logger = createLogger({ prefix: "JWT" });
 
 const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(tokenUrl);
       assert(subject);
@@ -25,46 +34,56 @@ const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
       headers: { "content-type": "application/x-www-form-urlencoded" },
       data: new URLSearchParams(data),
     }),
-    Axios.request,
+    httpRequest,
     get("data.access_token"),
     tap((access_token) => {
       assert(access_token);
     }),
-    tap(
-      pipe([
-        decodeJwt,
-        tap((pcarams) => {
-          assert(true);
-        }),
-      ])
-    ),
-  ])();
+    tap(decodeJwt)
+  )();
 
-exports.getWebIdentityToken = async ({ audience }) => {
-  const {
-    GRUCLOUD_OAUTH_SERVER,
-    GRUCLOUD_OAUTH_CLIENT_SECRET,
-    GRUCLOUD_OAUTH_SUBJECT,
-    GRUCLOUD_OAUTH_TOKEN,
-  } = process.env;
-  if (
-    GRUCLOUD_OAUTH_SERVER &&
-    GRUCLOUD_OAUTH_CLIENT_SECRET &&
-    GRUCLOUD_OAUTH_SUBJECT
-  ) {
-    logger.debug(`fetch a jwt from ${GRUCLOUD_OAUTH_SERVER}`);
-    return requestJwt({
-      tokenUrl: GRUCLOUD_OAUTH_SERVER,
-      subject: GRUCLOUD_OAUTH_SUBJECT,
-      client_secret: GRUCLOUD_OAUTH_CLIENT_SECRET,
-      audience,
-    });
-  } else if (GRUCLOUD_OAUTH_TOKEN) {
-    logger.info(`using GRUCLOUD_OAUTH_TOKEN`);
-    return GRUCLOUD_OAUTH_TOKEN;
-  } else {
-    throw Error(
-      "GRUCLOUD_OAUTH_TOKEN or (GRUCLOUD_OAUTH_SERVER, GRUCLOUD_OAUTH_CLIENT_SECRET, GRUCLOUD_OAUTH_SUBJECT) missing"
-    );
-  }
-};
+export const getWebIdentityToken = ({ audience }) =>
+  pipe(
+    process.env,
+    switchCase(
+      ({
+        GRUCLOUD_OAUTH_SERVER,
+        GRUCLOUD_OAUTH_CLIENT_SECRET,
+        GRUCLOUD_OAUTH_SUBJECT,
+      }) =>
+        pipe(
+          [
+            GRUCLOUD_OAUTH_SERVER,
+            GRUCLOUD_OAUTH_CLIENT_SECRET,
+            GRUCLOUD_OAUTH_SUBJECT,
+          ],
+          every(identity)
+        ),
+      pipe(
+        tap(({ GRUCLOUD_OAUTH_SERVER }) => {
+          logger.debug(`fetch a jwt from ${GRUCLOUD_OAUTH_SERVER}`);
+        }),
+        all({
+          tokenUrl: get("GRUCLOUD_OAUTH_SERVER"),
+          subject: get("GRUCLOUD_OAUTH_SUBJECT"),
+          client_secret: get("GRUCLOUD_OAUTH_CLIENT_SECRET"),
+          audience: () => audience,
+        }),
+        requestJwt
+      ),
+      get("GRUCLOUD_OAUTH_TOKEN"),
+      pipe(
+        tap(() => {
+          logger.info(`using GRUCLOUD_OAUTH_TOKEN`);
+        }),
+        get("GRUCLOUD_OAUTH_TOKEN"),
+        (token) => Promise.resolve(token)
+      ),
+      pipe(
+        () =>
+          "GRUCLOUD_OAUTH_TOKEN or (GRUCLOUD_OAUTH_SERVER, GRUCLOUD_OAUTH_CLIENT_SECRET, GRUCLOUD_OAUTH_SUBJECT) missing",
+        Error,
+        (error) => Promise.reject(error)
+      )
+    )
+  );

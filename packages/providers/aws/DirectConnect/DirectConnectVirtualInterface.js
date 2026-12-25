@@ -1,42 +1,44 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
   assign,
+  defaultsDeep,
   eq,
-  switchCase,
-  omit,
+  get,
+  identity,
   not,
-} = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./DirectConnectCommon");
+import { Tagger } from "./DirectConnectCommon.js";
 
-const isInstanceDown = pipe([eq(get("virtualInterfaceState"), "deleted")]);
+const isInstanceDown = pipe(eq(get("virtualInterfaceState"), "deleted"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ virtualInterfaceId }) => {
     assert(virtualInterfaceId);
   }),
-  pick(["virtualInterfaceId"]),
-]);
+  pick(["virtualInterfaceId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -45,18 +47,18 @@ const decorate = ({ endpoint, config }) =>
       enableSiteLink: siteLinkEnabled,
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         ({ virtualInterfaceId }) =>
           `arn:${config.partition}:directconnect:${
             config.region
-          }:${config.accountId()}:dxvif/${virtualInterfaceId}`,
-      ]),
+          }:${config.accountId()}:dxvif/${virtualInterfaceId}`
+      ),
     }),
-    omitIfEmpty(["routeFilterPrefixes"]),
-  ]);
+    omitIfEmpty(["routeFilterPrefixes"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectVirtualInterface = ({ compare }) => ({
+export const DirectConnectVirtualInterface = ({ compare }) => ({
   type: "VirtualInterface",
   package: "direct-connect",
   client: "DirectConnect",
@@ -81,41 +83,41 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
     "virtualInterfaceArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("virtualInterfaceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("virtualInterfaceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("virtualInterfaceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     connection: {
       type: "Connection",
       group: "DirectConnect",
-      dependencyId: () => pipe([get("connectionId")]),
+      dependencyId: () => pipe(get("connectionId")),
     },
     lag: {
       type: "Lag",
       group: "DirectConnect",
-      dependencyId: () => pipe([get("connectionId")]),
+      dependencyId: () => pipe(get("connectionId")),
     },
     gateway: {
       type: "Gateway",
       group: "DirectConnect",
-      dependencyId: () => pipe([get("directConnectGatewayId")]),
+      dependencyId: () => pipe(get("directConnectGatewayId")),
     },
   },
   ignoreErrorCodes: [
@@ -128,7 +130,7 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
       suffix: "AUTH_KEY",
     },
   ],
-  compare: compare({ filterAll: () => pipe([omit(["authKey"])]) }),
+  compare: compare({ filterAll: () => pipe(omit(["authKey"])) }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#describeVirtualInterfaces-property
   getById: {
     method: "describeVirtualInterfaces",
@@ -144,39 +146,39 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
   },
   create: {
     filterPayload: ({ connectionId, virtualInterfaceType, ...other }) =>
-      pipe([
+      pipe(
         () => virtualInterfaceType,
-        switchCase([
-          eq(identity, "public"),
+        switchCase(
+          eq("public"),
           () => ({ newPublicVirtualInterface: other }),
-          eq(identity, "private"),
+          eq("private"),
           () => ({ newPrivateVirtualInterface: other }),
-          eq(identity, "transit"),
+          eq("transit"),
           () => ({ newTransitVirtualInterface: other }),
           (payload) => {
             assert(false, `should be public or private`);
-          },
-        ]),
-        defaultsDeep({ connectionId }),
-      ])(),
+          }
+        ),
+        defaultsDeep({ connectionId })
+      )(),
     method: () =>
-      pipe([
-        switchCase([
+      pipe(
+        switchCase(
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createPublicVirtualInterface-property
           eq(get("virtualInterfaceType"), "public"),
-          () => "createPublicVirtualInterface",
+          "createPublicVirtualInterface",
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createPrivateVirtualInterface-property
           eq(get("virtualInterfaceType"), "private"),
-          () => "createPrivateVirtualInterface",
+          "createPrivateVirtualInterface",
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createTransitVirtualInterface-property
           eq(get("virtualInterfaceType"), "transit"),
-          () => "createPrivateVirtualInterface",
+          "createPrivateVirtualInterface",
           (payload) => {
             assert(false, `should be public or private`);
-          },
-        ]),
-      ]),
-    pickCreated: ({ payload }) => pipe([identity]),
+          }
+        )
+      ),
+    pickCreated: ({ payload }) => pipe(identity),
     // directConnectVirtualInterfaceState available
     // stateChangeError
   },
@@ -184,19 +186,21 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
   update: {
     method: "updateVirtualInterface",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteVirtualInterface-property
   destroy: {
     method: "deleteVirtualInterface",
     pickId,
-    isInstanceDown: pipe([eq(get("virtualInterfaceState"), "deleted")]),
+    isInstanceDown: pipe(eq(get("virtualInterfaceState"), "deleted")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -204,7 +208,7 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
     dependencies: { connection, lag, gateway },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -216,20 +220,20 @@ exports.DirectConnectVirtualInterface = ({ compare }) => ({
           value: "value",
         }),
       }),
-      switchCase([
+      switchCase(
         () => connection,
         defaultsDeep({ connectionId: getField(connection, "connectionId") }),
         () => lag,
         defaultsDeep({ connectionId: getField(lag, "lagId") }),
         () => {
           assert(false, "need connection or lag");
-        },
-      ]),
+        }
+      ),
       when(
         () => gateway,
         defaultsDeep({
           directConnectGatewayId: getField(gateway, "directConnectGatewayId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

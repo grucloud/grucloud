@@ -1,14 +1,13 @@
-const pkg = require("./package.json");
-const { pipe, tap, get, not } = require("rubico");
-const { isIn } = require("rubico/x");
+import { createRequire } from "node:module";
+const pkg = createRequire(import.meta.url)("./package.json");
+import { get, isIn, not, pipe } from "riocuru";
 
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   includeGroups: [
     "Aps",
     "ACM",
     "AutoScaling",
-    "Cloud9",
     "CloudWatchEvents",
     "DynamoDB",
     "EC2",
@@ -26,5 +25,7 @@ module.exports = () => ({
     "SQS",
     "SSM",
   ],
-  filterTags: pipe([get("Key"), not(isIn(["created-by", "env"]))]),
+  filterTags: pipe(get("Key"), not(isIn(["created-by", "env"]))),
 });
+
+export { config as default, config as "module.exports" };

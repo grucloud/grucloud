@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  pick(["id"]),
-]);
+  pick(["id"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
+export const OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
   package: "opensearchserverless",
   client: "OpenSearchServerless",
@@ -33,15 +32,15 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
     "id",
     "status",
   ],
-  inferName: () => pipe([get("name")]),
-  findName: () => pipe([get("name")]),
+  inferName: () => pipe(get("name")),
+  findName: () => pipe(get("name")),
   findId: () =>
-    pipe([
+    pipe(
       get("id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityGroups: {
       type: "SecurityGroup",
@@ -58,13 +57,7 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
     vpc: {
       type: "Vpc",
       group: "EC2",
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
-          get("vpcId"),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("vpcId")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -72,27 +65,26 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
   getById: {
     method: "batchGetVpcEndpoint",
     getField: "vpcEndpointDetails",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ id }) => {
         assert(id);
       }),
-      ({ id }) => ({ ids: [id] }),
-    ]),
+      ({ id }) => ({ ids: [id] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#listVpcEndpoints-property
   getList: {
     method: "listVpcEndpoints",
     getParam: "vpcEndpointSummaries",
-    decorate,
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createVpcEndpoint-property
   create: {
     method: "createVpcEndpoint",
-    pickCreated: ({ payload }) => pipe([get("createVpcEndpointDetail")]),
-    isInstanceUp: pipe([eq(get("status"), "ACTIVE")]),
-    isInstanceError: pipe([eq(get("status"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("createVpcEndpointDetail")),
+    isInstanceUp: pipe(eq(get("status"), "ACTIVE")),
+    isInstanceError: pipe(eq(get("status"), "FAILED")),
     getErrorMessage: get("vpcEndpointErrorDetails", "errorMessage"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#updateVpcEndpoint-property
@@ -118,7 +110,7 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
   update: {
     method: "updateVpcEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#deleteVpcEndpoint-property
   destroy: {
@@ -133,7 +125,7 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
     dependencies: { vpc, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
         assert(subnets);
@@ -142,14 +134,14 @@ exports.OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
       () => otherProps,
       defaultsDeep({
         vpcId: getField(vpc, "VpcId"),
-        subnetIds: pipe([
+        subnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
-        securityGroupIds: pipe([
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
+        securityGroupIds: pipe(
           () => securityGroups,
-          map((sg) => getField(sg, "GroupId")),
-        ])(),
-      }),
-    ])(),
+          map((sg) => getField(sg, "GroupId"))
+        )(),
+      })
+    )(),
 });

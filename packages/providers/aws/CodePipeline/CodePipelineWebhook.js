@@ -1,63 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./CodePipelineCommon");
+import { Tagger } from "./CodePipelineCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const definitionToWebhook = pipe([
+const definitionToWebhook = pipe(
   tap(({ definition }) => {
     assert(definition);
   }),
-  ({ definition, ...other }) => ({ webhook: definition, ...other }),
-]);
+  ({ definition, ...other }) => ({ webhook: definition, ...other })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    definitionToWebhook,
-  ]);
+    definitionToWebhook
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-exports.CodePipelineWebhook = () => ({
+export const CodePipelineWebhook = () => ({
   type: "Webhook",
   package: "codepipeline",
   client: "CodePipeline",
   propertiesDefault: {},
   omitProperties: ["arn", "lastTriggered", "errorCode", "errorMessage", "url"],
   inferName: () =>
-    pipe([
+    pipe(
       get("webhook.name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("webhook.name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     {
       path: "webhook.authenticationConfiguration.SecretToken",
@@ -70,13 +69,13 @@ exports.CodePipelineWebhook = () => ({
     method: "listWebhooks",
     pickId: () => ({}),
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.webhook.name);
         }),
         get("webhooks"),
-        find(eq(get("name"), live.webhook.name)),
-      ]),
+        find(eq(get("name"), live.webhook.name))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#listWebhooks-property
   getList: {
@@ -87,29 +86,31 @@ exports.CodePipelineWebhook = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#putWebhook-property
   create: {
     method: "putWebhook",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#putWebhook-property
   update: {
     method: "putWebhook",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#deleteWebhook-property
   destroy: {
     method: "deleteWebhook",
-    pickId: pipe([
+    pickId: pipe(
       get("webhook"),
       pick(["name"]),
       tap(({ name }) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -117,7 +118,7 @@ exports.CodePipelineWebhook = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -128,6 +129,6 @@ exports.CodePipelineWebhook = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

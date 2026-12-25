@@ -1,11 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, gte, get, tryCatch, map } = require("rubico");
-const { defaultsDeep, size, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  gte,
+  map,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -13,53 +22,56 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.inferRequestMACSec = pipe([
+export const inferRequestMACSec = pipe(
   when(
-    gte(pipe([get("macSecKeys"), size]), 1),
+    gte(pipe(get("macSecKeys"), size), 1),
     defaultsDeep({ requestMACSec: true })
-  ),
-]);
+  )
+);
 
 const deleteSecret =
   ({ config }) =>
   ({ secretARN }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(secretARN);
       }),
       () => config,
-      createEndpoint("secrets-manager", "SecretsManager"),
+      createEndpoint({
+        packageName: "secrets-manager",
+        entryPoint: "SecretsManager",
+      }),
       tap((endpoint) => {
         assert(endpoint);
       }),
       (endpoint) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({
               SecretId: secretARN,
               //ForceDeleteWithoutRecovery: true,
             }),
-            endpoint().deleteSecret,
-          ]),
+            endpoint().deleteSecret
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
-              }),
-            ])()
-        )(),
-    ])();
+              })
+            )()
+        )()
+    )();
 
-exports.deleteSecret = deleteSecret;
+export { deleteSecret };
 
-exports.deleteSecrets = ({ config }) =>
+export const deleteSecrets = ({ config }) =>
   tap(
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       get("macSecKeys"),
-      map(deleteSecret({ config })),
-    ])
+      map(deleteSecret({ config }))
+    )
   );

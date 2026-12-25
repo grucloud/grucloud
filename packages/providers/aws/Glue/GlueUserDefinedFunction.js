@@ -1,47 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DatabaseName, FunctionName }) => {
     assert(DatabaseName);
     assert(FunctionName);
   }),
-  pick(["DatabaseName", "FunctionName", "CatalogId"]),
-]);
+  pick(["DatabaseName", "FunctionName", "CatalogId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ DatabaseName, FunctionName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(DatabaseName);
         assert(FunctionName);
       }),
-      () => `${DatabaseName}::${FunctionName}`,
-    ])();
+      () => `${DatabaseName}::${FunctionName}`
+    )();
 
-const filterPayload = pipe([
-  ({ DatabaseName, CatalogId, ...FunctionInput }) =>
-    pipe([
-      tap(() => {
-        assert(DatabaseName);
-      }),
-      () => ({ DatabaseName, CatalogId, FunctionInput }),
-    ]),
-]);
+const filterPayload = pipe(({ DatabaseName, CatalogId, ...FunctionInput }) =>
+  pipe(
+    tap(() => {
+      assert(DatabaseName);
+    }),
+    () => ({ DatabaseName, CatalogId, FunctionInput })
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueUserDefinedFunction = () => ({
+export const GlueUserDefinedFunction = () => ({
   type: "UserDefinedFunction",
   package: "glue",
   client: "Glue",
@@ -50,13 +48,13 @@ exports.GlueUserDefinedFunction = () => ({
   inferName:
     ({ dependenciesSpec: { database } }) =>
     ({ FunctionName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(database);
           assert(FunctionName);
         }),
-        () => `${database}::${FunctionName}`,
-      ])(),
+        () => `${database}::${FunctionName}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: ["EntityNotFoundException"],
@@ -66,12 +64,12 @@ exports.GlueUserDefinedFunction = () => ({
       group: "Glue",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DatabaseName"),
           tap((DatabaseName) => {
             assert(DatabaseName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getUserDefinedFunction-property
@@ -86,19 +84,19 @@ exports.GlueUserDefinedFunction = () => ({
     enhanceParams: () => () => ({ Pattern: "*" }),
     method: "getUserDefinedFunctions",
     getParam: "UserDefinedFunctions",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createUserDefinedFunction-property
   create: {
     filterPayload,
     method: "createUserDefinedFunction",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateUserDefinedFunction-property
   update: {
     method: "updateUserDefinedFunction",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteUserDefinedFunction-property
   destroy: {
@@ -113,10 +111,10 @@ exports.GlueUserDefinedFunction = () => ({
     dependencies: { database },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
-        DatabaseName: get("config.Name")(database),
-      }),
-    ])(),
+        DatabaseName: pipe(database, get("config.Name")),
+      })
+    )(),
 });

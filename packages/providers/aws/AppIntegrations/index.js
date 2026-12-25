@@ -1,1 +1,1 @@
-module.exports = require("./AppIntegrationsSpec");
+export { default } from "./AppIntegrationsSpec.js";

@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const toInstanceId = ({ Id, ...other }) => ({
   InstanceId: Id,
   ...other,
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InstanceId, ServiceId }) => {
     assert(InstanceId);
     assert(ServiceId);
   }),
-  pick(["InstanceId", "ServiceId"]),
-]);
+  pick(["InstanceId", "ServiceId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.ServiceId);
     }),
     toInstanceId,
-    defaultsDeep({ ServiceId: live.ServiceId }),
-  ]);
+    defaultsDeep({ ServiceId: live.ServiceId })
+  );
 
 const findName =
   ({ lives, config }) =>
   ({ ServiceId, InstanceId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(ServiceId);
         assert(InstanceId);
@@ -42,11 +41,11 @@ const findName =
         providerName: config.providerName,
       }),
       get("name", ServiceId),
-      append(`::${InstanceId}`),
-    ])();
+      append(`::${InstanceId}`)
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-exports.ServiceDiscoveryInstance = () => ({
+export const ServiceDiscoveryInstance = () => ({
   type: "Instance",
   package: "servicediscovery",
   client: "ServiceDiscovery",
@@ -55,13 +54,13 @@ exports.ServiceDiscoveryInstance = () => ({
   inferName:
     ({ dependenciesSpec: { service } }) =>
     ({ InstanceId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(service);
           assert(InstanceId);
         }),
-        () => `${service}::${InstanceId}`,
-      ])(),
+        () => `${service}::${InstanceId}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: [
@@ -75,12 +74,12 @@ exports.ServiceDiscoveryInstance = () => ({
       group: "ServiceCatalog",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ServiceId"),
           tap((ServiceId) => {
             assert(ServiceId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#getInstance-property
@@ -92,21 +91,21 @@ exports.ServiceDiscoveryInstance = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#listInstances-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Service", group: "ServiceCatalog" },
-          pickKey: pipe([pick(["ServiceId"])]),
-          method: "listInstances",
-          getParam: "Instances",
-          config,
-          decorate: ({ parent }) => pipe([decorate({ live: parent })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Service", group: "ServiceCatalog" },
+        pickKey: pipe(pick(["ServiceId"])),
+        method: "listInstances",
+        getParam: "Instances",
+        config,
+        decorate: ({ parent }) => pipe(decorate({ live: parent })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#registerInstance-property
   create: {
     method: "registerInstance",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#deleteInstance-property
   destroy: {
@@ -121,11 +120,11 @@ exports.ServiceDiscoveryInstance = () => ({
     dependencies: { service },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(service);
       }),
       () => otherProps,
-      defaultsDeep({ ServiceId: getField(service, "Id") }),
-    ])(),
+      defaultsDeep({ ServiceId: getField(service, "Id") })
+    )(),
 });

@@ -1,47 +1,46 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["StreamARN", "ConsumerName", "ConsumerARN"]),
   tap(({ StreamARN, ConsumerARN }) => {
     assert(StreamARN);
     assert(ConsumerARN);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.StreamARN);
     }),
-    defaultsDeep({ StreamARN: live.StreamARN }),
-  ]);
+    defaultsDeep({ StreamARN: live.StreamARN })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
-exports.KinesisStreamConsumer = ({}) => ({
+export const KinesisStreamConsumer = ({}) => ({
   type: "StreamConsumer",
   package: "kinesis",
   client: "Kinesis",
   inferName:
     ({ dependenciesSpec: { stream } }) =>
     ({ ConsumerName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(stream);
           assert(ConsumerName);
         }),
-        () => `${stream}::${ConsumerName}`,
-      ])(),
+        () => `${stream}::${ConsumerName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ConsumerName, StreamARN }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(StreamARN);
           assert(ConsumerName);
@@ -56,10 +55,10 @@ exports.KinesisStreamConsumer = ({}) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${ConsumerName}`),
-      ])(),
+        append(`::${ConsumerName}`)
+      )(),
 
-  findId: () => pipe([get("ConsumerARN")]),
+  findId: () => pipe(get("ConsumerARN")),
   omitProperties: [
     "ConsumerARN",
     "ConsumerStatus",
@@ -72,12 +71,12 @@ exports.KinesisStreamConsumer = ({}) => ({
       group: "Kinesis",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("StreamARN"),
           tap((StreamARN) => {
             assert(StreamARN);
-          }),
-        ]),
+          })
+        ),
     },
   },
   propertiesDefault: {},
@@ -92,37 +91,33 @@ exports.KinesisStreamConsumer = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#listStreamConsumers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Stream", group: "Kinesis" },
-          pickKey: pipe([
-            pick(["StreamARN"]),
-            tap(({ StreamARN }) => {
-              assert(StreamARN);
+    pipe(
+      {
+        parent: { type: "Stream", group: "Kinesis" },
+        pickKey: pipe(
+          pick(["StreamARN"]),
+          tap(({ StreamARN }) => {
+            assert(StreamARN);
+          })
+        ),
+        method: "listStreamConsumers",
+        getParam: "Consumers",
+        config,
+        decorate: ({ endpoint, parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.StreamARN);
             }),
-          ]),
-          method: "listStreamConsumers",
-          getParam: "Consumers",
-          config,
-          decorate: ({ endpoint, parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.StreamARN);
-              }),
-              decorate({ endpoint, live: parent }),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-        }),
-    ])(),
+            decorate({ endpoint, live: parent })
+          ),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#registerStreamConsumer-property
   create: {
     method: "registerStreamConsumer",
-    pickCreated: ({ payload }) =>
-      pipe([get("Consumer"), defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(get("Consumer"), defaultsDeep(payload)),
     isInstanceUp: eq(get("ConsumerStatus"), "ACTIVE"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#deregisterStreamConsumer-property
@@ -137,12 +132,12 @@ exports.KinesisStreamConsumer = ({}) => ({
     dependencies: { stream },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(stream);
         assert(otherProps.ConsumerName);
       }),
       () => otherProps,
-      defaultsDeep({ StreamARN: getField(stream, "StreamARN") }),
-    ])(),
+      defaultsDeep({ StreamARN: getField(stream, "StreamARN") })
+    )(),
 });

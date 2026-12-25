@@ -1,41 +1,28 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
 
-const {
-  AuditManagerAccountRegistration,
-} = require("./AuditManagerAccountRegistration");
-const { AuditManagerAssessment } = require("./AuditManagerAssessment");
-const {
-  AuditManagerAssessmentDelegation,
-} = require("./AuditManagerAssessmentDelegation");
+import { AuditManagerAccountRegistration } from "./AuditManagerAccountRegistration.js";
+import { AuditManagerAssessment } from "./AuditManagerAssessment.js";
+import { AuditManagerAssessmentDelegation } from "./AuditManagerAssessmentDelegation.js";
 
-const {
-  AuditManagerAssessmentReport,
-} = require("./AuditManagerAssessmentReport");
-const { AuditManagerControl } = require("./AuditManagerControl");
-const {
-  AuditManagerAssessmentFramework,
-} = require("./AuditManagerAssessmentFramework");
-const {
-  AuditManagerAssessmentFrameworkShare,
-} = require("./AuditManagerAssessmentFrameworkShare");
-const { AuditManagerSettings } = require("./AuditManagerSettings");
-const {
-  AuditManagerOrganizationAdminAccount,
-} = require("./AuditManagerOrganizationAdminAccount");
+import { AuditManagerAssessmentReport } from "./AuditManagerAssessmentReport.js";
+import { AuditManagerControl } from "./AuditManagerControl.js";
+import { AuditManagerAssessmentFramework } from "./AuditManagerAssessmentFramework.js";
+import { AuditManagerAssessmentFrameworkShare } from "./AuditManagerAssessmentFrameworkShare.js";
+import { AuditManagerSettings } from "./AuditManagerSettings.js";
+import { AuditManagerOrganizationAdminAccount } from "./AuditManagerOrganizationAdminAccount.js";
 
 const GROUP = "AuditManager";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     AuditManagerAccountRegistration({}),
     AuditManagerAssessment({}),
@@ -48,13 +35,13 @@ module.exports = pipe([
     AuditManagerOrganizationAdminAccount({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

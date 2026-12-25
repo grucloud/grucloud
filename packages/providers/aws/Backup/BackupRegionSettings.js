@@ -1,15 +1,14 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
-exports.BackupRegionSettings = ({}) => ({
+export const BackupRegionSettings = ({}) => ({
   type: "RegionSettings",
   package: "backup",
   client: "Backup",
@@ -17,8 +16,8 @@ exports.BackupRegionSettings = ({}) => ({
   //TODO
   managedByOther: () => () => true,
   inferName: () => () => "region",
-  findName: () => pipe([() => "region"]),
-  findId: () => pipe([() => "region"]),
+  findName: () => pipe(() => "region"),
+  findId: () => pipe(() => "region"),
   propertiesDefault: {},
   omitProperties: [],
   ignoreResource: () => true,
@@ -35,13 +34,13 @@ exports.BackupRegionSettings = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateRegionSettings-property
   create: {
     method: "updateRegionSettings",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    filterPayload: ({ lives }) => pipe([]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    filterPayload: ({ lives }) => pipe(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateRegionSettings-property
   update: {
     method: "updateRegionSettings",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateRegionSettings-property
   destroy: {
@@ -58,5 +57,5 @@ exports.BackupRegionSettings = ({}) => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

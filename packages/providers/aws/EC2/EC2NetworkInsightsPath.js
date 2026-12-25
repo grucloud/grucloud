@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("NetworkInsightsPathId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2NetworkInsightsPath = () => ({
+export const EC2NetworkInsightsPath = () => ({
   type: "NetworkInsightsPath",
   package: "ec2",
   client: "EC2",
@@ -44,14 +43,14 @@ exports.EC2NetworkInsightsPath = () => ({
   getById: {
     method: "describeNetworkInsightsPaths",
     getField: "NetworkInsightsPaths",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ NetworkInsightsPathId }) => {
         assert(NetworkInsightsPathId);
       }),
       ({ NetworkInsightsPathId }) => ({
         NetworkInsightsPathIds: [NetworkInsightsPathId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeNetworkInsightsPaths-property
@@ -63,13 +62,13 @@ exports.EC2NetworkInsightsPath = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkInsightsPath-property
   create: {
     method: "createNetworkInsightsPath",
-    pickCreated: ({ payload }) => pipe([get("NetworkInsightsPath")]),
+    pickCreated: ({ payload }) => pipe(get("NetworkInsightsPath")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteNetworkInsightsPath-property
   destroy: {
     method: "deleteNetworkInsightsPath",
-    pickId: pipe([pick(["NetworkInsightsPathId"])]),
+    pickId: pipe(pick(["NetworkInsightsPathId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -80,7 +79,7 @@ exports.EC2NetworkInsightsPath = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -89,6 +88,6 @@ exports.EC2NetworkInsightsPath = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

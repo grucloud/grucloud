@@ -1,21 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, not, omit } = require("rubico");
-const { defaultsDeep, isEmpty, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  isEmpty,
+  not,
+  objOf,
+  omit,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { diffToPatch } = require("./APIGatewayCommon");
-const { differenceObject } = require("@grucloud/core/Common");
+import { diffToPatch } from "./APIGatewayCommon.js";
+import { differenceObject } from "@grucloud/core/Common.js";
 
 const findName = () => () => "default";
 const findId = findName;
 
 const pickId = () => ({});
 
-const isDefault = () => pipe([not(get("cloudwatchRoleArn"))]);
+const isDefault = () => pipe(not(get("cloudwatchRoleArn")));
 
 const cannotBeDeleted = () =>
-  pipe([
+  pipe(
     differenceObject({
       apiKeyVersion: "4",
       cloudwatchRoleArn: undefined,
@@ -25,10 +34,10 @@ const cannotBeDeleted = () =>
         rateLimit: 10000,
       },
     }),
-    isEmpty,
-  ]);
+    isEmpty
+  );
 
-exports.Account = ({}) => ({
+export const Account = ({}) => ({
   type: "Account",
   package: "api-gateway",
   client: "APIGateway",
@@ -42,7 +51,7 @@ exports.Account = ({}) => ({
   propertiesDefault: {
     features: ["UsagePlans"],
   },
-  filterLive: () => pipe([omit(["features", "cloudwatchRoleArn"])]),
+  filterLive: () => pipe(omit(["features", "cloudwatchRoleArn"])),
   dependencies: {
     cloudwatchRole: {
       type: "Role",
@@ -61,13 +70,7 @@ exports.Account = ({}) => ({
   update: {
     pickId: () => ({}),
     filterParams: ({ payload, live, diff }) =>
-      pipe([
-        () => ({ diff }),
-        diffToPatch,
-        (patchOperations) => ({
-          patchOperations,
-        }),
-      ])(),
+      pipe(() => ({ diff }), diffToPatch, objOf("patchOperations"))(),
     method: "updateAccount",
     shouldRetryOnExceptionMessages: [
       "The role ARN does not have required permissions configured. Please grant trust permission for API Gateway and add the required role policy.",
@@ -83,29 +86,26 @@ exports.Account = ({}) => ({
     isInstanceDown: () => true,
   },
   getByName: ({ getById }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(getById);
       }),
       () => ({}),
-      getById({}),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+      getById({})
+    ),
   configDefault: ({
     name,
     namespace,
     properties,
     dependencies: { cloudwatchRole },
   }) =>
-    pipe([
+    pipe(
       () => properties,
       when(
         () => cloudwatchRole,
         defaultsDeep({
           cloudwatchRoleArn: getField(cloudwatchRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

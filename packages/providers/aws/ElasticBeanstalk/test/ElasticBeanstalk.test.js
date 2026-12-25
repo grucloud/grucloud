@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ElasticBeanstalk", async function () {
-  it("Application", () =>
-    pipe([
+describe("ElasticBeanstalk", function () {
+  it(
+    "Application",
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::Application",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ApplicationVersion", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ApplicationVersion",
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::ApplicationVersion",
         livesNotFound: ({ config }) => [
@@ -27,10 +31,12 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Environment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Environment",
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::Environment",
         livesNotFound: ({ config }) => [
@@ -41,6 +47,7 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

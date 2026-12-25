@@ -1,1 +1,1 @@
-module.exports = require("./ShieldSpec");
+export { default } from "./ShieldSpec.js";

@@ -1,23 +1,39 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="285px" preserveAspectRatio="none" style="width:457px;height:285px;background:#FFFFFF;" version="1.1" viewBox="0 0 457 285" width="457px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="293" x="55.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="283" x="60.5" y="33.5352">Resources for project appflow-redshift</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="165.7559">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="165.7559">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="47" x="208" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="27" x="218" y="109.2676">EC2</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="68" x="305" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="48" x="315" y="81.0234">Vpc (1)</text><path d="M255,103.9766 L265,103.9766 C280,103.9766 280,75.7324 295,75.7324 L305,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="140" x="305" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="120" x="315" y="137.5117">SecurityGroup (1)</text><path d="M255,103.9766 L265,103.9766 C280,103.9766 280,132.2207 295,132.2207 L305,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,103.9766 198,103.9766 L208,103.9766 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="76" x="208" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="218" y="194">Redshift</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="92" x="334" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="72" x="344" y="194">Cluster (1)</text><path d="M284,188.709 L294,188.709 C309,188.709 309,188.709 324,188.709 L334,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,188.709 198,188.709 L208,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="37" x="208" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="17" x="218" y="250.4883">S3</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="88" x="295" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="68" x="305" y="250.4883">Bucket (1)</text><path d="M245,245.1973 L255,245.1973 C270,245.1973 270,245.1973 285,245.1973 L295,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,245.1973 198,245.1973 L208,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,160.4648 L72,160.4648 C87,160.4648 87,160.4648 102,160.4648 L112,160.4648 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[53e3070e723c6ad8f5e1b7a515566d62]
-@startmindmap
-title Resources for project appflow-redshift
-skinparam monochrome true
-+ Infra
-++ aws
-+++ EC2
-++++ Vpc (1)
-++++ SecurityGroup (1)
-+++ Redshift
-++++ Cluster (1)
-+++ S3
-++++ Bucket (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 14:34:49 BRT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="491" height="400" viewBox="0 0 491 400">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="245.39" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project appflow-redshift</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,184 C90,184 90,184 110,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M274,49 C294,49 294,26.5 314,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M274,49 C294,49 294,71.5 314,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,139 198,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,139 C264,139 264,116.5 284,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,139 C264,139 264,161.5 284,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,229 198,229" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,229 C269,229 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,229 C269,229 269,251.5 289,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,296.5 198,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M278,296.5 C298,296.5 298,296.5 318,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,341.5 198,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M235,341.5 C255,341.5 255,341.5 275,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="167.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="167.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="236" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Appflow</text></g>
+      <g class="node depth-4"><rect x="314" y="10" width="81" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="354.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Flow (1)</text></g>
+      <g class="node depth-4"><rect x="314" y="55" width="167" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="397.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ConnectorProfile (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="122.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="284" y="100" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="145" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="212.5" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="229" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="190" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (2)</text></g>
+      <g class="node depth-4"><rect x="289" y="235" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="333" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Policy (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="280" width="80" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="238" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Redshift</text></g>
+      <g class="node depth-4"><rect x="318" y="280" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="368" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Cluster (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="325" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
+      <g class="node depth-4"><rect x="275" y="325" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
+    </g>
+  </g>
+</svg>

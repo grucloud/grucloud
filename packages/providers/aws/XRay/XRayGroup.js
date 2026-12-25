@@ -1,39 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./XRayCommon");
+import { Tagger, assignTags } from "./XRayCommon.js";
 
-const managedByOther = () => pipe([eq(get("GroupName"), "Default")]);
+const managedByOther = () => pipe(eq(get("GroupName"), "Default"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GroupARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupARN }) => {
     assert(GroupARN);
   }),
-  pick(["GroupARN"]),
-]);
+  pick(["GroupARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html
-exports.XRayGroup = () => ({
+export const XRayGroup = () => ({
   type: "Group",
   package: "xray",
   client: "XRay",
@@ -42,26 +41,26 @@ exports.XRayGroup = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GroupARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidRequestException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#getGroup-property
   getById: {
@@ -74,18 +73,18 @@ exports.XRayGroup = () => ({
   getList: {
     method: "getGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#createGroup-property
   create: {
     method: "createGroup",
-    pickCreated: ({ payload }) => pipe([get("Group")]),
+    pickCreated: ({ payload }) => pipe(get("Group")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#updateGroup-property
   update: {
     method: "updateGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#deleteGroup-property
   destroy: {
@@ -93,10 +92,12 @@ exports.XRayGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -104,10 +105,10 @@ exports.XRayGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

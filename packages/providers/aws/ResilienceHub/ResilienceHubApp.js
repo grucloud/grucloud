@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ResilienceHubCommon");
+import { Tagger } from "./ResilienceHubCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("appArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ appArn }) => {
     assert(appArn);
   }),
-  pick(["appArn"]),
-]);
+  pick(["appArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html
-exports.ResilienceHubApp = () => ({
+export const ResilienceHubApp = () => ({
   type: "App",
   package: "resiliencehub",
   client: "Resiliencehub",
@@ -43,26 +42,26 @@ exports.ResilienceHubApp = () => ({
     "complianceStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("appArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html#describeApp-property
   getById: {
@@ -75,29 +74,31 @@ exports.ResilienceHubApp = () => ({
   getList: {
     method: "listApps",
     getParam: "appSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html#createApp-property
   create: {
     method: "createApp",
-    pickCreated: ({ payload }) => pipe([get("app")]),
+    pickCreated: ({ payload }) => pipe(get("app")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html#updateApp-property
   update: {
     method: "updateApp",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html#deleteApp-property
   destroy: {
     method: "deleteApp",
-    pickId: pipe([pickId, defaultsDeep({ forceDelete: true })]),
+    pickId: pipe(pickId, defaultsDeep({ forceDelete: true })),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -105,10 +106,10 @@ exports.ResilienceHubApp = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

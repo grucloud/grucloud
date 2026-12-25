@@ -1,8 +1,32 @@
-const assert = require("assert");
-const { pipe, map, tap, and, get, tryCatch } = require("rubico");
-const { isEmpty, first, callProp } = require("rubico/x");
-const util = require("node:util");
-const logger = require("./logger")({ prefix: "ProviderGru" });
+import assert from "assert";
+import {
+  all,
+  and,
+  append,
+  assign,
+  callProp,
+  eq,
+  every,
+  filterOut,
+  first,
+  get,
+  identity,
+  isEmpty,
+  map,
+  objOf,
+  pipe,
+  prepend,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
+import util from "node:util";
+import createLogger from "./logger.js";
+import { Cli } from "./cli/cliCommands.js";
+import { retryCall } from "./Retry.js";
+const logger = createLogger({ prefix: "ProviderGru" });
 
 process.on("uncaughtException", function (err) {
   console.error("ERROR: uncaughtException");
@@ -10,175 +34,219 @@ process.on("uncaughtException", function (err) {
   console.error(err.stack);
 });
 
-const { Cli } = require("./cli/cliCommands");
-const { retryCall } = require("./Retry");
-const isEmptyPlan = pipe([
+export const isEmptyPlan = pipe(
   get("resultQuery.results[0]"),
-  and([
-    pipe([get("resultCreate"), isEmpty]),
-    pipe([get("resultDestroy"), isEmpty]),
-  ]),
-]);
+  and(pipe(get("resultCreate"), isEmpty), pipe(get("resultDestroy"), isEmpty))
+);
 
-exports.testEnd2End = ({
-  programOptions,
-  commandOptions,
-  title,
-  listOptions,
-  outputDir = "",
-  steps = [],
-  doGraph = !process.env.CONTINUOUS_INTEGRATION,
-  destroyAll = true,
-}) =>
+const inventory = "artifacts/inventory.json";
+
+// Each function below gets the options of testEnd2End, and the cli.
+
+const createStepCli = ({ createCli, programOptions, step }) =>
+  pipe(
+    () => step,
+    all({
+      createStack: get("createStack"),
+      createResources: get("createResources"),
+      configs: get("configs"),
+      programOptions: () => programOptions,
+    }),
+    createCli
+  )();
+
+const createFirstCli = ({ steps, ...options }) =>
+  pipe(
+    () => steps,
+    first,
+    tap((step) => {
+      assert(step, `missing first step`);
+    }),
+    (step) => ({ ...options, step }),
+    createStepCli
+  )();
+
+const displayInfo = ({ cli }) => cli.info({});
+
+const drawTree = ({ cli, title }) =>
+  pipe(
+    () => ({ commandOptions: { title }, programOptions: { noOpen: true } }),
+    cli.graphTree
+  )();
+
+const drawTarget = ({ cli, title, graphOptions }) =>
+  pipe(
+    () => ({
+      commandOptions: { title, ...graphOptions },
+      programOptions: { noOpen: true },
+    }),
+    cli.graphTarget
+  )();
+
+const drawGraphs = tap.if(get("doGraph"), pipe(tap(drawTree), tap(drawTarget)));
+
+const deploy = ({ cli }) =>
+  pipe(() => ({ commandOptions: { force: true } }), cli.planApply)();
+
+// What is left from a previous run
+const destroyBefore = ({ cli, destroyAll }) =>
+  pipe(
+    () => ({ commandOptions: { force: true, all: destroyAll } }),
+    cli.planDestroy
+  )();
+
+const destroyAfter = ({ cli }) =>
+  pipe(() => ({ commandOptions: { force: true } }), cli.planDestroy)();
+
+// The inventory of the first step, the code is generated from it at the end.
+const writeInventory = ({ cli, commandOptions }) =>
+  pipe(
+    () => ({ commandOptions: { all: true, inventory, ...commandOptions } }),
+    cli.list
+  )();
+
+const listAfterUpdate = ({ cli }) =>
+  pipe(
+    () => ({
+      commandOptions: {
+        canBeDeleted: true,
+        json: "artifacts/inventoryAfterUpdate.json",
+      },
+    }),
+    cli.list
+  )();
+
+const generateCode = ({ cli, outputDir, commandOptions }) =>
+  pipe(
+    () => ({
+      commandOptions: {
+        inventory,
+        outputDir,
+        outputEnv: "default.template.env",
+        prompt: false,
+        ...commandOptions,
+        inventoryFetch: false,
+        // The S3 objects and the blobs are already destroyed.
+        skipAssets: true,
+      },
+    }),
+    cli.genCode
+  )();
+
+// false when the plan still has something to deploy after the retries.
+// A plan which cannot be computed is an error.
+const isPlanEmpty =
+  (config) =>
+  ({ cli }) =>
+    tryCatch(
+      pipe(
+        () => ({
+          name: `planQuery`,
+          fn: pipe(() => ({}), cli.planQuery),
+          config,
+          isExpectedResult: isEmptyPlan,
+        }),
+        retryCall,
+        () => true
+      ),
+      switchCase(eq(get("type"), "retryCall"), false, (error) =>
+        Promise.reject(error)
+      )
+    )();
+
+const runFirstStep = pipe(
+  tap(deploy),
+  tap(writeInventory),
+  isPlanEmpty({ retryCount: 2, retryDelay: 5e3 })
+);
+
+const runUpdateStep = (options) => (step) =>
+  pipe(
+    () => options,
+    assign({ step: () => step }),
+    createStepCli,
+    objOf("cli"),
+    tap(displayInfo),
+    tap(deploy),
+    tap(() => listAfterUpdate(options)),
+    isPlanEmpty({ repeatCount: 1, retryCount: 6 * 5, retryDelay: 10e3 })
+  )();
+
+const runUpdateSteps = ({ steps, ...options }) =>
+  pipe(() => steps, callProp("slice", 1), map.series(runUpdateStep(options)))();
+
+// AWS and the others add new properties over time: gencode writes them in resources.js,
+// and the next run has an empty plan. Without new code, running again does not help.
+const reportPlans = ({ plansEmpty, generated }) =>
+  pipe(
+    () => plansEmpty,
+    Object.entries,
+    filterOut(get("[1]")),
+    map(([index]) => Number(index) + 1),
+    callProp("join", ", "),
+    prepend("the plan is not empty after being deployed, step(s): "),
+    switchCase(
+      pipe(() => generated, some(get("resources.doSave"))),
+      pipe(
+        prepend("WARNING: "),
+        append(". The generated code has changed: review it and run again."),
+        (message) => {
+          console.warn(message);
+        }
+      ),
+      pipe(append(". The generated code has not changed."), Error, (error) =>
+        Promise.reject(error)
+      )
+    )
+  )();
+
+const checkPlans = unless(
+  pipe(get("plansEmpty"), every(identity)),
+  reportPlans
+);
+
+const logError =
+  ({ title }) =>
+  (error) => {
+    logger.error(`Error running tests '${title}':`);
+    logger.error(util.inspect(error, { depth: 8 }));
+    logger.error(error.stack);
+  };
+
+const assignDefaults = assign({
+  outputDir: get("outputDir", ""),
+  steps: get("steps", []),
+  doGraph: get("doGraph", !process.env.CONTINUOUS_INTEGRATION),
+  destroyAll: get("destroyAll", true),
+  createCli: get("createCli", () => Cli),
+});
+
+export const testEnd2End = (options) =>
   tryCatch(
-    pipe([
-      () => steps,
-      first,
-      tap((step) => {
-        assert(step, `missing first step`);
+    pipe(
+      () => options,
+      assignDefaults,
+      assign({ cli: createFirstCli }),
+      tap(displayInfo),
+      tap(drawGraphs),
+      tap(destroyBefore),
+      assign({ isFirstPlanEmpty: runFirstStep }),
+      assign({ areUpdatePlansEmpty: runUpdateSteps }),
+      tap(destroyAfter),
+      // Last: a failure here does not leave the resources deployed.
+      assign({ generated: generateCode }),
+      assign({
+        plansEmpty: ({ isFirstPlanEmpty, areUpdatePlansEmpty }) => [
+          isFirstPlanEmpty,
+          ...areUpdatePlansEmpty,
+        ],
       }),
-      ({ createStack, createResources, configs }) =>
-        Cli({ programOptions, createStack, createResources, configs }),
-      (cli) =>
-        pipe([
-          () => cli.info({}),
-          tap((params) => {
-            assert(true);
-          }),
-          tap.if(
-            () => doGraph,
-            () =>
-              cli.graphTree({
-                commandOptions: { title },
-                programOptions: { noOpen: true },
-              })
-          ),
-          tap.if(
-            () => doGraph,
-            () =>
-              cli.graphTarget({
-                commandOptions: { title },
-                programOptions: { noOpen: true },
-              })
-          ),
-          () =>
-            cli.planDestroy({
-              commandOptions: { force: true, all: destroyAll },
-            }),
-          // () =>
-          //   cli.list({
-          //     commandOptions: {
-          //       our: true,
-          //       canBeDeleted: true,
-          //       json: "artifacts/inventoryAfterDestroy.json",
-          //     },
-          //   }),
-          () =>
-            cli.planApply({
-              commandOptions: { force: true },
-            }),
-          // () =>
-          //   cli.list({
-          //     commandOptions: { our: true, canBeDeleted: true },
-          //   }),
-          () =>
-            cli.genCode({
-              commandOptions: {
-                inventory: "artifacts/inventory.json",
-                outputDir,
-                outputEnv: "default.template.env",
-                prompt: false,
-                ...commandOptions,
-              },
-            }),
-          () =>
-            retryCall({
-              name: `planQuery`,
-              fn: pipe([() => ({}), cli.planQuery]),
-              config: { retryCount: 2, retryDelay: 5e3 },
-              isExpectedResult: isEmptyPlan,
-            }),
-          // () =>
-          //   cli.list({
-          //     programOptions: {
-          //       json: "artifacts/inventory.json",
-          //       noOpen: true,
-          //     },
-          //     commandOptions: {
-          //       ...listOptions,
-          //     },
-          //   }),
-
-          // () =>
-          //   cli.list({
-          //     programOptions: {
-          //       json: "artifacts/inventory.json",
-          //       noOpen: true,
-          //     },
-          //     commandOptions: {
-          //       graph: true,
-          //       //our: true,
-          //       ...listOptions,
-          //     },
-          //   }),
-          () => steps,
-          callProp("splice", 1),
-          tap((params) => {
-            assert(true);
-          }),
-          map.series(({ createStack, createResources, configs }) =>
-            pipe([
-              () =>
-                Cli({ programOptions, createStack, createResources, configs }),
-              (cliNext) =>
-                pipe([
-                  () => cliNext.info({}),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  () =>
-                    cliNext.planApply({
-                      commandOptions: { force: true },
-                    }),
-                  () =>
-                    cli.list({
-                      commandOptions: {
-                        canBeDeleted: true,
-                        json: "artifacts/inventoryAfterUpdate.json",
-                      },
-                    }),
-                  () =>
-                    retryCall({
-                      name: `planQuery`,
-                      fn: pipe([() => ({}), cliNext.planQuery]),
-                      config: {
-                        repeatCount: 1,
-                        retryCount: 6 * 5,
-                        retryDelay: 10e3,
-                      },
-                      isExpectedResult: isEmptyPlan,
-                    }),
-                ])(),
-            ])()
-          ),
-          () =>
-            cli.planDestroy({
-              commandOptions: { force: true },
-            }),
-          // () =>
-          //   cli.list({
-          //     commandOptions: { canBeDeleted: true, defaultExclude: true },
-          //     json: "artifacts/inventoryAfterDestroy.json",
-          //   }),
-          tap((policies) => {
-            logger.debug(` ${title}: done`);
-          }),
-        ])(),
-    ]),
-    (error) => {
-      logger.error(`Error running tests '${title}':`);
-      logger.error(util.inspect(error, { depth: 8 }));
-      logger.error(error.stack);
-      throw Error(error.stack);
-    }
+      tap(checkPlans),
+      tap(({ title }) => {
+        logger.debug(` ${title}: done`);
+      })
+    ),
+    pipe(tap(logError(options)), get("stack"), Error, (error) =>
+      Promise.reject(error)
+    )
   )();

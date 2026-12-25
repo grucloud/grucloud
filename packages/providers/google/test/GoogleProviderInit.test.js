@@ -1,38 +1,39 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../GoogleProvider");
-const { createProviderMaker } = require("@grucloud/core/cli/infra");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
-const { pipe, tap } = require("rubico");
+import { before, describe, it } from "node:test";
+import { GoogleProvider } from "../GoogleProvider.js";
+import { createProviderMaker } from "@grucloud/core/cli/infra.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
+import { pipe } from "riocuru";
 
 const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 
-describe("GoogleProviderInit", async function () {
-  let provider;
-  before(async function () {
-    provider = createProviderMaker({})(GoogleProvider, {
+describe("GoogleProviderInit", function () {
+  const state = {};
+  before(function () {
+    state.provider = createProviderMaker({})(GoogleProvider, {
       config: () => ({ projectId: "grucloud-test" }),
-      createResources: () => {},
+      createResources: () => undefined,
     });
 
-    await provider.start();
+    return state.provider.start();
   });
-  after(async () => {});
 
-  it("init and unit", async function () {
-    return pipe([
-      () =>
-        Cli({
-          createStack: () => ({ provider }),
-          promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
-        }),
+  it("init and unit", { timeout: 1000e3 }, function () {
+    return pipe(
+      () => ({
+        createStack: () => ({ provider: state.provider }),
+        promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
+      }),
+      Cli,
       (cli) =>
-        pipe([
+        pipe(
           () => cli.init(),
-          () => cli.unInit({}),
-          () => cli.unInit({}),
+          () => ({}),
+          cli.unInit,
+          () => ({}),
+          cli.unInit,
           () => cli.init(),
-          () => cli.init(),
-        ])(),
-    ])();
-  }).timeout(1000e3);
+          () => cli.init()
+        )()
+    )();
+  });
 });

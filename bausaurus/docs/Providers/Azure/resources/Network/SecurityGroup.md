@@ -6,42 +6,46 @@ title: Security Group
 Provides a Security Group:
 
 ```js
-const sg = provider.makeSecurityGroup({
-  name: `security-group`,
-  dependencies: { resourceGroup },
-  properties: () => ({
-    properties: {
-      securityRules: [
-        {
-          name: "SSH",
-          properties: {
-            access: "Allow",
-            direction: "Inbound",
-            protocol: "Tcp",
-            destinationPortRange: "22",
-            destinationAddressPrefix: "*",
-            sourcePortRange: "*",
-            sourceAddressPrefix: "*",
-            priority: 1000,
+exports.createResources = () => [
+  {
+    type: "NetworkSecurityGroup",
+    group: "Network",
+    properties: () => ({
+      name: "security-group",
+      properties: {
+        securityRules: [
+          {
+            name: "SSH",
+            properties: {
+              access: "Allow",
+              direction: "Inbound",
+              protocol: "Tcp",
+              destinationPortRange: "22",
+              destinationAddressPrefix: "*",
+              sourcePortRange: "*",
+              sourceAddressPrefix: "*",
+              priority: 1000,
+            },
           },
-        },
-        {
-          name: "ICMP",
-          properties: {
-            access: "Allow",
-            direction: "Inbound",
-            protocol: "Icmp",
-            destinationAddressPrefix: "*",
-            destinationPortRange: "*",
-            sourceAddressPrefix: "*",
-            sourcePortRange: "*",
-            priority: 1001,
+          {
+            name: "ICMP",
+            properties: {
+              access: "Allow",
+              direction: "Inbound",
+              protocol: "Icmp",
+              destinationAddressPrefix: "*",
+              destinationPortRange: "*",
+              sourceAddressPrefix: "*",
+              sourcePortRange: "*",
+              priority: 1001,
+            },
           },
-        },
-      ],
-    },
-  }),
-});
+        ],
+      },
+    }),
+    dependencies: () => ({ resourceGroup: "resource-group" }),
+  },
+];
 ```
 
 ### Examples

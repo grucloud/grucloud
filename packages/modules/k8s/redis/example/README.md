@@ -29,7 +29,7 @@ gc apply
 
 ## Testing
 
-Run the tests with **mocha**:
+Run the tests with the test runner of Node.js:
 
 ```sh
 npm test

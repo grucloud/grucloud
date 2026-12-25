@@ -1,32 +1,46 @@
-const assert = require("assert");
-const path = require("path");
-const shell = require("shelljs");
-const { map } = require("rubico");
-const { main } = require("@grucloud/core/cli/cliMain");
+import { fileURLToPath } from "node:url";
+import { describe, it } from "node:test";
+import assert from "node:assert";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { main } from "@grucloud/core/cli/cliMain.js";
+import { map, pipe, unless } from "riocuru";
+
+const execute = promisify(execFile);
 
 const filename = "./test/MockStack.js";
 const configFileDefault = "./test/config.js";
-const configFile404 = path.join(__dirname, "./config/config.404.js");
-const configFile500 = path.join(__dirname, "./config/config.500.js");
-const configFile409 = path.join(__dirname, "./config/config.409.js");
+const configFile404 = path.join(import.meta.dirname, "./config/config.404.js");
+const configFile500 = path.join(import.meta.dirname, "./config/config.500.js");
+const configFile409 = path.join(import.meta.dirname, "./config/config.409.js");
 
-const configFileGetId500 = path.join(__dirname, "./config/config.getId.500.js");
+const configFileGetId500 = path.join(
+  import.meta.dirname,
+  "./config/config.getId.500.js"
+);
 
 const configFileNetworkError = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.networkError.js"
 );
 
-const configFile400Retry = path.join(__dirname, "./config/config.400.retry.js");
+const configFile400Retry = path.join(
+  import.meta.dirname,
+  "./config/config.400.retry.js"
+);
 const configFile400RetryOnce = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.400.retry.once.js"
 );
 
-const configFileTimeout = path.join(__dirname, "./config/config.timeout.js");
+const configFileTimeout = path.join(
+  import.meta.dirname,
+  "./config/config.timeout.js"
+);
 
 const configFileTimeoutOnce = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.timeout.once.js"
 );
 const commandsReadOnly = ["plan", "list"];
@@ -42,51 +56,28 @@ const commandsAll = [
 
 const onExitOk = ({ code }) => assert.equal(code, 0);
 
-const runProgram = async ({
-  cmds = [],
-  configFile = configFileDefault,
-  onExit = onExitOk,
-}) => {
-  const argv = [
-    "node",
-    "gc",
-    "--infra",
-    filename,
-    "--config",
-    configFile,
-    ...cmds,
-  ];
-
-  return await main({ argv, onExit });
-};
+const runProgram = pipe(
+  ({ cmds = [], configFile = configFileDefault, onExit = onExitOk }) => ({
+    argv: ["node", "gc", "--infra", filename, "--config", configFile, ...cmds],
+    onExit,
+  }),
+  main
+);
+const runLocal = unless(
+  () => Boolean(process.env.CONTINUOUS_INTEGRATION),
+  runProgram
+);
 
 describe("cli", function () {
-  it("info", async function () {
-    await runProgram({ cmds: ["info"] });
-  });
-  it("info mock", async function () {
-    await runProgram({ cmds: ["info", "--provider", "mock"] });
-  });
-  it("graph target ", async function () {
-    if (!process.env.CONTINUOUS_INTEGRATION) {
-      await runProgram({ cmds: ["graph", "--noOpen"] });
-    }
-  });
-  it("resources type mind map", async function () {
-    if (!process.env.CONTINUOUS_INTEGRATION) {
-      await runProgram({ cmds: ["tree", "--noOpen"] });
-    }
-  });
-  it("resources name mind map", async function () {
-    if (!process.env.CONTINUOUS_INTEGRATION) {
-      await runProgram({ cmds: ["tree", "--full", "--noOpen"] });
-    }
-  });
-  it("query plan", async function () {
-    await runProgram({ cmds: ["plan"] });
-  });
-  it("output", async function () {
-    await runProgram({
+  it("info", () => runProgram({ cmds: ["info"] }));
+  it("info mock", () => runProgram({ cmds: ["info", "--provider", "mock"] }));
+  it("graph target ", () => runLocal({ cmds: ["graph", "--noOpen"] }));
+  it("resources type mind map", () => runLocal({ cmds: ["tree", "--noOpen"] }));
+  it("resources name mind map", () =>
+    runLocal({ cmds: ["tree", "--full", "--noOpen"] }));
+  it("query plan", () => runProgram({ cmds: ["plan"] }));
+  it("output", () =>
+    runProgram({
       cmds: [
         "output",
         "--group",
@@ -98,10 +89,9 @@ describe("cli", function () {
         "--field",
         "id",
       ],
-    });
-  });
-  it("output name not found", async function () {
-    await runProgram({
+    }));
+  it("output name not found", () =>
+    runProgram({
       cmds: [
         "output",
         "--group",
@@ -114,43 +104,37 @@ describe("cli", function () {
         "id",
       ],
       onExit: ({ code }) => assert.equal(code, 1),
-    });
-  });
-  it("cli apply plan", async function () {
-    await runProgram({ cmds: ["apply", "--force"] });
-  });
-  it("destroy plan", async function () {
-    await runProgram({ cmds: ["destroy", "--force"] });
-  });
-  it("list all", async function () {
-    await runProgram({ cmds: ["list", "--all"] });
-  });
-  it("list our", async function () {
-    await runProgram({ cmds: ["list", "--our"] });
-  });
-  it("list by type", async function () {
-    await runProgram({ cmds: ["list", "--types", "Server", "Ip"] });
-  });
-  it("list by provider", async function () {
-    await runProgram({ cmds: ["list", "--provider", "Moc"] });
-  });
-  it("destroy by type", async function () {
-    const result = await runProgram({ cmds: ["d", "--types", "Serv", "-f"] });
-    assert.equal(result, 0);
-  });
-  it("--config notexisting.js", async function () {
-    await main({
+    }));
+  it("cli apply plan", () => runProgram({ cmds: ["apply", "--force"] }));
+  it("destroy plan", () => runProgram({ cmds: ["destroy", "--force"] }));
+  it("list all", () => runProgram({ cmds: ["list", "--all"] }));
+  it("list our", () => runProgram({ cmds: ["list", "--our"] }));
+  it("list by type", () =>
+    runProgram({ cmds: ["list", "--types", "Server", "Ip"] }));
+  it("list by provider", () =>
+    runProgram({ cmds: ["list", "--provider", "Moc"] }));
+  it(
+    "destroy by type",
+    pipe(
+      () => ({ cmds: ["d", "--types", "Serv", "-f"] }),
+      runProgram,
+      (result) => {
+        assert.equal(result, 0);
+      }
+    )
+  );
+  it("--config notexisting.js", () =>
+    main({
       argv: ["node", "gc", "--config", "notexisting.js", "list"],
       onExit: ({ code }) => assert.equal(code, 1),
-    });
-  });
-  it("--infra infraNoCreateStack.js", async function () {
-    await main({
+    }));
+  it("--infra infraNoCreateStack.js", () =>
+    main({
       argv: [
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoCreateStack.js"),
+        path.join(import.meta.dirname, "infra", "infraNoCreateStack.js"),
         "--config",
         configFileDefault,
         "list",
@@ -159,15 +143,14 @@ describe("cli", function () {
         assert.equal(code, 1);
         assert.equal(message, "no createStack provided");
       },
-    });
-  });
-  it.skip("--infra infraNoInfra.js", async function () {
-    await main({
+    }));
+  it.skip("--infra infraNoInfra.js", () =>
+    main({
       argv: [
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoInfra.js"),
+        path.join(import.meta.dirname, "infra", "infraNoInfra.js"),
         "--config",
         configFileDefault,
         "list",
@@ -176,15 +159,14 @@ describe("cli", function () {
         assert.equal(code, -1);
         assert.equal(message, "no infra provided in createStack");
       },
-    });
-  });
-  it("--infra infraNoProvider.js", async function () {
-    await main({
+    }));
+  it("--infra infraNoProvider.js", () =>
+    main({
       argv: [
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoProvider.js"),
+        path.join(import.meta.dirname, "infra", "infraNoProvider.js"),
         "--config",
         configFileDefault,
         "list",
@@ -193,261 +175,358 @@ describe("cli", function () {
         assert.equal(code, 1);
         assert.equal(error.error.message, "no provider provided");
       },
-    });
+    }));
+  it("version", function () {
+    const program = fileURLToPath(
+      import.meta.resolve("@grucloud/core/cli/cliEntry.js")
+    );
+    return pipe(
+      () =>
+        execute(process.execPath, [program, "--version"], {
+          cwd: import.meta.dirname,
+        }),
+      ({ stdout }) => assert.match(stdout.trim(), /^\d+\.\d+\.\d+/)
+    )();
   });
-  it.skip("version", function () {
-    const program = path.join(__dirname, "../cliEntry.js");
-    const command = `${program} --version`;
-    shell.cd("test"); // Avoid deleting the main log file
-    const { stdout, code } = shell.exec(command);
-    shell.cd("..");
-    const version = stdout.replace(/(\r\n|\n|\r)/gm, "");
-    const re = /^\d+\.\d+\.\d+$/;
-    assert.equal(code, 0);
-    assert(re.test(version));
-  });
-  it("save to json", async function () {
-    await runProgram({ cmds: ["plan", "--json", "gc.result.json"] });
-  });
+  it("save to json", () =>
+    runProgram({ cmds: ["plan", "--json", "gc.result.json"] }));
 });
 
 describe("cli error", function () {
-  it("cli invalid provider", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: `${command} --provider idonotexist`.split(" "),
-        onExit: ({ code, error }) => {
-          assert.equal(
-            code,
-            1,
-            `invalid code error code for command ${command}`
-          );
-          assert(error.error.message, `no message in command: ${command}`);
-        },
-      })
-    )(commandsAll);
-    assert.deepEqual(results, [1, 1, 1, 1, 1, 1]);
-  });
+  it(
+    "cli invalid provider",
+    pipe(
+      () => commandsAll,
+      map.series((command) =>
+        runProgram({
+          cmds: `${command} --provider idonotexist`.split(" "),
+          onExit: ({ code, error }) => {
+            assert.equal(
+              code,
+              1,
+              `invalid code error code for command ${command}`
+            );
+            assert(error.error.message, `no message in command: ${command}`);
+          },
+        })
+      ),
+      (results) => {
+        assert.deepEqual(results, [1, 1, 1, 1, 1, 1]);
+      }
+    )
+  );
   //TODO
-  it("cli 500", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFile500,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `error i command ${command}`);
+  it(
+    "cli 500",
+    pipe(
+      () => commandsWrite,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFile500,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `error i command ${command}`);
 
-          assert(error.error.resultDestroy);
-          error.error.resultDestroy.results[0].resultDestroy.results.forEach(
-            (error) => assert(error)
-          );
-        },
-      })
-    )(commandsWrite);
-    assert.deepEqual(results, [1]);
-  });
+            assert(error.error.resultDestroy);
+            error.error.resultDestroy.results[0].resultDestroy.results.forEach(
+              assert
+            );
+          },
+        })
+      ),
+      (results) => {
+        assert.deepEqual(results, [1]);
+      }
+    )
+  );
 
-  it("cli timeout once", async function () {
-    await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileTimeoutOnce,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 0, `error for command: ${command}`);
-          assert(!error);
-        },
-      })
-    )(commandsAll);
-  });
-  it("cli Apply get Id 500", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFileGetId500,
-      onExit: ({ code, error: { error } }) => {
-        assert.equal(code, 1);
-        assert(error.error);
-        const resultCreate = error.resultDeploy.resultCreate;
-        assert(resultCreate);
-        assert(resultCreate.error);
-        //TODO Sometimes it fails.
-        //assert.equal(resultCreate.results[0].error.Status, 500);
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-  it("cli plan 404", async function () {
-    const result = await runProgram({
-      cmds: "plan",
-      configFile: configFile404,
-      onExit: ({ code, error }) => {
-        assert.equal(code, 1);
-        assert(error.error.lives.error);
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-  it("cli Query Network error", async function () {
-    const result = await runProgram({
-      cmds: "plan",
-      configFile: configFileNetworkError,
-      onExit: ({ code, error: { error } }) => {
-        assert.equal(code, 1);
-        assert(error.lives.error, `error.lives.error`);
-        const livesJson = error.lives;
-        assert.equal(
-          livesJson.results[0].results[0].error.message,
-          "Network Error"
-        );
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-  it("cli Query timeout", async function () {
-    const result = await runProgram({
-      cmds: "plan",
-      configFile: configFileTimeout,
-      onExit: ({ code, error: { error } }) => {
-        assert.equal(code, 1);
-        assert(error.lives.error);
-        assert.equal(
-          error.lives.results[0].results[0].error.code,
-          "ECONNABORTED"
-        );
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-
-  it("cli Apply 404", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFile404,
-      onExit: ({ code, error }) => {
-        assert.equal(code, 1);
-        assert(error.error.lives.error);
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-  it("cli Apply Network error", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFileNetworkError,
-      onExit: ({ code, error: { error } }) => {
-        assert.equal(code, 1);
-        const { resultQuery } = error;
-        assert(error.lives.error);
-        assert.equal(
-          error.lives.results[0].results[0].error.message,
-          "Network Error"
-        );
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-  it("cli Apply timeout", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFileTimeout,
-      onExit: ({ code, error: { error } }) => {
-        assert.equal(code, 1);
-        const { resultQuery } = error;
-        assert(error.lives.error);
-        assert.equal(
-          error.lives.results[0].results[0].error.code,
-          "ECONNABORTED"
-        );
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-
-  it("cli Apply 409", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFile409,
-      onExit: ({ code, error: { error } }) => {
-        assert(error.error);
-      },
-    });
-    assert.deepEqual(result, 1);
-  });
-
-  it("cli 404", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFile404,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `should be an error for command ${command}`);
-          assert(error);
-        },
-      })
-    )(commandsReadOnly);
-    assert.deepEqual(results, [1, 1]);
-  });
-
-  it("cli network error", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileNetworkError,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `command ${command}`);
-          assert(error.error, `command ${command}`);
-        },
-      })
-    )([...commandsReadOnly, ...commandsWrite]);
-    assert.deepEqual(results, [1, 1, 1]);
-  });
-
-  it("cli 400 retry", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFile400Retry,
-      onExit: ({ code }) => {
-        assert.equal(code, 1);
-      },
-    });
-    assert.equal(result, 1);
-  });
-
-  it("cli timeout ", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileTimeout,
-        onExit: ({ code, error }) => {
+  it("cli timeout once", () =>
+    pipe(
+      commandsAll,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileTimeoutOnce,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 0, `error for command: ${command}`);
+            assert(!error);
+          },
+        })
+      )
+    ));
+  it(
+    "cli Apply get Id 500",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFileGetId500,
+        onExit: ({ code, error: { error } }) => {
           assert.equal(code, 1);
           assert(error.error);
 
-          /*assert.equal(
+          assert(error.resultDeploy.resultCreate);
+          assert(error.resultDeploy.resultCreate.error);
+          //TODO Sometimes it fails.
+          //assert.equal(resultCreate.results[0].error.Status, 500);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+  it(
+    "cli plan 404",
+    pipe(
+      () => ({
+        cmds: "plan",
+        configFile: configFile404,
+        onExit: ({ code, error }) => {
+          assert.equal(code, 1);
+          assert(error.error.lives.error);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+  it(
+    "cli Query Network error",
+    pipe(
+      () => ({
+        cmds: "plan",
+        configFile: configFileNetworkError,
+        onExit: ({ code, error: { error } }) => {
+          assert.equal(code, 1);
+          assert(error.lives.error, `error.lives.error`);
+
+          assert.equal(
+            error.lives.results[0].results[0].error.message,
+            "Network Error"
+          );
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+  it(
+    "cli Query timeout",
+    pipe(
+      () => ({
+        cmds: "plan",
+        configFile: configFileTimeout,
+        onExit: ({ code, error: { error } }) => {
+          assert.equal(code, 1);
+          assert(error.lives.error);
+          assert.equal(
+            error.lives.results[0].results[0].error.code,
+            "ECONNABORTED"
+          );
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+
+  it(
+    "cli Apply 404",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFile404,
+        onExit: ({ code, error }) => {
+          assert.equal(code, 1);
+          assert(error.error.lives.error);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+  it(
+    "cli Apply Network error",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFileNetworkError,
+        onExit: ({ code, error: { error } }) => {
+          assert.equal(code, 1);
+
+          assert(error.lives.error);
+          assert.equal(
+            error.lives.results[0].results[0].error.message,
+            "Network Error"
+          );
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+  it(
+    "cli Apply timeout",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFileTimeout,
+        onExit: ({ code, error: { error } }) => {
+          assert.equal(code, 1);
+
+          assert(error.lives.error);
+          assert.equal(
+            error.lives.results[0].results[0].error.code,
+            "ECONNABORTED"
+          );
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+
+  it(
+    "cli Apply 409",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFile409,
+        onExit: ({ code, error: { error } }) => {
+          assert(error.error);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.deepEqual(result, 1);
+      }
+    )
+  );
+
+  it(
+    "cli 404",
+    pipe(
+      () => commandsReadOnly,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFile404,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `should be an error for command ${command}`);
+            assert(error);
+          },
+        })
+      ),
+      (results) => {
+        assert.deepEqual(results, [1, 1]);
+      }
+    )
+  );
+
+  it(
+    "cli network error",
+    pipe(
+      () => [...commandsReadOnly, ...commandsWrite],
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileNetworkError,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `command ${command}`);
+            assert(error.error, `command ${command}`);
+          },
+        })
+      ),
+      (results) => {
+        assert.deepEqual(results, [1, 1, 1]);
+      }
+    )
+  );
+
+  it(
+    "cli 400 retry",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFile400Retry,
+        onExit: ({ code }) => {
+          assert.equal(code, 1);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.equal(result, 1);
+      }
+    )
+  );
+
+  it(
+    "cli timeout ",
+    pipe(
+      () => commandsReadOnly,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileTimeout,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1);
+            assert(error.error);
+
+            /*assert.equal(
             error.results[0].result.results[0].error.Code,
             "ECONNABORTED"
           );*/
+          },
+        })
+      ),
+      (results) => {
+        assert.deepEqual(results, [1, 1]);
+      }
+    )
+  );
+  it.skip(
+    "cli 400 retry once",
+    pipe(
+      () => ({
+        cmds: ["apply", "-f"],
+        configFile: configFile400RetryOnce,
+        onExit: ({ code, error }) => {
+          assert(!error);
+          assert.equal(code, 0);
         },
-      })
-    )(commandsReadOnly);
-    assert.deepEqual(results, [1, 1]);
-  });
-  it.skip("cli 400 retry once", async function () {
-    const result = await runProgram({
-      cmds: ["apply", "-f"],
-      configFile: configFile400RetryOnce,
-      onExit: ({ code, error }) => {
-        assert(!error);
-        assert.equal(code, 0);
-      },
-    });
-    assert.equal(result, 0);
-  });
-  it("cli run invalid command", async function () {
-    const result = await runProgram({
-      cmds: ["run", ""],
-      onExit: ({ code }) => {
-        assert.equal(code, 1);
-      },
-    });
-    assert.equal(result, 1);
-  });
+      }),
+      runProgram,
+      (result) => {
+        assert.equal(result, 0);
+      }
+    )
+  );
+  it(
+    "cli run invalid command",
+    pipe(
+      () => ({
+        cmds: ["run", ""],
+        onExit: ({ code }) => {
+          assert.equal(code, 1);
+        },
+      }),
+      runProgram,
+      (result) => {
+        assert.equal(result, 1);
+      }
+    )
+  );
 });

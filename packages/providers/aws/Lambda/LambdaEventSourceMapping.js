@@ -1,31 +1,30 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  switchCase,
-  fork,
-  omit,
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
   eq,
   filter,
-  assign,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  prepend,
-  when,
   find,
-  callProp,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
   pluck,
-} = require("rubico/x");
-const { replaceWithName } = require("@grucloud/core/Common");
+  prepend,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const omitDestinationConfig = when(
   get("DestinationConfig.OnFailure"),
@@ -35,18 +34,18 @@ const omitDestinationConfig = when(
 const dependencyIdEventSource =
   ({ type, group }) =>
   ({ lives, config }) =>
-    pipe([
+    pipe(
       get("EventSourceArn"),
       lives.getById({
         providerName: config.providerName,
         type,
         group,
       }),
-      get("id"),
-    ]);
+      get("id")
+    );
 
 const getNameFromSource = ({ lives, config, type, group }) =>
-  pipe([
+  pipe(
     get("EventSourceArn"),
     tap((id) => {
       assert(id);
@@ -57,39 +56,39 @@ const getNameFromSource = ({ lives, config, type, group }) =>
       type,
       group,
     }),
-    get("name"),
-  ]);
+    get("name")
+  );
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       tap(({ FunctionArn, EventSourceArn }) => {
         assert(FunctionArn);
         assert(EventSourceArn);
       }),
-      fork({
+      all({
         EventSourceArn: get("EventSourceArn"),
-        functionName: pipe([
+        functionName: pipe(
           get("FunctionArn"),
           lives.getById({
             providerName: config.providerName,
             type: "Function",
             group: "Lambda",
           }),
-          get("name"),
-        ]),
+          get("name")
+        ),
         dynamoDbTable: ({ EventSourceArn }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "Table",
               group: "DynamoDB",
             }),
             find(eq(get("live.LatestStreamArn"), EventSourceArn)),
-            get("name"),
-          ])(),
+            get("name")
+          )(),
         kinesisStreamName: getNameFromSource({
           lives,
           config,
@@ -132,25 +131,25 @@ const findName =
         EventSourceArn,
       }) =>
         `mapping::${functionName}::${
-          dynamoDbTable ||
-          sqsQueueName ||
-          kinesisStreamName ||
-          kinesisStreamConsumerName ||
-          mqBrokerName ||
-          mskClusterName ||
+          dynamoDbTable ??
+          sqsQueueName ??
+          kinesisStreamName ??
+          kinesisStreamConsumerName ??
+          mqBrokerName ??
+          mskClusterName ??
           EventSourceArn
-        }`,
-    ])();
+        }`
+    )();
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UUID }) => {
     assert(UUID);
   }),
-  pick(["UUID"]),
-]);
+  pick(["UUID"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -163,10 +162,10 @@ const decorate = ({ endpoint, config }) =>
       //"TumblingWindowInSeconds",
       "FunctionResponseTypes",
     ]),
-    omitDestinationConfig,
-  ]);
+    omitDestinationConfig
+  );
 
-exports.LambdaEventSourceMapping = ({ compare }) => ({
+export const LambdaEventSourceMapping = ({ compare }) => ({
   type: "EventSourceMapping",
   package: "lambda",
   client: "Lambda",
@@ -187,19 +186,21 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
       },
     }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(lambdaFunction);
           assert(
-            dynamoDbTable ||
-              sqsQueue ||
-              kinesisStream ||
-              kinesisStreamConsumer ||
-              mqBroker ||
+            or(
+              dynamoDbTable,
+              sqsQueue,
+              kinesisStream,
+              kinesisStreamConsumer,
+              mqBroker,
               mskCluster
+            )()
           );
         }),
-        switchCase([
+        switchCase(
           () => dynamoDbTable,
           () => dynamoDbTable,
           () => kinesisStream,
@@ -214,18 +215,18 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
           () => sqsQueue,
           () => {
             assert(false, `missing EventSourceMapping dependency`);
-          },
-        ]),
-        prepend(`mapping::${lambdaFunction}::`),
-      ])(),
+          }
+        ),
+        prepend(`mapping::${lambdaFunction}::`)
+      )(),
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("UUID"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "EventSourceArn",
     "UUID",
@@ -236,14 +237,14 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
     "State",
   ],
   compare: compare({
-    filterTarget: () => pipe([omit(["FunctionName"])]),
+    filterTarget: () => pipe(omit(["FunctionName"])),
   }),
   dependencies: {
     lambdaFunction: {
       type: "Function",
       group: "Lambda",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("FunctionArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("FunctionArn")),
     },
     dynamoDbTable: {
       type: "Table",
@@ -251,15 +252,15 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         ({ EventSourceArn }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "Table",
               group: "DynamoDB",
             }),
             find(eq(get("live.LatestStreamArn"), EventSourceArn)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     kinesisStream: {
       type: "Stream",
@@ -299,16 +300,16 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
       group: "SecretsManager",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SourceAccessConfigurations"),
           filter(
-            pipe([
+            pipe(
               get("URI", ""),
-              callProp("startsWith", "arn:aws:secretsmanager:"),
-            ])
+              callProp("startsWith", "arn:aws:secretsmanager:")
+            )
           ),
-          pluck("URI"),
-        ]),
+          pluck("URI")
+        ),
     },
     sqsQueue: {
       type: "Queue",
@@ -320,15 +321,15 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("SourceAccessConfigurations"),
         assign({
-          SourceAccessConfigurations: pipe([
+          SourceAccessConfigurations: pipe(
             get("SourceAccessConfigurations"),
             map(
               assign({
-                URI: pipe([
+                URI: pipe(
                   get("URI"),
                   replaceWithName({
                     groupType: "SecretsManager::Secret",
@@ -336,14 +337,14 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getEventSourceMapping-property
   getById: {
@@ -369,7 +370,7 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
   update: {
     method: "updateEventSourceMapping",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteEventSourceMapping-property
   destroy: {
@@ -391,7 +392,7 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
       sqsQueue,
     },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lambdaFunction);
       }),
@@ -399,7 +400,7 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
       defaultsDeep({
         FunctionName: getField(lambdaFunction, "Configuration.FunctionName"),
       }),
-      switchCase([
+      switchCase(
         () => dynamoDbTable,
         defaultsDeep({
           EventSourceArn: getField(dynamoDbTable, "LatestStreamArn"),
@@ -426,10 +427,7 @@ exports.LambdaEventSourceMapping = ({ compare }) => ({
         }),
         () => {
           assert(false, "missing EventSourceMapping dependency");
-        },
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+        }
+      )
+    )(),
 });

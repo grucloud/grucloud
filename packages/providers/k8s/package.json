@@ -3,26 +3,24 @@
   "version": "13.2.5",
   "description": "The GruCloud Kubernetes provider",
   "main": "K8sProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/k8s",
   "scripts": {
     "e2e": "gc d -a -f && gc d -a && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o",
-    "test": "NODE_PATH=. mocha --exit './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js' ",
-    "coverage": "nyc npm run test"
+    "test": "NODE_PATH=. node --test --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'",
+    "kind:start": "scripts/kind.sh start",
+    "kind:stop": "scripts/kind.sh stop",
+    "test:offline": "node --test --test-force-exit './test/offline/*.test.js'",
+    "test:kind": "node --test --test-force-exit --test-timeout=300000 --test-concurrency=1 './test/kind/*.test.js'",
+    "coverage": "NODE_PATH=. node --test --experimental-test-coverage --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "deep-object-diff": "1.1.9",
-    "diff": "5.1.0",
-    "js-yaml": "4.1.0",
-    "rubico": "1.9.6",
-    "shelljs": "0.8.5",
-    "url-join": "4.0.1"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0",
-    "nyc": "15.1.0"
+    "@grucloud/http-client": "^13.2.5",
+    "@grucloud/yaml": "^13.2.5",
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",

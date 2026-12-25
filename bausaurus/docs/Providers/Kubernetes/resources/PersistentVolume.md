@@ -10,28 +10,31 @@ Provides a [Kubernetes PersistentVolume](https://kubernetes.io/docs/concepts/sto
 ### Create a Persistent Volume
 
 ```js
-const persistentVolume = provider.makePersistentVolume({
-  properties: () => ({
-    metadata: {
-      name: "myPvName",
-      namespace: "myNamespace",
-    },
-    spec: {
-      accessModes: ["ReadWriteOnce"],
-      capacity: {
-        storage: "2Gi",
+exports.createResources = () => [
+  {
+    type: "PersistentVolume",
+    properties: () => ({
+      metadata: {
+        name: "myPvName",
+        namespace: "myNamespace",
       },
-      hostPath: {
-        path: "/data/pv0001/",
+      spec: {
+        accessModes: ["ReadWriteOnce"],
+        capacity: {
+          storage: "2Gi",
+        },
+        hostPath: {
+          path: "/data/pv0001/",
+        },
       },
-    },
-  }),
-});
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [starhackit](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/postgres.js#L29)
+- [postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/example/iac.js#L16)
 
 ## List
 

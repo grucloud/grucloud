@@ -1,15 +1,28 @@
-const assert = require("assert");
-const { tap, pipe, get, map, omit, lte, and, assign } = require("rubico");
-const { defaultsDeep, isEmpty, first, size, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  isEmpty,
+  lte,
+  map,
+  omit,
+  pipe,
+  size,
+  tap,
+  when,
+} from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws, isOurMinion } = require("../AwsCommon");
+import { compareAws, isOurMinion } from "../AwsCommon.js";
 
-const { CloudTrail } = require("./CloudTrail");
-const { CloudTrailChannel } = require("./CloudTrailChannel");
+import { CloudTrail } from "./CloudTrail.js";
+import { CloudTrailChannel } from "./CloudTrailChannel.js";
 
-const { CloudTrailEventDataStore } = require("./CloudTrailEventDataStore");
+import { CloudTrailEventDataStore } from "./CloudTrailEventDataStore.js";
 // TODO
 //const { CloudTrailOrganizationDelegatedAdmin } = require("./CloudTrailOrganizationDelegatedAdmin");
 
@@ -18,7 +31,7 @@ const GROUP = "CloudTrail";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     CloudTrail({ compare }),
@@ -27,14 +40,14 @@ module.exports = pipe([
     //CloudTrailOrganizationDelegatedAdmin({})
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
         isOurMinion,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

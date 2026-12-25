@@ -1,30 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit } = require("rubico");
-const { defaultsDeep, unless, when } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { createAwsResource } = require("../AwsClient");
-const {
+import { createAwsResource } from "../AwsClient.js";
+import {
   tagResource,
   untagResource,
   assignTags,
-} = require("./ElasticBeanstalkCommon");
-const { buildTags } = require("../AwsCommon");
+} from "./ElasticBeanstalkCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ApplicationName"]),
   tap(({ ApplicationName }) => {
     assert(ApplicationName);
-  }),
-]);
-const buildArn = () => pipe([get("ApplicationArn")]);
+  })
+);
+const buildArn = () => pipe(get("ApplicationArn"));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     unless(
       get(
         "ResourceLifecycleConfig.VersionLifecycleConfig.MaxCountRule.Enabled"
@@ -41,8 +49,8 @@ const decorate = ({ endpoint }) =>
       "ResourceLifecycleConfig.ServiceRole",
       "ResourceLifecycleConfig",
     ]),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 const model = ({ config }) => ({
   package: "elastic-beanstalk",
@@ -52,12 +60,12 @@ const model = ({ config }) => ({
   getById: {
     method: "describeApplications",
     getField: "Applications",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ApplicationName }) => {
         assert(ApplicationName);
       }),
-      ({ ApplicationName }) => ({ ApplicationNames: [ApplicationName] }),
-    ]),
+      ({ ApplicationName }) => ({ ApplicationNames: [ApplicationName] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeApplications-property
@@ -69,12 +77,12 @@ const model = ({ config }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([get("Application")]),
+    pickCreated: ({ payload }) => pipe(get("Application")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateApplication-property
   update: {
     method: "updateApplication",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#deleteApplication-property
   destroy: {
@@ -83,13 +91,13 @@ const model = ({ config }) => ({
   },
 });
 
-exports.ElasticBeanstalkApplication = ({ spec, config }) =>
+export const ElasticBeanstalkApplication = ({ spec, config }) =>
   createAwsResource({
     model: model({ config }),
     spec,
     config,
-    findName: () => pipe([get("ApplicationName")]),
-    findId: () => pipe([get("ApplicationName")]),
+    findName: () => pipe(get("ApplicationName")),
+    findId: () => pipe(get("ApplicationName")),
     getByName: getByNameCore,
     tagResource: tagResource({
       buildArn: buildArn(config),
@@ -104,7 +112,7 @@ exports.ElasticBeanstalkApplication = ({ spec, config }) =>
       dependencies: { serviceRole },
       config,
     }) =>
-      pipe([
+      pipe(
         () => otherProps,
         defaultsDeep({
           Tags: buildTags({
@@ -121,6 +129,6 @@ exports.ElasticBeanstalkApplication = ({ spec, config }) =>
               ServiceRole: getField(serviceRole, "Arn"),
             },
           })
-        ),
-      ])(),
+        )
+      )(),
   });

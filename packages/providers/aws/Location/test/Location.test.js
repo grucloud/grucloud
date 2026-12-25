@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Location", async function () {
-  it("GeoFenceCollection", () =>
-    pipe([
+describe("Location", function () {
+  it(
+    "GeoFenceCollection",
+    pipe(
       () => ({
         groupType: "Location::GeofenceCollection",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Map", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Map",
+    pipe(
       () => ({
         groupType: "Location::Map",
         livesNotFound: ({ config }) => [
@@ -26,34 +30,42 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("PlaceIndex", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PlaceIndex",
+    pipe(
       () => ({
         groupType: "Location::PlaceIndex",
         livesNotFound: ({ config }) => [{ IndexName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("RouteCalculator", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RouteCalculator",
+    pipe(
       () => ({
         groupType: "Location::RouteCalculator",
         livesNotFound: ({ config }) => [{ CalculatorName: "c123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Tracker", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Tracker",
+    pipe(
       () => ({
         groupType: "Location::Tracker",
         livesNotFound: ({ config }) => [{ TrackerName: "t123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("TrackerAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TrackerAssociation",
+    pipe(
       () => ({
         groupType: "Location::TrackerAssociation",
         livesNotFound: ({ config }) => [
@@ -65,6 +77,7 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

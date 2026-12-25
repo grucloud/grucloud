@@ -1,26 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, flatMap, map, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  objOf,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./OrganisationsCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./OrganisationsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ OrganizationalUnitId: Id }),
-]);
+  ({ Id }) => ({ OrganizationalUnitId: Id })
+);
 
-const buildArn = () => pipe([get("Id")]);
+const buildArn = () => pipe(get("Id"));
 
 const listOrganizationalUnitsForParent =
   ({ endpoint }) =>
   ({ ParentId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(ParentId);
       }),
@@ -30,33 +39,33 @@ const listOrganizationalUnitsForParent =
       map(
         assign({
           ParentId: () => ParentId,
-          Tags: pipe([
+          Tags: pipe(
             ({ Id }) => ({ ResourceId: Id }),
             endpoint().listTagsForResource,
-            get("Tags"),
-          ]),
+            get("Tags")
+          ),
         })
       ),
       flatMap((organizationalUnit) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(organizationalUnit.Id);
           }),
           () => ({ ParentId: organizationalUnit.Id }),
           listOrganizationalUnitsForParent({ endpoint }),
-          (units) => [organizationalUnit, ...units],
-        ])()
-      ),
-    ])();
+          (units) => [organizationalUnit, ...units]
+        )()
+      )
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
-exports.OrganisationsOrganisationalUnit = ({}) => ({
+export const OrganisationsOrganisationalUnit = ({}) => ({
   type: "OrganisationalUnit",
   package: "organizations",
   client: "Organizations",
   ignoreErrorCodes: ["OrganizationalUnitNotFoundException"],
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Id")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Id")),
   managedByOther: () => () => true,
   cannotBeDeleted: () => () => true,
   dependencies: {
@@ -84,24 +93,24 @@ exports.OrganisationsOrganisationalUnit = ({}) => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Root",
           group: "Organisations",
         }),
         flatMap(
-          pipe([
+          pipe(
             get("live.Id"),
-            (Id) => ({ ParentId: Id }),
-            listOrganizationalUnitsForParent({ endpoint }),
-          ])
-        ),
-      ])(),
+            objOf("ParentId"),
+            listOrganizationalUnitsForParent({ endpoint })
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createOrganizationalUnit-property
   create: {
     method: "createOrganizationalUnit",
-    pickCreated: ({ payload }) => pipe([get("OrganizationalUnit")]),
+    pickCreated: ({ payload }) => pipe(get("OrganizationalUnit")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#deleteOrganizationalUnit-property
   destroy: {
@@ -109,10 +118,12 @@ exports.OrganisationsOrganisationalUnit = ({}) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -120,7 +131,7 @@ exports.OrganisationsOrganisationalUnit = ({}) => ({
     dependencies: { root, organisationalUnitParent },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -134,6 +145,6 @@ exports.OrganisationsOrganisationalUnit = ({}) => ({
       when(
         () => organisationalUnitParent,
         defaultsDeep({ ParentId: getField(organisationalUnitParent, "Id") })
-      ),
-    ])(),
+      )
+    )(),
 });

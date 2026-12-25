@@ -1,23 +1,28 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Glacier", async function () {
-  it("Vault", () =>
-    pipe([
+describe("Glacier", function () {
+  it(
+    "Vault",
+    pipe(
       () => ({
         groupType: "Glacier::Vault",
         livesNotFound: ({ config }) => [{ accountId: "-", vaultName: "123" }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("VaultLock", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "VaultLock",
+    pipe(
       () => ({
         groupType: "Glacier::VaultLock",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

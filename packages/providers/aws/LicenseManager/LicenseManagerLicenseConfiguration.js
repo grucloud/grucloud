@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, ignoreErrorCodes } = require("./LicenseManagerCommon");
+import { Tagger, ignoreErrorCodes } from "./LicenseManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("LicenseConfigurationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LicenseConfigurationArn }) => {
     assert(LicenseConfigurationArn);
   }),
-  pick(["LicenseConfigurationArn"]),
-]);
+  pick(["LicenseConfigurationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
-exports.LicenseManagerLicenseConfiguration = () => ({
+export const LicenseManagerLicenseConfiguration = () => ({
   type: "LicenseConfiguration",
   package: "license-manager",
   client: "LicenseManager",
@@ -46,26 +45,26 @@ exports.LicenseManagerLicenseConfiguration = () => ({
     "AutomatedDiscoveryInformation",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LicenseConfigurationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#getLicenseConfiguration-property
   getById: {
@@ -78,17 +77,17 @@ exports.LicenseManagerLicenseConfiguration = () => ({
     method: "listLicenseConfigurations",
     getParam: "LicenseConfigurations",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(id);
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#createLicenseConfiguration-property
   create: {
     method: "createLicenseConfiguration",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     // isInstanceUp: pipe([get("Status"), isIn(["RUNNING"])]),
     // isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
     // getErrorMessage: pipe([get("StateChangeReason.Message", "FAILED")]),
@@ -97,7 +96,7 @@ exports.LicenseManagerLicenseConfiguration = () => ({
   update: {
     method: "updateLicenseConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#deleteLicenseConfiguration-property
   destroy: {
@@ -105,10 +104,12 @@ exports.LicenseManagerLicenseConfiguration = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -116,10 +117,10 @@ exports.LicenseManagerLicenseConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

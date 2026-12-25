@@ -1,20 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, switchCase, omit, map } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  all,
+  append,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
-const {
+import { tagResource, untagResource } from "./EC2Common.js";
+import {
   findDependenciesTgwAttachment,
   findNameRouteTableArm,
   transitGatewayAttachmentDependencies,
   inferNameRouteTableArm,
-} = require("./EC2TransitGatewayCommon");
+} from "./EC2TransitGatewayCommon.js";
 
 //TODO cannotBeDelete State = Deleted
 const findId = () =>
-  pipe([
+  pipe(
     tap(
       ({
         TransitGatewayAttachmentId,
@@ -31,28 +41,28 @@ const findId = () =>
       TransitGatewayRouteTableId,
       DestinationCidrBlock,
     }) =>
-      `${TransitGatewayAttachmentId}::${TransitGatewayRouteTableId}::${DestinationCidrBlock}`,
-  ]);
+      `${TransitGatewayAttachmentId}::${TransitGatewayRouteTableId}::${DestinationCidrBlock}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayRoute = ({ compare }) => ({
+export const EC2TransitGatewayRoute = ({ compare }) => ({
   type: "TransitGatewayRoute",
   package: "ec2",
   client: "EC2",
   inferName:
     ({ dependenciesSpec }) =>
     (properties) =>
-      pipe([
+      pipe(
         () => properties,
         inferNameRouteTableArm({ prefix: "tgw-route" })({
           dependenciesSpec,
         }),
-        append(`::${properties.DestinationCidrBlock}`),
-      ])(),
+        append(`::${properties.DestinationCidrBlock}`)
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.DestinationCidrBlock);
         }),
@@ -60,11 +70,8 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
         findNameRouteTableArm({
           prefix: "tgw-route",
         })({ lives, config }),
-        append(`::${live.DestinationCidrBlock}`),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        append(`::${live.DestinationCidrBlock}`)
+      )(),
   findId,
   findDependencies: ({ live, lives, config }) => [
     {
@@ -96,22 +103,22 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTransitGatewayRoute-property
   destroy: {
     method: "deleteTransitGatewayRoute",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DestinationCidrBlock, TransitGatewayRouteTableId }) => {
         assert(DestinationCidrBlock);
         assert(TransitGatewayRouteTableId);
       }),
-      pick(["DestinationCidrBlock", "TransitGatewayRouteTableId"]),
-    ]),
+      pick(["DestinationCidrBlock", "TransitGatewayRouteTableId"])
+    ),
     ignoreErrorCodes: ["InvalidRouteTableID.NotFound"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#searchTransitGatewayRoutes-property
   getList: ({ client, config }) =>
-    pipe([
+    pipe(
       client.getListWithParent({
         parent: { type: "TransitGatewayRouteTable", group: "EC2" },
         config,
-        pickKey: pipe([
+        pickKey: pipe(
           pick(["TransitGatewayRouteTableId"]),
           defaultsDeep({
             Filters: [
@@ -120,30 +127,30 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
                 Values: ["static"],
               },
             ],
-          }),
-        ]),
+          })
+        ),
         method: "searchTransitGatewayRoutes",
         getParam: "Routes",
         decorate:
           ({ lives, parent: { TransitGatewayRouteTableId } }) =>
           (route) =>
-            pipe([
+            pipe(
               () => route,
               get("TransitGatewayAttachments"),
               map(({ TransitGatewayAttachmentId }) =>
-                pipe([
+                pipe(
                   () => route,
                   omit(["TransitGatewayAttachments", "Type"]),
                   omitIfEmpty(["TransitGatewayRouteTableAnnouncementId"]),
                   defaultsDeep({
                     TransitGatewayRouteTableId,
                     TransitGatewayAttachmentId,
-                  }),
-                ])()
-              ),
-            ])(),
-      }),
-    ]),
+                  })
+                )()
+              )
+            )(),
+      })
+    ),
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
   configDefault: ({
@@ -157,7 +164,7 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(transitGatewayRouteTable);
       }),
@@ -168,7 +175,7 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
           "TransitGatewayRouteTableId"
         ),
       }),
-      switchCase([
+      switchCase(
         () => transitGatewayVpcAttachment,
         defaultsDeep({
           TransitGatewayAttachmentId: getField(
@@ -186,10 +193,7 @@ exports.EC2TransitGatewayRoute = ({ compare }) => ({
         //TODO other attachment type
         () => {
           assert(false, "missing attachment dependency");
-        },
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+        }
+      )
+    )(),
 });

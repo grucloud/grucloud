@@ -1,31 +1,20 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const path = require("path");
-const yaml = require("js-yaml");
-const { pipe, tap } = require("rubico");
-const { createResources } = require("./resources");
-const hooks = [require("./hook")];
+import { readFile } from "node:fs/promises";
+import { loadAll } from "@grucloud/yaml";
+import { pipe } from "riocuru";
+import hook from "./hook.js";
 
-exports.hooks = hooks;
-exports.config = () => ({});
+export { createResources } from "./resources.js";
 
-const loadManifest = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  () => fs.readFile(path.join(__dirname, "./cert-manager.yaml")),
-  yaml.loadAll,
-  tap((params) => {
-    assert(true);
-  }),
-]);
+export const hooks = [hook];
 
-exports.loadManifest = loadManifest;
+export const config = () => ({});
 
-exports.createResources = createResources;
+export const loadManifest = pipe(
+  () => readFile(new URL("./cert-manager.yaml", import.meta.url), "utf8"),
+  loadAll
+);
 
-exports.isProviderUp = ({ resources }) =>
-  pipe([
-    () =>
-      resources.certificaterequestsCertManagerIoCustomResourceDefinition.getLive(),
-  ])();
+export const isProviderUp = ({ provider }) =>
+  provider
+    .resources()
+    .CustomResourceDefinition["certificaterequests.cert-manager.io"].getLive();

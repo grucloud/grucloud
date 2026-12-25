@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-const logger = require("../logger")({ prefix: "CliEntry" });
+import { all, get, map, pipe, tap } from "riocuru";
+import createLogger from "../logger.js";
+import { main } from "./cliMain.js";
+const logger = createLogger({ prefix: "CliEntry" });
 
 process.on("unhandledRejection", (reason, p) => {
   console.log("Unhandled Rejection at: Promise", p, "reason:", reason);
@@ -14,24 +17,18 @@ process.on("exit", function (code) {
   //console.log("grucloud exit", code);
 });
 
-const { main } = require("./cliMain");
+// Exiting before the output is written cuts it when it goes to a pipe.
+const flush = (stream) =>
+  new Promise((resolve) => stream.write("", () => resolve()));
+
+const flushOutput = () =>
+  pipe(process, all([get("stdout"), get("stderr")]), map(flush));
+
+const logExit = (code) => logger.debug(`onExit ${code}`);
+
+const exit = (code) => process.exit(code);
+
 main({
   argv: process.argv,
-  onExit: async ({ code }) => {
-    logger.debug(`onExit ${code}`);
-
-    setTimeout(() => {
-      try {
-        logger.logger.end();
-      } catch (error) {
-        console.error("error in logger.end()");
-      }
-    }, 1000);
-
-    await new Promise(() => {
-      logger.logger.on("finish", function () {
-        process.exit(code);
-      });
-    });
-  },
+  onExit: pipe(get("code"), tap(logExit), tap(flushOutput), exit),
 });

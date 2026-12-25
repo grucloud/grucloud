@@ -1,27 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, decorateCluster } = require("./CloudHSMV2Common");
+import { Tagger, decorateCluster } from "./CloudHSMV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterId }) => {
     assert(ClusterId);
   }),
-  pick(["ClusterId"]),
-]);
+  pick(["ClusterId"])
+);
 
 const tagsToPayload = ({ Tags, ...other }) => ({
   ...other,
@@ -29,7 +38,7 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
-exports.CloudHSMV2Cluster = () => ({
+export const CloudHSMV2Cluster = () => ({
   type: "Cluster",
   package: "cloudhsm-v2",
   client: "CloudHSMV2",
@@ -45,21 +54,21 @@ exports.CloudHSMV2Cluster = () => ({
     "ClusterName",
     "Hsms",
   ],
-  inferName: ({ dependenciesSpec: { vpc } }) => pipe([() => `cluster::${vpc}`]),
+  inferName: ({ dependenciesSpec: { vpc } }) => pipe(() => `cluster::${vpc}`),
   findName: () =>
-    pipe([
+    pipe(
       get("ClusterName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ClusterId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -80,11 +89,9 @@ exports.CloudHSMV2Cluster = () => ({
   getById: {
     method: "describeClusters",
     getField: "Clusters",
-    pickId: pipe([
-      ({ ClusterId }) => ({
-        Filters: { clusterIds: [ClusterId] },
-      }),
-    ]),
+    pickId: pipe(({ ClusterId }) => ({
+      Filters: { clusterIds: [ClusterId] },
+    })),
     decorate: decorateCluster,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#listClusters-property
@@ -95,28 +102,30 @@ exports.CloudHSMV2Cluster = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#createCluster-property
   create: {
-    filterPayload: pipe([tagsToPayload]),
+    filterPayload: pipe(tagsToPayload),
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([get("Cluster")]),
-    isInstanceUp: pipe([eq(get("State"), "UNINITIALIZED")]),
+    pickCreated: ({ payload }) => pipe(get("Cluster")),
+    isInstanceUp: pipe(eq(get("State"), "UNINITIALIZED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#updateCluster-property
   update: {
     method: "updateCluster",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#deleteCluster-property
   destroy: {
     method: "deleteCluster",
     pickId,
-    isInstanceDown: pipe([eq(get("State"), "DELETED")]),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -124,7 +133,7 @@ exports.CloudHSMV2Cluster = () => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -132,11 +141,11 @@ exports.CloudHSMV2Cluster = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

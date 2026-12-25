@@ -1,22 +1,25 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="172px" preserveAspectRatio="none" style="width:1133px;height:172px;background:#FFFFFF;" version="1.1" viewBox="0 0 1133 172" width="1133px" zoomAndPan="magnify"><defs><filter height="300%" id="f6um2yy3x1hm0" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><rect fill="none" height="26.4883" style="stroke:none;stroke-width:1.0;" width="348" x="337.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="338" x="342.5" y="33.5352">Resources for project transit-gateway-peering</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="52" x="479" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="489" y="109.2676">Infra</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="107" x="581" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="87" x="591" y="109.2676">aws-primary</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="47" x="738" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="27" x="748" y="109.2676">EC2</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="148" x="835" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="128" x="845" y="81.0234">TransitGateway (1)</text><path d="M785,103.9766 L795,103.9766 C810,103.9766 810,75.7324 825,75.7324 L835,75.7324 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="279" x="835" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="259" x="845" y="137.5117">TransitGatewayPeeringAttachment (1)</text><path d="M785,103.9766 L795,103.9766 C810,103.9766 810,132.2207 825,132.2207 L835,132.2207 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><path d="M688,103.9766 L698,103.9766 C713,103.9766 713,103.9766 728,103.9766 L738,103.9766 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><path d="M531,103.9766 L541,103.9766 C556,103.9766 556,103.9766 571,103.9766 L581,103.9766 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="124" x="305" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="104" x="315" y="109.2676">aws-secondary</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="47" x="208" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="27" x="218" y="109.2676">EC2</text><rect fill="#F8F8F8" filter="url(#f6um2yy3x1hm0)" height="36.4883" rx="12.5" ry="12.5" style="stroke:#383838;stroke-width:1.5;" width="148" x="10" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="128" x="20" y="109.2676">TransitGateway (1)</text><path d="M208,103.9766 L198,103.9766 C183,103.9766 183,103.9766 168,103.9766 L158,103.9766 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><path d="M305,103.9766 L295,103.9766 C280,103.9766 280,103.9766 265,103.9766 L255,103.9766 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><path d="M479,103.9766 L469,103.9766 C454,103.9766 454,103.9766 439,103.9766 L429,103.9766 " fill="none" style="stroke:#383838;stroke-width:1.0;"/><!--MD5=[5064b9db201d71d8cfa0c2f0a89ed6e8]
-@startmindmap
-title Resources for project transit-gateway-peering
-skinparam monochrome true
-+ Infra
-++ aws-primary
-+++ EC2
-++++ TransitGateway (1)
-++++ TransitGatewayPeeringAttachment (1)
-- - aws-secondary
-- - - EC2
-- - - - TransitGateway (1)
-@endmindmap
-
-PlantUML version 1.2021.8(Sat Jun 26 10:20:59 CEST 2021)
-(GPL source distribution)
-Java Runtime: OpenJDK Runtime Environment
-JVM: OpenJDK 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="130" viewBox="0 0 1100 130">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="549.81" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project transit-gateway-peering</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M520,49 C540,49 540,49 560,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M670,49 C690,49 690,49 710,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M756,49 C776,49 776,26.5 796,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M756,49 C776,49 776,71.5 796,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M460,49 C440,49 440,49 420,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M295,49 C275,49 275,49 255,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M209,49 C189,49 189,49 169,49" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="460" y="32.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="490" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="560" y="32.5" width="110" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="615" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-primary</text></g>
+      <g class="node depth-3"><rect x="710" y="32.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="733" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="796" y="10" width="159" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="875.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGateway (1)</text></g>
+      <g class="node depth-4"><rect x="796" y="55" width="294" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="943" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGatewayPeeringAttachment (1)</text></g>
+      <g class="node depth-2"><rect x="295" y="32.5" width="125" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-secondary</text></g>
+      <g class="node depth-3"><rect x="209" y="32.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="232" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="10" y="32.5" width="159" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="89.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGateway (1)</text></g>
+    </g>
+  </g>
+</svg>

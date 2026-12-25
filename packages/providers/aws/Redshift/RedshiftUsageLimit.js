@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UsageLimitId }) => {
     assert(UsageLimitId);
   }),
-  pick(["UsageLimitId"]),
-]);
+  pick(["UsageLimitId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-exports.RedshiftUsageLimit = () => ({
+export const RedshiftUsageLimit = () => ({
   type: "UsageLimit",
   package: "redshift",
   client: "Redshift",
@@ -29,17 +28,17 @@ exports.RedshiftUsageLimit = () => ({
   inferName:
     ({ dependenciesSpec: { cluster } }) =>
     ({ FeatureType }) =>
-      pipe([
+      pipe(
         tap((param) => {
           assert(cluster);
           assert(FeatureType);
         }),
-        () => `${cluster}::${FeatureType}`,
-      ])(),
+        () => `${cluster}::${FeatureType}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ClusterIdentifier"),
         tap((id) => {
@@ -51,25 +50,25 @@ exports.RedshiftUsageLimit = () => ({
           providerName: config.providerName,
         }),
         get("name", live.ClusterIdentifier),
-        ({ cluster }) => `${cluster}::${live.FeatureType}`,
-      ])(),
+        ({ cluster }) => `${cluster}::${live.FeatureType}`
+      )(),
   findId:
     () =>
     ({ ClusterIdentifier, FeatureType }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ClusterIdentifier);
           assert(FeatureType);
         }),
-        () => `${ClusterIdentifier}::${FeatureType}`,
-      ])(),
+        () => `${ClusterIdentifier}::${FeatureType}`
+      )(),
   dependencies: {
     cluster: {
       type: "Cluster",
       group: "Redshift",
       parent: true,
       parentForName: true,
-      dependencyId: ({ lives, config }) => pipe([get("ClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("ClusterIdentifier")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException", "UsageLimitNotFoundFault"],
@@ -89,13 +88,13 @@ exports.RedshiftUsageLimit = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createUsageLimit-property
   create: {
     method: "createUsageLimit",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateUsageLimit-property
   update: {
     method: "modifyUsageLimit",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteUsageLimit-property
   destroy: {
@@ -109,14 +108,13 @@ exports.RedshiftUsageLimit = () => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
-        assert(account);
       }),
       () => otherProps,
       defaultsDeep({
         ClusterIdentifier: getField(cluster, "ClusterIdentifier"),
-      }),
-    ])(),
+      })
+    )(),
 });

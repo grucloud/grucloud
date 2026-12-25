@@ -33,4 +33,3 @@ A headless service forwards traffic to the postgres database. The idea behind us
 This module is being used in the following projects:
 
 - [this example](./example/README.md)
-- [starhackit](https://github.com/grucloud/grucloud/tree/main/examples/k8s/starhackit/base)

@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, filterLiveDefault } = require("./LightsailCommon");
+import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("relationalDatabaseSnapshotName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ relationalDatabaseSnapshotName }) => {
     assert(relationalDatabaseSnapshotName);
   }),
-  pick(["relationalDatabaseSnapshotName"]),
-]);
+  pick(["relationalDatabaseSnapshotName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((arn) => {
       assert(arn);
     }),
@@ -30,11 +29,11 @@ const decorate = ({ endpoint }) =>
       relationalDatabaseSnapshotName: name,
       availabilityZone: location.availabilityZone,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailDatabaseSnapshot = ({ compare }) => ({
+export const LightsailDatabaseSnapshot = ({ compare }) => ({
   type: "DatabaseSnapshot",
   package: "lightsail",
   client: "Lightsail",
@@ -43,27 +42,29 @@ exports.LightsailDatabaseSnapshot = ({ compare }) => ({
   inferName: () => get("relationalDatabaseSnapshotName"),
   ignoreResource: () => () => true,
   findName: () =>
-    pipe([
+    pipe(
       get("relationalDatabaseSnapshotName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(id);
       }),
       get("relationalDatabaseSnapshotName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: filterLiveDefault,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   ignoreErrorCodes: ["DoesNotExist"],
   configDefault: ({
     name,
@@ -72,7 +73,7 @@ exports.LightsailDatabaseSnapshot = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -83,8 +84,8 @@ exports.LightsailDatabaseSnapshot = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getRelationalDatabaseSnapshot-property
   getById: {
     method: "getRelationalDatabaseSnapshot",
@@ -101,16 +102,16 @@ exports.LightsailDatabaseSnapshot = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createRelationalDatabase-property
   create: {
     method: "createRelationalDatabaseSnapshot",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("state"), "available")]),
-    isInstanceError: pipe([eq(get("state"), "error")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("state"), "available")),
+    isInstanceError: pipe(eq(get("state"), "error")),
   },
   // TODO update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#updateRelationalDatabase-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#updateRelationalDatabaseParameters-property
   update: {
     method: "updateRelationalDatabase",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteRelationalDatabaseSnapshot-property
   destroy: {
@@ -121,8 +122,5 @@ exports.LightsailDatabaseSnapshot = ({ compare }) => ({
     ],
   },
   getByName: ({ getById }) =>
-    pipe([
-      ({ name }) => ({ relationalDatabaseSnapshotName: name }),
-      getById({}),
-    ]),
+    pipe(({ name }) => ({ relationalDatabaseSnapshotName: name }), getById({})),
 });

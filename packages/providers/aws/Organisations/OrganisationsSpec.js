@@ -1,26 +1,21 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { OrganisationsAccount } = require("./OrganisationsAccount");
-const { OrganisationsPolicy } = require("./OrganisationsPolicy");
-const {
-  OrganisationsPolicyAttachment,
-} = require("./OrganisationsPolicyAttachment");
-const { OrganisationsOrganisation } = require("./OrganisationsOrganisation");
-const {
-  OrganisationsOrganisationalUnit,
-} = require("./OrganisationsOrganisationalUnit");
-const { OrganisationsRoot } = require("./OrganisationsRoot");
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { OrganisationsAccount } from "./OrganisationsAccount.js";
+import { OrganisationsPolicy } from "./OrganisationsPolicy.js";
+import { OrganisationsPolicyAttachment } from "./OrganisationsPolicyAttachment.js";
+import { OrganisationsOrganisation } from "./OrganisationsOrganisation.js";
+import { OrganisationsOrganisationalUnit } from "./OrganisationsOrganisationalUnit.js";
+import { OrganisationsRoot } from "./OrganisationsRoot.js";
 
 const GROUP = "Organisations";
 
 const compareOrganisations = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     OrganisationsAccount({}),
     OrganisationsPolicy({}),
@@ -30,13 +25,13 @@ module.exports = pipe([
     OrganisationsRoot({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         isOurMinion,
         compare: compareOrganisations({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

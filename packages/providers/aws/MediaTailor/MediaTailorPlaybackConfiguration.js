@@ -1,59 +1,55 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaTailorCommon");
+import { Tagger } from "./MediaTailorCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Name }) => {
           assert(Name);
         }),
         ({ Name }) =>
           `arn:${config.partition}:mediatailor:${
             config.region
-          }:${config.accountId()}:playbackConfiguration/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:playbackConfiguration/${Name}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config, endpointConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpointConfig);
       assert(endpoint);
     }),
-    assignArn({ config }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html
-exports.MediaTailorPlaybackConfiguration = () => ({
+export const MediaTailorPlaybackConfiguration = () => ({
   type: "PlaybackConfiguration",
   package: "mediatailor",
   client: "MediaTailor",
@@ -68,26 +64,26 @@ exports.MediaTailorPlaybackConfiguration = () => ({
     "Type",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // cannotBeDeleted,
   // managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["NotFoundException"],
@@ -102,18 +98,18 @@ exports.MediaTailorPlaybackConfiguration = () => ({
   getList: {
     method: "listPlaybackConfigurations",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#putPlaybackConfiguration-property
   create: {
     method: "putPlaybackConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#updatePlaybackConfiguration-property
   update: {
     method: "putPlaybackConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#deletePlaybackConfiguration-property
   destroy: {
@@ -121,10 +117,12 @@ exports.MediaTailorPlaybackConfiguration = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -132,10 +130,10 @@ exports.MediaTailorPlaybackConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

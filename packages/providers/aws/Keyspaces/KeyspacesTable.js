@@ -1,37 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./KeyspacesCommon");
+import { Tagger, assignTags } from "./KeyspacesCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("resourceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ keyspaceName, tableName }) => {
     assert(keyspaceName);
     assert(tableName);
   }),
-  pick(["keyspaceName", "tableName"]),
-]);
+  pick(["keyspaceName", "tableName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     //
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html
-exports.KeyspacesTable = () => ({
+export const KeyspacesTable = () => ({
   type: "Table",
   package: "keyspaces",
   client: "Keyspaces",
@@ -52,30 +60,30 @@ exports.KeyspacesTable = () => ({
   inferName:
     ({ dependenciesSpec: { keyspace } }) =>
     ({ tableName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(keyspace);
           assert(tableName);
         }),
-        () => `${keyspace}::${tableName}`,
-      ])(),
+        () => `${keyspace}::${tableName}`
+      )(),
   findName:
     () =>
     ({ keyspaceName, tableName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(keyspaceName);
           assert(tableName);
         }),
-        () => `${keyspaceName}::${tableName}`,
-      ])(),
+        () => `${keyspaceName}::${tableName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("resourceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   dependencies: {
     keyspace: {
@@ -83,12 +91,12 @@ exports.KeyspacesTable = () => ({
       group: "Keyspaces",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("keyspaceName"),
           tap((keyspaceName) => {
             assert(keyspaceName);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -105,34 +113,34 @@ exports.KeyspacesTable = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#listTables-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Keyspace", group: "Keyspaces" },
-          pickKey: pipe([
-            tap(({ keyspaceName }) => {
-              assert(keyspaceName);
-            }),
-            pick(["keyspaceName"]),
-          ]),
-          method: "listTables",
-          getParam: "tables",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Keyspace", group: "Keyspaces" },
+        pickKey: pipe(
+          tap(({ keyspaceName }) => {
+            assert(keyspaceName);
+          }),
+          pick(["keyspaceName"])
+        ),
+        method: "listTables",
+        getParam: "tables",
+        config,
+        decorate: () => pipe(getById({})),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#createTable-property
   create: {
     method: "createTable",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#updateTable-property
   update: {
     // TODO add addColumns
     method: "updateTable",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#deleteTable-property
   destroy: {
@@ -140,10 +148,12 @@ exports.KeyspacesTable = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -151,7 +161,7 @@ exports.KeyspacesTable = () => ({
     dependencies: { keyspace, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(keyspace);
       }),
@@ -174,6 +184,6 @@ exports.KeyspacesTable = () => ({
             kmsKeyIdentifier: getField(kmsKey, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

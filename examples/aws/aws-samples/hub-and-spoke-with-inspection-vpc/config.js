@@ -1,24 +1,24 @@
-const { pipe, tap, get, not } = require("rubico");
-const { includes } = require("rubico/x");
+import { createRequire } from "node:module";
+import { get, isIn, not, pipe } from "riocuru";
 
-const pkg = require("./package.json");
+const pkg = createRequire(import.meta.url)("./package.json");
 
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   includeGroups: ["CloudWatchLogs", "EC2", "IAM", "KMS", "NetworkFirewall"],
-  filterTags: pipe([
+  filterTags: pipe(
     get("Key"),
-    (key) =>
-      pipe([
-        () => [
-          "createdBy",
-          "Environment",
-          "environment",
-          "Owner",
-          "Project",
-          "Provisioner",
-        ],
-        not(includes(key)),
-      ])(),
-  ]),
+    not(
+      isIn([
+        "createdBy",
+        "Environment",
+        "environment",
+        "Owner",
+        "Project",
+        "Provisioner",
+      ])
+    )
+  ),
 });
+
+export { config as default, config as "module.exports" };

@@ -1,40 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, tryCatch } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ containerRecipeArn: arn }),
-]);
+  ({ arn }) => ({ containerRecipeArn: arn })
+);
 
 const putContainerRecipePolicy = ({ endpoint }) =>
-  pipe([
-    ({ arn, policy }) => ({ containerRecipeArn: arn, policy }),
-    endpoint().putContainerRecipePolicy,
-  ]);
+  pipe(
+    all({ containerRecipeArn: get("arn"), policy: get("policy") }),
+    endpoint().putContainerRecipePolicy
+  );
 
 const decorate =
   ({ endpoint, config }) =>
   (payload) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
@@ -44,45 +54,45 @@ const decorate =
       ({ version, ...other }) => ({ semanticVersion: version, ...other }),
       (live) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({ containerRecipeArn: live.arn }),
             endpoint().getContainerRecipePolicy,
             get("policy"),
             JSON.parse,
             (policy) => ({ ...live, policy }),
-            omitIfEmpty(["policy"]),
-          ]),
+            omitIfEmpty(["policy"])
+          ),
           () => live
-        )(),
-    ])();
+        )()
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderContainerRecipe = () => ({
+export const ImagebuilderContainerRecipe = () => ({
   type: "ContainerRecipe",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "owner",
     "arn",
@@ -103,18 +113,18 @@ exports.ImagebuilderContainerRecipe = () => ({
       group: "Imagebuilder",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("components"), pluck("componentArn")]),
+        pipe(get("components"), pluck("componentArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        components: pipe([
+        components: pipe(
           get("components"),
           map(
             assign({
-              componentArn: pipe([
+              componentArn: pipe(
                 get("componentArn"),
                 replaceWithName({
                   groupType: "Imagebuilder::Component",
@@ -122,13 +132,13 @@ exports.ImagebuilderContainerRecipe = () => ({
                   pathLive: "live.id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getContainerRecipe-property
   getById: {
     method: "getContainerRecipe",
@@ -140,23 +150,23 @@ exports.ImagebuilderContainerRecipe = () => ({
   getList: {
     method: "listContainerRecipes",
     getParam: "containerRecipeSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createContainerRecipe-property
   create: {
     method: "createContainerRecipe",
     pickCreated: ({ payload }) =>
-      pipe([({ containerRecipeArn }) => ({ arn: containerRecipeArn })]),
+      pipe(({ containerRecipeArn }) => ({ arn: containerRecipeArn })),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("policy"),
-            pipe([putContainerRecipePolicy({ endpoint, live })])
-          ),
-        ])(),
+            pipe(putContainerRecipePolicy({ endpoint, live }))
+          )
+        )(),
   },
   // No Update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteContainerRecipe-property
@@ -165,10 +175,12 @@ exports.ImagebuilderContainerRecipe = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -176,7 +188,7 @@ exports.ImagebuilderContainerRecipe = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -186,6 +198,6 @@ exports.ImagebuilderContainerRecipe = () => ({
         defaultsDeep({
           kmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

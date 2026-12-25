@@ -1,64 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, set } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, set, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RolesAnywhereCommon");
+import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("trustAnchorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ trustAnchorId }) => {
     assert(trustAnchorId);
   }),
-  pick(["trustAnchorId"]),
-]);
+  pick(["trustAnchorId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
-exports.RolesAnywhereTrustAnchor = () => ({
+export const RolesAnywhereTrustAnchor = () => ({
   type: "TrustAnchor",
   package: "rolesanywhere",
   client: "RolesAnywhere",
   propertiesDefault: {},
   omitProperties: ["trustAnchorId", "createdAt", "trustAnchorArn", "updatedAt"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("trustAnchorId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     certificateAuthority: {
@@ -66,7 +65,7 @@ exports.RolesAnywhereTrustAnchor = () => ({
       group: "ACMPCA",
       pathId: "source.sourceData.acmPcaArn",
       dependencyId: ({ lives, config }) =>
-        pipe([get("source.sourceData.acmPcaArn")]),
+        pipe(get("source.sourceData.acmPcaArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#getTrustAnchor-property
@@ -80,19 +79,19 @@ exports.RolesAnywhereTrustAnchor = () => ({
   getList: {
     method: "listTrustAnchors",
     getParam: "trustAnchors",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#createTrustAnchor-property
   create: {
     method: "createTrustAnchor",
-    pickCreated: ({ payload }) => pipe([get("trustAnchor")]),
+    pickCreated: ({ payload }) => pipe(get("trustAnchor")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#updateTrustAnchor-property
   // TODO enableTrustAnchor disableTrustAnchor
   update: {
     method: "updateTrustAnchor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#deleteTrustAnchor-property
   destroy: {
@@ -101,10 +100,12 @@ exports.RolesAnywhereTrustAnchor = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -112,7 +113,7 @@ exports.RolesAnywhereTrustAnchor = () => ({
     dependencies: { certificateAuthority },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -130,6 +131,6 @@ exports.RolesAnywhereTrustAnchor = () => ({
           "source.sourceData.acmPcaArn",
           getField(certificateAuthority, "CertificateAuthorityArn")
         )
-      ),
-    ])(),
+      )
+    )(),
 });

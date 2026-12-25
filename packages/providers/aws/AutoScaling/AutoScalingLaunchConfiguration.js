@@ -1,78 +1,79 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  map,
+import assert from "node:assert";
+import {
   assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isEmpty,
+  map,
   omit,
+  pick,
+  pipe,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty, callProp } = require("rubico/x");
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   imageDescriptionFromId,
   fetchImageIdFromDescription,
-} = require("../EC2/EC2Common");
+} from "../EC2/EC2Common.js";
 
-const { tagResource, untagResource, compare } = require("./AutoScalingCommon");
+import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 
-const { DecodeUserData } = require("../AwsCommon");
+import { DecodeUserData } from "../AwsCommon.js";
 
 const ignoreErrorMessages = ["Launch configuration name not found"];
 const ResourceType = "launch-configuration";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("LaunchConfigurationName"),
     tap((LaunchConfigurationName) => {
       assert(LaunchConfigurationName);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("LaunchConfigurationARN"),
     tap((LaunchConfigurationARN) => {
       assert(LaunchConfigurationARN);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["LaunchConfigurationName"]),
   tap(({ LaunchConfigurationName }) => {
     assert(LaunchConfigurationName);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
       Image: imageDescriptionFromId({ config }),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-exports.AutoScalingLaunchConfiguration = ({}) => ({
+export const AutoScalingLaunchConfiguration = ({}) => ({
   type: "LaunchConfiguration",
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},
-  omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("LaunchConfigurationName"),
       tap((LaunchConfigurationName) => {
         assert(LaunchConfigurationName);
-      }),
-    ]),
+      })
+    ),
   findName,
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -88,7 +89,7 @@ exports.AutoScalingLaunchConfiguration = ({}) => ({
     "IamInstanceProfile",
   ],
   compare: compare({
-    filterLive: () => pipe([omit(["Image"])]),
+    filterLive: () => pipe(omit(["Image"])),
   }),
   // propertiesDefault: {
   //   EbsOptimized: false,
@@ -98,36 +99,36 @@ exports.AutoScalingLaunchConfiguration = ({}) => ({
   //   },
   // },
   filterLive: () =>
-    pipe([omitIfEmpty(["KernelId", "RamdiskId"]), DecodeUserData]),
+    pipe(omitIfEmpty(["KernelId", "RamdiskId"]), DecodeUserData),
   dependencies: {
     instanceProfile: {
       type: "InstanceProfile",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("IamInstanceProfile"),
-          switchCase([
+          switchCase(
             isEmpty,
-            () => undefined,
+            undefined,
             callProp("startsWith", "arn"),
-            pipe([
+            pipe(
               lives.getById({
                 type: "InstanceProfile",
                 group: "IAM",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
-            pipe([
+              get("id")
+            ),
+            pipe(
               lives.getByName({
                 type: "InstanceProfile",
                 group: "IAM",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
-          ]),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     keyPair: {
       type: "KeyPair",
@@ -170,7 +171,7 @@ exports.AutoScalingLaunchConfiguration = ({}) => ({
   update: {
     method: "updateMyResource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#deleteMyResource-property
   destroy: {
@@ -196,11 +197,11 @@ exports.AutoScalingLaunchConfiguration = ({}) => ({
     dependencies: { instanceProfile, securityGroups = [], keyPair },
     config,
   }) =>
-    pipe([
+    pipe(
       () => Image,
       fetchImageIdFromDescription({ config }),
       (ImageId) =>
-        pipe([
+        pipe(
           () => otherProps,
           defaultsDeep({
             ImageId,
@@ -211,15 +212,15 @@ exports.AutoScalingLaunchConfiguration = ({}) => ({
               ),
             }),
             ...(keyPair && { KeyName: keyPair.resource.name }),
-            SecurityGroups: pipe([
+            SecurityGroups: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           }),
           assign({
             UserData: ({ UserData }) =>
               Buffer.from(UserData, "utf-8").toString("base64"),
-          }),
-        ])(),
-    ])(),
+          })
+        )()
+    )(),
 });

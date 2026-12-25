@@ -1,1 +1,1 @@
-module.exports = require("./SSMIncidentsSpec");
+export { default } from "./SSMIncidentsSpec.js";

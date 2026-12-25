@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger } = require("./NetworkManagerCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SiteArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("SiteId"),
     tap((SiteId) => {
       assert(SiteId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerSite = () => ({
+export const NetworkManagerSite = () => ({
   type: "Site",
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   findName: findNameInTagsOrId({ findId }),
   findId,
-  pickId: pipe([pick(["SiteArn"])]),
+  pickId: pipe(pick(["SiteArn"])),
   omitProperties: [
     "GlobalNetworkId",
     "SiteId",
@@ -52,47 +51,50 @@ exports.NetworkManagerSite = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getById: {
     method: "getSites",
-    pickId: pipe([
-      ({ GlobalNetworkId, SiteId }) => ({ GlobalNetworkId, SiteIds: [SiteId] }),
-    ]),
+    pickId: pipe(({ GlobalNetworkId, SiteId }) => ({
+      GlobalNetworkId,
+      SiteIds: [SiteId],
+    })),
     getField: "Sites",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createSite-property
   create: {
     method: "createSite",
-    pickCreated: ({ payload }) => pipe([get("Site")]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("Site")),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateSite-property
   update: {
     method: "updateSite",
-    filterParams: ({ payload }) =>
-      pipe([
-        () => payload,
-        defaultsDeep(pipe([() => live, pick(["SiteId", "GlobalNetworkId"])])()),
-      ]),
+    filterParams: ({ payload, live }) =>
+      pipe(
+        payload,
+        defaultsDeep(pipe(live, pick(["SiteId", "GlobalNetworkId"])))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteSite-property
   destroy: {
     method: "deleteSite",
-    pickId: pipe([pick(["GlobalNetworkId", "SiteId"])]),
+    pickId: pipe(pick(["GlobalNetworkId", "SiteId"])),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GlobalNetwork", group: "NetworkManager" },
-          pickKey: pipe([pick(["GlobalNetworkId"])]),
-          method: "getSites",
-          getParam: "Sites",
-          config,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "GlobalNetwork", group: "NetworkManager" },
+        pickKey: pipe(pick(["GlobalNetworkId"])),
+        method: "getSites",
+        getParam: "Sites",
+        config,
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,
@@ -100,7 +102,7 @@ exports.NetworkManagerSite = () => ({
     dependencies: { globalNetwork },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
       }),
@@ -108,6 +110,6 @@ exports.NetworkManagerSite = () => ({
       defaultsDeep({
         GlobalNetworkId: getField(globalNetwork, "GlobalNetworkId"),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

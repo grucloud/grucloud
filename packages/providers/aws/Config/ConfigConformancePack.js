@@ -1,34 +1,33 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const {
+import {
   conformancePackdependencies,
   conformanceDecorate,
   conformanceCreate,
-} = require("./ConfigServiceCommon");
+} from "./ConfigServiceCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConformancePackName }) => {
     assert(ConformancePackName);
   }),
-  pick(["ConformancePackName"]),
-]);
+  pick(["ConformancePackName"])
+);
 
 const decorate = conformanceDecorate({
   describeConformancePackStatus: "describeConformancePackStatus",
   ConformancePackStatusDetails: "ConformancePackStatusDetails",
 });
 
-exports.ConfigConformancePack = ({}) => ({
+export const ConfigConformancePack = ({}) => ({
   type: "ConformancePack",
   package: "config-service",
   client: "ConfigService",
   inferName: () => get("ConformancePackName"),
-  findName: () => pipe([get("ConformancePackName")]),
-  findId: () => pipe([get("ConformancePackName")]),
+  findName: () => pipe(get("ConformancePackName")),
+  findId: () => pipe(get("ConformancePackName")),
   ignoreErrorCodes: ["NoSuchConformancePackException"],
   propertiesDefault: {},
   omitProperties: [
@@ -46,14 +45,14 @@ exports.ConfigConformancePack = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeConformancePacks-property
   getById: {
     method: "describeConformancePacks",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConformancePackName }) => {
         assert(ConformancePackName);
       }),
       ({ ConformancePackName }) => ({
         ConformancePackNames: [ConformancePackName],
-      }),
-    ]),
+      })
+    ),
     getField: "ConformancePackDetails",
     decorate,
   },
@@ -66,7 +65,7 @@ exports.ConfigConformancePack = ({}) => ({
   create: conformanceCreate({ putConformancePack: "putConformancePack" }),
   update: {
     method: "putConformancePack",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConformancePack-property
   destroy: {
@@ -81,7 +80,7 @@ exports.ConfigConformancePack = ({}) => ({
     dependencies: { s3BucketDelivery, s3BucketTemplate },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => s3BucketDelivery,
@@ -90,6 +89,6 @@ exports.ConfigConformancePack = ({}) => ({
       when(
         () => s3BucketTemplate,
         assign({ TemplateS3Uri: () => s3BucketTemplate.config.Name })
-      ),
-    ])(),
+      )
+    )(),
 });

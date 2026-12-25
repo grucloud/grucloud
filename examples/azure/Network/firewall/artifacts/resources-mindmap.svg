@@ -1,24 +1,29 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="398px" preserveAspectRatio="none" style="width:522px;height:398px;background:#FFFFFF;" version="1.1" viewBox="0 0 522 398" width="522px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="224" x="122.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="214" x="127.5" y="33.5352">Resources for project firewall</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="222.2441">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="59" x="112" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="39" x="122" y="222.2441">azure</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="77" x="221" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="57" x="231" y="194">Network</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="137" x="348" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117" x="358" y="81.0234">AzureFirewall (1)</text><path d="M298,188.709 L308,188.709 C323,188.709 323,75.7324 338,75.7324 L348,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="135" x="348" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="115" x="358" y="137.5117">FirewallPolicy (1)</text><path d="M298,188.709 L308,188.709 C323,188.709 323,132.2207 338,132.2207 L348,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="152" x="348" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="132" x="358" y="194">PublicIPAddress (1)</text><path d="M298,188.709 L308,188.709 C323,188.709 323,188.709 338,188.709 L348,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="91" x="348" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="71" x="358" y="250.4883">Subnet (1)</text><path d="M298,188.709 L308,188.709 C323,188.709 323,245.1973 338,245.1973 L348,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="145" x="348" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="125" x="358" y="306.9766">VirtualNetwork (1)</text><path d="M298,188.709 L308,188.709 C323,188.709 323,301.6855 338,301.6855 L348,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171,216.9531 L181,216.9531 C196,216.9531 196,188.709 211,188.709 L221,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="90" x="221" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="231" y="363.4648">Resources</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="149" x="361" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="129" x="371" y="363.4648">ResourceGroup (1)</text><path d="M311,358.1738 L321,358.1738 C336,358.1738 336,358.1738 351,358.1738 L361,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171,216.9531 L181,216.9531 C196,216.9531 196,358.1738 211,358.1738 L221,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,216.9531 L72,216.9531 C87,216.9531 87,216.9531 102,216.9531 L112,216.9531 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[ed0573ff19a6c414469279bb64868794]
-@startmindmap
-title Resources for project firewall
-skinparam monochrome true
-+ Infra
-++ azure
-+++ Network
-++++ AzureFirewall (1)
-++++ FirewallPolicy (1)
-++++ PublicIPAddress (1)
-++++ Subnet (1)
-++++ VirtualNetwork (1)
-+++ Resources
-++++ ResourceGroup (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 19:34:49 CEST 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="501" height="310" viewBox="0 0 501 310">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="250.19" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project firewall</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M169,139 C189,139 189,116.5 209,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,26.5 329,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,71.5 329,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,116.5 329,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,161.5 329,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,206.5 329,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M169,139 C189,139 189,251.5 209,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M300,251.5 C320,251.5 320,251.5 340,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="122.5" width="59" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="139.5" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">azure</text></g>
+      <g class="node depth-3"><rect x="209" y="100" width="80" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="249" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Network</text></g>
+      <g class="node depth-4"><rect x="329" y="10" width="144" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="401" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">AzureFirewall (1)</text></g>
+      <g class="node depth-4"><rect x="329" y="55" width="145" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="401.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">FirewallPolicy (1)</text></g>
+      <g class="node depth-4"><rect x="329" y="100" width="162" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="410" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">PublicIPAddress (1)</text></g>
+      <g class="node depth-4"><rect x="329" y="145" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="376.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (1)</text></g>
+      <g class="node depth-4"><rect x="329" y="190" width="156" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="407" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">VirtualNetwork (1)</text></g>
+      <g class="node depth-3"><rect x="209" y="235" width="91" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="254.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Resources</text></g>
+      <g class="node depth-4"><rect x="340" y="235" width="151" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="415.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ResourceGroup (1)</text></g>
+    </g>
+  </g>
+</svg>

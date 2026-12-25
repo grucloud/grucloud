@@ -10,41 +10,44 @@ Provides a [Kubernetes Cluster Role](https://kubernetes.io/docs/reference/access
 ### Create a Cluster Role
 
 ```js
-const clusterRole = provider.makeClusterRole({
-  properties: () => ({
-    metadata: {
-      name: "aws-load-balancer-controller-role",
-      labels: {
-        "app.kubernetes.io/name": "alb-ingress-controller",
+exports.createResources = () => [
+  {
+    type: "ClusterRole",
+    properties: () => ({
+      metadata: {
+        name: "aws-load-balancer-controller-role",
+        labels: {
+          "app.kubernetes.io/name": "alb-ingress-controller",
+        },
       },
-    },
-    rules: [
-      {
-        apiGroups: ["", "extensions"],
-        resources: [
-          "configmaps",
-          "endpoints",
-          "events",
-          "ingresses",
-          "ingresses/status",
-          "services",
-          "pods/status",
-        ],
-        verbs: ["create", "get", "list", "update", "watch", "patch"],
-      },
-      {
-        apiGroups: ["", "extensions"],
-        resources: ["nodes", "pods", "secrets", "services", "namespaces"],
-        verbs: ["get", "list", "watch"],
-      },
-    ],
-  }),
-});
+      rules: [
+        {
+          apiGroups: ["", "extensions"],
+          resources: [
+            "configmaps",
+            "endpoints",
+            "events",
+            "ingresses",
+            "ingresses/status",
+            "services",
+            "pods/status",
+          ],
+          verbs: ["create", "get", "list", "update", "watch", "patch"],
+        },
+        {
+          apiGroups: ["", "extensions"],
+          resources: ["nodes", "pods", "secrets", "services", "namespaces"],
+          verbs: ["get", "list", "watch"],
+        },
+      ],
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [Cluster Role for the aws load balancer](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/aws-load-balancer/resources.js#L373)
+- [Cluster Role for the aws load balancer](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/aws-load-balancer/resources.js#L377)
 
 ## Used By
 

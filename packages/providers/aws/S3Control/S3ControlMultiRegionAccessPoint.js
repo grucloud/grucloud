@@ -1,37 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, map } = require("rubico");
-const { defaultsDeep, prepend, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { arnFromId, replaceAccountAndRegion } = require("../AwsCommon");
+import { arnFromId, replaceAccountAndRegion } from "../AwsCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         get("Alias"),
         prepend("accesspoint/"),
-        arnFromId({ service: "s3", config }),
-      ]),
-    }),
-  ]);
+        arnFromId({ service: "s3", config })
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     defaultsDeep({ AccountId: config.accountId() }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
-const filterPayload = pipe([
-  ({ AccountId, ...Details }) => ({ AccountId, Details }),
-]);
+const filterPayload = pipe(({ AccountId, ...Details }) => ({
+  AccountId,
+  Details,
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlMultiRegionAccessPoint = () => ({
+export const S3ControlMultiRegionAccessPoint = () => ({
   type: "MultiRegionAccessPoint",
   package: "s3-control",
   client: "S3Control",
@@ -47,71 +58,71 @@ exports.S3ControlMultiRegionAccessPoint = () => ({
     "Regions[].Region",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["PermanentRedirect", "NoSuchMultiRegionAccessPoint"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Regions: pipe([
+        Regions: pipe(
           get("Regions"),
           map(
             assign({
-              Bucket: pipe([
+              Bucket: pipe(
                 get("Bucket"),
-                replaceAccountAndRegion({ lives, providerConfig }),
-              ]),
-              BucketAccountId: pipe([
+                replaceAccountAndRegion({ lives, providerConfig })
+              ),
+              BucketAccountId: pipe(
                 get("BucketAccountId"),
-                replaceAccountAndRegion({ lives, providerConfig }),
-              ]),
+                replaceAccountAndRegion({ lives, providerConfig })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   dependencies: {
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Regions"),
           pluck("Bucket"),
           tap((Buckets) => {
             assert(Buckets);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#getMultiRegionAccessPoint-property
   getById: {
     method: "getMultiRegionAccessPoint",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      pick(["AccountId", "Name"]),
-    ]),
+      pick(["AccountId", "Name"])
+    ),
     getField: "AccessPoint",
     decorate,
   },
@@ -123,26 +134,26 @@ exports.S3ControlMultiRegionAccessPoint = () => ({
     method: "listMultiRegionAccessPoints",
     getParam: "AccessPoints",
     decorate: ({ getById, config }) =>
-      pipe([({ Name }) => ({ AccountId: config.accountId(), Name }), getById]),
+      pipe(({ Name }) => ({ AccountId: config.accountId(), Name }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#createMultiRegionAccessPoint-property
   create: {
     filterPayload,
     method: "createMultiRegionAccessPoint",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "READY")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "READY")),
   },
   // TODO update ?
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#deleteMultiRegionAccessPoint-property
   destroy: {
     method: "deleteMultiRegionAccessPoint",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name, AccountId }) => {
         assert(AccountId);
         assert(Name);
       }),
-      ({ AccountId, Name }) => ({ AccountId, Details: { Name } }),
-    ]),
+      ({ AccountId, Name }) => ({ AccountId, Details: { Name } })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -152,10 +163,10 @@ exports.S3ControlMultiRegionAccessPoint = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AccountId: config.accountId(),
-      }),
-    ])(),
+      })
+    )(),
 });

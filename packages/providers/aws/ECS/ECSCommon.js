@@ -1,16 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { pluck, unless, isEmpty, first, last, callProp } = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import {
+  callProp,
+  first,
+  get,
+  identity,
+  isEmpty,
+  last,
+  pipe,
+  pluck,
+  tap,
+  unless,
+} from "riocuru";
+import { buildTags } from "../AwsCommon.js";
 
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
-const {
-  AutoScalingAutoScalingGroup,
-} = require("../AutoScaling/AutoScalingAutoScalingGroup");
+import { createTagger } from "../AwsTagger.js";
+import { createAwsResource } from "../AwsClient.js";
+import { AutoScalingAutoScalingGroup } from "../AutoScaling/AutoScalingAutoScalingGroup.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -18,9 +27,10 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.createECS = () => createEndpoint("ecs", "ECS");
+export const createECS = () =>
+  createEndpoint({ packageName: "ecs", entryPoint: "ECS" });
 
-exports.buildTagsEcs = ({ name, config, namespace, tags }) =>
+export const buildTagsEcs = ({ name, config, namespace, tags }) =>
   buildTags({
     name,
     config,
@@ -30,16 +40,17 @@ exports.buildTagsEcs = ({ name, config, namespace, tags }) =>
     value: "value",
   });
 
-exports.dependencyTargetGroups = {
+export const dependencyTargetGroups = {
   type: "TargetGroup",
   group: "ElasticLoadBalancingV2",
   list: true,
   dependencyIds: ({ lives, config }) =>
-    pipe([get("loadBalancers"), pluck("targetGroupArn")]),
+    pipe(get("loadBalancers"), pluck("targetGroupArn")),
 };
 
-exports.destroyAutoScalingGroupById = ({ lives, config }) =>
-  pipe([
+export const destroyAutoScalingGroupById = ({ lives, config }) =>
+  pipe(
+    identity,
     lives.getById({
       providerName: config.providerName,
       type: "AutoScalingGroup",
@@ -48,28 +59,26 @@ exports.destroyAutoScalingGroupById = ({ lives, config }) =>
     get("name"),
     unless(
       isEmpty,
-      pipe([
+      pipe(
         (AutoScalingGroupName) => ({ live: { AutoScalingGroupName } }),
-        AutoScalingAutoScalingGroup({
+        createAwsResource({
+          model: AutoScalingAutoScalingGroup({ config }),
           spec: { type: "AutoScalingGroup", group: "AutoScaling" },
           config,
-        }).destroy,
-      ])
-    ),
-  ]);
+        }).destroy
+      )
+    )
+  );
 
-exports.dependencyTaskDefinition = {
+export const dependencyTaskDefinition = {
   type: "TaskDefinition",
   group: "ECS",
   dependencyId: ({ lives, config }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("taskDefinition"),
       unless(
         isEmpty,
-        pipe([
+        pipe(
           callProp("split", "/"),
           last,
           callProp("split", ":"),
@@ -82,8 +91,8 @@ exports.dependencyTaskDefinition = {
             group: "ECS",
             providerName: config.config,
           }),
-          get("id"),
-        ])
-      ),
-    ]),
+          get("id")
+        )
+      )
+    ),
 };

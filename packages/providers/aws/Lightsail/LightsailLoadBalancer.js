@@ -1,40 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./LightsailCommon");
+import { Tagger } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("loadBalancerName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ loadBalancerName }) => {
     assert(loadBalancerName);
   }),
-  pick(["loadBalancerName"]),
-]);
+  pick(["loadBalancerName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ name }) => {
       assert(name);
     }),
     ({ name, ...other }) => ({ loadBalancerName: name, ...other }),
     // When healthCheckPath is set to "/", AWS now return the following error:
     // The HealthCheckPath value is not valid. HealthCheckPath must begin with a '/' character and only contain printable ASCII characters, without spaces
-    when(eq(get("healthCheckPath"), "/"), omit(["healthCheckPath"])),
-  ]);
+    when(eq(get("healthCheckPath"), "/"), omit(["healthCheckPath"]))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancer = () => ({
+export const LightsailLoadBalancer = () => ({
   type: "LoadBalancer",
   package: "lightsail",
   client: "Lightsail",
@@ -54,28 +63,30 @@ exports.LightsailLoadBalancer = () => ({
   ],
   inferName: () => get("loadBalancerName"),
   findName: () =>
-    pipe([
+    pipe(
       get("loadBalancerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("loadBalancerName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         tap((params) => {
           assert(payload.loadBalancerName);
         }),
@@ -83,7 +94,7 @@ exports.LightsailLoadBalancer = () => ({
         tap.if(
           // healthCheckPath
           get("liveDiff.updated.healthCheckPath"),
-          pipe([
+          pipe(
             tap((params) => {
               assert(payload.loadBalancerName);
             }),
@@ -92,42 +103,41 @@ exports.LightsailLoadBalancer = () => ({
               attributeName: "HealthCheckPath",
               attributeValue: payload.healthCheckPath,
             }),
-            endpoint().updateLoadBalancerAttribute,
-          ])
+            endpoint().updateLoadBalancerAttribute
+          )
         ),
         tap.if(
           // httpsRedirectionEnabled
           get("liveDiff.updated.httpsRedirectionEnabled"),
-          pipe([
-            () => ({
-              loadBalancerName: payload.loadBalancerName,
+          pipe(
+            all({
+              loadBalancerName: () => payload.loadBalancerName,
               attributeName: "HttpsRedirectionEnabled",
-              attributeValue: payload.httpsRedirectionEnabled
-                ? "true"
-                : "false",
+              attributeValue: () =>
+                pipe(payload, get("httpsRedirectionEnabled"), Boolean, String),
             }),
-            endpoint().updateLoadBalancerAttribute,
-          ])
+            endpoint().updateLoadBalancerAttribute
+          )
         ),
         // SessionStickinessEnabled
         tap.if(
           get("liveDiff.updated.configurationOptions.SessionStickinessEnabled"),
-          pipe([
+          pipe(
             () => ({
               loadBalancerName: payload.loadBalancerName,
               attributeName: "SessionStickinessEnabled",
               attributeValue:
                 payload.configurationOptions.SessionStickinessEnabled,
             }),
-            endpoint().updateLoadBalancerAttribute,
-          ])
+            endpoint().updateLoadBalancerAttribute
+          )
         ),
         // SessionStickiness_LB_CookieDurationSeconds
         tap.if(
           get(
             "liveDiff.updated.configurationOptions.SessionStickiness_LB_CookieDurationSeconds"
           ),
-          pipe([
+          pipe(
             () => ({
               loadBalancerName: payload.loadBalancerName,
               attributeName: "SessionStickiness_LB_CookieDurationSeconds",
@@ -135,22 +145,22 @@ exports.LightsailLoadBalancer = () => ({
                 payload.configurationOptions
                   .SessionStickiness_LB_CookieDurationSeconds,
             }),
-            endpoint().updateLoadBalancerAttribute,
-          ])
+            endpoint().updateLoadBalancerAttribute
+          )
         ),
         // tlsPolicyName
         tap.if(
           get("liveDiff.updated.tlsPolicyName"),
-          pipe([
+          pipe(
             () => ({
               loadBalancerName: payload.loadBalancerName,
               attributeName: "TlsPolicyName",
               attributeValue: payload.tlsPolicyName,
             }),
-            endpoint().updateLoadBalancerAttribute,
-          ])
-        ),
-      ])(),
+            endpoint().updateLoadBalancerAttribute
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -158,7 +168,7 @@ exports.LightsailLoadBalancer = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -169,8 +179,8 @@ exports.LightsailLoadBalancer = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getLoadBalancer-property
   getById: {
@@ -188,9 +198,9 @@ exports.LightsailLoadBalancer = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createLoadBalancer-property
   create: {
     method: "createLoadBalancer",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("state"), "active")]),
-    isInstanceError: pipe([eq(get("state"), "failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("state"), "active")),
+    isInstanceError: pipe(eq(get("state"), "failed")),
     getErrorMessage: get("state", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteLoadBalancer-property

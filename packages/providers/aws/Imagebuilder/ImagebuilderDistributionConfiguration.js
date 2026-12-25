@@ -1,63 +1,72 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, flatMap } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ distributionConfigurationArn: arn }),
-]);
+  ({ arn }) => ({ distributionConfigurationArn: arn })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderDistributionConfiguration = () => ({
+export const ImagebuilderDistributionConfiguration = () => ({
   type: "DistributionConfiguration",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "owner",
     "arn",
@@ -72,10 +81,7 @@ exports.ImagebuilderDistributionConfiguration = () => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("distributions"),
-          map(get("s3ExportConfiguration.roleName")),
-        ]),
+        pipe(get("distributions"), pluck("s3ExportConfiguration.roleName")),
     },
     kmsKeys: {
       type: "Key",
@@ -83,10 +89,10 @@ exports.ImagebuilderDistributionConfiguration = () => ({
       list: true,
       excludeDefaultDependencies: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("distributions"),
-          map(get("amiDistributionConfiguration.kmsKeyId")),
-        ]),
+          pluck("amiDistributionConfiguration.kmsKeyId")
+        ),
     },
     // TODO licenseConfigurationArns
     targetAccounts: {
@@ -94,63 +100,60 @@ exports.ImagebuilderDistributionConfiguration = () => ({
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("distributions"),
-          flatMap(get("amiDistributionConfiguration.targetAccountIds")),
-        ]),
+          flatMap(get("amiDistributionConfiguration.targetAccountIds"))
+        ),
     },
     s3Buckets: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("distributions"),
-          map(get("s3ExportConfiguration.s3Bucket")),
-        ]),
+        pipe(get("distributions"), pluck("s3ExportConfiguration.s3Bucket")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        distributions: pipe([
+        distributions: pipe(
           get("distributions"),
           map(
-            pipe([
+            pipe(
               assign({
-                region: pipe([
+                region: pipe(
                   get("region"),
-                  replaceAccountAndRegion({ lives, providerConfig }),
-                ]),
+                  replaceAccountAndRegion({ lives, providerConfig })
+                ),
               }),
               when(
                 get("licenseConfigurationArns"),
                 assign({
-                  licenseConfigurationArns: pipe([
+                  licenseConfigurationArns: pipe(
                     get("licenseConfigurationArns"),
                     map(
-                      pipe([
+                      pipe(
                         replaceWithName({
                           groupType: "licenseManager::licenseConfiguration",
                           path: "id",
                           pathLive: "live.id",
                           providerConfig,
                           lives,
-                        }),
-                      ])
-                    ),
-                  ]),
+                        })
+                      )
+                    )
+                  ),
                 })
               ),
               when(
                 get("launchTemplateConfigurations"),
                 assign({
-                  launchTemplateConfigurations: pipe([
+                  launchTemplateConfigurations: pipe(
                     get("launchTemplateConfigurations"),
                     map(
                       assign({
-                        launchTemplateId: pipe([
+                        launchTemplateId: pipe(
                           get("launchTemplateId"),
                           replaceWithName({
                             groupType: "EC2::LaunchTemplate",
@@ -158,23 +161,23 @@ exports.ImagebuilderDistributionConfiguration = () => ({
                             pathLive: "live.id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
               ),
 
               when(
                 get("amiDistributionConfiguration"),
                 assign({
-                  amiDistributionConfiguration: pipe([
+                  amiDistributionConfiguration: pipe(
                     get("amiDistributionConfiguration"),
                     when(
                       get("targetAccountIds"),
                       assign({
-                        targetAccountIds: pipe([
+                        targetAccountIds: pipe(
                           get("targetAccountIds"),
                           map(
                             replaceWithName({
@@ -184,14 +187,14 @@ exports.ImagebuilderDistributionConfiguration = () => ({
                               providerConfig,
                               lives,
                             })
-                          ),
-                        ]),
+                          )
+                        ),
                       })
                     ),
                     when(
                       get("kmsKeyId"),
                       assign({
-                        kmsKeyId: pipe([
+                        kmsKeyId: pipe(
                           get("kmsKeyId"),
                           replaceWithName({
                             groupType: "KMS::Key",
@@ -199,18 +202,18 @@ exports.ImagebuilderDistributionConfiguration = () => ({
                             pathLive: "live.id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
-              ),
-            ])
-          ),
-        ]),
-      }),
-    ]),
+              )
+            )
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getDistributionConfiguration-property
   getById: {
     method: "getDistributionConfiguration",
@@ -222,23 +225,21 @@ exports.ImagebuilderDistributionConfiguration = () => ({
   getList: {
     method: "listDistributionConfigurations",
     getParam: "distributionConfigurationSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createDistributionConfiguration-property
   create: {
     method: "createDistributionConfiguration",
     pickCreated: ({ payload }) =>
-      pipe([
-        ({ distributionConfigurationArn }) => ({
-          arn: distributionConfigurationArn,
-        }),
-      ]),
+      pipe(({ distributionConfigurationArn }) => ({
+        arn: distributionConfigurationArn,
+      })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#updateDistributionConfiguration-property
   update: {
     method: "updateDistributionConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteDistributionConfiguration-property
   destroy: {
@@ -246,10 +247,12 @@ exports.ImagebuilderDistributionConfiguration = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -257,10 +260,10 @@ exports.ImagebuilderDistributionConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

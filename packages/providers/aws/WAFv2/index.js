@@ -1,1 +1,1 @@
-module.exports = require("./WAFV2Spec");
+export { default } from "./WAFV2Spec.js";

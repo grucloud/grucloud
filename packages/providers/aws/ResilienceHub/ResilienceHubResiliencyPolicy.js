@@ -1,62 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ResilienceHubCommon");
+import { Tagger } from "./ResilienceHubCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("policyArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ policyArn }) => {
     assert(policyArn);
   }),
-  pick(["policyArn"]),
-]);
+  pick(["policyArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html
-exports.ResilienceHubResiliencyPolicy = () => ({
+export const ResilienceHubResiliencyPolicy = () => ({
   type: "ResiliencyPolicy",
   package: "resiliencehub",
   client: "Resiliencehub",
   propertiesDefault: {},
   omitProperties: ["policyArn", "creationTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("policyName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("policyName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("policyArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html#describeResiliencyPolicy-property
   getById: {
@@ -69,18 +68,18 @@ exports.ResilienceHubResiliencyPolicy = () => ({
   getList: {
     method: "listResiliencyPolicies",
     getParam: "resiliencyPolicies",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html#createResiliencyPolicy-property
   create: {
     method: "createResiliencyPolicy",
-    pickCreated: ({ payload }) => pipe([get("policy")]),
+    pickCreated: ({ payload }) => pipe(get("policy")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html#updateResiliencyPolicy-property
   update: {
     method: "updateResiliencyPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html#deleteResiliencyPolicy-property
   destroy: {
@@ -88,10 +87,12 @@ exports.ResilienceHubResiliencyPolicy = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -99,10 +100,10 @@ exports.ResilienceHubResiliencyPolicy = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

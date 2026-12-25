@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Detective", async function () {
-  it("Graph", () =>
-    pipe([
+describe("Detective", function () {
+  it(
+    "Graph",
+    pipe(
       () => ({
         groupType: "Detective::Graph",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("InvitationAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "InvitationAccepter",
+    pipe(
       () => ({
         groupType: "Detective::InvitationAccepter",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Member", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Member",
+    pipe(
       () => ({
         groupType: "Detective::Member",
         livesNotFound: ({ config }) => [
@@ -45,10 +51,12 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationAdminAccount", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
+    pipe(
       () => ({
         groupType: "Detective::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [
@@ -60,10 +68,12 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationConfiguration",
+    pipe(
       () => ({
         groupType: "Detective::OrganizationConfiguration",
         livesNotFound: ({ config }) => [
@@ -75,6 +85,7 @@ describe("Detective", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

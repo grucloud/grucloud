@@ -1,31 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, eq, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger } = require("./EFSCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger } from "./EFSCommon.js";
 
-const pickId = pipe([pick(["FileSystemId"])]);
+const pickId = pipe(pick(["FileSystemId"]));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("FileSystemId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-exports.EFSFileSystem = ({ compare }) => ({
+export const EFSFileSystem = ({ compare }) => ({
   type: "FileSystem",
   package: "efs",
   client: "EFS",
   findName: findNameInTagsOrId({ findId: () => get("FileSystemId") }),
-  findId: () => pipe([get("FileSystemArn")]),
+  findId: () => pipe(get("FileSystemArn")),
   ignoreErrorCodes: ["FileSystemNotFound", "BadRequest"],
   omitProperties: [
     "FileSystemArn",
@@ -46,7 +55,7 @@ exports.EFSFileSystem = ({ compare }) => ({
     ThroughputMode: "bursting",
   },
   compare: compare({
-    filterAll: () => pipe([omit([])]),
+    filterAll: () => pipe(omit([])),
   }),
   dependencies: {
     kmsKey: {
@@ -57,17 +66,17 @@ exports.EFSFileSystem = ({ compare }) => ({
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       when(
         get("AvailabilityZoneName"),
         assign({
-          AvailabilityZoneName: pipe([
+          AvailabilityZoneName: pipe(
             get("AvailabilityZoneName"),
-            replaceAccountAndRegion({ providerConfig, lives }),
-          ]),
+            replaceAccountAndRegion({ providerConfig, lives })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   getById: { method: "describeFileSystems", getField: "FileSystems", pickId },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#describeFileSystems-property
   getList: {
@@ -81,7 +90,7 @@ exports.EFSFileSystem = ({ compare }) => ({
   },
   update: {
     method: "updateFileSystem",
-    filterParams: ({ payload }) => pipe([() => payload]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: {
     method: "deleteFileSystem",
@@ -89,10 +98,12 @@ exports.EFSFileSystem = ({ compare }) => ({
     configIsDown: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -100,7 +111,7 @@ exports.EFSFileSystem = ({ compare }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -110,6 +121,6 @@ exports.EFSFileSystem = ({ compare }) => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

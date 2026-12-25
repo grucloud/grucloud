@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, isIn, map, pick, pipe, tap, when } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./SageMakerCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("MonitoringScheduleArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MonitoringScheduleName }) => {
     assert(MonitoringScheduleName);
   }),
-  pick(["MonitoringScheduleName"]),
-]);
+  pick(["MonitoringScheduleName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerMonitoringSchedule = () => ({
+export const SageMakerMonitoringSchedule = () => ({
   type: "MonitoringSchedule",
   package: "sagemaker",
   client: "SageMaker",
@@ -46,26 +45,26 @@ exports.SageMakerMonitoringSchedule = () => ({
     "LastMonitoringExecutionSummary",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("MonitoringScheduleName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("MonitoringScheduleName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("MonitoringScheduleArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     jobDefinition: {
@@ -130,20 +129,20 @@ exports.SageMakerMonitoringSchedule = () => ({
   getList: {
     method: "listMonitoringSchedules",
     getParam: "MonitoringScheduleSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createMonitoringSchedule-property
   create: {
     method: "createMonitoringSchedule",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("MonitoringScheduleStatus"), isIn(["Scheduled"])]),
-    isInstanceError: pipe([get("MonitoringScheduleStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("MonitoringScheduleStatus"), isIn(["Scheduled"])),
+    isInstanceError: pipe(get("MonitoringScheduleStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateMonitoringSchedule-property
   update: {
     method: "updateMonitoringSchedule",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteMonitoringSchedule-property
   destroy: {
@@ -151,18 +150,20 @@ exports.SageMakerMonitoringSchedule = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
-    dependencies: { iamRole, kmsKey },
+    dependencies: { iamRole, kmsKey, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -187,10 +188,10 @@ exports.SageMakerMonitoringSchedule = () => ({
             MonitoringJobDefinition: {
               NetworkConfig: {
                 VpcConfig: {
-                  Subnets: pipe([
+                  Subnets: pipe(
                     () => subnets,
-                    map((subnet) => getField(subnet, "SubnetId")),
-                  ])(),
+                    map((subnet) => getField(subnet, "SubnetId"))
+                  )(),
                 },
               },
             },
@@ -204,15 +205,15 @@ exports.SageMakerMonitoringSchedule = () => ({
             MonitoringJobDefinition: {
               NetworkConfig: {
                 VpcConfig: {
-                  SecurityGroupIds: pipe([
+                  SecurityGroupIds: pipe(
                     () => securityGroups,
-                    map((securityGroup) => getField(securityGroup, "GroupId")),
-                  ])(),
+                    map((securityGroup) => getField(securityGroup, "GroupId"))
+                  )(),
                 },
               },
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

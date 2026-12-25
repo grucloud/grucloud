@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeBuild", async function () {
-  it("Project", () =>
-    pipe([
+describe("CodeBuild", function () {
+  it(
+    "Project",
+    pipe(
       () => ({
         groupType: "CodeBuild::Project",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ReportGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ReportGroup",
+    pipe(
       () => ({
         groupType: "CodeBuild::ReportGroup",
         livesNotFound: ({ config }) => [
@@ -28,10 +32,12 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("ResourcePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "ResourcePolicy",
+    pipe(
       () => ({
         groupType: "CodeBuild::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -40,10 +46,12 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("SourceCredential", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "SourceCredential",
+    pipe(
       () => ({
         groupType: "CodeBuild::SourceCredential",
         livesNotFound: ({ config }) => [
@@ -52,10 +60,12 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Webhook", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Webhook",
+    pipe(
       () => ({
         groupType: "CodeBuild::Webhook",
         livesNotFound: ({ config }) => [
@@ -64,6 +74,7 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

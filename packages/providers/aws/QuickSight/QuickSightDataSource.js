@@ -1,66 +1,74 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, not } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  not,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./QuickSightCommon");
+import { Tagger, assignTags } from "./QuickSightCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DataSourceId, AwsAccountId }) => {
     assert(DataSourceId);
     assert(AwsAccountId);
   }),
-  pick(["DataSourceId", "AwsAccountId"]),
-]);
+  pick(["DataSourceId", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     defaultsDeep({ AwsAccountId: config.accountId() }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightDataSource = () => ({
+export const QuickSightDataSource = () => ({
   type: "DataSource",
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
   omitProperties: ["DataSourceId", "AwsAccountId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DataSourceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     // iamRole: {
@@ -88,10 +96,10 @@ exports.QuickSightDataSource = () => ({
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Credentials.CredentialPair.AlternateDataSourceParameters"),
-          map(get("S3Parameters.ManifestFileLocation.Bucket")),
-        ]),
+          pluck("S3Parameters.ManifestFileLocation.Bucket")
+        ),
     },
   },
   environmentVariables: [
@@ -99,13 +107,13 @@ exports.QuickSightDataSource = () => ({
       path: "Credentials.CredentialPair.Username",
       suffix: "USERNAME",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("Credentials.CredentialPair"))]),
+        pipe(not(get("Credentials.CredentialPair"))),
     },
     {
       path: "Credentials.CredentialPair.Password",
       suffix: "PASSWORD",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("Credentials.CredentialPair"))]),
+        pipe(not(get("Credentials.CredentialPair"))),
     },
   ],
 
@@ -128,13 +136,13 @@ exports.QuickSightDataSource = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createDataSource-property
   create: {
     method: "createDataSource",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateDataSource-property
   update: {
     method: "updateDataSource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteDataSource-property
   destroy: {
@@ -142,10 +150,12 @@ exports.QuickSightDataSource = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -153,11 +163,11 @@ exports.QuickSightDataSource = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

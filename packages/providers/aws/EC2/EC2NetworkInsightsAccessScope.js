@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("NetworkInsightsAccessScopeId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2NetworkInsightsAccessScope = () => ({
+export const EC2NetworkInsightsAccessScope = () => ({
   type: "NetworkInsightsAccessScope",
   package: "ec2",
   client: "EC2",
@@ -44,14 +43,14 @@ exports.EC2NetworkInsightsAccessScope = () => ({
   getById: {
     method: "describeNetworkInsightsAccessScopes",
     getField: "NetworkInsightsAccessScopes",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ NetworkInsightsAccessScopeId }) => {
         assert(NetworkInsightsAccessScopeId);
       }),
       ({ NetworkInsightsAccessScopeId }) => ({
         NetworkInsightsAccessScopeIds: [NetworkInsightsAccessScopeId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeNetworkInsightsAccessScopes-property
@@ -63,13 +62,13 @@ exports.EC2NetworkInsightsAccessScope = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkInsightsAccessScope-property
   create: {
     method: "createNetworkInsightsAccessScope",
-    pickCreated: ({ payload }) => pipe([get("NetworkInsightsAccessScope")]),
+    pickCreated: ({ payload }) => pipe(get("NetworkInsightsAccessScope")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteNetworkInsightsAccessScope-property
   destroy: {
     method: "deleteNetworkInsightsAccessScope",
-    pickId: pipe([pick(["NetworkInsightsAccessScopeId"])]),
+    pickId: pipe(pick(["NetworkInsightsAccessScopeId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -80,7 +79,7 @@ exports.EC2NetworkInsightsAccessScope = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -89,6 +88,6 @@ exports.EC2NetworkInsightsAccessScope = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

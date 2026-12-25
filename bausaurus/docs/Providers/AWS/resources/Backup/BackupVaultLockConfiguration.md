@@ -11,18 +11,14 @@ Manages a [Backup Vault Lock Configuration](https://console.aws.amazon.com/backu
 exports.createResources = () => [
   {
     type: "BackupVaultLockConfiguration",
-    Client: BackupBackupVaultLockConfiguration,
-    propertiesDefault: {},
-    omitProperties: ["BackupVaultName"],
-    inferName: get("dependenciesSpec.backupVault"),
-    dependencies: {
-      backupVault: {
-        type: "BackupVault",
-        group: GROUP,
-        parent: true,
-        dependencyId: ({ lives, config }) => pipe([get("BackupVaultName")]),
-      },
-    },
+    group: "Backup",
+    properties: ({}) => ({
+      MinRetentionDays: 1,
+      MaxRetentionDays: 2,
+    }),
+    dependencies: ({}) => ({
+      backupVault: "my-vault",
+    }),
   },
 ];
 ```

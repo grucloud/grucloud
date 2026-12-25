@@ -40,7 +40,7 @@ exports.createResources = () => [
 ## Full Examples
 
 - [Http with Lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/http-lambda)
-- [cognito-httpapi](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/cognito-httpapi)
+- [cognito-httpapi](https://github.com/grucloud/grucloud/tree/main/examples/aws/CognitoIdentity/cognito-httpapi)
 
 ## List
 

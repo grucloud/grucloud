@@ -1,19 +1,18 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "SSMContacts";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { SSMContactsContact } = require("./SSMContactsContact");
-const { SSMContactsContactChannel } = require("./SSMContactsContactChannel");
-const { SSMContactsPlan } = require("./SSMContactsPlan");
+import { SSMContactsContact } from "./SSMContactsContact.js";
+import { SSMContactsContactChannel } from "./SSMContactsContactChannel.js";
+import { SSMContactsPlan } from "./SSMContactsPlan.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     SSMContactsContact({}),
@@ -21,12 +20,12 @@ module.exports = pipe([
     SSMContactsPlan({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

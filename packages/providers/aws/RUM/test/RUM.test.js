@@ -1,25 +1,30 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RUM", async function () {
-  it("AppMonitor", () =>
-    pipe([
+describe("RUM", function () {
+  it(
+    "AppMonitor",
+    pipe(
       () => ({
         groupType: "RUM::AppMonitor",
         livesNotFound: ({ config }) => [{ Name: "d123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("MetricsDestination", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MetricsDestination",
+    pipe(
       () => ({
         groupType: "RUM::MetricsDestination",
         livesNotFound: ({ config }) => [
           { AppMonitorName: "d123", Destination: "CloudWatch" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

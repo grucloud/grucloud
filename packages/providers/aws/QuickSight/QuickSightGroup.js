@@ -1,53 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupName, Namespace }) => {
     assert(GroupName);
   }),
-  pick(["GroupName", "Namespace", "AwsAccountId"]),
-]);
+  pick(["GroupName", "Namespace", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     defaultsDeep({ Namespace: "default" }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightGroup = () => ({
+export const QuickSightGroup = () => ({
   type: "Group",
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
   omitProperties: ["Arn", "AwsAccountId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     namespace: {
@@ -55,13 +54,7 @@ exports.QuickSightGroup = () => ({
       group: "QuickSight",
       parent: true,
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Namespace"),
-          tap((Namespace) => {
-            assert(true);
-          }),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("Namespace")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeGroup-property
@@ -84,13 +77,13 @@ exports.QuickSightGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createGroup-property
   create: {
     method: "createGroup",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateGroup-property
   update: {
     method: "updateGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteGroup-property
   destroy: {
@@ -104,12 +97,12 @@ exports.QuickSightGroup = () => ({
     dependencies: { namespace },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
         Namespace: "default",
-      }),
+      })
       // TODO namespace
-    ])(),
+    )(),
 });

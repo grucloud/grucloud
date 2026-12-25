@@ -1,49 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, switchCase, assign } = require("rubico");
-const { defaultsDeep, first, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./WorkSpacesCommon");
+import { Tagger, assignTags } from "./WorkSpacesCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("WorkspaceId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ WorkspaceId }) => {
           assert(WorkspaceId);
         }),
         ({ WorkspaceId }) =>
           `arn:${config.partition}:workspaces:${
             config.region
-          }:${config.accountId()}:workspace/${WorkspaceId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:workspace/${WorkspaceId}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 const filterPayload = (payload) => ({ Workspaces: [payload] });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
-exports.WorkSpacesWorkspace = () => ({
+const pickId = pick(["WorkspaceId"]);
+
+export const WorkSpacesWorkspace = () => ({
   type: "Workspace",
   package: "workspaces",
   client: "WorkSpaces",
@@ -64,26 +77,26 @@ exports.WorkSpacesWorkspace = () => ({
   ],
   // TODO add directory name as prefix ?
   inferName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     directory: {
@@ -91,12 +104,12 @@ exports.WorkSpacesWorkspace = () => ({
       group: "DirectoryService",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DirectoryId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -108,14 +121,14 @@ exports.WorkSpacesWorkspace = () => ({
   getById: {
     method: "describeWorkspaces",
     getField: "Workspaces",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ WorkspaceId }) => {
         assert(WorkspaceId);
       }),
       ({ WorkspaceId }) => ({
         WorkspaceIds: [WorkspaceId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#listWorkSpaces-property
@@ -131,22 +144,18 @@ exports.WorkSpacesWorkspace = () => ({
     pickCreated:
       ({ payload }) =>
       ({ FailedRequests = [], PendingRequests = [] }) =>
-        pipe([
+        pipe(
           () => FailedRequests,
           first,
           get("ErrorMessage"),
-          switchCase([
+          switchCase(
             isEmpty,
-            pipe([() => PendingRequests, first]),
-            (message) => {
-              const error = Error(message);
-              error.message = message;
-              throw error;
-            },
-          ]),
-        ])(),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("State"), "ERROR")]),
+            pipe(() => PendingRequests, first),
+            pipe(Error, (err) => Promise.reject(err))
+          )
+        )(),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("State"), "ERROR")),
     getErrorMessage: get("ErrorMessage", "ERROR"),
     shouldRetryOnExceptionMessages: [
       "The specified directory could not be found in the specified region",
@@ -156,12 +165,12 @@ exports.WorkSpacesWorkspace = () => ({
   update: {
     method: "modifyWorkspaceProperties",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#terminateWorkspaces-property
   destroy: {
     method: "terminateWorkspaces",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ WorkspaceId }) => {
         assert(WorkspaceId);
       }),
@@ -171,14 +180,16 @@ exports.WorkSpacesWorkspace = () => ({
             WorkspaceId,
           },
         ],
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -186,7 +197,7 @@ exports.WorkSpacesWorkspace = () => ({
     dependencies: { directory, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(directory);
       }),
@@ -200,6 +211,6 @@ exports.WorkSpacesWorkspace = () => ({
         defaultsDeep({
           VolumeEncryptionKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

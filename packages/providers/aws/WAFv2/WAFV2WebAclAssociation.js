@@ -1,29 +1,26 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  flatMap,
-  pick,
-  fork,
-  filter,
-  not,
-  switchCase,
-  tryCatch,
-} = require("rubico");
-const {
+import assert from "node:assert";
+import {
+  all,
   defaultsDeep,
-  values,
+  filterOut,
   first,
+  flatMap,
+  get,
   isEmpty,
   keys,
-  unless,
+  map,
+  pick,
+  pipe,
   prepend,
-} = require("rubico/x");
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  values,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 //TODO dependencyId use lives.getById
 
@@ -72,16 +69,15 @@ const WebAclDependencies = {
   },
 };
 
-exports.WebAclDependencies = WebAclDependencies;
+export { WebAclDependencies };
 
 const findId = () =>
-  pipe([
-    ({ WebACLArn, ResourceArn }) =>
-      `webacl-assoc::${WebACLArn}::${ResourceArn}`,
-  ]);
+  pipe(
+    ({ WebACLArn, ResourceArn }) => `webacl-assoc::${WebACLArn}::${ResourceArn}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2WebACLAssociation = () => ({
+export const WAFV2WebACLAssociation = () => ({
   type: "WebACLAssociation",
   package: "wafv2",
   client: "WAFV2",
@@ -90,7 +86,7 @@ exports.WAFV2WebACLAssociation = () => ({
   inferName:
     ({ dependenciesSpec: { webAcl, ...otherDeps } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(webAcl);
         }),
@@ -100,51 +96,51 @@ exports.WAFV2WebACLAssociation = () => ({
         tap((dep) => {
           assert(dep);
         }),
-        prepend(`webacl-assoc::${webAcl}::`),
-      ])(),
+        prepend(`webacl-assoc::${webAcl}::`)
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          webACLName: pipe([
+        all({
+          webACLName: pipe(
             get("WebACLArn"),
             lives.getById({
               type: "WebACL",
               group: "WAFv2",
               providerName: config.providerName,
             }),
-            get("name", live.WebACLArn),
-          ]),
-          resourceName: pipe([
+            get("name", live.WebACLArn)
+          ),
+          resourceName: pipe(
             () => WebAclDependencies,
             values,
             map(({ type, group }) =>
-              pipe([
+              pipe(
                 () => live.ResourceArn,
                 lives.getById({
                   type,
                   group,
                   providerName: config.providerName,
                 }),
-                get("name"),
-              ])()
+                get("name")
+              )()
             ),
-            filter(not(isEmpty)),
+            filterOut(isEmpty),
             first,
             tap((name) => {
               assert(name);
-            }),
-          ]),
+            })
+          ),
         }),
         tap(({ webACLName, resourceName }) => {
           assert(webACLName);
           assert(resourceName);
         }),
         ({ webACLName, resourceName }) =>
-          `webacl-assoc::${webACLName}::${resourceName}`,
-      ])(),
+          `webacl-assoc::${webACLName}::${resourceName}`
+      )(),
   findId,
   dependencies: {
     webAcl: {
@@ -165,28 +161,28 @@ exports.WAFV2WebACLAssociation = () => ({
   destroy: {
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#disassociateWebACL-property
     method: "disassociateWebACL",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ResourceArn }) => {
         assert(ResourceArn);
       }),
-      pick(["ResourceArn"]),
-    ]),
+      pick(["ResourceArn"])
+    ),
   },
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         () => WebAclDependencies,
         values,
         flatMap(({ type, group, buildArn }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type,
               group,
             }),
             map(
-              pipe([
+              pipe(
                 get("live"),
                 buildArn({ config }),
                 tap((ResourceArn) => {
@@ -194,27 +190,25 @@ exports.WAFV2WebACLAssociation = () => ({
                 }),
                 tryCatch(
                   (ResourceArn) =>
-                    pipe([
+                    pipe(
                       () => ({ ResourceArn }),
                       endpoint().getWebACLForResource,
                       get("WebACL.ARN"),
-                      tap((ARN) => {
-                        assert(true);
-                      }),
+
                       unless(isEmpty, (WebACLArn) => ({
                         WebACLArn,
                         ResourceArn,
-                      })),
-                    ])(),
+                      }))
+                    )(),
                   // WAFInvalidParameterException
                   () => undefined
-                ),
-              ])
+                )
+              )
             ),
-            filter(not(isEmpty)),
-          ])()
-        ),
-      ])(),
+            filterOut(isEmpty)
+          )()
+        )
+      )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -223,14 +217,14 @@ exports.WAFV2WebACLAssociation = () => ({
     dependencies: { webAcl, ...wafDependencies },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(webAcl);
       }),
       () => properties,
       defaultsDeep({
         WebACLArn: getField(webAcl, "ARN"),
-        ResourceArn: pipe([
+        ResourceArn: pipe(
           () => wafDependencies,
           keys,
           first,
@@ -238,18 +232,17 @@ exports.WAFV2WebACLAssociation = () => ({
             assert(key, "missing waf dependency");
           }),
           (key) =>
-            pipe([
+            pipe(
               () => wafDependencies,
               get(key),
               get("live"),
-              switchCase([
+              switchCase(
                 isEmpty,
                 () => `<< Arn of ${key} not available yet >>`,
-                WebAclDependencies[key].buildArn({ config }),
-              ]),
-              ,
-            ])(),
-        ])(),
-      }),
-    ])(),
+                WebAclDependencies[key].buildArn({ config })
+              )
+            )()
+        )(),
+      })
+    )(),
 });

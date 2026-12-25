@@ -1,47 +1,43 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, map, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { assign, callProp, get, map, not, pick, pipe, tap } from "riocuru";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ParameterGroupName }) => {
     assert(ParameterGroupName);
   }),
-  pick(["ParameterGroupName"]),
-]);
+  pick(["ParameterGroupName"])
+);
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("ParameterGroupName"),
-  callProp("startsWith", "default"),
-]);
+  callProp("startsWith", "default")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 const decorate = ({ endpoint }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     assign({
-      ParameterNameValues: pipe([
+      ParameterNameValues: pipe(
         pickId,
         //defaultsDeep({ Source: "user" }),
         endpoint().describeParameters,
         get("Parameters"),
-        map(pick(["ParameterName", "ParameterValue"])),
-      ]),
+        map(pick(["ParameterName", "ParameterValue"]))
+      ),
     }),
-    omitIfEmpty(["Parameters"]),
-  ]);
+    omitIfEmpty(["Parameters"])
+  );
 
-exports.DAXParameterGroup = ({ compare }) => ({
+export const DAXParameterGroup = ({ compare }) => ({
   type: "ParameterGroup",
   package: "dax",
   client: "DAX",
   ignoreErrorCodes: ["ParameterGroupNotFound", "ParameterGroupNotFoundFault"],
   inferName: () => get("ParameterGroupName"),
-  findName: () => pipe([get("ParameterGroupName")]),
-  findId: () => pipe([get("ParameterGroupName")]),
+  findName: () => pipe(get("ParameterGroupName")),
+  findId: () => pipe(get("ParameterGroupName")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   omitProperties: [],
@@ -49,14 +45,14 @@ exports.DAXParameterGroup = ({ compare }) => ({
   getById: {
     method: "describeParameterGroups",
     getField: "ParameterGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ParameterGroupName }) => {
         assert(ParameterGroupName);
       }),
       ({ ParameterGroupName }) => ({
         ParameterGroupNames: [ParameterGroupName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeParameterGroups-property
@@ -69,16 +65,16 @@ exports.DAXParameterGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#createParameterGroup-property
   create: {
     method: "createParameterGroup",
-    pickCreated: ({ payload }) => pipe([get("ParameterGroup")]),
+    pickCreated: ({ payload }) => pipe(get("ParameterGroup")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([() => payload, endpoint().updateParameterGroup])(),
+        pipe(() => payload, endpoint().updateParameterGroup)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#updateParameterGroup-property
   update: {
     method: "updateParameterGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#deleteParameterGroup-property
   destroy: {
@@ -86,17 +82,17 @@ exports.DAXParameterGroup = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ParameterGroupName: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

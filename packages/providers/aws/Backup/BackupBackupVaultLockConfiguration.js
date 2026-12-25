@@ -1,26 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, filter, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 const pickId = pick(["BackupVaultName"]);
 
 const decorate = () =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       get("Locked"),
       pick(["BackupVaultName", "MinRetentionDays", "MaxRetentionDays"]),
-      () => undefined,
-    ]),
-  ]);
+      undefined
+    )
+  );
 
-exports.BackupBackupVaultLockConfiguration = ({}) => ({
+export const BackupBackupVaultLockConfiguration = ({}) => ({
   type: "BackupVaultLockConfiguration",
   package: "backup",
   client: "Backup",
-  inferName: ({ dependenciesSpec: { backupVault } }) =>
-    pipe([() => backupVault]),
-  findName: () => pipe([get("BackupVaultName")]),
-  findId: () => pipe([get("BackupVaultName")]),
+  inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),
+  findName: () => pipe(get("BackupVaultName")),
+  findId: () => pipe(get("BackupVaultName")),
   propertiesDefault: {},
   omitProperties: ["BackupVaultName"],
 
@@ -29,16 +37,16 @@ exports.BackupBackupVaultLockConfiguration = ({}) => ({
       type: "BackupVault",
       group: "Backup",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("BackupVaultName")]),
+      dependencyId: ({ lives, config }) => pipe(get("BackupVaultName")),
     },
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ BackupVaultName: name }), getById({})]),
+    pipe(({ name }) => ({ BackupVaultName: name }), getById({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listBackupSelections-property
   getList:
     ({ client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "BackupVault",
           group: "Backup",
@@ -46,12 +54,12 @@ exports.BackupBackupVaultLockConfiguration = ({}) => ({
         }),
         filter(get("live.Locked")),
         map(
-          pipe([
+          pipe(
             get("live"),
-            pick(["BackupVaultName", "MinRetentionDays", "MaxRetentionDays"]),
-          ])
-        ),
-      ])(),
+            pick(["BackupVaultName", "MinRetentionDays", "MaxRetentionDays"])
+          )
+        )
+      )(),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#describeBackupVault-property
   getById: {
@@ -62,11 +70,11 @@ exports.BackupBackupVaultLockConfiguration = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#putBackupVaultLockConfiguration-property
   create: {
     method: "putBackupVaultLockConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "putBackupVaultLockConfiguration",
-    filterParams: ({ payload, live, diff }) => pipe([() => payload])(),
+    filterParams: ({ payload, live, diff }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVaultLockConfiguration-property
   destroy: {
@@ -80,13 +88,13 @@ exports.BackupBackupVaultLockConfiguration = ({}) => ({
     dependencies: { backupVault },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(backupVault);
       }),
       () => otherProps,
       defaultsDeep({
         BackupVaultName: backupVault.config.BackupVaultName,
-      }),
-    ])(),
+      })
+    )(),
 });

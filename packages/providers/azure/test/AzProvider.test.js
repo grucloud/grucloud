@@ -1,42 +1,41 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const path = require("path");
-const { AzureProvider } = require("../AzureProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import { callProp, get, pipe, tap } from "riocuru";
+import path from "node:path";
+import { before, describe, it } from "node:test";
+import { AzureProvider } from "../AzureProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-describe("AzProvider", async function () {
-  let config;
-  let provider;
+describe("AzProvider", function () {
+  const state = {};
 
-  before(async function () {
-    try {
-    } catch (error) {
-      this.skip();
-    }
-    provider = AzureProvider({
+  before(function () {
+    state.provider = AzureProvider({
       name: "azure",
       config: () => ({ location: "uksouth" }),
     });
   });
-  after(async () => {});
-  it("az info", async function () {
+  it("az info", function () {
     const programOptions = {
-      workingDirectory: path.resolve(__dirname, "../../../../examples/multi"),
+      workingDirectory: path.resolve(
+        import.meta.dirname,
+        "../../../../examples/multi"
+      ),
     };
 
-    const cli = await Cli({
-      programOptions,
-      createStack: () => ({ provider }),
-      config,
-    });
-    pipe([
-      cli.info,
+    return pipe(
+      () => ({
+        programOptions,
+        createStack: () => ({ provider: state.provider }),
+        config: state.config,
+      }),
+      Cli,
+      callProp("info"),
       get("results[0]"),
-      (info) => {
+      tap((info) => {
         assert(info.subscriptionId);
         assert(info.tenantId);
         assert(info.appId);
-      },
-    ])();
+      })
+    )();
   });
 });

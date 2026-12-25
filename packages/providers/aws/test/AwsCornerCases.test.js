@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { AwsProvider } = require("../AwsProvider");
-const { get } = require("rubico");
-const { loadConfig } = require("@aws-sdk/node-config-provider");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { AwsProvider } from "../AwsProvider.js";
+import { get, pipe, tap, tryCatch } from "riocuru";
+import { loadConfig } from "@aws-sdk/node-config-provider";
 
-describe("AwsProvider Corner case", async function () {
+describe("AwsProvider Corner case", function () {
   //TODO
   // it.skip("invalid zone", async function () {
   //   try {
@@ -21,19 +22,23 @@ describe("AwsProvider Corner case", async function () {
   //     assert.equal(error.code, 400);
   //   }
   // });
-  it("loadConfig", async function () {
-    try {
-      const awsConfig = loadConfig(
-        {
-          configFileSelector: get("region"),
-        },
-        { profile: "default" }
-      );
-      assert(awsConfig);
-      const result = await awsConfig({});
-      //assert(result);
-    } catch (error) {
-      assert(false);
-    }
-  });
+  it("loadConfig", () =>
+    tryCatch(
+      pipe(
+        () =>
+          loadConfig(
+            {
+              configFileSelector: get("region"),
+            },
+            { profile: "default" }
+          ),
+        tap((awsConfig) => {
+          assert(awsConfig);
+        }),
+        (awsConfig) => awsConfig({})
+      ),
+      () => {
+        assert(false);
+      }
+    )());
 });

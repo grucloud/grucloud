@@ -1,54 +1,55 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  assign,
-  pick,
-  switchCase,
-  omit,
-  eq,
+import assert from "node:assert";
+import {
   and,
-} = require("rubico");
-const {
-  first,
-  defaultsDeep,
-  when,
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
   find,
-  last,
-  size,
+  first,
+  get,
   isEmpty,
   isString,
-  identity,
-} = require("rubico/x");
-const fs = require("fs");
-const fsAsync = require("fs").promises;
+  last,
+  omit,
+  pick,
+  pipe,
+  size,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import fs from "node:fs";
+import fsAsync from "node:fs/promises";
 
-const crypto = require("crypto");
+// The name of a resource is needed at once: inferName cannot return a promise.
+// eslint-disable-next-line riocuru/no-sync
+const readUtf8 = (file) => fs.readFileSync(file, "utf-8");
 
-const { retryCall } = require("@grucloud/core/Retry");
-const { getByNameCore } = require("@grucloud/core/Common");
+import crypto from "node:crypto";
 
-const { buildTags } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./ACMCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./ACMCommon.js";
 
 //const buildArn = () => get("CertificateArn");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["CertificateArn"]),
   tap(({ CertificateArn }) => {
     assert(CertificateArn);
-  }),
-]);
+  })
+);
 
-const getCommonNameFromCertificate = pipe([
+const getCommonNameFromCertificate = pipe(
   (certificatePem) => new crypto.X509Certificate(certificatePem),
   callProp("toLegacyObject"),
   get("subject"),
-  switchCase([
+  switchCase(
     isString,
-    pipe([
+    pipe(
       callProp("split", "\n"),
       find(callProp("startsWith", "CN")),
       tap((CN) => {
@@ -58,69 +59,69 @@ const getCommonNameFromCertificate = pipe([
       last,
       tap((CN) => {
         assert(CN);
-      }),
-    ]),
-    pipe([
+      })
+    ),
+    pipe(
       get("CN"),
       tap((CN) => {
         assert(CN);
-      }),
-    ]),
-  ]),
+      })
+    )
+  ),
   tap((subject) => {
     assert(subject);
-  }),
-]);
+  })
+);
 
-exports.getCommonNameFromCertificate = getCommonNameFromCertificate;
+export { getCommonNameFromCertificate };
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         pick(["CertificateArn"]),
         endpoint().listTagsForCertificate,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
-const isInstanceUp = pipe([
+const isInstanceUp = pipe(
   get("DomainValidationOptions"),
   first,
-  get("ResourceRecord"),
-]);
+  get("ResourceRecord")
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#requestCertificate-property
 const requestCertificate = ({ endpoint, getById }) =>
-  pipe([
+  pipe(
     endpoint().requestCertificate,
-    (params) =>
-      retryCall({
-        name: `requestCertificate`,
-        fn: pipe([() => params, getById({}), isInstanceUp]),
-        config: { retryCount: 40 * 12, retryDelay: 5e3 },
-      }),
-  ]);
+    (params) => ({
+      name: `requestCertificate`,
+      fn: pipe(() => params, getById({}), isInstanceUp),
+      config: { retryCount: 40 * 12, retryDelay: 5e3 },
+    }),
+    retryCall
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#importCertificate-property
 const importCertificate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Certificate: pipe([get("Certificate"), Buffer.from]),
-      PrivateKey: pipe([get("PrivateKey"), Buffer.from]),
+      Certificate: pipe(get("Certificate"), Buffer.from),
+      PrivateKey: pipe(get("PrivateKey"), Buffer.from),
     }),
     when(
       get("CertificateChain"),
       assign({
-        CertificateChain: pipe([get("CertificateChain"), Buffer.from]),
+        CertificateChain: pipe(get("CertificateChain"), Buffer.from),
       })
     ),
-    endpoint().importCertificate,
-  ]);
+    endpoint().importCertificate
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html
-exports.AwsCertificate = ({ compare }) => ({
+export const AwsCertificate = ({ compare }) => ({
   type: "Certificate",
   package: "acm",
   client: "ACM",
@@ -128,54 +129,54 @@ exports.AwsCertificate = ({ compare }) => ({
   findId: () => get("CertificateArn"),
   omitProperties: [],
   compare: compare({
-    filterTarget: () => pipe([pick([])]),
+    filterTarget: () => pipe(pick([])),
     //TODO recreate
-    filterLive: () => pipe([pick([])]),
+    filterLive: () => pipe(pick([])),
   }),
-  ignoreResource: ({ lives }) => pipe([get("usedBy"), isEmpty]),
+  ignoreResource: ({ lives }) => pipe(get("usedBy"), isEmpty),
   inferName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("certificateFile"),
-        pipe([
+        pipe(
           get("certificateFile"),
-          (certificateFile) => fs.readFileSync(certificateFile, "utf-8"),
+          readUtf8,
           getCommonNameFromCertificate,
           tap((CN) => {
             assert(CN);
-          }),
-        ]),
-        pipe([
+          })
+        ),
+        pipe(
           get("DomainName"),
           tap((DomainName) => {
             assert(DomainName);
-          }),
-        ]),
-      ]),
-    ]),
+          })
+        )
+      )
+    ),
   filterLive: () =>
-    pipe([
+    pipe(
       pick(["DomainName", "SubjectAlternativeNames"]),
       when(
         ({ DomainName, SubjectAlternativeNames }) =>
-          pipe([
+          pipe(
             () => SubjectAlternativeNames,
-            and([eq(size, 1), pipe([first, eq(identity, DomainName)])]),
-          ])(),
+            and(eq(size, 1), pipe(first, eq(DomainName)))
+          )(),
         omit(["SubjectAlternativeNames"])
-      ),
-    ]),
+      )
+    ),
   getByName: getByNameCore,
   cannotBeDeleted: () => () => true,
   create: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       get("payload"),
-      switchCase([
+      switchCase(
         get("Certificate"),
         importCertificate({ endpoint }),
-        requestCertificate({ endpoint, getById }),
-      ]),
-    ]),
+        requestCertificate({ endpoint, getById })
+      )
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#describeCertificate-property
   getById: {
@@ -188,7 +189,7 @@ exports.AwsCertificate = ({ compare }) => ({
   getList: {
     method: "listCertificates",
     getParam: "CertificateSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#deleteCertificate-property
   destroy: { method: "deleteCertificate", pickId },
@@ -208,41 +209,36 @@ exports.AwsCertificate = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
       }),
-      switchCase([
+      switchCase(
         () => privateKeyFile,
         // Import certificate
-        pipe([
+        pipe(
           tap((params) => {
             assert(certificateFile);
           }),
           assign({
-            Certificate: pipe([
-              () => fsAsync.readFile(certificateFile, "utf-8"),
-            ]),
-            PrivateKey: pipe([() => fsAsync.readFile(privateKeyFile, "utf-8")]),
+            Certificate: pipe(() => fsAsync.readFile(certificateFile, "utf-8")),
+            PrivateKey: pipe(() => fsAsync.readFile(privateKeyFile, "utf-8")),
           }),
           when(
             () => certificateChainFile,
             assign({
-              CertificateChain: pipe([
-                () => fsAsync.readFile(certificateChainFile, "utf-8"),
-              ]),
+              CertificateChain: pipe(() =>
+                fsAsync.readFile(certificateChainFile, "utf-8")
+              ),
             })
-          ),
-        ]),
+          )
+        ),
         // AWS issued certificate
         defaultsDeep({
           DomainName: name,
           ValidationMethod: "DNS",
-        }),
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+        })
+      )
+    )(),
 });

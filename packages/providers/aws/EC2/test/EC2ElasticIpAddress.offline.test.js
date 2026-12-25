@@ -1,0 +1,76 @@
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { assign, pipe, tap } from "riocuru";
+import { EC2ElasticIpAddress } from "../EC2ElasticIpAddress.js";
+
+const { getList, managedByOther } = EC2ElasticIpAddress({});
+
+const config = {
+  partition: "aws",
+  region: "us-east-1",
+  accountId: () => "123456789012",
+};
+
+const address = { AllocationId: "eipalloc-1", NetworkInterfaceId: "eni-1" };
+
+// Lists the address, attached to a network interface with the given description
+const listAddress = ({ address, Description }) =>
+  pipe(
+    address,
+    getList.decorate({
+      lives: {},
+      config,
+      endpoint: () => ({
+        describeNetworkInterfaces: pipe(
+          tap((params) => {
+            assert.deepEqual(params, {
+              Filters: [{ Name: "network-interface-id", Values: ["eni-1"] }],
+            });
+          }),
+          () => ({ NetworkInterfaces: [{ Description }] })
+        ),
+      }),
+    }),
+    assign({ isManagedByOther: managedByOther({}) })
+  );
+
+const assertManagedByOther = (expected) =>
+  tap(({ isManagedByOther }) => {
+    assert.equal(isManagedByOther, expected);
+  });
+
+describe("EC2ElasticIpAddress", () => {
+  it("the address of an application load balancer is managed by other", () =>
+    pipe(
+      { address, Description: "ELB app/my-lb/50dc6c495c0c9188" },
+      listAddress,
+      assertManagedByOther(true)
+    ));
+
+  it("the address of a NAT gateway is not", () =>
+    pipe(
+      { address, Description: "Interface for NAT Gateway nat-1" },
+      listAddress,
+      assertManagedByOther(false)
+    ));
+
+  it("the address of a network load balancer is not", () =>
+    pipe(
+      { address, Description: "ELB net/my-lb/50dc6c495c0c9188" },
+      listAddress,
+      assertManagedByOther(false)
+    ));
+
+  it("an address without a network interface is not", () =>
+    pipe(
+      { address: { AllocationId: "eipalloc-1" } },
+      listAddress,
+      assertManagedByOther(false),
+      tap(({ Arn }) => {
+        assert.equal(
+          Arn,
+          "arn:aws:ec2:us-east-1:123456789012:eip-allocation/eipalloc-1"
+        );
+      })
+    ));
+});

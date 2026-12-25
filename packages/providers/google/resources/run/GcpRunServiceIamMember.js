@@ -1,175 +1,177 @@
-const assert = require("assert");
-const {
-  get,
-  pipe,
+import assert from "node:assert";
+import {
   assign,
-  filter,
-  not,
+  callProp,
+  defaultsDeep,
+  filterOut,
+  get,
+  isEmpty,
   map,
+  pipe,
   tap,
   tryCatch,
-} = require("rubico");
-const { defaultsDeep, isEmpty, callProp } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+} from "riocuru";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpRunServiceIamMember",
 });
 
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
-// https://cloud.google.com/run/docs/reference/rest/v1/projects.locations.services
-exports.GcpRunServiceIamMember = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, region, providerName } = config;
+const findName = () =>
+  pipe(({ service, location }) => `${service}::${location}`);
 
-  const findName = () =>
-    pipe([({ service, location }) => `${service}::${location}`]);
-  const findId = findName;
+const getByName = ({ name }) =>
+  pipe(
+    () => name,
+    callProp("split", "::"),
+    ([service, location]) => ({ service, location })
+  )();
 
-  const getByName = ({ name }) =>
-    pipe([
-      () => name,
-      callProp("split", "::"),
-      ([service, location]) => ({ service, location }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "Service",
+        group: "run",
+        ids: [
+          pipe(
+            () => live.service,
+            lives.getByName({
+              providerName: config.providerName,
+              group: "run",
+              type: "Service",
+            }),
+            tap((service) => {
+              assert(service);
+            }),
+            get("id")
+          )(),
+        ],
+      },
+    ];
 
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "Service",
-      group: "run",
-      ids: [
-        pipe([
-          () => live.service,
-          lives.getByName({
-            providerName,
-            group: "run",
-            type: "Service",
-          }),
-          tap((service) => {
-            assert(service);
-          }),
-          get("id"),
-        ])(),
-      ],
-    },
-  ];
+const configDefault = ({ name, properties, dependencies: { service } }) =>
+  pipe(
+    tap(() => {
+      assert(service);
+    }),
+    () => properties,
+    defaultsDeep({
+      service: service.resource.name,
+    })
+  )();
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: `https://${region}-run.googleapis.com/v1`,
-    url: `/projects/${projectId}/locations/${region}/services`,
-    config,
-  });
-
-  const configDefault = ({ name, properties, dependencies: { service } }) =>
-    pipe([
+const getIamPolicy =
+  ({ httpClient }) =>
+  ({ service }) =>
+    pipe(
       tap(() => {
         assert(service);
       }),
-      () => properties,
-      defaultsDeep({
-        service: service.resource.name,
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      () => `/${service}:getIamPolicy`,
+      httpClient.get,
+      get("data")
+    )();
 
-  const getIamPolicy = ({ service }) =>
-    pipe([
-      tap(() => {
-        assert(service);
-      }),
-      tryCatch(
-        () => axios.get(`/${service}:getIamPolicy`),
-        (error) => {
-          throw error;
-        }
-      ),
-      get("data"),
-    ])();
-
-  const getList = ({ lives }) =>
-    pipe([
+const getList =
+  ({ httpClient, config }) =>
+  ({ lives }) =>
+    pipe(
       lives.getByType({
-        providerName,
+        providerName: config.providerName,
         type: "Service",
         group: "run",
       }),
       map(
-        pipe([
+        pipe(
           get("live.metadata"),
           ({ name, labels }) => ({
             service: name,
             location: labels["cloud.googleapis.com/location"],
           }),
           assign({
-            policy: getIamPolicy,
-          }),
-        ])
+            policy: getIamPolicy({ httpClient }),
+          })
+        )
       ),
-      filter(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      filterOut(isEmpty)
+    )();
 
-  const create = ({ payload }) =>
-    pipe([
+const create =
+  ({ httpClient, config }) =>
+  ({ payload }) =>
+    pipe(
       tap((xx) => {
         logger.info("create");
       }),
       () => payload,
-      getIamPolicy,
-      ({ etag }) =>
-        retryCallOnError({
-          name: `setIamPolicy`,
-          fn: () =>
-            axios.request(`/${payload.service}:setIamPolicy`, {
-              method: "POST",
-              data: { policy: { ...payload.policy, etag } },
-            }),
-          config,
-        }),
-      tap((xx) => {
-        logger.info("created");
-      }),
-    ])();
-
-  const update = pipe([
-    tap((xx) => {
-      logger.info("update");
-    }),
-    ({ payload, live }) =>
-      retryCallOnError({
+      getIamPolicy({ httpClient }),
+      ({ etag }) => ({
         name: `setIamPolicy`,
         fn: () =>
-          axios.request(`/${payload.service}:setIamPolicy`, {
+          httpClient.request(`/${payload.service}:setIamPolicy`, {
             method: "POST",
-            data: { policy: { ...payload.policy, etag: live.policy.etag } },
+            data: { policy: { ...payload.policy, etag } },
           }),
         config,
       }),
+      retryCallOnError,
+      tap((xx) => {
+        logger.info("created");
+      })
+    )();
+
+const update = ({ httpClient, config }) =>
+  pipe(
+    tap((xx) => {
+      logger.info("update");
+    }),
+    ({ payload, live }) => ({
+      name: `setIamPolicy`,
+      fn: () =>
+        httpClient.request(`/${payload.service}:setIamPolicy`, {
+          method: "POST",
+          data: { policy: { ...payload.policy, etag: live.policy.etag } },
+        }),
+      config,
+    }),
+    retryCallOnError,
     tap((xx) => {
       logger.info("updated");
-    }),
-  ]);
+    })
+  );
 
-  return {
+// https://cloud.google.com/run/docs/reference/rest/v1/projects.locations.services
+export const GcpRunServiceIamMember = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+  }),
+  assign({
+    httpClient: pipe(
+      ({ config }) => ({
+        baseURL: `https://${config.region}-run.googleapis.com/v1`,
+        url: `/projects/${config.projectId}/locations/${config.region}/services`,
+        config,
+      }),
+      createHttpClientGoogle
+    ),
+  }),
+  ({ spec, config, httpClient }) => ({
     spec,
-    getList,
+    getList: getList({ httpClient, config }),
     findName,
-    findId,
+    findId: findName,
     getByName,
     configDefault,
-    create,
-    update,
-    findDependencies,
+    create: create({ httpClient, config }),
+    update: update({ httpClient, config }),
+    findDependencies: findDependencies({ config }),
     cannotBeDeleted: () => () => true,
-  };
-};
+  })
+);

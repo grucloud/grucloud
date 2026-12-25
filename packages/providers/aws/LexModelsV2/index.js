@@ -1,1 +1,1 @@
-module.exports = require("./LexModelsV2Spec");
+export { default } from "./LexModelsV2Spec.js";

@@ -1,48 +1,60 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  objOf,
+  omit,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./DynamoDBCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { Tagger, assignTags } from "./DynamoDBCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const isInstanceUp = eq(get("TableStatus"), "ACTIVE");
 
 const findName = () =>
-  pipe([
+  pipe(
     get("TableName"),
     tap((TableName) => {
       assert(TableName);
-    }),
-  ]);
+    })
+  );
 
 const pickId = pick(["TableName"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("TableArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignTags({ buildArn: buildArn(config), endpoint }),
     when(
       eq(get("BillingModeSummary.BillingMode"), "PAY_PER_REQUEST"),
-      pipe([
-        assign({ BillingMode: () => "PAY_PER_REQUEST" }),
-        omit(["ProvisionedThroughput", "BillingModeSummary"]),
-      ])
+      pipe(
+        set("BillingMode", "PAY_PER_REQUEST"),
+        omit(["ProvisionedThroughput", "BillingModeSummary"])
+      )
     ),
-    omitIfEmpty(["Replicas"]),
-  ]);
+    omitIfEmpty(["Replicas"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-exports.DynamoDBTable = () => ({
+export const DynamoDBTable = () => ({
   type: "Table",
   package: "dynamodb",
   client: "DynamoDB",
@@ -82,15 +94,15 @@ exports.DynamoDBTable = () => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("TableArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       //TODO remove pick
       pick([
         "TableName",
@@ -102,8 +114,8 @@ exports.DynamoDBTable = () => ({
         "GlobalSecondaryIndexes",
         "LocalSecondaryIndexes",
         "StreamSpecification",
-      ]),
-    ]),
+      ])
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -111,15 +123,15 @@ exports.DynamoDBTable = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ SSEDescription = {} }) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Key",
               group: "KMS",
               providerName: config.providerName,
             }),
             find(eq(get("live.KeyId"), SSEDescription.KmsMasterKeyId)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#describeTable-property
@@ -133,20 +145,20 @@ exports.DynamoDBTable = () => ({
   getList: {
     method: "listTables",
     getParam: "TableNames",
-    decorate: ({ getById }) => pipe([(TableName) => ({ TableName }), getById]),
+    decorate: ({ getById }) => pipe(objOf("TableName"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#createTable-property
   create: {
     method: "createTable",
     isInstanceUp,
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#updateTable-property
   update: {
     method: "updateTable",
     isInstanceUp,
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#deleteTable-property
   destroy: {
@@ -154,11 +166,13 @@ exports.DynamoDBTable = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ TableName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ TableName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -166,7 +180,7 @@ exports.DynamoDBTable = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -176,6 +190,6 @@ exports.DynamoDBTable = () => ({
         defaultsDeep({
           SSEDescription: { KMSMasterKeyId: getField(kmsKey, "KeyId") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

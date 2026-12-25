@@ -1,1 +1,1 @@
-module.exports = require("./ComprehendSpec");
+export { default } from "./ComprehendSpec.js";

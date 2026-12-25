@@ -1,54 +1,65 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, pluck, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ReplicationInstanceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ReplicationInstanceArn }) => {
     assert(ReplicationInstanceArn);
   }),
-  pick(["ReplicationInstanceArn"]),
-]);
+  pick(["ReplicationInstanceArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ ReplicationInstanceIdentifier }) =>
           `arn:${config.partition}:dms:${
             config.region
-          }:${config.accountId()}:rep:${ReplicationInstanceIdentifier}`,
-      ]),
-      ReplicationSubnetGroupIdentifier: pipe([
-        get("ReplicationSubnetGroup.ReplicationSubnetGroupIdentifier"),
-      ]),
-      VpcSecurityGroupIds: pipe([
+          }:${config.accountId()}:rep:${ReplicationInstanceIdentifier}`
+      ),
+      ReplicationSubnetGroupIdentifier: pipe(
+        get("ReplicationSubnetGroup.ReplicationSubnetGroupIdentifier")
+      ),
+      VpcSecurityGroupIds: pipe(
         get("VpcSecurityGroups"),
-        pluck("VpcSecurityGroupId"),
-      ]),
+        pluck("VpcSecurityGroupId")
+      ),
     }),
     omit(["VpcSecurityGroups", "ReplicationSubnetGroup"]),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSReplicationInstance = ({ compare }) => ({
+export const DMSReplicationInstance = ({ compare }) => ({
   type: "ReplicationInstance",
   package: "database-migration-service",
   client: "DatabaseMigrationService",
@@ -72,38 +83,38 @@ exports.DMSReplicationInstance = ({ compare }) => ({
     "VpcSecurityGroupIds",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ReplicationInstanceIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ReplicationInstanceIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ReplicationInstanceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
       group: "KMS",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) => pipe([get("KmsKeyId")]),
+      dependencyId: ({ lives, config }) => pipe(get("KmsKeyId")),
     },
     subnetGroup: {
       type: "ReplicationSubnetGroup",
       group: "DMS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ReplicationSubnetGroupIdentifier")]),
+        pipe(get("ReplicationSubnetGroupIdentifier")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -117,7 +128,7 @@ exports.DMSReplicationInstance = ({ compare }) => ({
   getById: {
     method: "describeReplicationInstances",
     getField: "ReplicationInstances",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ReplicationInstanceArn }) => {
         assert(ReplicationInstanceArn);
       }),
@@ -128,8 +139,8 @@ exports.DMSReplicationInstance = ({ compare }) => ({
             Values: [ReplicationInstanceArn],
           },
         ],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeReplicationInstances-property
@@ -141,16 +152,16 @@ exports.DMSReplicationInstance = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#createReplicationInstance-property
   create: {
     method: "createReplicationInstance",
-    pickCreated: ({ payload }) => pipe([get("ReplicationInstance")]),
-    isInstanceUp: pipe([eq(get("ReplicationInstanceStatus"), "available")]),
-    isInstanceError: pipe([eq(get("ReplicationInstanceStatus"), "failed")]),
+    pickCreated: ({ payload }) => pipe(get("ReplicationInstance")),
+    isInstanceUp: pipe(eq(get("ReplicationInstanceStatus"), "available")),
+    isInstanceError: pipe(eq(get("ReplicationInstanceStatus"), "failed")),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#modifyReplicationInstance-property
   update: {
     method: "modifyReplicationInstance",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteReplicationInstance-property
   destroy: {
@@ -159,10 +170,12 @@ exports.DMSReplicationInstance = ({ compare }) => ({
     shouldRetryOnExceptionMessages: ["is already being deleted"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -170,7 +183,7 @@ exports.DMSReplicationInstance = ({ compare }) => ({
     dependencies: { kmsKey, securityGroups, subnetGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -193,11 +206,11 @@ exports.DMSReplicationInstance = ({ compare }) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

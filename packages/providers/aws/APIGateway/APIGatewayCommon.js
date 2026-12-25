@@ -1,10 +1,21 @@
-const assert = require("assert");
-const { pipe, omit, tap, assign, fork, map, get } = require("rubico");
-const { callProp, values, flatten, isObject } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  flatten,
+  get,
+  isObject,
+  map,
+  omit,
+  pipe,
+  tap,
+  values,
+} from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -12,55 +23,49 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
-exports.buildPayloadDescriptionTags = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+export const buildPayloadDescriptionTags = pipe(
   assign({
-    description: pipe([
+    description: pipe(
       ({ Description = "", Tags }) =>
         `${Description} tags:${JSON.stringify(Tags)}`,
-      callProp("trim"),
-    ]),
+      callProp("trim")
+    ),
   }),
-  omit(["tags"]),
-]);
+  omit(["tags"])
+);
 
-exports.diffToPatch = ({ diff }) =>
-  pipe([
+export const diffToPatch = ({ diff }) =>
+  pipe(
     () => diff,
-    tap((params) => {
-      assert(true);
-    }),
 
-    fork({
-      add: pipe([
+    all({
+      add: pipe(
         get("liveDiff.added", {}),
         Object.entries,
         map(([key, value]) => ({
           op: "replace",
           path: `/${key}`,
           value: diff.target[key],
-        })),
-      ]),
-      replace: pipe([
+        }))
+      ),
+      replace: pipe(
         get("liveDiff.updated", {}),
         Object.entries,
         map(([key, value]) => ({
           op: "replace",
           path: `/${key}`,
           value: diff.target[key],
-        })),
-      ]),
+        }))
+      ),
     }),
     values,
-    flatten,
-  ])();
+    flatten
+  )();
 
-exports.filterPayloadRestApiPolicy = ({ policy, id }) =>
-  pipe([
+export const filterPayloadRestApiPolicy = ({ policy, id }) =>
+  pipe(
     tap((name) => {
       assert(id);
       assert(policy);
@@ -71,5 +76,5 @@ exports.filterPayloadRestApiPolicy = ({ policy, id }) =>
     (patchOperation) => ({
       restApiId: id,
       patchOperations: [patchOperation],
-    }),
-  ])();
+    })
+  )();

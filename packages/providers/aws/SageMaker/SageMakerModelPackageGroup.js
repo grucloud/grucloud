@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SageMakerCommon");
+import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ModelPackageGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ModelPackageGroupName }) => {
     assert(ModelPackageGroupName);
   }),
-  pick(["ModelPackageGroupName"]),
-]);
+  pick(["ModelPackageGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerModelPackageGroup = () => ({
+export const SageMakerModelPackageGroup = () => ({
   type: "ModelPackageGroup",
   package: "sagemaker",
   client: "SageMaker",
@@ -43,26 +42,26 @@ exports.SageMakerModelPackageGroup = () => ({
     "ModelPackageGroupStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeModelPackageGroup-property
   getById: {
@@ -74,22 +73,22 @@ exports.SageMakerModelPackageGroup = () => ({
   getList: {
     method: "listModelPackageGroups",
     getParam: "ModelPackageGroups",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModelPackageGroup-property
   create: {
     method: "createModelPackageGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(
       get("StaModelPackageGroupStatustus"),
-      isIn(["Completed"]),
-    ]),
-    isInstanceError: pipe([get("ModelPackageGroupStatus"), isIn(["Failed"])]),
+      isIn(["Completed"])
+    ),
+    isInstanceError: pipe(get("ModelPackageGroupStatus"), isIn(["Failed"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateModelPackageGroup-property
   update: {
     method: "updateModelPackageGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModelPackageGroup-property
   destroy: {
@@ -97,10 +96,12 @@ exports.SageMakerModelPackageGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -108,10 +109,10 @@ exports.SageMakerModelPackageGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,28 +1,31 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  map,
-  set,
+import assert from "node:assert";
+import {
   assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  set,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, when, find, identity } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const findId = () => pipe([get("ClientVpnEndpointId")]);
+const findId = () => pipe(get("ClientVpnEndpointId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ClientVpnEndpoint = ({ compare }) => ({
+export const EC2ClientVpnEndpoint = ({ compare }) => ({
   type: "ClientVpnEndpoint",
   package: "ec2",
   client: "EC2",
@@ -44,7 +47,7 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
     "ConnectionLogOptions.CloudwatchLogGroup",
     "ConnectionLogOptions.CloudwatchLogStream",
   ],
-  ignoreResource: () => pipe([get("live"), eq(get("State"), "deleted")]),
+  ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   propertiesDefault: {
     VpnPort: 443,
     SessionTimeoutHours: 24,
@@ -61,46 +64,41 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
   },
   compare: compare({ filterAll: () => pick([]) }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       omitIfEmpty(["Description"]),
       assign({
-        AuthenticationOptions: pipe([
+        AuthenticationOptions: pipe(
           get("AuthenticationOptions"),
           map(
-            pipe([
-              switchCase([
+            pipe(
+              switchCase(
                 eq(get("Type"), "certificate-authentication"),
-                pipe([
+                pipe(
                   assign({
-                    MutualAuthentication: pipe([
+                    MutualAuthentication: pipe(
                       get("MutualAuthentication"),
                       assign({
-                        ClientRootCertificateChainArn: pipe([
+                        ClientRootCertificateChainArn: pipe(
                           get("ClientRootCertificateChain"),
-                          tap((params) => {
-                            assert(true);
-                          }),
+
                           replaceWithName({
                             groupType: "ACM::Certificate",
                             path: "id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
-                      }),
-                    ]),
-                  }),
-                ]),
-                identity,
-              ]),
-            ])
-          ),
-        ]),
-      }),
-    ]),
+                          })
+                        ),
+                      })
+                    ),
+                  })
+                ),
+                identity
+              )
+            )
+          )
+        ),
+      })
+    ),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -117,15 +115,15 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
       type: "LogGroup",
       group: "CloudWatchLogs",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ConnectionLogOptions.CloudwatchLogGroup"),
           lives.getByName({
             providerName: config.providerName,
             type: "LogGroup",
             group: "CloudWatchLogs",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     // cloudWatchLogStream: {
     //   type: "LogStream",
@@ -154,24 +152,24 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
       type: "Certificate",
       group: "ACM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AuthenticationOptions"),
           find(get("MutualAuthentication.ClientRootCertificateChain")),
-          get("MutualAuthentication.ClientRootCertificateChain"),
-        ]),
+          get("MutualAuthentication.ClientRootCertificateChain")
+        ),
     },
   },
   getById: {
     method: "describeClientVpnEndpoints",
     getField: "ClientVpnEndpoints",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ClientVpnEndpointId }) => {
         assert(ClientVpnEndpointId);
       }),
       ({ ClientVpnEndpointId }) => ({
         ClientVpnEndpointIds: [ClientVpnEndpointId],
-      }),
-    ]),
+      })
+    ),
   },
   getList: {
     method: "describeClientVpnEndpoints",
@@ -180,13 +178,13 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createClientVpnEndpoint-property
   create: {
     method: "createClientVpnEndpoint",
-    pickCreated: ({ payload }) => pipe([pick(["ClientVpnEndpointId"])]),
+    pickCreated: ({ payload }) => pipe(pick(["ClientVpnEndpointId"])),
     configIsUp: { retryCount: 20 * 10, retryDelay: 5e3 },
   },
   destroy: {
     method: "deleteClientVpnEndpoint",
     pickId: pick(["ClientVpnEndpointId"]),
-    isInstanceDown: pipe([eq(get("Status.Code"), "deleted")]),
+    isInstanceDown: pipe(eq(get("Status.Code"), "deleted")),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -203,7 +201,7 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -222,15 +220,15 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
         () => cloudWatchLogGroup,
-        pipe([
+        pipe(
           set("ConnectionLogOptions", {
             Enabled: true,
             CloudwatchLogGroup: cloudWatchLogGroup.config.logGroupName,
@@ -238,14 +236,14 @@ exports.EC2ClientVpnEndpoint = ({ compare }) => ({
             //   cloudWatchLogStream,
             //   "logStreamName"
             // ),
-          }),
-        ])
+          })
+        )
       ),
       when(
         () => serverCertificate,
         defaultsDeep({
           ServerCertificateArn: getField(serverCertificate, "CertificateArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

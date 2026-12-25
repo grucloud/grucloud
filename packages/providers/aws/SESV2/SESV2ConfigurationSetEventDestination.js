@@ -1,20 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigurationSetName, EventDestinationName }) => {
     assert(ConfigurationSetName);
     assert(EventDestinationName);
   }),
-  pick(["ConfigurationSetName", "EventDestinationName"]),
-]);
+  pick(["ConfigurationSetName", "EventDestinationName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ Name, ConfigurationSetName }) => {
       assert(ConfigurationSetName);
       assert(Name);
@@ -23,16 +33,16 @@ const decorate = ({ endpoint, config }) =>
       EventDestinationName: Name,
       ConfigurationSetName,
       EventDestination: other,
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ ConfigurationSetName, EventDestinationName }) =>
-    pipe([() => `${ConfigurationSetName}::${EventDestinationName}`])();
+    pipe(() => `${ConfigurationSetName}::${EventDestinationName}`)();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2ConfigurationSetEventDestination = () => ({
+export const SESV2ConfigurationSetEventDestination = () => ({
   type: "ConfigurationSetEventDestination",
   package: "sesv2",
   client: "SESv2",
@@ -46,13 +56,13 @@ exports.SESV2ConfigurationSetEventDestination = () => ({
   inferName:
     ({ dependenciesSpec: { configurationSet } }) =>
     ({ EventDestinationName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(configurationSet);
           assert(EventDestinationName);
         }),
-        () => `${configurationSet}::${EventDestinationName}`,
-      ])(),
+        () => `${configurationSet}::${EventDestinationName}`
+      )(),
 
   findName,
   findId: findName,
@@ -63,94 +73,85 @@ exports.SESV2ConfigurationSetEventDestination = () => ({
       group: "SESV2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ConfigurationSetName"),
           lives.getByName({
             type: "ConfigurationSet",
             group: "SESV2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("EventDestination.KinesisFirehoseDestination.DeliveryStreamArn"),
-        ]),
+        pipe(
+          get("EventDestination.KinesisFirehoseDestination.DeliveryStreamArn")
+        ),
     },
     firehoseDeliveryStreamIamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("EventDestination.KinesisFirehoseDestination.IamRoleArn")]),
-    },
-    pinpointApp: {
-      type: "App",
-      group: "Pinpoint",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("EventDestination.PinpointDestination.ApplicationArn")]),
+        pipe(get("EventDestination.KinesisFirehoseDestination.IamRoleArn")),
     },
     snsTopic: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("EventDestination.SnsDestination.TopicArn")]),
+        pipe(get("EventDestination.SnsDestination.TopicArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getConfigurationSetEventDestinations-property
   getById: {
     method: "getConfigurationSetEventDestinations",
-    pickId: pipe([
+    pickId: pipe(
       pick(["ConfigurationSetName"]),
       tap(({ ConfigurationSetName }) => {
         assert(ConfigurationSetName);
-      }),
-    ]),
+      })
+    ),
     decorate: ({ live, endpoint, config }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.EventDestinationName);
         }),
         get("EventDestinations"),
         find(eq(get("Name"), live.EventDestinationName)),
-        unless(isEmpty, decorate({ endpoint, config })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, config }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getConfigurationSetEventDestinations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ConfigurationSet", group: "SESV2" },
-          pickKey: pipe([pick(["ConfigurationSetName"])]),
-          method: "getConfigurationSetEventDestinations",
-          getParam: "EventDestinations",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              defaultsDeep({
-                ConfigurationSetName: parent.ConfigurationSetName,
-              }),
-              decorate({ config }),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "ConfigurationSet", group: "SESV2" },
+        pickKey: pipe(pick(["ConfigurationSetName"])),
+        method: "getConfigurationSetEventDestinations",
+        getParam: "EventDestinations",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            defaultsDeep({
+              ConfigurationSetName: parent.ConfigurationSetName,
+            }),
+            decorate({ config })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createConfigurationSetEventDestination-property
   create: {
     method: "createConfigurationSetEventDestination",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#updateConfigurationSetEventDestination-property
   update: {
     method: "updateConfigurationSetEventDestination",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteConfigurationSetEventDestination-property
   destroy: {
@@ -171,7 +172,7 @@ exports.SESV2ConfigurationSetEventDestination = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(configurationSet);
       }),
@@ -212,6 +213,6 @@ exports.SESV2ConfigurationSetEventDestination = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -10,33 +10,36 @@ Provides a [Kubernetes Cluster Role Binding](https://kubernetes.io/docs/referenc
 ### Create a Role Binding
 
 ```js
-const roleBinding = provider.makeClusterRoleBinding({
-  properties: () => ({
-    metadata: {
-      name: "aws-load-balancer-controller-rolebinding",
-      labels: {
-        "app.kubernetes.io/name": "aws-load-balancer-controller",
+exports.createResources = () => [
+  {
+    type: "ClusterRoleBinding",
+    properties: () => ({
+      metadata: {
+        name: "aws-load-balancer-controller-rolebinding",
+        labels: {
+          "app.kubernetes.io/name": "aws-load-balancer-controller",
+        },
       },
-    },
-    roleRef: {
-      apiGroup: "rbac.authorization.k8s.io",
-      kind: "ClusterRole",
-      name: "aws-load-balancer-controller-role",
-    },
-    subjects: [
-      {
-        kind: "ServiceAccount",
-        name: "aws-load-balancer-controller",
-        namespace: "kube-system",
+      roleRef: {
+        apiGroup: "rbac.authorization.k8s.io",
+        kind: "ClusterRole",
+        name: "aws-load-balancer-controller-role",
       },
-    ],
-  }),
-});
+      subjects: [
+        {
+          kind: "ServiceAccount",
+          name: "aws-load-balancer-controller",
+          namespace: "kube-system",
+        },
+      ],
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [Role Binding for the aws load balancer](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/aws-load-balancer/resources.js#L478)
+- [Role Binding for the aws load balancer](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/aws-load-balancer/resources.js#L481)
 
 ## Used By
 

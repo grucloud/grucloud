@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Kendra", async function () {
-  it("DataSource", () =>
-    pipe([
+describe("Kendra", function () {
+  it(
+    "DataSource",
+    pipe(
       () => ({
         groupType: "Kendra::DataSource",
         livesNotFound: ({ config }) => [
@@ -15,10 +17,12 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Experience", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Experience",
+    pipe(
       () => ({
         groupType: "Kendra::Experience",
         livesNotFound: ({ config }) => [
@@ -28,10 +32,12 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Faq", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Faq",
+    pipe(
       () => ({
         groupType: "Kendra::Faq",
         livesNotFound: ({ config }) => [
@@ -41,10 +47,12 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Index", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Index",
+    pipe(
       () => ({
         groupType: "Kendra::Index",
         livesNotFound: ({ config }) => [
@@ -53,10 +61,12 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("QuerySuggestionsBlockList", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "QuerySuggestionsBlockList",
+    pipe(
       () => ({
         groupType: "Kendra::QuerySuggestionsBlockList",
         livesNotFound: ({ config }) => [
@@ -66,10 +76,12 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Thesaurus", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Thesaurus",
+    pipe(
       () => ({
         groupType: "Kendra::Thesaurus",
         livesNotFound: ({ config }) => [
@@ -79,6 +91,7 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

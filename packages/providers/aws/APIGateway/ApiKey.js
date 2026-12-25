@@ -1,18 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, first, get, pipe, tap } from "riocuru";
 
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { ignoreErrorCodes, Tagger } = require("./APIGatewayCommon");
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 const findName = () => get("name");
 const findId = () => get("id");
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  ({ id }) => ({ apiKey: id }),
-]);
+  ({ id }) => ({ apiKey: id })
+);
 
 const buildArn =
   ({ config }) =>
@@ -21,7 +20,7 @@ const buildArn =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
-exports.ApiKey = ({}) => ({
+export const ApiKey = ({}) => ({
   type: "ApiKey",
   package: "api-gateway",
   client: "APIGateway",
@@ -52,18 +51,13 @@ exports.ApiKey = ({}) => ({
     method: "deleteApiKey",
   },
   getByName: ({ getList }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      ({ name }) => ({ params: { nameQuery: name } }),
-      getList,
-      first,
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ params: { nameQuery: name } }), getList, first),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -71,12 +65,12 @@ exports.ApiKey = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         name: name,
         enabled: true,
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

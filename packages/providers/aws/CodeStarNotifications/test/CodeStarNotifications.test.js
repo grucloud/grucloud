@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeStarNotifications", async function () {
-  it("NotificationRule", () =>
-    pipe([
+describe("CodeStarNotifications", function () {
+  it(
+    "NotificationRule",
+    pipe(
       () => ({
         groupType: "CodeStarNotifications::NotificationRule",
         livesNotFound: ({ config }) => [
@@ -16,6 +18,7 @@ describe("CodeStarNotifications", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

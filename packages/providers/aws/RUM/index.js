@@ -1,1 +1,1 @@
-module.exports = require("./RUMSpec");
+export { default } from "./RUMSpec.js";

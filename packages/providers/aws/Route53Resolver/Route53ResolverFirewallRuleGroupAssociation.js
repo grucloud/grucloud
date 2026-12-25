@@ -1,18 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, unless, isEmpty, find } = require("rubico/x");
+import assert from "node:assert";
+import { buildTags } from "../AwsCommon.js";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./Route53ResolverCommon");
+import { Tagger } from "./Route53ResolverCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FirewallRuleGroupAssociationId }) => {
     assert(FirewallRuleGroupAssociationId);
   }),
-  pick(["FirewallRuleGroupAssociationId"]),
-]);
+  pick(["FirewallRuleGroupAssociationId"])
+);
 
 const toFirewallRuleGroupAssociationId = ({ Id, ...other }) => ({
   FirewallRuleGroupAssociationId: Id,
@@ -20,23 +30,23 @@ const toFirewallRuleGroupAssociationId = ({ Id, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toFirewallRuleGroupAssociationId,
-  ]);
+    toFirewallRuleGroupAssociationId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
+export const Route53ResolverFirewallRuleGroupAssociation = () => ({
   type: "FirewallRuleGroupAssociation",
   package: "route53resolver",
   client: "Route53Resolver",
@@ -54,35 +64,35 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
   inferName: () => get("Name"),
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("FirewallRuleGroupAssociationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     firewallRuleGroup: {
       type: "FirewallRuleGroup",
       group: "Route53Resolver",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FirewallRuleGroupId"),
           tap((FirewallRuleGroupId) => {
             assert(FirewallRuleGroupId);
-          }),
-        ]),
+          })
+        ),
     },
     vpc: {
       type: "Vpc",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("VpcId"),
           tap((VpcId) => {
             assert(VpcId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listFirewallRules-property
@@ -90,7 +100,7 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
     ({ endpoint, config }) =>
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.FirewallRuleGroupId);
           assert(live.VpcId);
@@ -100,8 +110,8 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
         endpoint().listFirewallRuleGroupAssociations,
         get("FirewallRuleGroupAssociations"),
         find(eq(get("Id"), live.FirewallRuleGroupAssociationId)),
-        unless(isEmpty, decorate({ endpoint })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint }))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listFirewallRuleGroupAssociations-property
   getList: {
     method: "listFirewallRuleGroupAssociations",
@@ -111,13 +121,13 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#associateFirewallRuleGroup-property
   create: {
     method: "associateFirewallRuleGroup",
-    pickCreated: ({ payload }) => pipe([get("FirewallRuleGroupAssociation")]),
+    pickCreated: ({ payload }) => pipe(get("FirewallRuleGroupAssociation")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallRuleGroupAssociation-property
   update: {
     method: "updateFirewallRuleGroupAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteFirewallRule-property
   destroy: {
@@ -125,18 +135,20 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { firewallRuleGroup, vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(firewallRuleGroup);
         assert(vpc);
@@ -146,6 +158,6 @@ exports.Route53ResolverFirewallRuleGroupAssociation = () => ({
         FirewallRuleGroupId: getField(firewallRuleGroup, "FirewallRuleGroupId"),
         VpcId: getField(vpc, "VpcId"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

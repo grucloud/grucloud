@@ -1,61 +1,58 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import { eq, find, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const filterPayload = (CostAllocationTagsStatus) => ({
   CostAllocationTagsStatus: [CostAllocationTagsStatus],
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html
-exports.CostExplorerCostAllocationTag = () => ({
+export const CostExplorerCostAllocationTag = () => ({
   type: "CostAllocationTag",
   package: "cost-explorer",
   client: "CostExplorer",
   propertiesDefault: { Status: "Active" },
   omitProperties: ["Type"],
   inferName: () =>
-    pipe([
+    pipe(
       get("TagKey"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("TagKey"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TagKey"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#listCostAllocationTags-property
   getById: {
     method: "listCostAllocationTags",
-    pickId: pipe([
-      () => ({
-        //
-        Type: "UserDefined",
-        Status: "Active",
-      }),
-    ]),
+    pickId: pipe(() => ({
+      //
+      Type: "UserDefined",
+      Status: "Active",
+    })),
     decorate: ({ live }) =>
-      pipe([get("CostAllocationTags"), find(eq(get("TagKey"), live.TagKey))]),
+      pipe(get("CostAllocationTags"), find(eq(get("TagKey"), live.TagKey))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#listCostAllocationTags-property
   getList: {
@@ -72,25 +69,25 @@ exports.CostExplorerCostAllocationTag = () => ({
   create: {
     filterPayload,
     method: "updateCostAllocationTagsStatus",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostAllocationTagsStatus-property
   update: {
     method: "updateCostAllocationTagsStatus",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostAllocationTagsStatus-property
   destroy: {
     method: "updateCostAllocationTagsStatus",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TagKey }) => {
         assert(TagKey);
       }),
       ({ TagKey }) => ({
         CostAllocationTagsStatus: [{ TagKey, Status: "Inactive" }],
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -99,5 +96,5 @@ exports.CostExplorerCostAllocationTag = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

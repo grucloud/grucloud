@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
+import assert from "node:assert";
+import { assign, get, objOf, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,40 +12,40 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ findId }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(findId({ live }));
       }),
       (Tags) => ({ ResourceArn: findId({ live }), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ findId }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(findId({ live }));
       }),
       (TagKeys) => ({ ResourceArn: findId({ live }), TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );
 
-exports.assignTags = ({ findId, endpoint }) =>
-  pipe([
+export const assignTags = ({ findId, endpoint }) =>
+  pipe(
     assign({
-      Tags: pipe([
-        (live) => ({ live }),
+      Tags: pipe(
+        objOf("live"),
         findId,
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

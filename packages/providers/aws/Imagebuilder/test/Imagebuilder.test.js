@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Imagebuilder", async function () {
-  it("Component", () =>
-    pipe([
+describe("Imagebuilder", function () {
+  it(
+    "Component",
+    pipe(
       () => ({
         groupType: "Imagebuilder::Component",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ContainerRecipe", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ContainerRecipe",
+    pipe(
       () => ({
         groupType: "Imagebuilder::ContainerRecipe",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DistributionConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DistributionConfiguration",
+    pipe(
       () => ({
         groupType: "Imagebuilder::DistributionConfiguration",
         livesNotFound: ({ config }) => [
@@ -44,10 +50,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Image", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Image",
+    pipe(
       () => ({
         groupType: "Imagebuilder::Image",
         livesNotFound: ({ config }) => [
@@ -58,10 +66,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ImagePipeline", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ImagePipeline",
+    pipe(
       () => ({
         groupType: "Imagebuilder::ImagePipeline",
         livesNotFound: ({ config }) => [
@@ -72,10 +82,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ImageRecipe", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ImageRecipe",
+    pipe(
       () => ({
         groupType: "Imagebuilder::ImageRecipe",
         livesNotFound: ({ config }) => [
@@ -86,10 +98,12 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("InfrastructureConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "InfrastructureConfiguration",
+    pipe(
       () => ({
         groupType: "Imagebuilder::InfrastructureConfiguration",
         livesNotFound: ({ config }) => [
@@ -100,6 +114,7 @@ describe("Imagebuilder", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

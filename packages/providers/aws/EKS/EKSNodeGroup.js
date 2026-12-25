@@ -1,71 +1,86 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, omit, switchCase } = require("rubico");
-const { defaultsDeep, pluck, when, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  when,
+  all,
+  identity,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EKSNodeGroup" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EKSNodeGroup" });
+import { tos } from "@grucloud/core/tos.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, waitForUpdate } = require("./EKSCommon");
+import { Tagger, waitForUpdate } from "./EKSCommon.js";
 
-const omitLaunchTemplateProps = pipe([
+const omitLaunchTemplateProps = pipe(
   when(get("launchTemplate"), omit(["instanceTypes", "amiType", "diskSize"])),
-  omit(["launchTemplate"]),
-]);
+  omit(["launchTemplate"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("nodegroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ nodegroupName, clusterName }) => {
     assert(nodegroupName);
     assert(clusterName);
   }),
-  pick(["nodegroupName", "clusterName"]),
-]);
+  pick(["nodegroupName", "clusterName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    omitIfEmpty(["labels"]),
-  ]);
+    omitIfEmpty(["labels"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-exports.EKSNodeGroup = ({ compare }) => ({
+export const EKSNodeGroup = ({ compare }) => ({
   type: "NodeGroup",
   package: "eks",
   client: "EKS",
   inferName: () =>
-    pipe([
+    pipe(
       get("nodegroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("nodegroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("nodegroupArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     cluster: {
@@ -73,15 +88,15 @@ exports.EKSNodeGroup = ({ compare }) => ({
       group: "EKS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("clusterName"),
           lives.getByName({
             type: "Cluster",
             group: "EKS",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     subnets: {
       type: "Subnet",
@@ -93,12 +108,12 @@ exports.EKSNodeGroup = ({ compare }) => ({
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("nodeRole"),
           tap((nodeRole) => {
             assert(nodeRole);
-          }),
-        ]),
+          })
+        ),
     },
     launchTemplate: {
       type: "LaunchTemplate",
@@ -109,21 +124,21 @@ exports.EKSNodeGroup = ({ compare }) => ({
       type: "AutoScalingGroup",
       group: "AutoScaling",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("resources.autoScalingGroups"),
           pluck("name"),
           map((name) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "AutoScalingGroup",
                 group: "AutoScaling",
                 providerName: config.providerName,
               }),
               find(eq(get("live.AutoScalingGroupName"), name)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
   },
   propertiesDefault: {
@@ -152,7 +167,7 @@ exports.EKSNodeGroup = ({ compare }) => ({
   ],
   compare: compare({
     filterTarget: () =>
-      pipe([
+      pipe(
         pick([
           "amiType",
           "capacityType",
@@ -160,10 +175,10 @@ exports.EKSNodeGroup = ({ compare }) => ({
           "instanceTypes",
           "scalingConfig",
           "diskSize",
-        ]),
-      ]),
+        ])
+      ),
     filterLive: () =>
-      pipe([
+      pipe(
         pick([
           "amiType",
           "capacityType",
@@ -173,11 +188,11 @@ exports.EKSNodeGroup = ({ compare }) => ({
           "diskSize",
           "launchTemplate",
         ]),
-        omitLaunchTemplateProps,
-      ]),
+        omitLaunchTemplateProps
+      ),
   }),
   filterLive: () =>
-    pipe([
+    pipe(
       pick([
         "nodegroupName",
         "capacityType",
@@ -188,8 +203,8 @@ exports.EKSNodeGroup = ({ compare }) => ({
         "diskSize",
         "launchTemplate",
       ]),
-      omitLaunchTemplateProps,
-    ]),
+      omitLaunchTemplateProps
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#getNodeGroup-property
   getById: {
     method: "describeNodegroup",
@@ -199,29 +214,29 @@ exports.EKSNodeGroup = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listNodeGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "EKS" },
-          pickKey: pipe([
-            tap(({ name }) => {
+    pipe(
+      {
+        parent: { type: "Cluster", group: "EKS" },
+        pickKey: pipe(
+          tap(({ name }) => {
+            assert(name);
+          }),
+          ({ name }) => ({ clusterName: name })
+        ),
+        method: "listNodegroups",
+        getParam: "nodegroups",
+        config,
+        decorate: ({ lives, parent: { name } }) =>
+          pipe(
+            tap(() => {
               assert(name);
             }),
-            ({ name }) => ({ clusterName: name }),
-          ]),
-          method: "listNodegroups",
-          getParam: "nodegroups",
-          config,
-          decorate: ({ lives, parent: { name } }) =>
-            pipe([
-              tap(() => {
-                assert(name);
-              }),
-              (nodegroupName) => ({ clusterName: name, nodegroupName }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            (nodegroupName) => ({ clusterName: name, nodegroupName }),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createNodeGroup-property
   create: {
     method: "createNodegroup",
@@ -234,8 +249,8 @@ exports.EKSNodeGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#updateNodeGroup-property
   update:
     ({ endpoint, getById }) =>
-    async ({ name, payload, live, diff }) =>
-      pipe([
+    ({ name, payload, live, diff }) =>
+      pipe(
         tap(() => {
           logger.info(`updateNodegroupConfig: ${name}`);
           logger.debug(tos({ payload, diff, live }));
@@ -255,23 +270,25 @@ exports.EKSNodeGroup = ({ compare }) => ({
           logger.info(`updateNodegroupConfig: ${tos({ result })}`);
         }),
         get("id"),
-        (updateId) =>
-          waitForUpdate({ endpoint })({
-            name: live.clusterName,
-            nodegroupName: live.nodegroupName,
-            updateId,
-          }),
-      ])(),
+        all({
+          name: () => live.clusterName,
+          nodegroupName: () => live.nodegroupName,
+          updateId: identity,
+        }),
+        waitForUpdate({ endpoint })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#deleteNodeGroup-property
   destroy: {
     method: "deleteNodegroup",
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -279,7 +296,7 @@ exports.EKSNodeGroup = ({ compare }) => ({
     dependencies: { cluster, role, subnets, launchTemplate },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(cluster, "missing 'cluster' dependency");
@@ -287,7 +304,10 @@ exports.EKSNodeGroup = ({ compare }) => ({
         assert(subnets, "missing 'subnets' dependency");
       }),
       defaultsDeep({
-        subnets: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+        subnets: pipe(
+          subnets,
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
         nodeRole: getField(role, "Arn"),
         clusterName: cluster.config.name,
         nodegroupName: name,
@@ -299,18 +319,20 @@ exports.EKSNodeGroup = ({ compare }) => ({
         },
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       }),
-      switchCase([
-        () => launchTemplate,
-        defaultsDeep({
-          launchTemplate: {
-            id: getField(launchTemplate, "LaunchTemplateId"),
-          },
-        }),
-        defaultsDeep({
-          amiType: "AL2_x86_64",
-          instanceTypes: ["t3.medium"],
-          diskSize: 20,
-        }),
-      ]),
-    ])(),
+      defaultsDeep(
+        switchCase(
+          () => launchTemplate,
+          () => ({
+            launchTemplate: {
+              id: getField(launchTemplate, "LaunchTemplateId"),
+            },
+          }),
+          () => ({
+            amiType: "AL2_x86_64",
+            instanceTypes: ["t3.medium"],
+            diskSize: 20,
+          })
+        )()
+      )
+    )(),
 });

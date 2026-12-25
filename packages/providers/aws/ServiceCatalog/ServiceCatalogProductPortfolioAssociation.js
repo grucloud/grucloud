@@ -1,41 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork } = require("rubico");
-const { defaultsDeep, find, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PortfolioId, ProductId }) => {
     assert(PortfolioId);
     assert(ProductId);
   }),
-  pick(["PortfolioId", "ProductId"]),
-]);
+  pick(["PortfolioId", "ProductId"])
+);
 
 const toPortfolioId = ({ Id, ...other }) => ({ PortfolioId: Id, ...other });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogProductPortfolioAssociation = () => ({
+export const ServiceCatalogProductPortfolioAssociation = () => ({
   type: "ProductPortfolioAssociation",
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},
   omitProperties: ["PortfolioId", "ProductId"],
   inferName: ({ dependenciesSpec: { product, portfolio } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(product);
         assert(portfolio);
       }),
-      () => `${portfolio}::${product}`,
-    ]),
+      () => `${portfolio}::${product}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
-          product: pipe([
+      pipe(
+        all({
+          product: pipe(
             () => live,
             get("ProductId"),
             tap((id) => {
@@ -46,9 +56,9 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.ProductId),
-          ]),
-          portfolio: pipe([
+            get("name", live.ProductId)
+          ),
+          portfolio: pipe(
             () => live,
             get("PortfolioId"),
             tap((id) => {
@@ -59,36 +69,36 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.PortfolioId),
-          ]),
+            get("name", live.PortfolioId)
+          ),
         }),
         tap(({ portfolio, product }) => {
           assert(portfolio);
           assert(product);
         }),
-        ({ portfolio, product }) => `${portfolio}::${product}`,
-      ])(),
+        ({ portfolio, product }) => `${portfolio}::${product}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ PortfolioId, ProductId }) => {
         assert(PortfolioId);
         assert(ProductId);
       }),
-      ({ PortfolioId, ProductId }) => `${PortfolioId}::${ProductId}`,
-    ]),
+      ({ PortfolioId, ProductId }) => `${PortfolioId}::${ProductId}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParametersException"],
   dependencies: {
     portfolio: {
       type: "Portfolio",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("PortfolioId")]),
+      dependencyId: ({ lives, config }) => pipe(get("PortfolioId")),
     },
     product: {
       type: "Product",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ProductId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ProductId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getProductPortfolioAssociation-property
@@ -96,7 +106,7 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
     method: "listPortfoliosForProduct",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.PortfolioId);
         }),
@@ -104,38 +114,38 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
         find(eq(get("Id"), live.PortfolioId)),
         unless(
           isEmpty,
-          pipe([defaultsDeep({ ProductId: live.ProductId }), toPortfolioId])
-        ),
-      ]),
+          pipe(defaultsDeep({ ProductId: live.ProductId }), toPortfolioId)
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Product", group: "ServiceCatalog" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
+    pipe(
+      {
+        parent: { type: "Product", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ ProductId: Id })
+        ),
+        method: "listPortfoliosForProduct",
+        getParam: "PortfolioDetails",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ ProductId: Id }),
-          ]),
-          method: "listPortfoliosForProduct",
-          getParam: "PortfolioDetails",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Id);
-              }),
-              ({ Id }) => ({ PortfolioId: Id, ProductId: parent.Id }),
-            ]),
-        }),
-    ])(),
+            ({ Id }) => ({ PortfolioId: Id, ProductId: parent.Id })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associateProductWithPortfolio-property
   create: {
     method: "associateProductWithPortfolio",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#disassociateProductFromPortfolio-property
   destroy: {
@@ -148,7 +158,7 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
     dependencies: { product, portfolio },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(product);
         assert(portfolio);
@@ -157,6 +167,6 @@ exports.ServiceCatalogProductPortfolioAssociation = () => ({
       defaultsDeep({
         ProductId: getField(product, "Id"),
         PortfolioId: getField(portfolio, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

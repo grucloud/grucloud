@@ -1,43 +1,41 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
+  append,
   assign,
-  map,
-  or,
-  switchCase,
-  omit,
-} = require("rubico");
-const {
   defaultsDeep,
   first,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
   pluck,
-  when,
-  unless,
   prepend,
-  append,
-} = require("rubico/x");
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ RuleArn }) => {
     assert(RuleArn);
   }),
-  pick(["RuleArn"]),
-]);
+  pick(["RuleArn"])
+);
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(live.ListenerArn);
@@ -56,49 +54,43 @@ const findName =
       tap((listenerName) => {
         assert(listenerName);
       }),
-      switchCase([
-        () => live.IsDefault,
-        prepend("rule-default-"),
-        prepend("rule::"),
-      ]),
-      append(`::${live.Priority}`),
-    ])();
+      prepend(switchCase(() => live.IsDefault, "rule-default-", "rule::")()),
+      append(`::${live.Priority}`)
+    )();
 
 const isDefault = () => get("IsDefault");
 
 const managedByOther = ({ lives, config }) =>
-  pipe([
-    or([
-      isDefault({ lives, config }),
-      (live) =>
-        pipe([
-          tap(() => {
-            assert(lives);
-            assert(live.ListenerArn);
-          }),
-          () => live,
-          get("ListenerArn"),
-          lives.getById({
-            type: "Listener",
-            group: "ElasticLoadBalancingV2",
-            providerName: config.providerName,
-          }),
-          tap((listener) => {
-            assert(listener);
-          }),
-          get("live.LoadBalancerArn"),
-          tap((LoadBalancerArn) => {
-            assert(LoadBalancerArn);
-          }),
-          lives.getById({
-            type: "LoadBalancer",
-            group: "ElasticLoadBalancingV2",
-            providerName: config.providerName,
-          }),
-          get("managedByOther"),
-        ])(),
-    ]),
-  ]);
+  pipe(
+    or(isDefault({ lives, config }), (live) =>
+      pipe(
+        tap(() => {
+          assert(lives);
+          assert(live.ListenerArn);
+        }),
+        () => live,
+        get("ListenerArn"),
+        lives.getById({
+          type: "Listener",
+          group: "ElasticLoadBalancingV2",
+          providerName: config.providerName,
+        }),
+        tap((listener) => {
+          assert(listener);
+        }),
+        get("live.LoadBalancerArn"),
+        tap((LoadBalancerArn) => {
+          assert(LoadBalancerArn);
+        }),
+        lives.getById({
+          type: "LoadBalancer",
+          group: "ElasticLoadBalancingV2",
+          providerName: config.providerName,
+        }),
+        get("managedByOther")
+      )()
+    )
+  );
 
 // const findNamespaceInListener =
 //   ({ lives, config }) =>
@@ -139,11 +131,11 @@ const managedByOther = ({ lives, config }) =>
 // TODO assigTags
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const targetGroupProperties = ({ targetGroup }) =>
   when(
@@ -171,30 +163,28 @@ const targetGroupProperties = ({ targetGroup }) =>
   )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
+export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
   type: "Rule",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
-  propertiesDefault: {},
-  omitProperties: [],
   inferName:
     ({ dependenciesSpec: { listener } }) =>
     ({ Priority }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(listener);
           assert(Priority);
         }),
-        () => `rule::${listener}::${Priority}`,
-      ])(),
+        () => `rule::${listener}::${Priority}`
+      )(),
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("RuleArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   isDefault,
   cannotBeDeleted: isDefault,
@@ -211,7 +201,7 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
       group: "ElasticLoadBalancingV2",
       //TODO list ?
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), pluck("TargetGroupArn")]),
+        pipe(get("Actions"), pluck("TargetGroupArn")),
     },
   },
   omitProperties: [
@@ -225,7 +215,7 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
   },
   compare: compare({
     filterTarget: () =>
-      pipe([
+      pipe(
         unless(
           get("Conditions[0].Values"),
           assign({
@@ -236,22 +226,19 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
               },
             ],
           })
-        ),
-      ]),
+        )
+      ),
     filterLive: () =>
-      pipe([
+      pipe(
         assign({
-          Conditions: pipe([
-            get("Conditions"),
-            map(omit(["PathPatternConfig"])),
-          ]),
-        }),
-      ]),
+          Conditions: pipe(get("Conditions"), map(omit(["PathPatternConfig"]))),
+        })
+      ),
   }),
-  filterLive: pipe([
+  filterLive: pipe(
     ({ resource }) =>
       (live) =>
-        pipe([
+        pipe(
           () => live,
           when(
             () =>
@@ -263,13 +250,13 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
           ),
           pick(["Priority", "Conditions", "Actions"]),
           assign({
-            Conditions: pipe([
+            Conditions: pipe(
               get("Conditions"),
-              map(omit(["PathPatternConfig"])),
-            ]),
-          }),
-        ])(),
-  ]),
+              map(omit(["PathPatternConfig"]))
+            ),
+          })
+        )()
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#getRule-property
   getById: {
     pickId: ({ RuleArn }) => ({ RuleArns: [RuleArn] }),
@@ -278,34 +265,34 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#listRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Listener", group: "ElasticLoadBalancingV2" },
-          pickKey: pick(["ListenerArn"]),
-          method: "describeRules",
-          getParam: "Rules",
-          config,
-          decorate: ({ lives, parent: { ListenerArn } }) =>
-            pipe([
-              assign({
-                Tags: pipe([
-                  ({ RuleArn }) => ({ ResourceArns: [RuleArn] }),
-                  endpoint().describeTags,
-                  get("TagDescriptions"),
-                  first,
-                  get("Tags"),
-                ]),
-                ListenerArn: () => ListenerArn,
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Listener", group: "ElasticLoadBalancingV2" },
+        pickKey: pick(["ListenerArn"]),
+        method: "describeRules",
+        getParam: "Rules",
+        config,
+        decorate: ({ lives, parent: { ListenerArn } }) =>
+          pipe(
+            assign({
+              Tags: pipe(
+                ({ RuleArn }) => ({ ResourceArns: [RuleArn] }),
+                endpoint().describeTags,
+                get("TagDescriptions"),
+                first,
+                get("Tags")
+              ),
+              ListenerArn: () => ListenerArn,
+            })
+          ),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#createRule-property
   create: {
     method: "createRule",
-    pickCreated: () => pipe([get("Rules"), first]),
+    pickCreated: () => pipe(get("Rules"), first),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#updateRule-property
   //TODO
@@ -328,7 +315,7 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
     dependencies: { listener, targetGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(listener);
       }),
@@ -338,6 +325,6 @@ exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
       defaultsDeep({
         ListenerArn: getField(listener, "ListenerArn"),
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

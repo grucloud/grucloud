@@ -15,19 +15,13 @@
     "destroy": "gc destroy -f",
     "destroy-all": "gc destroy -f -a",
     "onDeployed": "gc run --onDeployed",
-    "onDestroyed": "gc run --onDestroyed",
-    "test": "mocha"
+    "onDestroyed": "gc run --onDestroyed"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-mock": "^1.10.22",
-    "rubico": "1.9.6",
-    "url-join": "4.0.1"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0",
-    "mocha-junit-reporter": "2.2.0"
+    "@grucloud/provider-mock": "^13.2.5",
+    "riocuru": "0.10.4"
   }
 }

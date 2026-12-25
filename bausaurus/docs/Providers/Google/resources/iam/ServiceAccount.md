@@ -6,13 +6,16 @@ title: Service Account
 Provides a [Service Account](https://cloud.google.com/compute/docs/access/service-accounts):
 
 ```js
-const sa = provider.iam.makeServiceAccount({
-  name: "sa",
-  properties: () => ({
-    accountId: "sa-dev",
-    displayName: "SA dev",
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
+    group: "iam",
+    properties: () => ({
+      accountId: "sa-dev",
+      displayName: "SA dev",
+    }),
+  },
+];
 ```
 
 ### Examples

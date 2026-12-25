@@ -1,74 +1,71 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, or, switchCase } = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  first,
-  when,
+import assert from "node:assert";
+import {
+  all,
   append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  or,
+  pick,
+  pipe,
   prepend,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const managedByOther = () =>
-  pipe([eq(get("FunctionMetadata.Stage"), "DEVELOPMENT")]);
+  pipe(eq(get("FunctionMetadata.Stage"), "DEVELOPMENT"));
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     assign({
       FunctionCode: ({ FunctionCode }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(FunctionCode);
           }),
           () => Buffer.from(FunctionCode, "base64"),
-          callProp("toString"),
-        ])(),
+          callProp("toString")
+        )(),
     }),
-    defaultsDeep(live),
-  ]);
+    defaultsDeep(live)
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ FunctionCode }) => {
     assert(FunctionCode);
   }),
   assign({
     FunctionCode: ({ FunctionCode }) => Buffer.from(FunctionCode, "utf8"),
-    FunctionConfig: pipe([
+    FunctionConfig: pipe(
       get("FunctionConfig"),
       assign({
         Comment: ({ Comment = "" }) => Comment,
-      }),
-    ]),
-  }),
-]);
+      })
+    ),
+  })
+);
 
 const findName = () =>
-  pipe([
-    ({ Name, FunctionMetadata }) =>
-      pipe([
-        tap((params) => {
-          assert(Name);
-        }),
-        () => FunctionMetadata,
-        get("Stage", "LIVE"),
-        switchCase([
-          (Stage) => Stage === "DEVELOPMENT",
-          () => "::DEVELOPMENT",
-          () => "",
-        ]),
-        prepend(Name),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
-  ]);
+  pipe(({ Name, FunctionMetadata }) =>
+    pipe(
+      tap((params) => {
+        assert(Name);
+      }),
+      () => FunctionMetadata,
+      get("Stage", "LIVE"),
+      switchCase(eq("DEVELOPMENT"), "::DEVELOPMENT", ""),
+      prepend(Name)
+    )()
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontFunction = ({ compare }) => ({
+export const CloudFrontFunction = ({ compare }) => ({
   type: "Function",
   package: "cloudfront",
   client: "CloudFront",
@@ -76,60 +73,51 @@ exports.CloudFrontFunction = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       tap(({ FunctionMetadata }) => {
         assert(FunctionMetadata);
       }),
       get("FunctionMetadata"),
       ({ FunctionARN, Stage }) =>
-        pipe([
+        pipe(
           () => FunctionARN,
-          when(() => Stage === "DEVELOPMENT", append("::DEVELOPMENT")),
-        ])(),
+          when(
+            eq(() => Stage, "DEVELOPMENT"),
+            append("::DEVELOPMENT")
+          )
+        )(),
       tap((FunctionARN) => {
         assert(FunctionARN);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["ContentType", "ETag", "FunctionMetadata"],
   //compare: compare,
   //cannotBeDeleted,
   managedByOther,
   getById: {
     method: "getFunction",
-    pickId: pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pickId: pipe(
       ({ Name, FunctionMetadata: { Stage } }) => ({ Name, Stage }),
       tap(({ Name, Stage }) => {
         assert(Name);
         assert(Stage);
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   getList: {
     method: "listFunctions",
     getParam: "FunctionList.Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   create: {
     filterPayload,
     method: "createFunction",
-    pickCreated: ({ payload }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        get("FunctionSummary"),
-      ]),
+    pickCreated: ({ payload }) => pipe(get("FunctionSummary")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(created.ETag);
             assert(payload.Name);
@@ -137,52 +125,44 @@ exports.CloudFrontFunction = ({ compare }) => ({
           () => payload,
           pick(["Name"]),
           defaultsDeep({ IfMatch: created.ETag }),
-          endpoint().publishFunction,
-          tap((params) => {
-            assert(true);
-          }),
-        ])(),
+          endpoint().publishFunction
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         tap((params) => {
           assert(live.ETag);
         }),
         () => diff,
         tap.if(
-          or([get("liveDiff.updated.FunctionCode")]),
-          pipe([
+          or(get("liveDiff.updated.FunctionCode")),
+          pipe(
             () => payload,
             filterPayload,
             defaultsDeep({ IfMatch: live.ETag }),
             endpoint().updateFunction,
-            tap((params) => {
-              assert(true);
-            }),
+
             ({ ETag }) => ({ IfMatch: ETag, Name: payload.Name }),
-            endpoint().publishFunction,
-            tap((params) => {
-              assert(true);
-            }),
-          ])
-        ),
-      ])(),
+            endpoint().publishFunction
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteFunction-property
   destroy: {
     method: "deleteFunction",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name, ETag }) => {
         assert(Name);
         assert(ETag);
       }),
-      ({ Name, ETag }) => ({ Name, IfMatch: ETag }),
+      all({ Name: get("Name"), IfMatch: get("ETag") }),
       tap(({ Name, IfMatch }) => {
         assert(Name);
         assert(IfMatch);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -194,7 +174,7 @@ exports.CloudFrontFunction = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => name,
       callProp("split", "::"),
       first,
@@ -202,6 +182,6 @@ exports.CloudFrontFunction = ({ compare }) => ({
         Name,
         FunctionCode,
         FunctionConfig: { Runtime, Comment },
-      }),
-    ])(),
+      })
+    )(),
 });

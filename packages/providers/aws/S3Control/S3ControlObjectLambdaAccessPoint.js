@@ -1,38 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, set, assign, map, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  set,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name, AccountId }) => {
     assert(Name);
     assert(AccountId);
   }),
-  pick(["Name", "AccountId"]),
-]);
+  pick(["Name", "AccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     defaultsDeep({ AccountId: config.accountId() }),
     assign({
-      Configuration: pipe([
+      Configuration: pipe(
         pickId,
         endpoint().getAccessPointConfigurationForObjectLambda,
-        get("Configuration"),
-      ]),
+        get("Configuration")
+      ),
     }),
-    omit(["PublicAccessBlockConfiguration"]),
+    omit(["PublicAccessBlockConfiguration"])
     // TODO Policy
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlObjectLambdaAccessPoint = () => ({
+export const S3ControlObjectLambdaAccessPoint = () => ({
   type: "ObjectLambdaAccessPoint",
   package: "s3-control",
   client: "S3Control",
@@ -44,76 +53,76 @@ exports.S3ControlObjectLambdaAccessPoint = () => ({
     "Alias",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchAccessPoint"],
   dependencies: {
     s3AccessPoint: {
       type: "AccessPoint",
       group: "S3Control",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Configuration.SupportingAccessPoint")]),
+        pipe(get("Configuration.SupportingAccessPoint")),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Configuration.TransformationConfigurations"),
-          map(pipe([get("ContentTransformation.AwsLambda.FunctionArn")])),
-        ]),
+          map(pipe(get("ContentTransformation.AwsLambda.FunctionArn")))
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Configuration: pipe([
+        Configuration: pipe(
           get("Configuration"),
           assign({
-            SupportingAccessPoint: pipe([
+            SupportingAccessPoint: pipe(
               get("SupportingAccessPoint"),
-              replaceAccountAndRegion({ providerConfig, lives }),
-            ]),
-            TransformationConfigurations: pipe([
+              replaceAccountAndRegion({ providerConfig, lives })
+            ),
+            TransformationConfigurations: pipe(
               get("TransformationConfigurations"),
               map(
                 set(
                   "ContentTransformation.AwsLambda.FunctionArn",
-                  pipe([
+                  pipe(
                     get("ContentTransformation.AwsLambda.FunctionArn"),
                     replaceWithName({
                       groupType: "Lambda::Function",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ])
+                    })
+                  )
                 )
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              )
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#getAccessPointForObjectLambda-property
   getById: {
     method: "getAccessPointForObjectLambda",
@@ -128,12 +137,12 @@ exports.S3ControlObjectLambdaAccessPoint = () => ({
     method: "listAccessPointsForObjectLambda",
     getParam: "ObjectLambdaAccessPointList",
     decorate: ({ getById, config }) =>
-      pipe([defaultsDeep({ AccountId: config.accountId() }), getById]),
+      pipe(defaultsDeep({ AccountId: config.accountId() }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#createAccessPointForObjectLambda-property
   create: {
     method: "createAccessPointForObjectLambda",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#updateObjectLambdaAccessPoint-property
   // TODO
@@ -155,5 +164,5 @@ exports.S3ControlObjectLambdaAccessPoint = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([() => otherProps, defaultsDeep({ AccountId: config.accountId() })])(),
+    pipe(() => otherProps, defaultsDeep({ AccountId: config.accountId() }))(),
 });

@@ -1,19 +1,26 @@
-const assert = require("assert");
-const { pipe, get, fork, tap, assign, not, eq } = require("rubico");
-const { includes, when, append, isEmpty } = require("rubico/x");
-const prompts = require("prompts");
-const path = require("path");
-const fs = require("fs").promises;
-const fse = require("fs-extra");
-const shell = require("shelljs");
-const live = require("shelljs-live/promise");
-
-const logger = require("../logger")({ prefix: "Infra" });
-
-const { createProjectAws } = require("./providers/createProjectAws");
-const { createProjectGoogle } = require("./providers/createProjectGoogle");
-const { createProjectAzure } = require("./providers/createProjectAzure");
-const { createProjectK8s } = require("./providers/createProjectK8s");
+import assert from "assert";
+import {
+  all,
+  assign,
+  eq,
+  get,
+  isEmpty,
+  not,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import path from "path";
+import { promises as fs } from "fs";
+import { runLive } from "../utils/shellRun.js";
+import createLogger from "../logger.js";
+import { promptOrExit } from "./providers/createProjectCommon.js";
+import { createProjectAws } from "./providers/createProjectAws.js";
+import { createProjectGoogle } from "./providers/createProjectGoogle.js";
+import { createProjectAzure } from "./providers/createProjectAzure.js";
+import { createProjectK8s } from "./providers/createProjectK8s.js";
+const logger = createLogger({ prefix: "Infra" });
 
 // NPM removes the .gitignore file when publishing the package
 const GitIgnoreContent = `
@@ -23,10 +30,9 @@ const GitIgnoreContent = `
 node_modules
 `;
 
-const promptProvider = pipe([
+const promptProvider = pipe(
   () => ({
     type: "select",
-    name: "provider",
     message: "Cloud Provider",
     choices: [
       { title: "AWS", description: "Amazon Web Service", value: "aws" },
@@ -47,34 +53,31 @@ const promptProvider = pipe([
       },
     ],
   }),
-  prompts,
-  get("provider"),
-]);
+  promptOrExit
+);
 
-const promptProjectName = pipe([
+const promptProjectName = pipe(
   () => ({
     type: "text",
-    name: "projectName",
     message: "Project's name",
-    validate: (projectName) =>
-      isEmpty(projectName) ? `should not be empty` : true,
+    validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  prompts,
-  get("projectName"),
-]);
+  promptOrExit
+);
 
 const writeDirectory =
   ({ commandOptions, programOptions }) =>
   ({ provider, projectName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(provider);
         assert(projectName);
       }),
       () => programOptions,
       get("workingDirectory", process.cwd()),
-      fork({
-        source: () => path.resolve(__dirname, "../template", provider),
+      all({
+        source: () =>
+          path.resolve(import.meta.dirname, "../template", provider),
         destination: (workingDirectory) =>
           path.resolve(workingDirectory, projectName),
       }),
@@ -82,24 +85,26 @@ const writeDirectory =
         logger.debug(`from ${source} to ${destination}`);
       }),
       tap(({ source, destination }) =>
-        fse.copy(source, destination, {
-          filter: (sourceFile, destination) =>
-            pipe([
+        fs.cp(source, destination, {
+          recursive: true,
+          filter: (sourceFile) =>
+            pipe(
               () => sourceFile,
-              not(includes(`${projectName}/node_modules`)),
+              path.basename,
+              not(eq("node_modules")),
               tap((params) => {
                 logger.debug(`copy ${sourceFile}`);
-              }),
-            ])(),
+              })
+            )(),
         })
       ),
       tap((params) => {
         logger.debug(`copied`);
-      }),
-    ])();
+      })
+    )();
 
 const displayGuide = ({ provider, dirs: { destination } }) =>
-  pipe([
+  pipe(
     tap((params) => {
       console.log(`New ${provider} project created in ${destination}`);
       console.log(`What to do next ?`);
@@ -109,69 +114,60 @@ const displayGuide = ({ provider, dirs: { destination } }) =>
       console.log(`Step 5: gc gencode`);
       console.log(`Step 6: gc destroy`);
       console.log(`Step 7: gc apply`);
-    }),
-  ])();
+    })
+  )();
 
-const npmInstall = ({ provider, dirs: { destination } }) =>
-  pipe([
-    tap((params) => {
-      console.log(`cd ${destination}`);
-    }),
-    () =>
-      shell.cd(destination, {
-        silent: false,
-      }),
-    tap((params) => {
-      console.log(`npm install`);
-    }),
-    () => live(["npm", "install"]),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+const npmInstall = ({ dirs: { destination } }) =>
+  pipe(
+    "npm install",
+    tap((command) => console.log(`${command} in ${destination}`)),
+    runLive(destination)
+  );
+
+const writeToFile = (filename) => (content) => fs.writeFile(filename, content);
+const writeFileContent = (content) => (filename) =>
+  fs.writeFile(filename, content);
 
 const updatePackageJson = ({ projectName, dirs: { destination } }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(destination);
       assert(projectName);
     }),
     () => path.resolve(destination, "package.json"),
     (filename) =>
-      pipe([
+      pipe(
         () => fs.readFile(filename, "utf-8"),
         JSON.parse,
         assign({ name: () => projectName }),
         (content) => JSON.stringify(content, null, 2),
-        (content) => fs.writeFile(filename, content),
-      ])(),
-  ])();
+        writeToFile(filename)
+      )()
+  )();
 
 const writeConfigToFile = ({ config, dirs: { destination } }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(destination);
       assert(config);
     }),
     () => path.resolve(destination, "config.js"),
-    (filename) => fs.writeFile(filename, config),
-  ])();
+    writeFileContent(config)
+  )();
 
 const writeGitIgnore = ({ dirs: { destination } }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(destination);
     }),
     () => path.resolve(destination, ".gitignore"),
-    (filename) => fs.writeFile(filename, GitIgnoreContent),
-  ])();
+    writeFileContent(GitIgnoreContent)
+  )();
 
-exports.writeConfigToFile = writeConfigToFile;
-
-exports.createProject =
+export const createProject =
   ({ programOptions }) =>
   (commandOptions) =>
-    pipe([
+    pipe(
       () => ({}),
       assign({
         provider: promptProvider,
@@ -183,19 +179,15 @@ exports.createProject =
         dirs: writeDirectory({ commandOptions, programOptions }),
         profile: () => commandOptions.profile ?? "",
       }),
-      tap((params) => {
-        assert(true);
-      }),
       when(eq(get("provider"), "aws"), createProjectAws({})),
       when(eq(get("provider"), "google"), createProjectGoogle({})),
       when(eq(get("provider"), "azure"), createProjectAzure({})),
       when(eq(get("provider"), "k8s"), createProjectK8s({})),
-      tap((params) => {
-        assert(true);
-      }),
       tap(updatePackageJson),
       tap(writeConfigToFile),
       tap(writeGitIgnore),
       tap(npmInstall),
-      tap(displayGuide),
-    ])();
+      tap(displayGuide)
+    )();
+
+export { writeConfigToFile };

@@ -1,1 +1,1 @@
-module.exports = require("./QuickSightSpec");
+export { default } from "./QuickSightSpec.js";

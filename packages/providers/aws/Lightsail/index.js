@@ -1,1 +1,1 @@
-module.exports = require("./LightsailSpec");
+export { default } from "./LightsailSpec.js";

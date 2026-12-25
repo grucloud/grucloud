@@ -1,43 +1,42 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   associate,
   disassociate,
-} = require("./WorkSpacesWebCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./WorkSpacesWebCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("userAccessLoggingSettingsArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ userAccessLoggingSettingsArn }) => {
     assert(userAccessLoggingSettingsArn);
   }),
-  pick(["userAccessLoggingSettingsArn"]),
-]);
+  pick(["userAccessLoggingSettingsArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
-exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
+export const WorkSpacesWebUserAccessLoggingSettings = () => ({
   type: "UserAccessLoggingSettings",
   package: "workspaces-web",
   client: "WorkSpacesWeb",
@@ -51,40 +50,30 @@ exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
   inferName:
     ({}) =>
     ({}) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   // TODO
   findName:
     ({ lives, config }) =>
     ({}) =>
-      pipe([
-        tap(() => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   findId: () =>
-    pipe([
+    pipe(
       get("userAccessLoggingSettingsArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     kinesisStream: {
       type: "Stream",
       group: "Kinesis",
-      dependencyId: ({ lives, config }) => pipe([get("kinesisStreamArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("kinesisStreamArn")),
     },
     portals: {
       type: "Portal",
       group: "WorkSpacesWeb",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("associatedPortalArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("associatedPortalArns")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -99,27 +88,27 @@ exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
   getList: {
     method: "listUserAccessLoggingSettings",
     getParam: "userAccessLoggingSettings",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createUserAccessLoggingSettings-property
   create: {
     method: "createUserAccessLoggingSettings",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate: ({ endpoint, resolvedDependencies: { portals } }) =>
-      pipe([
+      pipe(
         associate({
           endpoint,
           portals,
           method: "associateUserAccessLoggingSettings",
           arnKey: "userAccessLoggingSettingsArn",
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updateUserAccessLoggingSettings-property
   update: {
     method: "updateUserAccessLoggingSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deleteUserAccessLoggingSettings-property
   destroy: {
@@ -134,10 +123,12 @@ exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -145,7 +136,7 @@ exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
     dependencies: { kinesisStream },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
@@ -153,6 +144,6 @@ exports.WorkSpacesWebUserAccessLoggingSettings = () => ({
       when(
         () => kinesisStream,
         defaultsDeep({ kinesisStreamArn: getField(kinesisStream, "StreamARN") })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,38 +1,33 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html
 
-const {
-  AppIntegrationsEventIntegration,
-} = require("./AppIntegrationsEventIntegration");
+import { AppIntegrationsEventIntegration } from "./AppIntegrationsEventIntegration.js";
 
-const {
-  AppIntegrationsDataIntegration,
-} = require("./AppIntegrationsDataIntegration");
+import { AppIntegrationsDataIntegration } from "./AppIntegrationsDataIntegration.js";
 
 const GROUP = "AppIntegrations";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     AppIntegrationsEventIntegration({ compare }),
     AppIntegrationsDataIntegration({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

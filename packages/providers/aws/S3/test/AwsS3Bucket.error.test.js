@@ -1,16 +1,20 @@
-const assert = require("assert");
-const { AwsProvider } = require("../../AwsProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { callProp, pipe, prepend } from "riocuru";
+import assert from "node:assert";
+import { AwsProvider } from "../../AwsProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const chance = require("chance")();
+import { randomUUID } from "node:crypto";
+import { before, describe } from "node:test";
 
 const types = ["Bucket"];
-const bucketPrefix = `grucloud-${chance.guid().slice(0, 8)}`;
+const bucketPrefix = pipe(
+  randomUUID,
+  callProp("slice", 0, 8),
+  prepend("grucloud-")
+)();
 
-describe.skip("AwsS3BucketErrors", async function () {
-  let config;
-  before(async function () {});
-  after(async () => {});
+describe.skip("AwsS3BucketErrors", function () {
+  before(function () {});
 
   // it("s3Bucket acl error", async function () {
   //   const provider = await AwsProvider({

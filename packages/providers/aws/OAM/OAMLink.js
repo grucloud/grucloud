@@ -1,30 +1,29 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./OAMCommon");
+import { Tagger } from "./OAMCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Identifier }) => {
     assert(Identifier);
   }),
-  pick(["Identifier"]),
-]);
+  pick(["Identifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ Id }) => {
       assert(Id);
     }),
@@ -32,42 +31,42 @@ const decorate = ({ endpoint, config }) =>
       Identifier: Id,
       SinkIdentifier: SinkArn,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html
-exports.OAMLink = () => ({
+export const OAMLink = () => ({
   type: "Link",
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
   omitProperties: ["Arn", "Id", "SinkIdentifier"],
   inferName: () =>
-    pipe([
+    pipe(
       get("LabelTemplate"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("LabelTemplate"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     sink: {
       type: "Sink",
       group: "OAM",
-      dependencyId: ({ lives, config }) => pipe([get("SinkIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("SinkIdentifier")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -81,18 +80,18 @@ exports.OAMLink = () => ({
   getList: {
     method: "listLinks",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#createLink-property
   create: {
     method: "createLink",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#updateLink-property
   update: {
     method: "updateLink",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#deleteLink-property
   destroy: {
@@ -100,10 +99,12 @@ exports.OAMLink = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -111,11 +112,11 @@ exports.OAMLink = () => ({
     dependencies: { sink },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
       }),
-      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Id") })),
-    ])(),
+      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Id") }))
+    )(),
 });

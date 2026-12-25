@@ -1,43 +1,52 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeCommit", async function () {
-  it("ApprovalRuleTemplate", () =>
-    pipe([
+describe("CodeCommit", function () {
+  it(
+    "ApprovalRuleTemplate",
+    pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplate",
         livesNotFound: ({ config }) => [{ approvalRuleTemplateName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ApprovalRuleTemplateAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ApprovalRuleTemplateAssociation",
+    pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplateAssociation",
         livesNotFound: ({ config }) => [
           { approvalRuleTemplateName: "a123", repositoryName: "r123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Repository", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Repository",
+    pipe(
       () => ({
         groupType: "CodeCommit::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "r123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("RepositoryTriggers", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RepositoryTriggers",
+    pipe(
       () => ({
         groupType: "CodeCommit::RepositoryTriggers",
         livesNotFound: ({ config }) => [
           { repositoryName: "r123", triggers: [] },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

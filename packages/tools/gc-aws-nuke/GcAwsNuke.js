@@ -1,18 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, map, assign, get, set } = require("rubico");
-const { callProp, when, isEmpty } = require("rubico/x");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
-const { AwsProvider } = require("@grucloud/provider-aws");
-const {
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  get,
+  isEmpty,
+  map,
+  objOf,
+  pipe,
+  set,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
+import { AwsProvider } from "@grucloud/provider-aws";
+import {
   isAwsPresent,
   isAuthenticated,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+} from "@grucloud/core/cli/providers/createProjectAws.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 const pkg = require("./package.json");
 
-const { createProgram } = require("./GcAwsNukeProgram");
-const { promptRegion } = require("./GcAwsNukePromptRegion");
-const { getContactInformation } = require("./GcAwsNukeContactInformation");
+import { run } from "@grucloud/commander";
+import { createProgram } from "./GcAwsNukeProgram.js";
+import { promptRegion } from "./GcAwsNukePromptRegion.js";
+import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 
 const createStack = ({
   regions,
@@ -20,68 +36,59 @@ const createStack = ({
   profile = "default",
   includeAllResources,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(regions);
     }),
     () => regions,
     map((region) =>
-      pipe([
-        () => ({
-          providerFactory: AwsProvider,
-          name: `aws-${region}`,
-          directory: `aws-${region}`,
-          createResources: () => [],
-          config: () => ({
-            projectName: "aws-nuke",
-            region,
-            includeGroups,
-            includeAllResources,
-            credentials: { profile },
-          }),
+      pipe(() => ({
+        providerFactory: AwsProvider,
+        name: `aws-${region}`,
+        directory: `aws-${region}`,
+        createResources: () => [],
+        config: () => ({
+          projectName: "aws-nuke",
+          region,
+          includeGroups,
+          includeAllResources,
+          credentials: { profile },
         }),
-      ])()
+      }))()
     ),
-    (stacks) => ({ stacks }),
-  ]);
+    objOf("stacks")
+  );
 
 const commands = {
-  destroyResources: ({ program, commandOptions }) =>
-    tryCatch(
-      pipe([
-        tap(() => {
-          assert(program);
-        }),
-        () => ({ options: program.opts() }),
-        isAwsPresent,
-        assign({
-          sts: pipe([get("options"), isAuthenticated]),
-        }),
-        when(get("sts.error"), ({ sts }) => {
-          throw Error(sts.error);
-        }),
-        assign({
-          account: pipe([get("options"), getContactInformation]),
-        }),
-        when(
-          pipe([get("options.regions"), isEmpty]),
-          set("options.regions", pipe([promptRegion]))
-        ),
-        ({ options }) => ({
-          commandOptions,
-          programOptions: options,
-          createStack: createStack(options),
-        }),
-        Cli,
-        callProp("planDestroy", { commandOptions: { all: true } }),
-      ]),
-      (error) => {
-        throw error;
-      }
+  destroyResources: ({ programOptions, commandOptions }) =>
+    pipe(
+      () => ({ options: programOptions }),
+      isAwsPresent,
+      assign({
+        sts: pipe(get("options"), isAuthenticated),
+      }),
+      when(
+        get("sts.error"),
+        pipe(get("sts.error"), Error, (err) => Promise.reject(err))
+      ),
+      assign({
+        account: pipe(get("options"), getContactInformation),
+      }),
+      when(
+        pipe(get("options.regions"), isEmpty),
+        set("options.regions", pipe(promptRegion))
+      ),
+      all({
+        commandOptions,
+        programOptions: get("options"),
+        createStack: pipe(get("options"), createStack),
+      }),
+      Cli,
+      callProp("planDestroy", { commandOptions: { all: true } })
     )(),
   //
-  listGroups: ({ program, commandOptions = {} }) =>
-    pipe([
+  listGroups: ({ commandOptions }) =>
+    pipe(
       () => ({
         config: () => ({
           region: "us-east-1",
@@ -92,23 +99,18 @@ const commands = {
       callProp("servicesList", {}),
       tap((content) => {
         console.log(content);
-      }),
-    ])(),
+      })
+    )(),
 };
 
-exports.GcAwsNuke = ({ argv }) =>
-  pipe([
+export const GcAwsNuke = ({ argv }) =>
+  pipe(
     tryCatch(
-      pipe([
-        () => ({ version: pkg.version, argv, commands }),
+      pipe(
+        () => ({ version: pkg.version, commands }),
         createProgram,
-        callProp("parseAsync", argv),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-      (error) => {
-        return { error };
-      }
-    ),
-  ])();
+        (program) => run(program)(argv)
+      ),
+      objOf("error")
+    )
+  )();

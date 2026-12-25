@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RolesAnywhere", async function () {
-  it("CRL", () =>
-    pipe([
+describe("RolesAnywhere", function () {
+  it(
+    "CRL",
+    pipe(
       () => ({
         groupType: "RolesAnywhere::CRL",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("RolesAnywhere", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Profile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Profile",
+    pipe(
       () => ({
         groupType: "RolesAnywhere::Profile",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("RolesAnywhere", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TrustAnchor", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TrustAnchor",
+    pipe(
       () => ({
         groupType: "RolesAnywhere::TrustAnchor",
         livesNotFound: ({ config }) => [
@@ -38,6 +44,7 @@ describe("RolesAnywhere", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

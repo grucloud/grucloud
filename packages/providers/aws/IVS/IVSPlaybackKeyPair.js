@@ -1,61 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./IVSCommon");
+import { Tagger } from "./IVSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html
-exports.IVSPlaybackKeyPair = ({ compare }) => ({
+export const IVSPlaybackKeyPair = ({ compare }) => ({
   type: "PlaybackKeyPair",
   package: "ivs",
   client: "Ivs",
   propertiesDefault: {},
   omitProperties: ["arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#getPlaybackKeyPair-property
@@ -69,18 +69,18 @@ exports.IVSPlaybackKeyPair = ({ compare }) => ({
   getList: {
     method: "listPlaybackKeyPairs",
     getParam: "keyPairs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createPlaybackKeyPair-property
   create: {
     method: "createPlaybackKeyPair",
-    pickCreated: ({ payload }) => pipe([get("keyPair")]),
+    pickCreated: ({ payload }) => pipe(get("keyPair")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#updatePlaybackKeyPair-property
   update: {
     method: "updatePlaybackKeyPair",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#deletePlaybackKeyPair-property
   destroy: {
@@ -88,10 +88,12 @@ exports.IVSPlaybackKeyPair = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -99,11 +101,11 @@ exports.IVSPlaybackKeyPair = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         recordingConfigurationArn: getField(recordingConfiguration, "arn"),
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

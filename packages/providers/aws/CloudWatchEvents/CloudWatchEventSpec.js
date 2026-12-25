@@ -1,24 +1,30 @@
-const assert = require("assert");
-const { tap, pipe, map, omit, get } = require("rubico");
-const { defaultsDeep, unless, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws, isOurMinion } = require("../AwsCommon");
+import { compareAws, isOurMinion } from "../AwsCommon.js";
 
-const { CloudWatchEventConnection } = require("./CloudWatchEventConnection");
-const { CloudWatchEventBus } = require("./CloudWatchEventBus");
-const { CloudWatchEventRule } = require("./CloudWatchEventRule");
-const { CloudWatchEventTarget } = require("./CloudWatchEventTarget");
-const {
-  CloudWatchEventApiDestination,
-} = require("./CloudWatchEventApiDestination");
+import { CloudWatchEventConnection } from "./CloudWatchEventConnection.js";
+import { CloudWatchEventBus } from "./CloudWatchEventBus.js";
+import { CloudWatchEventRule } from "./CloudWatchEventRule.js";
+import { CloudWatchEventTarget } from "./CloudWatchEventTarget.js";
+import { CloudWatchEventApiDestination } from "./CloudWatchEventApiDestination.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
 const GROUP = "CloudWatchEvents";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     CloudWatchEventApiDestination({ compare }),
     CloudWatchEventConnection({ compare }),
@@ -27,13 +33,13 @@ module.exports = pipe([
     CloudWatchEventTarget({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         isOurMinion,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

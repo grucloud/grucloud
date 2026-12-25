@@ -1,17 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import { defaultsDeep, eq, get, identity, pick, pipe } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([pick(["BrokerId", "Username"])]);
+const pickId = pipe(pick(["BrokerId", "Username"]));
 
-exports.MQUser = ({}) => ({
+export const MQUser = ({}) => ({
   package: "mq",
   client: "Mq",
   //TODO find broker name from id
-  findName: () => pipe([get("Username")]),
-  findId: () => pipe([({ BrokerId, Username }) => `${BrokerId}::${Username}`]),
+  findName: () => pipe(get("Username")),
+  findId: () => pipe(({ BrokerId, Username }) => `${BrokerId}::${Username}`),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#describeUser-property
   getById: {
@@ -27,7 +25,7 @@ exports.MQUser = ({}) => ({
   update: {
     method: "updateUser",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ BrokerId: live.BrokerId })])(),
+      pipe(() => payload, defaultsDeep({ BrokerId: live.BrokerId }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#deleteUser-property
   destroy: {
@@ -38,27 +36,27 @@ exports.MQUser = ({}) => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Broker", group: "MQ" },
-          pickKey: pipe([pick(["BrokerId"])]),
-          method: "listUsers",
-          getParam: "Users",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              defaultsDeep({
-                BrokerId: parent.BrokerId,
-              }),
-              getById,
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Broker", group: "MQ" },
+        pickKey: pipe(pick(["BrokerId"])),
+        method: "listUsers",
+        getParam: "Users",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            defaultsDeep({
+              BrokerId: parent.BrokerId,
+            }),
+            getById
+          ),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

@@ -1,24 +1,33 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, map } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   tagResource,
   untagResource,
   assignTags,
-} = require("./ElastiCacheCommon");
+} from "./ElastiCacheCommon.js";
 
-const pickId = pipe([pick(["UserGroupId"])]);
-const buildArn = () => pipe([get("ARN")]);
+const pickId = pipe(pick(["UserGroupId"]));
+const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-exports.ElastiCacheUserGroup = () => ({
+export const ElastiCacheUserGroup = () => ({
   type: "UserGroup",
   package: "elasticache",
   client: "ElastiCache",
@@ -30,15 +39,15 @@ exports.ElastiCacheUserGroup = () => ({
     "ReplicationGroups",
   ],
   inferName: () => get("UserGroupId"),
-  findName: () => pipe([get("UserGroupId")]),
-  findId: () => pipe([get("UserGroupId")]),
+  findName: () => pipe(get("UserGroupId")),
+  findId: () => pipe(get("UserGroupId")),
   dependencies: {
     users: {
       type: "User",
       group: "ElastiCache",
       list: true,
       excludeDefaultDependencies: true,
-      dependencyIds: () => pipe([get(["UserIds"])]),
+      dependencyIds: () => pipe(get(["UserIds"])),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#describeUserGroups-property
@@ -57,14 +66,14 @@ exports.ElastiCacheUserGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createUserGroup-property
   create: {
     method: "createUserGroup",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#modifyUserGroup-property
   update: {
     method: "modifyUserGroup",
     // TODO update UserIdsToAdd and UserIdsToRemove
-    filterParams: ({ payload, diff }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteUserGroup-property
   destroy: {
@@ -73,10 +82,12 @@ exports.ElastiCacheUserGroup = () => ({
     // TODO retry on InvalidUserGroupStateFault
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -84,7 +95,7 @@ exports.ElastiCacheUserGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -93,6 +104,6 @@ exports.ElastiCacheUserGroup = () => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

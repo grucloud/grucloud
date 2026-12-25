@@ -1,95 +1,94 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./IvschatCommon");
+import { Tagger } from "./IvschatCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   ({ arn }) => ({ identifier: arn }),
   tap(({ identifier }) => {
     assert(identifier);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html
-exports.IvschatLoggingConfiguration = ({ compare }) => ({
+export const IvschatLoggingConfiguration = ({ compare }) => ({
   type: "LoggingConfiguration",
   package: "ivschat",
   client: "Ivschat",
   propertiesDefault: {},
   omitProperties: ["arn", "createTime", "id", "state", "updateTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     logGroup: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationConfiguration.cloudWatchLogs.logGroupName"),
           lives.getByName({
             type: "LogGroup",
             group: "CloudWatchLogs",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationConfiguration.firehose.deliveryStreamName"),
           lives.getByName({
             type: "DeliveryStream",
             group: "Firehose",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("destinationConfiguration.s3.bucketName")]),
+        pipe(get("destinationConfiguration.s3.bucketName")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -103,19 +102,19 @@ exports.IvschatLoggingConfiguration = ({ compare }) => ({
   getList: {
     method: "listLoggingConfigurations",
     getParam: "loggingConfigurations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#createLoggingConfiguration-property
   create: {
     method: "createLoggingConfiguration",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("state"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("state"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#updateLoggingConfiguration-property
   update: {
     method: "updateLoggingConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#deleteLoggingConfiguration-property
   destroy: {
@@ -123,10 +122,12 @@ exports.IvschatLoggingConfiguration = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -134,10 +135,10 @@ exports.IvschatLoggingConfiguration = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

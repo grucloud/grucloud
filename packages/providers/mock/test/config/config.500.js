@@ -1,16 +1,6 @@
-const Axios = require("axios");
-const urljoin = require("url-join");
-const MockAdapter = require("axios-mock-adapter");
+import { ANY, NO_ID, mockConfig, reply } from "./mockConfig.js";
 
-const { BASE_URL } = require("./config.common");
-
-const createAxios = ({ url }) => {
-  const axios = Axios.create({ baseURL: urljoin(BASE_URL, url) });
-  const mock = new MockAdapter(axios, { onNoMatch: "passthrough" });
-  mock.onPost("").reply(500);
-  mock.onDelete(/.*/).reply(500);
-  return axios;
-};
-module.exports = () => ({
-  createAxios,
-});
+export default mockConfig([
+  { method: "POST", id: NO_ID, answer: reply(500) },
+  { method: "DELETE", id: ANY, answer: reply(500) },
+]);

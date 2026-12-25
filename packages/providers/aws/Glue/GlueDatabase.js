@@ -1,57 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, unless } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap, unless } from "riocuru";
 
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./GlueCommon");
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name", "CatalogId"]),
-]);
+  pick(["Name", "CatalogId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:database/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:database/${Name}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
+    assignArn({ config })
     //assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+  );
 
 const filterPayload = ({ CatalogId, Tags, ...other }) =>
-  pipe([
-    () => ({ DatabaseInput: other, CatalogId, Tags }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+  pipe(() => ({ DatabaseInput: other, CatalogId, Tags }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueDatabase = () => ({
+export const GlueDatabase = () => ({
   type: "Database",
   package: "glue",
   client: "Glue",
@@ -67,39 +61,39 @@ exports.GlueDatabase = () => ({
   },
   omitProperties: ["CreateTime", "CatalogId", "Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
   ignoreErrorCodes: ["EntityNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        CatalogId: pipe([
+        CatalogId: pipe(
           get("CatalogId"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getDatabase-property
   getById: {
     method: "getDatabase",
@@ -111,47 +105,41 @@ exports.GlueDatabase = () => ({
   getList: {
     method: "getDatabases",
     getParam: "DatabaseList",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createDatabase-property
   create: {
     filterPayload,
     method: "createDatabase",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateDatabase-property
   update: {
     method: "updateDatabase",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
-        defaultsDeep({ Name: payload.name }),
-      ])(),
+        defaultsDeep({ Name: payload.name })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteDatabase-property
   destroy: {
     method: "deleteDatabase",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
+    Tagger
+  ),
+  getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe([
-      () => otherProps,
-      defaultsDeep({
-        // error http 500 when Tags are set
-        //Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+  }) => pipe(() => otherProps)(),
 });

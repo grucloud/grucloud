@@ -1,9 +1,9 @@
-const { pipe, tap, get, not } = require("rubico");
-const { includes } = require("rubico/x");
+import { createRequire } from "node:module";
+import { get, isIn, not, pipe } from "riocuru";
 
-const pkg = require("./package.json");
+const pkg = createRequire(import.meta.url)("./package.json");
 
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   includeGroups: [
     "CloudWatchLogs",
@@ -14,15 +14,10 @@ module.exports = () => ({
     "Route53Resolver",
   ],
 
-  filterTags: pipe([
-    tap((params) => {
-      //assert(true);
-    }),
+  filterTags: pipe(
     get("Key"),
-    (key) =>
-      pipe([
-        () => ["Project", "automation", "Terraform", "Region"],
-        not(includes(key)),
-      ])(),
-  ]),
+    not(isIn(["Project", "automation", "Terraform", "Region"]))
+  ),
 });
+
+export { config as default, config as "module.exports" };

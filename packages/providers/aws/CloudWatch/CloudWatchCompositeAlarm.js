@@ -1,35 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   dependenciesSnsAlarms,
-} = require("./CloudWatchCommon");
+} from "./CloudWatchCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AlarmArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-exports.CloudWatchCompositeAlarm = () => ({
+export const CloudWatchCompositeAlarm = () => ({
   type: "CompositeAlarm",
   package: "cloudwatch",
   client: "CloudWatch",
@@ -51,26 +50,26 @@ exports.CloudWatchCompositeAlarm = () => ({
     "ActionsSuppressedReason",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("AlarmName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AlarmName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AlarmArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     ...dependenciesSnsAlarms,
@@ -81,34 +80,34 @@ exports.CloudWatchCompositeAlarm = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        AlarmActions: pipe([
+        AlarmActions: pipe(
           get("AlarmActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        OKActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        OKActions: pipe(
           get("OKActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        InsufficientDataActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        InsufficientDataActions: pipe(
           get("InsufficientDataActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-      }),
-    ]),
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#describeAlarms-property
   getById: {
     method: "describeAlarms",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AlarmName }) => {
         assert(AlarmName);
       }),
       ({ AlarmName }) => ({
         AlarmNames: [AlarmName],
         AlarmTypes: ["CompositeAlarm"],
-      }),
-    ]),
+      })
+    ),
     getField: "CompositeAlarms",
     decorate,
   },
@@ -122,23 +121,25 @@ exports.CloudWatchCompositeAlarm = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putCompositeAlarm-property
   create: {
     method: "putCompositeAlarm",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putCompositeAlarm-property
   update: {
     method: "putCompositeAlarm",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#deleteAlarms-property
   destroy: {
     method: "deleteAlarms",
-    pickId: pipe([({ AlarmName }) => ({ AlarmNames: [AlarmName] })]),
+    pickId: pipe(({ AlarmName }) => ({ AlarmNames: [AlarmName] })),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -146,10 +147,10 @@ exports.CloudWatchCompositeAlarm = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

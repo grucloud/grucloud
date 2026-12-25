@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53Domains", async function () {
-  it("Domain", () =>
-    pipe([
+describe("Route53Domains", function () {
+  it(
+    "Domain",
+    pipe(
       () => ({
         groupType: "Route53Domains::Domain",
         //livesNotFound: ({ config }) => [{}],
@@ -13,6 +15,7 @@ describe("Route53Domains", async function () {
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

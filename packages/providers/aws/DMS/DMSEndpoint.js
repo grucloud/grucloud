@@ -1,61 +1,57 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
+import assert from "node:assert";
+import {
   assign,
-  or,
-  switchCase,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
   omit,
-} = require("rubico");
-const { defaultsDeep, callProp, when } = require("rubico/x");
+  or,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EndpointArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EndpointArn }) => {
     assert(EndpointArn);
   }),
-  pick(["EndpointArn"]),
-]);
+  pick(["EndpointArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     omit(["ExtraConnectionAttributes"]),
     assign({
-      EndpointType: pipe([get("EndpointType"), callProp("toLowerCase")]),
+      EndpointType: pipe(get("EndpointType"), callProp("toLowerCase")),
     }),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 const envPassword = ({ path, suffix }) => ({
   path: `${path}.Password`,
   suffix,
   rejectEnvironmentVariable: () =>
-    pipe([
-      switchCase([
-        get(path),
-        get(`${path}.SecretsManagerSecretId`),
-        () => true,
-      ]),
-    ]),
+    pipe(switchCase(get(path), get(`${path}.SecretsManagerSecretId`), true)),
 });
 
 const dependenciesDb = ({ dbType, path }) => ({
@@ -63,13 +59,13 @@ const dependenciesDb = ({ dbType, path }) => ({
     type: "Role",
     group: "IAM",
     dependencyId: ({ lives, config }) =>
-      pipe([get(`${path}.SecretsManagerAccessRoleArn`)]),
+      pipe(get(`${path}.SecretsManagerAccessRoleArn`)),
   },
   [`secret${dbType}`]: {
     type: "Secret",
     group: "SecretsManager",
     dependencyId: ({ lives, config }) =>
-      pipe([get(`${path}.SecretsManagerSecretId`)]),
+      pipe(get(`${path}.SecretsManagerSecretId`)),
   },
 });
 
@@ -94,7 +90,7 @@ const assignSecret = ({ secret, settings }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSEndpoint = ({ compare }) => ({
+export const DMSEndpoint = ({ compare }) => ({
   type: "Endpoint",
   package: "database-migration-service",
   client: "DatabaseMigrationService",
@@ -116,33 +112,33 @@ exports.DMSEndpoint = ({ compare }) => ({
     "CertificateArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EndpointIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EndpointIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EndpointArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     {
       path: "Password",
       suffix: "PASSWORD",
       rejectEnvironmentVariable: () =>
-        pipe([
-          or([
+        pipe(
+          or(
             eq(get("EngineName"), "s3"),
             get("DocDbSettings.SecretsManagerSecretId"),
             get("GcpMySQLSettings.SecretsManagerSecretId"),
@@ -153,9 +149,9 @@ exports.DMSEndpoint = ({ compare }) => ({
             get("OracleSettings.SecretsManagerSecretId"),
             get("PostgreSQLSettings.SecretsManagerSecretId"),
             get("RedshiftSettings.SecretsManagerSecretId"),
-            get("SybaseSettings.SecretsManagerSecretId"),
-          ]),
-        ]),
+            get("SybaseSettings.SecretsManagerSecretId")
+          )
+        ),
     },
     envPassword({ path: "DocDbSettings", suffix: "DOCDB_PASSWORD" }),
     envPassword({ path: "GcpMySQLSettings", suffix: "GCPMYSQL_PASSWORD" }),
@@ -174,12 +170,12 @@ exports.DMSEndpoint = ({ compare }) => ({
     certificate: {
       type: "Certificate",
       group: "DMS",
-      dependencyId: ({ lives, config }) => pipe([get("CertificateArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("CertificateArn")),
     },
     iamRoleServiceAccess: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceAccessRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceAccessRoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -190,13 +186,13 @@ exports.DMSEndpoint = ({ compare }) => ({
     ...dependenciesDb({ dbType: "MySQL", path: "MySQLSettings" }),
     ...dependenciesDb({ dbType: "Postgres", path: "PostgreSQLSettings" }),
   },
-  compare: compare({ filterTarget: () => pipe([omit(["Password"])]) }),
+  compare: compare({ filterTarget: () => pipe(omit(["Password"])) }),
   ignoreErrorCodes: ["ResourceNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#getEndpoint-property
   getById: {
     method: "describeEndpoints",
     getField: "Endpoints",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ EndpointArn }) => {
         assert(EndpointArn);
       }),
@@ -207,8 +203,8 @@ exports.DMSEndpoint = ({ compare }) => ({
             Values: [EndpointArn],
           },
         ],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#listEndpoints-property
@@ -221,14 +217,14 @@ exports.DMSEndpoint = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#createEndpoint-property
   create: {
     method: "createEndpoint",
-    pickCreated: ({ payload }) => pipe([get("Endpoint")]),
+    pickCreated: ({ payload }) => pipe(get("Endpoint")),
     shouldRetryOnExceptionMessages: ["is not configured properly.AccessDenied"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#updateEndpoint-property
   update: {
     method: "updateEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteEndpoint-property
   destroy: {
@@ -236,10 +232,12 @@ exports.DMSEndpoint = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -257,7 +255,7 @@ exports.DMSEndpoint = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -291,6 +289,6 @@ exports.DMSEndpoint = ({ compare }) => ({
         iamRole: iamRoleSecretsManagerPostgres,
         settings: "PostgreSQLSettings",
       }),
-      assignSecret({ secret: secretPostgres, settings: "PostgreSQLSettings" }),
-    ])(),
+      assignSecret({ secret: secretPostgres, settings: "PostgreSQLSettings" })
+    )(),
 });

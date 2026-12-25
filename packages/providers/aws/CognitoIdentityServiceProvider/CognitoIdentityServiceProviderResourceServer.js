@@ -1,51 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Identifier, UserPoolId }) => {
     assert(Identifier);
     assert(UserPoolId);
   }),
-  pick(["Identifier", "UserPoolId"]),
-]);
+  pick(["Identifier", "UserPoolId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
-exports.CognitoIdentityServiceProviderResourceServer = () => ({
+export const CognitoIdentityServiceProviderResourceServer = () => ({
   type: "ResourceServer",
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Identifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["UserPoolId"],
   propertiesDefault: {},
   dependencies: {
@@ -54,12 +53,12 @@ exports.CognitoIdentityServiceProviderResourceServer = () => ({
       group: "CognitoIdentityServiceProvider",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("UserPoolId"),
           tap((UserPoolId) => {
             assert(UserPoolId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -72,39 +71,33 @@ exports.CognitoIdentityServiceProviderResourceServer = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listResourceServers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
-            }),
-            ({ Id }) => ({ UserPoolId: Id, MaxResults: 10 }),
-          ]),
-          method: "listResourceServers",
-          getParam: "ResourceServers",
-          config,
-          decorate: () =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          all({ UserPoolId: get("Id"), MaxResults: 10 })
+        ),
+        method: "listResourceServers",
+        getParam: "ResourceServers",
+        config,
+        decorate: () => pipe(getById({})),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createResourceServer-property
   create: {
     method: "createResourceServer",
-    pickCreated: ({ payload }) => pipe([get("ResourceServer")]),
+    pickCreated: ({ payload }) => pipe(get("ResourceServer")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#updateResourceServer-property
   update: {
     method: "updateResourceServer",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteResourceServer-property
   destroy: {
@@ -119,13 +112,13 @@ exports.CognitoIdentityServiceProviderResourceServer = () => ({
     dependencies: { userPool },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(userPool);
       }),
       () => otherProps,
       defaultsDeep({
         UserPoolId: getField(userPool, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

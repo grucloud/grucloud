@@ -1,8 +1,8 @@
-const { pipe, get, tryCatch, assign } = require("rubico");
+import { assign, get, objOf, pipe, tryCatch } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -10,41 +10,39 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.ignoreErrorCodes = ["ResourceNotFoundException"];
+export const ignoreErrorCodes = ["ResourceNotFoundException"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (Tags) => ({ ResourceArn: buildArn(live), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildArn(live), TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );
 
-exports.assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+export const assignTags = ({ endpoint, buildArn }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceArn) => ({
-            ResourceArn,
-          }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => undefined
       ),
-    }),
-  ]);
+    })
+  );

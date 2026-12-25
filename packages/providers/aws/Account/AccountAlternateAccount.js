@@ -1,25 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, pick, map, filter, not } = require("rubico");
-const { isEmpty } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  filterOut,
+  get,
+  isEmpty,
+  map,
+  objOf,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AccountId", "AlternateContactType"]),
   tap(({ AlternateContactType }) => {
     assert(AlternateContactType);
-  }),
-]);
+  })
+);
 
-exports.AccountAlternateAccount = () => ({
+export const AccountAlternateAccount = () => ({
   type: "AlternateAccount",
   package: "account",
   client: "Account",
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   propertiesDefault: {},
   omitProperties: [],
-  inferName: () => pipe([get("AlternateContactType")]),
-  findName: () => pipe([get("AlternateContactType")]),
-  findId: () => pipe([get("AlternateContactType")]),
+  inferName: () => pipe(get("AlternateContactType")),
+  findName: () => pipe(get("AlternateContactType")),
+  findId: () => pipe(get("AlternateContactType")),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Account.html#getAlternateContact-property
   getById: {
     pickId,
@@ -30,12 +39,12 @@ exports.AccountAlternateAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putAlternateContact-property
   create: {
     method: "putAlternateContact",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putAlternateContact-property
   update: {
     method: "putAlternateContact",
-    filterParams: ({ payload }) => pipe([() => payload])(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#deleteAlternateContact-property
   destroy: {
@@ -43,33 +52,28 @@ exports.AccountAlternateAccount = () => ({
     pickId,
   },
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["BILLING", "OPERATIONS", "SECURITY"],
       map(
         tryCatch(
-          pipe([
-            (AlternateContactType) => ({
-              AlternateContactType,
-            }),
-            getById({}),
-          ]),
+          pipe(objOf("AlternateContactType"), getById({})),
           // TODO throw if not  "ResourceNotFoundException" or "AccessDeniedException",
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )
       ),
-      filter(not(isEmpty)),
-    ]),
+      filterOut(isEmpty)
+    ),
   getByName: getByNameCore,
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

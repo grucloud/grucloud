@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./SageMakerCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("JobDefinitionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ JobDefinitionName }) => {
     assert(JobDefinitionName);
   }),
-  pick(["JobDefinitionName"]),
-]);
+  pick(["JobDefinitionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerDataQualityJobDefinition = () => ({
+export const SageMakerDataQualityJobDefinition = () => ({
   type: "DataQualityJobDefinition",
   package: "sagemaker",
   client: "SageMaker",
@@ -48,26 +47,26 @@ exports.SageMakerDataQualityJobDefinition = () => ({
     "RoleArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("JobDefinitionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("JobDefinitionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("JobDefinitionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     kmsKey: {
@@ -117,22 +116,22 @@ exports.SageMakerDataQualityJobDefinition = () => ({
     method: "listDataQualityJobDefinitions",
     getParam: "JobDefinitionSummaries",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         ({ MonitoringJobDefinitionName }) => ({
           JobDefinitionName: MonitoringJobDefinitionName,
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDataQualityJobDefinition-property
   create: {
     method: "createDataQualityJobDefinition",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateDataQualityJobDefinition-property
   update: {
     method: "updateDataQualityJobDefinition",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteDataQualityJobDefinition-property
   destroy: {
@@ -140,10 +139,12 @@ exports.SageMakerDataQualityJobDefinition = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -151,7 +152,7 @@ exports.SageMakerDataQualityJobDefinition = () => ({
     dependencies: { iamRole, kmsKey, kmsKeyVolume, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -181,10 +182,10 @@ exports.SageMakerDataQualityJobDefinition = () => ({
         defaultsDeep({
           NetworkConfig: {
             VpcConfig: {
-              Subnets: pipe([
+              Subnets: pipe(
                 () => subnets,
-                map((subnet) => getField(subnet, "SubnetId")),
-              ])(),
+                map((subnet) => getField(subnet, "SubnetId"))
+              )(),
             },
           },
         })
@@ -194,13 +195,13 @@ exports.SageMakerDataQualityJobDefinition = () => ({
         defaultsDeep({
           NetworkConfig: {
             VpcConfig: {
-              SecurityGroupIds: pipe([
+              SecurityGroupIds: pipe(
                 () => securityGroups,
-                map((securityGroup) => getField(securityGroup, "GroupId")),
-              ])(),
+                map((securityGroup) => getField(securityGroup, "GroupId"))
+              )(),
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

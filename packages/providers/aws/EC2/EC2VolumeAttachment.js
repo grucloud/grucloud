@@ -1,22 +1,33 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, fork } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const findId = () =>
-  pipe([({ VolumeId, InstanceId }) => `${VolumeId}::${InstanceId}`]);
+  pipe(({ VolumeId, InstanceId }) => `${VolumeId}::${InstanceId}`);
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      fork({
-        volume: pipe([
+      all({
+        volume: pipe(
           tap(() => {
             assert(live.VolumeId);
           }),
@@ -26,9 +37,9 @@ const findName =
             type: "Volume",
             group: "EC2",
           }),
-          get("name", live.VolumeId),
-        ]),
-        instance: pipe([
+          get("name", live.VolumeId)
+        ),
+        instance: pipe(
           tap(() => {
             assert(live.InstanceId);
           }),
@@ -38,21 +49,21 @@ const findName =
             type: "Instance",
             group: "EC2",
           }),
-          get("name", live.InstanceId),
-        ]),
+          get("name", live.InstanceId)
+        ),
       }),
-      ({ volume, instance }) => `vol-attachment::${volume}::${instance}`,
-    ])();
+      ({ volume, instance }) => `vol-attachment::${volume}::${instance}`
+    )();
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VolumeAttachment = () => ({
+export const EC2VolumeAttachment = () => ({
   type: "VolumeAttachment",
   package: "ec2",
   client: "EC2",
@@ -75,17 +86,17 @@ exports.EC2VolumeAttachment = () => ({
     },
   },
   compare: compareAws({ getLiveTags: () => [], getTargetTags: () => [] })({
-    filterAll: () => pipe([pick([])]),
+    filterAll: () => pipe(pick([])),
   }),
   inferName: ({ dependenciesSpec: { volume, instance } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(volume);
         assert(instance);
       }),
-      () => `vol-attachment::${volume}::${instance}`,
-    ]),
-  filterLive: () => pipe([pick(["Device", "DeleteOnTermination"])]),
+      () => `vol-attachment::${volume}::${instance}`
+    ),
+  filterLive: () => pipe(pick(["Device", "DeleteOnTermination"])),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getVolumeAttachment-property
   getById: {
     pickId: ({ InstanceId, VolumeId }) => ({
@@ -105,7 +116,7 @@ exports.EC2VolumeAttachment = () => ({
     method: "describeVolumes",
     getField: "Volumes",
     decorate: ({ live: { VolumeId, InstanceId } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(InstanceId);
           assert(VolumeId);
@@ -115,46 +126,43 @@ exports.EC2VolumeAttachment = () => ({
         tap((attachment) => {
           assert(attachment);
         }),
-        defaultsDeep({ VolumeId }),
-      ]),
+        defaultsDeep({ VolumeId })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#listVolumeAttachments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Volume", group: "EC2" },
-          config,
-          decorate: ({
-            name,
-            managedByOther,
-            parent: { VolumeId, Attachments = [] },
-          }) =>
-            pipe([
-              tap((params) => {
-                assert(VolumeId);
-              }),
-              () => undefined,
-              when(
-                () => !managedByOther,
-                pipe([() => Attachments, map(defaultsDeep({ VolumeId }))])
-              ),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Volume", group: "EC2" },
+        config,
+        decorate: ({
+          name,
+          managedByOther,
+          parent: { VolumeId, Attachments = [] },
+        }) =>
+          pipe(
+            tap((params) => {
+              assert(VolumeId);
+            }),
+            () => undefined,
+            when(
+              not(() => managedByOther),
+              pipe(() => Attachments, map(defaultsDeep({ VolumeId })))
+            )
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVolumeAttachment-property
   create: {
     method: "attachVolume",
     isInstanceUp: eq(get("State"), "attached"),
     postCreate: ({ dependencies, lives, resolvedDependencies }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         tap(() =>
           dependencies().volume.getLive({ lives, resolvedDependencies })
-        ),
-      ]),
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVolumeAttachment-property
   destroy: {
@@ -170,7 +178,7 @@ exports.EC2VolumeAttachment = () => ({
     properties = {},
     dependencies: { volume, instance },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(volume, "VolumeAttachment is missing the dependency 'volume'");
         assert(
@@ -182,6 +190,6 @@ exports.EC2VolumeAttachment = () => ({
       defaultsDeep({
         InstanceId: getField(instance, "InstanceId"),
         VolumeId: getField(volume, "VolumeId"),
-      }),
-    ])(),
+      })
+    )(),
 });

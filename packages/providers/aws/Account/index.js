@@ -1,1 +1,1 @@
-module.exports = require("./AccountSpec");
+export { default } from "./AccountSpec.js";

@@ -1,36 +1,46 @@
-const assert = require("assert");
-const { assign, map, pipe, tap, get, eq, pick, omit, or } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./RDSCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./RDSCommon.js";
 
 const ignoreErrorCodes = ["GlobalClusterNotFoundFault"];
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GlobalClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["GlobalClusterIdentifier"]),
   tap(({ GlobalClusterIdentifier }) => {
     assert(GlobalClusterIdentifier);
-  }),
-]);
+  })
+);
 
-exports.RDSGlobalCluster = ({ compare }) => ({
+export const RDSGlobalCluster = ({ compare }) => ({
   type: "GlobalCluster",
   package: "rds",
   client: "RDS",
@@ -61,18 +71,20 @@ exports.RDSGlobalCluster = ({ compare }) => ({
   create: {
     pickCreated: () => get("GlobalCluster"),
     method: "createGlobalCluster",
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   destroy: {
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalSnapshot: true })),
     method: "deleteGlobalCluster",
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -80,10 +92,10 @@ exports.RDSGlobalCluster = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

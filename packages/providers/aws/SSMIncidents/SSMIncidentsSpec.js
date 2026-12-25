@@ -1,30 +1,29 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "SSMIncidents";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-const { SSMIncidentsReplicationSet } = require("./SSMIncidentsReplicationSet");
-const { SSMIncidentsResponsePlan } = require("./SSMIncidentsResponsePlan");
+import { SSMIncidentsReplicationSet } from "./SSMIncidentsReplicationSet.js";
+import { SSMIncidentsResponsePlan } from "./SSMIncidentsResponsePlan.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     SSMIncidentsReplicationSet({}),
     SSMIncidentsResponsePlan({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

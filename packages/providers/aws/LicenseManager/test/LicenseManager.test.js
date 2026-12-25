@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LicenseManager", async function () {
-  it("Association", () =>
-    pipe([
+describe("LicenseManager", function () {
+  it(
+    "Association",
+    pipe(
       () => ({
         groupType: "LicenseManager::Association",
         livesNotFound: ({ config }) => [
@@ -19,10 +21,12 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Grant", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Grant",
+    pipe(
       () => ({
         groupType: "LicenseManager::Grant",
         livesNotFound: ({ config }) => [
@@ -34,10 +38,12 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("GrantAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GrantAccepter",
+    pipe(
       () => ({
         groupType: "LicenseManager::GrantAccepter",
         livesNotFound: ({ config }) => [
@@ -48,10 +54,12 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("License", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "License",
+    pipe(
       () => ({
         groupType: "LicenseManager::License",
         livesNotFound: ({ config }) => [
@@ -63,10 +71,12 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LicenseConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LicenseConfiguration",
+    pipe(
       () => ({
         groupType: "LicenseManager::LicenseConfiguration",
         livesNotFound: ({ config }) => [
@@ -77,6 +87,7 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

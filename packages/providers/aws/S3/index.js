@@ -1,1 +1,1 @@
-module.exports = require("./AwsS3Spec");
+export { default } from "./AwsS3Spec.js";

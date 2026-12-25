@@ -1,60 +1,64 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
+import assert from "node:assert";
+import {
+  all,
+  append,
+  callProp,
+  defaultsDeep,
+  find,
   get,
-  pick,
-  fork,
-  switchCase,
-  any,
   map,
   or,
-} = require("rubico");
-const { defaultsDeep, callProp, prepend, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+  pick,
+  pipe,
+  prepend,
+  some,
+  switchCase,
+  tap,
+} from "riocuru";
+import { getByNameCore, isPartOf } from "@grucloud/core/Common.js";
 
-const { LogGroupNameManagedByOther } = require("./CloudWatchLogsCommon");
+import { LogGroupNameManagedByOther } from "./CloudWatchLogsCommon.js";
 
 const LogStreamNameManagedByOther = [
   "eni-",
   "log_stream_created_by_aws_to_validate_log_delivery_subscriptions",
 ];
-const findId = () => pipe([get("arn")]);
+const findId = () => pipe(get("arn"));
 
-const logGroupNameFromArn = pipe([
+const logGroupNameFromArn = pipe(
   get("arn"),
   callProp("split", ":"),
-  (arr) => arr[6],
-]);
+  (arr) => arr[6]
+);
 
-const logStreamNameFromArn = pipe([
+const logStreamNameFromArn = pipe(
   get("arn"),
   callProp("split", ":"),
   (arr) => arr[8],
   tap((logStreamName) => {
     assert(logStreamName);
-  }),
-]);
+  })
+);
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       ({ logStreamName }) =>
-        pipe([
+        pipe(
           () => LogStreamNameManagedByOther,
-          any((prefix) => logStreamName.includes(prefix)),
-        ])(),
+          some(isPartOf(logStreamName))
+        )(),
       ({ arn }) =>
-        pipe([
+        pipe(
           () => LogGroupNameManagedByOther,
           map(prepend("log-group:")),
-          any((prefix) => arn.includes(prefix)),
-        ])(),
-    ]),
-  ]);
+          some(isPartOf(arn))
+        )()
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
-exports.CloudWatchLogsStream = ({ compare }) => ({
+export const CloudWatchLogsStream = ({ compare }) => ({
   type: "LogStream",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
@@ -64,27 +68,27 @@ exports.CloudWatchLogsStream = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup } }) =>
     ({ logStreamName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(cloudWatchLogGroup);
           assert(logStreamName);
         }),
-        () => `${cloudWatchLogGroup}::${logStreamName}`,
-      ])(),
+        () => `${cloudWatchLogGroup}::${logStreamName}`
+      )(),
   findName:
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         logGroupNameFromArn,
-        (logGroupName) => `${logGroupName}::${live.logStreamName}`,
-      ])(),
+        append(`::${live.logStreamName}`)
+      )(),
   findId,
   ignoreResource: () => () => true,
   compare: compare({
-    filterAll: () => pipe([pick([])]),
+    filterAll: () => pipe(pick([])),
   }),
-  filterLive: () => pipe([pick(["logStreamName"])]),
+  filterLive: () => pipe(pick(["logStreamName"])),
   dependencies: {
     cloudWatchLogGroup: {
       type: "LogGroup",
@@ -93,63 +97,60 @@ exports.CloudWatchLogsStream = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "LogGroup",
               group: "CloudWatchLogs",
             }),
-            find(pipe([({ id }) => live.arn.includes(id)])),
-            get("id"),
-          ])(),
+            find(pipe(({ id }) => live.arn.includes(id))),
+            get("id")
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#describeLogStreams-property
   getById: {
     method: "describeLogStreams",
     getField: "logStreams",
-    pickId: pipe([
-      switchCase([
+    pickId: pipe(
+      switchCase(
         get("arn"),
-        fork({
-          logGroupName: pipe([logGroupNameFromArn]),
-          logStreamNamePrefix: pipe([logStreamNameFromArn]),
+        all({
+          logGroupName: pipe(logGroupNameFromArn),
+          logStreamNamePrefix: pipe(logStreamNameFromArn),
         }),
-        ({ logGroupName, logStreamName }) => ({
-          logGroupName,
-          logStreamNamePrefix: logStreamName,
-        }),
-      ]),
-    ]),
+        all({
+          logGroupName: get("logGroupName"),
+          logStreamNamePrefix: get("logStreamName"),
+        })
+      )
+    ),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "LogGroup", group: "CloudWatchLogs" },
-          pickKey: pipe([pick(["logGroupName"])]),
-          method: "describeLogStreams",
-          getParam: "logStreams",
-          config,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "LogGroup", group: "CloudWatchLogs" },
+        pickKey: pipe(pick(["logGroupName"])),
+        method: "describeLogStreams",
+        getParam: "logStreams",
+        config,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#createLogStream-property
   create: {
     method: "createLogStream",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteLogStream-property
   destroy: {
     method: "deleteLogStream",
-    pickId: pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      fork({
-        logGroupName: pipe([logGroupNameFromArn]),
-        logStreamName: pipe([logStreamNameFromArn]),
-      }),
-    ]),
+    pickId: pipe(
+      all({
+        logGroupName: pipe(logGroupNameFromArn),
+        logStreamName: pipe(logStreamNameFromArn),
+      })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -159,13 +160,13 @@ exports.CloudWatchLogsStream = ({ compare }) => ({
     dependencies: { cloudWatchLogGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cloudWatchLogGroup);
       }),
       () => otherProps,
       defaultsDeep({
         logGroupName: cloudWatchLogGroup.config.logGroupName,
-      }),
-    ])(),
+      })
+    )(),
 });

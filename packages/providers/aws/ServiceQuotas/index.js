@@ -1,1 +1,1 @@
-module.exports = require("./ServiceQuotasSpec");
+export { default } from "./ServiceQuotasSpec.js";

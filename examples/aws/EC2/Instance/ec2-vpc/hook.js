@@ -1,17 +1,17 @@
-const assert = require("assert");
-const path = require("path");
-const { pipe, tap, get, eq, fork, or } = require("rubico");
-const { find, first } = require("rubico/x");
-const Client = require("ssh2").Client;
-const { retryCall } = require("@grucloud/core").Retry;
+import assert from "node:assert";
+import path from "node:path";
+import { eq, find, first, get, pipe, tap } from "riocuru";
+import ssh2 from "ssh2";
+import { readFileSync } from "node:fs";
+import { retryCall } from "@grucloud/core/Retry.js";
 
 //TODO keyPairName variable
 const readPrivateKey = () =>
-  require("fs").readFileSync(path.resolve(__dirname, "kp-ec2-vpc.pem"));
+  readFileSync(path.resolve(import.meta.dirname, "kp-ec2-vpc.pem"));
 
 const testSsh = ({ host, username = "ec2-user" }) =>
   new Promise((resolve, reject) => {
-    const conn = new Client();
+    const conn = new ssh2.Client();
     conn
       .on("ready", function () {
         //console.log(`ssh to ${host} ok`);
@@ -32,7 +32,7 @@ const testSsh = ({ host, username = "ec2-user" }) =>
   });
 
 const getIpAddress = ({ provider }) =>
-  pipe([
+  pipe(
     () => ({ options: { types: ["EC2::Instance"] } }),
     provider.listLives,
     get("results"),
@@ -42,16 +42,16 @@ const getIpAddress = ({ provider }) =>
     get("live.PublicIpAddress"),
     tap((PublicIpAddress) => {
       assert(PublicIpAddress);
-    }),
-  ])();
+    })
+  )();
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   return {
     onDeployed: {
-      init: pipe([
+      init: pipe(
         () => getIpAddress({ provider }),
-        (PublicIpAddress) => ({ PublicIpAddress }),
-      ]),
+        (PublicIpAddress) => ({ PublicIpAddress })
+      ),
       actions: [
         {
           name: "SSH",
@@ -79,3 +79,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

@@ -1,43 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, callProp, when, identity, last } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  last,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ComprehendCommon");
+import { Tagger, assignTags } from "./ComprehendCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DocumentClassifierArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DocumentClassifierArn }) => {
     assert(DocumentClassifierArn);
   }),
-  pick(["DocumentClassifierArn"]),
-]);
+  pick(["DocumentClassifierArn"])
+);
 
 // TODO ModelPolicy
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      DocumentClassifierName: pipe([
+      DocumentClassifierName: pipe(
         get("DocumentClassifierArn"),
         callProp("split", "document-classifier/"),
-        last,
-      ]),
+        last
+      ),
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html
-exports.ComprehendDocumentClassifier = () => ({
+export const ComprehendDocumentClassifier = () => ({
   type: "DocumentClassifier",
   package: "comprehend",
   client: "Comprehend",
@@ -58,26 +69,26 @@ exports.ComprehendDocumentClassifier = () => ({
     "VpcConfig",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKeyModel: {
@@ -113,13 +124,13 @@ exports.ComprehendDocumentClassifier = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("DataAccessRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DataAccessRoleArn")),
     },
     s3BucketInput: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InputDataConfig.S3Uri", ""),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -127,14 +138,14 @@ exports.ComprehendDocumentClassifier = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3BucketOutput: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("OutputDataConfig.S3Uri", ""),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -142,8 +153,8 @@ exports.ComprehendDocumentClassifier = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#getDocumentClassifier-property
@@ -157,19 +168,19 @@ exports.ComprehendDocumentClassifier = () => ({
   getList: {
     method: "listDocumentClassifiers",
     getParam: "DocumentClassifierPropertiesList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#createDocumentClassifier-property
   create: {
     method: "createDocumentClassifier",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#updateDocumentClassifier-property
   update: {
     method: "updateDocumentClassifier",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#deleteDocumentClassifier-property
   destroy: {
@@ -177,10 +188,12 @@ exports.ComprehendDocumentClassifier = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -195,7 +208,7 @@ exports.ComprehendDocumentClassifier = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
       }),
@@ -226,10 +239,10 @@ exports.ComprehendDocumentClassifier = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            Subnets: pipe([
+            Subnets: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -237,12 +250,12 @@ exports.ComprehendDocumentClassifier = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,19 +1,23 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudHSMV2", async function () {
-  it("Cluster", () =>
-    pipe([
+describe("CloudHSMV2", function () {
+  it(
+    "Cluster",
+    pipe(
       () => ({
         groupType: "CloudHSMV2::Cluster",
         livesNotFound: ({ config }) => [{ ClusterId: "cluster-igklspoyj5v" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Hsm", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Hsm",
+    pipe(
       () => ({
         groupType: "CloudHSMV2::Hsm",
         livesNotFound: ({ config }) => [
@@ -21,6 +25,7 @@ describe("CloudHSMV2", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

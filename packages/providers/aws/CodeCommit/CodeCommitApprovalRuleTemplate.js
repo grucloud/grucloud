@@ -1,40 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ approvalRuleTemplateName }) => {
     assert(approvalRuleTemplateName);
   }),
-  pick(["approvalRuleTemplateName"]),
-]);
+  pick(["approvalRuleTemplateName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      approvalRuleTemplateContent: pipe([
+      approvalRuleTemplateContent: pipe(
         get("approvalRuleTemplateContent"),
-        JSON.parse,
-      ]),
-    }),
-  ]);
+        JSON.parse
+      ),
+    })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   assign({
-    approvalRuleTemplateContent: pipe([
+    approvalRuleTemplateContent: pipe(
       get("approvalRuleTemplateContent"),
-      JSON.stringify,
-    ]),
-  }),
-]);
+      JSON.stringify
+    ),
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html
-exports.CodeCommitApprovalRuleTemplate = () => ({
+export const CodeCommitApprovalRuleTemplate = () => ({
   type: "ApprovalRuleTemplate",
   package: "codecommit",
   client: "CodeCommit",
@@ -47,26 +46,26 @@ exports.CodeCommitApprovalRuleTemplate = () => ({
     "lastModifiedUser",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("approvalRuleTemplateName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("approvalRuleTemplateName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("approvalRuleTemplateName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ApprovalRuleTemplateDoesNotExistException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getApprovalRuleTemplate-property
   getById: {
@@ -79,31 +78,27 @@ exports.CodeCommitApprovalRuleTemplate = () => ({
   getList: {
     method: "listApprovalRuleTemplates",
     getParam: "approvalRuleTemplateNames",
-    decorate: ({ getById }) =>
-      pipe([
-        (approvalRuleTemplateName) => ({ approvalRuleTemplateName }),
-        getById,
-      ]),
+    decorate: ({ getById }) => pipe(objOf("approvalRuleTemplateName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#createApprovalRuleTemplate-property
   create: {
     filterPayload,
     method: "createApprovalRuleTemplate",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#updateApprovalRuleTemplate-property
   update: {
     method: "updateApprovalRuleTemplate",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
         ({ approvalRuleTemplateContent, ...other }) => ({
           newRuleContent: approvalRuleTemplateContent,
           ...other,
         }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#deleteApprovalRuleTemplate-property
   destroy: {
@@ -117,5 +112,5 @@ exports.CodeCommitApprovalRuleTemplate = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

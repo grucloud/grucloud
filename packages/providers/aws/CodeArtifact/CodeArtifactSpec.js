@@ -1,18 +1,13 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { CodeArtifactDomain } = require("./CodeArtifactDomain");
-const {
-  CodeArtifactDomainPermissionsPolicy,
-} = require("./CodeArtifactDomainPermissionsPolicy");
-const { CodeArtifactRepository } = require("./CodeArtifactRepository");
-const {
-  CodeArtifactRepositoryPermissionsPolicy,
-} = require("./CodeArtifactRepositoryPermissionsPolicy");
+import { compareAws } from "../AwsCommon.js";
+import { CodeArtifactDomain } from "./CodeArtifactDomain.js";
+import { CodeArtifactDomainPermissionsPolicy } from "./CodeArtifactDomainPermissionsPolicy.js";
+import { CodeArtifactRepository } from "./CodeArtifactRepository.js";
+import { CodeArtifactRepositoryPermissionsPolicy } from "./CodeArtifactRepositoryPermissionsPolicy.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
 
@@ -25,7 +20,7 @@ const compare = compareAws({
   key: "key",
 });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     CodeArtifactDomain({ compare }),
@@ -34,13 +29,13 @@ module.exports = pipe([
     CodeArtifactRepositoryPermissionsPolicy({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

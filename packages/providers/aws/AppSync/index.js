@@ -1,1 +1,1 @@
-module.exports = require("./AppSyncSpec");
+export { default } from "./AppSyncSpec.js";

@@ -1,1 +1,1 @@
-module.exports = require("./SyntheticsSpec");
+export { default } from "./SyntheticsSpec.js";

@@ -1,27 +1,27 @@
-const assert = require("assert");
-const { pipe, assign, map, tap, omit, set, get } = require("rubico");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { compareGoogle } = require("../../GoogleCommon");
+import assert from "node:assert";
+import { assign, get, map, omit, pipe, set, tap } from "riocuru";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { compareGoogle } from "../../GoogleCommon.js";
 
-const { GcpRunService } = require("./GcpRunService");
-const { GcpRunServiceIamMember } = require("./GcpRunServiceIamMember");
+import { GcpRunService } from "./GcpRunService.js";
+import { GcpRunServiceIamMember } from "./GcpRunServiceIamMember.js";
 
 const GROUP = "run";
 
-module.exports = () =>
-  map(assign({ group: () => GROUP }))([
+export default pipe(
+  () => [
     {
       type: "Service",
       Client: GcpRunService,
       inferName: () =>
-        pipe([
+        pipe(
           get("metadata.name"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
       filterLive: () =>
-        pipe([
+        pipe(
           omit(["metadata.uid"]),
           omit(["metadata.namespace"]),
           omit(["metadata.selfLink"]),
@@ -51,22 +51,20 @@ module.exports = () =>
           ]),
 
           omit(["status"]),
-          omitIfEmpty(["metadata.labels"]),
+          omitIfEmpty(["metadata.labels"])
           // set(
           //   "spec.template.spec.serviceAccountName",
           //   () => () =>
           //     "`${config.projectNumber()}-compute@developer.gserviceaccount.com`"
           // ),
-        ]),
+        ),
       compare: compareGoogle({
         filterLive: () =>
-          pipe([
-            omit([
-              "metadata.annotations",
-              "policy.etag",
-              "status",
-              ["metadata", "labels", "cloud.googleapis.com/location"],
-            ]),
+          omit([
+            "metadata.annotations",
+            "policy.etag",
+            "status",
+            ["metadata", "labels", "cloud.googleapis.com/location"],
           ]),
       }),
     },
@@ -79,20 +77,22 @@ module.exports = () =>
       inferName:
         ({ dependenciesSpec: { service } }) =>
         ({ location }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(service);
               assert(location);
             }),
-            () => `${service}::${location}`,
-          ])(),
+            () => `${service}::${location}`
+          )(),
       filterLive: () =>
-        pipe([
+        pipe(
           omit(["policy.etag", "service"]),
-          set("location", () => () => "config.region"),
-        ]),
+          set("location", () => () => "config.region")
+        ),
       compare: compareGoogle({
-        filterLive: () => pipe([omit(["policy.etag"])]),
+        filterLive: () => omit(["policy.etag"]),
       }),
     },
-  ]);
+  ],
+  map(assign({ group: () => GROUP }))
+);

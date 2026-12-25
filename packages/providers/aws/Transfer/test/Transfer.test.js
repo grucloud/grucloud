@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Transfer", async function () {
-  it("Access", () =>
-    pipe([
+describe("Transfer", function () {
+  it(
+    "Access",
+    pipe(
       () => ({
         groupType: "Transfer::Access",
         livesNotFound: ({ config }) => [
@@ -15,32 +17,39 @@ describe("Transfer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Server", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Server",
+    pipe(
       () => ({
         groupType: "Transfer::Server",
         livesNotFound: ({ config }) => [{ ServerId: "s-dc21f45ec5764e801" }],
       }),
-      awsResourceTest,
-    ])());
-  it("User", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "User",
+    pipe(
       () => ({
         groupType: "Transfer::User",
         livesNotFound: ({ config }) => [
           { ServerId: "s-dc21f45ec5764e801", UserName: "123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Workflow", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Workflow",
+    pipe(
       () => ({
         groupType: "Transfer::Workflow",
         livesNotFound: ({ config }) => [{ WorkflowId: "w-01234567891234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

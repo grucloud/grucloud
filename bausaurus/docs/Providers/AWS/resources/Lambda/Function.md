@@ -66,7 +66,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "lambda-hello-world",
         Handler: "helloworld.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: () => ({
@@ -87,25 +87,24 @@ exports.createResources = () => [
 - [EFS simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/EFS/efs-simple)
 - [Firehose stream](https://github.com/grucloud/grucloud/blob/main/examples/aws/Firehose/firehose-delivery-stream)
 - [Kinesis stream](https://github.com/grucloud/grucloud/blob/main/examples/aws/Kinesis/kinesis-stream)
-- [serverless-patterns apigw-http-api-eventbridge](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-http-api-eventbridge)
-- [serverless-patterns apigw-websocket-api-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-websocket-api-lambda)
-- [serverless-patterns cdk-lambda-appsync](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/cdk-lambda-appsync)
-- [serverless-patterns cdk-vpc-lambda-sfn](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/cdk-vpc-lambda-sfn)
-- [serverless-patterns cognito-httpapi](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/cognito-httpapi)
-- [serverless-patterns lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda)
-- [serverless-patterns lambda-aurora-serverless](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-aurora-serverless)
-- [serverless-patterns lambda-cloudwatch](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-cloudwatch)
-- [serverless-patterns lambda-dynamodb](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-dynamodb)
-- [serverless-patterns lambda-layer-terraform](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-layer-terraform)
-- [serverless-patterns lambda-s3](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-s3)
-- [serverless-patterns lambda-ssm-parameter](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/lambda-ssm-parameter)
-- [serverless-patterns sfn-apigw](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/sfn-apigw)
-- [serverless-patterns sns-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/sns-lambda)
-- [serverless-patterns sqs-lambda-terraform-python](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/sqs-lambda-terraform-python)
-- [serverless-patterns step-functions-lambda-terraform](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/step-functions-lambda-terraform)
-- [serverless-patterns systems-manager-automation-to-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/systems-manager-automation-to-lambda)
-- [serverless-patterns ta-eventbridge-lambda-s3](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/ta-eventbridge-lambda-s3)
-- [lambda triggered by a write to an S3 Bucket](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/xray-lambdalayers-cdk-python)
+- [serverless-patterns apigw-http-api-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-http-api-eventbridge)
+- [serverless-patterns apigw-websocket-api-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-websocket-api-lambda)
+- [serverless-patterns cdk-lambda-appsync](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/cdk-lambda-appsync)
+- [serverless-patterns cdk-vpc-lambda-sfn](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/cdk-vpc-lambda-sfn)
+- [serverless-patterns cognito-httpapi](https://github.com/grucloud/grucloud/tree/main/examples/aws/CognitoIdentity/cognito-httpapi)
+- [serverless-patterns lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda)
+- [serverless-patterns lambda-aurora-serverless](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/lambda-aurora-serverless)
+- [serverless-patterns lambda-cloudwatch](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-cloudwatch)
+- [serverless-patterns lambda-dynamodb](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-dynamodb)
+- [serverless-patterns lambda-layer-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-layer-terraform)
+- [serverless-patterns lambda-s3](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-s3)
+- [serverless-patterns lambda-ssm-parameter](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-ssm-parameter)
+- [serverless-patterns sfn-apigw](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-apigw)
+- [serverless-patterns sns-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sns-lambda)
+- [serverless-patterns sqs-lambda-terraform-python](https://github.com/grucloud/grucloud/tree/main/examples/aws/SQS/sqs-lambda-terraform-python)
+- [serverless-patterns step-functions-lambda-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/step-function-lambda-terraform)
+- [serverless-patterns systems-manager-automation-to-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/SSM/systems-manager-automation-to-lambda)
+- [lambda triggered by a write to an S3 Bucket](https://github.com/grucloud/grucloud/tree/main/examples/aws/XRay/xray-lambdalayers-cdk-python)
 
 ## Properties
 

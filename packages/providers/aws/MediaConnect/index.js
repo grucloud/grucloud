@@ -1,1 +1,1 @@
-module.exports = require("./MediaConnectSpec");
+export { default } from "./MediaConnectSpec.js";

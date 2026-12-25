@@ -1,57 +1,56 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ActionTargetArn }) => {
     assert(ActionTargetArn);
   }),
-  pick(["ActionTargetArn"]),
-]);
+  pick(["ActionTargetArn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubActionTarget = () => ({
+export const SecurityHubActionTarget = () => ({
   type: "ActionTarget",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
   omitProperties: ["ActionTargetArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ActionTargetArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
@@ -59,14 +58,14 @@ exports.SecurityHubActionTarget = () => ({
   getById: {
     method: "describeActionTargets",
     getField: "ActionTargets",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ActionTargetArn }) => {
         assert(ActionTargetArn);
       }),
       ({ ActionTargetArn }) => ({
         ActionTargetArns: [ActionTargetArn],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listActionTargets-property
@@ -78,17 +77,17 @@ exports.SecurityHubActionTarget = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createActionTarget-property
   create: {
     method: "createActionTarget",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateActionTarget-property
   update: {
     method: "updateActionTarget",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteActionTarget-property
   destroy: {
@@ -102,5 +101,5 @@ exports.SecurityHubActionTarget = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

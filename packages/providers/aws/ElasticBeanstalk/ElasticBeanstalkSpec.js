@@ -1,23 +1,16 @@
-const assert = require("assert");
-const { tap, pipe, map, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const {
-  ElasticBeanstalkApplication,
-} = require("./ElasticBeanstalkApplication");
-const {
-  ElasticBeanstalkApplicationVersion,
-} = require("./ElasticBeanstalkApplicationVersion");
-const {
-  ElasticBeanstalkEnvironment,
-} = require("./ElasticBeanstalkEnvironment");
+import { compareAws } from "../AwsCommon.js";
+import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
+import { ElasticBeanstalkApplicationVersion } from "./ElasticBeanstalkApplicationVersion.js";
+import { ElasticBeanstalkEnvironment } from "./ElasticBeanstalkEnvironment.js";
 
 const GROUP = "ElasticBeanstalk";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     {
       type: "Application",
@@ -53,7 +46,7 @@ module.exports = pipe([
       inferName:
         ({ dependenciesSpec: { application } }) =>
         ({ VersionLabel }) =>
-          pipe([() => `${application}::${VersionLabel}`])(),
+          pipe(() => `${application}::${VersionLabel}`)(),
       propertiesDefault: {},
       dependencies: {
         application: {
@@ -88,12 +81,12 @@ module.exports = pipe([
       inferName:
         ({ dependenciesSpec: { application } }) =>
         ({ EnvironmentName }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(application);
             }),
-            () => `${application}::${EnvironmentName}`,
-          ])(),
+            () => `${application}::${EnvironmentName}`
+          )(),
       propertiesDefault: { AbortableOperationInProgress: false },
       dependencies: {
         application: {
@@ -111,5 +104,5 @@ module.exports = pipe([
       compare: compare({}),
       tagsKey,
     })
-  ),
-]);
+  )
+);

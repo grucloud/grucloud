@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53TrafficPolicyInstance = () => ({
+export const Route53TrafficPolicyInstance = () => ({
   type: "TrafficPolicyInstance",
   package: "route-53",
   client: "Route53",
@@ -29,18 +28,18 @@ exports.Route53TrafficPolicyInstance = () => ({
   inferName:
     ({ dependenciesSpec: { hostedZone } }) =>
     ({ Name, TrafficPolicyType }) =>
-      pipe([
+      pipe(
         tap((Name) => {
           assert(hostedZone);
           assert(Name);
           assert(TrafficPolicyType);
         }),
-        () => `${hostedZone}::${TrafficPolicyType}::${Name}`,
-      ])(),
+        () => `${hostedZone}::${TrafficPolicyType}::${Name}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(config);
           assert(live.HostedZoneId);
@@ -61,15 +60,15 @@ exports.Route53TrafficPolicyInstance = () => ({
         append(`::`),
         append(live.TrafficPolicyType),
         append(`::`),
-        append(live.Name),
-      ])(),
+        append(live.Name)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchTrafficPolicyInstance"],
   dependencies: {
     hostedZone: {
@@ -77,12 +76,12 @@ exports.Route53TrafficPolicyInstance = () => ({
       group: "Route53",
       // TODO parent for list only
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("HostedZoneId")]),
+      dependencyId: ({ lives, config }) => pipe(get("HostedZoneId")),
     },
     trafficPolicy: {
       type: "TrafficPolicy",
       group: "Route53",
-      dependencyId: ({ lives, config }) => pipe([get("TrafficPolicyId")]),
+      dependencyId: ({ lives, config }) => pipe(get("TrafficPolicyId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getTrafficPolicyInstance-property
@@ -101,7 +100,7 @@ exports.Route53TrafficPolicyInstance = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicyInstance-property
   create: {
     method: "createTrafficPolicyInstance",
-    pickCreated: ({ payload }) => pipe([get("TrafficPolicyInstance")]),
+    pickCreated: ({ payload }) => pipe(get("TrafficPolicyInstance")),
     // State == Applied
     // Failed
   },
@@ -109,11 +108,11 @@ exports.Route53TrafficPolicyInstance = () => ({
   update: {
     method: "updateTrafficPolicyInstance",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         pick(["TTL", "TrafficPolicyId", "TrafficPolicyVersion"]),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteTrafficPolicyInstance-property
   destroy: {
@@ -125,7 +124,7 @@ exports.Route53TrafficPolicyInstance = () => ({
     properties: { ...otherProps },
     dependencies: { hostedZone, trafficPolicy },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(trafficPolicy);
         assert(hostedZone);
@@ -135,6 +134,6 @@ exports.Route53TrafficPolicyInstance = () => ({
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
         TrafficPolicyId: getField(trafficPolicy, "Id"),
         TrafficPolicyVersion: getField(trafficPolicy, "Version"),
-      }),
-    ])(),
+      })
+    )(),
 });

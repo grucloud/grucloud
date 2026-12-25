@@ -1,32 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map, assign } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  when,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { envVarName } = require("@grucloud/core/generatorUtils");
-const { deepOmit } = require("@grucloud/core/utils/deepOmit");
+import { envVarName } from "@grucloud/core/generatorUtils.js";
+import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
-const { Tagger } = require("./MQCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./MQCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("BrokerArn");
 
-const pickId = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  pick(["BrokerId"]),
-]);
+const pickId = pipe(pick(["BrokerId"]));
 
-exports.MQBroker = ({ compare }) => ({
+export const MQBroker = ({ compare }) => ({
   type: "Broker",
   package: "mq",
   client: "Mq",
   inferName: () => get("BrokerName"),
-  findName: () => pipe([get("BrokerName")]),
-  findId: () => pipe([get("BrokerArn")]),
+  findName: () => pipe(get("BrokerName")),
+  findId: () => pipe(get("BrokerArn")),
   omitProperties: [
     "ActionsRequired",
     "BrokerArn",
@@ -45,7 +48,7 @@ exports.MQBroker = ({ compare }) => ({
     configuration: {
       type: "Configuration",
       group: "MQ",
-      dependencyId: ({ lives, config }) => pipe([get("Configuration.Id")]),
+      dependencyId: ({ lives, config }) => pipe(get("Configuration.Id")),
     },
     kmsKey: {
       type: "Key",
@@ -79,7 +82,7 @@ exports.MQBroker = ({ compare }) => ({
     },
   },
   compare: compare({
-    filterTarget: () => pipe([deepOmit(["Users[].Password"])]),
+    filterTarget: () => pipe(deepOmit(["Users[].Password"])),
   }),
   environmentVariables: [
     {
@@ -93,28 +96,28 @@ exports.MQBroker = ({ compare }) => ({
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         assign({
-          Users: pipe([
+          Users: pipe(
             get("Users"),
-            map.withIndex((user, index) =>
-              pipe([
+            map((user, index) =>
+              pipe(
                 () => user,
                 assign({
-                  Password: pipe([
+                  Password: pipe(
                     () => () =>
                       `JSON.parse(process.env.${envVarName({
                         name: live.BrokerName,
                         suffix: `PASSWORD`,
-                      })})[${index}]`,
-                  ]),
-                }),
-              ])()
-            ),
-          ]),
-        }),
-      ])(),
+                      })})[${index}]`
+                  ),
+                })
+              )()
+            )
+          ),
+        })
+      )(),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#describeBroker-property
   getById: {
@@ -123,7 +126,7 @@ exports.MQBroker = ({ compare }) => ({
     decorate:
       ({ endpoint }) =>
       (live) =>
-        pipe([
+        pipe(
           () => live,
           ({ Configurations = {}, ...other }) => ({
             Configuration: Configurations.Current,
@@ -132,21 +135,21 @@ exports.MQBroker = ({ compare }) => ({
           when(
             eq(get("EngineType"), "ActiveMQ"),
             assign({
-              Users: pipe([
+              Users: pipe(
                 () => live,
                 pick(["BrokerId"]),
                 endpoint().listUsers,
-                get("Users"),
-              ]),
+                get("Users")
+              ),
             })
-          ),
-        ])(),
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listBrokers-property
   getList: {
     method: "listBrokers",
     getParam: "BrokerSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#createBroker-property
   create: {
@@ -160,7 +163,7 @@ exports.MQBroker = ({ compare }) => ({
   update: {
     method: "updateBroker",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ BrokerId: live.BrokerId })])(),
+      pipe(() => payload, defaultsDeep({ BrokerId: live.BrokerId }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#deleteBroker-property
   destroy: {
@@ -168,10 +171,12 @@ exports.MQBroker = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -186,7 +191,7 @@ exports.MQBroker = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -200,20 +205,20 @@ exports.MQBroker = ({ compare }) => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: pipe([
+          SecurityGroups: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./LightsailCommon");
+import { Tagger } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("keyPairName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ keyPairName }) => {
     assert(keyPairName);
   }),
-  pick(["keyPairName"]),
-]);
+  pick(["keyPairName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ name }) => {
       assert(name);
       assert(endpoint);
@@ -30,11 +29,11 @@ const decorate = ({ endpoint }) =>
     ({ name, ...other }) => ({
       keyPairName: name,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailKeyPair = () => ({
+export const LightsailKeyPair = () => ({
   type: "KeyPair",
   package: "lightsail",
   client: "Lightsail",
@@ -49,25 +48,27 @@ exports.LightsailKeyPair = () => ({
   ],
   inferName: () => get("keyPairName"),
   findName: () =>
-    pipe([
+    pipe(
       get("keyPairName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("keyPairName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ keyPairName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ keyPairName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -75,7 +76,7 @@ exports.LightsailKeyPair = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -86,8 +87,8 @@ exports.LightsailKeyPair = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getKeyPair-property
   getById: {
@@ -105,7 +106,7 @@ exports.LightsailKeyPair = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createKeyPair-property
   create: {
     method: "createKeyPair",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteKeyPair-property
   destroy: {

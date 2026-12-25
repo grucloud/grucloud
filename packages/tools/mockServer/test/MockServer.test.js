@@ -1,81 +1,96 @@
-const assert = require("assert");
-const { MockServer } = require("../MockServer");
-const Axios = require("axios");
-const { map, pipe, tap, tryCatch } = require("rubico");
+import assert from "node:assert";
+import { after, before, describe, it } from "node:test";
+import { MockServer, portDefault } from "../MockServer.js";
+import { callProp, eq, first, get, map, pipe, prepend, tap } from "riocuru";
 
-const { portDefault } = require("../MockServer");
 assert(portDefault);
+
+const baseURL = `http://localhost:${portDefault}`;
+
+const request = (method) => (route) =>
+  fetch(`${baseURL}${route}`, {
+    method,
+    headers: { "content-type": "application/json" },
+    ...(eq(method, "POST")() && { body: JSON.stringify({}) }),
+  });
 
 describe("MockServer", function () {
   const routes = ["/compute/", "/address/"];
   const mockServer = MockServer({ portDefault, routes });
-  const axios = Axios.create({ baseURL: `http://localhost:${portDefault}` });
 
-  before(async function () {
-    await mockServer.stop();
-    await mockServer.start();
-  });
+  before(
+    pipe(
+      () => mockServer.stop(),
+      () => mockServer.start()
+    )
+  );
 
-  after(async function () {
-    await mockServer.stop();
-  });
-  it("get 404 ", async () => {
-    await map(
-      async (route) =>
-        await tryCatch(
-          async (id) => {
-            await axios.get(`${route}/aaaaaaaaa`);
-            assert(false);
-          },
-          (error) => {
-            assert.equal(error.response.status, 404);
+  after(() => mockServer.stop());
+  it("get 404 ", () =>
+    pipe(
+      routes,
+      map((route) =>
+        pipe(
+          () => `${route}/aaaaaaaaa`,
+          request("GET"),
+          (res) => {
+            assert.equal(res.status, 404);
           }
         )()
-    )(routes);
-  });
-  it("e2e", async () => {
-    await map(async (route) =>
-      pipe([
-        // Create
-        (route) => axios.post(route, {}),
-        (result) => {
-          assert.equal(result.status, 200);
-          assert(result.data.id);
-          return result.data.id;
-        },
-        (id) =>
-          pipe([
-            (id) => axios.get(`${route}/${id}`),
-            (result) => {
-              assert.equal(result.status, 200);
-              assert(result.data.id);
-            },
-            // Get All
-            () => axios.get(route),
-            (result) => {
-              assert.equal(result.status, 200);
-              const { data } = result;
-              assert(data);
-              return data[0].id;
-            },
-            // Delete
-            (id) => axios.delete(`${route}/${id}`),
-            tap((result) => {
-              assert.equal(result.status, 200);
-            }),
-            // Delete again
-            () =>
-              tryCatch(
-                async (id) => {
-                  await axios.delete(`${route}/${id}`);
-                  assert(false);
-                },
-                (error) => {
-                  assert.equal(error.response.status, 404);
-                }
-              )(id),
-          ])(id),
-      ])(route)
-    )(routes);
-  });
+      )
+    ));
+  it("e2e", () =>
+    pipe(
+      routes,
+      map((route) =>
+        pipe(
+          route,
+          request("POST"),
+          tap((res) => {
+            assert.equal(res.status, 200);
+          }),
+          callProp("json"),
+          tap((data) => {
+            assert(data.id);
+          }),
+          get("id"),
+          (id) =>
+            pipe(
+              id,
+              prepend(`${route}/`),
+              request("GET"),
+              tap((res) => {
+                assert.equal(res.status, 200);
+              }),
+              callProp("json"),
+              (data) => {
+                assert(data.id);
+              },
+              // Get All
+              () => route,
+              request("GET"),
+              tap((res) => {
+                assert.equal(res.status, 200);
+              }),
+              callProp("json"),
+              tap((data) => {
+                assert(data);
+              }),
+              first,
+              get("id"),
+              // Delete
+              prepend(`${route}/`),
+              request("DELETE"),
+              tap((res) => {
+                assert.equal(res.status, 200);
+              }),
+              // Delete again
+              () =>
+                pipe(id, prepend(`${route}/`), request("DELETE"), (res) => {
+                  assert.equal(res.status, 404);
+                })
+            )
+        )
+      )
+    ));
 });

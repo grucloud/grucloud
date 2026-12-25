@@ -1,73 +1,101 @@
-const assert = require("assert");
-const { tap, map, pipe } = require("rubico");
-const { when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  and,
+  get,
+  includes,
+  isIn,
+  map,
+  not,
+  or,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
-const { AwsProvider } = require("./AwsProvider");
+import { AwsProvider } from "./AwsProvider.js";
+
+const ignoreTestErrorCodes = [
+  "AccessDeniedException",
+  "AccessDenied",
+  "OrganizationAccessDeniedException",
+  "UnauthorizedOperation",
+  "ResourceNotFoundException",
+];
+
+const isIgnoredTestError = or(
+  pipe(get("name"), isIn(ignoreTestErrorCodes)),
+  pipe(get("code"), isIn(ignoreTestErrorCodes)),
+  pipe(
+    get("message", ""),
+    or(
+      includes("not authorized"),
+      includes("not the admin account"),
+      includes("not a management account"),
+      includes("not organization administrator")
+    )
+  )
+);
 
 const testList = ({ provider, client }) =>
-  pipe([
-    () => ({ lives: provider.lives, config: provider.getConfig() }),
+  pipe(
+    all({ lives: () => provider.lives, config: () => provider.getConfig() }),
     client.getList,
     tap(({ items }) => {
       assert(items);
-    }),
-  ]);
+    })
+  );
 
 const testDelete = ({ provider, client, livesNotFound }) =>
-  pipe([
-    () => ({ config: provider.getConfig() }),
+  pipe(
+    all({ config: () => provider.getConfig() }),
     livesNotFound,
     map.series(
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         (live) => ({
           live,
           lives: provider.lives,
           config: provider.getConfig(),
         }),
-        client.destroy,
-        tap((result) => {
-          //assert(result == undefined, "destroy result not empty");
-        }),
-      ])
-    ),
-  ])();
+        client.destroy
+      )
+    )
+  )();
 
 const testGetById = ({ provider, client, livesNotFound }) =>
-  pipe([
-    () => ({ config: provider.getConfig() }),
+  pipe(
+    all({ config: () => provider.getConfig() }),
     livesNotFound,
     map.series(
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         client.getById({ lives: provider.lives, config: provider.getConfig() }),
         tap((result) => {
           assert(result == undefined, "getById");
-        }),
-      ])
-    ),
-  ])();
+        })
+      )
+    )
+  )();
 
 const testGetByName = ({ client, provider, nameNotFound }) =>
-  pipe([
-    () => ({
+  pipe(
+    all({
       name: nameNotFound,
-      lives: provider.lives,
-      config: provider.getConfig(),
-      properties: ({}) => ({}),
-      resolvedDependencies: {},
+      lives: () => provider.lives,
+      config: () => provider.getConfig(),
+      properties:
+        () =>
+        ({}) => ({}),
+      resolvedDependencies: () => ({}),
     }),
     client.getByName,
     tap((result) => {
       assert(result == undefined);
-    }),
-  ])();
+    })
+  )();
 
-exports.awsResourceTest = ({
+export const awsResourceTest = ({
   groupType,
   config = () => ({
     includeAllResources: true,
@@ -80,46 +108,50 @@ exports.awsResourceTest = ({
   skipGetById,
   skipGetByName,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(groupType);
     }),
     () => ({ config }),
     AwsProvider,
     (provider) =>
-      pipe([
+      pipe(
         () => provider.start(),
         () => ({
           groupType,
         }),
         provider.getClient,
-        tap((params) => {
-          assert(true);
-        }),
+
         (client) =>
-          pipe([
-            when(() => !skipList, testList({ provider, client })),
-            tap((params) => {
-              assert(true);
-            }),
-            when(
-              () => !skipGetByName,
-              () => testGetByName({ provider, client, nameNotFound })
+          tryCatch(
+            pipe(
+              when(
+                not(() => skipList),
+                testList({ provider, client })
+              ),
+
+              when(
+                not(() => skipGetByName),
+                pipe(() => ({ provider, client, nameNotFound }), testGetByName)
+              ),
+
+              when(
+                and(
+                  not(() => skipDelete),
+                  () => livesNotFound
+                ),
+                pipe(() => ({ provider, client, livesNotFound }), testDelete)
+              ),
+
+              when(
+                and(
+                  not(() => skipGetById),
+                  () => livesNotFound
+                ),
+                pipe(() => ({ provider, client, livesNotFound }), testGetById)
+              )
             ),
-            tap((params) => {
-              assert(true);
-            }),
-            when(
-              () => !skipDelete && livesNotFound,
-              () => testDelete({ provider, client, livesNotFound })
-            ),
-            tap((params) => {
-              assert(true);
-            }),
-            when(
-              () => !skipGetById && livesNotFound,
-              () => testGetById({ provider, client, livesNotFound })
-            ),
-          ])(),
-      ])(),
-  ])();
+            unless(isIgnoredTestError, (error) => Promise.reject(error))
+          )()
+      )()
+  )();

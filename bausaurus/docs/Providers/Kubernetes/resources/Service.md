@@ -14,27 +14,30 @@ This example creates a NodePort service for use with a Deployment:
 ```js
 const appLabel = "myLabel";
 
-provider.makeService({
-  properties: () => ({
-    metadata: {
-      name: "myService",
-      namespace: "monitoring",
-    },
-    spec: {
-      selector: {
-        app: appLabel,
+exports.createResources = () => [
+  {
+    type: "Service",
+    properties: () => ({
+      metadata: {
+        name: "myService",
+        namespace: "monitoring",
       },
-      type: "NodePort",
-      ports: [
-        {
-          protocol: "TCP",
-          port: 80,
-          targetPort: 8080,
+      spec: {
+        selector: {
+          app: appLabel,
         },
-      ],
-    },
-  }),
-});
+        type: "NodePort",
+        ports: [
+          {
+            protocol: "TCP",
+            port: 80,
+            targetPort: 8080,
+          },
+        ],
+      },
+    }),
+  },
+];
 ```
 
 ### Create a Headless Service for a StatefulSet
@@ -44,36 +47,37 @@ This example creates a Headless service for use with a StatefulSet:
 ```js
 const appLabel = "db";
 
-const service = provider.makeService({
-  name: "postgres-service",
-  dependencies: { namespace },
-  properties: () => ({
-    metadata: {
-      name: "postgres-service",
-      namespace: "pg",
-    },
-    spec: {
-      selector: {
-        app: appLabel,
+exports.createResources = () => [
+  {
+    type: "Service",
+    properties: () => ({
+      metadata: {
+        name: "postgres-service",
+        namespace: "pg",
       },
-      clusterIP: "None", // Headless service
-      ports: [
-        {
-          protocol: "TCP",
-          port: "5432",
-          targetPort: "5432",
+      spec: {
+        selector: {
+          app: appLabel,
         },
-      ],
-    },
-  }),
-});
+        clusterIP: "None", // Headless service
+        ports: [
+          {
+            protocol: "TCP",
+            port: "5432",
+            targetPort: "5432",
+          },
+        ],
+      },
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [NodePort service for rest server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/rest-server.js#L129)
+- [NodePort service](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/resources.js#L24)
 
-- [Headless service for postgres](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/postgres.js#L144)
+- [Headless service for postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L161)
 
 ## Listing
 

@@ -1,60 +1,68 @@
-const {
-  map,
-  eq,
-  tap,
-  pipe,
-  get,
-  fork,
+import {
+  all,
   and,
+  callProp,
+  defaultsDeep,
+  eq,
   filter,
+  find,
+  first,
+  get,
+  isEmpty,
+  keys,
+  last,
+  map,
   not,
+  pipe,
+  prepend,
+  tap,
   tryCatch,
-} = require("rubico");
-const { first, defaultsDeep, isEmpty, find, last } = require("rubico/x");
-const assert = require("assert");
-const urljoin = require("url-join");
+} from "riocuru";
+import assert from "node:assert";
 
-const logger = require("@grucloud/core/logger")({ prefix: "K8sUtils" });
-const { tos } = require("@grucloud/core/tos");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sUtils" });
+import { tos } from "@grucloud/core/tos.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const { getServerUrl, createAxiosMakerK8s } = require("./K8sCommon");
+import { joinServerUrl, createHttpClientK8s } from "./K8sCommon.js";
 
 const toApiVersion = ({ group, versions }) =>
-  `${group}/${pipe([() => versions, last, get("name")])()}`;
+  `${group}/${pipe(() => versions, last, get("name"))()}`;
 
-exports.toApiVersion = toApiVersion;
+export { toApiVersion };
 
-exports.K8sUtils = ({ config }) => {
-  const { kubeConfig } = config;
-
-  const axios = () => createAxiosMakerK8s({ config });
-
-  const getPods = ({ namespace, labels }) =>
-    pipe([
+const createGetPods =
+  ({ config, httpClient }) =>
+  ({ namespace, labels }) =>
+    pipe(
       tap(() => {
         assert(namespace);
         assert(labels);
       }),
       () => labels,
       map.entries(([key, value]) => [`labelSelector=${key}%3D${value}`]),
-      (queries) => Object.keys(queries).join("&"),
-      (query) => `/api/v1/namespaces/${namespace}/pods?${query}`,
-      (path) => urljoin(getServerUrl(kubeConfig()), path),
-      (fullPath) =>
-        retryCallOnError({
-          name: `get pods path: ${fullPath}`,
-          fn: () => axios().get(fullPath),
-          config,
-        }),
+      keys,
+      callProp("join", "&"),
+      prepend(`/api/v1/namespaces/${namespace}/pods?`),
+      joinServerUrl(config.kubeConfig),
+      (fullPath) => ({
+        name: `get pods path: ${fullPath}`,
+        fn: () => pipe(httpClient, callProp("get", fullPath))(),
+        config,
+      }),
+      retryCallOnError,
       get("data.items"),
       tap((data) => {
         logger.debug(`#pods ${data.length}`);
-      }),
-    ])();
-  // is up if the first pod is in the Running phase
-  const isUpByPod = ({ metadata }) =>
-    pipe([
+      })
+    )();
+
+// is up if the first pod is in the Running phase
+const createIsUpByPod =
+  ({ getPods }) =>
+  ({ metadata }) =>
+    pipe(
       tap(() => {
         logger.debug(`isUpByPod ${metadata.name}`);
         assert(metadata);
@@ -69,35 +77,45 @@ exports.K8sUtils = ({ config }) => {
       find(get("state.running")),
       tap((isUp) => {
         logger.debug(`isUpByPod ${metadata.name}: ${isUp}`);
-      }),
-    ])();
+      })
+    )();
 
-  const isUpByCrd = ({ metadata, spec }) =>
-    pipe([
+const createIsUpByCrd =
+  ({ config, httpClient }) =>
+  ({ metadata, spec }) =>
+    pipe(
       tap(() => {
         logger.debug(`isUpByCrd ${spec.names.plural}`);
         assert(metadata);
         assert(spec);
       }),
       () => `/apis/${toApiVersion(spec)}/${spec.names.plural}`,
-      (path) => urljoin(getServerUrl(kubeConfig()), path),
+      joinServerUrl(config.kubeConfig),
       tryCatch(
-        pipe([
-          (path) => axios().get(path),
+        pipe(
+          (path) => pipe(httpClient, callProp("get", path))(),
           eq(get("statusText"), "OK"),
           tap((status) => {
             logger.error(`isUpByCrd ${spec.names.plural} status ${status}`);
-          }),
-        ]),
+          })
+        ),
         (error, path) =>
-          pipe([
+          pipe(
             tap(() => {
               logger.error(`isUpByCrd ${path}, ${error}`);
             }),
-            () => false,
-          ])()
-      ),
-    ])();
+            () => false
+          )()
+      )
+    )();
 
-  return { isUpByPod, isUpByCrd };
-};
+export const K8sUtils = ({ config }) =>
+  pipe(
+    () => ({ httpClient: pipe(() => ({ config }), createHttpClientK8s) }),
+    ({ httpClient }) => ({
+      isUpByPod: createIsUpByPod({
+        getPods: createGetPods({ config, httpClient }),
+      }),
+      isUpByCrd: createIsUpByCrd({ config, httpClient }),
+    })
+  )();

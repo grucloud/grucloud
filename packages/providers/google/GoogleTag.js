@@ -1,26 +1,39 @@
-const assert = require("assert");
-const { switchCase } = require("rubico");
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleTag" });
-const { tos } = require("@grucloud/core/tos");
-const { hasTag } = require("@grucloud/core/TagName");
+import assert from "node:assert";
+import {
+  and,
+  eq,
+  first,
+  get,
+  last,
+  pipe,
+  some,
+  switchCase,
+  tap,
+} from "riocuru";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleTag" });
+import { tos } from "@grucloud/core/tos.js";
+import { hasTag } from "@grucloud/core/TagName.js";
 
-exports.isOurMinion = ({ live, config }) => {
-  //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
-  const { managedByKey, managedByValue, managedByDescription } = config;
-  assert(managedByKey);
-  const { labels = {}, description } = live;
+const isGruLabel = ({ managedByKey, managedByValue }) =>
+  and(eq(first, managedByKey), eq(last, managedByValue));
 
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
-
-  const isMinion = switchCase([
-    () => hasTag(description, managedByDescription),
-    () => true,
-    () => Object.keys(labels).some((key) => isGruLabel(key, labels[key])),
-    () => true,
-    () => false,
-  ])();
-
-  logger.debug(`isOurMinion: ${isMinion}`);
-  return isMinion;
-};
+export const isOurMinion = ({ live, config }) =>
+  pipe(
+    tap(() => {
+      //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
+      assert(config.managedByKey);
+    }),
+    switchCase(
+      () =>
+        hasTag({ name: live.description, tag: config.managedByDescription }),
+      true,
+      () =>
+        pipe(live, get("labels", {}), Object.entries, some(isGruLabel(config))),
+      true,
+      false
+    ),
+    tap((isMinion) => {
+      logger.debug(`isOurMinion: ${isMinion}`);
+    })
+  )();

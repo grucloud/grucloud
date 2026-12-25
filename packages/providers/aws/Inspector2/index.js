@@ -1,1 +1,1 @@
-module.exports = require("./Inspector2Spec");
+export { default } from "./Inspector2Spec.js";

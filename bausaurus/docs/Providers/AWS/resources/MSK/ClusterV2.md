@@ -82,7 +82,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [msk v2 simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/MSK/msk-serverless-simple)
+- [msk v2 simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/MSK/msk-serverless)
 
 ## List
 

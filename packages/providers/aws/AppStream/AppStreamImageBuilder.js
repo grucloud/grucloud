@@ -1,68 +1,77 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, pick } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppStreamCommon");
+import { Tagger } from "./AppStreamCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => live,
       JSON.stringify,
-      JSON.parse,
+      JSON.parse
       //omitIfEmpty(["instanceMetadataOptions", "logging.s3Logs", "logging"]),
-    ])();
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamImageBuilder = () => ({
+export const AppStreamImageBuilder = () => ({
   type: "ImageBuilder",
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "IamRoleArn",
     "VpcConfig",
@@ -77,7 +86,7 @@ exports.AppStreamImageBuilder = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -93,17 +102,17 @@ exports.AppStreamImageBuilder = () => ({
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeImageBuilders-property
   getById: {
     method: "describeImageBuilders",
     getField: "ImageBuilders",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      ({ Name }) => ({ Names: [Name] }),
-    ]),
+      ({ Name }) => ({ Names: [Name] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeImageBuilders-property
@@ -115,10 +124,10 @@ exports.AppStreamImageBuilder = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createImageBuilder-property
   create: {
     method: "createImageBuilder",
-    pickCreated: ({ payload }) => pipe([get("ImageBuilder")]),
-    isInstanceUp: pipe([get("State"), isIn(["RUNNING"])]),
-    isInstanceError: pipe([get("State"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("StateChangeReason.Message", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("ImageBuilder")),
+    isInstanceUp: pipe(get("State"), isIn(["RUNNING"])),
+    isInstanceError: pipe(get("State"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("StateChangeReason.Message", "FAILED")),
     // TODO retry on IAM role failure
   },
   // No update
@@ -129,10 +138,12 @@ exports.AppStreamImageBuilder = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -140,7 +151,7 @@ exports.AppStreamImageBuilder = () => ({
     dependencies: { iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -155,10 +166,10 @@ exports.AppStreamImageBuilder = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
       ),
@@ -166,12 +177,12 @@ exports.AppStreamImageBuilder = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

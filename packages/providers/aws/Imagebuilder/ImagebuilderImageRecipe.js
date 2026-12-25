@@ -1,42 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, tryCatch, not, or } = require("rubico");
-const { defaultsDeep, pluck, isEmpty } = require("rubico/x");
-const { v4: uuidv4 } = require("uuid");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  isEmpty,
+  map,
+  not,
+  or,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { randomUUID } from "node:crypto";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ imageRecipeArn: arn }),
-]);
+  ({ arn }) => ({ imageRecipeArn: arn })
+);
 
 const putImageRecipePolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ arn }) => {
       assert(arn);
     }),
-    ({ arn, policy }) => ({ imageRecipeArn: arn, policy }),
-    endpoint().putImageRecipePolicy,
-  ]);
+    all({ imageRecipeArn: get("arn"), policy: get("policy") }),
+    endpoint().putImageRecipePolicy
+  );
 
 const decorate =
   ({ endpoint, config }) =>
   (payload) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
@@ -46,45 +58,45 @@ const decorate =
       ({ version, ...other }) => ({ semanticVersion: version, ...other }),
       (live) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({ imageRecipeArn: live.arn }),
             endpoint().getImageRecipePolicy,
             get("policy"),
             JSON.parse,
             (policy) => ({ ...live, policy }),
-            omitIfEmpty(["policy"]),
-          ]),
+            omitIfEmpty(["policy"])
+          ),
           () => live
-        )(),
-    ])();
+        )()
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderImageRecipe = () => ({
+export const ImagebuilderImageRecipe = () => ({
   type: "ImageRecipe",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "owner",
     "arn",
@@ -99,18 +111,18 @@ exports.ImagebuilderImageRecipe = () => ({
       group: "Imagebuilder",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("components"), pluck("componentArn")]),
+        pipe(get("components"), pluck("componentArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        components: pipe([
+        components: pipe(
           get("components"),
           map(
             assign({
-              componentArn: pipe([
+              componentArn: pipe(
                 get("componentArn"),
                 replaceWithName({
                   groupType: "Imagebuilder::Component",
@@ -118,13 +130,13 @@ exports.ImagebuilderImageRecipe = () => ({
                   pathLive: "live.id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getImageRecipe-property
   getById: {
     method: "getImageRecipe",
@@ -136,37 +148,37 @@ exports.ImagebuilderImageRecipe = () => ({
   getList: {
     method: "listImageRecipes",
     getParam: "imageRecipeSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createImageRecipe-property
   create: {
     method: "createImageRecipe",
     filterPayload: assign({
-      ClientToken: uuidv4,
+      ClientToken: () => randomUUID(),
     }),
     pickCreated: ({ payload }) =>
-      pipe([({ imageRecipeArn }) => ({ arn: imageRecipeArn })]),
+      pipe(({ imageRecipeArn }) => ({ arn: imageRecipeArn })),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
-            pipe([get("policy"), not(isEmpty)]),
-            pipe([putImageRecipePolicy({ endpoint, live })])
-          ),
-        ])(),
+            pipe(get("policy"), not(isEmpty)),
+            pipe(putImageRecipePolicy({ endpoint, live }))
+          )
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => diff,
         tap.if(
-          or([get("liveDiff.added.policy", "liveDiff.updated.policy")]),
-          pipe([() => payload, putImageRecipePolicy({ endpoint, live })])
-        ),
-      ])(),
+          or(get("liveDiff.added.policy", "liveDiff.updated.policy")),
+          pipe(() => payload, putImageRecipePolicy({ endpoint, live }))
+        )
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteImageRecipe-property
   destroy: {
@@ -174,10 +186,12 @@ exports.ImagebuilderImageRecipe = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -185,10 +199,10 @@ exports.ImagebuilderImageRecipe = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

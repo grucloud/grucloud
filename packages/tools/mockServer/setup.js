@@ -1,15 +1,18 @@
-const Axios = require("axios");
-const { MockServer } = require("./MockServer");
-const config = require("./config")();
+import { pipe } from "riocuru";
+import { MockServer } from "./MockServer.js";
+import Config from "./config.js";
+const config = Config();
 
 const mockServer = MockServer(config);
 
-before(async function () {
-  await mockServer.start();
+export const globalSetup = pipe(
+  () => mockServer.start(),
+  () =>
+    fetch(`http://localhost:${config.port}/ip`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "toto" }),
+    })
+);
 
-  const axios = Axios.create({ baseURL: `http://localhost:${config.port}` });
-  await axios.post("/ip", { name: "toto" });
-});
-after(async function () {
-  await mockServer.stop();
-});
+export const globalTeardown = () => mockServer.stop();

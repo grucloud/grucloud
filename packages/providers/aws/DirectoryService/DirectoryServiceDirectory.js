@@ -1,35 +1,34 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  map,
-  omit,
+import assert from "node:assert";
+import {
   assign,
-  tryCatch,
-  switchCase,
-  or,
-  not,
-} = require("rubico");
-const {
   defaultsDeep,
+  eq,
   first,
+  get,
   identity,
-  pluck,
   isEmpty,
+  map,
+  not,
+  objOf,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  tryCatch,
   when,
-} = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./DirectoryServiceCommon");
+import { Tagger } from "./DirectoryServiceCommon.js";
 
 // const managedByOther = ({ config }) =>
 //   pipe([
@@ -41,57 +40,57 @@ const { Tagger } = require("./DirectoryServiceCommon");
 //   ]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DirectoryId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DirectoryId }) => {
     assert(DirectoryId);
   }),
-  pick(["DirectoryId"]),
-]);
+  pick(["DirectoryId"])
+);
 
 const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         buildArn(),
-        (ResourceId) => ({ ResourceId }),
+        objOf("ResourceId"),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assignTags({ buildArn, endpoint }),
     assign({
       EventTopics: tryCatch(
-        pipe([pickId, endpoint().describeEventTopics, get("EventTopics")]),
+        pipe(pickId, endpoint().describeEventTopics, get("EventTopics")),
         // Could not describe event topics as directory d-xxxxxxxx is in Deleting state.
         (error) => undefined
       ),
     }),
     omitIfEmpty(["EventTopics"]),
     when(
-      pipe([get("RegionsInfo.AdditionalRegions"), isEmpty]),
+      pipe(get("RegionsInfo.AdditionalRegions"), isEmpty),
       omit(["RegionsInfo"])
-    ),
-  ]);
+    )
+  );
 
 const registerEventTopic = ({ endpoint, live }) =>
-  pipe([defaultsDeep(pickId(live)), endpoint().registerEventTopic]);
+  pipe(defaultsDeep(pickId(live)), endpoint().registerEventTopic);
 
 const deregisterEventTopic = ({ endpoint, live }) =>
-  pipe([endpoint().deregisterEventTopic]);
+  pipe(endpoint().deregisterEventTopic);
 
 const enableRadius = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ RadiusSettings }) => {
       assert(RadiusSettings);
       assert(live.DirectoryId);
@@ -100,11 +99,11 @@ const enableRadius = ({ endpoint, live }) =>
       DirectoryId: live.DirectoryId,
       RadiusSettings,
     }),
-    endpoint().enableRadius,
-  ]);
+    endpoint().enableRadius
+  );
 
 const updateRadius = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ RadiusSettings }) => {
       assert(RadiusSettings);
       assert(live.DirectoryId);
@@ -113,26 +112,29 @@ const updateRadius = ({ endpoint, live }) =>
       DirectoryId: live.DirectoryId,
       RadiusSettings,
     }),
-    endpoint().enableRadius,
-  ]);
+    endpoint().enableRadius
+  );
 
 const disableRadius = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(live.DirectoryId);
     }),
     () => ({
       DirectoryId: live.DirectoryId,
     }),
-    endpoint().disableRadius,
-  ]);
+    endpoint().disableRadius
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-exports.DirectoryServiceDirectory = ({ compare }) => ({
+const getFieldByKey = (key) => (resource) => getField(resource, key);
+
+export const DirectoryServiceDirectory = ({ compare }) => ({
   type: "Directory",
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},
+  propertiesRemovable: ["EventTopics", "RadiusSettings"],
   omitProperties: [
     "Alias",
     //"Type",
@@ -156,57 +158,57 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
     "RadiusStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DirectoryId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     { path: "Password", suffix: "PASSWORD" },
     {
       path: "RadiusSettings.SharedSecret",
       suffix: "RADIUS_SHAREDSECRET",
-      rejectEnvironmentVariable: () => pipe([get("RadiusSettings"), isEmpty]),
+      rejectEnvironmentVariable: () => pipe(get("RadiusSettings"), isEmpty),
     },
   ],
   compare: compare({
-    filterAll: () => pipe([omit(["Password", "RadiusSettings.SharedSecret"])]),
+    filterAll: () => pipe(omit(["Password", "RadiusSettings.SharedSecret"])),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("RegionsInfo"),
         assign({
-          RegionsInfo: pipe([
+          RegionsInfo: pipe(
             get("RegionsInfo"),
             assign({
-              PrimaryRegion: pipe([
+              PrimaryRegion: pipe(
                 get("PrimaryRegion"),
                 replaceAccountAndRegion({
                   providerConfig,
                   lives,
-                }),
-              ]),
-            }),
-          ]),
+                })
+              ),
+            })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // TODO SecurityGroupId
   dependencies: {
     subnets: {
@@ -220,7 +222,7 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
       group: "SNS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("EventTopics"), pluck("TopicArn")]),
+        pipe(get("EventTopics"), pluck("TopicArn")),
     },
   },
   ignoreErrorCodes: ["EntityDoesNotExistException"],
@@ -242,32 +244,32 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#createDirectory-property
   create: {
     method: () =>
-      pipe([
+      pipe(
         tap(({ Type }) => {
           assert(Type);
         }),
-        switchCase([
+        switchCase(
           eq(get("Type"), "SimpleAD"),
-          () => "createDirectory",
+          "createDirectory",
           eq(get("Type"), "MicrosoftAD"),
-          () => "createMicrosoftAD",
+          "createMicrosoftAD",
           ({ Type }) => {
             assert(false, `type '${Type}' should be SimpleAD or MicrosoftAD`);
-          },
-        ]),
-      ]),
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("Stage"), "Active")]),
-    isInstanceError: pipe([eq(get("Status"), "Failed")]),
+          }
+        )
+      ),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("Stage"), "Active")),
+    isInstanceError: pipe(eq(get("Status"), "Failed")),
     getErrorMessage: get("StageReason", "error"),
     configIsUp: { retryCount: 45 * 6, retryDelay: 10e3 },
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           get("EventTopics", []),
-          map(pipe([registerEventTopic({ endpoint, live })])),
+          map(pipe(registerEventTopic({ endpoint, live }))),
           // Radius
           tap((params) => {
             assert(live.DirectoryId);
@@ -275,19 +277,19 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
           () => payload,
           when(
             get("RadiusSettings"),
-            pipe([
+            pipe(
               pick(["RadiusSettings"]),
               defaultsDeep({ DirectoryId: live.DirectoryId }),
-              endpoint().enableRadius,
-            ])
-          ),
-        ])(),
+              endpoint().enableRadius
+            )
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#updateDirectory-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
@@ -301,18 +303,20 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
           onDeleted: disableRadius,
           onAdded: enableRadius,
           onUpdated: updateRadius,
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#deleteDirectory-property
   destroy: {
     method: "deleteDirectory",
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -320,7 +324,7 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
       }),
@@ -328,16 +332,9 @@ exports.DirectoryServiceDirectory = ({ compare }) => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         VpcSettings: {
-          SubnetIds: pipe([
-            () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
-          VpcId: pipe([
-            () => subnets,
-            first,
-            (subnet) => getField(subnet, "VpcId"),
-          ])(),
+          SubnetIds: pipe(() => subnets, map(getFieldByKey("SubnetId")))(),
+          VpcId: pipe(() => subnets, first, getFieldByKey("VpcId"))(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

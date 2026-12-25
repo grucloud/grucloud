@@ -1,61 +1,58 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ queryDefinitionId }) => {
     assert(queryDefinitionId);
   }),
-  pick(["queryDefinitionId"]),
-]);
+  pick(["queryDefinitionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
-exports.CloudWatchLogsQueryDefinition = () => ({
+export const CloudWatchLogsQueryDefinition = () => ({
   type: "QueryDefinition",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   propertiesDefault: {},
   omitProperties: ["lastModified"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("queryDefinitionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#getQueryDefinition-property
   getById: {
     method: "describeQueryDefinitions",
     getField: "queryDefinitions",
-    pickId: pipe([
-      ({ name }) => ({
-        queryDefinitionNamePrefix: name,
-      }),
-    ]),
+    pickId: pipe(({ name }) => ({
+      queryDefinitionNamePrefix: name,
+    })),
     // TODO find exact destinationName
     decorate,
   },
@@ -63,18 +60,18 @@ exports.CloudWatchLogsQueryDefinition = () => ({
   getList: {
     method: "describeQueryDefinitions",
     getParam: "queryDefinitions",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putQueryDefinition-property
   create: {
     method: "putQueryDefinition",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putQueryDefinition-property
   update: {
     method: "putQueryDefinition",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteQueryDefinition-property
   destroy: {
@@ -88,5 +85,5 @@ exports.CloudWatchLogsQueryDefinition = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./MSKSpec");
+export { default } from "./MSKSpec.js";

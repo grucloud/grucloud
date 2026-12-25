@@ -2,28 +2,30 @@
  *  SPDX-License-Identifier: MIT-0
  */
 
-'use strict'
+"use strict";
 
-const AWS = require('aws-sdk')
-AWS.config.update({ region: process.env.AWS_REGION })
-const eventbridge = new AWS.EventBridge()
+const {
+  EventBridgeClient,
+  PutEventsCommand,
+} = require("@aws-sdk/client-eventbridge");
+const eventbridge = new EventBridgeClient({});
 
 exports.handler = async (event) => {
   const params = {
-    Entries: [ 
+    Entries: [
       {
         Detail: JSON.stringify({
-          "message": "Hello from publisher",
-          "state": "new"
+          message: "Hello from publisher",
+          state: "new",
         }),
-        DetailType: 'Message',
-        EventBusName: 'default',
-        Source: 'demo.event',
-        Time: new Date 
-      }
-    ]
-  }
+        DetailType: "Message",
+        EventBusName: "default",
+        Source: "demo.event",
+        Time: new Date(),
+      },
+    ],
+  };
   // Publish to EventBridge
-  const result = await eventbridge.putEvents(params).promise()
-  console.log(result)
-}
+  const result = await eventbridge.send(new PutEventsCommand(params));
+  console.log(result);
+};

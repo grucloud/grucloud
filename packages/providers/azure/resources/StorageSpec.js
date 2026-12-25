@@ -1,22 +1,25 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const path = require("path");
-const {
-  pipe,
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import path from "node:path";
+import {
+  all,
   assign,
+  callProp,
+  defaultsDeep,
+  flatten,
   get,
-  tap,
   map,
   pick,
-  fork,
+  pipe,
+  prepend,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, callProp, flatten, prepend } = require("rubico/x");
+  tap,
+} from "riocuru";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { md5FileBase64 } = require("@grucloud/core/utils/md5");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
-const {
+import {
   getSharedAccessKeys,
   createContainerClient,
   getBlobServiceProperties,
@@ -27,14 +30,14 @@ const {
   upsertBlob,
   getBlobName,
   upsert,
-} = require("./StorageUtils");
+} from "./StorageUtils.js";
 
-const { findDependenciesResourceGroup } = require("../AzureCommon");
+import { findDependenciesResourceGroup } from "../AzureCommon.js";
 
 const group = "Storage";
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "BlobServiceProperties",
@@ -70,49 +73,45 @@ exports.fnSpecs = ({ config }) =>
         },
         //TODO
         pickPropertiesCreate: ["properties"],
-        filterLive: ({ pickPropertiesCreate }) =>
-          pipe([pick(pickPropertiesCreate)]),
-        Client: ({ spec, config }) =>
-          pipe([
-            () => ({
-              spec,
-              findId: () => pipe([get("id")]),
-              findName: () => pipe([get("storageAccountName")]),
-              cannotBeDeleted: () => () => true,
-              findDependencies: ({ live, lives }) => [
-                findDependenciesResourceGroup({ live, lives, config }),
-                {
-                  type: "StorageAccount",
-                  group: "Storage",
-                  ids: [pipe([() => live, get("id")])()],
-                },
-              ],
-              create: upsert({ config }),
-              update: upsert({ config }),
-              getByName: ({ lives, name }) =>
-                pipe([
-                  () => name,
-                  lives.getByName({
-                    type: "StorageAccount",
-                    group: "Storage",
-                    providerName: config.providerName,
-                  }),
-                  tap((storageAccount) => {
-                    assert(storageAccount);
-                  }),
-                  getBlobServiceProperties,
-                ])(),
-              getList: ({ lives }) =>
-                pipe([
-                  lives.getByType({
-                    type: "StorageAccount",
-                    group: "Storage",
-                    providerName: config.providerName,
-                  }),
-                  map.pool(10, getBlobServiceProperties),
-                ])(),
-            }),
-          ])(),
+        filterLive: pipe(get("pickPropertiesCreate"), pick),
+        Client: ({ spec, config }) => ({
+          spec,
+          findId: () => get("id"),
+          findName: () => get("storageAccountName"),
+          cannotBeDeleted: () => () => true,
+          findDependencies: ({ live, lives }) => [
+            findDependenciesResourceGroup({ live, lives, config }),
+            {
+              type: "StorageAccount",
+              group: "Storage",
+              ids: [pipe(() => live, get("id"))()],
+            },
+          ],
+          create: upsert({ config }),
+          update: upsert({ config }),
+          getByName: ({ lives, name }) =>
+            pipe(
+              () => name,
+              lives.getByName({
+                type: "StorageAccount",
+                group: "Storage",
+                providerName: config.providerName,
+              }),
+              tap((storageAccount) => {
+                assert(storageAccount);
+              }),
+              getBlobServiceProperties
+            )(),
+          getList: ({ lives }) =>
+            pipe(
+              lives.getByType({
+                type: "StorageAccount",
+                group: "Storage",
+                providerName: config.providerName,
+              }),
+              map.pool(10, getBlobServiceProperties)
+            )(),
+        }),
       },
       {
         type: "Blob",
@@ -143,13 +142,10 @@ exports.fnSpecs = ({ config }) =>
           "properties.contentEncoding",
           "properties.contentLanguage",
         ],
-        compare: pipe([
-          tap((params) => {
-            assert(true);
-          }),
-          fork({
+        compare: pipe(
+          all({
             targetMd5: ({ target, programOptions }) =>
-              pipe([
+              pipe(
                 tap(() => {
                   assert(target);
                   assert(programOptions);
@@ -158,25 +154,23 @@ exports.fnSpecs = ({ config }) =>
                 get("source"),
                 (source) =>
                   path.resolve(programOptions.workingDirectory, source),
-                md5FileBase64,
-              ])(),
-            liveMd5: pipe([
-              get("live.properties.contentMD5"),
-              (contentMD5) =>
-                new Buffer.from(contentMD5, "hex").toString("base64"),
-            ]),
+                md5FileBase64
+              )(),
+            liveMd5: pipe(get("live.properties.contentMD5"), (contentMD5) =>
+              new Buffer.from(contentMD5, "hex").toString("base64")
+            ),
           }),
-          switchCase([
+          switchCase(
             ({ targetMd5, liveMd5 }) => targetMd5 != liveMd5,
             ({ targetMd5, liveMd5 }) => ({
               liveDiff: { updated: { md5: liveMd5 } },
               targetDiff: { updated: { md5: targetMd5 } },
             }),
-            () => ({}),
-          ]),
-        ]),
+            () => ({})
+          )
+        ),
         filterLive: ({ pickPropertiesCreate }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(pickPropertiesCreate);
             }),
@@ -186,115 +180,113 @@ exports.fnSpecs = ({ config }) =>
               "properties.contentLanguage",
             ]),
             assign({
-              source: pipe([get("name"), prepend("assets/")]),
-            }),
-          ]),
-        Client: ({ spec, config }) =>
-          pipe([
-            () => ({
-              spec,
-              findId: () =>
-                pipe([
+              source: pipe(get("name"), prepend("assets/")),
+            })
+          ),
+        Client: ({ spec, config }) => ({
+          spec,
+          findId: () =>
+            pipe(
+              get("id"),
+              tap((id) => {
+                assert(id);
+              })
+            ),
+          findName: () =>
+            pipe(({ name, containerName }) => `${containerName}::${name}`),
+          findDependencies: ({ live, lives }) => [
+            findDependenciesResourceGroup({ live, lives, config }),
+            // {
+            //   type: "StorageAccount",
+            //   group: "Storage",
+            //   ids: [pipe([() => live, get("id")])()],
+            // },
+            {
+              type: "BlobContainer",
+              group: "Storage",
+              ids: [
+                pipe(
+                  () => live,
                   get("id"),
-                  tap((id) => {
-                    assert(id);
-                  }),
-                ]),
-              findName: () =>
-                pipe([
-                  ({ name, containerName }) => `${containerName}::${name}`,
-                ]),
-              findDependencies: ({ live, lives }) => [
-                findDependenciesResourceGroup({ live, lives, config }),
-                // {
-                //   type: "StorageAccount",
-                //   group: "Storage",
-                //   ids: [pipe([() => live, get("id")])()],
-                // },
-                {
-                  type: "BlobContainer",
-                  group: "Storage",
-                  ids: [
-                    pipe([
-                      () => live,
-                      get("id"),
-                      callProp("split", "/"),
-                      callProp("slice", 0, -1),
-                      callProp("join", "/"),
-                    ])(),
-                  ],
-                },
+                  callProp("split", "/"),
+                  callProp("slice", 0, -1),
+                  callProp("join", "/")
+                )(),
               ],
-              create: upsertBlob({ config }),
-              update: upsertBlob({ config }),
-              destroy: ({ name, lives }) =>
-                pipe([
-                  getContainerClient({ name, config, lives }),
-                  tap((params) => {
-                    assert(true);
+            },
+          ],
+          create: upsertBlob({ config }),
+          update: upsertBlob({ config }),
+          destroy: ({ name, lives }) =>
+            pipe(
+              all({
+                containerClient: getContainerClient({ name, config, lives }),
+                blobName: () => getBlobName(name),
+              }),
+              ({ containerClient, blobName }) =>
+                containerClient.deleteBlob(blobName)
+            )(),
+          getByName: ({ lives, name }) =>
+            pipe(
+              tap(() => {
+                assert(name);
+              }),
+              () => name,
+              callProp("split", "::"),
+              callProp("slice", 0, -2),
+              callProp("join", "::"),
+              lives.getByName({
+                type: "StorageAccount",
+                group: "Storage",
+                providerName: config.providerName,
+              }),
+              tap((storageAccount) => {
+                assert(storageAccount);
+              }),
+              (storageAccount) =>
+                pipe(
+                  () => storageAccount,
+                  get("live"),
+                  all({
+                    containerClient: createContainerClient({
+                      containerName: getContainerName(name),
+                    }),
+                    blobName: () => getBlobName(name),
                   }),
-                  callProp("deleteBlob", getBlobName(name)),
-                ])(),
-              getByName: ({ lives, name }) =>
-                pipe([
-                  tap(() => {
-                    assert(name);
-                  }),
-                  () => name,
-                  callProp("split", "::"),
-                  callProp("slice", 0, -2),
-                  callProp("join", "::"),
-                  lives.getByName({
-                    type: "StorageAccount",
-                    group: "Storage",
-                    providerName: config.providerName,
-                  }),
-                  tap((storageAccount) => {
-                    assert(storageAccount);
-                  }),
-                  (storageAccount) =>
-                    pipe([
-                      () => storageAccount,
-                      get("live"),
-                      createContainerClient({
-                        containerName: getContainerName(name),
-                      }),
-                      callProp("getBlobClient", getBlobName(name)),
-                      callProp("getProperties"),
-                      (properties) => ({
-                        id: `${storageAccount.id}/${getContainerName(
-                          name
-                        )}/${getBlobName(name)}`,
-                        name,
-                        properties,
-                      }),
-                    ])(),
-                ])(),
-              getList: ({ lives }) =>
-                pipe([
-                  lives.getByType({
-                    type: "BlobContainer",
-                    group: "Storage",
-                    providerName: config.providerName,
-                  }),
-                  map.pool(10, getBlobsByContainer({ config, lives })),
-                  flatten,
-                ])(),
-            }),
-          ])(),
+                  ({ containerClient, blobName }) =>
+                    containerClient.getBlobClient(blobName),
+                  callProp("getProperties"),
+                  (properties) => ({
+                    id: `${storageAccount.id}/${getContainerName(
+                      name
+                    )}/${getBlobName(name)}`,
+                    name,
+                    properties,
+                  })
+                )()
+            )(),
+          getList: ({ lives }) =>
+            pipe(
+              lives.getByType({
+                type: "BlobContainer",
+                group: "Storage",
+                providerName: config.providerName,
+              }),
+              map.pool(10, getBlobsByContainer({ config, lives })),
+              flatten
+            )(),
+        }),
       },
       {
         type: "StorageAccount",
-        decorate: ({ axios, lives }) =>
-          pipe([
-            assign({
-              sharedAccessKeys: getSharedAccessKeys({ axios, config }),
-            }),
-          ]),
+        decorate: ({ httpClient, lives }) =>
+          assign({
+            sharedAccessKeys: getSharedAccessKeys({ httpClient, config }),
+          }),
       },
       {
         type: "BlobContainer",
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

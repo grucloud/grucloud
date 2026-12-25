@@ -1,33 +1,44 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, map, omit, or, assign } = require("rubico");
-const { defaultsDeep, when, unless } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { retryCall } = require("@grucloud/core/Retry");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./BatchCommon");
+import { Tagger } from "./BatchCommon.js";
 
 const buildArn = () => get("computeEnvironmentArn");
 
 const decorate = () =>
-  pipe([
+  pipe(
     omitIfEmpty([
       "computeResources.ec2Configuration",
       "computeResources.instanceTypes",
       "computeResources.tags",
-    ]),
-  ]);
+    ])
+  );
 
-exports.BatchComputeEnvironment = ({}) => ({
+export const BatchComputeEnvironment = ({}) => ({
   type: "ComputeEnvironment",
   package: "batch",
   client: "Batch",
   inferName: () => get("computeEnvironmentName"),
-  findName: () => pipe([get("computeEnvironmentName")]),
-  findId: () => pipe([get("computeEnvironmentArn")]),
+  findName: () => pipe(get("computeEnvironmentName")),
+  findId: () => pipe(get("computeEnvironmentArn")),
   getByName: getByNameCore,
   propertiesDefault: {
     state: "ENABLED",
@@ -52,39 +63,39 @@ exports.BatchComputeEnvironment = ({}) => ({
       type: "Cluster",
       group: "EKS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("eksConfiguration.eksClusterArn")]),
+        pipe(get("eksConfiguration.eksClusterArn")),
     },
     keyPair: {
       type: "KeyPair",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([get("computeResources.ec2KeyPair")]),
+        pipe(get("computeResources.ec2KeyPair")),
     },
     instanceProfile: {
       type: "InstanceProfile",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("computeResources.instanceRole"),
           lives.getByName({
             type: "InstanceProfile",
             group: "IAM",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     launchTemplate: {
       type: "LaunchTemplate",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([get("computeResources.launchTemplate.launchTemplateId")]),
+        pipe(get("computeResources.launchTemplate.launchTemplateId")),
     },
     placementGroup: {
       type: "PlacementGroup",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([get("computeResources.placementGroup")]),
+        pipe(get("computeResources.placementGroup")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -96,7 +107,7 @@ exports.BatchComputeEnvironment = ({}) => ({
     serviceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("serviceRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("serviceRole")),
     },
     subnets: {
       type: "Subnet",
@@ -106,26 +117,26 @@ exports.BatchComputeEnvironment = ({}) => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        serviceRole: pipe([
+        serviceRole: pipe(
           get("serviceRole"),
-          replaceAccountAndRegion({ providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ providerConfig })
+        ),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ClientException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeComputeEnvironments-property
   getById: {
     method: "describeComputeEnvironments",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ computeEnvironmentName }) => {
         assert(computeEnvironmentName);
       }),
       ({ computeEnvironmentName }) => ({
         computeEnvironments: [computeEnvironmentName],
-      }),
-    ]),
+      })
+    ),
     getField: "computeEnvironments",
     decorate,
   },
@@ -138,7 +149,7 @@ exports.BatchComputeEnvironment = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#createComputeEnvironment-property
   create: {
     method: "createComputeEnvironment",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: eq(get("status"), "VALID"),
     isInstanceError: eq(get("status"), "INVALID"),
     getErrorMessage: get("statusReason", "failed"),
@@ -147,47 +158,49 @@ exports.BatchComputeEnvironment = ({}) => ({
   update: {
     method: "updateComputeEnvironment",
     filterParams: ({ payload: { computeEnvironmentName, ...other }, live }) =>
-      pipe([
+      pipe(
         () => ({ computeEnvironment: computeEnvironmentName, ...other }),
-        omit(["computeResources.type"]),
-      ])(),
+        omit(["computeResources.type"])
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#deleteComputeEnvironment-property
   destroy: {
     preDestroy: ({ endpoint, getById }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => live,
           unless(
             eq(get("state"), "DISABLED"),
-            pipe([
+            pipe(
               () => ({
                 computeEnvironment: live.computeEnvironmentName,
                 state: "DISABLED",
               }),
               endpoint().updateComputeEnvironment,
-              () =>
-                retryCall({
-                  name: `describeComputeEnvironments`,
-                  fn: pipe([() => live, getById]),
-                  isExpectedResult: or([
-                    eq(get("status"), "VALID"),
-                    eq(get("status"), "INVALID"),
-                  ]),
-                }),
-            ])
-          ),
-        ])()
+              () => ({
+                name: `describeComputeEnvironments`,
+                fn: pipe(() => live, getById),
+                isExpectedResult: or(
+                  eq(get("status"), "VALID"),
+                  eq(get("status"), "INVALID")
+                ),
+              }),
+              retryCall
+            )
+          )
+        )()
       ),
     method: "deleteComputeEnvironment",
     pickId: ({ computeEnvironmentName }) => ({
       computeEnvironment: computeEnvironmentName,
     }),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -203,18 +216,18 @@ exports.BatchComputeEnvironment = ({}) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         computeResources: {
-          securityGroupIds: pipe([
+          securityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
-          subnets: pipe([
+            map((sg) => getField(sg, "GroupId"))
+          )(),
+          subnets: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         },
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
       }),
@@ -259,6 +272,6 @@ exports.BatchComputeEnvironment = ({}) => ({
             placementGroup: getField(placementGroup, "GroupId"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

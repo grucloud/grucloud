@@ -1,35 +1,33 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  not,
-  any,
-  assign,
+import assert from "node:assert";
+import {
+  all,
   and,
-  fork,
-  switchCase,
-} = require("rubico");
-const {
+  assign,
   defaultsDeep,
-  when,
-  flatten,
-  includes,
-  pluck,
+  eq,
   find,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+  flatten,
+  get,
+  includes,
+  not,
+  pick,
+  pipe,
+  pluck,
+  some,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const findId = () => pipe([get("CustomerGatewayId")]);
+const findId = () => pipe(get("CustomerGatewayId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2CustomerGateway = ({ compare }) => ({
+export const EC2CustomerGateway = ({ compare }) => ({
   type: "CustomerGateway",
   package: "ec2",
   client: "EC2",
@@ -38,41 +36,38 @@ exports.EC2CustomerGateway = ({ compare }) => ({
   findId,
   cannotBeDeleted: () => eq(get("State"), "deleted"),
   omitProperties: ["CustomerGatewayId", "CertificateArn", "State"],
-  ignoreResource: () => pipe([get("live"), eq(get("State"), "deleted")]),
+  ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   propertiesDefault: { Type: "ipsec.1" },
   compare: compare({ filterAll: () => pick([]) }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       assign({
         IpAddress: ({ IpAddress }) =>
-          pipe([
+          pipe(
             () => lives,
-            fork({
-              ipAddressAzure: pipe([
+            all({
+              ipAddressAzure: pipe(
                 find(
-                  and([
+                  and(
                     eq(get("groupType"), "Network::PublicIPAddress"),
-                    eq(get("live.properties.ipAddress"), IpAddress),
-                  ])
+                    eq(get("live.properties.ipAddress"), IpAddress)
+                  )
                 ),
-                get("id"),
-              ]),
-              ipAddressGoogle: pipe([
+                get("id")
+              ),
+              ipAddressGoogle: pipe(
                 find(
-                  and([
+                  and(
                     eq(get("groupType"), "compute::Address"),
-                    eq(get("live.address"), IpAddress),
-                  ])
+                    eq(get("live.address"), IpAddress)
+                  )
                 ),
-                get("id"),
-              ]),
+                get("id")
+              ),
             }),
-            switchCase([
+            switchCase(
               get("ipAddressAzure"),
-              pipe([
+              pipe(
                 get("ipAddressAzure"),
                 replaceWithName({
                   groupType: "Network::PublicIPAddress",
@@ -80,10 +75,10 @@ exports.EC2CustomerGateway = ({ compare }) => ({
                   path: "live.properties.ipAddress",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
               get("ipAddressGoogle"),
-              pipe([
+              pipe(
                 get("ipAddressGoogle"),
                 replaceWithName({
                   groupType: "compute::Address",
@@ -91,13 +86,13 @@ exports.EC2CustomerGateway = ({ compare }) => ({
                   path: "live.address",
                   providerConfig,
                   lives,
-                }),
-              ]),
-              () => IpAddress,
-            ]),
-          ])(),
-      }),
-    ]),
+                })
+              ),
+              () => IpAddress
+            )
+          )(),
+      })
+    ),
   dependencies: {
     certificate: {
       type: "Certificate",
@@ -111,7 +106,7 @@ exports.EC2CustomerGateway = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         ({ IpAddress }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(IpAddress);
             }),
@@ -121,8 +116,8 @@ exports.EC2CustomerGateway = ({ compare }) => ({
               group: "Network",
             }),
             find(eq(get("live.properties.ipAddress"), IpAddress)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     ipAddressGoogle: {
       type: "Address",
@@ -131,7 +126,7 @@ exports.EC2CustomerGateway = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         ({ IpAddress }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(IpAddress);
             }),
@@ -141,8 +136,8 @@ exports.EC2CustomerGateway = ({ compare }) => ({
               group: "compute",
             }),
             find(eq(get("live.address"), IpAddress)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     virtualNetworkGatewayAzure: {
       type: "VirtualNetworkGateway",
@@ -151,47 +146,47 @@ exports.EC2CustomerGateway = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         ({ IpAddress }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerType: "azure",
               type: "VirtualNetworkGateway",
               group: "Network",
             }),
             find(
-              pipe([
+              pipe(
                 get("live.properties.bgpSettings.bgpPeeringAddresses"),
                 pluck("tunnelIpAddresses"),
                 flatten,
-                any(includes(IpAddress)),
-              ])
+                some(includes(IpAddress))
+              )
             ),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeCustomerGateways-property
   getById: {
     method: "describeCustomerGateways",
     getField: "CustomerGateways",
-    pickId: pipe([
-      ({ CustomerGatewayId }) => ({ CustomerGatewayIds: [CustomerGatewayId] }),
-    ]),
+    pickId: pipe(({ CustomerGatewayId }) => ({
+      CustomerGatewayIds: [CustomerGatewayId],
+    })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeCustomerGateways-property
   getList: {
     method: "describeCustomerGateways",
     getParam: "CustomerGateways",
-    filterResource: pipe([not(eq(get("State"), "deleted"))]),
+    filterResource: pipe(not(eq(get("State"), "deleted"))),
   },
   create: {
     method: "createCustomerGateway",
-    pickCreated: ({ payload }) => pipe([get("CustomerGateway")]),
-    isInstanceUp: pipe([eq(get("State"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("CustomerGateway")),
+    isInstanceUp: pipe(eq(get("State"), "available")),
   },
   destroy: {
     method: "deleteCustomerGateway",
-    pickId: pipe([pick(["CustomerGatewayId"])]),
-    isInstanceDown: pipe([eq(get("State"), "deleted")]),
+    pickId: pipe(pick(["CustomerGatewayId"])),
+    isInstanceDown: pipe(eq(get("State"), "deleted")),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -203,7 +198,7 @@ exports.EC2CustomerGateway = ({ compare }) => ({
     dependencies: { certificate },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         PublicIp: IpAddress,
@@ -219,6 +214,6 @@ exports.EC2CustomerGateway = ({ compare }) => ({
         defaultsDeep({
           CertificateArn: getField(certificate, "CertificateArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

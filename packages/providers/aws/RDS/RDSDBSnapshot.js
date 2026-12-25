@@ -1,57 +1,56 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
-const managedByOther = () => pipe([eq(get("SnapshotType"), "automated")]);
+const managedByOther = () => pipe(eq(get("SnapshotType"), "automated"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBSnapshotIdentifier"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBSnapshotIdentifier }) => {
     assert(DBSnapshotIdentifier);
   }),
-  pick(["DBSnapshotIdentifier"]),
-]);
+  pick(["DBSnapshotIdentifier"])
+);
 
-const findNameSnapshot = pipe([
+const findNameSnapshot = pipe(
   get("DBSnapshotIdentifier"),
   tap((DBSnapshotIdentifier) => {
     assert(DBSnapshotIdentifier);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBSnapshot = ({ compare }) => ({
+export const RDSDBSnapshot = ({ compare }) => ({
   type: "DBSnapshot",
   package: "rds",
   client: "RDS",
-  inferName: () => pipe([findNameSnapshot]),
-  findName: () => pipe([findNameSnapshot]),
+  inferName: () => pipe(findNameSnapshot),
+  findName: () => pipe(findNameSnapshot),
   findId: () =>
-    pipe([
+    pipe(
       findNameSnapshot,
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBSnapshotNotFoundFault"],
   propertiesDefault: {},
   omitProperties: [
@@ -67,12 +66,12 @@ exports.RDSDBSnapshot = ({ compare }) => ({
       type: "DBInstance",
       group: "RDS",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBInstanceIdentifier"),
           tap((DBInstanceIdentifier) => {
             assert(DBInstanceIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#getDBSnapshot-property
@@ -91,13 +90,13 @@ exports.RDSDBSnapshot = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBSnapshot-property
   create: {
     method: "createDBSnapshot",
-    pickCreated: ({ payload }) => pipe([get("DBSnapshot")]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("DBSnapshot")),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBSnapshot-property
   update: {
     method: "modifyDBSnapshot",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBSnapshot-property
   destroy: {
@@ -107,11 +106,13 @@ exports.RDSDBSnapshot = ({ compare }) => ({
   managedByOther,
   // cannotBeDeleted: managedByOther,
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBSnapshotIdentifier: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ DBSnapshotIdentifier: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -119,7 +120,7 @@ exports.RDSDBSnapshot = ({ compare }) => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
       }),
@@ -127,6 +128,6 @@ exports.RDSDBSnapshot = ({ compare }) => ({
       defaultsDeep({
         DBInstanceIdentifier: getField(cluster, "DBInstanceIdentifier"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

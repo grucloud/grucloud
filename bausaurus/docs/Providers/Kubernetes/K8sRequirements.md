@@ -9,8 +9,7 @@ Ensure that you have the K8s tools installed: **kubectl**
 kubectl version
 ```
 
-Most likely you need to run the system locally, one option is to use [minikube](https://minikube.sigs.k8s.io/docs/start/).
+A cluster is also needed. To run one locally, use one of:
 
-```sh
- minikube version
-```
+- [kind](https://kind.sigs.k8s.io/), which runs in Docker: see [Kind on macOS](./K8sKindOnMac.md).
+- [minikube](https://minikube.sigs.k8s.io/docs/start/), which has add-ons such as the ingress and the dashboard.

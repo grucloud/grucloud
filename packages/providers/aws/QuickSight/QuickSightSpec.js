@@ -1,42 +1,37 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-const {
-  QuickSightAccountSubscription,
-} = require("./QuickSightAccountSubscription");
-const { QuickSightAnalysis } = require("./QuickSightAnalysis");
-const { QuickSightDashboard } = require("./QuickSightDashboard");
-const { QuickSightDataSet } = require("./QuickSightDataSet");
-const { QuickSightDataSource } = require("./QuickSightDataSource");
-const { QuickSightFolder } = require("./QuickSightFolder");
-const { QuickSightFolderMembership } = require("./QuickSightFolderMembership");
-const {
-  QuickSightIAMPolicyAssignment,
-} = require("./QuickSightIAMPolicyAssignment");
-const { QuickSightIngestion } = require("./QuickSightIngestion");
-const { QuickSightGroup } = require("./QuickSightGroup");
-const { QuickSightGroupMembership } = require("./QuickSightGroupMembership");
-const { QuickSightRefreshSchedule } = require("./QuickSightRefreshSchedule");
-const { QuickSightTemplate } = require("./QuickSightTemplate");
-const { QuickSightTemplateAlias } = require("./QuickSightTemplateAlias");
-const { QuickSightTheme } = require("./QuickSightTheme");
+import { QuickSightAccountSubscription } from "./QuickSightAccountSubscription.js";
+import { QuickSightAnalysis } from "./QuickSightAnalysis.js";
+import { QuickSightDashboard } from "./QuickSightDashboard.js";
+import { QuickSightDataSet } from "./QuickSightDataSet.js";
+import { QuickSightDataSource } from "./QuickSightDataSource.js";
+import { QuickSightFolder } from "./QuickSightFolder.js";
+import { QuickSightFolderMembership } from "./QuickSightFolderMembership.js";
+import { QuickSightIAMPolicyAssignment } from "./QuickSightIAMPolicyAssignment.js";
+import { QuickSightIngestion } from "./QuickSightIngestion.js";
+import { QuickSightGroup } from "./QuickSightGroup.js";
+import { QuickSightGroupMembership } from "./QuickSightGroupMembership.js";
+import { QuickSightRefreshSchedule } from "./QuickSightRefreshSchedule.js";
+import { QuickSightTemplate } from "./QuickSightTemplate.js";
+import { QuickSightTemplateAlias } from "./QuickSightTemplateAlias.js";
+import { QuickSightTheme } from "./QuickSightTheme.js";
 //const { QuickSightTopic } = require("./QuickSightTopic");
 //const { QuickSightTopicPermission } = require("./QuickSightTopicPermission");
 
-const { QuickSightUser } = require("./QuickSightUser");
-const { QuickSightVPCConnection } = require("./QuickSightVPCConnection");
+import { QuickSightUser } from "./QuickSightUser.js";
+import { QuickSightVPCConnection } from "./QuickSightVPCConnection.js";
 
 const GROUP = "QuickSight";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     QuickSightAccountSubscription({}),
     QuickSightAnalysis({}),
@@ -60,13 +55,13 @@ module.exports = pipe([
     QuickSightVPCConnection({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

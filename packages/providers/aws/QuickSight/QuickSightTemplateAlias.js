@@ -1,20 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { append, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AwsAccountId, TemplateId, AliasName }) => {
     assert(AwsAccountId);
     assert(TemplateId);
     assert(AliasName);
   }),
-  pick(["AwsAccountId", "TemplateId", "AliasName"]),
-]);
+  pick(["AwsAccountId", "TemplateId", "AliasName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.TemplateId);
       assert(config);
@@ -22,11 +22,11 @@ const decorate = ({ endpoint, config, live }) =>
     defaultsDeep({
       AwsAccountId: config.accountId(),
       TemplateId: live.TemplateId,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightTemplateAlias = () => ({
+export const QuickSightTemplateAlias = () => ({
   type: "TemplateAlias",
   package: "quicksight",
   client: "QuickSight",
@@ -35,17 +35,17 @@ exports.QuickSightTemplateAlias = () => ({
   inferName:
     ({ dependenciesSpec: { template } }) =>
     ({ AliasName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(template);
           assert(AliasName);
         }),
-        () => `${template}::${AliasName}`,
-      ])(),
+        () => `${template}::${AliasName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ AliasName, TemplateId }) =>
-      pipe([
+      pipe(
         () => TemplateId,
         lives.getById({
           type: "Template",
@@ -56,15 +56,15 @@ exports.QuickSightTemplateAlias = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${AliasName}`),
-      ])(),
+        append(`::${AliasName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "UnsupportedUserEditionException",
@@ -75,12 +75,12 @@ exports.QuickSightTemplateAlias = () => ({
       group: "QuickSight",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TemplateId"),
           tap((TemplateId) => {
             assert(TemplateId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeTemplateAlias-property
@@ -92,42 +92,42 @@ exports.QuickSightTemplateAlias = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listTemplateAliases-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Template", group: "QuickSight" },
-          pickKey: pipe([
-            pick(["TemplateId"]),
-            tap(({ TemplateId }) => {
-              assert(TemplateId);
+    pipe(
+      {
+        parent: { type: "Template", group: "QuickSight" },
+        pickKey: pipe(
+          pick(["TemplateId"]),
+          tap(({ TemplateId }) => {
+            assert(TemplateId);
+          })
+        ),
+        method: "listTemplateAliases",
+        getParam: "TemplateAliasList",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.TemplateId);
             }),
-          ]),
-          method: "listTemplateAliases",
-          getParam: "TemplateAliasList",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.TemplateId);
-              }),
-              defaultsDeep({
-                AwsAccountId: config.accountId(),
-                TemplateId: parent.TemplateId,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({
+              AwsAccountId: config.accountId(),
+              TemplateId: parent.TemplateId,
+            }),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createTemplateAlias-property
   create: {
     method: "createTemplateAlias",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateTemplateAlias-property
   update: {
     method: "updateTemplateAlias",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteTemplateAlias-property
   destroy: {
@@ -142,7 +142,7 @@ exports.QuickSightTemplateAlias = () => ({
     dependencies: { template },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(template);
       }),
@@ -150,6 +150,6 @@ exports.QuickSightTemplateAlias = () => ({
       defaultsDeep({
         AwsAccountId: config.accountId(),
         TemplateId: getField(template, "TemplateId"),
-      }),
-    ])(),
+      })
+    )(),
 });

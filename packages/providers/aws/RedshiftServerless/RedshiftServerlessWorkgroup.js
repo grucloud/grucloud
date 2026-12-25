@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, map, pick, pipe, tap, when } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RedshiftServerlessCommon");
+import { Tagger, assignTags } from "./RedshiftServerlessCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("workgroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ workgroupName }) => {
     assert(workgroupName);
   }),
-  pick(["workgroupName"]),
-]);
+  pick(["workgroupName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ endpoint, buildArn }),
-  ]);
+    assignTags({ endpoint, buildArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessWorkgroup = () => ({
+export const RedshiftServerlessWorkgroup = () => ({
   type: "Workgroup",
   package: "redshift-serverless",
   client: "RedshiftServerless",
@@ -78,43 +77,43 @@ exports.RedshiftServerlessWorkgroup = () => ({
     "workgroupId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("workgroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("workgroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("workgroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     namespace: {
       type: "Namespace",
       group: "RedshiftServerless",
-      dependencyId: ({ lives, config }) => pipe([get("namespaceName")]),
+      dependencyId: ({ lives, config }) => pipe(get("namespaceName")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("securityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("securityGroupIds")),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("subnetIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("subnetIds")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -134,13 +133,13 @@ exports.RedshiftServerlessWorkgroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#createWorkgroup-property
   create: {
     method: "createWorkgroup",
-    pickCreated: ({ payload }) => pipe([get("workgroup")]),
-    isInstanceUp: pipe([eq(get("status"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("workgroup")),
+    isInstanceUp: pipe(eq(get("status"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#updateWorkgroup-property
   update: {
     method: "updateWorkgroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#deleteWorkgroup-property
   destroy: {
@@ -152,18 +151,20 @@ exports.RedshiftServerlessWorkgroup = () => ({
     configIsDown: { retryCount: 90 * 12, retryDelay: 5e3 },
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ workgroupName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ workgroupName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     properties: { tags, ...otherProps },
     dependencies: { namespace, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(namespace);
       }),
@@ -181,20 +182,20 @@ exports.RedshiftServerlessWorkgroup = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          securityGroupIds: pipe([
+          securityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
-          subnetIds: pipe([
+          subnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

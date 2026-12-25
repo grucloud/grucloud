@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn, ...other }) => ({ imagePipelineArn: arn, ...other }),
-]);
+  ({ arn, ...other }) => ({ imagePipelineArn: arn, ...other })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderImagePipeline = () => ({
+export const ImagebuilderImagePipeline = () => ({
   type: "ImagePipeline",
   package: "imagebuilder",
   client: "Imagebuilder",
@@ -44,26 +43,26 @@ exports.ImagebuilderImagePipeline = () => ({
     },
   },
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "arn",
     "imageRecipeArn",
@@ -79,24 +78,24 @@ exports.ImagebuilderImagePipeline = () => ({
     containerRecipe: {
       type: "ContainerRecipe",
       group: "Imagebuilder",
-      dependencyId: ({ lives, config }) => pipe([get("containerRecipeArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("containerRecipeArn")),
     },
     distributionConfiguration: {
       type: "DistributionConfiguration",
       group: "Imagebuilder",
       dependencyId: ({ lives, config }) =>
-        pipe([get("distributionConfigurationArn")]),
+        pipe(get("distributionConfigurationArn")),
     },
     imageRecipe: {
       type: "ImageRecipe",
       group: "Imagebuilder",
-      dependencyId: ({ lives, config }) => pipe([get("imageRecipeArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("imageRecipeArn")),
     },
     infrastructureConfiguration: {
       type: "InfrastructureConfiguration",
       group: "Imagebuilder",
       dependencyId: ({ lives, config }) =>
-        pipe([get("infrastructureConfigurationArn")]),
+        pipe(get("infrastructureConfigurationArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -111,25 +110,19 @@ exports.ImagebuilderImagePipeline = () => ({
   getList: {
     method: "listImagePipelines",
     getParam: "imagePipelineList",
-    decorate: ({ getById }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        getById,
-      ]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createImagePipeline-property
   create: {
     method: "createImagePipeline",
     pickCreated: ({ payload }) =>
-      pipe([({ imagePipelineArn }) => ({ arn: imagePipelineArn })]),
+      pipe(({ imagePipelineArn }) => ({ arn: imagePipelineArn })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#updateImagePipeline-property
   update: {
     method: "updateImagePipeline",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteImagePipeline-property
   destroy: {
@@ -137,10 +130,12 @@ exports.ImagebuilderImagePipeline = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -153,7 +148,7 @@ exports.ImagebuilderImagePipeline = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -187,6 +182,6 @@ exports.ImagebuilderImagePipeline = () => ({
             "arn"
           ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

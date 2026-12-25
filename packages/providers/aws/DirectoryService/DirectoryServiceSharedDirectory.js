@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, fork } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-exports.DirectoryServiceSharedDirectory = () => ({
+export const DirectoryServiceSharedDirectory = () => ({
   type: "SharedDirectory",
   package: "directory-service",
   client: "DirectoryService",
@@ -36,20 +35,20 @@ exports.DirectoryServiceSharedDirectory = () => ({
   inferName:
     ({ dependenciesSpec: { account, directory } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
           assert(directory);
         }),
-        () => `${directory}::${account}`,
-      ])(),
+        () => `${directory}::${account}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          account: pipe([
+        all({
+          account: pipe(
             get("SharedAccountId"),
             tap((id) => {
               assert(id);
@@ -59,9 +58,9 @@ exports.DirectoryServiceSharedDirectory = () => ({
               group: "Organisations",
               providerName: config.providerName,
             }),
-            get("name", live.SharedAccountId),
-          ]),
-          directory: pipe([
+            get("name", live.SharedAccountId)
+          ),
+          directory: pipe(
             get("OwnerDirectoryId"),
             tap((id) => {
               assert(id);
@@ -71,21 +70,21 @@ exports.DirectoryServiceSharedDirectory = () => ({
               group: "DirectoryService",
               providerName: config.providerName,
             }),
-            get("name", live.OwnerDirectoryId),
-          ]),
+            get("name", live.OwnerDirectoryId)
+          ),
         }),
-        ({ account, directory }) => `${directory}::${account}`,
-      ])(),
+        ({ account, directory }) => `${directory}::${account}`
+      )(),
   findId:
     () =>
     ({ OwnerDirectoryId, SharedAccountId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(SharedAccountId);
           assert(OwnerDirectoryId);
         }),
-        () => `${OwnerDirectoryId}::${SharedAccountId}`,
-      ])(),
+        () => `${OwnerDirectoryId}::${SharedAccountId}`
+      )(),
   ignoreErrorCodes: ["EntityDoesNotExistException"],
   dependencies: {
     account: {
@@ -93,34 +92,31 @@ exports.DirectoryServiceSharedDirectory = () => ({
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SharedAccountId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     directory: {
       type: "Directory",
       group: "DirectoryService",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("OwnerDirectoryId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeSharedDirectories-property
   getById: {
     method: "describeSharedDirectories",
     getField: "SharedDirectories",
-    pickId: pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pickId: pipe(
       tap(({ OwnerDirectoryId, SharedDirectoryId }) => {
         assert(SharedDirectoryId);
         assert(OwnerDirectoryId);
@@ -128,48 +124,38 @@ exports.DirectoryServiceSharedDirectory = () => ({
       ({ OwnerDirectoryId, SharedDirectoryId }) => ({
         OwnerDirectoryId: OwnerDirectoryId,
         SharedDirectoryIds: [SharedDirectoryId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeSharedDirectories-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Directory", group: "DirectoryService" },
-          pickKey: pipe([
-            ({ DirectoryId }) => ({ OwnerDirectoryId: DirectoryId }),
-          ]),
-          method: "describeSharedDirectories",
-          getParam: "SharedDirectories",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Directory", group: "DirectoryService" },
+        pickKey: pipe(({ DirectoryId }) => ({ OwnerDirectoryId: DirectoryId })),
+        method: "describeSharedDirectories",
+        getParam: "SharedDirectories",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#shareDirectory-property
   create: {
-    filterPayload: pipe([
-      ({ OwnerDirectoryId, SharedAccountId, ...other }) => ({
-        ...other,
-        DirectoryId: OwnerDirectoryId,
-        ShareTarget: { Id: SharedAccountId, Type: "ACCOUNT" },
-      }),
-    ]),
+    filterPayload: pipe(({ OwnerDirectoryId, SharedAccountId, ...other }) => ({
+      ...other,
+      DirectoryId: OwnerDirectoryId,
+      ShareTarget: { Id: SharedAccountId, Type: "ACCOUNT" },
+    })),
     method: "shareDirectory",
-    pickCreated: ({ payload }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep(payload),
-      ]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#deleteSharedDirectory-property
   destroy: {
     method: "unshareDirectory",
     pickId: ({ OwnerDirectoryId, SharedAccountId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(OwnerDirectoryId);
           assert(SharedAccountId);
@@ -177,8 +163,8 @@ exports.DirectoryServiceSharedDirectory = () => ({
         () => ({
           DirectoryId: OwnerDirectoryId,
           UnshareTarget: { Id: SharedAccountId, Type: "ACCOUNT" },
-        }),
-      ])(),
+        })
+      )(),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -188,7 +174,7 @@ exports.DirectoryServiceSharedDirectory = () => ({
     dependencies: { account, directory },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
         assert(directory);
@@ -197,6 +183,6 @@ exports.DirectoryServiceSharedDirectory = () => ({
       defaultsDeep({
         OwnerDirectoryId: getField(directory, "DirectoryId"),
         SharedAccountId: getField(account, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

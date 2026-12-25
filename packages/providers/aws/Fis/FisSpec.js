@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Fis";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { FisExperimentTemplate } = require("./FisExperimentTemplate");
+import { FisExperimentTemplate } from "./FisExperimentTemplate.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     FisExperimentTemplate({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,33 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RedshiftCommon");
+import { Tagger } from "./RedshiftCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterSubnetGroupName }) => {
     assert(ClusterSubnetGroupName);
   }),
-  pick(["ClusterSubnetGroupName"]),
-]);
+  pick(["ClusterSubnetGroupName"])
+);
 
-const managedByOther = () =>
-  pipe([eq(get("ClusterSubnetGroupName"), "default")]);
+const managedByOther = () => pipe(eq(get("ClusterSubnetGroupName"), "default"));
 
 // arn:aws:redshift:region:account-id:subnetgroup:subnet-group-name
-const buildArn = ({ accountId, region }) =>
-  pipe([
+const buildArn = ({ config: { accountId, region, partition } }) =>
+  pipe(
     ({ ClusterSubnetGroupName }) =>
-      `arn:${
-        config.partition
-      }:redshift:${region}:${accountId()}:subnetgroup:${ClusterSubnetGroupName}`,
-  ]);
+      `arn:${partition}:redshift:${region}:${accountId()}:subnetgroup:${ClusterSubnetGroupName}`
+  );
 
-exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
+export const RedshiftClusterSubnetGroup = ({ compare }) => ({
   type: "ClusterSubnetGroup",
   package: "redshift",
   client: "Redshift",
@@ -40,11 +46,11 @@ exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Subnets"), pluck("SubnetIdentifier")]),
+        pipe(get("Subnets"), pluck("SubnetIdentifier")),
     },
   },
-  findName: () => pipe([get("ClusterSubnetGroupName")]),
-  findId: () => pipe([get("ClusterSubnetGroupName")]),
+  findName: () => pipe(get("ClusterSubnetGroupName")),
+  findId: () => pipe(get("ClusterSubnetGroupName")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeClusterSubnetGroups-property
@@ -61,9 +67,9 @@ exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createClusterSubnetGroup-property
   create: {
     method: "createClusterSubnetGroup",
-    pickCreated: ({ payload }) => pipe([get("ClusterSubnetGroup")]),
-    isInstanceUp: pipe([eq(get("SubnetGroupStatus"), "Complete")]),
-    isInstanceError: pipe([eq(get("SubnetGroupStatus"), "Invalid")]),
+    pickCreated: ({ payload }) => pipe(get("ClusterSubnetGroup")),
+    isInstanceUp: pipe(eq(get("SubnetGroupStatus"), "Complete")),
+    isInstanceError: pipe(eq(get("SubnetGroupStatus"), "Invalid")),
     getErrorMessage: get("SubnetGroupStatus", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyClusterSubnetGroup-property
@@ -77,16 +83,18 @@ exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ClusterSubnetGroupName: name,
       }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -94,7 +102,7 @@ exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -105,10 +113,10 @@ exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
         }),
       }),
       assign({
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ]),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
+      })
+    )(),
 });

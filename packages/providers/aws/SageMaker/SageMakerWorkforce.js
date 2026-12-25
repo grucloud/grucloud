@@ -1,37 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, isIn, map, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SageMakerCommon");
+import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("WorkforceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkforceName }) => {
     assert(WorkforceName);
   }),
-  pick(["WorkforceName"]),
-]);
+  pick(["WorkforceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerWorkforce = () => ({
+export const SageMakerWorkforce = () => ({
   type: "Workforce",
   package: "sagemaker",
   client: "SageMaker",
@@ -48,26 +48,26 @@ exports.SageMakerWorkforce = () => ({
     "KmsKeyId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     codeRepository: {
@@ -102,20 +102,20 @@ exports.SageMakerWorkforce = () => ({
   getList: {
     method: "listWorkforces",
     getParam: "Workforces",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createWorkforce-property
   create: {
     method: "createWorkforce",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("WorkforceStatus"), isIn(["InService"])]),
-    isInstanceError: pipe([get("WorkforceStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("WorkforceStatus"), isIn(["InService"])),
+    isInstanceError: pipe(get("WorkforceStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateWorkforce-property
   update: {
     method: "updateWorkforce",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteWorkforce-property
   destroy: {
@@ -123,10 +123,12 @@ exports.SageMakerWorkforce = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -134,7 +136,7 @@ exports.SageMakerWorkforce = () => ({
     dependencies: { codeRepository, iamRole, kmsKey, subnet, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(iamRole);
       }),
@@ -164,11 +166,11 @@ exports.SageMakerWorkforce = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

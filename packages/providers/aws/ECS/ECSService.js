@@ -1,60 +1,99 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, when, last, first, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  identity,
+  isDeepEqual,
+  last,
+  map,
+  omit,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { differenceObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   Tagger,
   buildTagsEcs,
   dependencyTargetGroups,
   dependencyTaskDefinition,
-} = require("./ECSCommon");
+} from "./ECSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("serviceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const isDeploymentControllerExternal = eq(
   get("deploymentController.type"),
   "EXTERNAL"
 );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   when(
     isDeploymentControllerExternal,
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    when(isDeploymentControllerExternal, pipe([omit(["launchType"])])),
+    when(isDeploymentControllerExternal, pipe(omit(["launchType"]))),
     omitIfEmpty([
       "placementConstraints",
       "placementStrategy",
       "loadBalancers",
       "serviceRegistries",
     ]),
-    when(eq(get("propagateTags"), "NONE"), omit(["propagateTags"])),
-  ]);
+    when(eq(get("propagateTags"), "NONE"), omit(["propagateTags"]))
+  );
+
+const THRESHOLD_PATH =
+  "deploymentConfiguration.deploymentCircuitBreaker.thresholdConfiguration";
+
+// What AWS sets when the user does not. They are not in propertiesDefault, which is sent to AWS:
+// a service with an external deployment controller has no strategy for instance.
+const omitDefaults = pipe(
+  // Its type and value go together.
+  when(
+    pipe(
+      get(THRESHOLD_PATH),
+      isDeepEqual({ type: "BOUNDED_PERCENT", value: 50 })
+    ),
+    omit([THRESHOLD_PATH])
+  ),
+  differenceObject({
+    healthCheckGracePeriodSeconds: 0,
+    deploymentConfiguration: {
+      bakeTimeInMinutes: 0,
+      strategy: "ROLLING",
+      deploymentCircuitBreaker: { resetOnHealthyTask: true },
+    },
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-exports.ECSService = ({ compare }) => ({
+export const ECSService = ({ compare }) => ({
   type: "Service",
   package: "ecs",
   client: "ECS",
@@ -85,64 +124,65 @@ exports.ECSService = ({ compare }) => ({
   },
   compare: compare({
     filterAll: () =>
-      pipe([
+      pipe(
         assign({
           cluster: get("clusterArn"),
         }),
         assign({
-          loadBalancers: pipe([
+          loadBalancers: pipe(
             get("loadBalancers"),
-            map(omit(["targetGroupArn"])),
-          ]),
+            map(omit(["targetGroupArn"]))
+          ),
         }),
-        omitIfEmpty(["loadBalancers", "serviceRegistries"]),
-      ]),
+        omitIfEmpty(["loadBalancers", "serviceRegistries"])
+      ),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
+      omitDefaults,
       when(
         get("loadBalancers"),
         assign({
-          loadBalancers: pipe([
+          loadBalancers: pipe(
             get("loadBalancers"),
             map(
-              pipe([
+              pipe(
                 assign({
-                  targetGroupArn: pipe([
+                  targetGroupArn: pipe(
                     get("targetGroupArn"),
                     replaceWithName({
                       groupType: "ElasticLoadBalancingV2::TargetGroup",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ])
-            ),
-          ]),
+                    })
+                  ),
+                })
+              )
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     alarms: {
       type: "MetricAlarm",
       group: "CloudWatch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("deploymentConfiguration.alarms.alarmNames"),
           map(
-            pipe([
+            pipe(
               lives.getByName({
                 type: "MetricAlarm",
                 group: "CloudWatch",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     cluster: {
       type: "Cluster",
@@ -169,12 +209,10 @@ exports.ECSService = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#describeServices-property
   getById: {
-    pickId: pipe([
-      ({ clusterArn, serviceName }) => ({
-        cluster: clusterArn,
-        services: [serviceName],
-      }),
-    ]),
+    pickId: pipe(({ clusterArn, serviceName }) => ({
+      cluster: clusterArn,
+      services: [serviceName],
+    })),
     extraParams: { include: ["TAGS"] },
     method: "describeServices",
     getField: "services",
@@ -183,23 +221,23 @@ exports.ECSService = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#listServices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "ECS" },
-          pickKey: pipe([({ clusterName }) => ({ cluster: clusterName })]),
-          method: "listServices",
-          getParam: "serviceArns",
-          config,
-          decorate: ({ lives, parent: { clusterArn } }) =>
-            pipe([
-              pipe([
-                (serviceArn) => ({ clusterArn, serviceName: serviceArn }),
-                getById({}),
-              ]),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Cluster", group: "ECS" },
+        pickKey: pipe(({ clusterName }) => ({ cluster: clusterName })),
+        method: "listServices",
+        getParam: "serviceArns",
+        config,
+        decorate: ({ lives, parent: { clusterArn } }) =>
+          pipe(
+            pipe(
+              all({ clusterArn: clusterArn, serviceName: identity }),
+              getById({})
+            )
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createService-property
   create: {
     filterPayload,
@@ -211,19 +249,19 @@ exports.ECSService = ({ compare }) => ({
     pickCreated:
       ({ name }) =>
       ({ service }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(name);
             assert(service);
           }),
-          () => ({ serviceName: name, clusterArn: service.clusterArn }),
-        ])(),
+          () => ({ serviceName: name, clusterArn: service.clusterArn })
+        )(),
     isInstanceUp: eq(get("status"), "ACTIVE"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateService-property
   update: {
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         assign({
           service: get("serviceName"),
@@ -236,25 +274,24 @@ exports.ECSService = ({ compare }) => ({
           "serviceName",
           "tags",
         ]),
-        filterPayload,
-      ])(),
+        filterPayload
+      )(),
     method: "updateService",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteService-property
   destroy: {
-    pickId: ({ serviceName, clusterArn }) => ({
-      service: serviceName,
-      cluster: clusterArn,
-    }),
+    pickId: all({ service: get("serviceName"), cluster: get("clusterArn") }),
     extraParam: { force: true },
     method: "deleteService",
     isInstanceDown: eq(get("status"), "INACTIVE"),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -262,7 +299,7 @@ exports.ECSService = ({ compare }) => ({
     dependencies: { cluster, taskDefinition, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(cluster, "missing 'cluster' dependency");
       }),
@@ -288,10 +325,10 @@ exports.ECSService = ({ compare }) => ({
         defaultsDeep({
           networkConfiguration: {
             awsvpcConfiguration: {
-              subnets: pipe([
+              subnets: pipe(
                 () => subnets,
-                map((subnet) => getField(subnet, "SubnetId")),
-              ])(),
+                map((subnet) => getField(subnet, "SubnetId"))
+              )(),
             },
           },
         })
@@ -301,13 +338,13 @@ exports.ECSService = ({ compare }) => ({
         defaultsDeep({
           networkConfiguration: {
             awsvpcConfiguration: {
-              securityGroups: pipe([
+              securityGroups: pipe(
                 () => securityGroups,
-                map((securityGroup) => getField(securityGroup, "GroupId")),
-              ])(),
+                map((securityGroup) => getField(securityGroup, "GroupId"))
+              )(),
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
+import assert from "node:assert";
+import { assign, get, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "createTags",
   methodUnTagResource: "deleteTags",
   ResourceArn: "ResourceArn",
@@ -12,35 +12,35 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#createTags-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceArn: buildArn(live), Tags }),
-      endpoint().createTags,
-    ]);
+      endpoint().createTags
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#deleteTags-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildArn(live), TagKeys }),
-      endpoint().deleteTags,
-    ]);
+      endpoint().deleteTags
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listTags-property
-exports.assignTags = ({ endpoint }) =>
-  pipe([
+export const assignTags = ({ endpoint }) =>
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ARN }) => ({ ResourceArn: ARN }),
         endpoint().listTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

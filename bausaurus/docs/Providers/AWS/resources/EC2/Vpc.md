@@ -58,21 +58,25 @@ exports.createResources = () => [
   },
 ];
 
-const vpc = provider.EC2.makeVpc({
-  name: "vpc",
-  properties: () => ({
-    DnsHostnames: true,
-    DnsSupport: true,
-    CidrBlock: "10.1.0.0/16",
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Vpc",
+    group: "EC2",
+    name: "vpc",
+    properties: () => ({
+      DnsHostnames: true,
+      DnsSupport: true,
+      CidrBlock: "10.1.0.0/16",
+    }),
+  },
+];
 ```
 
 ## Code Examples
 
 - [simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-vpc/resources.js)
 
-## Properties
+## Properties
 
 - [CreateVpcCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createvpccommandinput.html)
 

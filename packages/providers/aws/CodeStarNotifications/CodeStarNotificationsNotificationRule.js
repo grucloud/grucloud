@@ -1,54 +1,64 @@
-const assert = require("assert");
-const { pipe, map, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CodeStarNotificationsCommon");
+import { Tagger } from "./CodeStarNotificationsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Arn }) => {
     assert(Arn);
   }),
-  pick(["Arn"]),
-]);
+  pick(["Arn"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarNotifications.html
-exports.CodeStarNotificationsNotificationRule = ({}) => ({
+export const CodeStarNotificationsNotificationRule = ({}) => ({
   type: "NotificationRule",
   package: "codestar-notifications",
   client: "CodestarNotifications",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
-  findId: () => pipe([get("Arn")]),
+      })
+    ),
+  findId: () => pipe(get("Arn")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
@@ -63,18 +73,18 @@ exports.CodeStarNotificationsNotificationRule = ({}) => ({
     codeCommitRepository: {
       type: "Repository",
       group: "CodeCommmit",
-      dependencyId: ({ lives, config }) => pipe([get("Resource")]),
+      dependencyId: ({ lives, config }) => pipe(get("Resource")),
     },
     snsTopicTargets: {
       type: "Topic",
       group: "Target",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Targets"),
           filter(eq(get("TargetType"), "SNS")),
-          pluck("TargetAddress"),
-        ]),
+          pluck("TargetAddress")
+        ),
     },
   },
   propertiesDefault: { Status: "ENABLED" },
@@ -88,7 +98,7 @@ exports.CodeStarNotificationsNotificationRule = ({}) => ({
   getList: {
     method: "listNotificationRules",
     getParam: "NotificationRules",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarNotifications.html#createNotificationRule-property
   create: {
@@ -97,10 +107,12 @@ exports.CodeStarNotificationsNotificationRule = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarNotifications.html#deleteNotificationRule-property
   destroy: { method: "deleteNotificationRule", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -108,7 +120,7 @@ exports.CodeStarNotificationsNotificationRule = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -117,6 +129,6 @@ exports.CodeStarNotificationsNotificationRule = ({}) => ({
           namespace,
           userTags: tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

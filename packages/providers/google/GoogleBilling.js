@@ -1,110 +1,123 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, get, tap, filter, switchCase } = require("rubico");
-const { isEmpty, first } = require("rubico/x");
+import { filter, first, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import HttpClient from "@grucloud/core/HttpClient.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProvider" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProvider" });
+import { tos } from "@grucloud/core/tos.js";
 
-const createAxiosBilling = ({ accessToken, projectId }) =>
-  AxiosMaker({
+const createHttpClientBilling = ({ accessToken, projectId }) =>
+  HttpClient({
     baseURL: `https://cloudbilling.googleapis.com/v1`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-exports.billingEnable = async ({ accessToken, projectId }) => {
-  const axiosBilling = createAxiosBilling({ accessToken });
-  console.log(`Setup billing`);
-
-  return pipe([
+export const billingEnable = ({ accessToken, projectId }) =>
+  pipe(
     tap(() => {
-      logger.debug(`billingEnable for project ${projectId}`);
+      console.log(`Setup billing`);
     }),
-    () => axiosBilling.get(`/projects/${projectId}/billingInfo`),
-    get("data"),
-    tap((billingInfo) => {
-      logger.debug(`billingEnable billingInfo for project: ${billingInfo}`);
-    }),
-    switchCase([
-      get("billingEnabled"),
-      tap((billingInfo) => {
-        console.log(
-          `billing '${billingInfo.billingAccountName}' already enabled`
-        );
-        logger.debug(`billing already enabled`);
-      }),
-      pipe([
-        () => axiosBilling.get(`/billingAccounts`),
-        get("data.billingAccounts"),
-        tap((billingAccounts) => {
-          logger.debug(
-            `billingEnable billingAccounts: ${tos(billingAccounts)}`
-          );
+    () => ({ accessToken }),
+    createHttpClientBilling,
+    (httpClientBilling) =>
+      pipe(
+        tap(() => {
+          logger.debug(`billingEnable for project ${projectId}`);
         }),
-        filter(({ open }) => open),
-        switchCase([
-          isEmpty,
-          () => {
-            throw "no active billing account";
-          },
-          pipe([
-            first,
-            tap((billingAccount) => {
-              logger.debug(`enabling billing account ${tos(billingAccount)}`);
+        () => `/projects/${projectId}/billingInfo`,
+        httpClientBilling.get,
+        get("data"),
+        tap((billingInfo) => {
+          logger.debug(`billingEnable billingInfo for project: ${billingInfo}`);
+        }),
+        switchCase(
+          get("billingEnabled"),
+          tap((billingInfo) => {
+            console.log(
+              `billing '${billingInfo.billingAccountName}' already enabled`
+            );
+            logger.debug(`billing already enabled`);
+          }),
+          pipe(
+            () => `/billingAccounts`,
+            httpClientBilling.get,
+            get("data.billingAccounts"),
+            tap((billingAccounts) => {
+              logger.debug(
+                `billingEnable billingAccounts: ${tos(billingAccounts)}`
+              );
             }),
-            tap((billingAccount) =>
-              axiosBilling.put(`/projects/${projectId}/billingInfo`, {
-                billingAccountName: billingAccount.name,
-                billingEnabled: true,
+            filter(get("open")),
+            switchCase(
+              isEmpty,
+              () => Promise.reject(new Error("no active billing account")),
+              pipe(
+                first,
+                tap((billingAccount) => {
+                  logger.debug(
+                    `enabling billing account ${tos(billingAccount)}`
+                  );
+                }),
+                tap((billingAccount) =>
+                  httpClientBilling.put(`/projects/${projectId}/billingInfo`, {
+                    billingAccountName: billingAccount.name,
+                    billingEnabled: true,
+                  })
+                ),
+                tap(() => {
+                  logger.debug(`billing account enabled`);
+                })
+              )
+            )
+          )
+        )
+      )()
+  )();
+
+export const billingDisable = ({ accessToken, projectId }) =>
+  pipe(
+    tap(() => {
+      console.log(`Disable billing`);
+    }),
+    () => ({ accessToken }),
+    createHttpClientBilling,
+    (httpClientBilling) =>
+      pipe(
+        tap(() => {
+          logger.debug(`billingDisable for project ${projectId}`);
+        }),
+        () => `/projects/${projectId}/billingInfo`,
+        httpClientBilling.get,
+        get("data"),
+        tap((billingInfo) => {
+          logger.debug(`billingDisable billingInfo: ${billingInfo}`);
+        }),
+        switchCase(
+          get("billingEnabled"),
+          pipe(
+            tap((billingInfo) => {
+              console.log(`billing '${billingInfo.billingAccountName}'`);
+              logger.debug(`disable billing`);
+            }),
+            tap((billingInfo) =>
+              httpClientBilling.put(`/projects/${projectId}/billingInfo`, {
+                billingAccountName: billingInfo.billingAccountName,
+                billingEnabled: false,
               })
             ),
-            tap(() => {
-              logger.debug(`billing account enabled`);
-            }),
-          ]),
-        ]),
-      ]),
-    ]),
-  ])();
-};
-
-exports.billingDisable = async ({ accessToken, projectId }) => {
-  const axiosBilling = createAxiosBilling({ accessToken });
-  console.log(`Disable billing`);
-
-  return pipe([
-    tap(() => {
-      logger.debug(`billingDisable for project ${projectId}`);
-    }),
-    () => axiosBilling.get(`/projects/${projectId}/billingInfo`),
-    get("data"),
-    tap((billingInfo) => {
-      logger.debug(`billingDisable billingInfo: ${billingInfo}`);
-    }),
-    switchCase([
-      get("billingEnabled"),
-      pipe([
-        tap((billingInfo) => {
-          console.log(`billing '${billingInfo.billingAccountName}'`);
-          logger.debug(`disable billing`);
-        }),
-        tap((billingInfo) =>
-          axiosBilling.put(`/projects/${projectId}/billingInfo`, {
-            billingAccountName: billingInfo.billingAccountName,
-            billingEnabled: false,
+            tap((billingInfo) => {
+              console.log(
+                `billing '${billingInfo.billingAccountName}' disabled`
+              );
+            })
+          ),
+          tap(() => {
+            logger.debug(`billing already disabled`);
           })
-        ),
-        tap((billingInfo) => {
-          console.log(`billing '${billingInfo.billingAccountName}' disabled`);
-        }),
-      ]),
-      tap(() => {
-        logger.debug(`billing already disabled`);
-      }),
-    ]),
-  ])();
-};
+        )
+      )()
+  )();

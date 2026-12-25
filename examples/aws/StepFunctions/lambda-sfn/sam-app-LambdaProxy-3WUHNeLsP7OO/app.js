@@ -3,28 +3,30 @@
  */
 
 // dependencies
-const AWS = require('aws-sdk');
-const moment = require('moment');
+const { SFNClient, StartExecutionCommand } = require("@aws-sdk/client-sfn");
+const moment = require("moment");
 
-exports.handler =  async (event) => {
-    const sfnArn = process.env.StateMachineArn
-    const rightNow = moment().format('YYYYMMDD-hhmmss');
-    const params = {
-        stateMachineArn: sfnArn,
-        input: JSON.stringify(event),
-        name: `ArchiveAt${rightNow}`
-    };
+exports.handler = async (event) => {
+  const sfnArn = process.env.StateMachineArn;
+  const rightNow = moment().format("YYYYMMDD-hhmmss");
+  const params = {
+    stateMachineArn: sfnArn,
+    input: JSON.stringify(event),
+    name: `ArchiveAt${rightNow}`,
+  };
 
-    const stepfunctions = new AWS.StepFunctions();
-    let res
-    try {
-     res = await  stepfunctions.startExecution(params).promise()
-    }catch(err){
-    console.error(err)
-    }
+  const stepfunctions = new SFNClient({});
+  let res;
+  try {
+    const { $metadata, ...started } = await stepfunctions.send(
+      new StartExecutionCommand(params)
+    );
+    res = started;
+  } catch (err) {
+    console.error(err);
+  }
 
-    return {
-    "Started": res
-    };
-
-}
+  return {
+    Started: res,
+  };
+};

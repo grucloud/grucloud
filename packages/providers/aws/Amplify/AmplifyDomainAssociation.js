@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ appId, domainName }) => {
     assert(appId);
     assert(domainName);
   }),
-  pick(["appId", "domainName"]),
-]);
+  pick(["appId", "domainName"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.appId);
     }),
-    defaultsDeep({ appId: live.appId }),
-  ]);
+    defaultsDeep({ appId: live.appId })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
-exports.AmplifyDomainAssociation = () => ({
+export const AmplifyDomainAssociation = () => ({
   type: "DomainAssociation",
   package: "amplify",
   client: "Amplify",
@@ -38,46 +37,43 @@ exports.AmplifyDomainAssociation = () => ({
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ domainName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(app);
           assert(domainName);
         }),
-        () => `${app}::${domainName}`,
-      ])(),
+        () => `${app}::${domainName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ appName, domainName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(appName);
           assert(domainName);
         }),
-        () => `${appName}::${live.domainName}`,
-      ])(),
+        () => `${appName}::${domainName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("webhookArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     app: {
       type: "App",
       group: "Amplify",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("appId")]),
+      dependencyId: ({ lives, config }) => pipe(get("appId")),
     },
     branches: {
       type: "Branch",
       group: "Amplify",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("subDomains"),
-          map(pipe([get("subDomainSetting.branchName")])),
-        ]),
+        pipe(get("subDomains"), map(pipe(get("subDomainSetting.branchName")))),
     },
   },
   ignoreErrorCodes: ["NotFoundException", "BadRequestException"],
@@ -89,31 +85,30 @@ exports.AmplifyDomainAssociation = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "App", group: "Amplify" },
-          pickKey: pipe([pick(["appId"])]),
-          method: "listDomainAssociations",
-          getParam: "webdomainAssociationshooks",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ appId: parent.appId })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "App", group: "Amplify" },
+        pickKey: pipe(pick(["appId"])),
+        method: "listDomainAssociations",
+        getParam: "webdomainAssociationshooks",
+        config,
+        decorate: ({ parent }) => pipe(defaultsDeep({ appId: parent.appId })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createDomainAssociation-property
   create: {
     method: "createDomainAssociation",
-    pickCreated: ({ payload }) => pipe([get("webhook")]),
-    isInstanceUp: pipe([eq(get("domainStatus"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("domainStatus"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("webhook")),
+    isInstanceUp: pipe(eq(get("domainStatus"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("domainStatus"), "FAILED")),
     getErrorMessage: get("statusReason", "FAILED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#updateDomainAssociation-property
   update: {
     method: "updateDomainAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#deleteDomainAssociation-property
   destroy: {
@@ -126,13 +121,13 @@ exports.AmplifyDomainAssociation = () => ({
     dependencies: { app },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(app);
       }),
       () => otherProps,
       defaultsDeep({
         appId: getField(app, "appId"),
-      }),
-    ])(),
+      })
+    )(),
 });

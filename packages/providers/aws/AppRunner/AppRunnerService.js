@@ -1,31 +1,29 @@
-const assert = require("assert");
-const {
-  eq,
-  pipe,
-  tap,
-  get,
-  pick,
-  omit,
+import assert from "node:assert";
+import {
   assign,
-  filter,
-  switchCase,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  unless,
-  isEmpty,
   callProp,
-  first,
+  defaultsDeep,
+  eq,
+  filter,
   find,
+  first,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
   values,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./AppRunnerCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const EnvironmentResourcesType = [
   {
@@ -39,50 +37,50 @@ const EnvironmentResourcesType = [
 ];
 
 const buildArn = () => get("ServiceArn");
-const pickId = pipe([pick(["ServiceArn"])]);
+const pickId = pipe(pick(["ServiceArn"]));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     ({ AutoScalingConfigurationSummary, ...other }) => ({
       ...other,
       AutoScalingConfigurationArn:
         AutoScalingConfigurationSummary.AutoScalingConfigurationArn,
     }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 const replaceRuntimeEnvironment =
   ({ lives, providerConfig }) =>
   (arn) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(arn);
       }),
       () => EnvironmentResourcesType,
-      find(pipe([({ arnPrefix }) => arn.startsWith(arnPrefix)])),
-      switchCase([
+      find(pipe(({ arnPrefix }) => arn.startsWith(arnPrefix))),
+      switchCase(
         isEmpty,
         () => arn,
         ({ groupType }) =>
-          pipe([
+          pipe(
             () => arn,
             replaceWithName({
               groupType,
               path: "id",
               providerConfig,
               lives,
-            }),
-          ])(),
-      ]),
-    ])();
+            })
+          )()
+      )
+    )();
 
-exports.AppRunnerService = ({ compare }) => ({
+export const AppRunnerService = ({ compare }) => ({
   type: "Service",
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  findName: () => pipe([get("ServiceName")]),
-  findId: () => pipe([get("ServiceArn")]),
+  findName: () => pipe(get("ServiceName")),
+  findId: () => pipe(get("ServiceArn")),
   inferName: () => get("ServiceName"),
   dependencies: {
     accessRole: {
@@ -126,52 +124,52 @@ exports.AppRunnerService = ({ compare }) => ({
       type: "Repository",
       group: "ECR",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SourceConfiguration.ImageRepository.ImageIdentifier"),
           unless(
             isEmpty,
-            pipe([
+            pipe(
               callProp("split", ":"),
               first,
               (repositoryUri) =>
-                pipe([
+                pipe(
                   lives.getByType({
                     type: "Repository",
                     group: "ECR",
                     providerName: config.providerName,
                   }),
-                  find(eq(get("live.repositoryUri"), repositoryUri)),
-                ])(),
-              get("id"),
-            ])
-          ),
-        ]),
+                  find(eq(get("live.repositoryUri"), repositoryUri))
+                )(),
+              get("id")
+            )
+          )
+        ),
     },
     secrets: {
       type: "Secret",
       group: "SecretsManager",
       list: true,
       dependencyIds: () =>
-        pipe([
+        pipe(
           get(
             "SourceConfiguration.CodeRepository.CodeConfiguration.CodeConfigurationValues.RuntimeEnvironmentSecrets"
           ),
           values,
-          filter(callProp("startsWith", "arn:aws:secretsmanager")),
-        ]),
+          filter(callProp("startsWith", "arn:aws:secretsmanager"))
+        ),
     },
     ssmParameters: {
       type: "Parameter",
       group: "SSM",
       list: true,
       dependencyIds: () =>
-        pipe([
+        pipe(
           get(
             "SourceConfiguration.CodeRepository.CodeConfiguration.CodeConfigurationValues.RuntimeEnvironmentSecrets"
           ),
           values,
-          filter(callProp("startsWith", "arn:aws:ssm")),
-        ]),
+          filter(callProp("startsWith", "arn:aws:ssm"))
+        ),
     },
     vpcConnector: {
       type: "VpcConnector",
@@ -199,7 +197,7 @@ exports.AppRunnerService = ({ compare }) => ({
     "AutoScalingConfigurationArn",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       pick([
         "AutoScalingConfigurationSummary",
         "ServiceName",
@@ -213,80 +211,80 @@ exports.AppRunnerService = ({ compare }) => ({
       when(
         get("ObservabilityConfiguration.ObservabilityConfigurationArn"),
         assign({
-          ObservabilityConfiguration: pipe([
+          ObservabilityConfiguration: pipe(
             get("ObservabilityConfiguration"),
             assign({
-              ObservabilityConfigurationArn: pipe([
+              ObservabilityConfigurationArn: pipe(
                 get("ObservabilityConfigurationArn"),
-                replaceAccountAndRegion({ lives, providerConfig }),
-              ]),
-            }),
-          ]),
+                replaceAccountAndRegion({ lives, providerConfig })
+              ),
+            })
+          ),
         })
       ),
       assign({
-        SourceConfiguration: pipe([
+        SourceConfiguration: pipe(
           get("SourceConfiguration"),
           when(
             get("CodeRepository"),
             assign({
-              CodeRepository: pipe([
+              CodeRepository: pipe(
                 get("CodeRepository"),
                 assign({
-                  CodeConfiguration: pipe([
+                  CodeConfiguration: pipe(
                     get("CodeConfiguration"),
                     assign({
-                      CodeConfigurationValues: pipe([
+                      CodeConfigurationValues: pipe(
                         get("CodeConfigurationValues"),
                         when(
                           get("RuntimeEnvironmentSecrets"),
                           assign({
-                            RuntimeEnvironmentSecrets: pipe([
+                            RuntimeEnvironmentSecrets: pipe(
                               get("RuntimeEnvironmentSecrets"),
                               map(
                                 replaceRuntimeEnvironment({
                                   lives,
                                   providerConfig,
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
-                        ),
-                      ]),
-                    }),
-                  ]),
-                }),
-              ]),
+                        )
+                      ),
+                    })
+                  ),
+                })
+              ),
             })
           ),
           when(
             get("ImageRepository"),
             assign({
-              ImageRepository: pipe([
+              ImageRepository: pipe(
                 get("ImageRepository"),
                 assign({
-                  ImageConfiguration: pipe([
+                  ImageConfiguration: pipe(
                     get("ImageConfiguration"),
                     when(
                       get("RuntimeEnvironmentSecrets"),
                       assign({
-                        RuntimeEnvironmentSecrets: pipe([
+                        RuntimeEnvironmentSecrets: pipe(
                           get("RuntimeEnvironmentSecrets"),
                           map(
                             replaceRuntimeEnvironment({
                               lives,
                               providerConfig,
                             })
-                          ),
-                        ]),
+                          )
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 }),
                 when(
                   get("ImageIdentifier"),
                   assign({
-                    ImageIdentifier: pipe([
+                    ImageIdentifier: pipe(
                       get("ImageIdentifier"),
                       replaceWithName({
                         groupType: "ECR::Repository",
@@ -294,16 +292,16 @@ exports.AppRunnerService = ({ compare }) => ({
                         path: "live.repositoryUri",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#describeService-property
   getById: {
     method: "describeService",
@@ -314,19 +312,19 @@ exports.AppRunnerService = ({ compare }) => ({
   getList: {
     method: "listServices",
     getParam: "ServiceSummaryList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   create: {
     method: "createService",
-    pickCreated: ({ payload }) => pipe([get("Service")]),
+    pickCreated: ({ payload }) => pipe(get("Service")),
     shouldRetryOnExceptionMessages: ["Error in assuming access"],
-    isInstanceUp: pipe([eq(get("Status"), "RUNNING")]),
-    isInstanceError: pipe([eq(get("Status"), "CREATE_FAILED")]),
+    isInstanceUp: pipe(eq(get("Status"), "RUNNING")),
+    isInstanceError: pipe(eq(get("Status"), "CREATE_FAILED")),
   },
   update: {
     method: "updateService",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ ServiceArn: live.ServiceArn })])(),
+      pipe(() => payload, defaultsDeep({ ServiceArn: live.ServiceArn }))(),
   },
   destroy: {
     method: "deleteService",
@@ -334,10 +332,12 @@ exports.AppRunnerService = ({ compare }) => ({
     isInstanceDown: eq(get("Status"), "DELETED"),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -345,7 +345,7 @@ exports.AppRunnerService = ({ compare }) => ({
     dependencies,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ServiceName: name,
@@ -408,6 +408,6 @@ exports.AppRunnerService = ({ compare }) => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

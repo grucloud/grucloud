@@ -1,38 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq } = require("rubico");
-const { defaultsDeep, find, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, findFsxFromLocation } = require("./DataSyncCommon");
+import { Tagger, assignTags, findFsxFromLocation } from "./DataSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("LocationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LocationArn }) => {
     assert(LocationArn);
   }),
-  pick(["LocationArn"]),
-]);
+  pick(["LocationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-exports.DataSyncLocationFsxLustre = () => ({
+export const DataSyncLocationFsxLustre = () => ({
   type: "LocationFsxLustre",
   package: "datasync",
   client: "DataSync",
@@ -45,27 +54,27 @@ exports.DataSyncLocationFsxLustre = () => ({
     "FsxFilesystemArn",
   ],
   inferName: ({ dependenciesSpec: { fsxFileSystem } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fsxFileSystem);
       }),
-      () => `${fsxFileSystem}`,
-    ]),
+      () => `${fsxFileSystem}`
+    ),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       findFsxFromLocation({ lives, config }),
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LocationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidRequestException"],
   dependencies: {
     fsxFileSystem: {
@@ -73,32 +82,32 @@ exports.DataSyncLocationFsxLustre = () => ({
       group: "FSx",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           findFsxFromLocation({ lives, config }),
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SecurityGroupArns"),
           map((securityGroupArn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "SecurityGroup",
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              find(eq(get("live.Arn"), securityGroupArn)),
-            ])()
-          ),
-        ]),
+              find(eq(get("live.Arn"), securityGroupArn))
+            )()
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#describeLocationFsxLustre-property
@@ -110,21 +119,19 @@ exports.DataSyncLocationFsxLustre = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#listLocations-property
   getList: {
     enhanceParams: () =>
-      pipe([
-        () => ({
-          Filters: [
-            { Name: "LocationType", Operator: "Contains", Values: ["Lustre"] },
-          ],
-        }),
-      ]),
+      pipe(() => ({
+        Filters: [
+          { Name: "LocationType", Operator: "Contains", Values: ["Lustre"] },
+        ],
+      })),
     method: "listLocations",
     getParam: "Locations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createLocationFsxLustre-property
   create: {
     method: "createLocationFsxLustre",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#deleteLocationFsxLustre-property
   destroy: {
@@ -132,10 +139,12 @@ exports.DataSyncLocationFsxLustre = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -143,7 +152,7 @@ exports.DataSyncLocationFsxLustre = () => ({
     dependencies: { fsxFileSystem, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fsxFileSystem);
         assert(securityGroups);
@@ -151,11 +160,11 @@ exports.DataSyncLocationFsxLustre = () => ({
       () => otherProps,
       defaultsDeep({
         FsxFilesystemArn: getField(fsxFileSystem, "ResourceARN"),
-        SecurityGroupArns: pipe([
+        SecurityGroupArns: pipe(
           () => securityGroups,
-          map((sg) => getField(sg, "Arn")),
-        ])(),
+          map((sg) => getField(sg, "Arn"))
+        )(),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

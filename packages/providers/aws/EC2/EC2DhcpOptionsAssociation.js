@@ -1,16 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, fork, filter, not, and } = require("rubico");
-const { defaultsDeep, first, pluck } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  all,
+  and,
+  defaultsDeep,
+  filter,
+  first,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     ({ DhcpOptionsId, VpcId }) =>
-      `dhcp-options-assoc::${DhcpOptionsId}::${VpcId}`,
-  ]);
+      `dhcp-options-assoc::${DhcpOptionsId}::${VpcId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
+export const EC2DhcpOptionsAssociation = ({ compare }) => ({
   type: "DhcpOptionsAssociation",
   package: "ec2",
   client: "EC2",
@@ -19,9 +31,9 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
-          vpc: pipe([
+      pipe(
+        all({
+          vpc: pipe(
             () => live,
             get("VpcId"),
             lives.getById({
@@ -29,9 +41,9 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.VpcId),
-          ]),
-          dhcpOptions: pipe([
+            get("name", live.VpcId)
+          ),
+          dhcpOptions: pipe(
             () => live,
             get("DhcpOptionsId"),
             lives.getById({
@@ -39,25 +51,25 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.DhcpOptionsId),
-          ]),
+            get("name", live.DhcpOptionsId)
+          ),
         }),
         tap(({ dhcpOptions, vpc }) => {
           assert(dhcpOptions);
           assert(vpc);
         }),
-        ({ vpc, dhcpOptions }) => `dhcp-options-assoc::${vpc}::${dhcpOptions}`,
-      ])(),
+        ({ vpc, dhcpOptions }) => `dhcp-options-assoc::${vpc}::${dhcpOptions}`
+      )(),
   findId,
   omitProperties: ["DhcpOptionsId", "VpcId"],
   inferName: ({ dependenciesSpec: { vpc, dhcpOptions } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
         assert(dhcpOptions);
       }),
-      () => `dhcp-options-assoc::${vpc}::${dhcpOptions}`,
-    ]),
+      () => `dhcp-options-assoc::${vpc}::${dhcpOptions}`
+    ),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -76,7 +88,7 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Vpc",
@@ -84,34 +96,34 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
         }),
         pluck("live"),
         filter(
-          and([
+          and(
             get("DhcpOptionsId"),
             not(
-              pipe([
+              pipe(
                 get("DhcpOptionsId"),
                 lives.getById({
                   providerName: config.providerName,
                   type: "DhcpOptions",
                   group: "EC2",
                 }),
-                get("managedByOther"),
-              ])
-            ),
-          ])
+                get("managedByOther")
+              )
+            )
+          )
         ),
-        map(pick(["VpcId", "DhcpOptionsId"])),
-      ])(),
+        map(pick(["VpcId", "DhcpOptionsId"]))
+      )(),
   create: { method: "associateDhcpOptions" },
   destroy: {
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#associateDhcpOptions-property
     method: "associateDhcpOptions",
-    pickId: pipe([({ VpcId }) => ({ VpcId, DhcpOptionsId: "default" })]),
+    pickId: pipe(all({ VpcId: get("VpcId"), DhcpOptionsId: "default" })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcs-property
   getByName:
     ({ getById, endpoint }) =>
     ({ resolvedDependencies: { vpc, dhcpOptions } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
           assert(dhcpOptions);
@@ -127,8 +139,8 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
         }),
         endpoint().describeVpcs,
         get("Vpcs"),
-        first,
-      ])(),
+        first
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -136,7 +148,7 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
     dependencies: { vpc, dhcpOptions },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
         assert(dhcpOptions);
@@ -145,6 +157,6 @@ exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
       defaultsDeep({
         VpcId: getField(vpc, "VpcId"),
         DhcpOptionsId: getField(dhcpOptions, "DhcpOptionsId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("NetworkFirewall", async function () {
-  it("Firewall", () =>
-    pipe([
+describe("NetworkFirewall", function () {
+  it(
+    "Firewall",
+    pipe(
       () => ({
         groupType: "NetworkFirewall::Firewall",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("NetworkFirewall", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LoggingConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoggingConfiguration",
+    pipe(
       () => ({
         groupType: "NetworkFirewall::LoggingConfiguration",
         livesNotFound: ({ config }) => [
@@ -31,10 +35,12 @@ describe("NetworkFirewall", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Policy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Policy",
+    pipe(
       () => ({
         groupType: "NetworkFirewall::Policy",
         livesNotFound: ({ config }) => [
@@ -45,10 +51,12 @@ describe("NetworkFirewall", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RuleGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RuleGroup",
+    pipe(
       () => ({
         groupType: "NetworkFirewall::RuleGroup",
         livesNotFound: ({ config }) => [
@@ -59,6 +67,7 @@ describe("NetworkFirewall", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

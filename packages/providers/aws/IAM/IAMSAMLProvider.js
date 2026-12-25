@@ -1,33 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const {
-  defaultsDeep,
-  identity,
+import assert from "node:assert";
+import {
+  assign,
   callProp,
-  last,
+  defaultsDeep,
+  get,
+  identity,
   includes,
-} = require("rubico/x");
+  last,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
-const toSAMLProviderArn = pipe([
+const toSAMLProviderArn = pipe(
   tap(({ Arn }) => {
     assert(Arn);
   }),
   ({ Arn, ...other }) => ({
     SAMLProviderArn: Arn,
     ...other,
-  }),
-]);
+  })
+);
 
-const cannotBeDeleted = () => pipe([get("Name"), includes("DO_NOT_DELETE")]);
+const cannotBeDeleted = () => pipe(get("Name"), includes("DO_NOT_DELETE"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagUser-property
 const tagResource = tagResourceIam({
@@ -41,27 +45,27 @@ const untagResource = untagResourceIam({
   method: "untagSAMLProvider",
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SAMLProviderArn }) => {
     assert(SAMLProviderArn);
   }),
-  pick(["SAMLProviderArn"]),
-]);
+  pick(["SAMLProviderArn"])
+);
 
-const arnToId = pipe([callProp("split", `/`), last]);
+const arnToId = pipe(callProp("split", `/`), last);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.SAMLProviderArn);
     }),
     defaultsDeep({ SAMLProviderArn: live.SAMLProviderArn }),
-    assign({ Name: pipe([get("SAMLProviderArn"), arnToId]) }),
-  ]);
+    assign({ Name: pipe(get("SAMLProviderArn"), arnToId) })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMSAMLProvider = () => ({
+export const IAMSAMLProvider = () => ({
   type: "SAMLProvider",
   package: "iam",
   client: "IAM",
@@ -70,26 +74,26 @@ exports.IAMSAMLProvider = () => ({
   managedByOther: cannotBeDeleted,
   omitProperties: ["CreateDate", "ValidUntil", "SAMLProviderArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SAMLProviderArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getSAMLProvider-property
   getById: {
@@ -101,18 +105,18 @@ exports.IAMSAMLProvider = () => ({
   getList: {
     method: "listSAMLProviders",
     getParam: "SAMLProviderList",
-    decorate: ({ getById }) => pipe([toSAMLProviderArn, getById]),
+    decorate: ({ getById }) => pipe(toSAMLProviderArn, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createSAMLProvider-property
   create: {
     method: "createSAMLProvider",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateSAMLProvider-property
   update: {
     method: "updateSAMLProvider",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteSAMLProvider-property
   destroy: {
@@ -131,10 +135,10 @@ exports.IAMSAMLProvider = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

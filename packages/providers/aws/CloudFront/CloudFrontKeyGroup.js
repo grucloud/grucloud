@@ -1,45 +1,44 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { all, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
       assert(live.Id);
     }),
     defaultsDeep({ Id: live.Id }),
-    omitIfEmpty(["KeyGroupConfig.Comment"]),
-  ]);
+    omitIfEmpty(["KeyGroupConfig.Comment"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontKeyGroup = ({ compare }) => ({
+export const CloudFrontKeyGroup = ({ compare }) => ({
   type: "KeyGroup",
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>
-    pipe([
+    pipe(
       get("KeyGroupConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("KeyGroupConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchResource", "InvalidIfMatchVersion"],
   omitProperties: [
     "Id",
@@ -53,7 +52,7 @@ exports.CloudFrontKeyGroup = ({ compare }) => ({
       type: "PublicKey",
       group: "CloudFront",
       list: true,
-      dependencyIds: () => pipe([get("KeyGroupConfig.Items")]),
+      dependencyIds: () => pipe(get("KeyGroupConfig.Items")),
     },
   },
   compare: compare({}),
@@ -61,48 +60,45 @@ exports.CloudFrontKeyGroup = ({ compare }) => ({
   getById: {
     method: "getKeyGroupConfig",
     decorate,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#listKeyGroups-property
   getList: {
     method: "listKeyGroups",
     getParam: "KeyGroupList.Items",
-    decorate: ({ getById }) => pipe([get("KeyGroup"), getById]),
+    decorate: ({ getById }) => pipe(get("KeyGroup"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createKeyGroup-property
   create: {
     method: "createKeyGroup",
-    pickCreated: ({ payload }) => pipe([get("KeyGroup")]),
+    pickCreated: ({ payload }) => pipe(get("KeyGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#updateKeyGroup-property
   update: {
     method: "updateKeyGroup",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         //TODO
         //omit(["KeyGroupConfig.Name"]),
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        defaultsDeep({ Id: live.Id, IfMatch: live.ETag })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteKeyGroup-property
   destroy: {
     method: "deleteKeyGroup",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id, ETag }) => {
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag }),
-    ]),
+      all({ Id: get("Id"), IfMatch: get("ETag") })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -111,12 +107,15 @@ exports.CloudFrontKeyGroup = ({ compare }) => ({
     properties,
     dependencies: { publicKeys = [] },
   }) =>
-    pipe([
+    pipe(
       () => properties,
       defaultsDeep({
         KeyGroupConfig: {
-          Items: pipe([() => publicKeys, map((pk) => getField(pk, "Id"))])(),
+          Items: pipe(
+            () => publicKeys,
+            map((pk) => getField(pk, "Id"))
+          )(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

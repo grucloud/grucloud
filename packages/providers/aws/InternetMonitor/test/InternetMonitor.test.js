@@ -1,17 +1,20 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("InternetMonitor", async function () {
-  it("Monitor", () =>
-    pipe([
+describe("InternetMonitor", function () {
+  it(
+    "Monitor",
+    pipe(
       () => ({
         groupType: "InternetMonitor::Monitor",
         livesNotFound: ({ config }) => [{ MonitorName: "m123" }],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

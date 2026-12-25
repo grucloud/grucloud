@@ -1,63 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./StepFunctionsCommon");
+import { Tagger, assignTags } from "./StepFunctionsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("activityArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ activityArn }) => {
     assert(activityArn);
   }),
-  pick(["activityArn"]),
-]);
+  pick(["activityArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html
-exports.StepFunctionsActivity = () => ({
+export const StepFunctionsActivity = () => ({
   type: "Activity",
   package: "sfn",
   client: "SFN",
   propertiesDefault: {},
   omitProperties: ["activityArn", "creationDate"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("activityArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ActivityDoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html#describeActivity-property
   getById: {
@@ -69,12 +68,12 @@ exports.StepFunctionsActivity = () => ({
   getList: {
     method: "listActivities",
     getParam: "activities",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html#createActivity-property
   create: {
     method: "createActivity",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html#deleteActivity-property
@@ -83,10 +82,12 @@ exports.StepFunctionsActivity = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -94,7 +95,7 @@ exports.StepFunctionsActivity = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -105,6 +106,6 @@ exports.StepFunctionsActivity = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

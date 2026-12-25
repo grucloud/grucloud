@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { managedByEFS } = require("./BackupCommon");
+import { managedByEFS } from "./BackupCommon.js";
 
 const pickId = pick(["SelectionId", "BackupPlanId"]);
 
 const decorate = () =>
-  pipe([
+  pipe(
     omitIfEmpty([
       "Conditions.StringEquals",
       "Conditions.StringLike",
       "Conditions.StringNotEquals",
       "Conditions.StringNotLike",
     ]),
-    omitIfEmpty(["Conditions", "ListOfTags", "NotResources"]),
-  ]);
+    omitIfEmpty(["Conditions", "ListOfTags", "NotResources"])
+  );
 
 // EFS FileSystem
-const managedByOther = () => pipe([managedByEFS]);
+const managedByOther = () => pipe(managedByEFS);
 
-exports.BackupBackupSelection = ({}) => ({
+export const BackupBackupSelection = ({}) => ({
   type: "BackupSelection",
   package: "backup",
   client: "Backup",
   //TODO prefix with backup plan name
   inferName: () => get("SelectionName"),
-  findName: () => pipe([get("SelectionName")]),
-  findId: () => pipe([get("SelectionId")]),
+  findName: () => pipe(get("SelectionName")),
+  findId: () => pipe(get("SelectionId")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   propertiesDefault: {},
@@ -46,40 +45,40 @@ exports.BackupBackupSelection = ({}) => ({
       type: "BackupPlan",
       group: "Backup",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("BackupPlanId")]),
+      dependencyId: ({ lives, config }) => pipe(get("BackupPlanId")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
   },
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listBackupSelections-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "BackupPlan", group: "Backup" },
-          pickKey: pipe([pick(["BackupPlanId"])]),
-          method: "listBackupSelections",
-          getParam: "BackupSelectionsList",
-          config,
-          decorate:
-            ({ parent }) =>
-            (live) =>
-              pipe([() => live, getById({}), defaultsDeep(live)])(),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "BackupPlan", group: "Backup" },
+        pickKey: pipe(pick(["BackupPlanId"])),
+        method: "listBackupSelections",
+        getParam: "BackupSelectionsList",
+        config,
+        decorate:
+          ({ parent }) =>
+          (live) =>
+            pipe(() => live, getById({}), defaultsDeep(live))(),
+      },
+      client.getListWithParent
+    ),
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe([
-        () => {
-          throw Error("No AWS API to update a BackupSelection");
-        },
-      ])(),
+    ({ pickId, payload, diff, live }) =>
+      pipe(
+        () => "No AWS API to update a BackupSelection",
+        Error,
+        (err) => Promise.reject(err)
+      )(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidParameterValueException",
@@ -95,8 +94,8 @@ exports.BackupBackupSelection = ({}) => ({
   create: {
     method: "createBackupSelection",
     filterPayload: ({ BackupPlanId, ...other }) =>
-      pipe([() => ({ BackupPlanId, BackupSelection: other })])(),
-    pickCreated: ({ payload }) => pipe([identity]),
+      pipe(() => ({ BackupPlanId, BackupSelection: other }))(),
+    pickCreated: ({ payload }) => pipe(identity),
     shouldRetryOnExceptionMessages: [
       "cannot be assumed by AWS Backup",
       "is not authorized to call tag:GetResources",
@@ -115,7 +114,7 @@ exports.BackupBackupSelection = ({}) => ({
     dependencies: { backupPlan, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(backupPlan);
         assert(iamRole);
@@ -124,6 +123,6 @@ exports.BackupBackupSelection = ({}) => ({
       defaultsDeep({
         BackupPlanId: getField(backupPlan, "BackupPlanId"),
         IamRoleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

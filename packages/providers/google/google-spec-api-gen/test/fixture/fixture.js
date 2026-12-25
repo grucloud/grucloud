@@ -1,4 +1,4 @@
-exports.SubnetworkSchema = {
+export const SubnetworkSchema = {
   type: "object",
   properties: {
     state: {
@@ -240,7 +240,7 @@ exports.SubnetworkSchema = {
   id: "Subnetwork",
 };
 
-exports.SubnetworkSchemaOnlyNetwork = {
+export const SubnetworkSchemaOnlyNetwork = {
   type: "object",
   properties: {
     // state: {

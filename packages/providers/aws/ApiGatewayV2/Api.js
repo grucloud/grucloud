@@ -1,70 +1,80 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, switchCase } = require("rubico");
-const { defaultsDeep, identity, first, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  identity,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorCodes } = require("./ApiGatewayV2Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ ApiId }) => {
           assert(ApiId);
         }),
         ({ ApiId }) =>
-          `arn:${config.partition}:apigateway:${config.region}::/apis/${ApiId}`,
-      ]),
-    }),
-  ]);
+          `arn:${config.partition}:apigateway:${config.region}::/apis/${ApiId}`
+      ),
+    })
+  );
 
 const assignArnV2 = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      ArnV2: pipe([
+      ArnV2: pipe(
         tap(({ ApiId }) => {
           assert(ApiId);
         }),
         ({ ApiId }) =>
           `arn:${config.partition}:execute-api:${
             config.region
-          }:${config.accountId()}:${ApiId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:${ApiId}`
+      ),
+    })
+  );
 
 const assignEndpoint = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Endpoint: pipe([
+      Endpoint: pipe(
         tap(({ ApiId }) => {
           assert(ApiId);
         }),
-        ({ ApiId }) => `${ApiId}.execute-api.${config.region}.amazonaws.com`,
-      ]),
-    }),
-  ]);
+        ({ ApiId }) => `${ApiId}.execute-api.${config.region}.amazonaws.com`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApiId }) => {
     assert(ApiId);
   }),
-  pick(["ApiId"]),
-]);
+  pick(["ApiId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -72,46 +82,46 @@ const decorate = ({ endpoint, config }) =>
     assignArnV2({ config }),
     assignEndpoint({ config }),
     (live) =>
-      pipe([
+      pipe(
         () => live,
         pickId,
         endpoint().getIntegrations,
         get("Items"),
         first,
-        switchCase([
+        switchCase(
           get("ApiGatewayManaged"),
-          pipe([
+          pipe(
             get("IntegrationUri"),
             tap((IntegrationUri) => {
               assert(IntegrationUri);
             }),
-            (Target) => ({ ...live, Target }),
-          ]),
-          () => live,
-        ]),
-      ])(),
-  ]);
+            (Target) => ({ ...live, Target })
+          ),
+          () => live
+        )
+      )()
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2Api = () => ({
+export const ApiGatewayV2Api = () => ({
   type: "Api",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
   inferName: () => get("Name"),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: ({ config }) =>
-    pipe([
+    pipe(
       get("ApiId"),
       tap((ApiId) => {
         assert(ApiId);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   omitProperties: [
     "Arn",
@@ -131,17 +141,17 @@ exports.ApiGatewayV2Api = () => ({
     DisableExecuteApiEndpoint: false,
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("Target"),
         assign({
-          Target: pipe([
+          Target: pipe(
             get("Target"),
-            replaceAccountAndRegion({ lives, providerConfig }),
-          ]),
+            replaceAccountAndRegion({ lives, providerConfig })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getApi-property
   getById: {
     method: "getApi",
@@ -152,18 +162,18 @@ exports.ApiGatewayV2Api = () => ({
   getList: {
     method: "getApis",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createApi-property
   create: {
     method: "createApi",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateApi-property
   update: {
     method: "updateApi",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteApi-property
   destroy: {
@@ -171,10 +181,12 @@ exports.ApiGatewayV2Api = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -182,11 +194,11 @@ exports.ApiGatewayV2Api = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ProtocolType: "HTTP",
         Tags: buildTagsObject({ config, namespace, name, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

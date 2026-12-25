@@ -1,32 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../IAM/IAMCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./EFSCommon");
+import { ignoreErrorCodes } from "./EFSCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FileSystemId }) => {
     assert(FileSystemId);
   }),
-  pick(["FileSystemId"]),
-]);
+  pick(["FileSystemId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([assign({ Policy: pipe([get("Policy"), JSON.parse, sortStatements]) })]);
+  pipe(assign({ Policy: pipe(get("Policy"), JSON.parse, sortStatements) }));
 
-const filterPayload = pipe([
-  assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-exports.EFSFileSystemPolicy = () => ({
+export const EFSFileSystemPolicy = () => ({
   type: "FileSystemPolicy",
   package: "efs",
   client: "EFS",
@@ -35,41 +34,41 @@ exports.EFSFileSystemPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { fileSystem } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(fileSystem);
         }),
-        () => `${fileSystem}`,
-      ])(),
+        () => `${fileSystem}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ FileSystemId }) =>
-      pipe([
+      pipe(
         () => FileSystemId,
         lives.getById({
           type: "FileSystem",
           group: "EFS",
           providerName: config.providerName,
         }),
-        get("name", FileSystemId),
-      ])(),
+        get("name", FileSystemId)
+      )(),
 
   findId: () =>
-    pipe([
+    pipe(
       get("FileSystemId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     fileSystem: {
@@ -77,12 +76,12 @@ exports.EFSFileSystemPolicy = () => ({
       group: "EFS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FileSystemId"),
           tap((FileSystemId) => {
             assert(FileSystemId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#describeFileSystemPolicy-property
@@ -93,33 +92,33 @@ exports.EFSFileSystemPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#describeFileSystemPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "FileSystem", group: "EFS" },
-          pickKey: pipe([
-            pick(["FileSystemId"]),
-            tap(({ FileSystemId }) => {
-              assert(FileSystemId);
-            }),
-          ]),
-          method: "describeFileSystemPolicy",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "FileSystem", group: "EFS" },
+        pickKey: pipe(
+          pick(["FileSystemId"]),
+          tap(({ FileSystemId }) => {
+            assert(FileSystemId);
+          })
+        ),
+        method: "describeFileSystemPolicy",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#putFileSystemPolicy-property
   create: {
     filterPayload,
     method: "putFileSystemPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#putFileSystemPolicy-property
   update: {
     method: "putFileSystemPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#deleteFileSystemPolicy-property
   destroy: {
@@ -134,13 +133,13 @@ exports.EFSFileSystemPolicy = () => ({
     dependencies: { fileSystem },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fileSystem);
       }),
       () => otherProps,
       defaultsDeep({
         FileSystemId: getField(fileSystem, "FileSystemId"),
-      }),
-    ])(),
+      })
+    )(),
 });

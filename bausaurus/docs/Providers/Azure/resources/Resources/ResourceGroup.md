@@ -6,9 +6,13 @@ title: Resource Group
 A container for other resources:
 
 ```js
-const resourceGroup = provider.makeResourceGroup({
-  name: `resource-group`,
-});
+exports.createResources = () => [
+  {
+    type: "ResourceGroup",
+    group: "Resources",
+    properties: () => ({ name: "resource-group" }),
+  },
+];
 ```
 
 ### Examples

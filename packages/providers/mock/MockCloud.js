@@ -1,10 +1,22 @@
-const { copyDeep } = require("rubico/monad/Struct");
-const { defaultsDeep } = require("rubico/x");
-const assert = require("assert");
-const { v4: uuidv4 } = require("uuid");
-const logger = require("@grucloud/core/logger")({ prefix: "MockCloud" });
-const { tos } = require("@grucloud/core/tos");
-const mockCloudInitStatesDefault = [
+import assert from "node:assert";
+import { randomUUID } from "node:crypto";
+import {
+  all,
+  callProp,
+  get,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import Logger from "@grucloud/core/logger.js";
+import { tos } from "@grucloud/core/tos.js";
+
+const logger = Logger({ prefix: "MockCloud" });
+
+const initStates = [
   [
     "Ip",
     [
@@ -52,90 +64,108 @@ const mockCloudInitStatesDefault = [
   ["Server", [["1", { id: "1", name: "myserver" }]]],
 ];
 
-module.exports = MockCloud = (initStates = []) => {
-  logger.debug(`MockCloud ${tos(initStates)}`);
-  initStates = defaultsDeep(mockCloudInitStatesDefault)(initStates);
-  const states = initStates.map((state) => [
-    state[0],
-    new Map(copyDeep(state[1] || [])),
-  ]);
-  const resourceMap = new Map(states);
-  const resourceNameMap = new Map();
+const fail = (message) => () => assert.fail(new Error(message));
 
-  const onGet = ({ type, id }) => {
-    logger.info(`onGet ${tos({ type, id })}`);
-    const resource = resourceMap.get(type);
-    if (resource) {
-      if (!resource.has(id)) {
-        throw Error(`onGetCannot find ${tos({ type, id })}`);
-      }
-      const item = resource.get(id);
-      logger.info(`onGet ${tos({ item })}`);
-      return item;
-    } else {
-      throw Error(`onGet cannot find type ${tos({ type })}`);
-    }
-  };
-  const onDestroy = async ({ type, id }) => {
-    logger.info(`onDestroy ${tos({ type, id })}`);
+const resourceOf =
+  (resourceMap) =>
+  ({ type, method }) =>
+    pipe(
+      resourceMap,
+      callProp("get", type),
+      unless(Boolean, fail(`${method} cannot find type ${tos({ type })}`))
+    );
 
-    const resource = resourceMap.get(type);
-    if (resource) {
-      if (!resource.has(id)) {
-        logger.error(`onDestroy cannot find ${tos({ type, id })}`);
-        return;
-      }
-      const { name } = resource.get(id);
-      assert(name);
-      if (name) {
-        resourceNameMap.delete(name);
-      }
-      assert(name);
-      resource.delete(id);
-      logger.info(`onDestroy #remaining ${resource.size}`);
-    } else {
-      throw Error(`onDestroy cannot find ${tos({ type })}`);
-    }
-  };
+const onGet =
+  (resourceOf) =>
+  ({ type, id }) =>
+    pipe(
+      { type, method: "onGet" },
+      resourceOf,
+      unless(
+        callProp("has", id),
+        fail(`onGet cannot find ${tos({ type, id })}`)
+      ),
+      callProp("get", id),
+      tap((item) => {
+        logger.info(`onGet ${tos({ item })}`);
+      })
+    );
 
-  const onList = ({ type }) => {
-    const resource = resourceMap.get(type);
-    if (resource) {
-      const items = [...resource.values()];
-      logger.debug(`onList type: ${type}, result: ${tos(items)}`);
-      return items;
-    } else {
-      throw Error(`onList cannot find ${tos({ type })}`);
-    }
-  };
-  const onCreate = ({ type, payload }) => {
-    logger.info(`onCreate ${tos({ type, payload })}`);
-    const resource = resourceMap.get(type);
-    const { name } = payload;
-    assert(name);
+const onDestroy =
+  ({ resourceOf, resourceNameMap }) =>
+  ({ type, id }) =>
+    pipe(
+      Promise.resolve({ type, method: "onDestroy" }),
+      resourceOf,
+      switchCase(
+        callProp("has", id),
+        (resource) =>
+          pipe(
+            resource,
+            callProp("get", id),
+            tap(({ name }) => {
+              assert(name);
+              resourceNameMap.delete(name);
+              resource.delete(id);
+              logger.info(`onDestroy #remaining ${resource.size}`);
+            }),
+            () => undefined
+          ),
+        () => {
+          logger.error(`onDestroy cannot find ${tos({ type, id })}`);
+        }
+      )
+    );
 
-    if (resource) {
-      const id = uuidv4();
-      const newPayload = { id, ...payload };
-      if (resourceNameMap.has(name)) {
-        throw Error(`${name} already created`);
-      } else {
-        resourceNameMap.set(name, newPayload);
-      }
+const onList =
+  (resourceOf) =>
+  ({ type }) =>
+    pipe(
+      { type, method: "onList" },
+      resourceOf,
+      (resource) => [...resource.values()],
+      tap((items) => {
+        logger.debug(`onList type: ${type}, result: ${tos(items)}`);
+      })
+    );
 
-      resource.set(id, newPayload);
-      return newPayload;
-    } else {
-      throw Error(`onCreate cannot find ${tos({ type })}`);
-    }
-  };
+const onCreate =
+  ({ resourceOf, resourceNameMap }) =>
+  ({ type, payload }) =>
+    pipe(
+      { type, method: "onCreate" },
+      tap(() => {
+        logger.info(`onCreate ${tos({ type, payload })}`);
+        assert(payload.name);
+      }),
+      resourceOf,
+      when(
+        () => resourceNameMap.has(payload.name),
+        fail(`${payload.name} already created`)
+      ),
+      (resource) =>
+        pipe(
+          () => ({ id: randomUUID(), ...payload }),
+          tap((item) => {
+            resourceNameMap.set(payload.name, item);
+            resource.set(item.id, item);
+          })
+        )()
+    );
 
-  return {
-    onGet,
-    onCreate,
-    onDestroy,
-    //onDestroyAll,
-    onList,
-    //reset,
-  };
-};
+const cloud = all({
+  onGet: pipe(get("resourceOf"), onGet),
+  onCreate,
+  onDestroy,
+  onList: pipe(get("resourceOf"), onList),
+});
+
+export const MockCloud = pipe(
+  () => initStates,
+  map(([type, entries = []]) => [type, new Map(structuredClone(entries))]),
+  (entries) => ({
+    resourceOf: resourceOf(new Map(entries)),
+    resourceNameMap: new Map(),
+  }),
+  cloud
+);

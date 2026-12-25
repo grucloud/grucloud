@@ -1,72 +1,61 @@
-const assert = require("assert");
-const path = require("path");
-const shell = require("shelljs");
-const fse = require("fs-extra");
+import assert from "assert";
+import path from "path";
+import { openTarget } from "../utils/shellRun.js";
+import { outputFile } from "../utils/outputFile.js";
+import { pipe, tap, unless } from "riocuru";
+import { render } from "@grucloud/mindmap";
+import { renderGraph } from "@grucloud/graph";
 
-const { pipe, tap } = require("rubico");
-const { unless } = require("rubico/x");
-const { render } = require("@grucloud/mindmap");
-process.env.GV_FONT_QUIET = "1";
-const { renderSvg } = require("@knowvah/dot-engine");
-const logger = require("../logger")({ prefix: "dot2Svg" });
-
-exports.dotToSvg = ({
+export const graphToSvg = ({
   commandOptions: { svgFile = "diagram.svg" },
   programOptions: { workingDirectory = process.cwd(), noOpen = false },
 }) =>
-  pipe([
-    tap((content) => {
-      assert(content);
+  pipe(
+    tap((graph) => {
+      assert(graph);
     }),
-    (content) => renderSvg(content, "dot"),
+    renderGraph,
     tap((svg) => {
       assert(svg);
     }),
     tap((svg) =>
-      pipe([
+      pipe(
         () => path.resolve(workingDirectory, svgFile),
         (fileResolved) =>
-          pipe([
-            () => fse.outputFile(fileResolved, svg),
+          pipe(
+            () => svg,
+            outputFile(fileResolved),
             unless(
               () => noOpen,
-              () => {
-                shell.exec(`open ${fileResolved}`, {
-                  silent: true,
-                });
-              }
-            ),
-          ])(),
-      ])()
-    ),
-  ]);
+              pipe(() => fileResolved, openTarget)
+            )
+          )()
+      )()
+    )
+  );
 
-exports.mindmapToSvg =
+export const mindmapToSvg =
   ({
     commandOptions: { svgFile = "resources-mindmap.svg" },
     programOptions: { workingDirectory = process.cwd(), noOpen = false },
   }) =>
   (puml) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(puml);
       }),
       () => path.resolve(workingDirectory, svgFile),
       (svgFileFull) =>
-        pipe([
+        pipe(
           () => puml,
           render(),
-          (svg) => fse.outputFile(svgFileFull, svg),
+          outputFile(svgFileFull),
           unless(
             () => noOpen,
-            () => {
-              shell.exec(`open ${svgFileFull}`, {
-                silent: true,
-              });
-            }
+            pipe(() => svgFileFull, openTarget)
           ),
           tap(() => {
             console.log(`Resource tree written to: ${svgFileFull}`);
-          }),
-        ])(),
-    ])();
+          })
+        )()
+    )();

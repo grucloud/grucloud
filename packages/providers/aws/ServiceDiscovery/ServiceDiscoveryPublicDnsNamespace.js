@@ -1,40 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, any } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, objOf, pick, pipe, some, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ServiceDiscoveryCommon");
+import { Tagger, assignTags } from "./ServiceDiscoveryCommon.js";
 
 const managedByOther = () =>
-  pipe([get("Tags"), any(eq(get("Key"), "AmazonECSManaged"))]);
+  pipe(get("Tags"), some(eq(get("Key"), "AmazonECSManaged")));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-exports.ServiceDiscoveryPublicDnsNamespace = () => ({
+export const ServiceDiscoveryPublicDnsNamespace = () => ({
   type: "PublicDnsNamespace",
   package: "servicediscovery",
   client: "ServiceDiscovery",
@@ -48,26 +47,26 @@ exports.ServiceDiscoveryPublicDnsNamespace = () => ({
     "Type",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NamespaceNotFound"],
@@ -97,21 +96,21 @@ exports.ServiceDiscoveryPublicDnsNamespace = () => ({
   create: {
     method: "createPublicDnsNamespace",
     pickCreated: ({ payload, endpoint }) =>
-      pipe([
+      pipe(
         pick(["OperationId"]),
         endpoint().getOperation,
         get("Operation.Targets.NAMESPACE"),
         tap((Id) => {
           assert(Id);
         }),
-        (Id) => ({ Id }),
-      ]),
+        objOf("Id")
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#updatePublicDnsNamespace-property
   update: {
     method: "updatePublicDnsNamespace",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#deleteNamespace-property
   destroy: {
@@ -119,10 +118,12 @@ exports.ServiceDiscoveryPublicDnsNamespace = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,10 +131,10 @@ exports.ServiceDiscoveryPublicDnsNamespace = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,54 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./KendraCommon");
+import { Tagger, assignTags } from "./KendraCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Id }) => {
       assert(Id);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Id }) =>
           `arn:${config.partition}:kendra:${
             config.region
-          }:${config.accountId()}:index/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:index/${Id}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
-exports.KendraIndex = () => ({
+export const KendraIndex = () => ({
   type: "Index",
   package: "kendra",
   client: "Kendra",
@@ -66,32 +75,32 @@ exports.KendraIndex = () => ({
     "RoleArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -111,15 +120,15 @@ exports.KendraIndex = () => ({
   getList: {
     method: "listIndices",
     getParam: "IndexConfigurationSummaryItems",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createIndex-property
   create: {
     method: "createIndex",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("ErrorMessage", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("ErrorMessage", "FAILED")),
     configIsUp: { retryCount: 60 * 12, retryDelay: 5e3 },
     shouldRetryOnExceptionMessages: [
       "Please make sure your role exists and has `kendra.amazonaws.com` as trusted entity",
@@ -129,7 +138,7 @@ exports.KendraIndex = () => ({
   update: {
     method: "updateIndex",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#deleteIndex-property
   destroy: {
@@ -137,10 +146,12 @@ exports.KendraIndex = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -148,7 +159,7 @@ exports.KendraIndex = () => ({
     dependencies: { iamRole, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -164,6 +175,6 @@ exports.KendraIndex = () => ({
             KmsKey: getField(kmsKey, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

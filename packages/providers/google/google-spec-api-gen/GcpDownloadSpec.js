@@ -1,125 +1,118 @@
-const assert = require("assert");
-const Axios = require("axios");
-const {
-  pipe,
-  tap,
-  get,
-  filter,
-  any,
-  eq,
-  map,
-  assign,
-  pick,
-  flatMap,
-  reduce,
-  switchCase,
+import assert from "node:assert";
+import {
+  all,
   and,
-  not,
-  fork,
-} = require("rubico");
-const {
-  last,
-  pluck,
-  flatten,
-  identity,
+  assign,
   callProp,
-  first,
-  isEmpty,
-  includes,
-  find,
-  values,
-  unless,
   defaultsDeep,
-} = require("rubico/x");
-const { pascalCase } = require("change-case");
-const pluralize = require("pluralize");
-const fs = require("fs").promises;
-const path = require("path");
+  eq,
+  filter,
+  filterOut,
+  find,
+  flatten,
+  get,
+  includes,
+  isEmpty,
+  isIn,
+  last,
+  map,
+  not,
+  pick,
+  pipe,
+  pluck,
+  reduce,
+  some,
+  switchCase,
+  tap,
+  unless,
+  values,
+} from "riocuru";
+import { pascalCase } from "@grucloud/change-case";
+import { singular } from "@grucloud/pluralize";
+import fs from "node:fs/promises";
+import path from "node:path";
 
-const { ApisIncludes, ResourcesExcludes } = require("./GcpApiIncludes");
-const { buildDependenciesObject } = require("./GcpBuildDependencies");
-const { getResourcesDeep } = require("./GcpGetResourcesDeep");
-const { buildOmitPropertiesObject } = require("./GcpBuildOmitProperties");
+import { ApisIncludes, ResourcesExcludes } from "./GcpApiIncludes.js";
+import { buildDependenciesObject } from "./GcpBuildDependencies.js";
+import { getResourcesDeep } from "./GcpGetResourcesDeep.js";
+import { buildOmitPropertiesObject } from "./GcpBuildOmitProperties.js";
 
-const { discoveryDereference } = require("./GcpDiscoveryDereference");
+import { discoveryDereference } from "./GcpDiscoveryDereference.js";
 const DiscoveryUrl =
   "https://discovery.googleapis.com/discovery/v1/apis?parameters";
 
 const assignAdditionalProperties = assign({
   omitProperties: ({ methods }) =>
-    pipe([
+    pipe(
       () => methods,
-      switchCase([
+      switchCase(
         get("get.response"),
-        pipe([
+        pipe(
           get("get.response"),
           buildOmitPropertiesObject({ inventory: {} }),
           map(callProp("join", ".")),
-          callProp("sort"),
-        ]),
-        pipe([() => []]),
-      ]),
-    ])(),
+          callProp("sort")
+        ),
+        pipe(() => [])
+      )
+    )(),
   dependenciesPaths: ({ methods }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(methods);
       }),
       () => methods,
-      switchCase([
+      switchCase(
         get("get.response"),
-        pipe([get("get.response"), buildDependenciesObject({ inventory: {} })]),
-        pipe([() => []]),
-      ]),
-      callProp("sort", (a, b) => a.pathId.localeCompare(b.pathId)),
-    ])(),
+        pipe(get("get.response"), buildDependenciesObject({ inventory: {} })),
+        pipe(() => [])
+      ),
+      callProp("sort", (a, b) => a.pathId.localeCompare(b.pathId))
+    )(),
 });
 
 const assignMethods = assign({
-  methods: pipe([
+  methods: pipe(
     get("methods"),
     tap((methods) => {
       assert(methods);
     }),
     map(
-      pipe([
+      pipe(
         assign({
-          path: switchCase([get("flatPath"), get("flatPath"), get("path")]),
+          path: switchCase(get("flatPath"), get("flatPath"), get("path")),
         }),
-        pick(["id", "path", "httpMethod"]),
-      ])
-    ),
-  ]),
+        pick(["id", "path", "httpMethod"])
+      )
+    )
+  ),
 });
 
 const sortMethods = assign({
-  methods: pipe([
+  methods: pipe(
     get("methods"),
     Object.entries,
     callProp("sort", (a, b) => a[0].localeCompare(b[0])),
-    Object.fromEntries,
-  ]),
+    Object.fromEntries
+  ),
 });
 
-const filterMethods = pipe([
+const filterMethods = pipe(
   tap(({ methods }) => {
     assert(methods);
   }),
   get("methods"),
   pluck("httpMethod"),
   values,
-  and([
+  and(
     // TODO
     find(includes("GET")),
-    find(includes("POST")),
-  ]),
-]);
+    find(includes("POST"))
+  )
+);
 
 const processRest = (inventory) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     () => inventory,
     getResourcesDeep(),
     discoveryDereference(inventory),
@@ -130,62 +123,58 @@ const processRest = (inventory) =>
     map(assignMethods),
     map(
       assign({
-        type: pipe([
+        type: pipe(
           get("typeFull"),
           callProp("split", "."),
           last,
-          pluralize.singular,
-          pascalCase,
-        ]),
+          singular,
+          pascalCase
+        ),
         groupType: ({ typeFull }) => `${inventory.name}::${typeFull}`,
         group: () => inventory.name,
         baseUrl: () => inventory.baseUrl,
       })
     ),
-    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType))
+  )();
 
-const downloadRest = pipe([
+const downloadRest = pipe(
   get("discoveryRestUrl"),
   tap((discoveryRestUrl) => {
     assert(discoveryRestUrl);
   }),
-  Axios.get,
-  get("data"),
-  processRest,
-]);
+  fetch,
+  callProp("json"),
+  processRest
+);
+
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
 
 const saveToFile = ({
   filename = path.resolve(process.cwd(), "../schema/GoogleSchema.json"),
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
-      assert(true);
       console.log(`Saving to ${filename}`);
     }),
     (json) => JSON.stringify(json, null, 4),
-    (content) => fs.writeFile(filename, content),
-  ]);
+    writeFileTo(filename)
+  );
 // Common
-const getListMethod = pipe([
-  switchCase([
+const getListMethod = pipe(
+  switchCase(
     get("list"),
     get("list"),
     get("aggregatedList"),
     get("aggregatedList"),
     get("search"),
     get("search"),
-    (methods) => {
-      //assert(false, `no list or aggregatedList in  ${JSON.stringify(methods)}`);
-    },
-  ]),
-]);
+    (methods) => undefined
+  )
+);
 
 const dependenciesFromName = ({ specs, list }) =>
-  pipe([
+  pipe(
     tap((depName) => {
       assert(specs);
       assert(depName);
@@ -193,39 +182,39 @@ const dependenciesFromName = ({ specs, list }) =>
     }),
     callProp("replace", "{", ""),
     callProp("replace", "}", ""),
-    callProp("replace", new RegExp("Id$"), ""),
-    pluralize.singular,
+    callProp("replace", /Id$/, ""),
+    singular,
     (resourceName) =>
-      pipe([
+      pipe(
         () => specs,
         find(
-          pipe([
+          pipe(
             get("type"),
-            callProp("match", new RegExp(`^${resourceName}$`, "i")),
-          ])
+            callProp("match", new RegExp(`^${resourceName}$`, "i"))
+          )
         ),
-        switchCase([
+        switchCase(
           isEmpty,
           () => {
             assert(resourceName);
           },
-          pipe([
+          pipe(
             pick(["type", "group"]),
-            defaultsDeep({ parent: true, resourceName }),
-          ]),
-        ]),
-      ])(),
-  ]);
+            defaultsDeep({ parent: true, resourceName })
+          )
+        )
+      )()
+  );
 
 const buildDependenciesFromPath = ({ specs }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(specs);
     }),
     get("methods"),
     getListMethod,
     unless(isEmpty, (list) =>
-      pipe([
+      pipe(
         () => list,
         get("path"),
         tap((path) => {
@@ -233,67 +222,55 @@ const buildDependenciesFromPath = ({ specs }) =>
         }),
         callProp("split", "/"),
         filter(
-          and([
+          and(
             callProp("startsWith", "{"),
-            not((pathElem) =>
-              pipe([
-                () => [
-                  "{project}",
-                  "{projectId}",
-                  "{projectsId}",
-                  "{region}",
-                  "{locationsId}",
-                  "{namespacesId}",
-                  "{zone}",
-                ],
-                includes(pathElem),
-              ])()
-            ),
-          ])
+            not(
+              isIn([
+                "{project}",
+                "{projectId}",
+                "{projectsId}",
+                "{region}",
+                "{locationsId}",
+                "{namespacesId}",
+                "{zone}",
+              ])
+            )
+          )
         ),
         map(dependenciesFromName({ specs, list })),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         reduce(
           (acc, value) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(value);
               }),
-              () => ({ ...acc, [value.resourceName]: value }),
-            ])(),
+              () => ({ ...acc, [value.resourceName]: value })
+            )(),
           {}
-        ),
-      ])()
-    ),
-  ]);
+        )
+      )()
+    )
+  );
 
 const buildDependenciesFromBody = ({ specs }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     get("dependenciesPaths"),
     reduce(
       (acc, dep) =>
-        pipe([
+        pipe(
           tap((params) => {
-            if (!dep.depId) {
-              assert(dep.depId);
-            }
+            assert(dep.depId);
           }),
           () => specs,
-          filter(
-            pipe([
+          find(
+            pipe(
               get("type"),
-              callProp("match", new RegExp(`^${dep.depId}$`, "ig")),
-            ])
+              callProp("match", new RegExp(`^${dep.depId}$`, "ig"))
+            )
           ),
-          tap((params) => {
-            assert(true);
-          }),
-          first,
           get("group"),
-          switchCase([
+          switchCase(
             isEmpty,
             () => acc,
             (group) => ({
@@ -303,84 +280,61 @@ const buildDependenciesFromBody = ({ specs }) =>
                 group,
                 pathId: dep.pathId,
               },
-            }),
-          ]),
-        ])(),
+            })
+          )
+        )(),
       {}
-    ),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    )
+  );
 
 const addDependencies = (specs) =>
-  pipe([
+  pipe(
     () => specs,
     map(
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         assign({
-          dependencies: pipe([
-            fork({
+          dependencies: pipe(
+            all({
               dependenciesFromBody: buildDependenciesFromBody({ specs }),
               dependenciesFromPath: buildDependenciesFromPath({ specs }),
             }),
             ({ dependenciesFromBody = {}, dependenciesFromPath = {} }) => ({
               ...dependenciesFromPath,
               ...dependenciesFromBody,
-            }),
-          ]),
-        }),
-      ])
-    ),
-  ])();
+            })
+          ),
+        })
+      )
+    )
+  )();
 
-const processSchema = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const processSchema = pipe(
   flatten,
   callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
   filter(({ groupType }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(groupType);
       }),
       () => ResourcesExcludes,
-      not(includes(groupType)),
-    ])()
+      not(includes(groupType))
+    )()
   ),
-  addDependencies,
-]);
+  addDependencies
+);
 
-const mergeRest = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  processSchema,
-  tap((params) => {
-    assert(true);
-  }),
-]);
+const mergeRest = pipe(processSchema);
 
-const downloadDiscovery = () =>
-  pipe([
-    () => DiscoveryUrl,
-    Axios.get,
-    get("data.items"),
-    tap((params) => {
-      assert(true);
-    }),
-    //TODO rubico isIn
-    filter(({ id }) => pipe([() => ApisIncludes, any(eq(identity, id))])()),
-    map.pool(5, downloadRest),
-    tap((params) => {
-      assert(true);
-    }),
-    mergeRest,
-    tap(saveToFile({})),
-  ])();
+const downloadDiscovery = pipe(
+  () => DiscoveryUrl,
+  fetch,
+  callProp("json"),
+  get("items"),
+  filter(({ id }) => pipe(() => ApisIncludes, some(eq(id)))()),
+  map.pool(5, downloadRest),
 
-exports.downloadDiscovery = downloadDiscovery;
+  mergeRest,
+  tap(saveToFile({}))
+);
+
+export { downloadDiscovery };

@@ -1,1 +1,1 @@
-module.exports = require("./ApiGatewayV2Spec");
+export { default } from "./ApiGatewayV2Spec.js";

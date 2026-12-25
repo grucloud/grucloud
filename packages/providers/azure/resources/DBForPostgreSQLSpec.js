@@ -1,27 +1,36 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, map, or } = require("rubico");
-const { defaultsDeep, callProp, last, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  last,
+  map,
+  or,
+  pipe,
+  tap,
+} from "riocuru";
 
 const group = "DBforPostgreSQL";
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "Configuration",
         ignoreResource: () =>
-          pipe([eq(get("live.properties.source"), "system-default")]),
+          eq(get("live.properties.source"), "system-default"),
       },
       {
         type: "Database",
         ignoreResource: () =>
-          pipe([
+          pipe(
             get("name"),
             callProp("split", "::"),
             last,
-            or([callProp("startsWith", "azure_"), eq(identity, "postgres")]),
-          ]),
-        cannotBeDeleted: () => pipe([() => true]),
+            or(callProp("startsWith", "azure_"), eq("postgres"))
+          ),
+        cannotBeDeleted: () => pipe(() => true),
       },
       {
         type: "FlexibleServer",
@@ -56,5 +65,5 @@ exports.fnSpecs = ({ config }) =>
       // { type: "ServerKey", apiVersion: "2020-02-14-preview" },
       // { type: "ServerAdministrator", apiVersion: "2021-06-01" },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

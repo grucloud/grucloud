@@ -1,51 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, not, omit } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  not,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   inferRequestMACSec,
   deleteSecrets,
-} = require("./DirectConnectCommon");
+} from "./DirectConnectCommon.js";
 
 // TODO ownerAccount managedByOther
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ connectionId }) => {
     assert(connectionId);
   }),
-  pick(["connectionId"]),
-]);
+  pick(["connectionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     inferRequestMACSec,
     assign({
-      arn: pipe([
+      arn: pipe(
         ({ connectionId }) =>
           `arn:${config.partition}:directconnect:${
             config.region
-          }:${config.accountId()}:dxcon/${connectionId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:dxcon/${connectionId}`
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectConnection = ({ compare }) => ({
+export const DirectConnectConnection = ({ compare }) => ({
   type: "Connection",
   package: "direct-connect",
   client: "DirectConnect",
@@ -68,29 +78,29 @@ exports.DirectConnectConnection = ({ compare }) => ({
     "encryptionMode",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("connectionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("connectionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("connectionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   compare: compare({
-    filterAll: () => pipe([omit(["requestMACSec"])]),
+    filterAll: () => pipe(omit(["requestMACSec"])),
   }),
   ignoreErrorCodes: ["DirectConnectClientException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#describeConnections-property
@@ -101,7 +111,7 @@ exports.DirectConnectConnection = ({ compare }) => ({
     decorate,
   },
   getList: {
-    filterResource: pipe([not(eq(get("connectionState"), "deleted"))]),
+    filterResource: pipe(not(eq(get("connectionState"), "deleted"))),
     method: "describeConnections",
     getParam: "connections",
     decorate,
@@ -109,28 +119,30 @@ exports.DirectConnectConnection = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createConnection-property
   create: {
     method: "createConnection",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("connectionState"), "requested")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("connectionState"), "requested")),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateConnection-property
   update: {
     method: "updateConnection",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteConnection-property
   destroy: {
     preDestroy: deleteSecrets,
     method: "deleteConnection",
     pickId,
-    isInstanceDown: pipe([eq(get("connectionState"), "deleted")]),
+    isInstanceDown: pipe(eq(get("connectionState"), "deleted")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -138,7 +150,7 @@ exports.DirectConnectConnection = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -149,6 +161,6 @@ exports.DirectConnectConnection = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,6 +1,6 @@
-const assert = require("assert");
-const { pipe, tap, assign } = require("rubico");
-const Spinnies = require("spinnies");
+import assert from "node:assert";
+import { all, assign, eq, pipe, switchCase, tap, unless, when } from "riocuru";
+import { createSpinnies as createSpinners } from "@grucloud/spinnies";
 
 const onDoneDefault = ({ uri, displayText, spinnies, spinnerMap }) => {
   assert(uri);
@@ -18,109 +18,174 @@ const onErrorDefault = ({ uri, spinnerMap }) => {
   spinnerMap.delete(uri);
 };
 
+const handleWaiting = ({
+  uri,
+  displayText,
+  state,
+  indent,
+  spinnies,
+  spinnerMap,
+}) => {
+  assert(!spinnies.get(uri), `${uri} already created`);
+  spinnerMap.set(uri, { state });
+  spinnies.add({
+    name: uri,
+    text: displayText(state),
+    indent,
+    color: "yellow",
+  });
+};
+
+const handleRunning = ({ uri, displayText, state, spinnies }) => {
+  assert(spinnies.get(uri), `spinnies create in running state: ${uri}`);
+  spinnies.update({
+    name: uri,
+    text: displayText(state),
+    color: "blue",
+  });
+};
+
+const handleSpinnerError = ({
+  uri,
+  displayText,
+  state,
+  error,
+  onError,
+  spinnies,
+  spinnerMap,
+}) => {
+  spinnies.fail({
+    name: uri,
+    text: `${displayText(state).padEnd(30, " ")} ${error.Message ?? ""} ${
+      error.message ?? ""
+    }`,
+  });
+  onError({ uri, displayText, state, spinnerMap, spinnies });
+};
+
+// Runs the handler with the spinner, when both the spinny and the spinner exist.
+const withSpinner = ({ uri, spinnies, spinnerMap, handler }) =>
+  pipe(
+    () => spinnies.get(uri),
+    when(
+      Boolean,
+      pipe(() => spinnerMap.get(uri), when(Boolean, handler))
+    )
+  );
+
+const dispatchStateChange = ({
+  spinnies,
+  spinnerMap,
+  context,
+  nextState,
+  error,
+  indent,
+  uri,
+  displayText,
+  onDone,
+  onError,
+}) =>
+  pipe(
+    nextState,
+    unless(
+      () => process.env.CONTINUOUS_INTEGRATION,
+      switchCase(
+        eq("WAITING"),
+        pipe(
+          () => ({
+            uri,
+            displayText,
+            state: context.state,
+            indent,
+            spinnies,
+            spinnerMap,
+          }),
+          handleWaiting
+        ),
+        eq("RUNNING"),
+        pipe(
+          () => spinnerMap.get(uri),
+          when(
+            Boolean,
+            pipe(
+              () => ({
+                uri,
+                displayText,
+                state: context.state,
+                spinnies,
+              }),
+              handleRunning
+            )
+          )
+        ),
+        eq("DONE"),
+        withSpinner({
+          uri,
+          spinnies,
+          spinnerMap,
+          handler: pipe(
+            ({ state }) => ({ uri, displayText, state, spinnerMap, spinnies }),
+            onDone
+          ),
+        }),
+        eq("ERROR"),
+        withSpinner({
+          uri,
+          spinnies,
+          spinnerMap,
+          handler: pipe(
+            ({ state }) => ({
+              uri,
+              displayText,
+              state,
+              error,
+              onError,
+              spinnies,
+              spinnerMap,
+            }),
+            handleSpinnerError
+          ),
+        }),
+        () => {
+          assert(false, `unknown state ${nextState}`);
+        }
+      )
+    )
+  );
+
 const onStateChange =
   ({ spinnies, spinnerMap }) =>
-  ({ context, previousState, nextState, error = {}, indent }) => {
-    assert(context, "onStateChange: missing context");
+  ({ context, previousState, nextState, error = {}, indent }) =>
+    pipe(
+      tap(() => {
+        assert(context, "onStateChange: missing context");
+        assert(
+          context.displayText,
+          "onStateChange: missing context displayText"
+        );
+        assert(context.uri, "onStateChange: missing context uri");
+      }),
+      () => ({
+        spinnies,
+        spinnerMap,
+        context,
+        nextState,
+        error,
+        indent,
+        uri: context.uri,
+        displayText: context.displayText,
+        onDone: context.onDone ?? onDoneDefault,
+        onError: context.onError ?? onErrorDefault,
+      }),
+      dispatchStateChange
+    )();
 
-    const {
-      uri,
-      displayText,
-      onDone = onDoneDefault,
-      onError = onErrorDefault,
-    } = context;
-
-    assert(displayText, "onStateChange: missing context displayText");
-    assert(uri, "onStateChange: missing context uri");
-
-    if (process.env.CONTINUOUS_INTEGRATION) {
-      return;
-    }
-
-    switch (nextState) {
-      case "WAITING": {
-        assert(!spinnies.pick(uri), `${uri} already created`);
-        spinnerMap.set(uri, { state: context.state });
-        spinnies.add(uri, {
-          text: displayText(context.state),
-          indent,
-          color: "yellow",
-        });
-        break;
-      }
-      case "RUNNING": {
-        const spinner = spinnerMap.get(uri);
-        if (!spinner) {
-          return;
-        }
-        const spinny = spinnies.pick(uri);
-        assert(spinny, `spinnies create in running state: ${uri}`);
-        spinnies.update(uri, {
-          text: displayText(context.state),
-          color: "blue",
-          status: "spinning",
-        });
-        break;
-      }
-      case "DONE": {
-        const spinny = spinnies.pick(uri);
-        if (!spinny) {
-          return;
-        }
-        const spinner = spinnerMap.get(uri);
-        if (!spinner) {
-          return;
-        }
-        onDone({
-          uri,
-          displayText,
-          state: spinner.state,
-          spinnerMap,
-          spinnies,
-        });
-        break;
-      }
-      case "ERROR": {
-        const spinny = spinnies.pick(uri);
-        if (!spinny) {
-          return;
-        }
-        //assert(error, `should have set the error, id: ${uri}`);
-        const spinner = spinnerMap.get(uri);
-        if (!spinner) {
-          return;
-        }
-
-        const textWithError = `${displayText(spinner.state).padEnd(30, " ")} ${
-          error.Message || ""
-        } ${error.message || ""}`;
-
-        spinnies.fail(uri, { text: textWithError });
-        onError({
-          uri,
-          displayText,
-          state: spinner.state,
-          spinnerMap,
-          spinnies,
-        });
-        break;
-      }
-      default:
-        assert(false, `unknown state ${nextState}`);
-    }
-  };
-
-exports.createSpinnies = pipe([
-  () => ({
-    spinnies: new Spinnies({
-      spinner: {
-        interval: 300,
-        frames: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
-      },
-    }),
-    spinnerMap: new Map(),
+export const createSpinnies = pipe(
+  all({
+    spinnies: () => createSpinners(),
+    spinnerMap: () => new Map(),
   }),
   assign({
     onStateChange,
-  }),
-]);
+  })
+);

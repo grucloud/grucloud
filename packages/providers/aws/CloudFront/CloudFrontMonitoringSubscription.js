@@ -1,34 +1,36 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
+  defaultsDeep,
   eq,
-  tryCatch,
+  find,
+  get,
+  isDeepEqual,
   map,
+  pick,
+  pipe,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, find, isDeepEqual } = require("rubico/x");
+  tap,
+  tryCatch,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { isAwsError } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { isAwsError } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DistributionId }) => {
     assert(DistributionId);
   }),
-  pick(["DistributionId"]),
-]);
+  pick(["DistributionId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.DistributionId);
     }),
-    defaultsDeep({ DistributionId: live.DistributionId }),
-  ]);
+    defaultsDeep({ DistributionId: live.DistributionId })
+  );
 
 const propertiesDefault = {
   MonitoringSubscription: {
@@ -38,15 +40,14 @@ const propertiesDefault = {
   },
 };
 
-const isDisabled = pipe([
-  pick(["MonitoringSubscription"]),
-  (live) => isDeepEqual(live, propertiesDefault),
-]);
+const isDisabled = pipe(pick(["MonitoringSubscription"]), (live) =>
+  isDeepEqual(live)(propertiesDefault)
+);
 
 const managedByOther = () => isDisabled;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontMonitoringSubscription = () => ({
+export const CloudFrontMonitoringSubscription = () => ({
   type: "MonitoringSubscription",
   package: "cloudfront",
   client: "CloudFront",
@@ -57,16 +58,16 @@ exports.CloudFrontMonitoringSubscription = () => ({
   inferName:
     ({ dependenciesSpec: { distribution } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(distribution);
         }),
-        () => `${distribution}`,
-      ])(),
+        () => `${distribution}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ DistributionId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(DistributionId);
         }),
@@ -75,15 +76,15 @@ exports.CloudFrontMonitoringSubscription = () => ({
           group: "CloudFront",
         }),
         find(eq(get("live.Id"), DistributionId)),
-        get("name", DistributionId),
-      ])(),
+        get("name", DistributionId)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("DistributionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchMonitoringSubscription"],
   dependencies: {
     distribution: {
@@ -93,7 +94,7 @@ exports.CloudFrontMonitoringSubscription = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ DistributionId }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(DistributionId);
             }),
@@ -103,8 +104,8 @@ exports.CloudFrontMonitoringSubscription = () => ({
               providerName: config.providerName,
             }),
             find(eq(get("live.Id"), DistributionId)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getMonitoringSubscription-property
@@ -112,7 +113,7 @@ exports.CloudFrontMonitoringSubscription = () => ({
     ({ endpoint, config }) =>
     () =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         pickId,
         tryCatch(
@@ -120,38 +121,38 @@ exports.CloudFrontMonitoringSubscription = () => ({
           // TODO only on NoSuchMonitoringSubscription, otherwise throw
           (error) => propertiesDefault
         ),
-        decorate({ config, live }),
-      ])(),
+        decorate({ config, live })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getMonitoringSubscription-property
   getList:
     ({ getById }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Distribution",
           group: "CloudFront",
           providerName: config.providerName,
         }),
         map(
-          pipe([get("live"), ({ Id }) => ({ DistributionId: Id }), getById({})])
-        ),
-      ])(),
+          pipe(get("live"), ({ Id }) => ({ DistributionId: Id }), getById({}))
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createMonitoringSubscription-property
   create: {
     method: "createMonitoringSubscription",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update:
     ({ endpoint, getById, create, destroy }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => payload,
-        switchCase([
+        switchCase(
           isDisabled,
           endpoint().deleteMonitoringSubscription,
-          endpoint().createMonitoringSubscription,
-        ]),
-      ])(),
+          endpoint().createMonitoringSubscription
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteMonitoringSubscription-property
   destroy: {
     method: "deleteMonitoringSubscription",
@@ -165,13 +166,13 @@ exports.CloudFrontMonitoringSubscription = () => ({
     dependencies: { distribution },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(distribution);
       }),
       () => otherProps,
       defaultsDeep({
         DistributionId: getField(distribution, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

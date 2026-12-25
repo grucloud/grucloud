@@ -6,7 +6,13 @@ title: Address
 Provides a public Ip address:
 
 ```js
-const ip = provider.compute.makeAddress({ name: "ip-webserver" });
+exports.createResources = () => [
+  {
+    type: "Address",
+    group: "compute",
+    properties: () => ({ name: "ip-webserver" }),
+  },
+];
 ```
 
 ### Examples

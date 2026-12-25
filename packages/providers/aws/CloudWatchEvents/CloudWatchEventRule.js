@@ -1,71 +1,83 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, omit, or } = require("rubico");
-const { defaultsDeep, append, when, unless } = require("rubico/x");
+import assert from "node:assert";
+import {
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./CloudWatchEventCommon");
+import { Tagger } from "./CloudWatchEventCommon.js";
 
-const cannotBeDeleted = () => or([get("ManagedBy")]);
+const cannotBeDeleted = () => or(get("ManagedBy"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
-        ({ Name, EventBusName }) =>
-          pipe([
-            () =>
-              `arn:${config.partition}:events:${
-                config.region
-              }:${config.accountId()}:rule/`,
-            unless(
-              () => EventBusName === "default",
-              append(`${EventBusName}/`)
-            ),
-            append(Name),
-          ])(),
-      ]),
-    }),
-  ]);
+      Arn: pipe(({ Name, EventBusName }) =>
+        pipe(
+          () =>
+            `arn:${config.partition}:events:${
+              config.region
+            }:${config.accountId()}:rule/`,
+          unless(
+            eq(() => EventBusName, "default"),
+            append(`${EventBusName}/`)
+          ),
+          append(Name)
+        )()
+      ),
+    })
+  );
 
 const assignTags = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ Arn }) => ({ ResourceARN: Arn }),
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#listTagsForResource-property
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name, EventBusName }) => {
     assert(Name);
     //assert(EventBusName);
   }),
-  pick(["Name", "EventBusName"]),
-]);
+  pick(["Name", "EventBusName"])
+);
 
 const assignEvenPattern = assign({
-  EventPattern: pipe([get("EventPattern"), JSON.stringify]),
+  EventPattern: pipe(get("EventPattern"), JSON.stringify),
 });
 
-const parseEventPattern = pipe([get("EventPattern", "{}"), JSON.parse]);
+const parseEventPattern = pipe(get("EventPattern", "{}"), JSON.parse);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -76,62 +88,62 @@ const decorate = ({ endpoint, config }) =>
       assign({
         EventPattern: parseEventPattern,
       })
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html
-exports.CloudWatchEventRule = ({ compare }) => ({
+export const CloudWatchEventRule = ({ compare }) => ({
   type: "Rule",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
   inferName: () => get("Name"),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { State: "ENABLED" },
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: ["Arn", "CreatedBy", "EventBusName"],
   compare: compare({
-    filterTarget: () => pipe([defaultsDeep({ EventBusName: "default" })]),
+    filterTarget: () => pipe(defaultsDeep({ EventBusName: "default" })),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("EventPattern"),
         assign({
-          EventPattern: pipe([
+          EventPattern: pipe(
             get("EventPattern"),
             when(
               get("account"),
               assign({
-                account: pipe([
+                account: pipe(
                   get("account"),
                   map(
                     replaceAccountAndRegion({
                       providerConfig,
                       lives,
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     eventBus: {
       type: "EventBus",
@@ -139,40 +151,40 @@ exports.CloudWatchEventRule = ({ compare }) => ({
       excludeDefaultDependencies: true,
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("EventBusName"),
           lives.getByName({
             type: "EventBus",
             group: "CloudWatchEvents",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#getRule-property
   getById: {
     pickId,
     method: "describeRule",
-    decorate: () => pipe([assign({ EventPattern: parseEventPattern })]),
+    decorate: () => pipe(assign({ EventPattern: parseEventPattern })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#listRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "EventBus", group: "CloudWatchEvents" },
-          pickKey: ({ Name }) => ({ EventBusName: Name }),
-          method: "listRules",
-          getParam: "Rules",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "EventBus", group: "CloudWatchEvents" },
+        pickKey: ({ Name }) => ({ EventBusName: Name }),
+        method: "listRules",
+        getParam: "Rules",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#createRule-property
   create: {
     method: "putRule",
-    filterPayload: pipe([assignEvenPattern]),
+    filterPayload: pipe(assignEvenPattern),
     pickCreated:
       ({ payload }) =>
       () =>
@@ -182,15 +194,12 @@ exports.CloudWatchEventRule = ({ compare }) => ({
   update: {
     pickId: omit(["Arn", "Targets"]),
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         omit(["Tags"]),
         assignEvenPattern,
-        defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
     method: "putRule",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#deleteRule-property
@@ -201,16 +210,18 @@ exports.CloudWatchEventRule = ({ compare }) => ({
   getByName:
     ({ getById }) =>
     ({ name, dependencies = () => ({}) }) =>
-      pipe([
+      pipe(
         dependencies,
         get("eventBus.name"),
         (EventBusName) => ({ Name: name, EventBusName }),
-        getById({}),
-      ])(),
-  tagger: ({ config }) =>
-    Tagger({
+        getById({})
+      )(),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -218,12 +229,12 @@ exports.CloudWatchEventRule = ({ compare }) => ({
     dependencies: { eventBus },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
         ...(eventBus && { EventBusName: getField(eventBus, "Name") }),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

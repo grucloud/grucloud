@@ -1,41 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./Route53RecoveryControlConfigCommon");
+import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const findId = () => pipe([get("ClusterArn")]);
+const findId = () => pipe(get("ClusterArn"));
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ClusterArn"]),
   tap(({ ClusterArn }) => {
     assert(ClusterArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
-    assignTags({ endpoint, findId: findId() }),
-    ({ Name, ...other }) => ({ ClusterName: Name, ...other }),
-  ]);
+  pipe(assignTags({ endpoint, findId: findId() }), ({ Name, ...other }) => ({
+    ClusterName: Name,
+    ...other,
+  }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-exports.Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
+export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   type: "Cluster",
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",
-  inferName: () => pipe([get("ClusterName")]),
-  findName: () => pipe([get("ClusterName")]),
+  inferName: () => pipe(get("ClusterName")),
+  findName: () => pipe(get("ClusterName")),
   findId,
   omitProperties: ["ClusterArn", "Status", "ClusterEndpoints"],
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -55,32 +54,33 @@ exports.Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#createCluster-property
   create: {
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([get("Cluster"), pickId]),
+    pickCreated: ({ payload }) => pipe(get("Cluster"), pickId),
     isInstanceUp: eq(get("Status"), "DEPLOYED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#updateCluster-property
   update: {
     method: "updateCluster",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#deleteCluster-property
   destroy: { method: "deleteCluster", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

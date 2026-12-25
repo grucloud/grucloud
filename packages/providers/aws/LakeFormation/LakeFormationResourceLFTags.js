@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, fork } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, get, map, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LFTags, Resource }) => {
     assert(LFTags);
     assert(Resource);
   }),
-  pick(["LFTags", "Resource"]),
-]);
+  pick(["LFTags", "Resource"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("Resource"),
-    fork({
+    all({
       DatabaseName: get("Database.Name"),
       TableName: get("Table.Name"),
     }),
-    ({ DatabaseName, TableName }) => DatabaseName || TableName,
-  ]);
+    ({ DatabaseName, TableName }) => DatabaseName ?? TableName
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
-exports.LakeFormationResourceLFTags = () => ({
+export const LakeFormationResourceLFTags = () => ({
   type: "ResourceLFTags",
   package: "lakeformation",
   client: "LakeFormation",
@@ -39,13 +38,13 @@ exports.LakeFormationResourceLFTags = () => ({
   inferName:
     ({ dependenciesSpec: { database, table } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(database);
           assert(table);
         }),
-        () => database || table,
-      ])(),
+        () => database ?? table
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: [
@@ -57,25 +56,13 @@ exports.LakeFormationResourceLFTags = () => ({
     database: {
       type: "Database",
       group: "Glue",
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Resource.Database.Name"),
-          tap((DatabaseName) => {
-            assert(true);
-          }),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("Resource.Database.Name")),
     },
     table: {
       type: "Table",
       group: "Glue",
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Resource.Table.Name"),
-          tap((TableName) => {
-            assert(true);
-          }),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("Resource.Table.Name")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#getResourceLFTags-property
@@ -89,16 +76,16 @@ exports.LakeFormationResourceLFTags = () => ({
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
-        fork({
-          databaseTags: pipe([
+      pipe(
+        all({
+          databaseTags: pipe(
             lives.getByType({
               type: "Database",
               group: "Glue",
               providerName: config.providerName,
             }),
             map(
-              pipe([
+              pipe(
                 get("live"),
                 tap(({ Name }) => {
                   assert(Name);
@@ -107,23 +94,23 @@ exports.LakeFormationResourceLFTags = () => ({
                   Database: { Name, CatalogId },
                 }),
                 (Resource) =>
-                  pipe([
+                  pipe(
                     () => ({ Resource }),
                     endpoint().getResourceLFTags,
                     get("LFTagOnDatabase"),
-                    (LFTags) => ({ LFTags, Resource }),
-                  ])(),
-              ])
-            ),
-          ]),
-          tableTags: pipe([
+                    (LFTags) => ({ LFTags, Resource })
+                  )()
+              )
+            )
+          ),
+          tableTags: pipe(
             lives.getByType({
               type: "Table",
               group: "Glue",
               providerName: config.providerName,
             }),
             map(
-              pipe([
+              pipe(
                 get("live"),
                 tap(({ Name, DatabaseName }) => {
                   assert(Name);
@@ -133,25 +120,25 @@ exports.LakeFormationResourceLFTags = () => ({
                   Table: { Name, DatabaseName, CatalogId },
                 }),
                 (Resource) =>
-                  pipe([
+                  pipe(
                     () => ({ Resource }),
                     endpoint().getResourceLFTags,
                     get("LFTagsOnTable"),
-                    (LFTags) => ({ LFTags, Resource }),
-                  ])(),
-              ])
-            ),
-          ]),
+                    (LFTags) => ({ LFTags, Resource })
+                  )()
+              )
+            )
+          ),
         }),
         ({ databaseTags = [], tableTags = [] }) => [
           ...databaseTags,
           ...tableTags,
-        ],
-      ])(),
+        ]
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#createResourceLFTags-property
   create: {
     method: "addLFTagsToResource",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#updateResourceLFTags-property
   // TODO update
@@ -167,5 +154,5 @@ exports.LakeFormationResourceLFTags = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

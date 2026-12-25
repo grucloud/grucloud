@@ -1,16 +1,18 @@
-const assert = require("assert");
-const path = require("path");
-const { map, pipe, tap } = require("rubico");
-const mime = require("mime-types");
+import assert from "node:assert";
+import path from "node:path";
+import { lookup } from "@grucloud/mime-types";
 
-const { getFiles } = require("./dumpster");
+import { getFiles } from "./dumpster.js";
 
-exports.createResourcesS3Object = async ({ provider }) => {
+export const createResourcesS3Object = async ({
+  provider,
+  riocuru: { map, pipe },
+}) => {
   const { config } = provider;
   const { DomainName, websiteDir } = config;
   const bucketName = DomainName;
 
-  return pipe([
+  return pipe(
     () => websiteDir,
     getFiles,
     map((file) => ({
@@ -19,9 +21,9 @@ exports.createResourcesS3Object = async ({ provider }) => {
       dependencies: () => ({ bucket: bucketName }),
       properties: () => ({
         Key: file,
-        ContentType: mime.lookup(file) || "text/plain",
+        ContentType: lookup(file) || "text/plain",
         source: path.join(websiteDir, file),
       }),
-    })),
-  ])();
+    }))
+  )();
 };

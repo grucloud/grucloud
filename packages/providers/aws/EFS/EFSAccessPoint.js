@@ -1,25 +1,24 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger, dependencyIdFileSystem } = require("./EFSCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger, dependencyIdFileSystem } from "./EFSCommon.js";
 
-const pickId = pipe([pick(["AccessPointId"])]);
-const findId = () => pipe([get("AccessPointArn")]);
+const pickId = pipe(pick(["AccessPointId"]));
+const findId = () => pipe(get("AccessPointArn"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AccessPointId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-exports.EFSAccessPoint = ({ compare }) => ({
+export const EFSAccessPoint = ({ compare }) => ({
   type: "AccessPoint",
   package: "efs",
   client: "EFS",
@@ -43,7 +42,7 @@ exports.EFSAccessPoint = ({ compare }) => ({
     "Name",
   ],
   compare: compare({
-    filterAll: () => pipe([omit([])]),
+    filterAll: () => pipe(omit([])),
   }),
   getById: {
     method: "describeAccessPoints",
@@ -57,14 +56,16 @@ exports.EFSAccessPoint = ({ compare }) => ({
   create: { method: "createAccessPoint" },
   update: {
     method: "updateAccessPoint",
-    filterParams: ({ payload }) => pipe([() => payload]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: { method: "deleteAccessPoint", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -72,7 +73,7 @@ exports.EFSAccessPoint = ({ compare }) => ({
     dependencies: { fileSystem },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fileSystem);
       }),
@@ -80,6 +81,6 @@ exports.EFSAccessPoint = ({ compare }) => ({
       defaultsDeep({
         FileSystemId: getField(fileSystem, "FileSystemId"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

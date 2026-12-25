@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { assignDiffTags } = require("./ServiceCatalogCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { assignDiffTags } from "./ServiceCatalogCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -23,37 +22,37 @@ const decorate = ({ endpoint, config }) =>
       Tags,
       TagsOptions,
       // Budgets, TODO
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogPortfolio = () => ({
+export const ServiceCatalogPortfolio = () => ({
   type: "Portfolio",
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},
   omitProperties: ["Id", "ARN", "CreatedTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("DisplayName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DisplayName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#describePortfolio-property
   getById: {
@@ -66,23 +65,23 @@ exports.ServiceCatalogPortfolio = () => ({
   getList: {
     method: "listPortfolios",
     getParam: "PortfolioDetails",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createPortfolio-property
   create: {
     method: "createPortfolio",
-    pickCreated: ({ payload }) => pipe([get("PortfolioDetail")]),
+    pickCreated: ({ payload }) => pipe(get("PortfolioDetail")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updatePortfolio-property
   update: {
     method: "updatePortfolio",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         assignDiffTags({ diff }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deletePortfolio-property
   destroy: {
@@ -97,10 +96,10 @@ exports.ServiceCatalogPortfolio = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

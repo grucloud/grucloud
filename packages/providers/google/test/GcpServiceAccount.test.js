@@ -1,73 +1,82 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../GoogleProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { callProp, pipe, tap } from "riocuru";
+import assert from "node:assert";
+import { before, describe, it } from "node:test";
+import { GoogleProvider } from "../GoogleProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const {
-  testPlanDeploy,
-  testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+import { testPlanDeploy } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("GcpServiceAccount", async function () {
+describe.skip("GcpServiceAccount", function () {
   const types = ["ServiceAccount"];
   const serviceAccountName = "sa-test";
   const serviceAccountDisplayName = "Sa Display Name";
-  let config;
-  let provider;
-  let serviceAccount;
+  const state = {};
 
-  before(async function () {
-    provider = GoogleProvider({
+  before(function () {
+    state.provider = GoogleProvider({
       name: "google",
       config: () => ({
         projectId: "grucloud-test",
       }),
+      createResources: [
+        () => [
+          {
+            type: "ServiceAccount",
+            group: "iam",
+            properties: () => ({
+              accountId: serviceAccountName,
+              serviceAccount: {
+                displayName: serviceAccountDisplayName,
+              },
+            }),
+          },
+        ],
+      ],
     });
+  });
 
-    serviceAccount = provider.iam.makeServiceAccount({
-      name: serviceAccountName,
-      properties: () => ({
-        serviceAccount: {
-          displayName: serviceAccountDisplayName,
-        },
+  it(
+    "serviceAccount apply and destroy",
+    pipe(
+      () => ({
+        provider: state.provider,
+        types,
+        planResult: { create: 1, destroy: 0 },
       }),
-    });
-  });
-  after(async () => {});
-
-  it("serviceAccount apply and destroy", async function () {
-    await testPlanDeploy({
-      provider,
-      types,
-      planResult: { create: 1, destroy: 0 },
-    });
-
-    const serviceAccountLive = await serviceAccount.getLive();
-    assert(serviceAccountLive);
-
-    {
-      const providerEmpty = GoogleProvider({
-        config: () => ({
-          projectId: "grucloud-test",
+      testPlanDeploy,
+      () =>
+        state.provider
+          .resources()
+          .iam.ServiceAccount[serviceAccountName].getLive(),
+      tap((serviceAccountLive) => {
+        assert(serviceAccountLive);
+      }),
+      () => ({
+        createStack: () => ({
+          provider: GoogleProvider({
+            config: () => ({
+              projectId: "grucloud-test",
+            }),
+          }),
         }),
-      });
-      const cli = await Cli({
-        createStack: () => ({ provider: providerEmpty }),
-      });
-
-      const result = await cli.planDestroy({
+      }),
+      Cli,
+      callProp("planDestroy", {
         commandOptions: { force: true, types },
-      });
-      assert(!result.error, "destroyAll failed");
-    }
-    {
-      const cli = await Cli({
-        createStack: () => ({ provider }),
-      });
-
-      const result = await cli.planDestroy({
+      }),
+      tap((result) => {
+        assert(!result.error, "destroyAll failed");
+      }),
+      () => ({
+        createStack: () => ({ provider: state.provider }),
+      }),
+      Cli,
+      callProp("planDestroy", {
         commandOptions: { force: true, types, all: false },
-      });
-      assert(!result.error, "destroyAll failed");
-    }
-  });
+      }),
+      tap((result) => {
+        assert(!result.error, "destroyAll failed");
+      })
+    )
+  );
 });

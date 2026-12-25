@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RolesAnywhereCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("crlArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ crlId }) => {
     assert(crlId);
   }),
-  pick(["crlId"]),
-]);
+  pick(["crlId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
-exports.RolesAnywhereCrl = () => ({
+export const RolesAnywhereCrl = () => ({
   type: "CRL",
   package: "rolesanywhere",
   client: "RolesAnywhere",
@@ -45,26 +44,26 @@ exports.RolesAnywhereCrl = () => ({
     "trustAnchorArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("crlArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     trustAnchor: {
@@ -72,12 +71,12 @@ exports.RolesAnywhereCrl = () => ({
       group: "RolesAnywhere",
       pathId: "trustAnchorArn",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("trustAnchorArn"),
           tap((trustAnchorArn) => {
             assert(trustAnchorArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#getCrl-property
@@ -91,18 +90,18 @@ exports.RolesAnywhereCrl = () => ({
   getList: {
     method: "listCrls",
     getParam: "crls",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#createCrl-property
   create: {
     method: "importCrl",
-    pickCreated: ({ payload }) => pipe([get("crl")]),
+    pickCreated: ({ payload }) => pipe(get("crl")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#importCrl-property
   update: {
     method: "updateCrl",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#deleteCrl-property
   destroy: {
@@ -110,10 +109,12 @@ exports.RolesAnywhereCrl = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -121,7 +122,7 @@ exports.RolesAnywhereCrl = () => ({
     dependencies: { trustAnchor },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         trustAnchorArn: getField(trustAnchor, "arn"),
@@ -133,6 +134,6 @@ exports.RolesAnywhereCrl = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

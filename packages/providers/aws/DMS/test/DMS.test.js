@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DMS", async function () {
-  it("Certificate", () =>
-    pipe([
+describe("DMS", function () {
+  it(
+    "Certificate",
+    pipe(
       () => ({
         groupType: "DMS::Certificate",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Endpoint", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Endpoint",
+    pipe(
       () => ({
         groupType: "DMS::Endpoint",
         livesNotFound: ({ config }) => [
@@ -30,18 +34,22 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("EventSubscription", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "EventSubscription",
+    pipe(
       () => ({
         groupType: "DMS::EventSubscription",
         livesNotFound: ({ config }) => [{ SubscriptionName: "s123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ReplicationInstance", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ReplicationInstance",
+    pipe(
       () => ({
         groupType: "DMS::ReplicationInstance",
         livesNotFound: ({ config }) => [
@@ -52,20 +60,24 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ReplicationSubnetGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ReplicationSubnetGroup",
+    pipe(
       () => ({
         groupType: "DMS::ReplicationSubnetGroup",
         livesNotFound: ({ config }) => [
           { ReplicationSubnetGroupIdentifier: "s123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ReplicationTask", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ReplicationTask",
+    pipe(
       () => ({
         groupType: "DMS::ReplicationTask",
         livesNotFound: ({ config }) => [
@@ -76,6 +88,7 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

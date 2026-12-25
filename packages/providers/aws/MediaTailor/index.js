@@ -1,1 +1,1 @@
-module.exports = require("./MediaTailorSpec");
+export { default } from "./MediaTailorSpec.js";

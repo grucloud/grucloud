@@ -1,143 +1,183 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { map, pipe, get, tap, filter, switchCase, not } = require("rubico");
-const { pluck, isEmpty } = require("rubico/x");
+import {
+  all,
+  filter,
+  filterOut,
+  get,
+  isEmpty,
+  isIn,
+  keys,
+  map,
+  not,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import HttpClient from "@grucloud/core/HttpClient.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProvider" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProvider" });
 
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const createAxiosGeneric = ({ accessToken }) =>
-  AxiosMaker({
+const createHttpClientGeneric = ({ accessToken }) =>
+  HttpClient({
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-const createAxiosService = ({ accessToken, projectId }) =>
-  AxiosMaker({
+const createHttpClientService = ({ accessToken, projectId }) =>
+  HttpClient({
     baseURL: `https://serviceusage.googleapis.com/v1/projects/${projectId}`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-exports.serviceEnable = async ({
+export const serviceEnable = ({
   accessToken,
   projectId,
   region,
   servicesApiMap,
-}) => {
-  assert(region);
-  const axiosService = createAxiosService({ accessToken, projectId });
-  const axios = createAxiosGeneric({ accessToken, projectId });
-  const servicesApis = Object.keys(servicesApiMap);
-  return pipe([
+}) =>
+  pipe(
     tap(() => {
-      console.log(
-        `Enabling ${servicesApis.length} services: ${servicesApis.join(", ")}`
-      );
+      assert(region);
     }),
-    () =>
-      retryCallOnError({
-        name: `get("/services?filter=state:ENABLED")`,
-        fn: () => axiosService.get("/services?filter=state:ENABLED"),
-        config: { retryCount: 20, retryDelay: 2e3 },
-        shouldRetryOnException: ({ error }) => {
-          return [403].includes(error.response?.status);
-        },
-      }),
-    get("data.services"),
-    tap((xxx) => {
-      logger.debug("services");
+    all({
+      httpClientService: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientService
+      ),
+      httpClient: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientGeneric
+      ),
+      servicesApis: () => keys(servicesApiMap),
     }),
-    pluck("config.name"),
-    (servicesEnabled = []) =>
-      filter((service) => !servicesEnabled.includes(service))(servicesApis),
-    switchCase([
-      not(isEmpty),
-      pipe([
-        tap((serviceIds) => {
-          logger.info(`Enabling ${serviceIds.length} services`);
-        }),
-        tap((serviceIds) =>
-          axiosService.post("/services:batchEnable", { serviceIds })
-        ),
+    ({ httpClientService, httpClient, servicesApis }) =>
+      pipe(
         tap(() => {
           console.log(
-            `Waiting for services to take off, may take up to 10 minutes`
+            `Enabling ${servicesApis.length} services: ${servicesApis.join(
+              ", "
+            )}`
           );
         }),
-        map((serviceId) =>
-          pipe([
-            () => servicesApiMap[serviceId].url({ projectId, region }),
-            (url) =>
-              retryCallOnError({
-                name: `check for serviceId ${serviceId}, getting ${url}`,
-                fn: () =>
-                  axios.request({
-                    url,
-                    method: servicesApiMap[serviceId].method || "GET",
-                  }),
-                config: { retryCount: 120, retryDelay: 10e3 },
-                shouldRetryOnException: ({ error }) => {
-                  return [403].includes(error.response?.status);
-                },
-              }),
-            tap(() => {
-              console.log(`Service ${serviceId} is up`);
-            }),
-          ])()
-        ),
-        tap(() => {
-          logger.info(`services up and running`);
+        () => ({
+          name: `get("/services?filter=state:ENABLED")`,
+          fn: pipe(
+            () => "/services?filter=state:ENABLED",
+            httpClientService.get
+          ),
+          config: { retryCount: 20, retryDelay: 2e3 },
+          shouldRetryOnException: ({ error }) =>
+            [403].includes(error.response?.status),
         }),
-      ]),
-      tap(() => {
-        console.log("Services already enabled");
-      }),
-    ]),
-  ])();
-};
-
-exports.serviceDisable = async ({ accessToken, projectId, servicesApiMap }) => {
-  const axios = createAxiosService({ accessToken, projectId });
-  const servicesApis = Object.keys(servicesApiMap);
-
-  return pipe([
-    tap(() => {
-      console.log(
-        `Disabling ${servicesApis.length} services: ${servicesApis.join(", ")}`
-      );
-    }),
-    () => axios.get("/services?filter=state:ENABLED"),
-    get("data.services"),
-    tap((xxx) => {
-      logger.debug("services");
-    }),
-    pluck("config.name"),
-    (servicesEnabled = []) =>
-      filter((service) => servicesEnabled.includes(service))(servicesApis),
-    switchCase([
-      (serviceIds) => !isEmpty(serviceIds),
-      pipe([
-        tap((serviceIds) => {
-          logger.info(`Disabled ${serviceIds.length} services`);
-        }),
-        map((serviceId) =>
-          axios.post(`/services/${serviceId}:disable`, {
-            disableDependentServices: true,
-          })
-        ),
+        retryCallOnError,
+        get("data.services"),
         tap((xxx) => {
-          console.log("Services disabled");
+          logger.debug("services");
         }),
-      ]),
-      tap(() => {
-        console.log("Services already disabled");
-      }),
-    ]),
-  ])();
-};
+        pluck("config.name"),
+        (servicesEnabled = []) =>
+          pipe(servicesApis, filterOut(isIn(servicesEnabled))),
+        switchCase(
+          not(isEmpty),
+          pipe(
+            tap((serviceIds) => {
+              logger.info(`Enabling ${serviceIds.length} services`);
+            }),
+            tap((serviceIds) =>
+              httpClientService.post("/services:batchEnable", { serviceIds })
+            ),
+            tap(() => {
+              console.log(
+                `Waiting for services to take off, may take up to 10 minutes`
+              );
+            }),
+            map((serviceId) =>
+              pipe(
+                () => servicesApiMap[serviceId].url({ projectId, region }),
+                (url) => ({
+                  name: `check for serviceId ${serviceId}, getting ${url}`,
+                  fn: pipe(
+                    () => ({
+                      url,
+                      method: servicesApiMap[serviceId].method ?? "GET",
+                    }),
+                    httpClient.request
+                  ),
+                  config: { retryCount: 120, retryDelay: 10e3 },
+                  shouldRetryOnException: ({ error }) =>
+                    [403].includes(error.response?.status),
+                }),
+                retryCallOnError,
+                tap(() => {
+                  console.log(`Service ${serviceId} is up`);
+                })
+              )()
+            ),
+            tap(() => {
+              logger.info(`services up and running`);
+            })
+          ),
+          tap(() => {
+            console.log("Services already enabled");
+          })
+        )
+      )()
+  )();
+
+export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
+  pipe(
+    all({
+      httpClient: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientService
+      ),
+      servicesApis: () => keys(servicesApiMap),
+    }),
+    ({ httpClient, servicesApis }) =>
+      pipe(
+        tap(() => {
+          console.log(
+            `Disabling ${servicesApis.length} services: ${servicesApis.join(
+              ", "
+            )}`
+          );
+        }),
+        () => "/services?filter=state:ENABLED",
+        httpClient.get,
+        get("data.services"),
+        tap((xxx) => {
+          logger.debug("services");
+        }),
+        pluck("config.name"),
+        (servicesEnabled = []) =>
+          pipe(servicesApis, filter(isIn(servicesEnabled))),
+        switchCase(
+          not((serviceIds) => isEmpty(serviceIds)),
+          pipe(
+            tap((serviceIds) => {
+              logger.info(`Disabled ${serviceIds.length} services`);
+            }),
+            map((serviceId) =>
+              httpClient.post(`/services/${serviceId}:disable`, {
+                disableDependentServices: true,
+              })
+            ),
+            tap((xxx) => {
+              console.log("Services disabled");
+            })
+          ),
+          tap(() => {
+            console.log("Services already disabled");
+          })
+        )
+      )()
+  )();

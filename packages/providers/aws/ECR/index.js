@@ -1,1 +1,1 @@
-module.exports = require("./ECRSpec");
+export { default } from "./ECRSpec.js";

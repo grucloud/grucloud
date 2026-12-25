@@ -1,22 +1,21 @@
-const AWS = require('aws-sdk')
-const cloudwatch = new AWS.CloudWatch({apiVersion: '2010-08-01'})
+const {
+  CloudWatchClient,
+  PutMetricDataCommand,
+} = require("@aws-sdk/client-cloudwatch");
+const cloudwatch = new CloudWatchClient({});
 
 exports.lambdaHandler = async (event, context) => {
+  let params = {
+    MetricData: [],
+    Namespace: "ExampleNamespace",
+  };
 
-    let params = {
-        MetricData: [],
-        Namespace: 'ExampleNamespace'
-    }
+  params.MetricData.push({
+    MetricName: "ExampleMetric",
+    Dimensions: [{ Name: "Type", Value: event.type }],
+    Unit: "Count",
+    Value: event.value,
+  });
 
-    params.MetricData.push({
-        'MetricName': 'ExampleMetric',
-        'Dimensions': [
-            { 'Name': 'Type', 'Value': event.type }
-        ],
-        'Unit': 'Count',
-        'Value': event.value
-    })
-
-    console.log(await cloudwatch.putMetricData(params).promise())
-    
+  console.log(await cloudwatch.send(new PutMetricDataCommand(params)));
 };

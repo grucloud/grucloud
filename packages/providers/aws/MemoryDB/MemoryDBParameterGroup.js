@@ -1,17 +1,24 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, assign, not } = require("rubico");
-const {
-  defaultsDeep,
+import assert from "node:assert";
+import {
+  all,
+  assign,
   callProp,
-  isDeepEqual,
+  defaultsDeep,
   differenceWith,
-  unless,
-  isEmpty,
   filterOut,
-} = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+  get,
+  isDeepEqual,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const defaultParameters = {
   memorydb_redis6: [
@@ -326,42 +333,39 @@ const defaultParameters = {
   ],
 };
 
-const pickId = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const pickId = pipe(
   tap(({ ParameterGroupName }) => {
     assert(ParameterGroupName);
   }),
-  pick(["ParameterGroupName"]),
-]);
+  pick(["ParameterGroupName"])
+);
 
-const toParameterGroupName = pipe([
+const toParameterGroupName = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  ({ Name, ...other }) => ({ ParameterGroupName: Name, ...other }),
-]);
+  ({ Name, ...other }) => ({ ParameterGroupName: Name, ...other })
+);
 
 const managedByOther = () =>
-  pipe([
+  pipe(
     get("ParameterGroupName"),
     tap((ParameterGroupName) => {
       assert(ParameterGroupName);
     }),
-    callProp("startsWith", "default"),
-  ]);
+    callProp("startsWith", "default")
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((ARN) => {
       assert(ARN);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -369,7 +373,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
       ParameterNameValues: ({ ParameterGroupName, Family }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(ParameterGroupName);
             assert(Family);
@@ -377,27 +381,29 @@ const decorate = ({ endpoint, config }) =>
           () => ({ ParameterGroupName }),
           endpoint().describeParameters,
           get("Parameters"),
-          map(({ Name, Value }) => ({
-            ParameterName: Name,
-            ParameterValue: Value,
-          })),
+          map(
+            all({ ParameterName: get("Name"), ParameterValue: get("Value") })
+          ),
           // Remove undefined
-          map(pipe([JSON.stringify, JSON.parse])),
+          map(pipe(JSON.stringify, JSON.parse)),
           (parameters) =>
-            differenceWith(isDeepEqual, parameters)(defaultParameters[Family]),
-        ])(),
-    }),
-  ]);
+            differenceWith(
+              (left, right) => isDeepEqual(left)(right),
+              parameters
+            )(defaultParameters[Family])
+        )(),
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("ParameterGroupName"),
     tap((Name) => {
       assert(Name);
-    }),
-  ]);
+    })
+  );
 
-exports.MemoryDBParameterGroup = ({}) => ({
+export const MemoryDBParameterGroup = ({}) => ({
   type: "ParameterGroup",
   package: "memorydb",
   client: "MemoryDB",
@@ -418,17 +424,17 @@ exports.MemoryDBParameterGroup = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#describeParameterGroups-property
   getList: {
     transformListPre: () =>
-      pipe([
+      pipe(
         filterOut(
-          pipe([
+          pipe(
             get("Name"),
             tap((Name) => {
               assert(Name);
             }),
-            callProp("startsWith", "default"),
-          ])
-        ),
-      ]),
+            callProp("startsWith", "default")
+          )
+        )
+      ),
     method: "describeParameterGroups",
     getParam: "ParameterGroups",
     decorate,
@@ -437,24 +443,24 @@ exports.MemoryDBParameterGroup = ({}) => ({
   create: {
     method: "createParameterGroup",
     pickCreated: ({ payload }) =>
-      pipe([get("ParameterGroup"), toParameterGroupName]),
+      pipe(get("ParameterGroup"), toParameterGroupName),
     postCreate: ({ endpoint, payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(payload);
           assert(endpoint);
         }),
         () => payload,
         unless(
-          pipe([get("ParameterNameValues"), isEmpty]),
-          pipe([endpoint().updateParameterGroup])
-        ),
-      ])(),
+          pipe(get("ParameterNameValues"), isEmpty),
+          pipe(endpoint().updateParameterGroup)
+        )
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#modifyParameterGroup-property
   update: {
     method: "updateParameterGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#deleteParameterGroup-property
   destroy: {
@@ -462,16 +468,18 @@ exports.MemoryDBParameterGroup = ({}) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ParameterGroupName: name,
       }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -479,7 +487,7 @@ exports.MemoryDBParameterGroup = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -488,6 +496,6 @@ exports.MemoryDBParameterGroup = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

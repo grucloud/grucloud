@@ -1,37 +1,45 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LexModelsV2", async function () {
-  it("Bot", () =>
-    pipe([
+describe("LexModelsV2", function () {
+  it(
+    "Bot",
+    pipe(
       () => ({
         groupType: "LexModelsV2::Bot",
         livesNotFound: ({ config }) => [{ botId: "b123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("BotAlias", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BotAlias",
+    pipe(
       () => ({
         groupType: "LexModelsV2::BotAlias",
         livesNotFound: ({ config }) => [{ botId: "b123", botAliasId: "ba123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("BotLocale", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BotLocale",
+    pipe(
       () => ({
         groupType: "LexModelsV2::BotLocale",
         livesNotFound: ({ config }) => [
           { botId: "b123", botVersion: "$LATEST", localeId: "en_GB" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Intent", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Intent",
+    pipe(
       () => ({
         groupType: "LexModelsV2::Intent",
         livesNotFound: ({ config }) => [
@@ -43,14 +51,17 @@ describe("LexModelsV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("SlotType", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "SlotType",
+    pipe(
       () => ({
         groupType: "LexModelsV2::SlotType",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

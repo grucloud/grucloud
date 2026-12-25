@@ -1,47 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, map, assign, get, switchCase } = require("rubico");
-const { callProp, when, includes, defaultsDeep, pluck } = require("rubico/x");
-const prompts = require("prompts");
-const { EOL } = require("os");
-const {
-  awsExecCommand,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  includes,
+  map,
+  pipe,
+  pluck,
+  set,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { EOL } from "node:os";
+import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
+import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
-const getCurrentRegion = pipe([
+const getCurrentRegion = pipe(
   tryCatch(
-    pipe([
+    pipe(
       tap(({ profile }) => {
         assert(profile);
       }),
       ({ profile }) => `configure get region --profile ${profile}`,
       awsExecCommand(),
       callProp("replace", EOL, ""),
-      when(includes("undefined"), () => undefined),
-    ]),
+      when(includes("undefined"), undefined)
+    ),
     () => undefined
-  ),
-]);
+  )
+);
 
-const promptOnCancel = (prompt) => {
-  console.log("Canceled, quit now");
-  process.exit(-2);
-};
-
-const confirmMoreRegion = pipe([
+const confirmMoreRegion = pipe(
   tap(({ currentRegion }) => {
     assert(currentRegion);
   }),
   ({ currentRegion }) => ({
     type: "confirm",
-    name: "moreRegions",
     message: `Current region is ${currentRegion}, Choose other or additional regions ?`,
     initial: false,
   }),
-  (question) => prompts(question, { onCancel: promptOnCancel }),
-  get("moreRegions"),
-]);
+  promptOrExit
+);
 
-const describeRegions = pipe([
+const describeRegions = pipe(
   tap(({ profile }) => {
     assert(profile);
   }),
@@ -50,68 +57,62 @@ const describeRegions = pipe([
   awsExecCommand(),
   get("Regions"),
   pluck("RegionName"),
-  callProp("sort", (a, b) => a.localeCompare(b)),
-]);
+  callProp("sort", (a, b) => a.localeCompare(b))
+);
 
 const selectRegions = ({ regionsAvailable, currentRegion }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(regionsAvailable);
     }),
     () => regionsAvailable,
-    map((RegionName) => ({
-      title: RegionName,
-      description: RegionName,
-      value: RegionName,
-      selected: RegionName === currentRegion ? true : false,
-    })),
+    map(
+      all({
+        title: identity,
+        description: identity,
+        value: identity,
+        selected: eq(currentRegion),
+      })
+    ),
     (choices) => ({
-      type: "autocompleteMultiselect",
-      name: "regions",
+      type: "multiselect",
       message: "Select regions",
       choices,
-      optionsPerPage: 60,
+      limit: 60,
       hint: "- Space to select. Return to submit",
     }),
-    (question) => prompts(question, { onCancel: promptOnCancel }),
-    tap((params) => {
-      assert(true);
-    }),
-    get("regions"),
-  ])();
+    promptOrExit
+  )();
 
-exports.promptRegion = pipe([
+export const promptRegion = pipe(
   defaultsDeep({ profile: "default" }),
   assign({
     currentRegion: getCurrentRegion,
   }),
-  switchCase([
+  switchCase(
     get("currentRegion"),
-    pipe([
+    pipe(
       assign({
         moreRegions: confirmMoreRegion,
-      }),
-    ]),
-    pipe([assign({ moreRegions: () => true })]),
-  ]),
-  switchCase([
+      })
+    ),
+    pipe(set("moreRegions", true))
+  ),
+  switchCase(
     get("moreRegions"),
     // Select more regions
-    pipe([
+    pipe(
       assign({
         regionsAvailable: describeRegions,
       }),
-      selectRegions,
-    ]),
+      selectRegions
+    ),
     // Just choose the configured region
-    pipe([
+    pipe(
       tap(({ currentRegion }) => {
         assert(currentRegion);
       }),
-      pipe([({ currentRegion }) => [currentRegion]]),
-    ]),
-  ]),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+      pipe(({ currentRegion }) => [currentRegion])
+    )
+  )
+);

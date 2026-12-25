@@ -1,47 +1,55 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, switchCase } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, ignoreErrorCodes } = require("./SchemasCommon");
+import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe([get("SchemaName", ""), callProp("startsWith", "aws")]);
+  pipe(get("SchemaName", ""), callProp("startsWith", "aws"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SchemaArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SchemaName, RegistryName }) => {
     assert(SchemaName);
     assert(RegistryName);
   }),
-  pick(["SchemaName", "RegistryName"]),
-]);
+  pick(["SchemaName", "RegistryName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.RegistryName);
     }),
     defaultsDeep({ RegistryName: live.RegistryName }),
-    assign({ Content: pipe([get("Content"), JSON.parse]) }),
-  ]);
+    assign({ Content: pipe(get("Content"), JSON.parse) })
+  );
 
-const filterPayload = pipe([
-  assign({ Content: pipe([get("Content"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Content: pipe(get("Content"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
-exports.SchemasSchema = () => ({
+export const SchemasSchema = () => ({
   type: "Schema",
   package: "schemas",
   client: "Schemas",
@@ -56,31 +64,31 @@ exports.SchemasSchema = () => ({
   inferName:
     ({ dependenciesSpec: { registry } }) =>
     ({ SchemaName }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(SchemaName);
           assert(registry);
         }),
-        () => `${registry}::${SchemaName}`,
-      ])(),
+        () => `${registry}::${SchemaName}`
+      )(),
   findName:
     () =>
     ({ SchemaName, RegistryName }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(SchemaName);
           assert(RegistryName);
         }),
-        () => `${RegistryName}::${SchemaName}`,
-      ])(),
+        () => `${RegistryName}::${SchemaName}`
+      )(),
   //TODO same as findName
   findId: () =>
-    pipe([
+    pipe(
       get("SchemaName"),
       tap((SchemaName) => {
         assert(SchemaName);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes,
@@ -90,12 +98,12 @@ exports.SchemasSchema = () => ({
       group: "Schemas",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RegistryName"),
           tap((RegistryName) => {
             assert(RegistryName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#getSchema-property
@@ -106,47 +114,47 @@ exports.SchemasSchema = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#listSchemas-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Registry", group: "Schemas" },
-          pickKey: pipe([
-            pick(["RegistryName"]),
-            tap(({ RegistryName }) => {
-              assert(RegistryName);
+    pipe(
+      {
+        parent: { type: "Registry", group: "Schemas" },
+        pickKey: pipe(
+          pick(["RegistryName"]),
+          tap(({ RegistryName }) => {
+            assert(RegistryName);
+          })
+        ),
+        method: "listSchemas",
+        getParam: "Schemas",
+        config,
+        noSortKey: true,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.RegistryName);
             }),
-          ]),
-          method: "listSchemas",
-          getParam: "Schemas",
-          config,
-          noSortKey: true,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.RegistryName);
-              }),
-              switchCase([
-                cannotBeDeleted(),
-                () => undefined,
-                pipe([
-                  defaultsDeep({ RegistryName: parent.RegistryName }),
-                  getById({}),
-                ]),
-              ]),
-            ]),
-        }),
-    ])(),
+            switchCase(
+              cannotBeDeleted(),
+              undefined,
+              pipe(
+                defaultsDeep({ RegistryName: parent.RegistryName }),
+                getById({})
+              )
+            )
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createSchema-property
   create: {
     filterPayload,
     method: "createSchema",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#updateSchema-property
   update: {
     method: "updateSchema",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#deleteSchema-property
   destroy: {
@@ -154,10 +162,12 @@ exports.SchemasSchema = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -165,7 +175,7 @@ exports.SchemasSchema = () => ({
     dependencies: { registry },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(registry);
       }),
@@ -173,6 +183,6 @@ exports.SchemasSchema = () => ({
       defaultsDeep({
         RegistryName: getField(registry, "RegistryName"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

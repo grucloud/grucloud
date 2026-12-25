@@ -1,14 +1,22 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, assign, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
-const { createEndpoint } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
+import { createEndpoint } from "../AwsCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   omitProperties,
@@ -22,10 +30,10 @@ const {
   managedByOther,
   assignTags,
   ignoreErrorCodes,
-} = require("./KMSCommon");
+} from "./KMSCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html
-exports.KmsReplicaKey = () => ({
+export const KmsReplicaKey = () => ({
   type: "ReplicaKey",
   package: "kms",
   client: "KMS",
@@ -49,37 +57,37 @@ exports.KmsReplicaKey = () => ({
       group: "KMS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("MultiRegionConfiguration.PrimaryKey.Arn")]),
+        pipe(get("MultiRegionConfiguration.PrimaryKey.Arn")),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#getReplicaKey-property
   getById,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#listKeys-property
   getList: {
     ...getList,
     transformListPost: () =>
-      pipe([
+      pipe(
         filter(
           eq(get("MultiRegionConfiguration.MultiRegionKeyType"), "REPLICA")
-        ),
+        )
         // only to test replicateKey when key already exists
         // filter(() => false),
-      ]),
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createReplicaKey-property
   create:
     ({ config }) =>
     ({ payload, resolvedDependencies: { kmsKey } }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(payload);
           assert(payload.Policy);
@@ -90,29 +98,29 @@ exports.KmsReplicaKey = () => ({
           assert(kmsKey.resource.provider.getConfig().region);
         }),
         () => config,
-        createEndpoint(
-          "kms",
-          "KMS",
-          kmsKey.resource.provider.getConfig().region
-        ),
+        createEndpoint({
+          packageName: "kms",
+          entryPoint: "KMS",
+          regionForce: kmsKey.resource.provider.getConfig().region,
+        }),
         (endpoint) =>
           tryCatch(
-            pipe([
+            pipe(
               () => payload,
               defaultsDeep({
                 KeyId: kmsKey.live.KeyId,
                 ReplicaRegion: config.region,
               }),
-              assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
+              assign({ Policy: pipe(get("Policy"), JSON.stringify) }),
               assignTags,
-              endpoint().replicateKey,
-            ]),
+              endpoint().replicateKey
+            ),
             (error) => {
               assert(error);
               //TODO throw unless AlreadyExistsException
             }
-          )(),
-      ])(),
+          )()
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateReplicaKey-property
   update,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#deleteReplicaKey-property
@@ -129,10 +137,10 @@ exports.KmsReplicaKey = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -7,5 +7,5 @@ const context = createContext({ window, config: { base: "/" } });
 
 createStyles(context);
 
-const Layout = layout(context);
+const { Layout } = layout(context);
 mountApp(Layout({}));

@@ -1,63 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./LocationCommon");
+import { Tagger } from "./LocationCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CollectionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CollectionName }) => {
     assert(CollectionName);
   }),
-  pick(["CollectionName"]),
-]);
+  pick(["CollectionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html
-exports.LocationGeofenceCollection = () => ({
+export const LocationGeofenceCollection = () => ({
   type: "GeofenceCollection",
   package: "location",
   client: "Location",
   propertiesDefault: {},
   omitProperties: ["CollectionArn", "KmsKeyId", "UpdateTime", "CreateTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("CollectionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CollectionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CollectionArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -78,23 +77,23 @@ exports.LocationGeofenceCollection = () => ({
     method: "listGeofenceCollections",
     getParam: "Entries",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((arn) => {
           assert(arn);
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createGeofenceCollection-property
   create: {
     method: "createGeofenceCollection",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#updateGeofenceCollection-property
   update: {
     method: "updateGeofenceCollection",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#deleteGeofenceCollection-property
   destroy: {
@@ -102,10 +101,12 @@ exports.LocationGeofenceCollection = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -113,7 +114,7 @@ exports.LocationGeofenceCollection = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, UserTags: Tags }),
@@ -123,6 +124,6 @@ exports.LocationGeofenceCollection = () => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

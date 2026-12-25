@@ -1,63 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { defaultsDeep, get, omit, pick, pipe, tap, when } from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DirectoryName }) => {
     assert(DirectoryName);
   }),
-  pick(["DirectoryName"]),
-]);
+  pick(["DirectoryName"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => live,
       JSON.stringify,
-      JSON.parse,
-    ])();
+      JSON.parse
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamDirectoryConfig = ({ compare }) => ({
+export const AppStreamDirectoryConfig = ({ compare }) => ({
   type: "DirectoryConfig",
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("DirectoryName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DirectoryName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DirectoryName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["CreatedTime", "CertificateBasedAuthProperties"],
   dependencies: {
     certificateAuthority: {
       type: "CertificateAuthority",
       group: "ACMPCA",
       dependencyId: ({ lives, config }) =>
-        pipe([get("CertificateBasedAuthProperties.CertificateAuthorityArn")]),
+        pipe(get("CertificateBasedAuthProperties.CertificateAuthorityArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -68,19 +67,18 @@ exports.AppStreamDirectoryConfig = ({ compare }) => ({
     },
   ],
   compare: compare({
-    filterAll: () =>
-      pipe([omit(["ServiceAccountCredentials.AccountPassword"])]),
+    filterAll: () => pipe(omit(["ServiceAccountCredentials.AccountPassword"])),
   }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeDirectoryConfigs-property
   getById: {
     method: "describeDirectoryConfigs",
     getField: "DirectoryConfigs",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DirectoryName }) => {
         assert(DirectoryName);
       }),
-      ({ DirectoryName }) => ({ DirectoryNames: [DirectoryName] }),
-    ]),
+      ({ DirectoryName }) => ({ DirectoryNames: [DirectoryName] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeDirectoryConfigs-property
@@ -92,12 +90,12 @@ exports.AppStreamDirectoryConfig = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createDirectoryConfig-property
   create: {
     method: "createDirectoryConfig",
-    pickCreated: ({ payload }) => pipe([get("DirectoryConfig")]),
+    pickCreated: ({ payload }) => pipe(get("DirectoryConfig")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateDirectoryConfig-property
   update: {
     method: "updateDirectoryConfig",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteDirectoryConfig-property
   destroy: {
@@ -112,7 +110,7 @@ exports.AppStreamDirectoryConfig = ({ compare }) => ({
     dependencies: { certificateAuthority },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => certificateAuthority,
@@ -124,6 +122,6 @@ exports.AppStreamDirectoryConfig = ({ compare }) => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

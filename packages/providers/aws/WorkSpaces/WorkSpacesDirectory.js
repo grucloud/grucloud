@@ -1,24 +1,27 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
+import assert from "node:assert";
+import {
   assign,
+  defaultsDeep,
+  eq,
+  get,
+  isEmpty,
   map,
-  switchCase,
   omit,
-} = require("rubico");
-const { defaultsDeep, when, unless, isEmpty } = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import { buildTags } from "../AwsCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./WorkSpacesCommon");
+import { Tagger, assignTags } from "./WorkSpacesCommon.js";
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   pick([
     "DirectoryId",
     "Tenancy",
@@ -26,51 +29,44 @@ const filterPayload = pipe([
     "EnableSelfService",
     "SubnetIds",
     "Tags",
-  ]),
-]);
+  ])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DirectoryId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DirectoryId }) => {
     assert(DirectoryId);
   }),
-  pick(["DirectoryId"]),
-]);
+  pick(["DirectoryId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ ipGroupIds, ...others }) => ({ GroupIds: ipGroupIds, ...others }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      EnableWorkDocs: pipe([get("WorkspaceCreationProperties.EnableWorkDocs")]),
-      EnableSelfService: switchCase([
-        get("SelfservicePermissions"),
-        () => true,
-        () => false,
-      ]),
+      EnableWorkDocs: pipe(get("WorkspaceCreationProperties.EnableWorkDocs")),
+      EnableSelfService: switchCase(get("SelfservicePermissions"), true, false),
     }),
     when(
       eq(get("CertificateBasedAuthProperties.Status"), "DISABLED"),
       omit(["CertificateBasedAuthProperties"])
     ),
-    when(
-      eq(get("SamlProperties.Status"), "DISABLED"),
-      omit(["SamlProperties"])
-    ),
-  ]);
+    when(eq(get("SamlProperties.Status"), "DISABLED"), omit(["SamlProperties"]))
+  );
 
 const associateIpGroups = ({ endpoint, live, ipGroups }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(live.DirectoryId);
     }),
@@ -78,65 +74,65 @@ const associateIpGroups = ({ endpoint, live, ipGroups }) =>
     unless(
       isEmpty,
       assign({
-        GroupIds: pipe([
+        GroupIds: pipe(
           () => ipGroups,
-          map((ipGroup) => getField(ipGroup, "GroupId")),
-        ]),
+          map((ipGroup) => getField(ipGroup, "GroupId"))
+        ),
         DirectoryId: () => live.DirectoryId,
       }),
       endpoint().associateIpGroups
-    ),
-  ]);
+    )
+  );
 
 const disassociateIpGroups = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ DirectoryId }) => {
       assert(DirectoryId);
     }),
     unless(
-      pipe([get("GroupIds"), isEmpty]),
-      pipe([pick(["GroupIds", "DirectoryId"]), endpoint().disassociateIpGroups])
-    ),
-  ]);
+      pipe(get("GroupIds"), isEmpty),
+      pipe(pick(["GroupIds", "DirectoryId"]), endpoint().disassociateIpGroups)
+    )
+  );
 
 const modifySelfservicePermissions = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ SelfservicePermissions }) => {
       assert(SelfservicePermissions);
       assert(live.DirectoryId);
     }),
     unless(
-      pipe([get("SelfservicePermissions"), isEmpty]),
-      pipe([
+      pipe(get("SelfservicePermissions"), isEmpty),
+      pipe(
         pick(["SelfservicePermissions"]),
         assign({
           ResourceId: () => live.DirectoryId,
         }),
-        endpoint().modifySelfservicePermissions,
-      ])
-    ),
-  ]);
+        endpoint().modifySelfservicePermissions
+      )
+    )
+  );
 
 const modifyWorkspaceAccessProperties = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ WorkspaceAccessProperties }) => {
       assert(WorkspaceAccessProperties);
       assert(live.DirectoryId);
     }),
     unless(
-      pipe([get("WorkspaceAccessProperties"), isEmpty]),
-      pipe([
+      pipe(get("WorkspaceAccessProperties"), isEmpty),
+      pipe(
         pick(["WorkspaceAccessProperties"]),
         assign({
           ResourceId: () => live.DirectoryId,
         }),
-        endpoint().modifyWorkspaceAccessProperties,
-      ])
-    ),
-  ]);
+        endpoint().modifyWorkspaceAccessProperties
+      )
+    )
+  );
 
 const modifyWorkspaceCreationProperties = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ WorkspaceCreationProperties }) => {
       assert(WorkspaceCreationProperties);
       assert(live.DirectoryId);
@@ -145,11 +141,11 @@ const modifyWorkspaceCreationProperties = ({ endpoint, live }) =>
     assign({
       ResourceId: () => live.DirectoryId,
     }),
-    endpoint().modifyWorkspaceCreationProperties,
-  ]);
+    endpoint().modifyWorkspaceCreationProperties
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
-exports.WorkSpacesDirectory = () => ({
+export const WorkSpacesDirectory = () => ({
   type: "Directory",
   package: "workspaces",
   client: "WorkSpaces",
@@ -173,16 +169,16 @@ exports.WorkSpacesDirectory = () => ({
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(directory);
         }),
-        () => `${directory}`,
-      ])(),
+        () => `${directory}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ DirectoryId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(DirectoryId);
         }),
@@ -195,15 +191,15 @@ exports.WorkSpacesDirectory = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("DirectoryId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     directory: {
@@ -211,17 +207,17 @@ exports.WorkSpacesDirectory = () => ({
       group: "DirectoryService",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DirectoryId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleId")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleId")),
     },
     ipGroups: {
       type: "IpGroup",
@@ -252,12 +248,12 @@ exports.WorkSpacesDirectory = () => ({
   getById: {
     method: "describeWorkspaceDirectories",
     getField: "Directories",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DirectoryId }) => {
         assert(DirectoryId);
       }),
-      ({ DirectoryId }) => ({ DirectoryIds: [DirectoryId] }),
-    ]),
+      ({ DirectoryId }) => ({ DirectoryIds: [DirectoryId] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#describeWorkspaceDirectories-property
@@ -270,22 +266,22 @@ exports.WorkSpacesDirectory = () => ({
   create: {
     filterPayload,
     method: "registerWorkspaceDirectory",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "The specified directory is not in a valid state",
     ],
-    isInstanceUp: pipe([eq(get("State"), "REGISTERED")]),
-    isInstanceError: pipe([eq(get("State"), "ERROR")]),
+    isInstanceUp: pipe(eq(get("State"), "REGISTERED")),
+    isInstanceError: pipe(eq(get("State"), "ERROR")),
     postCreate:
       ({ endpoint, payload, resolvedDependencies: { ipGroups } }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap(associateIpGroups({ endpoint, live, ipGroups })),
           tap(modifySelfservicePermissions({ endpoint, live })),
           tap(modifyWorkspaceAccessProperties({ endpoint, live })),
-          tap(modifyWorkspaceCreationProperties({ endpoint, live })),
-        ])(),
+          tap(modifyWorkspaceCreationProperties({ endpoint, live }))
+        )(),
   },
   // TODO  update
   // TODO  postcreate and update
@@ -296,20 +292,21 @@ exports.WorkSpacesDirectory = () => ({
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#deregisterWorkspaceDirectory-property
   destroy: {
-    preDestroy: ({ endpoint }) =>
-      pipe([tap(disassociateIpGroups({ endpoint }))]),
+    preDestroy: ({ endpoint }) => pipe(tap(disassociateIpGroups({ endpoint }))),
     method: "deregisterWorkspaceDirectory",
     pickId,
-    isInstanceUp: pipe([eq(get("State"), "DEREGISTERED")]),
+    isInstanceUp: pipe(eq(get("State"), "DEREGISTERED")),
     shouldRetryOnExceptionMessages: [
       "There are WorkSpaces assigned to this directory. You must remove the WorkSpaces before you deregister the directory",
     ],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -322,7 +319,7 @@ exports.WorkSpacesDirectory = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(directory);
       }),
@@ -348,11 +345,11 @@ exports.WorkSpacesDirectory = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

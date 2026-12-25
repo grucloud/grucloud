@@ -1,39 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, isIn, map, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./OSISCommon");
+import { Tagger, assignTags } from "./OSISCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("PipelineArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PipelineName }) => {
     assert(PipelineName);
   }),
-  pick(["PipelineName"]),
-]);
+  pick(["PipelineName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    ({ VpcEndpoints: { VpcOptions }, ...other }) => ({ VpcOptions, ...other }),
-  ]);
+    ({ VpcEndpoints: { VpcOptions }, ...other }) => ({ VpcOptions, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html
-exports.OSISPipeline = () => ({
+export const OSISPipeline = () => ({
   type: "Pipeline",
   package: "osis",
   client: "OSIS",
@@ -47,26 +46,26 @@ exports.OSISPipeline = () => ({
     "IngestEndpointUrls",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("PipelineName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PipelineName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PipelineArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     subnets: {
@@ -97,21 +96,21 @@ exports.OSISPipeline = () => ({
   getList: {
     method: "listPipelines",
     getParam: "Pipelines",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html#createPipeline-property
   create: {
     method: "createPipeline",
-    pickCreated: ({ payload }) => pipe([get("Pipeline")]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["CREATE_FAILED"])]),
-    getErrorMessage: pipe([get("StatusReason.Description", "CREATE_FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("Pipeline")),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: pipe(get("StatusReason.Description", "CREATE_FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html#updatePipeline-property
   update: {
     method: "updatePipeline",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html#deletePipeline-property
   destroy: {
@@ -119,10 +118,12 @@ exports.OSISPipeline = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,7 +131,7 @@ exports.OSISPipeline = () => ({
     dependencies: { securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((name) => {
         assert(securityGroups);
         assert(subnets);
@@ -139,15 +140,15 @@ exports.OSISPipeline = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         VpcOptions: {
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
-          Subnets: pipe([
+            map((sg) => getField(sg, "GroupId"))
+          )(),
+          Subnets: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

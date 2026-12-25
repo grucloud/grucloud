@@ -1,209 +1,278 @@
-const assert = require("assert");
-const { switchCase, and } = require("rubico");
-const { isEmpty } = require("rubico/x");
-const logger = require("./logger")({ prefix: "TestUtils" });
-const { tos } = require("./tos");
-const { Cli } = require("./cli/cliCommands");
+import assert from "assert";
+import {
+  all,
+  and,
+  callProp,
+  find,
+  first,
+  get,
+  identity,
+  isEmpty,
+  pipe,
+  tap,
+} from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+import { Cli } from "./cli/cliCommands.js";
+const logger = createLogger({ prefix: "TestUtils" });
 
-const isPlanEmpty = switchCase([
-  and([
-    (plan) => isEmpty(plan.resultDestroy),
-    (plan) => isEmpty(plan.resultCreate),
-  ]),
-  () => true,
-  () => false,
-]);
+const isPlanEmpty = and(
+  pipe(get("resultDestroy"), isEmpty),
+  pipe(get("resultCreate"), isEmpty)
+);
 
-exports.isPlanEmpty = isPlanEmpty;
+const testList = ({ provider }) =>
+  pipe(
+    () => provider.listLives(),
+    get("results"),
+    tap((livesAll) => {
+      assert(!isEmpty(livesAll));
+    }),
+    (livesAll) => ({ provider, livesAll }),
+    tap(testListByName),
+    tap(testListById),
+    tap(testListByType)
+  )();
 
-const testList = async ({ provider }) => {
-  const { results: livesAll } = provider.listLives();
-  assert(!isEmpty(livesAll));
+const testListByName = ({ provider, livesAll }) =>
+  pipe(
+    livesAll,
+    first,
+    get("resources"),
+    find(get("name")),
+    get("name"),
+    tap((name) => {
+      assert(name);
+    }),
+    (name) =>
+      pipe(
+        { options: { name } },
+        provider.listLives,
+        get("results"),
+        tap((liveByName) => {
+          assert(!isEmpty(liveByName));
+          assert.equal(liveByName[0].resources[0].name, name);
+        })
+      )
+  );
 
-  await testListByName({ provider, livesAll });
-  await testListById({ provider, livesAll });
-  await testListByType({ provider, livesAll });
-};
+const testListById = ({ provider, livesAll }) =>
+  pipe(
+    livesAll,
+    first,
+    get("resources"),
+    first,
+    get("id"),
+    tap((id) => {
+      assert(id);
+    }),
+    (id) =>
+      pipe(
+        { options: { id } },
+        provider.listLives,
+        get("results"),
+        tap((live) => {
+          assert(!isEmpty(live));
+          assert.equal(live[0].resources[0].id, id);
+        })
+      )
+  );
 
-const testListByName = async ({ provider, livesAll }) => {
-  //Filter By Name
-  const { name } = livesAll[0].resources.filter(
-    (resources) => resources.name
-  )[0];
-  assert(name);
-  //TODO
-  const { results: liveByName } = provider.listLives({
-    options: {
-      name,
-    },
-  });
-  assert(liveByName.length >= 1);
-  assert.equal(liveByName[0].resources[0].name, name);
-};
+const testListByType = ({ provider, livesAll }) =>
+  pipe(livesAll, first, get("type"), (type) =>
+    pipe(
+      { options: { types: [type] } },
+      provider.listLives,
+      get("results"),
+      tap((liveByType) => {
+        assert.equal(liveByType.length, 1, tos(liveByType));
+        assert.equal(liveByType[0].type, type);
+      })
+    )
+  );
 
-const testListById = async ({ provider, livesAll }) => {
-  //Filter By Id
-  const { id } = livesAll[0].resources[0];
-  assert(id);
-  const { results: live } = provider.listLives({
-    options: {
-      id,
-    },
-  });
-  assert(live.length >= 1);
-  assert.equal(live[0].resources[0].id, id);
-};
-
-const testListByType = async ({ provider, livesAll }) => {
-  //Filter By Type
-  const { type } = livesAll[0];
-  const { results: liveByType } = provider.listLives({
-    options: { types: [type] },
-  });
-  assert.equal(liveByType.length, 1, tos(liveByType));
-  assert.equal(liveByType[0].type, type);
-};
-
-const testDestroyByName = async ({ provider, lives }) => {
-  const { name } = lives.results[0].resources[0];
-  assert(name);
-  //TODO
-  const plans = provider.planFindDestroy({
+const testDestroyByName = ({ provider, lives }) =>
+  pipe(
     lives,
-    options: {
-      name,
-    },
-  });
-  assert.equal(plans.length, 1, tos(plans));
-  assert.equal(plans[0].resource.name, name);
-};
+    get("results"),
+    first,
+    get("resources"),
+    first,
+    get("name"),
+    tap((name) => {
+      assert(name);
+    }),
+    (name) =>
+      pipe(
+        { lives, options: { name } },
+        provider.planFindDestroy,
+        tap((plans) => {
+          assert.equal(plans.length, 1, tos(plans));
+          assert.equal(plans[0].resource.name, name);
+        })
+      )
+  );
 
-const testDestroyById = async ({ provider, lives }) => {
-  const { id } = lives.results[0].resources[0];
-  assert(id);
-  const plans = provider.planFindDestroy({
+const testDestroyById = ({ provider, lives }) =>
+  pipe(
     lives,
-    options: {
-      id,
-    },
-  });
-  assert.equal(plans.length, 1);
-  assert.equal(plans[0].resource.id, id);
-};
+    get("results"),
+    first,
+    get("resources"),
+    first,
+    get("id"),
+    tap((id) => {
+      assert(id);
+    }),
+    (id) =>
+      pipe(
+        { lives, options: { id } },
+        provider.planFindDestroy,
+        tap((plans) => {
+          assert.equal(plans.length, 1);
+          assert.equal(plans[0].resource.id, id);
+        })
+      )
+  );
 
-const testDestroyByType = async ({ provider, lives }) => {
-  const { type } = lives.results[0];
-  const plans = provider.planFindDestroy({
-    lives,
-    options: {
-      types: [type],
-    },
-  });
-  assert(plans.length >= 1);
-  assert.equal(plans[0].resource.type, type);
-};
+const testDestroyByType = ({ provider, lives }) =>
+  pipe(lives, get("results"), first, get("type"), (type) =>
+    pipe(
+      { lives, options: { types: [type] } },
+      provider.planFindDestroy,
+      tap((plans) => {
+        assert(!isEmpty(plans));
+        assert.equal(plans[0].resource.type, type);
+      })
+    )
+  );
 
-const testPlanDestroy = async ({ provider, types = [], full = false }) => {
-  logger.debug(`testPlanDestroy ${provider.name}`);
-  const cli = await Cli({ createStack: () => ({ provider }) });
+const testPlanDestroy = ({ provider, types = [], full = false }) =>
+  pipe(
+    tap(() => {
+      logger.debug(`testPlanDestroy ${provider.name}`);
+    }),
+    () => ({ createStack: () => ({ provider }) }),
+    Cli,
+    tap.if(
+      () => full,
+      pipe(
+        () => ({
+          options: {
+            our: true,
+            canBeDeleted: true,
+            types,
+          },
+        }),
+        provider.listLives,
+        tap((lives) => {
+          assert(!isEmpty(lives));
+        }),
+        (lives) => ({ provider, lives }),
+        tap(testDestroyByName),
+        tap(testDestroyById),
+        tap(testDestroyByType)
+      )
+    ),
+    tap(
+      pipe(
+        callProp("planDestroy", { commandOptions: { force: true, types } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(
+      pipe(
+        callProp("planQuery", { commandOptions: {} }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(
+      pipe(
+        callProp("list", { commandOptions: { our: true, types } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(() => {
+      logger.debug(`testPlanDestroy ${provider.name} DONE`);
+    })
+  )();
 
-  if (full) {
-    const lives = provider.listLives({
-      options: {
-        our: true,
-        canBeDeleted: true,
-        types,
-      },
-    });
-    assert(!isEmpty(lives));
-    await testDestroyByName({ provider, lives });
-    await testDestroyById({ provider, lives });
-    await testDestroyByType({ provider, lives });
-  }
-  {
-    const result = await cli.planDestroy({
-      commandOptions: { force: true, types },
-    });
-    assert(!result.error);
-  }
-  {
-    const result = await cli.planQuery({
-      commandOptions: {},
-    });
-    assert(!result.error);
-    // assert(!isPlanEmpty(plan), "plan must not be empty after destroyAll");
-  }
-  {
-    const result = await cli.list({
-      commandOptions: { our: true, types },
-    });
-    assert(!result.error);
-    //TODO check no live
-  }
-
-  logger.debug(`testPlanDestroy ${provider.name} DONE`);
-};
-
-exports.testPlanDestroy = testPlanDestroy;
-
-exports.testPlanDeploy = async ({
+export const testPlanDeploy = ({
   provider,
   types = [],
   full = false,
   destroy = true,
-}) => {
-  const cli = await Cli({ createStack: () => ({ provider }) });
+}) =>
+  pipe(
+    () => ({ createStack: () => ({ provider }) }),
+    Cli,
+    tap.if(
+      () => destroy,
+      pipe(
+        callProp("planDestroy", { commandOptions: { force: true, types } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(
+      pipe(
+        callProp("list", { commandOptions: { our: true, types } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(
+      pipe(
+        callProp("planQuery", { commandOptions: {} }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    all({
+      cli: identity,
+      resultApply: pipe(
+        callProp("planApply", { commandOptions: { force: true } }),
+        tap((resultApply) => {
+          assert(!resultApply.error);
+        })
+      ),
+    }),
+    tap(
+      pipe(
+        get("cli"),
+        callProp("list", { commandOptions: { our: true, types } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap(
+      pipe(
+        get("cli"),
+        callProp("planQuery", { commandOptions: { force: true } }),
+        tap((result) => {
+          assert(!result.error);
+        })
+      )
+    ),
+    tap.if(
+      () => full,
+      pipe(
+        () => ({ provider }),
+        testList,
+        () => provider.listTargets()
+      )
+    ),
+    get("resultApply")
+  )();
 
-  if (destroy) {
-    const result = await cli.planDestroy({
-      commandOptions: { force: true, types },
-    });
-    assert(!result.error);
-  }
-  {
-    const result = await cli.list({
-      commandOptions: { our: true, types },
-    });
-    assert(!result.error);
-    //TODO check no live
-  }
-  {
-    const result = await cli.planQuery({
-      commandOptions: {},
-    });
-    assert(!result.error);
-    // assert(!isPlanEmpty(plan), "plan must not be empty after destroyAll");
-  }
-  const resultApply = await cli.planApply({
-    commandOptions: { force: true },
-  });
-
-  assert(!resultApply.error);
-  // assert(!isPlanEmpty(plan), "plan must not be empty after destroyAll");
-  {
-    const result = await cli.list({
-      commandOptions: { our: true, types },
-    });
-    assert(!result.error);
-    //TODO check no live
-  }
-  {
-    const result = await cli.planQuery({
-      commandOptions: { force: true },
-    });
-    assert(!result.error);
-    /*assert(
-      isPlanEmpty(plan),
-      `plan must be empty after a deploy: ${tos(plan)}`
-    );*/
-  }
-
-  if (full) {
-    await testList({ provider });
-    {
-      const targets = provider.listTargets();
-      // must be our minion
-    }
-  }
-  return resultApply;
-};
+export { isPlanEmpty, testPlanDestroy };

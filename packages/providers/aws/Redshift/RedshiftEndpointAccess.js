@@ -1,29 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, pluck, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EndpointName }) => {
     assert(EndpointName);
   }),
-  pick(["EndpointName"]),
-]);
+  pick(["EndpointName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ VpcSecurityGroups, ...other }) => ({
       ...other,
-      VpcSecurityGroupIds: pluck("VpcSecurityGroupId")(VpcSecurityGroups),
-    }),
-  ]);
+      VpcSecurityGroupIds: pipe(VpcSecurityGroups, pluck("VpcSecurityGroupId")),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-exports.RedshiftEndpointAccess = () => ({
+export const RedshiftEndpointAccess = () => ({
   type: "EndpointAccess",
   package: "redshift",
   client: "Redshift",
@@ -37,42 +47,42 @@ exports.RedshiftEndpointAccess = () => ({
     "VpcEndpoint",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     cluster: {
       type: "Cluster",
       group: "Redshift",
-      dependencyId: ({ lives, config }) => pipe([get("ClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("ClusterIdentifier")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("VpcSecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("VpcSecurityGroupIds")),
     },
     subnetGroup: {
       type: "SubnetGroup",
       group: "Redshift",
-      dependencyId: ({ lives, config }) => pipe([get("SubnetGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("SubnetGroupName")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException", "EndpointNotFoundFault"],
@@ -92,13 +102,13 @@ exports.RedshiftEndpointAccess = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createEndpointAccess-property
   create: {
     method: "createEndpointAccess",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     //isInstanceUp: pipe([eq(get("EndpointStatus"), "AVAILABLE")]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateEndpointAccess-property
   update: {
     method: "modifyEndpointAccess",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteEndpointAccess-property
   destroy: {
@@ -106,14 +116,14 @@ exports.RedshiftEndpointAccess = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ EndpointName: name }), getById({})]),
+    pipe(({ name }) => ({ EndpointName: name }), getById({})),
   configDefault: ({
     name,
     properties: { ...otherProps },
     dependencies: { cluster, subnetGroup, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
         assert(subnetGroup);
@@ -126,11 +136,11 @@ exports.RedshiftEndpointAccess = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

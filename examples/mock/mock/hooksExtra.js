@@ -1,5 +1,5 @@
 const assert = require("assert");
-const Promise = require("bluebird");
+const { setTimeout: delay } = require("node:timers/promises");
 
 module.exports = ({ resources }) => {
   return {
@@ -15,7 +15,7 @@ module.exports = ({ resources }) => {
         {
           name: "Checks1",
           command: async ({ host }) => {
-            await Promise.delay(500);
+            await delay(500);
           },
         },
         {
@@ -26,14 +26,14 @@ module.exports = ({ resources }) => {
     },
     onDestroyed: {
       init: async () => {
-        await Promise.delay(500);
+        await delay(500);
       },
       actions: [
         {
           name: "Check Destroy 1",
           command: async () => {
             //throw Error("Bla Blas");
-            //await Promise.delay(2e3);
+            //await delay(2e3);
           },
         },
       ],

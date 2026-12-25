@@ -1,75 +1,81 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  tryCatch,
-  get,
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
   eq,
+  get,
+  isEmpty,
+  map,
+  objOf,
   omit,
   pick,
-  assign,
-  any,
-} = require("rubico");
-const { defaultsDeep, size, when, unless, isEmpty } = require("rubico/x");
+  pipe,
+  size,
+  some,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "ECSCluster" });
-const { getField } = require("@grucloud/core/ProviderCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "ECSCluster" });
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { throwIfNotAwsError } = require("../AwsCommon");
-const {
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import {
   Tagger,
   buildTagsEcs,
   destroyAutoScalingGroupById,
-} = require("./ECSCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+} from "./ECSCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("clusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => get("clusterName");
 const findId = () => get("clusterArn");
-const pickId = pipe([({ clusterName }) => ({ clusters: [clusterName] })]);
+const pickId = pipe(({ clusterName }) => ({ clusters: [clusterName] }));
 
 const managedByOther = () =>
-  pipe([get("tags"), any(eq(get("key"), "AWSBatchServiceTag"))]);
+  pipe(get("tags"), some(eq(get("key"), "AWSBatchServiceTag")));
 
 const decorate = () =>
-  pipe([
+  pipe(
     //
-    omitIfEmpty(["capacityProviders"]),
-  ]);
+    omitIfEmpty(["capacityProviders"])
+  );
 
 const destroyAutoScalingGroup = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
     }),
     get("capacityProviders"),
     map(
-      pipe([
+      pipe(
         lives.getByName({
           type: "CapacityProvider",
           group: "ECS",
           providerName: config.providerName,
         }),
         get("live.autoScalingGroupProvider.autoScalingGroupArn"),
-        destroyAutoScalingGroupById({ lives, config }),
-      ])
-    ),
-  ]);
+        destroyAutoScalingGroupById({ lives, config })
+      )
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#listContainerInstances-property
 const deregisterContainerInstance =
   ({ endpoint }) =>
   (live) =>
     tryCatch(
-      pipe([
+      pipe(
         () => ({ cluster: live.clusterName }),
         endpoint().listContainerInstances,
         get("containerInstanceArns"),
@@ -79,20 +85,20 @@ const deregisterContainerInstance =
           );
         }),
         map(
-          pipe([
+          pipe(
             (containerInstance) => ({
               cluster: live.clusterName,
               containerInstance,
               force: true,
             }),
-            endpoint().deregisterContainerInstance,
-          ])
-        ),
-      ]),
+            endpoint().deregisterContainerInstance
+          )
+        )
+      ),
       throwIfNotAwsError("ClusterNotFoundException")
     )();
 
-exports.ECSCluster = ({ compare }) => ({
+export const ECSCluster = ({ compare }) => ({
   type: "Cluster",
   package: "ecs",
   client: "ECS",
@@ -130,22 +136,22 @@ exports.ECSCluster = ({ compare }) => ({
     "serviceConnectDefaults",
   ],
   filterLive: () =>
-    pipe([
+    pipe(
       pick([
         "clusterName",
         "settings",
         "capacityProviders",
         "configuration",
         "defaultCapacityProviderStrategy",
-      ]),
-    ]),
+      ])
+    ),
   dependencies: {
     capacityProviders: {
       type: "CapacityProvider",
       group: "ECS",
       list: true,
       excludeDefaultDependencies: true,
-      dependencyIds: ({ lives, config }) => pipe([get("capacityProviders")]),
+      dependencyIds: ({ lives, config }) => pipe(get("capacityProviders")),
     },
     kmsKey: {
       type: "Key",
@@ -172,7 +178,7 @@ exports.ECSCluster = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#describeClusters-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       pickId,
       defaultsDeep({
         include: [
@@ -182,8 +188,8 @@ exports.ECSCluster = ({ compare }) => ({
           "SETTINGS",
           "TAGS",
         ],
-      }),
-    ]),
+      })
+    ),
     method: "describeClusters",
     getField: "clusters",
     decorate,
@@ -193,13 +199,13 @@ exports.ECSCluster = ({ compare }) => ({
     method: "listClusters",
     getParam: "clusterArns",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((cluster) => {
           assert(cluster);
         }),
-        (cluster) => ({ clusterName: cluster }),
-        getById,
-      ]),
+        objOf("clusterName"),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createCluster-property
   create: {
@@ -209,28 +215,32 @@ exports.ECSCluster = ({ compare }) => ({
       ({ payload }) =>
       () =>
         payload,
+    // PROVISIONING while the capacity providers are being attached
+    isInstanceUp: eq(get("status"), "ACTIVE"),
+    isInstanceError: eq(get("status"), "FAILED"),
+    getErrorMessage: get("attachmentsStatus", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateCluster-property
   update: {
     filterParams: ({ payload }) =>
-      pipe([
+      pipe(
         tap((param) => {
           assert(payload.clusterName);
         }),
         () => payload,
         assign({ cluster: get("clusterName") }),
-        pick(["cluster", "settings", "configuration"]),
-      ])(),
+        pick(["cluster", "settings", "configuration"])
+      )(),
     method: "updateCluster",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteCluster-property
   destroy: {
     pickId: ({ clusterName }) => ({ cluster: clusterName }),
     preDestroy: ({ endpoint, lives, config }) =>
-      pipe([
+      pipe(
         tap(deregisterContainerInstance({ endpoint, lives, config })),
-        tap(destroyAutoScalingGroup({ endpoint, lives, config })),
-      ]),
+        tap(destroyAutoScalingGroup({ endpoint, lives, config }))
+      ),
     method: "deleteCluster",
     isInstanceDown: eq(get("status"), "INACTIVE"),
     ignoreErrorCodes: ["ClusterNotFoundException"],
@@ -239,11 +249,13 @@ exports.ECSCluster = ({ compare }) => ({
     ],
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ clusterName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ clusterName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -251,7 +263,7 @@ exports.ECSCluster = ({ compare }) => ({
     dependencies: { capacityProviders, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsEcs({
@@ -264,10 +276,10 @@ exports.ECSCluster = ({ compare }) => ({
       unless(
         () => isEmpty(capacityProviders),
         defaultsDeep({
-          capacityProviders: pipe([
+          capacityProviders: pipe(
             () => capacityProviders,
-            map((capacityProvider) => getField(capacityProvider, "name")),
-          ])(),
+            map((capacityProvider) => getField(capacityProvider, "name"))
+          )(),
         })
       ),
       when(
@@ -277,6 +289,6 @@ exports.ECSCluster = ({ compare }) => ({
             executeCommandConfiguration: { kmsKeyId: getField(kmsKey, "Arn") },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

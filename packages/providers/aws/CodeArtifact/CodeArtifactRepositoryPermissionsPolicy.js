@@ -1,16 +1,24 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, eq, tryCatch, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["domain", "repository"]),
   tap(({ domain, repository }) => {
     assert(domain);
     assert(repository);
-  }),
-]);
+  })
+);
 
 const toPolicyDocument = ({ document, ...other }) => ({
   policyDocument: document,
@@ -18,65 +26,65 @@ const toPolicyDocument = ({ document, ...other }) => ({
 });
 
 const stringifyResourcePolicy = assign({
-  policyDocument: pipe([get("policyDocument"), JSON.stringify]),
+  policyDocument: pipe(get("policyDocument"), JSON.stringify),
 });
 
 const parseResourcePolicy = assign({
-  policyDocument: pipe([
+  policyDocument: pipe(
     get("policyDocument"),
-    tryCatch(JSON.parse, (error, payload) => payload),
-  ]),
+    tryCatch(JSON.parse, (error, payload) => payload)
+  ),
 });
 
 const decorate = ({ live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.domain);
     }),
     defaultsDeep({ domain: live.domain }),
     toPolicyDocument,
-    parseResourcePolicy,
-  ]);
+    parseResourcePolicy
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
-exports.CodeArtifactRepositoryPermissionsPolicy = () => ({
+export const CodeArtifactRepositoryPermissionsPolicy = () => ({
   type: "RepositoryPermissionsPolicy",
   package: "codeartifact",
   client: "Codeartifact",
-  findName: () => pipe([get("repository")]),
-  findId: () => pipe([get("repository")]),
+  findName: () => pipe(get("repository")),
+  findId: () => pipe(get("repository")),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   inferName: ({ dependenciesSpec: { domain } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(domain);
       }),
-      () => domain,
-    ]),
+      () => domain
+    ),
   dependencies: {
     repository: {
       type: "Repository",
       group: "CodeArtifact",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("repository"),
           tap((domain) => {
             assert(domain);
-          }),
-        ]),
+          })
+        ),
     },
   },
   omitProperties: ["domain", "repository", "resourceArn", "revision"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        policyDocument: pipe([
+        policyDocument: pipe(
           get("policyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   getById: {
     method: "getRepositoryPermissionsPolicy",
     pickId,
@@ -84,17 +92,17 @@ exports.CodeArtifactRepositoryPermissionsPolicy = () => ({
   },
   create: {
     method: "putRepositoryPermissionsPolicy",
-    filterPayload: pipe([stringifyResourcePolicy]),
+    filterPayload: pipe(stringifyResourcePolicy),
   },
   update: {
     method: "putRepositoryPermissionsPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, stringifyResourcePolicy])(),
+      pipe(() => payload, stringifyResourcePolicy)(),
   },
   destroy: {
     method: "deleteRepositoryPermissionsPolicy",
     pickId,
-    isInstanceDown: pipe([eq(get("policyDocument"), undefined)]),
+    isInstanceDown: pipe(eq(get("policyDocument"), undefined)),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -102,22 +110,22 @@ exports.CodeArtifactRepositoryPermissionsPolicy = () => ({
     properties: { ...otherProps },
     dependencies: { domain },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(domain);
       }),
       () => otherProps,
-      defaultsDeep({ domain: domain.config.domain }),
-    ])(),
+      defaultsDeep({ domain: domain.config.domain })
+    )(),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Repository", group: "CodeArtifact" },
-          pickKey: pipe([pickId]),
-          method: "getRepositoryPermissionsPolicy",
-          decorate: ({ lives, parent }) => pipe([decorate({ live: parent })]),
-          config,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Repository", group: "CodeArtifact" },
+        pickKey: pipe(pickId),
+        method: "getRepositoryPermissionsPolicy",
+        decorate: ({ lives, parent }) => pipe(decorate({ live: parent })),
+        config,
+      },
+      client.getListWithParent
+    ),
 });

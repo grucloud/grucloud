@@ -1,40 +1,42 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  eq,
-  not,
-  pick,
+import assert from "node:assert";
+import {
   assign,
-  or,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  isEmpty,
-  forEach,
-  find,
-  pluck,
   callProp,
-  unless,
+  defaultsDeep,
+  eq,
+  find,
+  forEach,
+  get,
+  isEmpty,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
   prepend,
-} = require("rubico/x");
+  tap,
+  unless,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "IamInstanceProfile",
 });
-const { retryCall } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, removeRoleFromInstanceProfile } = require("../AwsCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
+  buildTags,
+  findFirstName,
+  removeRoleFromInstanceProfile,
+} from "../AwsCommon.js";
 
-const {
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagInstanceProfile-property
 const tagResource = tagResourceIam({
@@ -54,7 +56,7 @@ const pickId = pick(["InstanceProfileName"]);
 const findNameEks =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(live.InstanceProfileName);
@@ -66,53 +68,43 @@ const findNameEks =
       }),
       find(eq(get("live.LaunchTemplateName"), live.InstanceProfileName)),
       get("name"),
-      unless(isEmpty, prepend("instance-profile-")),
-    ])();
+      unless(isEmpty, prepend("instance-profile-"))
+    )();
 
-const findName = (params) => (live) => {
-  const fns = [findNameEks(params), get("InstanceProfileName")];
-  for (fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-};
+const findName = (params) =>
+  findFirstName([findNameEks(params), get("InstanceProfileName")]);
 
 const managedByOther =
   ({ lives }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.InstanceProfileName);
       }),
       () => live,
       get("InstanceProfileName"),
-      or([
+      or(
         //
         callProp("startsWith", "eks-"),
-        callProp("startsWith", "AWSCloud9"),
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+        callProp("startsWith", "AWSCloud9")
+      )
+    )();
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         pick(["InstanceProfileName"]),
         endpoint().listInstanceProfileTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
-exports.IAMInstanceProfile = ({ compare }) => ({
+export const IAMInstanceProfile = ({ compare }) => ({
   type: "InstanceProfile",
   package: "iam",
   client: "IAM",
@@ -124,8 +116,8 @@ exports.IAMInstanceProfile = ({ compare }) => ({
   ignoreErrorCodes,
   compare: compare({
     //TODO remove
-    filterAll: () => pipe([omit(["Tags"])]),
-    filterLive: () => pipe([omit(["Path"])]),
+    filterAll: () => pipe(omit(["Tags"])),
+    filterLive: () => pipe(omit(["Path"])),
   }),
   filterLive: () => pick([]),
   dependencies: {
@@ -133,7 +125,7 @@ exports.IAMInstanceProfile = ({ compare }) => ({
       type: "Role",
       group: "IAM",
       list: true,
-      dependencyIds: () => pipe([get("Roles"), pluck("Arn")]),
+      dependencyIds: () => pipe(get("Roles"), pluck("Arn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getInstanceProfile-property
@@ -152,7 +144,7 @@ exports.IAMInstanceProfile = ({ compare }) => ({
   create:
     ({ endpoint, getById }) =>
     ({ name, payload = {}, dependencies }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`create iam instance profile ${name}`);
           logger.debug(`payload: ${tos(payload)}`);
@@ -171,20 +163,20 @@ exports.IAMInstanceProfile = ({ compare }) => ({
             RoleName: iamRole.name,
           })
         ),
-        () =>
-          retryCall({
-            name: `create instance profile, getById: ${name}`,
-            fn: pipe([() => ({ InstanceProfileName: name }), getById({})]),
-            isExpectedResult: pipe([get("Roles"), not(isEmpty)]),
-            config: { retryDelay: 2e3 },
-          }),
+        () => ({
+          name: `create instance profile, getById: ${name}`,
+          fn: pipe(() => ({ InstanceProfileName: name }), getById({})),
+          isExpectedResult: pipe(get("Roles"), not(isEmpty)),
+          config: { retryDelay: 2e3 },
+        }),
+        retryCall,
         tap((instance) => {
           logger.info(`created iam instance profile  ${name}`);
           logger.debug(
             `created iam instance profile ${tos({ name, instance })}`
           );
-        }),
-      ])(),
+        })
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateInstanceProfile-property
 
@@ -193,19 +185,21 @@ exports.IAMInstanceProfile = ({ compare }) => ({
     pickId,
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
-          ({ Roles, InstanceProfileName }) =>
-            pipe([
-              () => Roles,
-              //TODO
-              forEach(({ RoleName }) =>
-                removeRoleFromInstanceProfile({ endpoint })({
+        pipe(({ Roles, InstanceProfileName }) =>
+          pipe(
+            () => Roles,
+            //TODO
+            forEach(({ RoleName }) =>
+              pipe(
+                {
                   RoleName,
                   InstanceProfileName,
-                })
-              ),
-            ])(),
-        ])
+                },
+                removeRoleFromInstanceProfile({ endpoint })
+              )
+            )
+          )()
+        )
       ),
     method: "deleteInstanceProfile",
     ignoreErrorCodes,
@@ -222,7 +216,7 @@ exports.IAMInstanceProfile = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         InstanceProfileName: name,
@@ -232,6 +226,6 @@ exports.IAMInstanceProfile = ({ compare }) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

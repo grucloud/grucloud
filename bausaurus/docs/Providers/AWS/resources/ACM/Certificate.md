@@ -43,7 +43,7 @@ exports.createResources = () => [
 ## Source Code Examples
 
 - [certificate validated by DNS](https://github.com/grucloud/grucloud/blob/main/examples/aws/ACM/certificate/resources.js)
-- [https static website](https://github.com/grucloud/grucloud/blob/main/examples/aws/website-https/resources.js)
+- [https static website](https://github.com/grucloud/grucloud/blob/main/examples/aws/CloudFront/website-https/resources.js)
 - [client-vpn-endpoint](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/client-vpn-endpoint)
 
 ## Properties

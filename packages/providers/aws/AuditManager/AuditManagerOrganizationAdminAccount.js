@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ adminAccountId }) => {
     assert(adminAccountId);
   }),
-  pick(["adminAccountId"]),
-]);
+  pick(["adminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ adminAccountId }) => {
       assert(endpoint);
       assert(adminAccountId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerOrganizationAdminAccount = () => ({
+export const AuditManagerOrganizationAdminAccount = () => ({
   type: "OrganizationAdminAccount",
   package: "auditmanager",
   client: "AuditManager",
@@ -31,14 +30,14 @@ exports.AuditManagerOrganizationAdminAccount = () => ({
   inferName:
     ({ dependenciesSpec: { accountAdmin } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountAdmin);
         }),
-        () => accountAdmin,
-      ])(),
+        () => accountAdmin
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
@@ -50,27 +49,27 @@ exports.AuditManagerOrganizationAdminAccount = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountAdmin: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("adminAccountId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes,
@@ -88,7 +87,7 @@ exports.AuditManagerOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#registerOrganizationAdminAccount -property
   create: {
     method: "registerOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deregisterOrganizationAdminAccount-property
   destroy: {
@@ -101,13 +100,13 @@ exports.AuditManagerOrganizationAdminAccount = () => ({
     dependencies: { accountAdmin },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountAdmin);
       }),
       () => otherProps,
       defaultsDeep({
         adminAccountId: getField(accountAdmin, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, managedByOtherAccount } = require("./ACMPCACommon");
+import { Tagger, managedByOtherAccount } from "./ACMPCACommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CertificateAuthorityArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CertificateAuthorityArn }) => {
     assert(CertificateAuthorityArn);
   }),
-  pick(["CertificateAuthorityArn"]),
-]);
+  pick(["CertificateAuthorityArn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ Arn }) => {
       assert(endpoint);
       assert(Arn);
@@ -32,11 +31,11 @@ const decorate = ({ endpoint }) =>
       CertificateAuthorityArn: Arn,
       CertificateAuthorityType: Type,
       ...other,
-    }),
+    })
     // TODO GetCertificateAuthorityCsr
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getCertificateAuthorityCsr-property
     // handle AccessDeniedException
-  ]);
+  );
 
 const pickProperties = [
   "CertificateAuthorityConfiguration",
@@ -46,18 +45,15 @@ const pickProperties = [
   "UsageMode",
 ];
 
-const findNameFromLive = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const findNameFromLive = pipe(
   get("CertificateAuthorityConfiguration.Subject.CommonName"),
   tap((CommonName) => {
     assert(CommonName);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-exports.ACMPCACertificateAuthority = ({ compare }) => ({
+export const ACMPCACertificateAuthority = ({ compare }) => ({
   type: "CertificateAuthority",
   package: "acm-pca",
   client: "ACMPCA",
@@ -74,25 +70,19 @@ exports.ACMPCACertificateAuthority = ({ compare }) => ({
     "FailureReason",
     "RestorableUntil",
   ],
-  inferName: () => pipe([findNameFromLive]),
-  findName: () => pipe([findNameFromLive]),
+  inferName: () => pipe(findNameFromLive),
+  findName: () => pipe(findNameFromLive),
   findId: () =>
-    pipe([
+    pipe(
       get("CertificateAuthorityArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   managedByOther: managedByOtherAccount,
-  compare: compare({ filterAll: () => pipe([pick(pickProperties)]) }),
-  filterLive: ({}) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      pick(pickProperties),
-    ]),
+  compare: compare({ filterAll: () => pipe(pick(pickProperties)) }),
+  filterLive: ({}) => pipe(pick(pickProperties)),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getCertificateAuthority-property
   getById: {
     method: "describeCertificateAuthority",
@@ -109,26 +99,28 @@ exports.ACMPCACertificateAuthority = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#createCertificateAuthority-property
   create: {
     method: "createCertificateAuthority",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#updateCertificateAuthority-property
   update: {
     method: "updateCertificateAuthority",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#deleteCertificateAuthority-property
   destroy: {
     //TODO predestroy
     method: "deleteCertificateAuthority",
     pickId,
-    isInstanceDown: pipe([eq(get("Status"), "DELETED")]),
+    isInstanceDown: pipe(eq(get("Status"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -136,10 +128,10 @@ exports.ACMPCACertificateAuthority = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

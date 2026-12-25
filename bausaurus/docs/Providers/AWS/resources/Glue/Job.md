@@ -53,7 +53,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [Step function invoking a Glue job](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sfn-glue)
+- [Step function invoking a Glue job](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-glue)
 
 ## List
 

@@ -3,28 +3,22 @@
   "version": "13.2.5",
   "description": "The GruCloud Azure provider",
   "main": "AzureProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/azure",
   "author": "",
   "scripts": {
-    "test": "dotenv -e ../../../secrets/default.env mocha './test/**.test.js' ",
-    "test-examples": "dotenv -e ../../../secrets/default.env mocha '../../../examples/azure/**/iac.test.js' ",
-    "coverage": "npx nyc npm run test"
+    "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'",
+    "test-examples": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 '../../../examples/azure/**/iac.test.js'",
+    "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",
+    "coverage": "node --env-file-if-exists=../../../secrets/default.env --test --experimental-test-coverage --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'"
   },
   "license": "ISC",
   "dependencies": {
     "@azure/storage-blob": "12.14.0",
+    "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
-    "axios": "1.6.2",
-    "change-case": "4.1.2",
-    "deep-object-diff": "1.1.9",
-    "mime-types": "2.1.35",
-    "pluralize": "8.0.0",
-    "rubico": "1.9.7"
-  },
-  "devDependencies": {
-    "dotenv": "16.0.3",
-    "dotenv-cli": "7.2.1",
-    "mocha": "10.2.0"
+    "@grucloud/pluralize": "^13.2.5",
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",

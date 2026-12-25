@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["Signer"] });
 
-describe("Signer", async function () {
-  it("SigningJob", () =>
-    pipe([
+describe("Signer", function () {
+  it(
+    "SigningJob",
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningJob",
@@ -15,10 +17,12 @@ describe("Signer", async function () {
           { jobId: "6593e837-c99d-4b4e-a743-68f45fa54e9f" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SigningProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SigningProfile",
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningProfile",
@@ -26,10 +30,12 @@ describe("Signer", async function () {
           { profileName: "pr123", profileVersion: "1", reason: "r" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SigningProfilePermission", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SigningProfilePermission",
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningProfilePermission",
@@ -37,6 +43,7 @@ describe("Signer", async function () {
           { profileName: "p1234", revisionId: "v1", statementId: "stmt" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

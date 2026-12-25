@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { CloudWatchCompositeAlarm } = require("./CloudWatchCompositeAlarm");
-const { CloudWatchDashboard } = require("./CloudWatchDashboard");
-const { CloudWatchMetricAlarm } = require("./CloudWatchMetricAlarm");
-const { CloudWatchMetricStream } = require("./CloudWatchMetricStream");
+import { compareAws } from "../AwsCommon.js";
+import { CloudWatchCompositeAlarm } from "./CloudWatchCompositeAlarm.js";
+import { CloudWatchDashboard } from "./CloudWatchDashboard.js";
+import { CloudWatchMetricAlarm } from "./CloudWatchMetricAlarm.js";
+import { CloudWatchMetricStream } from "./CloudWatchMetricStream.js";
 
 const GROUP = "CloudWatch";
 
 const compareCloudWatch = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     CloudWatchCompositeAlarm({}),
@@ -23,12 +22,12 @@ module.exports = pipe([
     CloudWatchMetricStream({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compareCloudWatch({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

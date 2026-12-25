@@ -1,48 +1,57 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, switchCase } = require("rubico");
-const { defaultsDeep, find, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EMRContainersCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { Tagger } from "./EMRContainersCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["id"]),
   tap(({ id }) => {
     assert(id);
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-exports.EMRContainersVirtualCluster = ({}) => ({
+export const EMRContainersVirtualCluster = ({}) => ({
   type: "VirtualCluster",
   package: "emr-containers",
   client: "EMRContainers",
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findId: () => pipe([get("id")]),
+      })
+    ),
+  findId: () => pipe(get("id")),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   omitProperties: ["arn", "id", "createdAt", "state", "containerProvider.id"],
   propertiesDefault: {},
@@ -51,19 +60,17 @@ exports.EMRContainersVirtualCluster = ({}) => ({
       type: "Cluster",
       group: "EKS",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("containerProvider.id"),
-          (id) =>
-            pipe([
-              lives.getByType({
-                type: "Cluster",
-                group: "EKS",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.id"), id)),
-              get("id"),
-            ])(),
-        ]),
+        pipe(get("containerProvider.id"), (id) =>
+          pipe(
+            lives.getByType({
+              type: "Cluster",
+              group: "EKS",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.id"), id)),
+            get("id")
+          )()
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRContainers.html#describeVirtualCluster-property
@@ -76,19 +83,19 @@ exports.EMRContainersVirtualCluster = ({}) => ({
   getList: {
     method: "listVirtualClusters",
     getParam: "virtualClusters",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRContainers.html#createVirtualCluster-property
   create: {
     method: "createVirtualCluster",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("state"), "RUNNING")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("state"), "RUNNING")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRContainers.html#updateVirtualCluster-property
   update: {
     method: "updateVirtualCluster",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ id: live.id })])(),
+      pipe(() => payload, defaultsDeep({ id: live.id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRContainers.html#deleteVirtualCluster-property
   destroy: {
@@ -96,10 +103,12 @@ exports.EMRContainersVirtualCluster = ({}) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -107,7 +116,7 @@ exports.EMRContainersVirtualCluster = ({}) => ({
     dependencies: { eksCluster },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({
@@ -117,7 +126,7 @@ exports.EMRContainersVirtualCluster = ({}) => ({
           userTags: tags,
         }),
       }),
-      switchCase([
+      switchCase(
         () => eksCluster,
         defaultsDeep({
           containerProvider: {
@@ -126,7 +135,7 @@ exports.EMRContainersVirtualCluster = ({}) => ({
         }),
         () => {
           assert(false, "missing eks cluster");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

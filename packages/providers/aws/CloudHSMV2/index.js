@@ -1,1 +1,1 @@
-module.exports = require("./CloudHSMV2Spec");
+export { default } from "./CloudHSMV2Spec.js";

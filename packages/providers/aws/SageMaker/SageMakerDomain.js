@@ -1,43 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   ignoreErrorCodes,
   arnToId,
-} = require("./SageMakerCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./SageMakerCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DomainArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DomainId }) => {
     assert(DomainId);
   }),
-  pick(["DomainId"]),
-]);
+  pick(["DomainId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerDomain = () => ({
+export const SageMakerDomain = () => ({
   type: "Domain",
   package: "sagemaker",
   client: "SageMaker",
@@ -109,26 +118,26 @@ exports.SageMakerDomain = () => ({
     "DefaultSpaceSettings.JupyterServerAppSettings.LifecycleConfigArns",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DomainName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DomainName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DomainId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     kmsKey: {
@@ -192,21 +201,21 @@ exports.SageMakerDomain = () => ({
   getList: {
     method: "listDomains",
     getParam: "Domains",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDomain-property
   create: {
     method: "createDomain",
-    pickCreated: ({ payload }) => pipe([arnToId("domain")]),
-    isInstanceUp: pipe([get("Status"), isIn(["InService"])]),
-    isInstanceError: pipe([get("Status"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(arnToId("domain")),
+    isInstanceUp: pipe(get("Status"), isIn(["InService"])),
+    isInstanceError: pipe(get("Status"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateDomain-property
   update: {
     method: "updateDomain",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteDomain-property
   destroy: {
@@ -214,10 +223,12 @@ exports.SageMakerDomain = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -234,7 +245,7 @@ exports.SageMakerDomain = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
       }),
@@ -261,10 +272,10 @@ exports.SageMakerDomain = () => ({
         () => securityGroupsUser,
         defaultsDeep({
           DefaultUserSettings: {
-            SecurityGroups: pipe([
+            SecurityGroups: pipe(
               () => securityGroupsUser,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
       ),
@@ -280,32 +291,32 @@ exports.SageMakerDomain = () => ({
         () => securityGroupsSpace,
         defaultsDeep({
           DefaultSpaceSettings: {
-            SecurityGroups: pipe([
+            SecurityGroups: pipe(
               () => securityGroupsSpace,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
           DomainSettings: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -48,10 +48,10 @@ The list of properties are the parameter of [CreateTargetGroupCommandInput](http
 - [code deploy ecs](https://github.com/grucloud/grucloud/blob/main/examples/aws/CodeDeploy/codedeploy-ecs)
 - [EKS with load balancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/EKS/eks-load-balancer)
 - [Route53 failover policy](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/routing-failover-policy)
-- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-fargate-cdk)
-- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-vpclink-pvt-alb)
-- [serverless-patterns fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/fargate-aurora-serverless-cdk)
-- [serverless-patterns fargate-eventbridge](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/fargate-eventbridge)
+- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-fargate-cdk)
+- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb)
+- [serverless-patterns fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/fargate-aurora-serverless-cdk)
+- [serverless-patterns fargate-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/fargate-eventbridge)
 - [wafv2-loadbalancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/WAFv2/wafv2-loadbalancer)
 
 ## Dependencies

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ECR", async function () {
-  it("Registry", () =>
-    pipe([
+describe("ECR", function () {
+  it(
+    "Registry",
+    pipe(
       () => ({
         groupType: "ECR::Registry",
         livesNotFound: ({ config }) => [{}],
@@ -14,14 +16,17 @@ describe("ECR", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Repository", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Repository",
+    pipe(
       () => ({
         groupType: "ECR::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

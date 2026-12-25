@@ -1,1 +1,1 @@
-module.exports = require("./SSMContactsSpec");
+export { default } from "./SSMContactsSpec.js";

@@ -1,18 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./Route53ResolverCommon");
+import { Tagger } from "./Route53ResolverCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FirewallDomainListId }) => {
     assert(FirewallDomainListId);
   }),
-  pick(["FirewallDomainListId"]),
-]);
+  pick(["FirewallDomainListId"])
+);
 
 const toFirewallDomainListId = ({ Id, ...other }) => ({
   FirewallDomainListId: Id,
@@ -20,25 +19,25 @@ const toFirewallDomainListId = ({ Id, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const cannotBeDeleted = () => pipe([get("ManagedOwnerName")]);
+const cannotBeDeleted = () => pipe(get("ManagedOwnerName"));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toFirewallDomainListId,
-  ]);
+    toFirewallDomainListId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverFirewallDomainList = () => ({
+export const Route53ResolverFirewallDomainList = () => ({
   type: "FirewallDomainList",
   package: "route53resolver",
   client: "Route53Resolver",
@@ -59,12 +58,12 @@ exports.Route53ResolverFirewallDomainList = () => ({
   inferName: () => get("Name"),
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("FirewallDomainListId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getFirewallDomainList-property
   getById: {
@@ -77,21 +76,21 @@ exports.Route53ResolverFirewallDomainList = () => ({
   getList: {
     method: "listFirewallDomainLists",
     getParam: "FirewallDomainLists",
-    decorate: ({ getById }) => pipe([toFirewallDomainListId, getById]),
+    decorate: ({ getById }) => pipe(toFirewallDomainListId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createFirewallDomainList-property
   create: {
     method: "createFirewallDomainList",
-    pickCreated: ({ payload }) => pipe([get("FirewallDomainList")]),
-    isInstanceUp: pipe([eq(get("Status"), "COMPLETE")]),
-    isInstanceError: pipe([eq(get("Status"), "COMPLETE_IMPORT_FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("FirewallDomainList")),
+    isInstanceUp: pipe(eq(get("Status"), "COMPLETE")),
+    isInstanceError: pipe(eq(get("Status"), "COMPLETE_IMPORT_FAILED")),
     getErrorMessage: get("StatusMessage", "COMPLETE_IMPORT_FAILED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallDomains-property
   update: {
     method: "updateFirewallDomains",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(payload.Domains);
         }),
@@ -99,8 +98,8 @@ exports.Route53ResolverFirewallDomainList = () => ({
           Domains: payload.Domains,
           FirewallDomainListId: live.FirewallDomainListId,
           Operation: "replace",
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteFirewallDomainList-property
   destroy: {
@@ -108,10 +107,12 @@ exports.Route53ResolverFirewallDomainList = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -119,10 +120,10 @@ exports.Route53ResolverFirewallDomainList = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

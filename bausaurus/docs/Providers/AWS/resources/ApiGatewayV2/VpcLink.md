@@ -36,9 +36,9 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-fargate-cdk)
+- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-fargate-cdk)
 
-- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-vpclink-pvt-alb)
+- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb)
 
 ## List
 

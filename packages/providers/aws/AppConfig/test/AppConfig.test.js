@@ -1,29 +1,35 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AppConfig", async function () {
-  it("Application", () =>
-    pipe([
+describe("AppConfig", function () {
+  it(
+    "Application",
+    pipe(
       () => ({
         groupType: "AppConfig::Application",
         livesNotFound: ({ config }) => [{ Id: "a123456" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ConfigurationProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ConfigurationProfile",
+    pipe(
       () => ({
         groupType: "AppConfig::ConfigurationProfile",
         livesNotFound: ({ config }) => [
           { Id: "a123456", ApplicationId: "b123456" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Deployment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Deployment",
+    pipe(
       () => ({
         groupType: "AppConfig::Deployment",
         livesNotFound: ({ config }) => [
@@ -34,10 +40,12 @@ describe("AppConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DeploymentStrategy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DeploymentStrategy",
+    pipe(
       () => ({
         groupType: "AppConfig::DeploymentStrategy",
         livesNotFound: ({ config }) => [
@@ -46,10 +54,12 @@ describe("AppConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Environment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Environment",
+    pipe(
       () => ({
         groupType: "AppConfig::Environment",
         livesNotFound: ({ config }) => [
@@ -59,28 +69,34 @@ describe("AppConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Extension", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Extension",
+    pipe(
       () => ({
         groupType: "AppConfig::Extension",
         livesNotFound: ({ config }) => [
           { ExtensionIdentifier: "a11", VersionNumber: "1" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ExtensionAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ExtensionAssociation",
+    pipe(
       () => ({
         groupType: "AppConfig::ExtensionAssociation",
         livesNotFound: ({ config }) => [{ ExtensionAssociationId: "ex12345" }],
       }),
-      awsResourceTest,
-    ])());
-  it("HostedConfigurationVersion", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "HostedConfigurationVersion",
+    pipe(
       () => ({
         groupType: "AppConfig::HostedConfigurationVersion",
         livesNotFound: ({ config }) => [
@@ -91,6 +107,7 @@ describe("AppConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

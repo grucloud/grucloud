@@ -1,65 +1,75 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when, identity, last, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  last,
+  objOf,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppIntegrationsCommon");
+import { Tagger } from "./AppIntegrationsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ Identifier: Id }),
-]);
+  ({ Id }) => ({ Identifier: Id })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const arnToId = pipe([callProp("split", `/`), last]);
+const arnToId = pipe(callProp("split", `/`), last);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html
-exports.AppIntegrationsDataIntegration = () => ({
+export const AppIntegrationsDataIntegration = () => ({
   type: "DataIntegration",
   package: "appintegrations",
   client: "AppIntegrations",
   propertiesDefault: {},
   omitProperties: ["Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -79,35 +89,36 @@ exports.AppIntegrationsDataIntegration = () => ({
   getList: {
     method: "listDataIntegrations",
     getParam: "DataIntegrations",
-    decorate: ({ getById }) =>
-      pipe([get("Arn"), arnToId, (Id) => ({ Id }), getById]),
+    decorate: ({ getById }) => pipe(get("Arn"), arnToId, objOf("Id"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#createDataIntegration-property
   create: {
     method: "createDataIntegration",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#updateDataIntegration-property
   update: {
     method: "updateDataIntegration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#deleteDataIntegration-property
   destroy: {
     method: "deleteDataIntegration",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      ({ Id }) => ({ DataIntegrationIdentifier: Id }),
-    ]),
+      ({ Id }) => ({ DataIntegrationIdentifier: Id })
+    ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -115,7 +126,7 @@ exports.AppIntegrationsDataIntegration = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -125,6 +136,6 @@ exports.AppIntegrationsDataIntegration = () => ({
         defaultsDeep({
           KmsKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

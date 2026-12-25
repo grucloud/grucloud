@@ -1,43 +1,47 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  filterOut,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
   pipe,
   tap,
-  get,
-  flatMap,
-  map,
-  fork,
-  filter,
-  not,
-  pick,
-} = require("rubico");
-const { defaultsDeep, first, unless, isEmpty } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+  unless,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { destroyAfterNetworkUsers } from "./EC2Common.js";
 
 const pickId = pick(["VpcId", "InternetGatewayId"]);
 
 const findId = () =>
-  pipe([
+  pipe(
     unless(
       isEmpty,
       ({ VpcId, InternetGatewayId }) =>
         `ig-attach::${InternetGatewayId}::${VpcId}`
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2InternetGatewayAttachment = () => ({
+export const EC2InternetGatewayAttachment = () => ({
   type: "InternetGatewayAttachment",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   omitProperties: ["VpcId", "InternetGatewayId"],
   inferName: ({ dependenciesSpec: { vpc, internetGateway } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
         assert(internetGateway);
       }),
-      () => `ig-attach::${internetGateway}::${vpc}`,
-    ]),
+      () => `ig-attach::${internetGateway}::${vpc}`
+    ),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -55,9 +59,9 @@ exports.EC2InternetGatewayAttachment = () => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
-          vpc: pipe([
+      pipe(
+        all({
+          vpc: pipe(
             () => live,
             get("VpcId"),
             lives.getById({
@@ -65,9 +69,9 @@ exports.EC2InternetGatewayAttachment = () => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          internetGateway: pipe([
+            get("name")
+          ),
+          internetGateway: pipe(
             () => live,
             get("InternetGatewayId"),
             lives.getById({
@@ -75,39 +79,42 @@ exports.EC2InternetGatewayAttachment = () => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         tap(({ vpc, internetGateway }) => {
           assert(vpc);
           assert(internetGateway);
         }),
-        ({ vpc, internetGateway }) => `ig-attach::${internetGateway}::${vpc}`,
-      ])(),
+        ({ vpc, internetGateway }) => `ig-attach::${internetGateway}::${vpc}`
+      )(),
   findId,
   pickId,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTransitGatewayAttachments-property
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "InternetGateway",
           group: "EC2",
         }),
-        filter(not(get("isDefault"))),
+        filterOut(get("isDefault")),
         flatMap(
-          pipe([
-            get("live"),
-            ({ InternetGatewayId, Attachments = [] }) =>
-              pipe([
-                () => Attachments,
-                map(({ VpcId }) => ({ VpcId, InternetGatewayId })),
-              ])(),
-          ])
-        ),
-      ])(),
+          pipe(get("live"), ({ InternetGatewayId, Attachments = [] }) =>
+            pipe(
+              () => Attachments,
+              map(
+                all({
+                  VpcId: get("VpcId"),
+                  InternetGatewayId: () => InternetGatewayId,
+                })
+              )
+            )()
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#attachInternetGateway-property
   create: { method: "attachInternetGateway" },
   destroy: {
@@ -121,7 +128,7 @@ exports.EC2InternetGatewayAttachment = () => ({
   getByName:
     ({ getById, endpoint }) =>
     ({ resolvedDependencies: { vpc, internetGateway } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(vpc);
@@ -140,14 +147,14 @@ exports.EC2InternetGatewayAttachment = () => ({
         get("InternetGateways"),
         first,
         unless(isEmpty, ({ InternetGatewayId, Attachments }) =>
-          pipe([
+          pipe(
             () => Attachments,
             first,
             get("VpcId"),
-            unless(isEmpty, (VpcId) => ({ InternetGatewayId, VpcId })),
-          ])()
-        ),
-      ])(),
+            unless(isEmpty, (VpcId) => ({ InternetGatewayId, VpcId }))
+          )()
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -155,7 +162,7 @@ exports.EC2InternetGatewayAttachment = () => ({
     dependencies: { vpc, internetGateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
         assert(internetGateway);
@@ -164,6 +171,6 @@ exports.EC2InternetGatewayAttachment = () => ({
       defaultsDeep({
         VpcId: getField(vpc, "VpcId"),
         InternetGatewayId: getField(internetGateway, "InternetGatewayId"),
-      }),
-    ])(),
+      })
+    )(),
 });

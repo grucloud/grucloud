@@ -1,13 +1,18 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-let config = () => ({ region: "us-west-2", includeGroups: ["NetworkManager"] });
+const config = () => ({
+  region: "us-west-2",
+  includeGroups: ["NetworkManager"],
+});
 
-describe("NetworkManager", async function () {
-  it("CoreNetwork", () =>
-    pipe([
+describe("NetworkManager", function () {
+  it(
+    "CoreNetwork",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::CoreNetwork",
@@ -17,10 +22,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Device", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Device",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::Device",
@@ -32,10 +39,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("GlobalNetwork", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GlobalNetwork",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::GlobalNetwork",
@@ -45,10 +54,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Link", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Link",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::Link",
@@ -60,10 +71,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TransitGatewayRegistration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TransitGatewayRegistration",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::TransitGatewayRegistration",
@@ -76,10 +89,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Site", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Site",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::Site",
@@ -90,10 +105,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("VpcAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "VpcAttachment",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::VpcAttachment",
@@ -103,10 +120,12 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SiteToSiteVpnAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SiteToSiteVpnAttachment",
+    pipe(
       () => ({
         config,
         groupType: "NetworkManager::SiteToSiteVpnAttachment",
@@ -116,6 +135,7 @@ describe("NetworkManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

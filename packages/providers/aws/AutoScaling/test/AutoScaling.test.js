@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AutoScaling", async function () {
-  it("AutoScalingGroup", () =>
-    pipe([
+describe("AutoScaling", function () {
+  it(
+    "AutoScalingGroup",
+    pipe(
       () => ({
         groupType: "AutoScaling::AutoScalingGroup",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("AutoScalingAttachment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "AutoScalingAttachment",
+    pipe(
       () => ({
         groupType: "AutoScaling::AutoScalingAttachment",
         skipGetByName: true,
@@ -30,10 +34,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LaunchConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LaunchConfiguration",
+    pipe(
       () => ({
         groupType: "AutoScaling::LaunchConfiguration",
         livesNotFound: ({ config }) => [
@@ -42,10 +48,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("LifecycleHook", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "LifecycleHook",
+    pipe(
       () => ({
         groupType: "AutoScaling::LifecycleHook",
         livesNotFound: ({ config }) => [
@@ -54,10 +62,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Notification", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Notification",
+    pipe(
       () => ({
         groupType: "AutoScaling::Notification",
         livesNotFound: ({ config }) => [
@@ -69,10 +79,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Policy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Policy",
+    pipe(
       () => ({
         groupType: "AutoScaling::Policy",
         livesNotFound: ({ config }) => [
@@ -82,10 +94,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ScheduledAction", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ScheduledAction",
+    pipe(
       () => ({
         groupType: "AutoScaling::ScheduledAction",
         livesNotFound: ({ config }) => [
@@ -95,10 +109,12 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("WarmPool", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "WarmPool",
+    pipe(
       () => ({
         groupType: "AutoScaling::WarmPool",
         livesNotFound: ({ config }) => [
@@ -107,6 +123,7 @@ describe("AutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

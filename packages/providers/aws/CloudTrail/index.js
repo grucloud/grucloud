@@ -1,1 +1,1 @@
-module.exports = require("./CloudTrailSpec");
+export { default } from "./CloudTrailSpec.js";

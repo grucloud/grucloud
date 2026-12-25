@@ -1,1 +1,1 @@
-module.exports = require("./S3ControlSpec");
+export { default } from "./S3ControlSpec.js";

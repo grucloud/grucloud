@@ -1,129 +1,149 @@
-const assert = require("assert");
-const { pipe, tap, map, get, eq, assign, not, or } = require("rubico");
-const { defaultsDeep, first, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  not,
+  or,
+  pipe,
+  tap,
+  pick,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpServiceAccount",
 });
-const { tos } = require("@grucloud/core/tos");
-const GoogleClient = require("../../GoogleClient");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { tos } from "@grucloud/core/tos.js";
+import GoogleClient from "../../GoogleClient.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const findName = () => pipe([get("email"), callProp("split", "@"), first]);
+const findName = () => pipe(get("email"), callProp("split", "@"), first);
 
 const isOurMinionServiceAccount =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(config.managedByDescription, `missing managedByDescription`);
         assert(live, "live");
       }),
       () => live,
-      eq(get("description"), config.managedByDescription),
-      tap((isOur) => {
-        //logger.info(`isOurMinionServiceAccount: name: ${live.email} ${isOur}`);
-      }),
-    ])();
+      eq(get("description"), config.managedByDescription)
+    )();
 
 const managedByGoogle =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(live, "live");
       }),
       () => live,
       get("name"),
-      callProp("endsWith", "-compute@developer.gserviceaccount.com"),
-    ])();
+      callProp("endsWith", "-compute@developer.gserviceaccount.com")
+    )();
 
-exports.isOurMinionServiceAccount = isOurMinionServiceAccount;
-// https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
-// https://cloud.google.com/iam/docs/creating-managing-service-accounts#creating
-exports.GcpServiceAccount = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  const { projectId, managedByDescription } = config;
+export { isOurMinionServiceAccount };
 
-  const baseURL = `https://iam.googleapis.com/v1`;
-  const url = `/projects/${projectId}/serviceAccounts`;
+const baseURL = `https://iam.googleapis.com/v1`;
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: baseURL,
-    config,
-  });
+const fetchIamPolicy = ({ httpClient }) =>
+  pipe(
+    ({ name }) => ({
+      name: `fetchIamPolicy ${name}`,
+      fn: pipe(() => `${name}:getIamPolicy`, httpClient.post),
+      isExpectedException: eq(get("response.status"), 404),
+      config: { retryCount: 20, retryDelay: 5e3 },
+    }),
+    retryCallOnError,
+    get("data")
+  );
 
-  const fetchIamPolicy = pipe([
-    ({ name }) =>
-      retryCallOnError({
-        name: `fetchIamPolicy ${name}`,
-        fn: pipe([() => axios.post(`${name}:getIamPolicy`)]),
-        isExpectedException: eq(get("response.status"), 404),
-        config: { retryCount: 20, retryDelay: 5e3 },
-      }),
-    get("data"),
-  ]);
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        serviceAccount: {
+          description: config.managedByDescription,
+        },
+      })
+    );
 
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      serviceAccount: {
-        description: managedByDescription,
-      },
-    })(properties);
+const findId = () => get("uniqueId");
 
-  const findId = () => get("uniqueId");
-  const findTargetId = () => get("uniqueId");
-
-  const onResponseGet = ({ data }) =>
-    pipe([
+const onResponseGet =
+  ({ httpClient }) =>
+  ({ data }) =>
+    pipe(
       tap(() => {
         assert(data);
         assert(data.name);
       }),
       () => data,
       assign({
-        iamPolicy: () => fetchIamPolicy({ name: data.name }),
+        iamPolicy: pipe(
+          () => ({ name: data.name }),
+          fetchIamPolicy({ httpClient })
+        ),
       }),
       tap((xxx) => {
         logger.debug("onResponseGet");
-      }),
-    ])();
+      })
+    )();
 
-  const onResponseList =
-    () =>
-    ({ accounts = [] }) =>
-      pipe([
-        () => accounts,
-        map(
-          assign({
-            iamPolicy: (account) => fetchIamPolicy({ name: account.name }),
-          })
-        ),
-      ])();
+const onResponseList =
+  ({ httpClient }) =>
+  () =>
+  ({ accounts = [] }) =>
+    pipe(
+      () => accounts,
+      map(
+        assign({
+          iamPolicy: pipe(pick(["name"]), fetchIamPolicy({ httpClient })),
+        })
+      )
+    )();
 
-  const cannotBeDeleted = ({ config }) =>
-    or([
-      managedByGoogle({ config }),
-      not(isOurMinionServiceAccount({ config })),
-    ]);
+const cannotBeDeleted = ({ config }) =>
+  or(managedByGoogle({ config }), not(isOurMinionServiceAccount({ config })));
 
-  return GoogleClient({
+// https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
+// https://cloud.google.com/iam/docs/creating-managing-service-accounts#creating
+export const GcpServiceAccount = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  assign({
+    httpClient: pipe(
+      all({ config: get("config"), baseURL: () => baseURL }),
+      createHttpClientGoogle
+    ),
+  }),
+  ({ spec, config, httpClient }) => ({
     spec,
     baseURL,
-    url,
+    url: `/projects/${config.projectId}/serviceAccounts`,
     config,
     findName,
     findId,
-    findTargetId,
-    onResponseGet,
-    onResponseList,
-    configDefault,
+    findTargetId: findId,
+    onResponseGet: onResponseGet({ httpClient }),
+    onResponseList: onResponseList({ httpClient }),
+    configDefault: configDefault({ config }),
     isDefault: cannotBeDeleted,
     managedByOther: cannotBeDeleted,
-    cannotBeDeleted,
-  });
-};
+  }),
+  GoogleClient
+);

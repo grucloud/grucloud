@@ -1,8 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import { get, pipe, tap } from "riocuru";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",

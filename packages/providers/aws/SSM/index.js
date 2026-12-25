@@ -1,1 +1,1 @@
-module.exports = require("./SSMSpec");
+export { default } from "./SSMSpec.js";

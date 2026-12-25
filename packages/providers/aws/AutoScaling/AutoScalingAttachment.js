@@ -1,25 +1,37 @@
-const assert = require("assert");
-const { tap, get, pipe, map, pick, switchCase, fork } = require("rubico");
-const { defaultsDeep, first, includes, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  callProp,
+  defaultsDeep,
+  first,
+  get,
+  includes,
+  map,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { compare } = require("./AutoScalingCommon");
+import { compare } from "./AutoScalingCommon.js";
 
 const ignoreErrorMessages = ["not found"];
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TargetGroupARN"),
     tap((TargetGroupARN) => {
       assert(TargetGroupARN);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.AutoScalingGroupName);
         assert(live.TargetGroupARN);
@@ -32,13 +44,13 @@ const findName =
         group: "ElasticLoadBalancingV2",
       }),
       get("name", live.TargetGroupARN),
-      (targetGroupName) => `${live.AutoScalingGroupName}::${targetGroupName}`,
-    ])();
+      prepend(`${live.AutoScalingGroupName}::`)
+    )();
 
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
         assert(live);
@@ -51,20 +63,20 @@ const managedByOther =
         type: "TargetGroup",
         group: "ElasticLoadBalancingV2",
       }),
-      get("managedByOther"),
-    ])();
+      get("managedByOther")
+    )();
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ TargetGroupARN }) => {
     assert(TargetGroupARN);
   }),
   ({ TargetGroupARN, ...other }) => ({
     TargetGroupARNs: [TargetGroupARN],
     ...other,
-  }),
-]);
+  })
+);
 
-exports.AutoScalingAttachment = ({}) => ({
+export const AutoScalingAttachment = ({}) => ({
   type: "AutoScalingAttachment",
   package: "auto-scaling",
   client: "AutoScaling",
@@ -73,20 +85,20 @@ exports.AutoScalingAttachment = ({}) => ({
   inferName:
     ({ dependenciesSpec: { autoScalingGroup, targetGroup } }) =>
     () =>
-      pipe([
+      pipe(
         tap(() => {
           assert(autoScalingGroup);
           assert(targetGroup);
         }),
-        () => `${autoScalingGroup}::${targetGroup}`,
-      ])(),
+        () => `${autoScalingGroup}::${targetGroup}`
+      )(),
   findName,
   findId,
   compare: compare({
-    filterTarget: () => pipe([pick([])]),
-    filterLive: () => pipe([pick([])]),
+    filterTarget: () => pipe(pick([])),
+    filterLive: () => pipe(pick([])),
   }),
-  filterLive: () => pipe([pick([])]),
+  filterLive: () => pipe(pick([])),
   managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
@@ -95,39 +107,39 @@ exports.AutoScalingAttachment = ({}) => ({
       group: "AutoScaling",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AutoScalingGroupARN"),
           tap((AutoScalingGroupARN) => {
             assert(AutoScalingGroupARN);
-          }),
-        ]),
+          })
+        ),
     },
     targetGroup: {
       type: "TargetGroup",
       group: "ElasticLoadBalancingV2",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TargetGroupARN"),
           tap((TargetGroupARN) => {
             assert(TargetGroupARN);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeAutoScalingGroups-property
   getById: {
     method: "describeAutoScalingGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AutoScalingGroupName }) => {
         assert(AutoScalingGroupName);
       }),
       ({ AutoScalingGroupName }) => ({
         AutoScalingGroupNames: [AutoScalingGroupName],
-      }),
-    ]),
+      })
+    ),
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.TargetGroupARN);
           assert(live.AutoScalingGroupName);
@@ -135,18 +147,15 @@ exports.AutoScalingAttachment = ({}) => ({
         get("AutoScalingGroups"),
         first,
         get("TargetGroupARNs"),
-        switchCase([
+        switchCase(
           includes(live.TargetGroupARN),
           () => ({
             AutoScalingGroupName: live.AutoScalingGroupName,
             TargetGroupARN: live.TargetGroupARN,
           }),
-          () => undefined,
-        ]),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
+          undefined
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeAutoScalingGroups-property
   getList: ({ client, config }) =>
@@ -161,25 +170,25 @@ exports.AutoScalingAttachment = ({}) => ({
           AutoScalingGroupARN,
         },
       }) =>
-        pipe([
+        pipe(
           () => TargetGroupARNs,
           map((TargetGroupARN) => ({
             TargetGroupARN,
             name,
             AutoScalingGroupName,
             AutoScalingGroupARN,
-          })),
-        ]),
+          }))
+        ),
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#attachLoadBalancerTargetGroups-property
   create: {
     filterPayload,
     method: "attachLoadBalancerTargetGroups",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#detachLoadBalancerTargetGroups-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TargetGroupARN, AutoScalingGroupName }) => {
         assert(TargetGroupARN);
         assert(AutoScalingGroupName);
@@ -187,29 +196,29 @@ exports.AutoScalingAttachment = ({}) => ({
       ({ TargetGroupARN, AutoScalingGroupName }) => ({
         AutoScalingGroupName,
         TargetGroupARNs: [TargetGroupARN],
-      }),
-    ]),
+      })
+    ),
     method: "detachLoadBalancerTargetGroups",
     ignoreErrorMessages,
   },
   getByName: ({ getById }) =>
-    pipe([
+    pipe(
       get("resolvedDependencies"),
-      fork({
-        AutoScalingGroupName: pipe([
-          get("autoScalingGroup.live.AutoScalingGroupName"),
-        ]),
-        TargetGroupARN: pipe([get("targetGroup.live.TargetGroupArn")]),
+      all({
+        AutoScalingGroupName: pipe(
+          get("autoScalingGroup.live.AutoScalingGroupName")
+        ),
+        TargetGroupARN: pipe(get("targetGroup.live.TargetGroupArn")),
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   configDefault: ({
     name,
     namespace,
     properties = {},
     dependencies: { targetGroup, autoScalingGroup },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(
           targetGroup,
@@ -227,6 +236,6 @@ exports.AutoScalingAttachment = ({}) => ({
           autoScalingGroup,
           "AutoScalingGroupName"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

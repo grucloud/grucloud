@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./SageMakerCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("FeatureGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FeatureGroupName }) => {
     assert(FeatureGroupName);
   }),
-  pick(["FeatureGroupName"]),
-]);
+  pick(["FeatureGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerFeatureGroup = () => ({
+export const SageMakerFeatureGroup = () => ({
   type: "FeatureGroup",
   package: "sagemaker",
   client: "SageMaker",
@@ -44,26 +43,26 @@ exports.SageMakerFeatureGroup = () => ({
     "KmsKeyId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("FeatureGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("FeatureGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("FeatureGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     iamRole: {
@@ -89,17 +88,17 @@ exports.SageMakerFeatureGroup = () => ({
   getList: {
     method: "listFeatureGroups",
     getParam: "FeatureGroupSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createFeatureGroup-property
   create: {
     method: "createFeatureGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateFeatureGroup-property
   update: {
     method: "updateFeatureGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteFeatureGroup-property
   destroy: {
@@ -107,10 +106,12 @@ exports.SageMakerFeatureGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -118,7 +119,7 @@ exports.SageMakerFeatureGroup = () => ({
     dependencies: { iamRole, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -131,6 +132,6 @@ exports.SageMakerFeatureGroup = () => ({
             SecurityConfig: { KmsKeyId: getField(kmsKey, "Arn") },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

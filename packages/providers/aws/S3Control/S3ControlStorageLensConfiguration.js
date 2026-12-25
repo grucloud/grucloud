@@ -1,9 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // TODO listStorageLensConfigurations is KO: https://github.com/aws/aws-sdk/issues/259
 
@@ -12,68 +11,68 @@ const { getField } = require("@grucloud/core/ProviderCommon");
 //   //assignTags,
 // } = require("./S3ControlCommon");
 
-const toConfigId = pipe([
+const toConfigId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
   ({ Id, ...other }) => ({
     ConfigId: Id,
     ...other,
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StorageLensArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AccountId, ConfigId }) => {
     assert(AccountId);
     assert(ConfigId);
   }),
-  pick(["AccountId", "ConfigId"]),
-]);
+  pick(["AccountId", "ConfigId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toConfigId,
-  ]);
+    toConfigId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlStorageLensConfiguration = () => ({
+export const S3ControlStorageLensConfiguration = () => ({
   type: "StorageLensConfiguration",
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
   omitProperties: ["AwsOrg", "ConfigId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ConfigId"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ConfigId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StorageLensArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFound"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#getStorageLensConfiguration-property
   getById: {
@@ -84,35 +83,29 @@ exports.S3ControlStorageLensConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#listStorageLensConfigurations-property
   getList: {
-    enhanceParams: ({ config }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => ({ AccountId: config.accountId() }),
-      ]),
+    enhanceParams: ({ config }) => all({ AccountId: () => config.accountId() }),
     method: "listStorageLensConfigurations",
     getParam: "StorageLensConfigurationList",
     decorate: ({ getById, config }) =>
-      pipe([
+      pipe(
         tap((arn) => {
           assert(arn);
         }),
         toConfigId,
         defaultsDeep({ AccountId: config.accountId() }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#putStorageLensConfiguration-property
   create: {
     method: "putStorageLensConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#putStorageLensConfiguration-property
   update: {
     method: "putStorageLensConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#deleteStorageLensConfiguration-property
   destroy: {
@@ -131,5 +124,5 @@ exports.S3ControlStorageLensConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([() => otherProps, defaultsDeep({ AccountId: config.accountId() })])(),
+    pipe(() => otherProps, defaultsDeep({ AccountId: config.accountId() }))(),
 });

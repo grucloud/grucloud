@@ -1,28 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, switchCase } = require("rubico");
-const { defaultsDeep, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ profileName, revisionId, statementId }) => {
     assert(profileName);
     assert(revisionId);
     assert(statementId);
   }),
-  pick(["profileName", "revisionId", "statementId"]),
-]);
+  pick(["profileName", "revisionId", "statementId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html
-exports.SignerSigningProfilePermission = () => ({
+export const SignerSigningProfilePermission = () => ({
   type: "SigningProfilePermission",
   package: "signer",
   client: "Signer",
@@ -31,41 +42,41 @@ exports.SignerSigningProfilePermission = () => ({
   inferName:
     ({ dependenciesSpec: {} }) =>
     ({ statementId }) =>
-      pipe([() => `${statementId}`])(),
+      pipe(() => `${statementId}`)(),
   findName:
     () =>
     ({ statementId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(statementId);
         }),
-        () => `${statementId}`,
-      ])(),
+        () => `${statementId}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("statementId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     organisationsAccountPrincipal: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("principal")]),
+      dependencyId: ({ lives, config }) => pipe(get("principal")),
     },
     iamRolePrincipal: {
       type: "Role",
       group: "IAM",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("principal")]),
+      dependencyId: ({ lives, config }) => pipe(get("principal")),
     },
     signingProfile: {
       type: "SigningProfile",
       group: "Signer",
-      dependencyId: () => pipe([get("profileName")]),
+      dependencyId: () => pipe(get("profileName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#describeProfilePermission-property
@@ -75,7 +86,7 @@ exports.SignerSigningProfilePermission = () => ({
     decorate:
       ({ live }) =>
       ({ permissions, revisionId }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(permissions);
             assert(live.statementId);
@@ -85,42 +96,40 @@ exports.SignerSigningProfilePermission = () => ({
           unless(
             isEmpty,
             defaultsDeep({ profileName: live.profileName, revisionId })
-          ),
-        ])(),
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#listProfilePermissions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "SigningProfile", group: "Signer" },
-          pickKey: pipe([
-            pick(["profileName"]),
-            tap(({ profileName }) => {
-              assert(profileName);
-            }),
-          ]),
-          method: "listProfilePermissions",
-          config,
-          decorate:
-            ({ parent }) =>
-            ({ permissions, revisionId }) =>
-              pipe([
-                tap(() => {
-                  assert(revisionId);
-                  assert(parent.profileName);
-                }),
-                () => permissions,
-                map(
-                  defaultsDeep({ revisionId, profileName: parent.profileName })
-                ),
-              ])(),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "SigningProfile", group: "Signer" },
+        pickKey: pipe(
+          pick(["profileName"]),
+          tap(({ profileName }) => {
+            assert(profileName);
+          })
+        ),
+        method: "listProfilePermissions",
+        config,
+        decorate:
+          ({ parent }) =>
+          ({ permissions, revisionId }) =>
+            pipe(
+              tap(() => {
+                assert(revisionId);
+                assert(parent.profileName);
+              }),
+              () => permissions,
+              map(defaultsDeep({ revisionId, profileName: parent.profileName }))
+            )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#addProfilePermission-property
   create: {
     method: "addProfilePermission",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#removeProfilePermission-property
   destroy: {
@@ -139,7 +148,7 @@ exports.SignerSigningProfilePermission = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(signingProfile);
       }),
@@ -148,7 +157,7 @@ exports.SignerSigningProfilePermission = () => ({
         profileName: signingProfile.config.profileName,
         profileVersion: getField(signingProfile, "profileVersion"),
       }),
-      switchCase([
+      switchCase(
         () => organisationsAccountPrincipal,
         defaultsDeep({
           principal: getField(organisationsAccountPrincipal, "Id"),
@@ -157,7 +166,7 @@ exports.SignerSigningProfilePermission = () => ({
         defaultsDeep({ principal: getField(iamRolePrincipal, "Arn") }),
         () => {
           assert(false, "missing principal account or role");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

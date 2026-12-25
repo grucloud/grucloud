@@ -1,9 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./CodeDeployCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./CodeDeployCommon.js";
 
 const pickId = pick(["applicationName"]);
 
@@ -15,28 +14,28 @@ const buildArn =
     }:${config.accountId()}:application:${applicationName}`;
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      tags: pipe([
+      tags: pipe(
         buildArn({ config }),
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
-exports.CodeDeployApplication = ({}) => ({
+export const CodeDeployApplication = ({}) => ({
   type: "Application",
   package: "codedeploy",
   client: "CodeDeploy",
-  inferName: () => pipe([get("applicationName")]),
-  findName: () => pipe([get("applicationName")]),
-  findId: () => pipe([get("applicationId")]),
+  inferName: () => pipe(get("applicationName")),
+  findName: () => pipe(get("applicationName")),
+  findId: () => pipe(get("applicationId")),
   ignoreErrorCodes: ["ApplicationDoesNotExistException"],
   omitProperties: ["applicationId", "createTime", "linkedToGitHub"],
   propertiesDefault: {},
@@ -51,8 +50,7 @@ exports.CodeDeployApplication = ({}) => ({
   getList: {
     method: "listApplications",
     getParam: "applications",
-    decorate: ({ getById }) =>
-      pipe([(applicationName) => ({ applicationName }), getById]),
+    decorate: ({ getById }) => pipe(objOf("applicationName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createApplication-property
   create: {
@@ -65,16 +63,18 @@ exports.CodeDeployApplication = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#updateApplication-property
   update: {
     method: "updateApplication",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#deleteApplication-property
   destroy: { method: "deleteApplication", pickId },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ applicationName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ applicationName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -82,7 +82,7 @@ exports.CodeDeployApplication = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -91,6 +91,6 @@ exports.CodeDeployApplication = ({}) => ({
           namespace,
           UserTags: tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

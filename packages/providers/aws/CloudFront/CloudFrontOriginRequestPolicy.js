@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { all, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 const decorate =
   ({ endpoint, live }) =>
   (decorating) =>
-    pipe([
+    pipe(
       () => decorating,
       // Remove properties when the property value is undefined.
       JSON.stringify,
@@ -15,41 +14,38 @@ const decorate =
         assert(live);
         assert(live.Id);
       }),
-      defaultsDeep({ Id: live.Id, Type: get("Type", "custom")(live) }),
-      omitIfEmpty(["OriginRequestPolicyConfig.Comment"]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      defaultsDeep({ Id: live.Id, Type: pipe(live, get("Type", "custom")) }),
+      omitIfEmpty(["OriginRequestPolicyConfig.Comment"])
+    )();
 
-const managedByOther = () => pipe([eq(get("Type"), "managed")]);
+const managedByOther = () => pipe(eq(get("Type"), "managed"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontOriginRequestPolicy = ({ compare }) => ({
+export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
   type: "OriginRequestPolicy",
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>
-    pipe([
+    pipe(
       get("OriginRequestPolicyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("OriginRequestPolicyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NoSuchOriginRequestPolicy"],
@@ -59,12 +55,12 @@ exports.CloudFrontOriginRequestPolicy = ({ compare }) => ({
   getById: {
     method: "getOriginRequestPolicyConfig",
     decorate,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#listResponseHeadersPolicies-property
   getList: {
@@ -72,37 +68,30 @@ exports.CloudFrontOriginRequestPolicy = ({ compare }) => ({
     getParam: "OriginRequestPolicyList.Items",
     filterResource: eq(get("Type"), "custom"),
     decorate: ({ getById }) =>
-      pipe([
-        ({ OriginRequestPolicy: { Id }, Type }) => ({ Id, Type }),
-        getById,
-      ]),
+      pipe(({ OriginRequestPolicy: { Id }, Type }) => ({ Id, Type }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createOriginRequestPolicy-property
   create: {
     method: "createOriginRequestPolicy",
-    pickCreated: ({ payload }) => pipe([get("OriginRequestPolicy")]),
+    pickCreated: ({ payload }) => pipe(get("OriginRequestPolicy")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#updateOriginRequestPolicy-property
   update: {
     method: "updateOriginRequestPolicy",
     filterParams: ({ payload, live }) =>
-      pipe([
-        () => payload,
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-      ])(),
+      pipe(() => payload, defaultsDeep({ Id: live.Id, IfMatch: live.ETag }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteOriginRequestPolicy-property
   destroy: {
     method: "deleteOriginRequestPolicy",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id, ETag }) => {
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag }),
-    ]),
+      all({ Id: get("Id"), IfMatch: get("ETag") })
+    ),
     ignoreErrorCodes: ["InvalidIfMatchVersion"],
   },
   getByName: getByNameCore,
-  configDefault: ({ name, namespace, properties }) =>
-    pipe([() => properties, defaultsDeep({})])(),
+  configDefault: ({ name, namespace, properties }) => pipe(() => properties)(),
 });

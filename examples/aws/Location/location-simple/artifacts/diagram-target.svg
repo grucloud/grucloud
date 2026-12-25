@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="331.58" height="594" viewBox="-40 -72 331.58 594" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="331.58" height="594" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="4.76" y="-40" font-size="22" font-weight="bold" fill="#383838">Project location-simple</text>
+<text x="67.11" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="299.58" height="506" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="494" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="283.58" height="458" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="454" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="box"><title>GeofenceCollection::explore.geofence-collection</title>
+<rect x="0" y="24" width="251.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="46" font-size="16" font-weight="bold" fill="#707070">Location::GeofenceCollection</text>
+<text x="12" y="68" font-size="16" font-weight="normal" fill="#383838">explore.geofence-collection</text></g>
+<g class="box"><title>Map::explore.map</title>
+<rect x="59.13" y="98" width="133.33" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="71.13" y="120" font-size="16" font-weight="bold" fill="#707070">Location::Map</text>
+<text x="71.13" y="142" font-size="16" font-weight="normal" fill="#383838">explore.map</text></g>
+<g class="box"><title>Map::my-map</title>
+<rect x="59.13" y="172" width="133.33" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="71.13" y="194" font-size="16" font-weight="bold" fill="#707070">Location::Map</text>
+<text x="71.13" y="216" font-size="16" font-weight="normal" fill="#383838">my-map</text></g>
+<g class="box"><title>PlaceIndex::explore.place</title>
+<rect x="33.33" y="246" width="184.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="45.33" y="268" font-size="16" font-weight="bold" fill="#707070">Location::PlaceIndex</text>
+<text x="45.33" y="290" font-size="16" font-weight="normal" fill="#383838">explore.place</text></g>
+<g class="box"><title>RouteCalculator::explore.route-calculator</title>
+<rect x="13.34" y="320" width="224.9" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="25.34" y="342" font-size="16" font-weight="bold" fill="#707070">Location::RouteCalculator</text>
+<text x="25.34" y="364" font-size="16" font-weight="normal" fill="#383838">explore.route-calculator</text></g>
+<g class="box"><title>Tracker::explore.tracker</title>
+<rect x="46.22" y="394" width="159.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="58.22" y="416" font-size="16" font-weight="bold" fill="#707070">Location::Tracker</text>
+<text x="58.22" y="438" font-size="16" font-weight="normal" fill="#383838">explore.tracker</text></g></svg>

@@ -1,40 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ReplicationSubnetGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ReplicationSubnetGroupIdentifier }) => {
     assert(ReplicationSubnetGroupIdentifier);
   }),
-  pick(["ReplicationSubnetGroupIdentifier"]),
-]);
+  pick(["ReplicationSubnetGroupIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ SubnetIds: pipe([get("Subnets"), pluck("SubnetIdentifier")]) }),
+    assign({ SubnetIds: pipe(get("Subnets"), pluck("SubnetIdentifier")) }),
     omit(["Subnets"]),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSReplicationSubnetGroup = ({ compare }) => ({
+export const DMSReplicationSubnetGroup = ({ compare }) => ({
   type: "ReplicationSubnetGroup",
   package: "database-migration-service",
   client: "DatabaseMigrationService",
@@ -46,32 +56,32 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
     "SubnetIds",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ReplicationSubnetGroupIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ReplicationSubnetGroupIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ReplicationSubnetGroupIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SubnetIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SubnetIds")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundFault"],
@@ -79,7 +89,7 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
   getById: {
     method: "describeReplicationSubnetGroups",
     getField: "ReplicationSubnetGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ReplicationSubnetGroupIdentifier }) => {
         assert(ReplicationSubnetGroupIdentifier);
       }),
@@ -90,8 +100,8 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
             Values: [ReplicationSubnetGroupIdentifier],
           },
         ],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeReplicationSubnetGroups-property
@@ -103,15 +113,15 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#createReplicationSubnetGroup-property
   create: {
     method: "createReplicationSubnetGroup",
-    pickCreated: ({ payload }) => pipe([get("ReplicationSubnetGroup")]),
-    isInstanceUp: pipe([eq(get("SubnetGroupStatus"), "Complete")]),
+    pickCreated: ({ payload }) => pipe(get("ReplicationSubnetGroup")),
+    isInstanceUp: pipe(eq(get("SubnetGroupStatus"), "Complete")),
     shouldRetryOnExceptionMessages: ["is not configured properly"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#modifyReplicationSubnetGroup-property
   update: {
     method: "modifyReplicationSubnetGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteReplicationSubnetGroup-property
   destroy: {
@@ -119,10 +129,12 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,17 +142,17 @@ exports.DMSReplicationSubnetGroup = ({ compare }) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
       }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
+      })
+    )(),
 });

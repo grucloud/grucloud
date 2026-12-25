@@ -1,45 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const {
-  defaultsDeep,
+import assert from "node:assert";
+import {
   append,
   callProp,
+  defaultsDeep,
+  eq,
   first,
+  get,
   identity,
+  pick,
+  pipe,
+  tap,
   when,
-} = require("rubico/x");
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes, ignoreErrorMessages } = require("./GuardDutyCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorMessages } from "./GuardDutyCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId, DestinationId }) => {
     assert(DetectorId);
     assert(DestinationId);
   }),
-  pick(["DetectorId", "DestinationId"]),
-]);
+  pick(["DetectorId", "DestinationId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ DetectorId: live.DetectorId }),
-  ]);
+    defaultsDeep({ DetectorId: live.DetectorId })
+  );
 
-const findDestinationName = pipe([
+const findDestinationName = pipe(
   get("DestinationProperties.DestinationArn"),
   tap((DestinationArn) => {
     assert(DestinationArn);
   }),
-  callProp("replace", "arn:aws:s3:::", ""),
-]);
+  callProp("replace", "arn:aws:s3:::", "")
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyPublishingDestination = () => ({
+export const GuardDutyPublishingDestination = () => ({
   type: "PublishingDestination",
   package: "guardduty",
   client: "GuardDuty",
@@ -53,19 +57,16 @@ exports.GuardDutyPublishingDestination = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
         }),
-        () => `${detector}::${findDestinationName(live)}`,
-      ])(),
+        () => `${detector}::${findDestinationName(live)}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         () => live,
         get("DetectorId"),
         tap((id) => {
@@ -81,24 +82,24 @@ exports.GuardDutyPublishingDestination = () => ({
           assert(name);
         }),
         append("::"),
-        append(findDestinationName(live)),
-      ])(),
+        append(findDestinationName(live))
+      )(),
   findId:
     () =>
     ({ DetectorId, Name }) =>
-      pipe([() => `${DetectorId}::${Name}`])(),
+      pipe(() => `${DetectorId}::${Name}`)(),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DetectorId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -110,7 +111,7 @@ exports.GuardDutyPublishingDestination = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([findDestinationName, callProp("split", "/"), first]),
+        pipe(findDestinationName, callProp("split", "/"), first),
     },
   },
   ignoreErrorCodes: ["BadRequestException"],
@@ -122,38 +123,33 @@ exports.GuardDutyPublishingDestination = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listPublishingDestinations-property
-  getList: {
-    method: "listPublishingDestinations",
-    getParam: "PublishingDestinations",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listPublishingDestinations",
-          getParam: "Destinations",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap(({ DestinationId }) => {
-                assert({ DestinationId });
-                assert(parent.DetectorId);
-              }),
-              ({ DestinationId }) => ({
-                DestinationId,
-                DetectorId: parent.DetectorId,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listPublishingDestinations",
+        getParam: "Destinations",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap(({ DestinationId }) => {
+              assert({ DestinationId });
+              assert(parent.DetectorId);
+            }),
+            ({ DestinationId }) => ({
+              DestinationId,
+              DetectorId: parent.DetectorId,
+            }),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createPublishingDestination-property
   create: {
     method: "createPublishingDestination",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
     shouldRetryOnExceptionMessages: [
       "The request failed because the resource folder specified in the destinationArn parameter does not exist",
     ],
@@ -172,7 +168,7 @@ exports.GuardDutyPublishingDestination = () => ({
     dependencies: { detector, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
@@ -187,6 +183,6 @@ exports.GuardDutyPublishingDestination = () => ({
             KmsKeyArn: getField(kmsKey, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

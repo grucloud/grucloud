@@ -1,35 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./IVSCommon");
+import { Tagger } from "./IVSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html
-exports.IVSRecordingConfiguration = ({ compare }) => ({
+export const IVSRecordingConfiguration = ({ compare }) => ({
   type: "RecordingConfiguration",
   package: "ivs",
   client: "Ivs",
@@ -42,32 +41,32 @@ exports.IVSRecordingConfiguration = ({ compare }) => ({
   },
   omitProperties: ["arn", "state"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("destinationConfiguration.s3.bucketName")]),
+        pipe(get("destinationConfiguration.s3.bucketName")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -83,13 +82,13 @@ exports.IVSRecordingConfiguration = ({ compare }) => ({
   getList: {
     method: "listRecordingConfigurations",
     getParam: "recordingConfigurations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createRecordingConfiguration-property
   create: {
     method: "createRecordingConfiguration",
-    pickCreated: ({ payload }) => pipe([get("recordingConfiguration")]),
-    isInstanceUp: pipe([eq(get("state"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(get("recordingConfiguration")),
+    isInstanceUp: pipe(eq(get("state"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#deleteRecordingConfiguration-property
   destroy: {
@@ -97,10 +96,12 @@ exports.IVSRecordingConfiguration = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -108,10 +109,10 @@ exports.IVSRecordingConfiguration = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

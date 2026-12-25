@@ -1,23 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Athena";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { AthenaDatabase } = require("./AthenaDatabase");
-const { AthenaDataCatalog } = require("./AthenaDataCatalog");
-const { AthenaNamedQuery } = require("./AthenaNamedQuery");
-const { AthenaPreparedStatement } = require("./AthenaPreparedStatement");
-const { AthenaWorkGroup } = require("./AthenaWorkGroup");
+import { AthenaDatabase } from "./AthenaDatabase.js";
+import { AthenaDataCatalog } from "./AthenaDataCatalog.js";
+import { AthenaNamedQuery } from "./AthenaNamedQuery.js";
+import { AthenaPreparedStatement } from "./AthenaPreparedStatement.js";
+import { AthenaWorkGroup } from "./AthenaWorkGroup.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     AthenaDatabase({ compare }),
@@ -27,13 +26,13 @@ module.exports = pipe([
     AthenaWorkGroup({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

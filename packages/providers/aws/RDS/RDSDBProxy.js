@@ -1,42 +1,52 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign, tryCatch } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./RDSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./RDSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 const pickId = pick(["DBProxyName"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBProxyArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
       // 1. create proxy
       // 2. listTagsForResource may return DBProxyNotFoundFault
       Tags: tryCatch(
-        pipe([
+        pipe(
           ({ DBProxyArn }) => ({
             ResourceName: DBProxyArn,
           }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         () => undefined
       ),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBProxy = () => ({
+export const RDSDBProxy = () => ({
   type: "DBProxy",
   package: "rds",
   client: "RDS",
@@ -56,17 +66,17 @@ exports.RDSDBProxy = () => ({
     "Endpoint",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("Auth"),
         assign({
-          Auth: pipe([
+          Auth: pipe(
             get("Auth"),
             map(
               when(
                 get("SecretArn"),
                 assign({
-                  SecretArn: pipe([
+                  SecretArn: pipe(
                     get("SecretArn"),
                     replaceWithName({
                       groupType: "SecretsManager::Secret",
@@ -74,15 +84,15 @@ exports.RDSDBProxy = () => ({
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
+                    })
+                  ),
                 })
               )
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     subnets: {
       type: "Subnet",
@@ -101,7 +111,7 @@ exports.RDSDBProxy = () => ({
       group: "SecretsManager",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Auth"), pluck("SecretArn")]),
+        pipe(get("Auth"), pluck("SecretArn")),
     },
     role: {
       type: "Role",
@@ -130,11 +140,13 @@ exports.RDSDBProxy = () => ({
   update: { method: "modifyDBProxy" },
   destroy: { method: "deleteDBProxy", pickId },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBProxyName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ DBProxyName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -142,25 +154,25 @@ exports.RDSDBProxy = () => ({
     dependencies: { subnets, securityGroups, role },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         DBProxyName: name,
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        VpcSubnetIds: pipe([
+        VpcSubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
         RoleArn: getField(role, "Arn"),
       }),
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

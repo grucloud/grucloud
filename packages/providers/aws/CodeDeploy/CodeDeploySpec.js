@@ -1,13 +1,12 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { CodeDeployApplication } = require("./CodeDeployApplication");
-const { CodeDeployDeploymentConfig } = require("./CodeDeployDeploymentConfig");
-const { CodeDeployDeploymentGroup } = require("./CodeDeployDeploymentGroup");
+import { compareAws } from "../AwsCommon.js";
+import { CodeDeployApplication } from "./CodeDeployApplication.js";
+import { CodeDeployDeploymentConfig } from "./CodeDeployDeploymentConfig.js";
+import { CodeDeployDeploymentGroup } from "./CodeDeployDeploymentGroup.js";
 
 const GROUP = "CodeDeploy";
 const tagsKey = "tags";
@@ -16,7 +15,7 @@ const compare = compareAws({
   key: "Key",
 });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     CodeDeployApplication({ compare }),
@@ -24,13 +23,13 @@ module.exports = pipe([
     CodeDeployDeploymentGroup({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

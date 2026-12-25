@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RAM", async function () {
-  it("Permission", () =>
-    pipe([
+describe("RAM", function () {
+  it(
+    "Permission",
+    pipe(
       () => ({
         groupType: "RAM::Permission",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("PrincipalAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PrincipalAssociation",
+    pipe(
       () => ({
         groupType: "RAM::PrincipalAssociation",
         livesNotFound: ({ config }) => [
@@ -31,10 +35,12 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ResourceAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourceAssociation",
+    pipe(
       () => ({
         groupType: "RAM::ResourceAssociation",
         livesNotFound: ({ config }) => [
@@ -48,10 +54,12 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ResourceShare", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourceShare",
+    pipe(
       () => ({
         groupType: "RAM::ResourceShare",
         livesNotFound: ({ config }) => [
@@ -62,6 +70,7 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

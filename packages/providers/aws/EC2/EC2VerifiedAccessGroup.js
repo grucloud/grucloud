@@ -1,39 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, not, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VerifiedAccessGroupId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const managedByOther = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    not(eq(get("Owner"), config.accountId())),
-  ]);
+    not(eq(get("Owner"), config.accountId()))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VerifiedAccessGroup = () => ({
+export const EC2VerifiedAccessGroup = () => ({
   type: "VerifiedAccessGroup",
   package: "ec2",
   client: "EC2",
@@ -57,26 +56,26 @@ exports.EC2VerifiedAccessGroup = () => ({
       type: "VerifiedAccessInstance",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("VerifiedAccessInstanceId"),
           tap((VerifiedAccessInstanceId) => {
             assert(VerifiedAccessInstanceId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessGroups-property
   getById: {
     method: "describeVerifiedAccessGroups",
     getField: "VerifiedAccessGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VerifiedAccessGroupId }) => {
         assert(VerifiedAccessGroupId);
       }),
       ({ VerifiedAccessGroupId }) => ({
         VerifiedAccessGroupIds: [VerifiedAccessGroupId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessGroups-property
@@ -88,13 +87,13 @@ exports.EC2VerifiedAccessGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVerifiedAccessGroup-property
   create: {
     method: "createVerifiedAccessGroup",
-    pickCreated: ({ payload }) => pipe([get("VerifiedAccessGroup")]),
+    pickCreated: ({ payload }) => pipe(get("VerifiedAccessGroup")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVerifiedAccessGroup-property
   destroy: {
     method: "deleteVerifiedAccessGroup",
-    pickId: pipe([pick(["VerifiedAccessGroupId"])]),
+    pickId: pipe(pick(["VerifiedAccessGroupId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -105,7 +104,7 @@ exports.EC2VerifiedAccessGroup = () => ({
     dependencies: { verifiedAccessInstance },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(verifiedAccessInstance);
       }),
@@ -121,6 +120,6 @@ exports.EC2VerifiedAccessGroup = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html
 
-const { ResourceGroupsGroup } = require("./ResourceGroupsGroup");
+import { ResourceGroupsGroup } from "./ResourceGroupsGroup.js";
 
 const GROUP = "ResourceGroups";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     ResourceGroupsGroup({}),
@@ -26,5 +25,5 @@ module.exports = pipe([
       tagsKey,
       compare: compare({}),
     })
-  ),
-]);
+  )
+);

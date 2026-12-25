@@ -1,29 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, omit } = require("rubico");
-const { defaultsDeep, when, unless } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html
 
-const { Tagger } = require("./GrafanaCommon");
+import { Tagger } from "./GrafanaCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ workspaceId }) => {
     assert(workspaceId);
   }),
-  pick(["workspaceId"]),
-]);
+  pick(["workspaceId"])
+);
 
 const idToWorkspaceId = ({ id, ...other }) => ({
   workspaceId: id,
@@ -31,30 +42,27 @@ const idToWorkspaceId = ({ id, ...other }) => ({
 });
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ workspaceName }) => {
           assert(workspaceName);
         }),
         ({ workspaceName }) =>
           `arn:${config.partition}:grafana:${
             config.region
-          }:${config.accountId()}:workspace/${workspaceName}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:workspace/${workspaceName}`
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#describeWorkspaceAuthentication-property
 const assignAuthentication = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      authentication: pipe([
-        pickId,
-        endpoint().describeWorkspaceAuthentication,
-      ]),
-    }),
-  ]);
+      authentication: pipe(pickId, endpoint().describeWorkspaceAuthentication),
+    })
+  );
 
 const omitFreeTrialLicence = unless(
   eq(get("licenseType"), "ENTERPRISE"),
@@ -62,7 +70,7 @@ const omitFreeTrialLicence = unless(
 );
 // Decorate
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     ({
       name,
       description,
@@ -83,30 +91,30 @@ const decorate = ({ endpoint, config }) =>
     idToWorkspaceId,
     assignArn({ config }),
     assignAuthentication({ endpoint }),
-    omitFreeTrialLicence,
-  ]);
+    omitFreeTrialLicence
+  );
 
 //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#associateLicense-property
 const associateLicense = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ workspaceId, licenseType }) => {
       assert(workspaceId);
       assert(licenseType);
     }),
-    endpoint().associateLicense,
-  ]);
+    endpoint().associateLicense
+  );
 
 const disassociateLicense = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ workspaceId, licenseType }) => {
       assert(workspaceId);
       assert(licenseType);
     }),
-    endpoint().disassociateLicense,
-  ]);
+    endpoint().disassociateLicense
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html
-exports.GrafanaWorkspace = () => ({
+export const GrafanaWorkspace = () => ({
   type: "Workspace",
   package: "grafana",
   client: "Grafana",
@@ -130,38 +138,38 @@ exports.GrafanaWorkspace = () => ({
     "networkAccessControl",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("workspaceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("workspaceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("workspaceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     workspaceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("workspaceRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("workspaceRoleArn")),
     },
     organizationalUnits: {
       type: "OrganizationalUnit",
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("workspaceOrganizationalUnits")]),
+        pipe(get("workspaceOrganizationalUnits")),
     },
     subnets: {
       type: "Subnet",
@@ -181,14 +189,14 @@ exports.GrafanaWorkspace = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("networkAccessControl.prefixListIds")]),
+        pipe(get("networkAccessControl.prefixListIds")),
     },
     vpcEndpoints: {
       type: "VpcEndpoint",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("networkAccessControl.vpceIds")]),
+        pipe(get("networkAccessControl.vpceIds")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -203,31 +211,31 @@ exports.GrafanaWorkspace = () => ({
   getList: {
     method: "listWorkspaces",
     getParam: "workspaces",
-    decorate: ({ getById }) => pipe([idToWorkspaceId, getById]),
+    decorate: ({ getById }) => pipe(idToWorkspaceId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#createWorkspace-property
   create: {
     method: "createWorkspace",
-    pickCreated: ({ payload }) => pipe([get("workspace"), idToWorkspaceId]),
-    isInstanceUp: pipe([eq(get("status"), "ACTIVE")]),
-    isInstanceError: pipe([eq(get("Status"), "CREATION_FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("workspace"), idToWorkspaceId),
+    isInstanceUp: pipe(eq(get("status"), "ACTIVE")),
+    isInstanceError: pipe(eq(get("Status"), "CREATION_FAILED")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             eq(get("licenseType"), "ENTERPRISE"),
-            pipe([associateLicense({ endpoint })])
-          ),
-        ])(),
+            pipe(associateLicense({ endpoint }))
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#updateWorkspace-property
   update: {
     // TODO preUpdate disassociateLicense
     method: "updateWorkspace",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep({ workspaceId: live.workspaceId })])(),
+      pipe(() => payload, defaultsDeep({ workspaceId: live.workspaceId }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#deleteWorkspace-property
   destroy: {
@@ -235,10 +243,12 @@ exports.GrafanaWorkspace = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -253,7 +263,7 @@ exports.GrafanaWorkspace = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -265,20 +275,20 @@ exports.GrafanaWorkspace = () => ({
       when(
         () => organizationalUnits,
         defaultsDeep({
-          workspaceOrganizationalUnits: pipe([
+          workspaceOrganizationalUnits: pipe(
             () => organizationalUnits,
-            map((ou) => getField(ou, "Id")),
-          ])(),
+            map((ou) => getField(ou, "Id"))
+          )(),
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
           vpcConfiguration: {
-            subnetIds: pipe([
+            subnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -286,10 +296,10 @@ exports.GrafanaWorkspace = () => ({
         () => securityGroups,
         defaultsDeep({
           vpcConfiguration: {
-            securityGroupIds: pipe([
+            securityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
       ),
@@ -297,10 +307,10 @@ exports.GrafanaWorkspace = () => ({
         () => prefixLists,
         defaultsDeep({
           networkAccessControl: {
-            prefixListIds: pipe([
+            prefixListIds: pipe(
               () => prefixLists,
-              map((prefixList) => getField(prefixList, "PrefixListId")),
-            ])(),
+              map((prefixList) => getField(prefixList, "PrefixListId"))
+            )(),
           },
         })
       ),
@@ -308,15 +318,12 @@ exports.GrafanaWorkspace = () => ({
         () => vpcEndpoints,
         defaultsDeep({
           networkAccessControl: {
-            prefixListIds: pipe([
+            prefixListIds: pipe(
               () => vpcEndpoints,
-              map((vpcEndpoint) => getField(vpcEndpoint, "VpcEndpointId")),
-            ])(),
+              map((vpcEndpoint) => getField(vpcEndpoint, "VpcEndpointId"))
+            )(),
           },
         })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+      )
+    )(),
 });

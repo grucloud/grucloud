@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMR", async function () {
-  it("BlockPublicAccessConfiguration", () =>
-    pipe([
+describe("EMR", function () {
+  it(
+    "BlockPublicAccessConfiguration",
+    pipe(
       () => ({
         groupType: "EMR::BlockPublicAccessConfiguration",
         livesNotFound: ({ config }) => [{}],
@@ -13,10 +15,12 @@ describe("EMR", async function () {
         skipGetById: true,
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Cluster", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Cluster",
+    pipe(
       () => ({
         groupType: "EMR::Cluster",
         livesNotFound: ({ config }) => [
@@ -25,20 +29,24 @@ describe("EMR", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Studio", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Studio",
+    pipe(
       () => ({
         groupType: "EMR::Studio",
         livesNotFound: ({ config }) => [
           { StudioId: "es-1BRET96W6U5IYNMN4LZ0D6OA1" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("StudioSessionMapping", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StudioSessionMapping",
+    pipe(
       () => ({
         groupType: "EMR::StudioSessionMapping",
         livesNotFound: ({ config }) => [
@@ -50,6 +58,7 @@ describe("EMR", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

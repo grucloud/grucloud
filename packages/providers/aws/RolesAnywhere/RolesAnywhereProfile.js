@@ -1,58 +1,68 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, not } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RolesAnywhereCommon");
+import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
 
 const managedByOther = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(config.accountId());
     }),
-    not(eq(get("createdBy"), config.accountId())),
-  ]);
+    not(eq(get("createdBy"), config.accountId()))
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("profileArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ profileId }) => {
     assert(profileId);
   }),
-  pick(["profileId"]),
-]);
+  pick(["profileId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({}) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     when(
       get("sessionPolicy"),
-      assign({ sessionPolicy: pipe([get("sessionPolicy"), JSON.parse]) })
-    ),
-  ]);
+      assign({ sessionPolicy: pipe(get("sessionPolicy"), JSON.parse) })
+    )
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   when(
     get("sessionPolicy"),
-    assign({ sessionPolicy: pipe([get("sessionPolicy"), JSON.stringify]) })
-  ),
-]);
+    assign({ sessionPolicy: pipe(get("sessionPolicy"), JSON.stringify) })
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
-exports.RolesAnywhereProfile = () => ({
+export const RolesAnywhereProfile = () => ({
   type: "Profile",
   package: "rolesanywhere",
   client: "RolesAnywhere",
@@ -65,26 +75,26 @@ exports.RolesAnywhereProfile = () => ({
     "updatedAt",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("profileArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   managedByOther,
   cannotBeDeleted: managedByOther,
@@ -93,29 +103,29 @@ exports.RolesAnywhereProfile = () => ({
       type: "Policy",
       group: "IAM",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("managedPolicyArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("managedPolicyArns")),
     },
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("roleArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("roleArns")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        managedPolicyArns: pipe([
+        managedPolicyArns: pipe(
           get("managedPolicyArns"),
           map(
             replaceAccountAndRegion({
               providerConfig,
               lives,
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#getProfile-property
   getById: {
     method: "getProfile",
@@ -127,20 +137,20 @@ exports.RolesAnywhereProfile = () => ({
   getList: {
     method: "listProfiles",
     getParam: "profiles",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#createProfile-property
   create: {
     filterPayload,
     method: "createProfile",
-    pickCreated: ({ payload }) => pipe([get("profile")]),
+    pickCreated: ({ payload }) => pipe(get("profile")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#updateProfile-property
   //TODO  disableProfile
   update: {
     method: "updateProfile",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#deleteProfile-property
   destroy: {
@@ -148,18 +158,20 @@ exports.RolesAnywhereProfile = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
     properties: { tags, ...otherProps },
-    dependencies: { iamRoles },
+    dependencies: { iamRoles, managedPolicies },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -174,20 +186,20 @@ exports.RolesAnywhereProfile = () => ({
       when(
         () => iamRoles,
         assign({
-          roleArns: pipe([
+          roleArns: pipe(
             () => iamRoles,
-            map((role) => getField(role, "Arn")),
-          ]),
+            map((role) => getField(role, "Arn"))
+          ),
         })
       ),
       when(
         () => managedPolicies,
         assign({
-          managedPolicyArns: pipe([
+          managedPolicyArns: pipe(
             () => managedPolicies,
-            map((policy) => getField(policy, "Arn")),
-          ]),
+            map((policy) => getField(policy, "Arn"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

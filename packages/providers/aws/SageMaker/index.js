@@ -1,1 +1,1 @@
-module.exports = require("./SageMakerSpec");
+export { default } from "./SageMakerSpec.js";

@@ -96,10 +96,9 @@ exports.createResources = () => [
 - [alarm-stop-ec2](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudWatch/alarm-stop-ec2)
 - [Route53 health check](https://github.com/grucloud/grucloud/tree/main/examples/aws/Route53/health-check)
 - [s3 sns](https://github.com/grucloud/grucloud/tree/main/examples/aws/S3/s3-sns)
-- [serverless-patterns sfn-sns](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sfn-sns)
-- [serverless-patterns sns-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sns-lambda)
-- [serverless-patterns sns-sqs](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sns-sqs)
-- [serverless-patterns ta-eventbridge-lambda-s3](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/ta-eventbridge-lambda-s3)
+- [serverless-patterns sfn-sns](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-sns)
+- [serverless-patterns sns-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sns-lambda)
+- [serverless-patterns sns-sqs](https://github.com/grucloud/grucloud/tree/main/examples/aws/SNS/sns-sqs)
 
 ## List
 

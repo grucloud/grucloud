@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaLiveCommon");
+import { Tagger } from "./MediaLiveCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InputSecurityGroupId }) => {
     assert(InputSecurityGroupId);
   }),
-  pick(["InputSecurityGroupId"]),
-]);
+  pick(["InputSecurityGroupId"])
+);
 
 const toInputSecurityGroupId = ({ Id, ...other }) => ({
   InputSecurityGroupId: Id,
@@ -28,47 +27,41 @@ const toInputSecurityGroupId = ({ Id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toInputSecurityGroupId,
-  ]);
+    toInputSecurityGroupId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html
-exports.MediaLiveInputSecurityGroup = () => ({
+export const MediaLiveInputSecurityGroup = () => ({
   type: "InputSecurityGroup",
   package: "medialive",
   client: "MediaLive",
   propertiesDefault: {},
   omitProperties: ["InputSecurityGroupId", "Arn", "Inputs", "State"],
   inferName: () =>
-    pipe([
+    pipe(
       () => "isg",
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       () => "isg",
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("InputSecurityGroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {},
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#describeInputSecurityGroup-property
@@ -81,36 +74,33 @@ exports.MediaLiveInputSecurityGroup = () => ({
   getList: {
     method: "listInputSecurityGroups",
     getParam: "InputSecurityGroups",
-    decorate: ({ getById }) => pipe([toInputSecurityGroupId, getById]),
+    decorate: ({ getById }) => pipe(toInputSecurityGroupId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#createInputSecurityGroup-property
   create: {
     method: "createInputSecurityGroup",
     pickCreated: ({ payload }) =>
-      pipe([get("SecurityGroup"), toInputSecurityGroupId]),
+      pipe(get("SecurityGroup"), toInputSecurityGroupId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#updateInputSecurityGroup-property
   update: {
     method: "updateInputSecurityGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#deleteInputSecurityGroup-property
   destroy: {
     method: "deleteInputSecurityGroup",
     pickId,
-    isInstanceDown: pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("State"), "DELETED"),
-    ]),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -118,10 +108,10 @@ exports.MediaLiveInputSecurityGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

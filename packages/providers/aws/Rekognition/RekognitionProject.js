@@ -1,62 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, identity } = require("rubico/x");
+import assert from "node:assert";
+import { get, identity, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ProjectArn }) => {
     assert(ProjectArn);
   }),
-  pick(["ProjectArn"]),
-]);
+  pick(["ProjectArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html
-exports.RekognitionProject = () => ({
+export const RekognitionProject = () => ({
   type: "Project",
   package: "rekognition",
   client: "Rekognition",
   propertiesDefault: {},
   omitProperties: ["ProjectArn", "CreationTimestamp", "Status"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ProjectName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ProjectName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ProjectArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParameterException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#describeProjects-property
   getById: {
     method: "describeProjects",
     getField: "ProjectDescriptions",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ProjectName }) => {
         assert(ProjectName);
       }),
-      ({ ProjectName }) => ({ ProjectNames: [ProjectName] }),
-    ]),
+      ({ ProjectName }) => ({ ProjectNames: [ProjectName] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#describeProjects-property
@@ -68,8 +67,8 @@ exports.RekognitionProject = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createProject-property
   create: {
     method: "createProject",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("Status"), isIn(["CREATED"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("Status"), isIn(["CREATED"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#updateProject-property
   // No update
@@ -85,5 +84,5 @@ exports.RekognitionProject = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

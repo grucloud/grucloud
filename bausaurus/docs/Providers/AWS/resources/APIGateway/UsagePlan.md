@@ -52,7 +52,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [apigw-rest-api-dynamodb](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-dynamodb-terraform)
+- [apigw-rest-api-dynamodb](https://github.com/grucloud/grucloud/tree/main/examples/aws/APIGateway/apigw-dynamodb-terraform)
 
 ## List
 

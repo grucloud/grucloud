@@ -1,43 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   associate,
   disassociate,
-} = require("./WorkSpacesWebCommon");
+} from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("networkSettingsArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ networkSettingsArn }) => {
     assert(networkSettingsArn);
   }),
-  pick(["networkSettingsArn"]),
-]);
+  pick(["networkSettingsArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
-exports.WorkSpacesWebNetworkSettings = () => ({
+export const WorkSpacesWebNetworkSettings = () => ({
   type: "NetworkSettings",
   package: "workspaces-web",
   client: "WorkSpacesWeb",
@@ -52,16 +60,16 @@ exports.WorkSpacesWebNetworkSettings = () => ({
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
         }),
-        () => vpc,
-      ])(),
+        () => vpc
+      )(),
   findName:
     ({ lives, config }) =>
     ({ vpcId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(vpcId);
         }),
@@ -74,40 +82,40 @@ exports.WorkSpacesWebNetworkSettings = () => ({
         get("name", vpcId),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("networkSettingsArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     portals: {
       type: "Portal",
       group: "WorkSpacesWeb",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("associatedPortalArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("associatedPortalArns")),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("subnetIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("subnetIds")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("securityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("securityGroupIds")),
     },
     vpc: {
       type: "Vpc",
       group: "EC2",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("vpcId")]),
+      dependencyId: ({ lives, config }) => pipe(get("vpcId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getNetworkSettings-property
@@ -121,27 +129,27 @@ exports.WorkSpacesWebNetworkSettings = () => ({
   getList: {
     method: "listNetworkSettings",
     getParam: "networkSettings",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createNetworkSettings-property
   create: {
     method: "createNetworkSettings",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate: ({ endpoint, resolvedDependencies: { portals } }) =>
-      pipe([
+      pipe(
         associate({
           endpoint,
           portals,
           method: "associateNetworkSettings",
           arnKey: "networkSettingsArn",
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updateNetworkSettings-property
   update: {
     method: "updateNetworkSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deleteNetworkSettings-property
   destroy: {
@@ -156,10 +164,12 @@ exports.WorkSpacesWebNetworkSettings = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -167,7 +177,7 @@ exports.WorkSpacesWebNetworkSettings = () => ({
     dependencies: { securityGroups, subnets, vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
         assert(subnets);
@@ -175,20 +185,20 @@ exports.WorkSpacesWebNetworkSettings = () => ({
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
-        subnetIds: pipe([
+        subnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
         vpcId: getField(vpc, "VpcId"),
       }),
       when(
         () => securityGroups,
         defaultsDeep({
-          securityGroupIds: pipe([
+          securityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

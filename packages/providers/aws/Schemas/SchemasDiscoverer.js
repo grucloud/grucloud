@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorCodes } = require("./SchemasCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DiscovererArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DiscovererId }) => {
     assert(DiscovererId);
   }),
-  pick(["DiscovererId"]),
-]);
+  pick(["DiscovererId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
-exports.SchemasDiscoverer = () => ({
+export const SchemasDiscoverer = () => ({
   type: "Discoverer",
   package: "schemas",
   client: "Schemas",
@@ -40,16 +39,16 @@ exports.SchemasDiscoverer = () => ({
   inferName:
     ({ dependenciesSpec: { eventBus } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(eventBus);
         }),
-        () => `${eventBus}`,
-      ])(),
+        () => `${eventBus}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ SourceArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(SourceArn);
         }),
@@ -62,15 +61,15 @@ exports.SchemasDiscoverer = () => ({
         get("name", SourceArn),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("DiscovererArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     eventBus: {
@@ -78,12 +77,12 @@ exports.SchemasDiscoverer = () => ({
       group: "CloudWatchEvents",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SourceArn"),
           tap((SourceArn) => {
             assert(SourceArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#describeDiscoverer-property
@@ -96,17 +95,17 @@ exports.SchemasDiscoverer = () => ({
   getList: {
     method: "listDiscoverers",
     getParam: "Discoverers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createDiscoverer-property
   create: {
     method: "createDiscoverer",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#updateDiscoverer-property
   update: {
     method: "updateDiscoverer",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#deleteDiscoverer-property
   destroy: {
@@ -114,10 +113,12 @@ exports.SchemasDiscoverer = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -125,7 +126,7 @@ exports.SchemasDiscoverer = () => ({
     dependencies: { eventBus },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(eventBus);
       }),
@@ -133,6 +134,6 @@ exports.SchemasDiscoverer = () => ({
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         SourceArn: getField(eventBus, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

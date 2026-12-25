@@ -1,37 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CertificateArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CertificateArn }) => {
     assert(CertificateArn);
   }),
-  pick(["CertificateArn"]),
-]);
+  pick(["CertificateArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSCertificate = ({ compare }) => ({
+export const DMSCertificate = ({ compare }) => ({
   type: "Certificate",
   package: "database-migration-service",
   client: "DatabaseMigrationService",
@@ -46,33 +54,33 @@ exports.DMSCertificate = ({ compare }) => ({
     "KeyLength",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("CertificateIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CertificateIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CertificateArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeCertificates-property
   getById: {
     method: "describeCertificates",
     getField: "Certificates",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ CertificateArn }) => {
         assert(CertificateArn);
       }),
@@ -83,8 +91,8 @@ exports.DMSCertificate = ({ compare }) => ({
             Values: [CertificateArn],
           },
         ],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeCertificates-property
@@ -96,7 +104,7 @@ exports.DMSCertificate = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#importCertificate-property
   create: {
     method: "importCertificate",
-    pickCreated: ({ payload }) => pipe([get("Certificate")]),
+    pickCreated: ({ payload }) => pipe(get("Certificate")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteCertificate-property
   destroy: {
@@ -104,10 +112,12 @@ exports.DMSCertificate = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -115,10 +125,10 @@ exports.DMSCertificate = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import { eq, find, get, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceId",
@@ -12,17 +11,17 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.dependencyIdFileSystem =
+export const dependencyIdFileSystem =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         type: "FileSystem",
         group: "EFS",
         providerName: config.providerName,
       }),
       find(eq(get("live.FileSystemId"), live.FileSystemId)),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
-exports.ignoreErrorCodes = ["FileSystemNotFound"];
+export const ignoreErrorCodes = ["FileSystemNotFound"];

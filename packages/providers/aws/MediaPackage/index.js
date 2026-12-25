@@ -1,1 +1,1 @@
-module.exports = require("./MediaPackageSpec");
+export { default } from "./MediaPackageSpec.js";

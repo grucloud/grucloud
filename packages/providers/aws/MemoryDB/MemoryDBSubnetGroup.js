@@ -1,43 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, map, pipe, pluck, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  ({ Name }) => ({ SubnetGroupName: Name }),
-]);
+  ({ Name }) => ({ SubnetGroupName: Name })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((ARN) => {
       assert(ARN);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+  pipe(assignTags({ buildArn: buildArn(config), endpoint }));
 
-exports.MemoryDBSubnetGroup = ({}) => ({
+export const MemoryDBSubnetGroup = ({}) => ({
   type: "SubnetGroup",
   package: "memorydb",
   client: "MemoryDB",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Name")),
   ignoreErrorCodes: ["SubnetGroupNotFoundFault"],
   omitProperties: ["ARN", "VpcId", "Subnets", "SubnetIds"],
   dependencies: {
@@ -46,7 +40,7 @@ exports.MemoryDBSubnetGroup = ({}) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Subnets"), pluck("Identifier")]),
+        pipe(get("Subnets"), pluck("Identifier")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#describeSubnetGroups-property
@@ -65,13 +59,11 @@ exports.MemoryDBSubnetGroup = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#createSubnetGroup-property
   create: {
     method: "createSubnetGroup",
-    filterPayload: pipe([
-      ({ Name, ...other }) => ({
-        SubnetGroupName: Name,
-        ...other,
-      }),
-    ]),
-    pickCreated: ({ payload }) => pipe([get("SubnetGroup")]),
+    filterPayload: pipe(({ Name, ...other }) => ({
+      SubnetGroupName: Name,
+      ...other,
+    })),
+    pickCreated: ({ payload }) => pipe(get("SubnetGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#modifySubnetGroup-property
   update: {
@@ -84,16 +76,18 @@ exports.MemoryDBSubnetGroup = ({}) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         Name: name,
       }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -101,7 +95,7 @@ exports.MemoryDBSubnetGroup = ({}) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(subnets);
       }),
@@ -115,10 +109,10 @@ exports.MemoryDBSubnetGroup = ({}) => ({
         }),
       }),
       assign({
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ]),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
+      })
+    )(),
 });

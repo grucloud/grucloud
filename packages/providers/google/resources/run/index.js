@@ -1,1 +1,1 @@
-module.exports = require("./GcpRunSpec");
+export { default } from "./GcpRunSpec.js";

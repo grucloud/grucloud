@@ -1,4 +1,4 @@
-exports.SecurityGroupRulesFixture = [
+export const SecurityGroupRulesFixture = [
   {
     SecurityGroupRuleId: "sgr-1234567890",
     GroupId: "sg-08c44658ef9788a55",
@@ -55,7 +55,7 @@ exports.SecurityGroupRulesFixture = [
   },
 ];
 
-exports.SecurityGroupRulesFixtureMerged = [
+export const SecurityGroupRulesFixtureMerged = [
   {
     SecurityGroupRuleId: "sgr-3234567890",
     GroupId: "sg-08c44658ef9788a55",

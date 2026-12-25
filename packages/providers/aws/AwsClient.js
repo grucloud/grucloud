@@ -1,39 +1,41 @@
-const assert = require("assert");
-const {
-  pipe,
-  tryCatch,
-  tap,
-  switchCase,
+import assert from "node:assert";
+import {
+  all,
+  and,
+  assign,
+  defaultsDeep,
+  filter,
+  filterOut,
+  first,
+  flatMap,
+  flatten,
   get,
+  identity,
+  includes,
+  isEmpty,
+  isFunction,
+  isIn,
+  isObject,
   map,
   not,
-  and,
-  flatMap,
-  filter,
-  any,
   or,
-  assign,
-} = require("rubico");
-const {
-  flatten,
-  isFunction,
-  defaultsDeep,
+  pipe,
   size,
-  includes,
-  isObject,
-  identity,
-  isEmpty,
-  first,
-  when,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
   unless,
-} = require("rubico/x");
-const util = require("node:util");
+  when,
+} from "riocuru";
+import util from "node:util";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsClient" });
-const { deepReject } = require("@grucloud/core/utils/deepReject");
-const { deepSortKey } = require("@grucloud/core/utils/deepSortKey");
-const { retryCall } = require("@grucloud/core/Retry");
-const { assignTagsSort, createEndpoint } = require("./AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsClient" });
+import { deepReject } from "@grucloud/core/utils/deepReject.js";
+import { deepSortKey } from "@grucloud/core/utils/deepSortKey.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
 
 const shouldRetryOnExceptionMessagesDefaults = [
   "Service Unavailable. Please try again later",
@@ -51,7 +53,7 @@ const myDeepSortKey = deepSortKey({
 const shouldRetryOnExceptionCodesDefault =
   (shouldRetryOnExceptionCodes) =>
   ({ error, name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(error.name);
         logger.debug(
@@ -59,13 +61,13 @@ const shouldRetryOnExceptionCodesDefault =
         );
       }),
       () => shouldRetryOnExceptionCodes,
-      includes(error.name),
-    ])();
+      includes(error.name)
+    )();
 
 const shouldRetryOnExceptionMessagesDefault =
   (shouldRetryOnExceptionMessages) =>
   ({ error, name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(error.message);
         logger.debug(
@@ -75,814 +77,764 @@ const shouldRetryOnExceptionMessagesDefault =
         );
       }),
       () => shouldRetryOnExceptionMessages,
-      any((message) => pipe([() => error.message, includes(message)])()),
-    ])();
+      some((message) => pipe(() => error.message, includes(message))())
+    )();
 
 const shouldRetryOnExceptionDefault = ({
   shouldRetryOnExceptionCodes,
   shouldRetryOnExceptionMessages,
 }) =>
-  or([
+  or(
     shouldRetryOnExceptionCodesDefault(shouldRetryOnExceptionCodes),
     shouldRetryOnExceptionMessagesDefault([
       ...shouldRetryOnExceptionMessages,
       ...shouldRetryOnExceptionMessagesDefaults,
-    ]),
-  ]);
+    ])
+  );
 
 const myDeepReject = deepReject(
-  ([key, value]) => value == undefined || value == null || key.startsWith("__")
+  or(
+    ([, value]) => value == null,
+    ([key]) => key.startsWith("__")
+  )
 );
 
-const AwsClient =
-  ({ spec, config, getContext = () => ({}), getEndpointConfig = () => ({}) }) =>
-  (endpoint) => {
-    const { type, groupType } = spec;
-    assert(config);
-    assert(endpoint);
-
-    const getById =
-      ({
-        method,
-        pickId = identity,
-        extraParams = {},
-        getField,
-        decorate = () => identity,
-        ignoreErrorCodes = [],
-        ignoreErrorMessages = [],
-        sortKey = false,
-      }) =>
-      ({ lives }) =>
-      (live) =>
-        pipe([
-          tap(() => {
-            assert(method);
-            //logger.debug(`getById ${type}`);
-            //assert(lives);
-          }),
-          tryCatch(
-            pipe([
-              () => live,
-              pickId,
-              defaultsDeep(extraParams),
-              tap((params) => {
-                //logger.info(`getById ${type}`);
-              }),
-              (params) =>
-                endpoint(getEndpointConfig(getContext()))[method](params),
-              tap((params) => {
-                assert(true);
-              }),
-              when(() => getField, get(getField)),
-              tap((params) => {
-                assert(true);
-              }),
-              when(Array.isArray, first),
-              unless(
-                isEmpty,
-                pipe([
-                  decorate({
-                    live,
-                    endpoint,
-                    lives,
-                    config,
-                    endpointConfig: getEndpointConfig(getContext()),
-                  }),
-                  myDeepReject,
-                  when(() => sortKey, myDeepSortKey),
-                  assignTagsSort,
-                ])
+// Lists every page: calls list with the NextToken and Marker of the previous page until there are none,
+// and concatenates the items found at getParam, or the results themselves.
+const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
+  pipe(
+    () => ({ NextToken, Marker }),
+    list,
+    (results) =>
+      pipe(
+        results,
+        when(() => getParam, get(getParam)),
+        switchCase(
+          Boolean,
+          unless(Array.isArray, (item) => [item]),
+          () => []
+        ),
+        (items) => [...data, ...items],
+        (data) =>
+          pipe(
+            results,
+            switchCase(
+              or(get("NextToken"), get("Marker")),
+              pipe(
+                ({ NextToken, Marker }) => ({
+                  list,
+                  getParam,
+                  NextToken,
+                  Marker,
+                  data,
+                }),
+                listAllPages
               ),
-            ]),
-            // Error
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              switchCase([
-                or([
-                  ({ message }) =>
-                    pipe([
-                      () => ignoreErrorMessages,
-                      any((ignoreMessage) =>
-                        pipe([() => message, includes(ignoreMessage)])()
-                      ),
-                    ])(),
-                  ({ name }) =>
-                    pipe([() => ignoreErrorCodes, includes(name)])(),
-                ]),
-                () => undefined,
-                (error) => {
-                  logger.error(
-                    `getById ${type} name: ${error.name}, message: ${
-                      error.message
-                    }, error: ${util.inspect(
-                      error
-                    )}, ignoreErrorMessages: ${ignoreErrorMessages}, ignoreErrorCodes: ${ignoreErrorCodes}`
-                  );
-                  throw error;
-                },
-              ]),
-            ])
-          ),
-          tap((result) => {
-            // logger.debug(
-            //   `getById ${type} result: ${JSON.stringify(result, null, 4)}`
-            // );
-            //logger.debug(`getById ${groupType} has ${!!result}`);
-          }),
-        ])();
+              () => data
+            )
+          )
+      )
+  )();
 
-    const getList =
-      ({
-        method,
-        getParam,
-        transformListPre = () => identity,
-        transformListPost = () => identity,
-        decorate = () => identity,
-        filterResource = () => true,
-        extraParam = {},
-        enhanceParams = () => identity,
-        ignoreErrorCodes = [
-          "AccessDeniedException",
-          "InvalidAccessException",
-          "BadRequestException",
-          "ResourceNotFoundException",
-          "PermanentRedirect",
-          "InvalidAction",
-          "BadRequest",
-          "ForbiddenException",
-        ],
-        getById,
-        noSortKey = false,
-      }) =>
-      ({ lives, params = {} } = {}) =>
-        pipe([
-          tryCatch(
-            pipe([
-              tap(() => {
-                assert(method, `no method for ${spec.groupType}`);
-                //assert(getParam);
-                //assert(isFunction(endpoint(getEndpointConfig(getContext()))[method]));
-              }),
-              () => params,
-              defaultsDeep(extraParam),
-              defaultsDeep(enhanceParams({ config })()),
-              // tap((params) => {
-              //   logger.debug(
-              //     `getList ${groupType}, method: ${method}, params: ${JSON.stringify(
-              //       params
-              //     )}`
-              //   );
-              // }),
-              async (params) => {
-                let NextToken;
-                let Marker;
-                let data = [];
-                do {
-                  const results = await endpoint(
-                    getEndpointConfig(getEndpointConfig(getContext()))
-                  )[method]({
-                    ...params,
-                    NextToken,
-                    Marker,
-                  });
-                  NextToken = results.NextToken;
-                  Marker = results.Marker;
-                  const newData = getParam ? get(getParam)(results) : results;
-                  if (newData) {
-                    if (Array.isArray(newData)) {
-                      data = [...data, ...newData];
-                    } else {
-                      data = [...data, newData];
-                    }
-                  }
-                } while (NextToken || Marker);
-                return data;
-              },
-              tap((params) => {
-                assert(true);
-              }),
-              transformListPre({ lives, endpoint, config }),
-              filter(filterResource),
-              tap((params) => {
-                assert(true);
-              }),
-              map.withIndex((item, index) =>
-                pipe([
-                  () => item,
-                  decorate({
-                    lives,
-                    index,
-                    endpoint,
-                    getById: getById ? getById({ lives, config }) : undefined,
-                    config,
-                  }),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  unless(() => noSortKey, myDeepSortKey),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  myDeepReject,
-                ])()
-              ),
-              transformListPost({ lives, endpoint }),
-              tap((params) => {
-                assert(true);
-              }),
-              map(assignTagsSort),
-              tap((items) => {
-                assert(Array.isArray(items));
-                //logger.info(`getList ${groupType} #items ${size(items)}`);
-              }),
-              filter(not(isEmpty)),
-              tap((items) => {
-                assert(Array.isArray(items));
-                //logger.info(`getList ${groupType} final #items ${size(items)}`);
-              }),
-            ]),
-            pipe([
-              switchCase([
-                (error) =>
-                  pipe([() => ignoreErrorCodes, includes(error.name)])(),
-                pipe([
-                  tap((result) => {
-                    assert(true);
-                  }),
-                  () => [],
-                ]),
-                (error) => {
-                  throw error;
-                },
-              ]),
-            ])
-          ),
-        ])();
+const clientGetById =
+  ({ spec: { type }, config, endpoint, getContext, getEndpointConfig }) =>
+  ({
+    method,
+    pickId = identity,
+    extraParams = {},
+    getField,
+    decorate = () => identity,
+    ignoreErrorCodes = [],
+    ignoreErrorMessages = [],
+    sortKey = false,
+  }) =>
+  ({ lives }) =>
+  (live) =>
+    pipe(
+      tap(() => {
+        assert(method);
+        //logger.debug(`getById ${type}`);
+        //assert(lives);
+      }),
+      tryCatch(
+        pipe(
+          () => live,
+          pickId,
+          defaultsDeep(extraParams),
 
-    const getListWithParent =
-      ({
-        parent: { type, group },
-        pickKey,
-        method,
-        getParam,
-        decorate = () => identity,
-        filterParent = () => true,
-        transformListPost = () => identity,
-        noSortKey = false,
-      }) =>
-      ({ lives, config }) =>
-        pipe([
-          tap(() => {
-            logger.debug(`getListWithParent ${group}::${type}`);
-            assert(lives);
-            assert(config);
-          }),
-          lives.getByType({ providerName: config.providerName, type, group }),
-          tap((parents) => {
-            logger.debug(
-              `getListWithParent ${type} #parents: ${size(parents)}`
-            );
-          }),
-          filter(filterParent),
-          flatMap(({ live, name, managedByOther }) =>
-            pipe([
-              () => live,
-              switchCase([
-                () => !isEmpty(method),
-                pipe([
-                  pickKey,
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  tryCatch(
-                    pipe([
-                      (param) =>
-                        endpoint(getEndpointConfig(getContext()))[method](
-                          param
-                        ),
-                      tap((params) => {
-                        assert(true);
-                      }),
-                      when(() => getParam, get(getParam)),
-                      tap((params) => {
-                        assert(true);
-                      }),
-                      switchCase([
-                        Array.isArray,
-                        pipe([
-                          map(
-                            decorate({
-                              name,
-                              parent: live,
-                              lives,
-                              endpoint,
-                              config,
-                            })
-                          ),
-                          tap((params) => {
-                            assert(true);
-                          }),
-                          when(pipe([first, Array.isArray]), flatten),
-                        ]),
-                        pipe([
-                          tap((params) => {
-                            assert(true);
-                          }),
-                          decorate({
-                            name,
-                            parent: live,
-                            lives,
-                            endpoint,
-                            config,
-                          }),
-                          tap((params) => {
-                            assert(true);
-                          }),
-                          unless(Array.isArray, (result) => [result]),
-                          tap((params) => {
-                            assert(true);
-                          }),
-                        ]),
-                      ]),
-                    ]),
-                    (error) => {
-                      //TODO
-                      assert(true);
-                      //throw error;
-                    }
-                  ),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                ]),
-                pipe([
-                  decorate({
-                    name,
-                    managedByOther,
-                    parent: live,
-                    lives,
-                    endpoint,
-                    config,
-                  }),
-                  unless(Array.isArray, (result) => [result]),
-                ]),
-              ]),
-              tap((params) => {
-                assert(true);
-              }),
-              transformListPost({ lives, endpoint }),
-            ])()
-          ),
-          filter(not(isEmpty)),
-          unless(() => noSortKey, map(myDeepSortKey)),
-          map(myDeepReject),
-          tap((items) => {
-            logger.debug(`getListWithParent ${type} #items ${size(items)}`);
-          }),
-        ])();
+          (params) => endpoint(getEndpointConfig(getContext()))[method](params),
 
-    const create =
-      ({
-        method,
-        filterPayload = identity,
-        configIsUp,
-        pickCreated = () => identity,
-        pickId,
-        getById,
-        isInstanceUp = not(isEmpty),
-        isInstanceError = () => false,
-        getErrorMessage = () => "error",
-        shouldRetryOnExceptionCodes = [],
-        shouldRetryOnExceptionMessages = [],
-        shouldRetryOnException = () => false,
-        isExpectedException = () => false,
-        postCreate = () => identity,
-      }) =>
-      ({
-        name,
-        payload,
-        programOptions,
-        resolvedDependencies,
-        dependencies,
-        lives,
-      }) =>
-        pipe([
-          tap(() => {
-            logger.info(
-              `create ${groupType}, ${name}, ${
-                config.region
-              }, configIsUp: ${JSON.stringify(configIsUp)}`
-            );
-            assert(method);
-            assert(pickCreated);
-          }),
-          () =>
-            retryCall({
-              name: `create ${groupType} ${name}`,
-              fn: pipe([
-                () => payload,
-                filterPayload,
-                tap((params) => {
-                  assert(true);
-                }),
-                endpoint(getEndpointConfig(getContext()))[
-                  isFunction(method) ? method()(payload) : method
-                ],
-                tap((params) => {
-                  logger.debug(
-                    `create ${groupType}, name: ${name}, response: ${JSON.stringify(
-                      params
-                    )}`
-                  );
-                }),
-              ]),
-              config,
-              isExpectedException,
-              shouldRetryOnException: or([
-                shouldRetryOnException,
-                shouldRetryOnExceptionDefault({
-                  shouldRetryOnExceptionCodes,
-                  shouldRetryOnExceptionMessages,
-                }),
-              ]),
-            }),
-          tap((params) => {
-            assert(true);
-          }),
-          (created) =>
-            pipe([
-              () => created,
-              pickCreated({
+          when(() => getField, get(getField)),
+
+          when(Array.isArray, first),
+          unless(
+            isEmpty,
+            pipe(
+              decorate({
+                live,
                 endpoint,
-                pickId, //TODO remove
-                payload,
-                name,
-                resolvedDependencies,
-              }),
-              tap((params) => {
-                assert(
-                  isObject(params),
-                  `create pickCreated should return an object`
-                );
-                // logger.debug(
-                //   `create isUpById: ${name}, ${JSON.stringify(params)}`
-                // );
-                logger.debug(`create ${groupType} isUpById: ${name}`);
-              }),
-              tap.if(
-                () => isFunction(getById),
-                (params) =>
-                  retryCall({
-                    name: `isUpById: ${name}`,
-                    fn: pipe([
-                      () => params,
-                      getById({ lives, config }),
-                      switchCase([
-                        isInstanceUp,
-                        identity,
-                        isInstanceError,
-                        (live) => {
-                          const ex = new Error(getErrorMessage(live));
-                          ex.live = live;
-                          throw ex;
-                        },
-                        () => false,
-                      ]),
-                    ]),
-                    config: configIsUp,
-                  })
-              ),
-              postCreate({
-                name,
-                payload,
-                created,
-                programOptions,
-                resolvedDependencies,
-                dependencies,
                 lives,
                 config,
-                endpoint,
-                getById: getById && getById({ lives, config }),
+                endpointConfig: getEndpointConfig(getContext()),
               }),
-              tap(() => {
-                logger.info(`created ${groupType}, ${name}`);
+              myDeepReject,
+              when(() => sortKey, myDeepSortKey),
+              assignTagsSort
+            )
+          )
+        ),
+        // Error
+        pipe(
+          switchCase(
+            or(
+              ({ message }) =>
+                pipe(
+                  () => ignoreErrorMessages,
+                  some((ignoreMessage) =>
+                    pipe(() => message, includes(ignoreMessage))()
+                  )
+                )(),
+              ({ name }) => pipe(() => ignoreErrorCodes, includes(name))()
+            ),
+            undefined,
+            pipe(
+              tap((error) => {
+                logger.error(
+                  `getById ${type} name: ${error.name}, message: ${
+                    error.message
+                  }, error: ${util.inspect(
+                    error
+                  )}, ignoreErrorMessages: ${ignoreErrorMessages}, ignoreErrorCodes: ${ignoreErrorCodes}`
+                );
               }),
-            ])(),
-        ])();
+              (error) => Promise.reject(error)
+            )
+          )
+        )
+      )
+    )();
 
-    const update =
-      ({
-        preUpdate = () => identity,
-        postUpdate = () => identity,
-        method,
-        config,
-        pickId = () => ({}),
-        extraParam = {},
-        filterParams = ({ pickId, payload, diff, live }) =>
-          pipe([
-            () => diff,
-            get("liveDiff.updated", {}),
-            defaultsDeep(get("liveDiff.added", {})(diff)),
-            defaultsDeep(pickId(live)),
-            tap((result) => {
-              //logger.debug(`update filterParams: ${JSON.stringify(result)}`);
-            }),
-          ])(),
-        getById,
-        isInstanceUp = identity,
-        filterAll = () => identity,
-        shouldRetryOnExceptionCodes = [],
-        shouldRetryOnExceptionMessages = [],
-        shouldRetryOnException = () => false,
-        isExpectedException = () => false,
-      }) =>
-      ({ name, payload, diff, live, lives, compare, programOptions }) =>
-        pipe([
+const clientGetList =
+  ({
+    spec,
+    spec: { groupType },
+    config,
+    endpoint,
+    getContext,
+    getEndpointConfig,
+  }) =>
+  ({
+    method,
+    getParam,
+    transformListPre = () => identity,
+    transformListPost = () => identity,
+    decorate = () => identity,
+    filterResource = () => true,
+    extraParam = {},
+    enhanceParams = () => identity,
+    ignoreErrorCodes = [
+      "AccessDeniedException",
+      "InvalidAccessException",
+      "BadRequestException",
+      "ResourceNotFoundException",
+      "PermanentRedirect",
+      "InvalidAction",
+      "BadRequest",
+      "ForbiddenException",
+    ],
+    getById,
+    noSortKey = false,
+  }) =>
+  ({ lives, params = {} } = {}) =>
+    pipe(
+      tryCatch(
+        pipe(
           tap(() => {
-            assert(method);
-            assert(pickId);
-            assert(compare);
-            logger.info(
-              `update type: ${type}, method: ${method}, name: ${name}`
+            assert(method, `no method for ${spec.groupType}`);
+            //assert(getParam);
+            //assert(isFunction(endpoint(getEndpointConfig(getContext()))[method]));
+          }),
+          () => params,
+          defaultsDeep(extraParam),
+          defaultsDeep(enhanceParams({ config })()),
+          // tap((params) => {
+          //   logger.debug(
+          //     `getList ${groupType}, method: ${method}, params: ${JSON.stringify(
+          //       params
+          //     )}`
+          //   );
+          // }),
+          (params) => ({
+            getParam,
+            list: (tokens) =>
+              endpoint(getEndpointConfig(getEndpointConfig(getContext())))[
+                method
+              ]({ ...params, ...tokens }),
+          }),
+          listAllPages,
+
+          transformListPre({ lives, endpoint, config }),
+          filter(filterResource),
+
+          map((item, index) =>
+            pipe(
+              () => item,
+              decorate({
+                lives,
+                index,
+                endpoint,
+                getById: getById?.({ lives, config }),
+                config,
+              }),
+
+              unless(() => noSortKey, myDeepSortKey),
+
+              myDeepReject
+            )()
+          ),
+          transformListPost({ lives, endpoint }),
+
+          map(assignTagsSort),
+          tap((items) => {
+            assert(Array.isArray(items));
+            //logger.info(`getList ${groupType} #items ${size(items)}`);
+          }),
+          filterOut(isEmpty),
+          tap((items) => {
+            assert(Array.isArray(items));
+            //logger.info(`getList ${groupType} final #items ${size(items)}`);
+          })
+        ),
+        pipe(
+          switchCase(
+            (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
+            pipe(() => []),
+            (error) => Promise.reject(error)
+          )
+        )
+      )
+    )();
+
+const clientGetListWithParent =
+  ({ spec: { type }, config, endpoint, getContext, getEndpointConfig }) =>
+  ({
+    parent: { type, group },
+    pickKey,
+    method,
+    getParam,
+    decorate = () => identity,
+    filterParent = () => true,
+    transformListPost = () => identity,
+    noSortKey = false,
+  }) =>
+  ({ lives, config }) =>
+    pipe(
+      tap(() => {
+        logger.debug(`getListWithParent ${group}::${type}`);
+        assert(lives);
+        assert(config);
+      }),
+      lives.getByType({ providerName: config.providerName, type, group }),
+      tap((parents) => {
+        logger.debug(`getListWithParent ${type} #parents: ${size(parents)}`);
+      }),
+      filter(filterParent),
+      flatMap(({ live, name, managedByOther }) =>
+        pipe(
+          () => live,
+          switchCase(
+            not(() => isEmpty(method)),
+            pipe(
+              pickKey,
+
+              tryCatch(
+                pipe(
+                  (param) =>
+                    endpoint(getEndpointConfig(getContext()))[method](param),
+
+                  when(() => getParam, get(getParam)),
+
+                  switchCase(
+                    Array.isArray,
+                    pipe(
+                      map(
+                        decorate({
+                          name,
+                          parent: live,
+                          lives,
+                          endpoint,
+                          config,
+                        })
+                      ),
+
+                      when(pipe(first, Array.isArray), flatten)
+                    ),
+                    pipe(
+                      decorate({
+                        name,
+                        parent: live,
+                        lives,
+                        endpoint,
+                        config,
+                      }),
+
+                      unless(Array.isArray, (result) => [result])
+                    )
+                  )
+                ),
+                (error) => {
+                  //TODO
+                  assert(true);
+                  //throw error;
+                }
+              )
+            ),
+            pipe(
+              decorate({
+                name,
+                managedByOther,
+                parent: live,
+                lives,
+                endpoint,
+                config,
+              }),
+              unless(Array.isArray, (result) => [result])
+            )
+          ),
+
+          transformListPost({ lives, endpoint })
+        )()
+      ),
+      filterOut(isEmpty),
+      unless(() => noSortKey, map(myDeepSortKey)),
+      map(myDeepReject),
+      tap((items) => {
+        logger.debug(`getListWithParent ${type} #items ${size(items)}`);
+      })
+    )();
+
+const clientCreate =
+  ({ spec: { groupType }, config, endpoint, getContext, getEndpointConfig }) =>
+  ({
+    method,
+    filterPayload = identity,
+    configIsUp,
+    pickCreated = () => identity,
+    pickId,
+    getById,
+    isInstanceUp = not(isEmpty),
+    isInstanceError = () => false,
+    getErrorMessage = () => "error",
+    shouldRetryOnExceptionCodes = [],
+    shouldRetryOnExceptionMessages = [],
+    shouldRetryOnException = () => false,
+    isExpectedException = () => false,
+    postCreate = () => identity,
+  }) =>
+  ({
+    name,
+    payload,
+    programOptions,
+    resolvedDependencies,
+    dependencies,
+    lives,
+  }) =>
+    pipe(
+      tap(() => {
+        logger.info(
+          `create ${groupType}, ${name}, ${
+            config.region
+          }, configIsUp: ${JSON.stringify(configIsUp)}`
+        );
+        assert(method);
+        assert(pickCreated);
+      }),
+      () => ({
+        name: `create ${groupType} ${name}`,
+        fn: pipe(
+          () => payload,
+          filterPayload,
+
+          endpoint(getEndpointConfig(getContext()))[
+            pipe(
+              () => method,
+              when(isFunction, (method) => method()(payload))
+            )()
+          ],
+          tap((params) => {
+            logger.debug(
+              `create ${groupType}, name: ${name}, response: ${JSON.stringify(
+                params
+              )}`
+            );
+          })
+        ),
+        config,
+        isExpectedException,
+        shouldRetryOnException: or(
+          shouldRetryOnException,
+          shouldRetryOnExceptionDefault({
+            shouldRetryOnExceptionCodes,
+            shouldRetryOnExceptionMessages,
+          })
+        ),
+      }),
+      retryCall,
+
+      (created) =>
+        pipe(
+          () => created,
+          pickCreated({
+            endpoint,
+            pickId, //TODO remove
+            payload,
+            name,
+            resolvedDependencies,
+          }),
+          tap((params) => {
+            assert(
+              isObject(params),
+              `create pickCreated should return an object`
             );
             // logger.debug(
-            //   `${JSON.stringify({
-            //     payload,
-            //     live,
-            //     diff,
-            //   })}`
+            //   `create isUpById: ${name}, ${JSON.stringify(params)}`
             // );
+            logger.debug(`create ${groupType} isUpById: ${name}`);
           }),
+          tap.if(
+            () => isFunction(getById),
+            pipe(
+              (params) => ({
+                name: `isUpById: ${name}`,
+                fn: pipe(
+                  () => params,
+                  getById({ lives, config }),
+                  switchCase(
+                    isInstanceUp,
+                    identity,
+                    isInstanceError,
+                    pipe(
+                      (live) =>
+                        Object.assign(new Error(getErrorMessage(live)), {
+                          live,
+                        }),
+                      (err) => Promise.reject(err)
+                    ),
+                    false
+                  )
+                ),
+                config: configIsUp,
+              }),
+              retryCall
+            )
+          ),
+          postCreate({
+            name,
+            payload,
+            created,
+            programOptions,
+            resolvedDependencies,
+            dependencies,
+            lives,
+            config,
+            endpoint,
+            getById: getById?.({ lives, config }),
+          }),
+          tap(() => {
+            logger.info(`created ${groupType}, ${name}`);
+          })
+        )()
+    )();
+
+const clientUpdate =
+  ({ spec, spec: { type }, config, endpoint, getContext, getEndpointConfig }) =>
+  ({
+    preUpdate = () => identity,
+    postUpdate = () => identity,
+    method,
+    config,
+    pickId = () => ({}),
+    extraParam = {},
+    filterParams = ({ pickId, payload, diff, live }) =>
+      pipe(
+        () => diff,
+        get("liveDiff.updated", {}),
+        defaultsDeep(pipe(diff, get("liveDiff.added", {}))),
+        defaultsDeep(pickId(live))
+      )(),
+    getById,
+    isInstanceUp = identity,
+    filterAll = () => identity,
+    shouldRetryOnExceptionCodes = [],
+    shouldRetryOnExceptionMessages = [],
+    shouldRetryOnException = () => false,
+    isExpectedException = () => false,
+  }) =>
+  ({ name, payload, diff, live, lives, compare, programOptions }) =>
+    pipe(
+      tap(() => {
+        assert(method);
+        assert(pickId);
+        assert(compare);
+        logger.info(`update type: ${type}, method: ${method}, name: ${name}`);
+        // logger.debug(
+        //   `${JSON.stringify({
+        //     payload,
+        //     live,
+        //     diff,
+        //   })}`
+        // );
+      }),
+      () => live,
+      preUpdate({ endpoint, name, payload, diff, programOptions }),
+      () => ({ pickId, extraParam, payload, diff, live }),
+      filterParams,
+
+      defaultsDeep(extraParam),
+
+      tryCatch(
+        pipe(
+          (input) => ({
+            name: `update ${type} ${name}`,
+            fn: pipe(
+              () => input,
+              endpoint(getEndpointConfig(getContext()))[method]
+            ),
+            config,
+            isExpectedException,
+            shouldRetryOnException: or(
+              shouldRetryOnException,
+              shouldRetryOnExceptionDefault({
+                shouldRetryOnExceptionCodes,
+                shouldRetryOnExceptionMessages,
+              })
+            ),
+          }),
+          retryCall,
+          tap.if(
+            () => isFunction(getById),
+            () =>
+              retryCall({
+                name: `isUpById: ${name}`,
+                fn: pipe(
+                  () => live,
+                  getById({ lives, config }),
+
+                  filterAll({ name }),
+                  and(
+                    isInstanceUp,
+                    pipe(
+                      (live) => ({
+                        ...spec,
+                        live,
+                        target: filterAll({ name })(payload),
+                      }),
+                      compare,
+                      tap((diff) => {
+                        logger.debug(
+                          `updating ${type}, ${name}, diff: ${JSON.stringify(
+                            diff,
+                            null,
+                            4
+                          )}`
+                        );
+                      }),
+                      not(get("hasDataDiff"))
+                    )
+                  )
+                ),
+                config,
+              })
+          )
+        ),
+        (error, params) =>
+          pipe(
+            tap(() => {
+              logger.debug(
+                `error updating ${type}, ${name}, ${JSON.stringify(params)}`
+              );
+            }),
+            () => Promise.reject(error)
+          )()
+      ),
+      postUpdate({ endpoint, name, live, payload, diff, programOptions }),
+      tap(() => {
+        logger.info(`updated ${type}, ${name}`);
+      })
+    )();
+
+const clientDestroy =
+  ({
+    spec: { type, groupType },
+    config,
+    endpoint,
+    getContext,
+    getEndpointConfig,
+  }) =>
+  ({
+    preDestroy = () => identity,
+    postDestroy = () => identity,
+    pickId,
+    enhanceParams = () => identity,
+    extraParam = {},
+    method,
+    getById,
+    isInstanceDown = isEmpty,
+    isInstanceError = () => false,
+    ignoreError = () => false,
+    ignoreErrorCodes = [],
+    ignoreErrorMessages = [],
+    shouldRetryOnExceptionCodes = [],
+    shouldRetryOnExceptionMessages = [],
+    shouldRetryOnException = pipe(
+      get("error.name"),
+      isIn(["ResourceInUseException", "DeleteConflict", "DependencyViolation"])
+    ),
+    isExpectedResult,
+    configIsDown,
+  }) =>
+  ({ name, live, lives }) =>
+    pipe(
+      tap(() => {
+        // logger.debug(`destroy ${type}, ${name}`);
+        assert(isFunction(pickId), `no pickId for destroy ${groupType}`);
+        assert(method);
+        assert(ignoreError);
+      }),
+      tryCatch(
+        pipe(
           () => live,
-          preUpdate({ endpoint, name, payload, diff, programOptions }),
-          () => filterParams({ pickId, extraParam, payload, diff, live }),
+          preDestroy({
+            name,
+            lives,
+            config,
+            endpoint,
+            getById: getById?.({ lives, config }),
+          }),
+
+          pickId,
           tap((params) => {
-            assert(true);
+            logger.debug(`destroy ${type}, ${name} ${JSON.stringify(params)}`);
           }),
           defaultsDeep(extraParam),
-          tap((input) => {
-            // logger.debug(
-            //   `update ${type}, ${name}, params: ${JSON.stringify(
-            //     input,
-            //     null,
-            //     4
-            //   )}`
-            // );
-          }),
-          tryCatch(
-            pipe([
-              (input) =>
-                retryCall({
-                  name: `update ${type} ${name}`,
-                  fn: pipe([
-                    () => input,
-                    endpoint(getEndpointConfig(getContext()))[method],
-                    tap((results) => {
-                      // logger.debug(
-                      //   `updated ${type} ${name}, response: ${JSON.stringify(
-                      //     results
-                      //   )}`
-                      // );
-                    }),
-                  ]),
-                  config,
-                  isExpectedException,
-                  shouldRetryOnException: or([
-                    shouldRetryOnException,
-                    shouldRetryOnExceptionDefault({
-                      shouldRetryOnExceptionCodes,
-                      shouldRetryOnExceptionMessages,
-                    }),
-                  ]),
-                }),
-              tap.if(
+          enhanceParams({ config }),
+          (params) => ({
+            name: `destroying ${type}`,
+            fn: pipe(
+              () => params,
+
+              endpoint(getEndpointConfig(getContext()))[method],
+              () => live,
+              tap(postDestroy({ name, endpoint, lives, config })),
+              when(
                 () => isFunction(getById),
-                () =>
-                  retryCall({
-                    name: `isUpById: ${name}`,
-                    fn: pipe([
+                pipe(
+                  () => ({
+                    name: `isDestroyed ${type}`,
+                    fn: pipe(
                       () => live,
+
                       getById({ lives, config }),
-                      tap((params) => {
-                        assert(true);
-                      }),
-                      filterAll({ name }),
-                      and([
-                        isInstanceUp,
-                        pipe([
-                          (live) =>
-                            compare({
-                              ...spec,
-                              live,
-                              target: filterAll({ name })(payload),
-                            }),
-                          tap((diff) => {
-                            logger.debug(
-                              `updating ${type}, ${name}, diff: ${JSON.stringify(
-                                diff,
+
+                      tap.if(
+                        isInstanceError,
+                        pipe(
+                          tap((live) => {
+                            logger.error(
+                              `isInstanceError: ${JSON.stringify(
+                                live,
                                 null,
                                 4
                               )}`
                             );
                           }),
-                          not(get("hasDataDiff")),
-                        ]),
-                      ]),
-                    ]),
-                    config,
-                  })
-              ),
-            ]),
-            (error, params) =>
-              pipe([
-                tap(() => {
-                  logger.debug(
-                    `error updating ${type}, ${name}, ${JSON.stringify(params)}`
-                  );
-                }),
-                () => {
-                  throw error;
-                },
-              ])()
-          ),
-          postUpdate({ endpoint, name, live, payload, diff, programOptions }),
-          tap(() => {
-            logger.info(`updated ${type}, ${name}`);
-          }),
-        ])();
-
-    const destroy =
-      ({
-        preDestroy = () => identity,
-        postDestroy = () => identity,
-        pickId,
-        enhanceParams = () => identity,
-        extraParam = {},
-        method,
-        getById,
-        isInstanceDown = isEmpty,
-        isInstanceError = () => false,
-        ignoreError = () => false,
-        ignoreErrorCodes = [],
-        ignoreErrorMessages = [],
-        shouldRetryOnExceptionCodes = [],
-        shouldRetryOnExceptionMessages = [],
-        shouldRetryOnException = pipe([
-          get("error.name"),
-          tap((name) => {
-            assert(name);
-          }),
-          (name) =>
-            pipe([
-              () => [
-                "ResourceInUseException",
-                "DeleteConflict",
-                "DependencyViolation",
-              ],
-              includes(name),
-            ])(),
-        ]),
-        isExpectedResult,
-        configIsDown,
-      }) =>
-      ({ name, live, lives }) =>
-        pipe([
-          tap(() => {
-            // logger.debug(`destroy ${type}, ${name}`);
-            assert(isFunction(pickId), `no pickId for destroy ${groupType}`);
-            assert(method);
-            assert(ignoreError);
-          }),
-          tryCatch(
-            pipe([
-              () => live,
-              preDestroy({
-                name,
-                lives,
-                config,
-                endpoint,
-                getById: getById ? getById({ lives, config }) : undefined,
-              }),
-              tap((params) => {
-                assert(true);
-              }),
-              pickId,
-              tap((params) => {
-                logger.debug(
-                  `destroy ${type}, ${name} ${JSON.stringify(params)}`
-                );
-              }),
-              defaultsDeep(extraParam),
-              enhanceParams({ config }),
-              (params) =>
-                retryCall({
-                  name: `destroying ${type}`,
-                  fn: pipe([
-                    () => params,
-                    tap((params) => {
-                      assert(true);
-                    }),
-                    endpoint(getEndpointConfig(getContext()))[method],
-                    () => live,
-                    tap(postDestroy({ name, endpoint, lives, config })),
-                    when(
-                      () => isFunction(getById),
-                      () =>
-                        retryCall({
-                          name: `isDestroyed ${type}`,
-                          fn: pipe([
-                            () => live,
-                            tap((params) => {
-                              assert(true);
-                            }),
-                            getById({ lives, config }),
-                            tap((params) => {
-                              assert(true);
-                            }),
-                            tap.if(isInstanceError, (live) => {
-                              logger.error(
-                                `isInstanceError: ${JSON.stringify(
-                                  live,
-                                  null,
-                                  4
-                                )}`
-                              );
-                              const error = new Error(
-                                `error destroying resource ${name}`
-                              );
-                              error.live = live;
-                              throw error;
-                            }),
-                            or([isEmpty, isInstanceDown]),
-                          ]),
-                          config: configIsDown,
-                        })
-                    ),
-                  ]),
-                  config: configIsDown,
-                  isExpectedResult,
-                  shouldRetryOnException: or([
-                    shouldRetryOnException,
-                    shouldRetryOnExceptionDefault({
-                      shouldRetryOnExceptionCodes,
-                      shouldRetryOnExceptionMessages,
-                    }),
-                  ]),
-                }),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-            (error = {}, params) =>
-              pipe([
-                tap(() => {
-                  logger.info(
-                    `error destroying ${type} ${name}, ${util.inspect({
-                      params,
-                      error,
-                    })}`
-                  );
-                }),
-                () => error,
-                switchCase([
-                  or([
-                    ignoreError,
-                    pipe([() => ignoreErrorCodes, includes(error.name)]),
-                    pipe([
-                      () => ignoreErrorMessages,
-                      any((message) =>
-                        pipe([() => error.message, includes(message)])()
+                          (live) =>
+                            Object.assign(
+                              new Error(`error destroying resource ${name}`),
+                              { live }
+                            ),
+                          (err) => Promise.reject(err)
+                        )
                       ),
-                    ]),
-                  ]),
-                  pipe([() => undefined]),
-                  () => {
-                    logger.error(error.stack);
-                    throw error;
-                  },
-                ]),
-              ])()
-          ),
-          tap((result) => {
-            logger.debug(`destroy ${type} ${name} done`);
+                      or(isEmpty, isInstanceDown)
+                    ),
+                    config: configIsDown,
+                  }),
+                  retryCall
+                )
+              )
+            ),
+            config: configIsDown,
+            isExpectedResult,
+            shouldRetryOnException: or(
+              shouldRetryOnException,
+              shouldRetryOnExceptionDefault({
+                shouldRetryOnExceptionCodes,
+                shouldRetryOnExceptionMessages,
+              })
+            ),
           }),
-        ])();
+          retryCall
+        ),
+        (error = {}, params) =>
+          pipe(
+            tap(() => {
+              logger.info(
+                `error destroying ${type} ${name}, ${util.inspect({
+                  params,
+                  error,
+                })}`
+              );
+            }),
+            () => error,
+            switchCase(
+              or(
+                ignoreError,
+                pipe(() => ignoreErrorCodes, includes(error.name)),
+                pipe(
+                  () => ignoreErrorMessages,
+                  some((message) =>
+                    pipe(() => error.message, includes(message))()
+                  )
+                )
+              ),
+              pipe(() => undefined),
+              pipe(
+                tap(() => {
+                  logger.error(error.stack);
+                }),
+                () => Promise.reject(error)
+              )
+            )
+          )()
+      ),
+      tap((result) => {
+        logger.debug(`destroy ${type} ${name} done`);
+      })
+    )();
 
-    return {
-      getById,
-      getList,
-      getListWithParent,
-      create,
-      update,
-      destroy,
-    };
-  };
+const AwsClient =
+  ({ spec, config, getContext = () => ({}), getEndpointConfig = () => ({}) }) =>
+  (endpoint) =>
+    pipe(
+      tap(() => {
+        assert(config);
+        assert(endpoint);
+      }),
+      () => ({ spec, config, endpoint, getContext, getEndpointConfig }),
+      all({
+        getById: clientGetById,
+        getList: clientGetList,
+        getListWithParent: clientGetListWithParent,
+        create: clientCreate,
+        update: clientUpdate,
+        destroy: clientDestroy,
+      })
+    )();
 
-exports.AwsClient = AwsClient;
+export { AwsClient };
 
-exports.createAwsResource = ({
+export const createAwsResource = ({
   spec,
   config,
   model,
@@ -906,18 +858,23 @@ exports.createAwsResource = ({
   getContext = () => ({}),
   getEndpointConfig = () => ({}),
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       //assert(getContext);
     }),
-    () => createEndpoint(model.package, model.client, model.region)(config),
+    () => config,
+    createEndpoint({
+      packageName: model.package,
+      entryPoint: model.client,
+      regionForce: model.region,
+    }),
     (endpoint) =>
-      pipe([
+      pipe(
         () => endpoint,
         AwsClient({ spec, config, getContext, getEndpointConfig }),
         (client) =>
-          pipe([
+          pipe(
             () => ({
               spec,
               getByName,
@@ -935,121 +892,166 @@ exports.createAwsResource = ({
               () => tagResource,
               assign({
                 tagResource: () =>
-                  tagResource({
-                    endpoint,
-                    endpointConfig: getEndpointConfig(getContext()),
-                  }),
+                  pipe(
+                    all({
+                      endpoint: () => endpoint,
+                      endpointConfig: pipe(
+                        () => getContext(),
+                        getEndpointConfig
+                      ),
+                    }),
+                    tagResource
+                  )(),
                 untagResource: () =>
-                  untagResource({
-                    endpoint,
-                    endpointConfig: getEndpointConfig(getContext()),
-                  }),
+                  pipe(
+                    all({
+                      endpoint: () => endpoint,
+                      endpointConfig: pipe(
+                        () => getContext(),
+                        getEndpointConfig
+                      ),
+                    }),
+                    untagResource
+                  )(),
               })
             ),
-            switchCase([
+            switchCase(
               () => isFunction(getById),
               assign({
-                getById: ({}) => getById({ client, endpoint }),
+                getById: pipe(() => ({ client, endpoint }), getById),
               }),
               () => isFunction(model.getById),
               assign({
-                getById: ({}) => model.getById({ client, endpoint }),
+                getById: pipe(() => ({ client, endpoint }), model.getById),
               }),
               () => isObject(model.getById),
               assign({
-                getById: ({ pickId }) =>
-                  client.getById({
+                getById: pipe(
+                  ({ pickId }) => ({
                     pickId,
                     ignoreErrorCodes: model.ignoreErrorCodes,
                     ...model.getById,
                   }),
+                  client.getById
+                ),
               }),
-              identity,
-            ]),
+              identity
+            ),
             assign({
-              getList: switchCase([
+              getList: switchCase(
                 () => isFunction(getList),
-                pipe([
-                  ({ getById }) =>
-                    getList({ client, endpoint, getById, config }),
-                ]),
+                pipe(
+                  ({ getById }) => ({ client, endpoint, getById, config }),
+                  getList
+                ),
                 () => isFunction(model.getList),
-                pipe([
-                  ({ getById }) =>
-                    model.getList({ client, endpoint, getById, config }),
-                ]),
+                pipe(
+                  ({ getById }) => ({ client, endpoint, getById, config }),
+                  model.getList
+                ),
                 () => isObject(model.getList),
-                ({ getById }) =>
-                  client.getList({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ...model.getList,
                   }),
-                pipe([
+                  client.getList
+                ),
+                pipe(
                   tap((params) => {
                     assert(true);
-                  }),
-                ]),
-              ]),
-              create: switchCase([
+                  })
+                )
+              ),
+              create: switchCase(
                 () => isFunction(create),
-                ({ getById }) => create({ endpoint, getById, client, config }),
+                pipe(
+                  ({ getById }) => ({ endpoint, getById, client, config }),
+                  create
+                ),
                 () => isFunction(model.create),
-                ({ getById }) => model.create({ endpoint, getById }),
+                pipe(all({ getById: get("getById"), endpoint }), model.create),
                 () => isObject(model.create),
-                ({ getById }) =>
-                  client.create({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ...model.create,
                   }),
-                identity,
-              ]),
-              destroy: switchCase([
+                  client.create
+                ),
+                identity
+              ),
+              destroy: switchCase(
                 () => isFunction(destroy),
-                ({ getById }) => destroy({ endpoint, getById, client }),
+                pipe(({ getById }) => ({ endpoint, getById, client }), destroy),
                 () => isFunction(model.destroy),
-                ({ getById }) => model.destroy({ endpoint, getById }),
+                pipe(all({ getById: get("getById"), endpoint }), model.destroy),
                 () => isObject(model.destroy),
-                ({ getById }) =>
-                  client.destroy({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ignoreErrorCodes: model.ignoreErrorCodes,
                     ...model.destroy,
                   }),
-                identity,
-              ]),
+                  client.destroy
+                ),
+                identity
+              ),
             }),
             assign({
-              update: switchCase([
+              update: switchCase(
                 () => isFunction(update),
-                ({ getById, create, destroy }) =>
-                  update({ endpoint, getById, create, destroy, pickId }),
+                pipe(
+                  ({ getById, create, destroy }) => ({
+                    endpoint,
+                    getById,
+                    create,
+                    destroy,
+                    pickId,
+                  }),
+                  update
+                ),
                 () => isFunction(model.update),
-                ({ getById, create, destroy }) =>
-                  model.update({ endpoint, getById, pickId, create, destroy }),
+                pipe(
+                  ({ getById, create, destroy }) => ({
+                    endpoint,
+                    getById,
+                    pickId,
+                    create,
+                    destroy,
+                  }),
+                  model.update
+                ),
                 () => isObject(model.update),
-                ({ getById, pickId, create, destroy }) =>
-                  client.update({
+                pipe(
+                  ({ getById, pickId, create, destroy }) => ({
                     pickId,
                     getById,
                     create,
                     destroy,
                     ...model.update,
                   }),
+                  client.update
+                ),
 
-                identity,
-              ]),
+                identity
+              ),
             }),
             assign({
-              getByName: ({ getList, findName, getById }) =>
-                getByName({ getList, findName, getById, endpoint }),
+              getByName: pipe(
+                all({
+                  getList: get("getList"),
+                  findName: get("findName"),
+                  getById: get("getById"),
+                  endpoint: () => endpoint,
+                }),
+                getByName
+              ),
             }),
             defaultsDeep({
               cannotBeDeleted,
               findNamespace,
-            }),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
-      ])(),
-  ])();
+            })
+          )()
+      )()
+  )();

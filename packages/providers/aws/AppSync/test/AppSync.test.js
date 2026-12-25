@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AppSync", async function () {
-  it("DataSource", () =>
-    pipe([
+describe("AppSync", function () {
+  it(
+    "DataSource",
+    pipe(
       () => ({
         groupType: "AppSync::DataSource",
         livesNotFound: ({ config }) => [
@@ -15,23 +17,27 @@ describe("AppSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Function", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Function",
+    pipe(
       () => ({
         groupType: "AppSync::Function",
         livesNotFound: ({ config }) => [
           {
-            apiId: "12345",
-            functionId: "f123",
+            apiId: "abcdefghijklmnopqrstuvwxyz",
+            functionId: "abcdefghijklmnopqrstuvwxyz",
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("GraphqlApi", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GraphqlApi",
+    pipe(
       () => ({
         groupType: "AppSync::GraphqlApi",
         livesNotFound: ({ config }) => [
@@ -40,10 +46,12 @@ describe("AppSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Resolver", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Resolver",
+    pipe(
       () => ({
         groupType: "AppSync::Resolver",
         livesNotFound: ({ config }) => [
@@ -54,6 +62,7 @@ describe("AppSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

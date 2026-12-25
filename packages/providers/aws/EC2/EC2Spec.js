@@ -1,133 +1,109 @@
-const assert = require("assert");
-const { pipe, get, assign, map, omit, tap, pick, fork } = require("rubico");
-const { pluck, defaultsDeep, when, flatten } = require("rubico/x");
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
-const { isOurMinion } = require("../AwsCommon");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  flatten,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
+import { isOurMinion } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { EC2Instance } = require("./EC2Instance");
-const { compareEC2 } = require("./EC2Common");
+import { EC2Instance } from "./EC2Instance.js";
+import { compareEC2 } from "./EC2Common.js";
 
-const { EC2ClientVpnEndpoint } = require("./EC2ClientVpnEndpoint");
-const { EC2ClientVpnTargetNetwork } = require("./EC2ClientVpnTargetNetwork");
-const {
-  EC2ClientVpnAuthorizationRule,
-} = require("./EC2ClientVpnAuthorizationRule");
-const { EC2CoipPool } = require("./EC2CoipPool");
-const { EC2CustomerGateway } = require("./EC2CustomerGateway");
-const { EC2DhcpOptions } = require("./EC2DhcpOptions");
-const { EC2DhcpOptionsAssociation } = require("./EC2DhcpOptionsAssociation");
-const {
-  EC2EgressOnlyInternetGateway,
-} = require("./EC2EgressOnlyInternetGateway");
-const { EC2Fleet } = require("./EC2Fleet");
-const { EC2InternetGateway } = require("./EC2InternetGateway");
-const {
-  EC2InternetGatewayAttachment,
-} = require("./EC2InternetGatewayAttachment");
-const { EC2KeyPair } = require("./EC2KeyPair");
+import { EC2ClientVpnEndpoint } from "./EC2ClientVpnEndpoint.js";
+import { EC2ClientVpnTargetNetwork } from "./EC2ClientVpnTargetNetwork.js";
+import { EC2ClientVpnAuthorizationRule } from "./EC2ClientVpnAuthorizationRule.js";
+import { EC2CoipPool } from "./EC2CoipPool.js";
+import { EC2CustomerGateway } from "./EC2CustomerGateway.js";
+import { EC2DhcpOptions } from "./EC2DhcpOptions.js";
+import { EC2DhcpOptionsAssociation } from "./EC2DhcpOptionsAssociation.js";
+import { EC2EgressOnlyInternetGateway } from "./EC2EgressOnlyInternetGateway.js";
+import { EC2Fleet } from "./EC2Fleet.js";
+import { EC2InternetGateway } from "./EC2InternetGateway.js";
+import { EC2InternetGatewayAttachment } from "./EC2InternetGatewayAttachment.js";
+import { EC2KeyPair } from "./EC2KeyPair.js";
 
-const { EC2LaunchTemplate } = require("./EC2LaunchTemplate");
+import { EC2LaunchTemplate } from "./EC2LaunchTemplate.js";
 //const { EC2LocalGatewayRoute } = require("./EC2LocalGatewayRoute");
 
-const { EC2LocalGatewayRouteTable } = require("./EC2LocalGatewayRouteTable");
-const { EC2NatGateway } = require("./EC2NatGateway");
-const { EC2Ipam } = require("./EC2Ipam");
-const { EC2IpamScope } = require("./EC2IpamScope");
-const { EC2IpamPool } = require("./EC2IpamPool");
-const { EC2IpamPoolCidr } = require("./EC2IpamPoolCidr");
-const { EC2IpamResourceDiscovery } = require("./EC2IpamResourceDiscovery");
-const {
-  EC2IpamResourceDiscoveryAssociation,
-} = require("./EC2IpamResourceDiscoveryAssociation");
+import { EC2LocalGatewayRouteTable } from "./EC2LocalGatewayRouteTable.js";
+import { EC2NatGateway } from "./EC2NatGateway.js";
+import { EC2Ipam } from "./EC2Ipam.js";
+import { EC2IpamScope } from "./EC2IpamScope.js";
+import { EC2IpamPool } from "./EC2IpamPool.js";
+import { EC2IpamPoolCidr } from "./EC2IpamPoolCidr.js";
+import { EC2IpamResourceDiscovery } from "./EC2IpamResourceDiscovery.js";
+import { EC2IpamResourceDiscoveryAssociation } from "./EC2IpamResourceDiscoveryAssociation.js";
 
-const { EC2PublicIpv4Pool } = require("./EC2PublicIpv4Pool");
-const { EC2RouteTable } = require("./EC2RouteTable");
-const { EC2RouteTableAssociation } = require("./EC2RouteTableAssociation");
-const { EC2Route } = require("./EC2Route");
-const { EC2Subnet } = require("./EC2Subnet");
-const { EC2TrafficMirrorFilter } = require("./EC2TrafficMirrorFilter");
+import { EC2PublicIpv4Pool } from "./EC2PublicIpv4Pool.js";
+import { EC2RouteTable } from "./EC2RouteTable.js";
+import { EC2RouteTableAssociation } from "./EC2RouteTableAssociation.js";
+import { EC2Route } from "./EC2Route.js";
+import { EC2Subnet } from "./EC2Subnet.js";
+import { EC2TrafficMirrorFilter } from "./EC2TrafficMirrorFilter.js";
 // const { EC2TrafficMirrorFilterRule } = require("./EC2TrafficMirrorFilterRule");
-const { EC2TrafficMirrorSession } = require("./EC2TrafficMirrorSession");
-const { EC2TrafficMirrorTarget } = require("./EC2TrafficMirrorTarget");
+import { EC2TrafficMirrorSession } from "./EC2TrafficMirrorSession.js";
+import { EC2TrafficMirrorTarget } from "./EC2TrafficMirrorTarget.js";
 
-const { EC2SecurityGroup } = require("./EC2SecurityGroup");
-const {
+import { EC2SecurityGroup } from "./EC2SecurityGroup.js";
+import {
   EC2SecurityGroupRuleIngress,
   EC2SecurityGroupRuleEgress,
-} = require("./EC2SecurityGroupRule");
-const { EC2ElasticIpAddress } = require("./EC2ElasticIpAddress");
-const {
-  EC2ElasticIpAddressAssociation,
-} = require("./EC2ElasticIpAddressAssociation");
-const { EC2FlowLogs } = require("./EC2FlowLogs");
-const { EC2ManagedPrefixList } = require("./EC2ManagedPrefixList");
-const { EC2NetworkInterface } = require("./EC2NetworkInterface");
-const {
-  EC2NetworkPerformanceMetricSubscription,
-} = require("./EC2NetworkPerformanceMetricSubscription");
-const { EC2NetworkAcl } = require("./EC2NetworkAcl");
-const {
-  EC2NetworkInsightsAccessScope,
-} = require("./EC2NetworkInsightsAccessScope");
-const { EC2NetworkInsightsAnalysis } = require("./EC2NetworkInsightsAnalysis");
-const { EC2NetworkInsightsPath } = require("./EC2NetworkInsightsPath");
-const {
-  EC2VpcIpv4CidrBlockAssociation,
-} = require("./EC2VpcIpv4CidrBlockAssociation");
-const { EC2VpcPeeringConnection } = require("./EC2VpcPeeringConnection");
-const { EC2PlacementGroup } = require("./EC2PlacementGroup");
-const {
-  EC2VpcPeeringConnectionAccepter,
-} = require("./EC2VpcPeeringConnectionAccepter");
-const { EC2TransitGateway } = require("./EC2TransitGateway");
-const {
-  EC2TransitGatewayAttachment,
-} = require("./EC2TransitGatewayAttachment");
-const {
-  EC2TransitGatewayVpcAttachment,
-} = require("./EC2TransitGatewayVpcAttachment");
-const {
-  EC2TransitGatewayVpnAttachment,
-} = require("./EC2TransitGatewayVpnAttachment");
-const {
-  EC2TransitGatewayPeeringAttachment,
-} = require("./EC2TransitGatewayPeeringAttachment");
-const { EC2TransitGatewayRoute } = require("./EC2TransitGatewayRoute");
-const {
-  EC2TransitGatewayRouteTable,
-} = require("./EC2TransitGatewayRouteTable");
-const {
-  EC2TransitGatewayRouteTableAssociation,
-} = require("./EC2TransitGatewayRouteTableAssociation");
-const {
-  EC2TransitGatewayRouteTablePropagation,
-} = require("./EC2TransitGatewayRouteTablePropagation");
+} from "./EC2SecurityGroupRule.js";
+import { EC2ElasticIpAddress } from "./EC2ElasticIpAddress.js";
+import { EC2ElasticIpAddressAssociation } from "./EC2ElasticIpAddressAssociation.js";
+import { EC2FlowLogs } from "./EC2FlowLogs.js";
+import { EC2ManagedPrefixList } from "./EC2ManagedPrefixList.js";
+import { EC2NetworkInterface } from "./EC2NetworkInterface.js";
+import { EC2NetworkPerformanceMetricSubscription } from "./EC2NetworkPerformanceMetricSubscription.js";
+import { EC2NetworkAcl } from "./EC2NetworkAcl.js";
+import { EC2NetworkInsightsAccessScope } from "./EC2NetworkInsightsAccessScope.js";
+import { EC2NetworkInsightsAnalysis } from "./EC2NetworkInsightsAnalysis.js";
+import { EC2NetworkInsightsPath } from "./EC2NetworkInsightsPath.js";
+import { EC2VpcIpv4CidrBlockAssociation } from "./EC2VpcIpv4CidrBlockAssociation.js";
+import { EC2VpcPeeringConnection } from "./EC2VpcPeeringConnection.js";
+import { EC2PlacementGroup } from "./EC2PlacementGroup.js";
+import { EC2VpcPeeringConnectionAccepter } from "./EC2VpcPeeringConnectionAccepter.js";
+import { EC2TransitGateway } from "./EC2TransitGateway.js";
+import { EC2TransitGatewayAttachment } from "./EC2TransitGatewayAttachment.js";
+import { EC2TransitGatewayVpcAttachment } from "./EC2TransitGatewayVpcAttachment.js";
+import { EC2TransitGatewayVpnAttachment } from "./EC2TransitGatewayVpnAttachment.js";
+import { EC2TransitGatewayPeeringAttachment } from "./EC2TransitGatewayPeeringAttachment.js";
+import { EC2TransitGatewayRoute } from "./EC2TransitGatewayRoute.js";
+import { EC2TransitGatewayRouteTable } from "./EC2TransitGatewayRouteTable.js";
+import { EC2TransitGatewayRouteTableAssociation } from "./EC2TransitGatewayRouteTableAssociation.js";
+import { EC2TransitGatewayRouteTablePropagation } from "./EC2TransitGatewayRouteTablePropagation.js";
 
-const { EC2VerifiedAccessEndpoint } = require("./EC2VerifiedAccessEndpoint");
-const { EC2VerifiedAccessGroup } = require("./EC2VerifiedAccessGroup");
-const { EC2VerifiedAccessInstance } = require("./EC2VerifiedAccessInstance");
-const {
-  EC2VerifiedAccessTrustProvider,
-} = require("./EC2VerifiedAccessTrustProvider");
+import { EC2VerifiedAccessEndpoint } from "./EC2VerifiedAccessEndpoint.js";
+import { EC2VerifiedAccessGroup } from "./EC2VerifiedAccessGroup.js";
+import { EC2VerifiedAccessInstance } from "./EC2VerifiedAccessInstance.js";
+import { EC2VerifiedAccessTrustProvider } from "./EC2VerifiedAccessTrustProvider.js";
 
-const { EC2Volume } = require("./EC2Volume");
-const { EC2VolumeAttachment } = require("./EC2VolumeAttachment");
-const { EC2Vpc } = require("./EC2Vpc");
-const { EC2VpcEndpoint } = require("./EC2VpcEndpoint");
-const { EC2VpcEndpointService } = require("./EC2VpcEndpointService");
-const { EC2VpnGateway } = require("./EC2VpnGateway");
-const { EC2VpnGatewayAttachment } = require("./EC2VpnGatewayAttachment");
-const {
-  EC2VpnGatewayRoutePropagation,
-} = require("./EC2VpnGatewayRoutePropagation");
-const { EC2VpnConnection } = require("./EC2VpnConnection");
-const { EC2VpnConnectionRoute } = require("./EC2VpnConnectionRoute");
+import { EC2Volume } from "./EC2Volume.js";
+import { EC2VolumeAttachment } from "./EC2VolumeAttachment.js";
+import { EC2Vpc } from "./EC2Vpc.js";
+import { EC2VpcEndpoint } from "./EC2VpcEndpoint.js";
+import { EC2VpcEndpointService } from "./EC2VpcEndpointService.js";
+import { EC2VpnGateway } from "./EC2VpnGateway.js";
+import { EC2VpnGatewayAttachment } from "./EC2VpnGatewayAttachment.js";
+import { EC2VpnGatewayRoutePropagation } from "./EC2VpnGatewayRoutePropagation.js";
+import { EC2VpnConnection } from "./EC2VpnConnection.js";
+import { EC2VpnConnectionRoute } from "./EC2VpnConnectionRoute.js";
 
 const GROUP = "EC2";
 
-module.exports = pipe([
+export default pipe(
   () => [
     createAwsService(EC2ClientVpnAuthorizationRule({ compare: compareEC2 })),
     createAwsService(EC2ClientVpnEndpoint({ compare: compareEC2 })),
@@ -158,9 +134,9 @@ module.exports = pipe([
       type: "LaunchTemplate",
       Client: EC2LaunchTemplate,
       compare: compareEC2({
-        filterTarget: () => pipe([omit(["LaunchTemplateData"])]),
+        filterTarget: () => pipe(omit(["LaunchTemplateData"])),
         filterLive: () =>
-          pipe([
+          pipe(
             omit([
               "LaunchTemplateId",
               "VersionNumber",
@@ -170,17 +146,17 @@ module.exports = pipe([
               "DefaultVersionNumber",
               "LatestVersionNumber",
               "LaunchTemplateData", //TODO
-            ]),
-          ]),
+            ])
+          ),
       }),
       propertiesDefault: {
         LaunchTemplateData: { EbsOptimized: false },
       },
       filterLive: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           pick(["LaunchTemplateData"]),
           assign({
-            LaunchTemplateData: pipe([
+            LaunchTemplateData: pipe(
               get("LaunchTemplateData"),
               omitIfEmpty([
                 "BlockDeviceMappings",
@@ -199,66 +175,72 @@ module.exports = pipe([
               when(
                 get("NetworkInterfaces"),
                 assign({
-                  NetworkInterfaces: pipe([
+                  NetworkInterfaces: pipe(
                     get("NetworkInterfaces"),
                     map(
-                      pipe([
-                        assign({
-                          Groups: pipe([
-                            get("Groups"),
-                            map(
-                              pipe([
+                      pipe(
+                        when(
+                          get("Groups"),
+                          assign({
+                            Groups: pipe(
+                              get("Groups"),
+                              map(
                                 replaceWithName({
                                   groupType: "EC2::SecurityGroup",
                                   path: "id",
                                   providerConfig,
                                   lives,
-                                }),
-                              ])
+                                })
+                              )
                             ),
-                          ]),
-                          SubnetId: pipe([
-                            get("SubnetId"),
-                            replaceWithName({
-                              groupType: "EC2::Subnet",
-                              path: "id",
-                              providerConfig,
-                              lives,
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
+                          })
+                        ),
+                        when(
+                          get("SubnetId"),
+                          assign({
+                            SubnetId: pipe(
+                              get("SubnetId"),
+                              replaceWithName({
+                                groupType: "EC2::Subnet",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
+                            ),
+                          })
+                        )
+                      )
+                    )
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
       dependencies: {
         subnets: {
           type: "Subnet",
           group: "EC2",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.NetworkInterfaces", []),
-              pluck("SubnetId"),
-            ]),
+              pluck("SubnetId")
+            ),
         },
         keyPair: {
           type: "KeyPair",
           group: "EC2",
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.KeyName"),
               lives.getByName({
                 type: "KeyPair",
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
+              get("id")
+            ),
         },
         iamInstanceProfile: {
           type: "InstanceProfile",
@@ -267,11 +249,11 @@ module.exports = pipe([
             ({ lives, config }) =>
             (live) =>
               [
-                pipe([
+                pipe(
                   () => live,
-                  get("LaunchTemplateData.IamInstanceProfile.Arn"),
-                ])(),
-                pipe([
+                  get("LaunchTemplateData.IamInstanceProfile.Arn")
+                )(),
+                pipe(
                   () => live,
                   get("LaunchTemplateData.IamInstanceProfile.Name"),
                   lives.getByName({
@@ -279,8 +261,8 @@ module.exports = pipe([
                     group: "IAM",
                     providerName: config.providerName,
                   }),
-                  get("id"),
-                ])(),
+                  get("id")
+                )(),
               ],
         },
         securityGroups: {
@@ -288,34 +270,34 @@ module.exports = pipe([
           group: "EC2",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
-              fork({
+            pipe(
+              all({
                 fromMain: get("LaunchTemplateData.SecurityGroupIds"),
-                fromInterfaces: pipe([
+                fromInterfaces: pipe(
                   get("LaunchTemplateData.NetworkInterfaces"),
                   pluck("Groups"),
-                  flatten,
-                ]),
+                  flatten
+                ),
               }),
               ({ fromMain = [], fromInterfaces = [] }) => [
                 ...fromMain,
                 ...fromInterfaces,
-              ],
-            ]),
+              ]
+            ),
         },
         placementGroup: {
           type: "PlacementGroup",
           group: "EC2",
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.Placement.GroupName"),
               lives.getByName({
                 type: "PlacementGroup",
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
+              get("id")
+            ),
         },
       },
     },
@@ -326,14 +308,14 @@ module.exports = pipe([
       type: "NetworkAcl",
       Client: EC2NetworkAcl,
       listOnly: true,
-      ignoreResource: () => pipe([() => true]),
+      ignoreResource: () => pipe(() => true),
       dependencies: {
         vpc: { type: "Vpc", group: "EC2", dependencyId: () => get("VpcId") },
         subnets: {
           type: "Subnet",
           group: "EC2",
           excludeDefaultDependencies: true,
-          dependencyIds: () => pipe([get("Associations"), pluck("SubnetId")]),
+          dependencyIds: () => pipe(get("Associations"), pluck("SubnetId")),
         },
       },
     },
@@ -394,5 +376,5 @@ module.exports = pipe([
     createAwsService(EC2VpnGatewayAttachment({ compare: compareEC2 })),
     createAwsService(EC2VpnGatewayRoutePropagation({ compare: compareEC2 })),
   ],
-  map(defaultsDeep({ group: GROUP, compare: compareEC2({}), isOurMinion })),
-]);
+  map(defaultsDeep({ group: GROUP, compare: compareEC2({}), isOurMinion }))
+);

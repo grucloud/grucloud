@@ -1,53 +1,62 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, assign, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DocDBCommon");
+import { Tagger, assignTags } from "./DocDBCommon.js";
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("DBClusterParameterGroupName"),
-  callProp("startsWith", "default."),
-]);
+  callProp("startsWith", "default.")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterParameterGroupArn"),
     tap((DBClusterParameterGroupArn) => {
       assert(DBClusterParameterGroupArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterParameterGroupName }) => {
     assert(DBClusterParameterGroupName);
   }),
-  pick(["DBClusterParameterGroupName"]),
-]);
+  pick(["DBClusterParameterGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      Parameters: pipe([
+      Parameters: pipe(
         pickId,
         defaultsDeep({ Source: "user" }),
         endpoint().describeDBClusterParameters,
         get("Parameters"),
-        map(pick(["ParameterName", "ParameterValue", "ApplyMethod"])),
-      ]),
-    }),
-  ]);
+        map(pick(["ParameterName", "ParameterValue", "ApplyMethod"]))
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-exports.DocDBDBClusterParameterGroup = () => ({
+export const DocDBDBClusterParameterGroup = () => ({
   type: "DBClusterParameterGroup",
   package: "docdb",
   client: "DocDB",
@@ -56,26 +65,26 @@ exports.DocDBDBClusterParameterGroup = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBParameterGroupNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBClusterParameterGroup-property
   getById: {
@@ -88,29 +97,29 @@ exports.DocDBDBClusterParameterGroup = () => ({
   getList: {
     method: "describeDBClusterParameterGroups",
     getParam: "DBClusterParameterGroups",
-    filterResource: pipe([not(isDefaultParameterGroup)]),
+    filterResource: pipe(not(isDefaultParameterGroup)),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createDBClusterParameterGroup-property
   create: {
     method: "createDBClusterParameterGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
       ({ name, payload, programOptions, endpoint, config }) =>
       ({}) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(endpoint);
             assert(payload);
           }),
           () => payload,
-          endpoint().modifyDBClusterParameterGroup,
-        ])(),
+          endpoint().modifyDBClusterParameterGroup
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#modifyDBClusterParameterGroup-property
   update: {
     method: "modifyDBClusterParameterGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBClusterParameterGroup-property
   destroy: {
@@ -118,10 +127,12 @@ exports.DocDBDBClusterParameterGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -129,10 +140,10 @@ exports.DocDBDBClusterParameterGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -5,18 +5,13 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "test": "mocha",
+    "test": "node test/iac.mock.test.js",
     "e2e": "gc d -a -f && gc run --onDestroyed && gc d -a && gc l && gc a -f && gc a && gc run --onDeployed && gc d -f && gc d && gc l"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-mock": "^1.10.22",
-    "url-join": "4.0.1"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0",
-    "mocha-junit-reporter": "2.2.0"
+    "@grucloud/provider-mock": "^13.2.5"
   }
 }

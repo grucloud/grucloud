@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
+import assert from "node:assert";
+import { assign, get, objOf, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tag",
   methodUnTagResource: "untag",
   ResourceArn: "Arn",
@@ -11,10 +11,10 @@ exports.Tagger = createTagger({
   UnTagsKey: "Keys",
 });
 
-exports.assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+export const assignTags = ({ endpoint, buildArn }) =>
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         tap((Arn) => {
           assert(Arn);
         }),
@@ -22,9 +22,9 @@ exports.assignTags = ({ endpoint, buildArn }) =>
         tap((Arn) => {
           assert(Arn);
         }),
-        (Arn) => ({ Arn }),
+        objOf("Arn"),
         endpoint().getTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

@@ -1,13 +1,19 @@
-const { MockServer } = require("./MockServer");
-const logger = require("./logger")({ prefix: "MockServer" });
-const config = require("./config")();
+import { pipe, tryCatch } from "riocuru";
+import { MockServer } from "./MockServer.js";
+import Logger from "./logger.js";
+const logger = Logger({ prefix: "MockServer" });
+import Config from "./config.js";
+const config = Config();
 
 const mockServer = MockServer(config);
-mockServer
-  .start()
-  .then(() => {
-    logger.info(`Mock server started on port ${config.port}`);
-  })
-  .catch((error) => {
+tryCatch(
+  pipe(
+    () => mockServer.start(),
+    () => {
+      logger.info(`Mock server started on port ${config.port}`);
+    }
+  ),
+  (error) => {
     console.log(error);
-  });
+  }
+)();

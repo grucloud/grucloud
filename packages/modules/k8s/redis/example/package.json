@@ -7,7 +7,7 @@
   "scripts": {
     "graph-target": "gc graph --title 'Redis Module'",
     "graph-live": "gc list --graph",
-    "test": "mocha",
+    "test": "node test/iac.test.js",
     "e2e": "gc d -f && gc d && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o"
   },
   "author": "",
@@ -15,10 +15,6 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-redis": "^13.2.5",
-    "@grucloud/provider-k8s": "^13.2.5",
-    "rubico": "1.9.6"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
+    "@grucloud/provider-k8s": "^13.2.5"
   }
 }

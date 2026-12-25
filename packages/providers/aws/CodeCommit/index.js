@@ -1,1 +1,1 @@
-module.exports = require("./CodeCommitSpec");
+export { default } from "./CodeCommitSpec.js";

@@ -1,25 +1,25 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { callProp, when, append } = require("rubico/x");
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import { append, callProp, pipe, tap, when } from "riocuru";
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.createRoute53 = () => createEndpoint("route-53", "Route53");
+export const createRoute53 = () =>
+  createEndpoint({ packageName: "route-53", entryPoint: "Route53" });
 
-exports.hostedZoneIdToResourceId = callProp("replace", "/hostedzone/", "");
+export const hostedZoneIdToResourceId = callProp("replace", "/hostedzone/", "");
 
-exports.buildRecordName = ({ Name, Type, SetIdentifier }) =>
-  pipe([
+export const buildRecordName = ({ Name, Type, SetIdentifier }) =>
+  pipe(
     tap(() => {
       assert(Name);
       assert(Type);
     }),
     () => `record::${Type}::${Name}`,
-    when(() => SetIdentifier, append(`::${SetIdentifier}`)),
-  ])();
+    when(() => SetIdentifier, append(`::${SetIdentifier}`))
+  )();
 
 //TODO ResourceType
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "changeTagsForResource",
   methodUnTagResource: "changeTagsForResource",
   ResourceArn: "ResourceId",
@@ -28,21 +28,21 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#changeTagsForResource-property
-exports.tagResource =
+export const tagResource =
   ({ ResourceType }) =>
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       (AddTags) => ({ ResourceId: id, AddTags, ResourceType }),
-      endpoint().changeTagsForResource,
-    ]);
+      endpoint().changeTagsForResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#changeTagsForResource-property
-exports.untagResource =
+export const untagResource =
   ({ ResourceType }) =>
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       (RemoveTagKeys) => ({ ResourceId: id, RemoveTagKeys, ResourceType }),
-      endpoint().changeTagsForResource,
-    ]);
+      endpoint().changeTagsForResource
+    );

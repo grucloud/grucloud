@@ -53,7 +53,7 @@ exports.createResources = () => [
 
 ## Code Examples
 
-- [systems-manager-automation-to-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/systems-manager-automation-to-lambda)
+- [systems-manager-automation-to-lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/SSM/systems-manager-automation-to-lambda)
 
 ## Properties
 

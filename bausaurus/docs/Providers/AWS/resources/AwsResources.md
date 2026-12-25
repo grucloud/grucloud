@@ -2,7 +2,7 @@
 id: ResourcesList
 title: Resources List
 ---
-List of 810 resources in 166 services for provider aws:
+List of 785 resources in 157 services for provider aws:
 
 * AccessAnalyzer: 
 [Analyzer](./AccessAnalyzer/Analyzer.md), [ArchiveRule](./AccessAnalyzer/ArchiveRule.md)
@@ -28,8 +28,6 @@ List of 810 resources in 166 services for provider aws:
 [Policy](./ApplicationAutoScaling/Policy.md), [Target](./ApplicationAutoScaling/Target.md)
 * ApplicationInsights: 
 [Application](./ApplicationInsights/Application.md)
-* AppMesh: 
-[GatewayRoute](./AppMesh/GatewayRoute.md), [Mesh](./AppMesh/Mesh.md), [Route](./AppMesh/Route.md), [VirtualGateway](./AppMesh/VirtualGateway.md), [VirtualNode](./AppMesh/VirtualNode.md), [VirtualRouter](./AppMesh/VirtualRouter.md), [VirtualService](./AppMesh/VirtualService.md)
 * AppRunner: 
 [AutoScalingConfiguration](./AppRunner/AutoScalingConfiguration.md), [CustomDomain](./AppRunner/CustomDomain.md), [Connection](./AppRunner/Connection.md), [ObservabilityConfiguration](./AppRunner/ObservabilityConfiguration.md), [Service](./AppRunner/Service.md), [VpcConnector](./AppRunner/VpcConnector.md), [VpcIngressConnection](./AppRunner/VpcIngressConnection.md)
 * AppStream: 
@@ -52,8 +50,6 @@ List of 810 resources in 166 services for provider aws:
 [ComputeEnvironment](./Batch/ComputeEnvironment.md), [JobDefinition](./Batch/JobDefinition.md), [JobQueue](./Batch/JobQueue.md), [SchedulingPolicy](./Batch/SchedulingPolicy.md)
 * Budgets: 
 [Budget](./Budgets/Budget.md)
-* Cloud9: 
-[Environment](./Cloud9/Environment.md), [EnvironmentMembership](./Cloud9/EnvironmentMembership.md)
 * CloudFormation: 
 [Stack](./CloudFormation/Stack.md), [StackSet](./CloudFormation/StackSet.md), [Type](./CloudFormation/Type.md)
 * CloudFront: 
@@ -76,12 +72,8 @@ List of 810 resources in 166 services for provider aws:
 [ApprovalRuleTemplate](./CodeCommit/ApprovalRuleTemplate.md), [ApprovalRuleTemplateAssociation](./CodeCommit/ApprovalRuleTemplateAssociation.md), [Repository](./CodeCommit/Repository.md), [RepositoryTriggers](./CodeCommit/RepositoryTriggers.md)
 * CodeDeploy: 
 [Application](./CodeDeploy/Application.md), [DeploymentConfig](./CodeDeploy/DeploymentConfig.md), [DeploymentGroup](./CodeDeploy/DeploymentGroup.md)
-* CodeGuruReviewer: 
-[RepositoryAssociation](./CodeGuruReviewer/RepositoryAssociation.md)
 * CodePipeline: 
 [CustomActionType](./CodePipeline/CustomActionType.md), [Pipeline](./CodePipeline/Pipeline.md), [Webhook](./CodePipeline/Webhook.md)
-* CodeStar: 
-[Project](./CodeStar/Project.md)
 * CodeStarConnections: 
 [Connection](./CodeStarConnections/Connection.md)
 * CodeStarNotifications: 
@@ -98,8 +90,6 @@ List of 810 resources in 166 services for provider aws:
 [Control](./ControlTower/Control.md)
 * CostExplorer: 
 [AnomalyMonitor](./CostExplorer/AnomalyMonitor.md), [AnomalySubscription](./CostExplorer/AnomalySubscription.md), [CostAllocationTag](./CostExplorer/CostAllocationTag.md), [CostCategory](./CostExplorer/CostCategory.md)
-* CUR: 
-[ReportDefinition](./CUR/ReportDefinition.md)
 * DataSync: 
 [LocationEfs](./DataSync/LocationEfs.md), [LocationFsxLustre](./DataSync/LocationFsxLustre.md), [LocationFsxOpenZfs](./DataSync/LocationFsxOpenZfs.md), [LocationFsxWindows](./DataSync/LocationFsxWindows.md), [LocationS3](./DataSync/LocationS3.md), [Task](./DataSync/Task.md)
 * DAX: 
@@ -142,8 +132,6 @@ List of 810 resources in 166 services for provider aws:
 [Application](./EMRServerless/Application.md)
 * EventBridge: 
 [Endpoint](./EventBridge/Endpoint.md)
-* Evidently: 
-[Experiment](./Evidently/Experiment.md), [Feature](./Evidently/Feature.md), [Launch](./Evidently/Launch.md), [Project](./Evidently/Project.md), [Segment](./Evidently/Segment.md)
 * Firehose: 
 [DeliveryStream](./Firehose/DeliveryStream.md)
 * Fis: 
@@ -238,12 +226,8 @@ List of 810 resources in 166 services for provider aws:
 [Account](./Organisations/Account.md), [Policy](./Organisations/Policy.md), [PolicyAttachment](./Organisations/PolicyAttachment.md), [Organisation](./Organisations/Organisation.md), [OrganisationalUnit](./Organisations/OrganisationalUnit.md), [Root](./Organisations/Root.md)
 * OSIS: 
 [Pipeline](./OSIS/Pipeline.md)
-* Pinpoint: 
-[App](./Pinpoint/App.md), [EmailChannel](./Pinpoint/EmailChannel.md), [EventStream](./Pinpoint/EventStream.md)
 * Pipes: 
 [Pipe](./Pipes/Pipe.md)
-* QLDB: 
-[Ledger](./QLDB/Ledger.md), [Stream](./QLDB/Stream.md)
 * QuickSight: 
 [AccountSubscription](./QuickSight/AccountSubscription.md), [Analysis](./QuickSight/Analysis.md), [Dashboard](./QuickSight/Dashboard.md), [DataSet](./QuickSight/DataSet.md), [DataSource](./QuickSight/DataSource.md), [Folder](./QuickSight/Folder.md), [FolderMembership](./QuickSight/FolderMembership.md), [IAMPolicyAssignment](./QuickSight/IAMPolicyAssignment.md), [Ingestion](./QuickSight/Ingestion.md), [Group](./QuickSight/Group.md), [GroupMembership](./QuickSight/GroupMembership.md), [RefreshSchedule](./QuickSight/RefreshSchedule.md), [Template](./QuickSight/Template.md), [TemplateAlias](./QuickSight/TemplateAlias.md), [Theme](./QuickSight/Theme.md), [User](./QuickSight/User.md), [VPCConnection](./QuickSight/VPCConnection.md)
 * RAM: 
@@ -283,7 +267,7 @@ List of 810 resources in 166 services for provider aws:
 * S3Control: 
 [AccessPoint](./S3Control/AccessPoint.md), [MultiRegionAccessPoint](./S3Control/MultiRegionAccessPoint.md), [ObjectLambdaAccessPoint](./S3Control/ObjectLambdaAccessPoint.md), [StorageLensConfiguration](./S3Control/StorageLensConfiguration.md)
 * SageMaker: 
-[App](./SageMaker/App.md), [AppImageConfig](./SageMaker/AppImageConfig.md), [CodeRepository](./SageMaker/CodeRepository.md), [Device](./SageMaker/Device.md), [DeviceFleet](./SageMaker/DeviceFleet.md), [DataQualityJobDefinition](./SageMaker/DataQualityJobDefinition.md), [Domain](./SageMaker/Domain.md), [Endpoint](./SageMaker/Endpoint.md), [EndpointConfig](./SageMaker/EndpointConfig.md), [FeatureGroup](./SageMaker/FeatureGroup.md), [FlowDefinition](./SageMaker/FlowDefinition.md), [HumanTaskUi](./SageMaker/HumanTaskUi.md), [Image](./SageMaker/Image.md), [ImageVersion](./SageMaker/ImageVersion.md), [Model](./SageMaker/Model.md), [ModelPackageGroup](./SageMaker/ModelPackageGroup.md), [ModelPackageGroupPolicy](./SageMaker/ModelPackageGroupPolicy.md), [MonitoringSchedule](./SageMaker/MonitoringSchedule.md), [NotebookInstance](./SageMaker/NotebookInstance.md), [NotebookInstanceLifecycleConfig](./SageMaker/NotebookInstanceLifecycleConfig.md), [Project](./SageMaker/Project.md), [ServiceCatalogPortfolio](./SageMaker/ServiceCatalogPortfolio.md), [Space](./SageMaker/Space.md), [StudioLifecycleConfig](./SageMaker/StudioLifecycleConfig.md), [UserProfile](./SageMaker/UserProfile.md), [Workforce](./SageMaker/Workforce.md), [Workteam](./SageMaker/Workteam.md)
+[App](./SageMaker/App.md), [AppImageConfig](./SageMaker/AppImageConfig.md), [CodeRepository](./SageMaker/CodeRepository.md), [DeviceFleet](./SageMaker/DeviceFleet.md), [DataQualityJobDefinition](./SageMaker/DataQualityJobDefinition.md), [Domain](./SageMaker/Domain.md), [Endpoint](./SageMaker/Endpoint.md), [EndpointConfig](./SageMaker/EndpointConfig.md), [FeatureGroup](./SageMaker/FeatureGroup.md), [FlowDefinition](./SageMaker/FlowDefinition.md), [HumanTaskUi](./SageMaker/HumanTaskUi.md), [Image](./SageMaker/Image.md), [ImageVersion](./SageMaker/ImageVersion.md), [Model](./SageMaker/Model.md), [ModelPackageGroup](./SageMaker/ModelPackageGroup.md), [ModelPackageGroupPolicy](./SageMaker/ModelPackageGroupPolicy.md), [MonitoringSchedule](./SageMaker/MonitoringSchedule.md), [NotebookInstance](./SageMaker/NotebookInstance.md), [NotebookInstanceLifecycleConfig](./SageMaker/NotebookInstanceLifecycleConfig.md), [Project](./SageMaker/Project.md), [ServiceCatalogPortfolio](./SageMaker/ServiceCatalogPortfolio.md), [Space](./SageMaker/Space.md), [StudioLifecycleConfig](./SageMaker/StudioLifecycleConfig.md), [UserProfile](./SageMaker/UserProfile.md), [Workforce](./SageMaker/Workforce.md), [Workteam](./SageMaker/Workteam.md)
 * Scheduler: 
 [Schedule](./Scheduler/Schedule.md), [ScheduleGroup](./Scheduler/ScheduleGroup.md)
 * Schemas: 
@@ -322,8 +306,6 @@ List of 810 resources in 166 services for provider aws:
 [Cache](./StorageGateway/Cache.md), [Gateway](./StorageGateway/Gateway.md), [TapePool](./StorageGateway/TapePool.md), [Volume](./StorageGateway/Volume.md)
 * Synthetics: 
 [Canary](./Synthetics/Canary.md), [Group](./Synthetics/Group.md)
-* TimestreamWrite: 
-[Database](./TimestreamWrite/Database.md), [Table](./TimestreamWrite/Table.md)
 * Transfer: 
 [Access](./Transfer/Access.md), [Server](./Transfer/Server.md), [User](./Transfer/User.md), [Workflow](./Transfer/Workflow.md)
 * VpcLattice: 

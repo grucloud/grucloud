@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { when, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, get, identity, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./LicenseManagerCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./LicenseManagerCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GrantArn }) => {
     assert(GrantArn);
   }),
-  pick(["GrantArn"]),
-]);
+  pick(["GrantArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
-exports.LicenseManagerGrantAccepter = () => ({
+export const LicenseManagerGrantAccepter = () => ({
   type: "GrantAccepter",
   package: "license-manager",
   client: "LicenseManager",
@@ -39,26 +38,26 @@ exports.LicenseManagerGrantAccepter = () => ({
     "GrantedOperations",
   ],
   inferName: ({ dependenciesSpec: {} }) =>
-    pipe([
+    pipe(
       get("GrantName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GrantName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GrantArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   cannotBeDeleted,
   dependencies: {
@@ -67,24 +66,24 @@ exports.LicenseManagerGrantAccepter = () => ({
       group: "LicenseManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GrantArn"),
           tap((GrantArn) => {
             assert(GrantArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#listReceivedGrants-property
   getById: {
     method: "listReceivedGrants",
     getField: "Grants",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ GrantArn }) => {
         assert(GrantArn);
       }),
-      ({ GrantArn }) => ({ GrantArns: [GrantArn] }),
-    ]),
+      ({ GrantArn }) => ({ GrantArns: [GrantArn] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#listReceivedGrants-property
@@ -96,7 +95,7 @@ exports.LicenseManagerGrantAccepter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#acceptGrant-property
   create: {
     method: "acceptGrant",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // TODO update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#rejectGrant-property
@@ -112,11 +111,8 @@ exports.LicenseManagerGrantAccepter = () => ({
     dependencies: { grant },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      when(
-        () => grant,
-        assign({ GrantArn: () => getField(grant, "GrantArn") })
-      ),
-    ])(),
+      when(() => grant, assign({ GrantArn: () => getField(grant, "GrantArn") }))
+    )(),
 });

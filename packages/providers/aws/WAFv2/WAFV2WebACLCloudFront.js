@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { createModelWebAcls } = require("./WAFV2Common");
+import assert from "node:assert";
+import { get, pipe, tap } from "riocuru";
+import { createModelWebAcls } from "./WAFV2Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2WebACLCloudFront = ({ compare }) =>
+export const WAFV2WebACLCloudFront = ({ compare }) =>
   createModelWebAcls({
     compare,
     type: "WebACLCloudFront",

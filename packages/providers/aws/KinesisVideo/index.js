@@ -1,1 +1,1 @@
-module.exports = require("./KinesisVideoSpec");
+export { default } from "./KinesisVideoSpec.js";

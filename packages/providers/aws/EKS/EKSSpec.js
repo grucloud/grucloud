@@ -1,23 +1,22 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { EKSAddon } = require("./EKSAddon");
-const { EKSCluster } = require("./EKSCluster");
-const { EKSFargateProfile } = require("./EKSFargateProfile");
-const { EKSIdentityProviderConfig } = require("./EKSIdentityProviderConfig");
-const { EKSNodeGroup } = require("./EKSNodeGroup");
+import { EKSAddon } from "./EKSAddon.js";
+import { EKSCluster } from "./EKSCluster.js";
+import { EKSFargateProfile } from "./EKSFargateProfile.js";
+import { EKSIdentityProviderConfig } from "./EKSIdentityProviderConfig.js";
+import { EKSNodeGroup } from "./EKSNodeGroup.js";
 
 const GROUP = "EKS";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     EKSAddon({ compare }),
     EKSCluster({ compare }),
@@ -26,13 +25,13 @@ module.exports = pipe([
     EKSNodeGroup({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

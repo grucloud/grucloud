@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project Gcp Iam Binding
-skinparam monochrome true
-+ Infra
-++ google
-+++ iam
-++++ Binding (1)
-++++ ServiceAccount (1)
-@endmindmap

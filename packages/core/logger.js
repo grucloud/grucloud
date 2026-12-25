@@ -1,19 +1,14 @@
-const LoggerBrowser = ({ prefix }) => {
-  return {
-    logger: { end: () => {} },
-    error: (...args) => console.error(`${prefix.padEnd(12, " ")} ${args}`),
-    info: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),
-    debug: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),
-  };
-};
+import { pipe, switchCase } from "riocuru";
+import createLoggerNode from "./loggerNode.js";
 
-const isBrowser = () => typeof window !== `undefined`;
+const LoggerBrowser = ({ prefix }) => ({
+  error: (...args) => console.error(`${prefix.padEnd(12, " ")} ${args}`),
+  info: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),
+  debug: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),
+});
 
-module.exports = ({ prefix = "" }) => {
-  if (isBrowser()) {
-    return LoggerBrowser({ prefix });
-  } else {
-    //return LoggerBrowser({ prefix });
-    return require("./loggerNode")({ prefix });
-  }
-};
+const isBrowser = () => "window" in globalThis;
+
+const logger = ({ prefix = "" }) =>
+  pipe({ prefix }, switchCase(isBrowser, LoggerBrowser, createLoggerNode));
+export default logger;

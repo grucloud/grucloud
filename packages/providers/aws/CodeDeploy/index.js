@@ -1,1 +1,1 @@
-module.exports = require("./CodeDeploySpec");
+export { default } from "./CodeDeploySpec.js";

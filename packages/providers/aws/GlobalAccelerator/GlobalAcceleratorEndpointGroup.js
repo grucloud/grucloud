@@ -1,30 +1,42 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign, switchCase } = require("rubico");
-const { defaultsDeep, append, pluck, callProp, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["EndpointGroupArn"]),
   tap(({ EndpointGroupArn }) => {
     assert(EndpointGroupArn);
-  }),
-]);
+  })
+);
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap(({ EndpointDescriptions }) => {
       assert(EndpointDescriptions);
     }),
     ({ EndpointDescriptions, ...other }) => ({
       EndpointConfigurations: EndpointDescriptions,
       ...other,
-    }),
-  ]);
+    })
+  );
 
-exports.GlobalAcceleratorEndpointGroup = () => ({
+export const GlobalAcceleratorEndpointGroup = () => ({
   type: "EndpointGroup",
   package: "global-accelerator",
   client: "GlobalAccelerator",
@@ -33,17 +45,17 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
   inferName:
     ({ dependenciesSpec: { listener } }) =>
     ({ EndpointGroupRegion }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(listener);
           assert(EndpointGroupRegion);
         }),
-        () => `${listener}::${EndpointGroupRegion}`,
-      ])(),
+        () => `${listener}::${EndpointGroupRegion}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.EndpointGroupRegion);
         }),
@@ -58,9 +70,9 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.EndpointGroupRegion}`),
-      ])(),
-  findId: () => pipe([get("EndpointGroupArn")]),
+        append(`::${live.EndpointGroupRegion}`)
+      )(),
+  findId: () => pipe(get("EndpointGroupArn")),
   propertiesDefault: {
     HealthCheckIntervalSeconds: 30,
     ThresholdCount: 3,
@@ -79,45 +91,45 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
       group: "GlobalAccelerator",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ListenerArn"),
           tap((ListenerArn) => {
             assert(ListenerArn);
-          }),
-        ]),
+          })
+        ),
     },
     ec2Instances: {
       type: "Instance",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("EndpointConfigurations"), pluck("EndpointId")]),
+        pipe(get("EndpointConfigurations"), pluck("EndpointId")),
     },
     eips: {
       type: "ElasticIpAddress",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("EndpointConfigurations"), pluck("EndpointId")]),
+        pipe(get("EndpointConfigurations"), pluck("EndpointId")),
     },
     loadBalancers: {
       type: "LoadBalancer",
       group: "ElasticLoadBalancingV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("EndpointConfigurations"), pluck("EndpointId")]),
+        pipe(get("EndpointConfigurations"), pluck("EndpointId")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        EndpointConfigurations: pipe([
+        EndpointConfigurations: pipe(
           get("EndpointConfigurations"),
           map(
             assign({
-              EndpointId: pipe([
+              EndpointId: pipe(
                 get("EndpointId"),
-                switchCase([
+                switchCase(
                   callProp("startsWith", "arn:aws:elasticloadbalancing"),
                   replaceWithName({
                     groupType: "ElasticLoadBalancingV2::LoadBalancer",
@@ -139,14 +151,14 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
                     providerConfig,
                     lives,
                   }),
-                  identity,
-                ]),
-              ]),
+                  identity
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#describeEndpointGroup-property
   getById: {
@@ -158,16 +170,16 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#createEndpointGroup-property
   create: {
     method: "createEndpointGroup",
-    pickCreated: ({ payload }) => pipe([get("EndpointGroup")]),
+    pickCreated: ({ payload }) => pipe(get("EndpointGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateEndpointGroup-property
   update: {
     method: "updateEndpointGroup",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        defaultsDeep({ EndpointGroupArn: live.EndpointGroupArn }),
-      ])(),
+        defaultsDeep({ EndpointGroupArn: live.EndpointGroupArn })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteEndpointGroup-property
   destroy: {
@@ -176,37 +188,37 @@ exports.GlobalAcceleratorEndpointGroup = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listEndpointGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Listener", group: "GlobalAccelerator" },
-          pickKey: pipe([pick(["ListenerArn"])]),
-          method: "listEndpointGroups",
-          getParam: "EndpointGroups",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-              }),
-              defaultsDeep({
-                ListenerArn: parent.ListenerArn,
-                AcceleratorName: parent.AcceleratorName,
-              }),
-              decorate(),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Listener", group: "GlobalAccelerator" },
+        pickKey: pipe(pick(["ListenerArn"])),
+        method: "listEndpointGroups",
+        getParam: "EndpointGroups",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent);
+            }),
+            defaultsDeep({
+              ListenerArn: parent.ListenerArn,
+              AcceleratorName: parent.AcceleratorName,
+            }),
+            decorate()
+          ),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: { listener },
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ListenerArn: getField(listener, "ListenerArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("NetworkInsightsAnalysisId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2NetworkInsightsAnalysis = () => ({
+export const EC2NetworkInsightsAnalysis = () => ({
   type: "NetworkInsightsAnalysis",
   package: "ec2",
   client: "EC2",
@@ -52,14 +51,14 @@ exports.EC2NetworkInsightsAnalysis = () => ({
   getById: {
     method: "describeNetworkInsightsAnalyses",
     getField: "NetworkInsightsAnalyses",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ NetworkInsightsAnalysisId }) => {
         assert(NetworkInsightsAnalysisId);
       }),
       ({ NetworkInsightsAnalysisId }) => ({
         NetworkInsightsAnalysisIds: [NetworkInsightsAnalysisId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeNetworkInsightsAnalyses-property
@@ -71,13 +70,13 @@ exports.EC2NetworkInsightsAnalysis = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkInsightsAnalysis-property
   create: {
     method: "createNetworkInsightsAnalysis",
-    pickCreated: ({ payload }) => pipe([get("NetworkInsightsAnalysis")]),
+    pickCreated: ({ payload }) => pipe(get("NetworkInsightsAnalysis")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteNetworkInsightsAnalysis-property
   destroy: {
     method: "deleteNetworkInsightsAnalysis",
-    pickId: pipe([pick(["NetworkInsightsAnalysisId"])]),
+    pickId: pipe(pick(["NetworkInsightsAnalysisId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -88,7 +87,7 @@ exports.EC2NetworkInsightsAnalysis = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -97,6 +96,6 @@ exports.EC2NetworkInsightsAnalysis = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

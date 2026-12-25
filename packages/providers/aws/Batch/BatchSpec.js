@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { BatchComputeEnvironment } = require("./BatchComputeEnvironment");
-const { BatchJobDefinition } = require("./BatchJobDefinition");
-const { BatchJobQueue } = require("./BatchJobQueue");
-const { BatchSchedulingPolicy } = require("./BatchSchedulingPolicy");
+import { BatchComputeEnvironment } from "./BatchComputeEnvironment.js";
+import { BatchJobDefinition } from "./BatchJobDefinition.js";
+import { BatchJobQueue } from "./BatchJobQueue.js";
+import { BatchSchedulingPolicy } from "./BatchSchedulingPolicy.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     BatchComputeEnvironment({}),
     BatchJobDefinition({}),
@@ -22,13 +21,13 @@ module.exports = pipe([
     BatchSchedulingPolicy({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "Batch",
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

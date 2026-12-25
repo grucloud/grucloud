@@ -1,79 +1,78 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ imageBuildVersionArn: arn }),
-]);
+  ({ arn }) => ({ imageBuildVersionArn: arn })
+);
 
 const putImagePolicy = ({ endpoint }) =>
-  pipe([
-    ({ arn, policy }) => ({ imageArn: arn, policy }),
-    endpoint().putImagePolicy,
-  ]);
+  pipe(
+    all({ imageArn: get("arn"), policy: get("policy") }),
+    endpoint().putImagePolicy
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     (live) =>
       tryCatch(
-        pipe([
+        pipe(
           () => ({ imageArn: live.arn }),
           endpoint().getImagePolicy,
           get("policy"),
           JSON.parse,
-          (policy) => ({ ...live, policy }),
-        ]),
+          (policy) => ({ ...live, policy })
+        ),
         () => live
-      )(),
-  ]);
+      )()
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderImage = () => ({
+export const ImagebuilderImage = () => ({
   type: "Image",
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "owner",
     "arn",
@@ -86,24 +85,24 @@ exports.ImagebuilderImage = () => ({
     containerRecipe: {
       type: "ContainerRecipe",
       group: "Imagebuilder",
-      dependencyId: ({ lives, config }) => pipe([get("containerRecipeArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("containerRecipeArn")),
     },
     distributionConfiguration: {
       type: "DistributionConfiguration",
       group: "Imagebuilder",
       dependencyId: ({ lives, config }) =>
-        pipe([get("distributionConfigurationArn")]),
+        pipe(get("distributionConfigurationArn")),
     },
     imageRecipe: {
       type: "ImageRecipe",
       group: "Imagebuilder",
-      dependencyId: ({ lives, config }) => pipe([get("imageRecipeArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("imageRecipeArn")),
     },
     infrastructureConfiguration: {
       type: "InfrastructureConfiguration",
       group: "Imagebuilder",
       dependencyId: ({ lives, config }) =>
-        pipe([get("infrastructureConfigurationArn")]),
+        pipe(get("infrastructureConfigurationArn")),
     },
   },
   ignoreErrorCodes: [
@@ -111,11 +110,11 @@ exports.ImagebuilderImage = () => ({
     "InvalidParameterValueException",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getImage-property
   getById: {
     method: "getImage",
@@ -127,20 +126,20 @@ exports.ImagebuilderImage = () => ({
   getList: {
     method: "listImages",
     getParam: "imageSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createImage-property
   create: {
     method: "createImage",
     pickCreated: ({ payload }) =>
-      pipe([({ imageBuildVersionArn }) => ({ arn: imageBuildVersionArn })]),
+      pipe(({ imageBuildVersionArn }) => ({ arn: imageBuildVersionArn })),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
-          tap.if(get("policy"), pipe([putImagePolicy({ endpoint, live })])),
-        ])(),
+          tap.if(get("policy"), pipe(putImagePolicy({ endpoint, live })))
+        )(),
   },
   // No Update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteImage-property
@@ -149,10 +148,12 @@ exports.ImagebuilderImage = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -165,7 +166,7 @@ exports.ImagebuilderImage = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(infrastructureConfiguration);
       }),
@@ -193,6 +194,6 @@ exports.ImagebuilderImage = () => ({
       when(
         () => imageRecipe,
         defaultsDeep({ imageRecipeArn: getField(imageRecipe, "arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,40 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./QuickSightCommon");
+import { Tagger, assignTags } from "./QuickSightCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DashboardId, AwsAccountId }) => {
     assert(DashboardId);
     assert(AwsAccountId);
   }),
-  pick(["DashboardId", "AwsAccountId"]),
-]);
+  pick(["DashboardId", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     defaultsDeep({ AwsAccountId: config.accountId() }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightDashboard = () => ({
+export const QuickSightDashboard = () => ({
   type: "Dashboard",
   package: "quicksight",
   client: "QuickSight",
@@ -51,26 +50,26 @@ exports.QuickSightDashboard = () => ({
     "AwsAccountId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DashboardId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "UnsupportedUserEditionException",
@@ -85,17 +84,17 @@ exports.QuickSightDashboard = () => ({
     secretsManagerSecret: {
       type: "Secret",
       group: "SecretsManager",
-      dependencyId: ({ lives, config }) => pipe([get("SecretArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SecretArn")),
     },
     template: {
       type: "Template",
       group: "QuickSight",
-      dependencyIds: ({ lives, config }) => pipe([get("SourceTemplate")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SourceTemplate")),
     },
     theme: {
       type: "Theme",
       group: "QuickSight",
-      dependencyIds: ({ lives, config }) => pipe([get("ThemeArn")]),
+      dependencyIds: ({ lives, config }) => pipe(get("ThemeArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeDashboard-property
@@ -118,13 +117,13 @@ exports.QuickSightDashboard = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createDashboard-property
   create: {
     method: "createDashboard",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateDashboard-property
   update: {
     method: "updateDashboard",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteDashboard-property
   destroy: {
@@ -132,10 +131,12 @@ exports.QuickSightDashboard = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -143,7 +144,7 @@ exports.QuickSightDashboard = () => ({
     dependencies: { secretsManagerSecret },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
@@ -154,6 +155,6 @@ exports.QuickSightDashboard = () => ({
         defaultsDeep({
           SecretArn: getField(secretsManagerSecret, "ARN"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

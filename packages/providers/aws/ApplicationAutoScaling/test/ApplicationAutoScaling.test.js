@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ApplicationAutoScaling", async function () {
-  it("Policy", () =>
-    pipe([
+describe("ApplicationAutoScaling", function () {
+  it(
+    "Policy",
+    pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Policy",
         livesNotFound: ({ config }) => [
@@ -17,10 +19,12 @@ describe("ApplicationAutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Target", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Target",
+    pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Target",
         livesNotFound: ({ config }) => [
@@ -31,6 +35,7 @@ describe("ApplicationAutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

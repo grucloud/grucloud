@@ -1,27 +1,33 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ECS", async function () {
-  it("CapacityProvider", () =>
-    pipe([
+describe("ECS", function () {
+  it(
+    "CapacityProvider",
+    pipe(
       () => ({
         groupType: "ECS::CapacityProvider",
         livesNotFound: ({ config }) => [{ name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Cluster", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Cluster",
+    pipe(
       () => ({
         groupType: "ECS::Cluster",
         livesNotFound: ({ config }) => [{ clusterName: "12345" }],
       }),
-      awsResourceTest,
-    ])());
-  it("TaskDefinition", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TaskDefinition",
+    pipe(
       () => ({
         groupType: "ECS::TaskDefinition",
         livesNotFound: ({ config }) => [
@@ -32,10 +38,12 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Service", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Service",
+    pipe(
       () => ({
         groupType: "ECS::Service",
         livesNotFound: ({ config }) => [
@@ -47,10 +55,12 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Task", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Task",
+    pipe(
       () => ({
         groupType: "ECS::Task",
         livesNotFound: ({ config }) => [
@@ -64,10 +74,12 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TaskSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TaskSet",
+    pipe(
       () => ({
         groupType: "ECS::TaskSet",
         livesNotFound: ({ config }) => [
@@ -88,6 +100,7 @@ describe("ECS", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,36 +1,44 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudWatchLogs", async function () {
-  it("Destination", () =>
-    pipe([
+describe("CloudWatchLogs", function () {
+  it(
+    "Destination",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::Destination",
         livesNotFound: ({ config }) => [{ destinationName: "lg-124" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DestinationPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DestinationPolicy",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::DestinationPolicy",
         livesNotFound: ({ config }) => [{ destinationName: "lg-124" }],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("LogGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LogGroup",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::LogGroup",
         livesNotFound: ({ config }) => [{ logGroupName: "lg-124" }],
       }),
-      awsResourceTest,
-    ])());
-  it("LogStream", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LogStream",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::LogStream",
         livesNotFound: ({ config }) => [
@@ -41,30 +49,36 @@ describe("CloudWatchLogs", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("MetricFilter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MetricFilter",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::MetricFilter",
         livesNotFound: ({ config }) => [
           { filterName: "f123", logGroupName: "lg-124" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("QueryDefinition", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "QueryDefinition",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::QueryDefinition",
         livesNotFound: ({ config }) => [
           { name: "a123", queryDefinitionId: "q-124" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ResourcePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourcePolicy",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -73,16 +87,19 @@ describe("CloudWatchLogs", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SubscriptionFilter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SubscriptionFilter",
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::SubscriptionFilter",
         livesNotFound: ({ config }) => [
           { filterName: "a123", logGroupName: "123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

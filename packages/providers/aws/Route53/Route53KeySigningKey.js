@@ -1,37 +1,41 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const {
-  defaultsDeep,
-  find,
+import assert from "node:assert";
+import {
   append,
+  defaultsDeep,
+  eq,
+  find,
+  get,
   isEmpty,
-  unless,
   isIn,
-} = require("rubico/x");
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ HostedZoneId, Name }) => {
     assert(HostedZoneId);
     assert(Name);
   }),
-  pick(["HostedZoneId", "Name"]),
-]);
+  pick(["HostedZoneId", "Name"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.HostedZoneId);
     }),
     defaultsDeep({ HostedZoneId: live.HostedZoneId }),
-    ({ KmsArn, ...other }) => ({ KeyManagementServiceArn: KmsArn, ...other }),
-  ]);
+    ({ KmsArn, ...other }) => ({ KeyManagementServiceArn: KmsArn, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53KeySigningKey = () => ({
+export const Route53KeySigningKey = () => ({
   type: "KeySigningKey",
   package: "route-53",
   client: "Route53",
@@ -56,17 +60,17 @@ exports.Route53KeySigningKey = () => ({
   inferName:
     ({ dependenciesSpec: { hostedZone } }) =>
     ({ Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(hostedZone);
           assert(Name);
         }),
-        () => `${hostedZone}::${Name}`,
-      ])(),
+        () => `${hostedZone}::${Name}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ Name, HostedZoneId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(HostedZoneId);
           assert(Name);
@@ -78,18 +82,18 @@ exports.Route53KeySigningKey = () => ({
           providerName: config.providerName,
         }),
         get("name", HostedZoneId),
-        append(`::${Name}`),
-      ])(),
+        append(`::${Name}`)
+      )(),
   findId:
     () =>
     ({ Name, HostedZoneId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(HostedZoneId);
           assert(Name);
         }),
-        () => `${HostedZoneId}::${Name}`,
-      ])(),
+        () => `${HostedZoneId}::${Name}`
+      )(),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -104,64 +108,64 @@ exports.Route53KeySigningKey = () => ({
       parent: true,
       pathId: "HostedZoneId",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HostedZoneId"),
           tap((HostedZoneId) => {
             assert(HostedZoneId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["NoSuchKeySigningKey"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDNSSEC-property
   getById: {
     method: "getDNSSEC",
-    pickId: pipe([
+    pickId: pipe(
       pick(["HostedZoneId"]),
       tap(({ HostedZoneId }) => {
         assert(HostedZoneId);
-      }),
-    ]),
+      })
+    ),
     decorate: ({ config, endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.Name);
           assert(live.HostedZoneId);
         }),
         get("KeySigningKeys"),
         find(eq(get("Name"), live.Name)),
-        unless(isEmpty(decorate({ config, endpoint, live }))),
-      ]),
+        unless(isEmpty(decorate({ config, endpoint, live })))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDNSSEC-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "HostedZone", group: "Route53" },
-          pickKey: pipe([
-            pick(["HostedZoneId"]),
-            tap(({ HostedZoneId }) => {
-              assert(HostedZoneId);
-            }),
-          ]),
-          method: "getDNSSEC",
-          getParam: "KeySigningKeys",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "HostedZone", group: "Route53" },
+        pickKey: pipe(
+          pick(["HostedZoneId"]),
+          tap(({ HostedZoneId }) => {
+            assert(HostedZoneId);
+          })
+        ),
+        method: "getDNSSEC",
+        getParam: "KeySigningKeys",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createKeySigningKey-property
   create: {
     method: "createKeySigningKey",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(
       get("Status"),
-      isIn(["ACTION_NEEDED", "INTERNAL_FAILURE"]),
-    ]),
-    getErrorMessage: pipe([get("StatusMessage", "FAILED")]),
+      isIn(["ACTION_NEEDED", "INTERNAL_FAILURE"])
+    ),
+    getErrorMessage: pipe(get("StatusMessage", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#updateKeySigningKey-property
   //   update: {
@@ -182,7 +186,7 @@ exports.Route53KeySigningKey = () => ({
     dependencies: { hostedZone, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(hostedZone);
         assert(kmsKey);
@@ -191,6 +195,6 @@ exports.Route53KeySigningKey = () => ({
       defaultsDeep({
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
         KeyManagementServiceArn: getField(kmsKey, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

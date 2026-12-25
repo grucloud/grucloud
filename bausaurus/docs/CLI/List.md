@@ -31,25 +31,28 @@ Usage: gc list|l [options]
 List the live resources
 
 Options:
-  -j, --json <file>            write inventory to a file in json format (default:
-                               "artifacts/inventory.json")
+  -j, --json <file>            write inventory to a file in json format
+                               (default: "artifacts/inventory.json")
+  --no-inventory-fetch         do not fetch the inventory
   -g, --graph                  create an SVG representation of the live
                                infrastructure
+  --include-all                include default-excluded groups (e.g. IAM) in
+                               the live diagram
   -a, --all                    List also read-only resources
   -n, --name <value>           List by name
   --id <value>                 List by id
   -o, --our                    List only our managed resources
-  --default-exclude            Exclude the default resources, i.e VPC and Subnet
+  --default-exclude            Exclude the default resources, i.e VPC and
+                               Subnet
   -e, --types-exclude <value>  Exclude by type, multiple values allowed
-  -d, --canBeDeleted           display resources which can be deleted, a.k.a non
-                               default resources
+  -d, --canBeDeleted           display resources which can be deleted, a.k.a
+                               non default resources
   -p, --provider <value>       Filter by provider, multiple values allowed
   --resource-group <value>     Azure only: Filter by resource groups, multiple
                                values allowed
   -t, --types <value>          Include by type, multiple values allowed
-  --group <value>              Include by group, multiple values allowed
-  --dot-file <dotFile>         output 'dot' file name for the live diagram
-                               (default: "artifacts/diagram-live.dot")
+  --svg-file <svgFile>         output filename for the live diagram (default:
+                               "artifacts/diagram-live.svg")
   --title <value>              diagram title (default: "empty")
   -h, --help                   display help for command
 ```
@@ -64,7 +67,7 @@ gc list --graph
 
 ![diagram-live.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EC2/Instance/ec2-vpc/artifacts/diagram-live.svg)
 
-> This command requires [graphviz](https://graphviz.org/) to convert the generated `artifacts/diagram-live.dot` into an image such as `artifacts/diagram-live.svg`
+The diagram is written to `artifacts/diagram-live.svg`. No other tool is needed. Use `--svg-file` to change the file.
 
 ### all
 

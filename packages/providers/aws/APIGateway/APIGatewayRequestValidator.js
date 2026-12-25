@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append, identity } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./APIGatewayCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./APIGatewayCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
@@ -14,40 +13,40 @@ const toRequestValidatorId = ({ id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.restApiId);
     }),
     defaultsDeep({ restApiId: live.restApiId }),
-    toRequestValidatorId,
-  ]);
+    toRequestValidatorId
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["restApiId", "requestValidatorId"]),
   tap(({ restApiId, requestValidatorId }) => {
     assert(restApiId);
     assert(requestValidatorId);
-  }),
-]);
+  })
+);
 
-exports.APIGatewayRequestValidator = ({ compare }) => ({
+export const APIGatewayRequestValidator = ({ compare }) => ({
   type: "RequestValidator",
   package: "api-gateway",
   client: "APIGateway",
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(name);
           assert(restApi);
         }),
-        () => `${restApi}::${name}`,
-      ])(),
+        () => `${restApi}::${name}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.restApiId);
           assert(live.name);
@@ -63,9 +62,9 @@ exports.APIGatewayRequestValidator = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.name}`),
-      ])(),
-  findId: ({ config }) => pipe([get("requestValidatorId")]),
+        append(`::${live.name}`)
+      )(),
+  findId: ({ config }) => pipe(get("requestValidatorId")),
   omitProperties: ["restApiId", "requestValidatorId"],
   propertiesDefault: {},
   dependencies: {
@@ -78,18 +77,20 @@ exports.APIGatewayRequestValidator = ({ compare }) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "RestApi", group: "APIGateway" },
-          pickKey: pipe([({ id }) => ({ restApiId: id })]),
-          method: "getRequestValidators",
-          getParam: "items",
-          config,
-          decorate: ({ parent }) =>
-            decorate({ endpoint, live: { restApiId: parent.id } }),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "RestApi", group: "APIGateway" },
+        pickKey: pipe(({ id }) => ({ restApiId: id })),
+        method: "getRequestValidators",
+        getParam: "items",
+        config,
+        decorate: pipe(
+          ({ parent }) => ({ endpoint, live: { restApiId: parent.id } }),
+          decorate
+        ),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes,
   getById: {
     method: "getRequestValidator",
@@ -99,7 +100,7 @@ exports.APIGatewayRequestValidator = ({ compare }) => ({
   create: {
     method: "createRequestValidator",
     pickCreated: ({ payload }) =>
-      pipe([toRequestValidatorId, defaultsDeep(payload)]),
+      pipe(toRequestValidatorId, defaultsDeep(payload)),
   },
   destroy: {
     pickId,
@@ -113,13 +114,13 @@ exports.APIGatewayRequestValidator = ({ compare }) => ({
     dependencies: { restApi },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(restApi, "missing 'restApi' dependency");
       }),
       () => otherProps,
       defaultsDeep({
         restApiId: getField(restApi, "id"),
-      }),
-    ])(),
+      })
+    )(),
 });

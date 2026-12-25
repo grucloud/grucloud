@@ -1,18 +1,15 @@
-const fs = require("fs").promises;
-const yaml = require("js-yaml");
-const path = require("path");
-const { pipe, tap } = require("rubico");
+import { readFile } from "node:fs/promises";
+import { loadAll } from "@grucloud/yaml";
+import { pipe } from "riocuru";
+export { createResources } from "./resources.js";
 
-const LoadBalancerResources = require("./resources");
+export const config = () => ({});
 
-exports.config = () => ({});
-
-exports.createResources = LoadBalancerResources.createResources;
-
-const loadManifest = pipe([
+export const loadManifest = pipe(
   () =>
-    fs.readFile(path.join(__dirname, "./aws-load-balancer-controller.yaml")),
-  yaml.loadAll,
-]);
-
-exports.loadManifest = loadManifest;
+    readFile(
+      new URL("./aws-load-balancer-controller.yaml", import.meta.url),
+      "utf8"
+    ),
+  loadAll
+);

@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./FSxCommon");
+import { Tagger } from "./FSxCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SnapshotId }) => {
     assert(SnapshotId);
   }),
-  pick(["SnapshotId"]),
-]);
+  pick(["SnapshotId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-exports.FSxSnapshot = () => ({
+export const FSxSnapshot = () => ({
   type: "Snapshot",
   package: "fsx",
   client: "FSx",
@@ -46,31 +45,31 @@ exports.FSxSnapshot = () => ({
     "VolumeId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SnapshotId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     volume: {
       type: "Volume",
       group: "FSx",
-      dependencyId: ({ lives, config }) => pipe([get("VolumeId")]),
+      dependencyId: ({ lives, config }) => pipe(get("VolumeId")),
     },
   },
   ignoreErrorCodes: ["SnapshotNotFound"],
@@ -78,14 +77,14 @@ exports.FSxSnapshot = () => ({
   getById: {
     method: "describeSnapshots",
     getField: "Snapshots",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ SnapshotId }) => {
         assert(SnapshotId);
       }),
       ({ SnapshotId }) => ({
         SnapshotIds: [SnapshotId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeSnapshots-property
@@ -97,22 +96,22 @@ exports.FSxSnapshot = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createSnapshot-property
   create: {
     method: "createSnapshot",
-    pickCreated: ({ payload }) => pipe([get("Snapshot")]),
+    pickCreated: ({ payload }) => pipe(get("Snapshot")),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       tap(({ Lifecycle }) => {
         assert(Lifecycle);
       }),
-      eq(get("Lifecycle"), "AVAILABLE"),
-    ]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+      eq(get("Lifecycle"), "AVAILABLE")
+    ),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("FailureDetails.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateSnapshot-property
   update: {
     method: "updateSnapshot",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#deleteSnapshot-property
   destroy: {
@@ -120,10 +119,12 @@ exports.FSxSnapshot = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -131,7 +132,7 @@ exports.FSxSnapshot = () => ({
     dependencies: { volume },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -141,6 +142,6 @@ exports.FSxSnapshot = () => ({
         defaultsDeep({
           VolumeId: getField(volume, "VolumeId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,173 +1,176 @@
-const assert = require("assert");
-const {
-  tap,
-  map,
-  pipe,
-  get,
-  flatten,
-  tryCatch,
+import assert from "node:assert";
+import {
+  all,
   assign,
-  omit,
+  defaultsDeep,
+  differenceWith,
+  eq,
   filter,
-  fork,
+  filterOut,
+  find,
+  flatten,
+  get,
+  isDeepEqual,
+  isEmpty,
+  isIn,
+  map,
+  not,
+  omit,
   or,
+  pipe,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty, find } = require("rubico/x");
-const { differenceWith, isEqual } = require("lodash/fp");
-const { GCP_DNS_BASE_URL } = require("./GcpDnsCommon");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+  tap,
+  tryCatch,
+} from "riocuru";
+import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
-const {
-  logError,
-  axiosErrorToJSON,
+import {
   getByNameCore,
   isDownByIdCore,
-} = require("@grucloud/core/Common");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+  rejectHttpError,
+} from "@grucloud/core/Common.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpDnsManagedZone",
 });
-const { tos } = require("@grucloud/core/tos");
+import { tos } from "@grucloud/core/tos.js";
 
-exports.compareDnsManagedZone = async ({ target, live }) =>
-  pipe([
+const recordDifference = (records) =>
+  differenceWith((left, right) => isDeepEqual(left)(right), records);
+
+export const compareDnsManagedZone = ({ target, live }) =>
+  pipe(
     tap(() => {
       logger.debug(`compareDnsManagedZone ${tos({ target, live })}`);
       assert(target.recordSet, "target.recordSet");
       assert(live.recordSet, "live.recordSet");
     }),
-    () =>
-      filterNonDeletableRecords({
-        targetRecordSet: target.recordSet,
-        liveRecordSet: live.recordSet,
-      }),
-    fork({
-      additions: (liveRecordSet) =>
-        differenceWith(isEqual, target.recordSet)(liveRecordSet),
+    () => ({
+      targetRecordSet: target.recordSet,
+      liveRecordSet: live.recordSet,
+    }),
+    filterNonDeletableRecords,
+    all({
+      additions: recordDifference(target.recordSet),
       deletions: (liveRecordSet) =>
-        differenceWith(isEqual, liveRecordSet)(target.recordSet),
+        recordDifference(liveRecordSet)(target.recordSet),
     }),
     assign({
-      needUpdateRecordSet: or([
-        (diff) => !isEmpty(diff.additions),
-        (diff) => !isEmpty(diff.deletions),
-      ]),
-      needUpdateManagedZone: () => target.dnsName !== live.dnsName,
+      needUpdateRecordSet: or(
+        not(pipe(get("additions"), isEmpty)),
+        not(pipe(get("deletions"), isEmpty))
+      ),
+      needUpdateManagedZone: not(eq(target.dnsName, live.dnsName)),
     }),
     assign({
-      needUpdate: or([
-        (diff) => diff.needUpdateRecordSet,
-        (diff) => diff.needUpdateManagedZone,
-      ]),
+      needUpdate: or(get("needUpdateRecordSet"), get("needUpdateManagedZone")),
     }),
     tap((diff) => {
       logger.debug(`compareDnsManagedZone ${tos(diff)}`);
-    }),
-  ])();
+    })
+  )();
 
 const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
-  pipe([
+  pipe(
     () =>
-      filter(
-        (type) =>
-          !find((targetRecord) => targetRecord.type === type)(targetRecordSet)
-      )(["SOA", "NS"]),
+      pipe(
+        ["SOA", "NS"],
+        filterOut((type) => pipe(targetRecordSet, find(eq(get("type"), type))))
+      ),
     tap((types) => {
       logger.debug(`filterNonDeletableRecords: types: ${types}`);
     }),
-    (types) => filter((record) => !types.includes(record.type))(liveRecordSet),
+    (types) => pipe(liveRecordSet, filterOut(pipe(get("type"), isIn(types)))),
     map(omit(["kind", "signatureRrdatas"])),
     tap((liveRecordSet) => {
       logger.debug(`filterNonDeletableRecords: ${tos(liveRecordSet)}`);
-    }),
-  ])();
+    })
+  )();
 
-// https://cloud.google.com/dns/docs/reference/v1/managedZones
-exports.GcpDnsManagedZone = ({ spec, config }) => {
-  const { projectId, managedByDescription } = config;
+const findName = () => get("name");
 
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-      recordSet: [],
-    })(properties);
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+        recordSet: [],
+      })
+    );
 
-  const findName = () => get("name");
-  const findId = findName;
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_DNS_BASE_URL,
-    url: `/projects/${projectId}/managedZones`,
-    config,
-  });
-
-  const getList = () =>
+const getList =
+  ({ httpClient, config }) =>
+  () =>
     tryCatch(
-      pipe([
-        () =>
-          retryCallOnError({
-            name: `getList`,
-            fn: () => axios.get("/"),
-            config,
-          }),
+      pipe(
+        () => ({
+          name: `getList`,
+          fn: pipe(() => "/", httpClient.get),
+          config,
+        }),
+        retryCallOnError,
         get("data.managedZones"),
         map(
           assign({
-            recordSet: pipe([
-              (managedZone) =>
-                retryCallOnError({
-                  name: `getList`,
-                  fn: () => axios.get(`/${managedZone.name}/rrsets`),
-                  config,
-                }),
-              get("data.rrsets"),
-            ]),
+            recordSet: pipe(
+              (managedZone) => ({
+                name: `getList`,
+                fn: pipe(() => `/${managedZone.name}/rrsets`, httpClient.get),
+                config,
+              }),
+              retryCallOnError,
+              get("data.rrsets")
+            ),
           })
         ),
         tap((xxx) => {
           logger.debug(`getList`);
-        }),
-      ]),
-      (error) => {
-        logError(`list`, error);
-        throw axiosErrorToJSON(error);
-      }
+        })
+      ),
+      rejectHttpError({ prefix: `list` })
     )();
 
-  const getById = async ({ id }) =>
+const getById =
+  ({ httpClient, config }) =>
+  ({ id }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `getById ${id}`,
-            fn: async () =>
-              await axios.request(`/${id}`, {
-                method: "GET",
-              }),
-            config,
-          }),
+        () => ({
+          name: `getById ${id}`,
+          fn: () =>
+            httpClient.request(`/${id}`, {
+              method: "GET",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
-        }),
-      ]),
-      (error) => {
-        if (error.response?.status !== 404) {
-          logError(`getById ${id}`, error);
-          throw axiosErrorToJSON(error);
-        }
-        logger.debug(`getById ${id} not found`);
-      }
+        })
+      ),
+      switchCase(
+        eq(get("response.status"), 404),
+        () => {
+          logger.debug(`getById ${id} not found`);
+        },
+        rejectHttpError({ prefix: `getById ${id}` })
+      )
     )();
 
-  const create = ({ name, payload }) =>
-    pipe([
+const create =
+  ({ httpClient, config }) =>
+  ({ name, payload }) =>
+    pipe(
       tap(() => {
         logger.debug(`create ${name}, payload: ${tos(payload)}`);
         assert(name, "name");
@@ -175,68 +178,70 @@ exports.GcpDnsManagedZone = ({ spec, config }) => {
         assert(payload.recordSet, "missing recordSet");
       }),
       tryCatch(
-        pipe([
-          () =>
-            retryCallOnError({
-              name: `create ${name}`,
-              fn: () =>
-                axios.request(`/`, {
-                  method: "POST",
-                  data: omit(["recordSet"])(payload),
-                }),
-              config,
-            }),
+        pipe(
+          () => ({
+            name: `create ${name}`,
+            fn: () =>
+              httpClient.request(`/`, {
+                method: "POST",
+                data: pipe(payload, omit(["recordSet"])),
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap((result) => {
             logger.debug(`create ${result}`);
           }),
-          () =>
-            retryCallOnError({
-              name: `list change ${name}`,
-              fn: () =>
-                axios.request(`/${name}/rrsets`, {
-                  method: "GET",
-                }),
-              config,
-            }),
+          () => ({
+            name: `list change ${name}`,
+            fn: () =>
+              httpClient.request(`/${name}/rrsets`, {
+                method: "GET",
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data.rrsets"),
           tap((rrsets) => {
             logger.debug(`create changes ${tos(rrsets)}`);
           }),
           (rrsets) => ({
             additions: payload.recordSet,
-            deletions: filter(({ type }) =>
-              find((record) => record.type === type)(payload.recordSet)
-            )(rrsets),
+            deletions: pipe(
+              rrsets,
+              filter(({ type }) =>
+                pipe(payload, get("recordSet"), find(eq(get("type"), type)))
+              )
+            ),
           }),
           tap((data) => {
             logger.debug(`create changes data ${tos(data)}`);
           }),
-          (data) =>
-            retryCallOnError({
-              name: `create recordSet ${name}`,
-              fn: () =>
-                axios.request(`/${name}/changes`, {
-                  method: "POST",
-                  data,
-                }),
-              config,
-            }),
+          (data) => ({
+            name: `create recordSet ${name}`,
+            fn: () =>
+              httpClient.request(`/${name}/changes`, {
+                method: "POST",
+                data,
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap((result) => {
             logger.debug(`create recordset ${result}`);
-          }),
-        ]),
-        (error) => {
-          logError(`create`, error);
-          throw axiosErrorToJSON(error);
-        }
-      ),
-    ])();
+          })
+        ),
+        rejectHttpError({ prefix: `create` })
+      )
+    )();
 
-  // https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
-  const update = async ({ name, payload, live, diff }) =>
-    pipe([
+// https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
+const update =
+  ({ httpClient, config }) =>
+  ({ name, payload, live, diff }) =>
+    pipe(
       tap(() => {
         logger.info(`update ${name}, payload: ${tos(payload)}`);
         assert(name, "name");
@@ -245,134 +250,142 @@ exports.GcpDnsManagedZone = ({ spec, config }) => {
         assert(payload.recordSet, "missing recordSet");
         assert(diff.needUpdate, "diff.needUpate");
       }),
-      switchCase([
+      switchCase(
         () => diff.needUpdateManagedZone,
         tryCatch(
-          pipe([
-            () =>
-              retryCallOnError({
-                name: `update dns managed zone ${name}`,
-                fn: () =>
-                  axios.request(`/${name}`, {
-                    method: "PATCH",
-                    data: omit(["recordSet"])(payload),
-                  }),
-                config,
-              }),
+          pipe(
+            () => ({
+              name: `update dns managed zone ${name}`,
+              fn: () =>
+                httpClient.request(`/${name}`, {
+                  method: "PATCH",
+                  data: pipe(payload, omit(["recordSet"])),
+                }),
+              config,
+            }),
+            retryCallOnError,
             get("data"),
             tap((result) => {
               logger.debug(`update ${result}`);
-            }),
-          ]),
-          (error) => {
-            logError(`update`, error);
-            throw axiosErrorToJSON(error);
-          }
+            })
+          ),
+          rejectHttpError({ prefix: `update` })
         ),
         () => diff.needUpdateRecordSet,
         tryCatch(
-          pipe([
-            () =>
-              retryCallOnError({
-                name: `update dns changes ${name}`,
-                fn: () =>
-                  axios.request(`/${name}/changes`, {
-                    method: "POST",
-                    data: {
-                      additions: diff.additions,
-                      deletions: diff.deletions,
-                    },
-                  }),
-                config,
-              }),
+          pipe(
+            () => ({
+              name: `update dns changes ${name}`,
+              fn: () =>
+                httpClient.request(`/${name}/changes`, {
+                  method: "POST",
+                  data: {
+                    additions: diff.additions,
+                    deletions: diff.deletions,
+                  },
+                }),
+              config,
+            }),
+            retryCallOnError,
             get("data"),
             tap((result) => {
               logger.info(`update ${result}`);
-            }),
-          ]),
-          (error) => {
-            logError(`update`, error);
-            throw axiosErrorToJSON(error);
-          }
+            })
+          ),
+          rejectHttpError({ prefix: `update` })
         ),
-      ]),
-    ])();
+        undefined
+      )
+    )();
 
-  const destroy = async ({ id, name }) =>
+const destroy =
+  ({ httpClient, config }) =>
+  ({ id, name }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`destroy ${name}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `destroy ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}/rrsets`, {
-                method: "GET",
-              }),
-            config,
-          }),
+        () => ({
+          name: `destroy ${name}`,
+          fn: () =>
+            httpClient.request(`/${name}/rrsets`, {
+              method: "GET",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data.rrsets"),
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        (rrsets) =>
-          filterNonDeletableRecords({
-            targetRecordSet: [],
-            liveRecordSet: rrsets,
-          }),
+        (rrsets) => ({
+          targetRecordSet: [],
+          liveRecordSet: rrsets,
+        }),
+        filterNonDeletableRecords,
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        (rrsets) =>
-          retryCallOnError({
-            name: `destroy change ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}/changes`, {
-                method: "POST",
-                data: { deletions: rrsets },
-              }),
-            config,
-          }),
+        (rrsets) => ({
+          name: `destroy change ${name}`,
+          fn: () =>
+            httpClient.request(`/${name}/changes`, {
+              method: "POST",
+              data: { deletions: rrsets },
+            }),
+          config,
+        }),
+        retryCallOnError,
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `destroy ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}`, {
-                method: "DELETE",
-              }),
-            config,
-          }),
+        () => ({
+          name: `destroy ${name}`,
+          fn: () =>
+            httpClient.request(`/${name}`, {
+              method: "DELETE",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.info(`destroyed`);
-        }),
-      ]),
-      (error) => {
-        logError(`delete ${name}`, error);
-        throw axiosErrorToJSON(error);
-      }
+        })
+      ),
+      rejectHttpError({ prefix: `delete ${name}` })
     )();
 
-  const getByName = getByNameCore({ getList, findName });
-
-  const isDownById = isDownByIdCore({ getById, findId });
-
-  return {
+// https://cloud.google.com/dns/docs/reference/v1/managedZones
+export const GcpDnsManagedZone = pipe(
+  assign({
+    httpClient: pipe(
+      ({ config }) => ({
+        baseURL: GCP_DNS_BASE_URL,
+        url: `/projects/${config.projectId}/managedZones`,
+        config,
+      }),
+      createHttpClientGoogle
+    ),
+  }),
+  ({ spec, config, httpClient }) => ({
     spec,
-    configDefault,
-    getList,
-    create,
-    update,
-    destroy,
+    configDefault: configDefault({ config }),
+    getList: getList({ httpClient, config }),
+    create: create({ httpClient, config }),
+    update: update({ httpClient, config }),
+    destroy: destroy({ httpClient, config }),
     findName,
-    getByName,
-    getById,
-    isDownById,
-    findId,
-  };
-};
+    getByName: getByNameCore({
+      getList: getList({ httpClient, config }),
+      findName,
+    }),
+    getById: getById({ httpClient, config }),
+    isDownById: isDownByIdCore({
+      getById: getById({ httpClient, config }),
+      findId: findName,
+    }),
+    findId: findName,
+  })
+);

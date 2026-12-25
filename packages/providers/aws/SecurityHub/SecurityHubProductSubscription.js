@@ -1,121 +1,121 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, eq, fork, map } = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  identity,
-  unless,
-  isEmpty,
+import assert from "node:assert";
+import {
+  all,
+  assign,
   callProp,
+  eq,
+  find,
+  get,
+  identity,
+  isEmpty,
   last,
+  map,
+  objOf,
+  pick,
+  pipe,
   prepend,
-} = require("rubico/x");
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const subscriptionToProduct = ({ config }) =>
-  pipe([
+  pipe(
     callProp("split", "product-subscription/"),
     last,
-    prepend(`arn:${config.partition}:securityhub:${config.region}::product/`),
-  ]);
+    prepend(`arn:${config.partition}:securityhub:${config.region}::product/`)
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubProductSubscription = () => ({
+export const SecurityHubProductSubscription = () => ({
   type: "ProductSubscription",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
   omitProperties: ["ProductSubscriptionArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ProductArn"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ProductArn"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ProductArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        ProductArn: pipe([
+        ProductArn: pipe(
           get("ProductArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getProductSubscription-property
   getById: {
     method: "listEnabledProductsForImport",
     pickId: () => ({}),
     decorate: ({ live: { ProductArn }, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ProductArn);
           assert(config);
         }),
         get("ProductSubscriptions"),
         map(subscriptionToProduct({ config })),
-        find(eq(identity, ProductArn)),
-        unless(isEmpty, (ProductArn) => ({ ProductArn })),
-      ]),
+        find(eq(ProductArn)),
+        unless(isEmpty, objOf("ProductArn"))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listEnabledProductsForImport-property
   getList: {
     method: "listEnabledProductsForImport",
     getParam: "ProductSubscriptions",
     decorate: ({ config }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-
-        fork({
+      pipe(
+        all({
           ProductArn: subscriptionToProduct({ config }),
           ProductSubscriptionArn: identity,
-        }),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#enableImportFindingsForProduct-property
   create: {
     method: "enableImportFindingsForProduct",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#disableImportFindingsForProduct-property
   destroy: {
     method: "disableImportFindingsForProduct",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ProductSubscriptionArn }) => {
         assert(ProductSubscriptionArn);
       }),
-      pick(["ProductSubscriptionArn"]),
-    ]),
+      pick(["ProductSubscriptionArn"])
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -124,5 +124,5 @@ exports.SecurityHubProductSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

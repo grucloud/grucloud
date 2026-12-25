@@ -1,64 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, identity } = require("rubico/x");
+import assert from "node:assert";
+import { get, identity, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConnectionId }) => {
     assert(ConnectionId);
   }),
-  pick(["ConnectionId"]),
-]);
+  pick(["ConnectionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-exports.OpenSearchOutboundConnection = () => ({
+export const OpenSearchOutboundConnection = () => ({
   type: "OutboundConnection",
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {},
   omitProperties: ["ConnectionStatus", "ConnectionId", "ConnectionProperties"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ConnectionAlias"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ConnectionAlias"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ConnectionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#describeOutboundConnections-property
   getById: {
     method: "describeOutboundConnections",
     getField: "Connections",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConnectionId }) => {
         assert(ConnectionId);
       }),
       ({ ConnectionId }) => ({
         Filters: [{ Name: "connection-id", Values: [ConnectionId] }],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#describeOutboundConnections-property
@@ -70,16 +69,13 @@ exports.OpenSearchOutboundConnection = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#createOutboundConnection-property
   create: {
     method: "createOutboundConnection",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(
       get("ConnectionStatus.StatusCode"),
-      isIn(["PENDING_ACCEPTANCE", "APPROVED", "ACTIVE"]),
-    ]),
-    isInstanceError: pipe([
-      get("ConnectionStatus.StatusCode"),
-      isIn(["FAILED"]),
-    ]),
-    getErrorMessage: pipe([get("ConnectionStatus.Message", "FAILED")]),
+      isIn(["PENDING_ACCEPTANCE", "APPROVED", "ACTIVE"])
+    ),
+    isInstanceError: pipe(get("ConnectionStatus.StatusCode"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("ConnectionStatus.Message", "FAILED")),
   },
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#deleteOutboundConnection-property
@@ -94,5 +90,5 @@ exports.OpenSearchOutboundConnection = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

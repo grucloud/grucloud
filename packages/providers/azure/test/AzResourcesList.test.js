@@ -1,14 +1,15 @@
-const assert = require("assert");
-const path = require("path");
-const fs = require("fs").promises;
-const { pipe, tap } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { describe, it } from "node:test";
+import { callProp, pipe, tap } from "riocuru";
 
-const { AzureProvider } = require("../AzureProvider");
+import { AzureProvider } from "../AzureProvider.js";
 
-describe("AzResourcesList", async function () {
-  it("resourcesList", async function () {
-    pipe([
+describe("AzResourcesList", function () {
+  it(
+    "resourcesList",
+    pipe(
       () => ({
         config: () => ({}),
       }),
@@ -17,11 +18,11 @@ describe("AzResourcesList", async function () {
       (content) =>
         fs.writeFile(
           path.resolve(
-            __filename,
+            import.meta.filename,
             "../../../../../bausaurus/docs/Providers/Azure/Resources/AzureResources.md"
           ),
           content
-        ),
-    ])();
-  });
+        )
+    )
+  );
 });

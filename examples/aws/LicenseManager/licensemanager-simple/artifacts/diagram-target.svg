@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="404.5" height="298" viewBox="-40 -72 404.5 298" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="404.5" height="298" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="0.24" y="-40" font-size="22" font-weight="bold" fill="#383838">Project licensemanager-simple</text>
+<text x="103.57" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="372.5" height="210" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="198" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="356.5" height="162" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="158" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="box"><title>GrantAccepter::AWS Marketplace License Grant for Product: Ubuntu 20.04 LTS - Focal</title>
+<rect x="18.64" y="24" width="287.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="30.64" y="46" font-size="16" font-weight="bold" fill="#707070">LicenseManager::GrantAccepter</text>
+<text x="30.64" y="68" font-size="16" font-weight="normal" fill="#383838">AWS Marketplace License Grant fo...</text></g>
+<g class="box"><title>LicenseConfiguration::my license</title>
+<rect x="0" y="98" width="324.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="120" font-size="16" font-weight="bold" fill="#707070">LicenseManager::LicenseConfiguration</text>
+<text x="12" y="142" font-size="16" font-weight="normal" fill="#383838">my license</text></g></svg>

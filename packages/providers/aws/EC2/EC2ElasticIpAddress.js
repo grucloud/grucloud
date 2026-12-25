@@ -1,34 +1,68 @@
-const { get, pipe, tap, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const assert = require("assert");
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import assert from "node:assert";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { findNameInTagsOrId, buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => get("AllocationId");
 const pickId = pick(["AllocationId"]);
 
+// "ELB app/my-load-balancer/50dc6c495c0c9188" for an application load balancer
+const fetchNetworkInterfaceDescription = ({ endpoint }) =>
+  pipe(
+    ({ NetworkInterfaceId }) => ({
+      Filters: [{ Name: "network-interface-id", Values: [NetworkInterfaceId] }],
+    }),
+    endpoint().describeNetworkInterfaces,
+    get("NetworkInterfaces[0].Description")
+  );
+
+// AWS allocates the addresses of the application load balancers, and lists them with the others.
+// The user cannot choose these addresses, contrary to the ones of the network load balancers.
+const managedByOther = () =>
+  pipe(
+    get("NetworkInterfaceDescription", ""),
+    callProp("startsWith", "ELB app/")
+  );
+
 const decorate = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(lives);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ AllocationId }) =>
           `arn:${config.partition}:ec2:${
             config.region
-          }:${config.accountId()}:eip-allocation/${AllocationId}`,
-      ]),
+          }:${config.accountId()}:eip-allocation/${AllocationId}`
+      ),
     }),
-  ]);
+    when(
+      get("NetworkInterfaceId"),
+      assign({
+        NetworkInterfaceDescription: fetchNetworkInterfaceDescription({
+          endpoint,
+        }),
+      })
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.EC2ElasticIpAddress = ({ compare }) => ({
+export const EC2ElasticIpAddress = ({ compare }) => ({
   type: "ElasticIpAddress",
   package: "ec2",
   client: "EC2",
@@ -40,6 +74,7 @@ exports.EC2ElasticIpAddress = ({ compare }) => ({
     "AllocationId",
     "AssociationId",
     "NetworkInterfaceId",
+    "NetworkInterfaceDescription",
     "NetworkInterfaceOwnerId",
     "PrivateIpAddress",
     "PublicIpv4Pool",
@@ -50,6 +85,7 @@ exports.EC2ElasticIpAddress = ({ compare }) => ({
   dependencies: {},
   findName: findNameInTagsOrId({ findId }),
   findId,
+  managedByOther,
   ignoreErrorCodes: ["InvalidAllocationID.NotFound"],
   getById: {
     method: "describeAddresses",
@@ -82,7 +118,7 @@ exports.EC2ElasticIpAddress = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       defaultsDeep(otherProps),
       defaultsDeep({
@@ -93,9 +129,6 @@ exports.EC2ElasticIpAddress = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

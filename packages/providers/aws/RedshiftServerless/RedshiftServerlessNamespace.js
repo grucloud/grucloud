@@ -1,39 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, omit } = require("rubico");
-const { defaultsDeep, pluck, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RedshiftServerlessCommon");
+import { Tagger, assignTags } from "./RedshiftServerlessCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("namespaceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ namespaceName }) => {
     assert(namespaceName);
   }),
-  pick(["namespaceName"]),
-]);
+  pick(["namespaceName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     omitIfEmpty(["logExports"]),
-    assignTags({ endpoint, buildArn }),
-  ]);
+    assignTags({ endpoint, buildArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessNamespace = ({ compare }) => ({
+export const RedshiftServerlessNamespace = ({ compare }) => ({
   type: "Namespace",
   package: "redshift-serverless",
   client: "RedshiftServerless",
@@ -49,26 +59,26 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
     //"adminUserPassword",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("namespaceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("namespaceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("namespaceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     { path: "adminUsername", suffix: "ADMIN_USERNAME" },
     { path: "adminUserPassword", suffix: "ADMIN_USER_PASSWORD" },
@@ -77,14 +87,14 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
     iamRoleDefault: {
       type: "Role",
       group: "IAM",
-      dependencyIds: ({ lives, config }) => pipe([get("defaultIamRoleArn")]),
+      dependencyIds: ({ lives, config }) => pipe(get("defaultIamRoleArn")),
     },
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Monitors"), pluck("AlarmRoleArn")]),
+        pipe(get("Monitors"), pluck("AlarmRoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -94,7 +104,7 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  compare: compare({ filterTarget: () => pipe([omit(["adminUserPassword"])]) }),
+  compare: compare({ filterTarget: () => pipe(omit(["adminUserPassword"])) }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#getNamespace-property
   getById: {
     method: "getNamespace",
@@ -106,19 +116,19 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
   getList: {
     method: "listNamespaces",
     getParam: "namespaces",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
     //decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#createNamespace-property
   create: {
     method: "createNamespace",
-    pickCreated: ({ payload }) => pipe([get("namespace")]),
-    isInstanceUp: pipe([eq(get("status"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("namespace")),
+    isInstanceUp: pipe(eq(get("status"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#updateNamespace-property
   update: {
     method: "updateNamespace",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#deleteNamespace-property
   destroy: {
@@ -129,11 +139,13 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
     ],
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ namespaceName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ namespaceName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -141,7 +153,7 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
     dependencies: { iamRoleDefault, iamRoles, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -156,10 +168,10 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
       when(
         () => iamRoles,
         defaultsDeep({
-          iamRoles: pipe([
+          iamRoles: pipe(
             () => iamRoles,
-            map((role) => getField(role, "Arn")),
-          ])(),
+            map((role) => getField(role, "Arn"))
+          )(),
         })
       ),
       when(
@@ -173,6 +185,6 @@ exports.RedshiftServerlessNamespace = ({ compare }) => ({
         defaultsDeep({
           kmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

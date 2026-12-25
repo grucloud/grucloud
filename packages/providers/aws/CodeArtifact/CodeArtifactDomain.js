@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CodeArtifactCommon");
+import { Tagger, assignTags } from "./CodeArtifactCommon.js";
 
 const toDomain = ({ name, ...other }) => ({
   domain: name,
@@ -14,31 +13,31 @@ const toDomain = ({ name, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ domain }) => {
     assert(domain);
   }),
-  pick(["domain"]),
-]);
+  pick(["domain"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toDomain,
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
-exports.CodeArtifactDomain = () => ({
+export const CodeArtifactDomain = () => ({
   type: "Domain",
   package: "codeartifact",
   client: "Codeartifact",
@@ -54,29 +53,29 @@ exports.CodeArtifactDomain = () => ({
     "s3BucketArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("domain"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       tap((name) => {
         assert(name);
       }),
       get("domain"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("domain"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -97,18 +96,18 @@ exports.CodeArtifactDomain = () => ({
   getList: {
     method: "listDomains",
     getParam: "domains",
-    decorate: ({ getById }) => pipe([toDomain, getById]),
+    decorate: ({ getById }) => pipe(toDomain, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#createDomain-property
   create: {
     method: "createDomain",
-    pickCreated: ({ payload }) => pipe([get("domain"), toDomain]),
+    pickCreated: ({ payload }) => pipe(get("domain"), toDomain),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#updateDomain-property
   update: {
     method: "updateDomain",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#deleteDomain-property
   destroy: {
@@ -116,10 +115,12 @@ exports.CodeArtifactDomain = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -127,7 +128,7 @@ exports.CodeArtifactDomain = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -144,6 +145,6 @@ exports.CodeArtifactDomain = () => ({
         defaultsDeep({
           encryptionKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

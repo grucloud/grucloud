@@ -1,27 +1,26 @@
-const assert = require("assert");
-const { map, pipe, get, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { GlueClassifier } = require("./GlueClassifier");
-const { GlueConnection } = require("./GlueConnection");
-const { GlueCrawler } = require("./GlueCrawler");
-const { GlueDatabase } = require("./GlueDatabase");
-const { GlueDevEndpoint } = require("./GlueDevEndpoint");
-const { GlueJob } = require("./GlueJob");
-const { GlueMLTransform } = require("./GlueMLTransform");
-const { GluePartition } = require("./GluePartition");
-const { GlueRegistry } = require("./GlueRegistry");
-const { GlueResourcePolicy } = require("./GlueResourcePolicy");
-const { GlueSchema } = require("./GlueSchema");
-const { GlueSecurityConfiguration } = require("./GlueSecurityConfiguration");
-const { GlueTable } = require("./GlueTable");
-const { GlueTrigger } = require("./GlueTrigger");
-const { GlueUserDefinedFunction } = require("./GlueUserDefinedFunction");
-const { GlueWorkflow } = require("./GlueWorkflow");
+import { GlueClassifier } from "./GlueClassifier.js";
+import { GlueConnection } from "./GlueConnection.js";
+import { GlueCrawler } from "./GlueCrawler.js";
+import { GlueDatabase } from "./GlueDatabase.js";
+import { GlueDevEndpoint } from "./GlueDevEndpoint.js";
+import { GlueJob } from "./GlueJob.js";
+import { GlueMLTransform } from "./GlueMLTransform.js";
+import { GluePartition } from "./GluePartition.js";
+import { GlueRegistry } from "./GlueRegistry.js";
+import { GlueResourcePolicy } from "./GlueResourcePolicy.js";
+import { GlueSchema } from "./GlueSchema.js";
+import { GlueSecurityConfiguration } from "./GlueSecurityConfiguration.js";
+import { GlueTable } from "./GlueTable.js";
+import { GlueTrigger } from "./GlueTrigger.js";
+import { GlueUserDefinedFunction } from "./GlueUserDefinedFunction.js";
+import { GlueWorkflow } from "./GlueWorkflow.js";
 
 const GROUP = "Glue";
 
@@ -29,7 +28,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     GlueClassifier({ compare }),
     GlueConnection({ compare }),
@@ -49,13 +48,13 @@ module.exports = pipe([
     GlueWorkflow({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

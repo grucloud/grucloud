@@ -1,81 +1,88 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, fork } = require("rubico");
-const {
+import assert from "node:assert";
+import {
+  all,
+  assign,
   defaultsDeep,
-  pluck,
-  when,
-  identity,
-  unless,
-  isEmpty,
+  eq,
   filterOut,
-} = require("rubico/x");
+  get,
+  identity,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./TransferCommon");
+import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ServerId }) => {
     assert(ServerId);
   }),
-  pick(["ServerId"]),
-]);
+  pick(["ServerId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         get("Tags"),
-        filterOut(eq(get("Key"), "transfer:route53HostedZoneId")),
-      ]),
-    }),
-  ]);
+        filterOut(eq(get("Key"), "transfer:route53HostedZoneId"))
+      ),
+    })
+  );
 
 const onUpload = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     unless(
       isEmpty,
       map(
         assign({
-          ExecutionRole: pipe([
+          ExecutionRole: pipe(
             get("ExecutionRole"),
             replaceWithName({
               groupType: "IAM::Role",
               path: "id",
               providerConfig,
               lives,
-            }),
-          ]),
-          WorkflowId: pipe([
+            })
+          ),
+          WorkflowId: pipe(
             get("WorkflowId"),
             replaceWithName({
               groupType: "Transfer::Workflow",
               path: "id",
               providerConfig,
               lives,
-            }),
-          ]),
+            })
+          ),
         })
       )
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-exports.TransferServer = () => ({
+export const TransferServer = () => ({
   type: "Server",
   package: "transfer",
   client: "Transfer",
@@ -103,29 +110,29 @@ exports.TransferServer = () => ({
   inferName:
     () =>
     ({ Domain, EndpointType }) =>
-      pipe([() => `${Domain}::${EndpointType}`])(),
+      pipe(() => `${Domain}::${EndpointType}`)(),
   findName:
     () =>
     ({ Domain, EndpointType }) =>
-      pipe([() => `${Domain}::${EndpointType}`])(),
+      pipe(() => `${Domain}::${EndpointType}`)(),
   findId: () =>
-    pipe([
+    pipe(
       get("ServerId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     directory: {
       type: "Directory",
       group: "DirectoryService",
       dependencyId: ({ lives, config }) =>
-        pipe([get("IdentityProviderDetails.DirectoryId")]),
+        pipe(get("IdentityProviderDetails.DirectoryId")),
     },
     certificate: {
       type: "Certificate",
       group: "ACM",
-      dependencyId: ({ lives, config }) => pipe([get("Certificate")]),
+      dependencyId: ({ lives, config }) => pipe(get("Certificate")),
     },
     elasticIpAddresses: {
       type: "ElaticIpAddress",
@@ -137,44 +144,42 @@ exports.TransferServer = () => ({
     iamRoleLogging: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("LoggingRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("LoggingRole")),
     },
     iamRolesWorkflow: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("WorkflowDetails"),
-          tap((params) => {
-            assert(true);
-          }),
+
           unless(
             isEmpty,
-            pipe([
-              fork({
-                partialUpload: pipe([
+            pipe(
+              all({
+                partialUpload: pipe(
                   get("OnPartialUpload", []),
-                  pluck("ExecutionRole"),
-                ]),
-                upload: pipe([
+                  pluck("ExecutionRole")
+                ),
+                upload: pipe(
                   get("OnPartialUpload", []),
-                  pluck("ExecutionRole"),
-                ]),
+                  pluck("ExecutionRole")
+                ),
               }),
               ({ partialUpload = [], upload = [] }) => [
                 ...partialUpload,
                 ...upload,
-              ],
-            ])
-          ),
-        ]),
+              ]
+            )
+          )
+        ),
     },
     lambdaFunction: {
       type: "Function",
       group: "Lambda",
       dependencyId: ({ lives, config }) =>
-        pipe([get("IdentityProviderDetails.Function")]),
+        pipe(get("IdentityProviderDetails.Function")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -199,25 +204,25 @@ exports.TransferServer = () => ({
       group: "Transfer",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("WorkflowDetails"),
           unless(
             isEmpty,
-            pipe([
-              fork({
-                partialUpload: pipe([
+            pipe(
+              all({
+                partialUpload: pipe(
                   get("OnPartialUpload", []),
-                  pluck("WorkflowId"),
-                ]),
-                upload: pipe([get("OnUpload", []), pluck("WorkflowId")]),
+                  pluck("WorkflowId")
+                ),
+                upload: pipe(get("OnUpload", []), pluck("WorkflowId")),
               }),
               ({ partialUpload = [], upload = [] }) => [
                 ...partialUpload,
                 ...upload,
-              ],
-            ])
-          ),
-        ]),
+              ]
+            )
+          )
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -232,21 +237,21 @@ exports.TransferServer = () => ({
   getList: {
     method: "listServers",
     getParam: "Servers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createServer-property
   create: {
     method: "createServer",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("State"), "ONLINE")]),
-    isInstanceError: pipe([eq(get("State"), "START_FAILED")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("State"), "ONLINE")),
+    isInstanceError: pipe(eq(get("State"), "START_FAILED")),
     shouldRetryOnExceptionMessages: ["Invalid Role ARN"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#updateServer-property
   update: {
     method: "updateServer",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#deleteServer-property
   destroy: {
@@ -256,38 +261,40 @@ exports.TransferServer = () => ({
   },
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("WorkflowDetails"),
         assign({
-          WorkflowDetails: pipe([
+          WorkflowDetails: pipe(
             get("WorkflowDetails"),
             when(
               get("OnPartialUpload"),
               assign({
-                OnPartialUpload: pipe([
+                OnPartialUpload: pipe(
                   get("OnPartialUpload"),
-                  onUpload({ providerConfig, lives }),
-                ]),
+                  onUpload({ providerConfig, lives })
+                ),
               })
             ),
             when(
               get("OnUpload"),
               assign({
-                OnUpload: pipe([
+                OnUpload: pipe(
                   get("OnUpload"),
-                  onUpload({ providerConfig, lives }),
-                ]),
+                  onUpload({ providerConfig, lives })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      )
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -305,7 +312,7 @@ exports.TransferServer = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -326,10 +333,10 @@ exports.TransferServer = () => ({
         () => elasticIpAddresses,
         defaultsDeep({
           EndpointDetails: {
-            AddressAllocationIds: pipe([
+            AddressAllocationIds: pipe(
               () => elasticIpAddresses,
-              map((eip) => getField(eip, "AllocationId")),
-            ])(),
+              map((eip) => getField(eip, "AllocationId"))
+            )(),
           },
         })
       ),
@@ -359,10 +366,10 @@ exports.TransferServer = () => ({
         () => securityGroups,
         defaultsDeep({
           EndpointDetails: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
       ),
@@ -370,10 +377,10 @@ exports.TransferServer = () => ({
         () => subnets,
         defaultsDeep({
           EndpointDetails: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -384,6 +391,6 @@ exports.TransferServer = () => ({
             VpcId: getField(vpc, "VpcId"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

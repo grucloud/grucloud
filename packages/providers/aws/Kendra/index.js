@@ -1,1 +1,1 @@
-module.exports = require("./KendraSpec");
+export { default } from "./KendraSpec.js";

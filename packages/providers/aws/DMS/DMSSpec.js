@@ -1,24 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
 
-const { DMSCertificate } = require("./DMSCertificate");
-const { DMSEndpoint } = require("./DMSEndpoint");
-const { DMSEventSubscription } = require("./DMSEventSubscription");
-const { DMSReplicationInstance } = require("./DMSReplicationInstance");
-const { DMSReplicationSubnetGroup } = require("./DMSReplicationSubnetGroup");
-const { DMSReplicationTask } = require("./DMSReplicationTask");
+import { DMSCertificate } from "./DMSCertificate.js";
+import { DMSEndpoint } from "./DMSEndpoint.js";
+import { DMSEventSubscription } from "./DMSEventSubscription.js";
+import { DMSReplicationInstance } from "./DMSReplicationInstance.js";
+import { DMSReplicationSubnetGroup } from "./DMSReplicationSubnetGroup.js";
+import { DMSReplicationTask } from "./DMSReplicationTask.js";
 
 const GROUP = "DMS";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     DMSCertificate({}),
     DMSEndpoint({ compare }),
@@ -28,12 +27,12 @@ module.exports = pipe([
     DMSReplicationTask({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

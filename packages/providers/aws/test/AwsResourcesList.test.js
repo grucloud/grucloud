@@ -1,14 +1,15 @@
-const assert = require("assert");
-const path = require("path");
-const fs = require("fs").promises;
-const { pipe, tap } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { describe, it } from "node:test";
+import { callProp, pipe, tap } from "riocuru";
 
-const { AwsProvider } = require("../AwsProvider");
+import { AwsProvider } from "../AwsProvider.js";
 
-describe("AwsResourcesList", async function () {
-  it("resourcesList", () =>
-    pipe([
+describe("AwsResourcesList", function () {
+  it(
+    "resourcesList",
+    pipe(
       () => ({
         config: () => ({ region: "us-east-1", includeAllResources: true }),
       }),
@@ -17,10 +18,11 @@ describe("AwsResourcesList", async function () {
       (content) =>
         fs.writeFile(
           path.resolve(
-            __filename,
+            import.meta.filename,
             "../../../../../bausaurus/docs/Providers/AWS/Resources/AwsResources.md"
           ),
           content
-        ),
-    ])());
+        )
+    )
+  );
 });

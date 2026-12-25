@@ -9,7 +9,7 @@
     "graph": "gc graph",
     "gencode": "gc gencode",
     "list": "gc list --ws-url ws://localhost:9000 --ws-room=my-org/my-project/my-workspace/1",
-    "list-s3": "dotenv -e env -- gc list -g --s3-bucket grucloud-console-dev --s3-key my-org/my-project/my-workspace/1",
+    "list-s3": "node --env-file-if-exists=env ./node_modules/@grucloud/core/cli/cliEntry.js list -g --s3-bucket grucloud-console-dev --s3-key my-org/my-project/my-workspace/1",
     "list-graph": "gc list -g",
     "plan": "gc plan",
     "apply": "gc apply -f",
@@ -28,9 +28,6 @@
     "@aws-sdk/client-lambda": "3.332.0",
     "@aws-sdk/client-s3": "3.332.0",
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "dotenv": "^16.3.1",
-    "dotenv-cli": "^7.3.0",
-    "rubico": "1.9.6"
+    "@grucloud/provider-aws": "^13.2.5"
   }
 }

@@ -2,7 +2,7 @@ This tutorial explains the deployment automation of a simple [AWS EC2 instance](
 
 Instead of manually creating, updating, and destroying EC2 instances, the infrastructure will be described as Javascript code. The GruCloud CLI then reads this code, retrieves the lives resources through the AWS API, and decides what needs to be created, updated, or destroyed.
 
-![graph-diagram-ec2.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/ec2-simple/artifacts/diagram-target.svg)
+![graph-diagram-ec2.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EC2/Instance/ec2-simple/artifacts/diagram-target.svg)
 
 ## Requirements
 
@@ -13,7 +13,7 @@ The following chart explains the AWS requirements:
 - Access and Secret Key
 - Configure the AWS CLI
 
-![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/aws-requirements.svg)
+![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/aws-requirements.svg)
 
 ### AWS Account
 
@@ -52,7 +52,7 @@ aws configure
 
 This chart describes the way to install **gc**, the GruCloud CLI:
 
-![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 GruCloud is written in Javascript running on [Node.js](https://nodejs.org/). Check if `node` is present on your system
 
@@ -78,7 +78,7 @@ gc --version
 
 In this section, we'll create the files needed to describe an infrastructure with GruCloud:
 
-![grucloud-files](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-project-files.svg)
+![grucloud-files](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-project-files.svg)
 
 - [resources.js](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-simple/resources.js): creates the resources given a provider.
 
@@ -88,9 +88,7 @@ In this section, we'll create the files needed to describe an infrastructure wit
 
 - [package.json](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-simple/package.json): specifies the npm dependencies and other information.
 
-- [hooks.js](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-simple/hook.js): optionally provides hook functions called after deployment or destruction.
-
-> The [source code](https://github.com/grucloud/grucloud/tree/main/examples/aws/ec2/ec2-simple) for this example in on GitHub.
+> The [source code](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Instance/ec2-simple) for this example in on GitHub.
 
 ### Create a new project
 
@@ -127,7 +125,7 @@ module.exports = ({ stage }) => ({
 });
 ```
 
-### resources.js
+### resources.js
 
 This file exports the _createResources_ functions
 
@@ -182,7 +180,7 @@ This chart depicts the workflow with the main **gc** commands:
 - gc list
 - gc destroy
 
-![grucloud commands](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-commands.svg)
+![grucloud commands](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-commands.svg)
 
 ### Info
 
@@ -309,7 +307,7 @@ gc list --graph --all
 
 This will include the default AWS resources such as VPC, subnet, internet gateway, and security group.
 
-![graph-live](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/ec2/ec2-simple/artifacts/diagram-live.svg)
+![graph-live](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EC2/Instance/ec2-simple/artifacts/diagram-live.svg)
 
 To list only the resources created by GruCloud:
 
@@ -600,6 +598,6 @@ A picture is worth a thousand words, GruCloud generates an SVG file describing t
 gc graph
 ```
 
-Here is the graph of a typical web application managed by Kubernetes running on AWS where the master node is managed by EKS.
+Here is the graph of a Kubernetes cluster running on AWS, where the control plane is managed by EKS.
 
-![kubernetes eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/starhackit/eks-lean/artifacts/diagram-target.svg)
+![kubernetes eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EKS/eks-simple/artifacts/diagram-target.svg)

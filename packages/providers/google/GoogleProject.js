@@ -1,51 +1,58 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, get, tap, filter, switchCase, eq } = require("rubico");
-const { isEmpty, find } = require("rubico/x");
+import { eq, filter, find, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import HttpClient from "@grucloud/core/HttpClient.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProject" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProject" });
 
-exports.createProject = async ({ accessToken, projectName, projectId }) => {
-  console.log(`Creating project ${projectName}, projectId: ${projectId}`);
-
-  assert(projectName);
-  const axiosProject = AxiosMaker({
+const httpClientProjectMaker = ({ accessToken }) =>
+  HttpClient({
     baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-  return pipe([
-    () => axiosProject.get("/"),
-    get("data.projects"),
-    tap((projects) => {
-      logger.debug(`Current projects: ${JSON.stringify(projects)}`);
+export const createProject = ({ accessToken, projectName, projectId }) =>
+  pipe(
+    tap(() => {
+      console.log(`Creating project ${projectName}, projectId: ${projectId}`);
+      assert(projectName);
     }),
-    filter(eq(get("lifecycleState"), "ACTIVE")),
-    find(eq(get("projectId"), projectId)),
-    switchCase([
-      isEmpty,
-      pipe([
-        tap(() => {
-          logger.debug(
-            `Creating project ${projectName}, projectId: ${projectId}`
-          );
+    () => ({ accessToken }),
+    httpClientProjectMaker,
+    (httpClientProject) =>
+      pipe(
+        () => "/",
+        httpClientProject.get,
+        get("data.projects"),
+        tap((projects) => {
+          logger.debug(`Current projects: ${JSON.stringify(projects)}`);
         }),
-        () =>
-          axiosProject.post("/", {
-            name: projectName,
-            projectId,
-          }),
-        tap(() => {
-          logger.debug(`project ${projectName} created`);
-        }),
-      ]),
-      tap((project) => {
-        console.log(`project ${projectId} already exist`);
-      }),
-    ]),
-  ])();
-};
+        filter(eq(get("lifecycleState"), "ACTIVE")),
+        find(eq(get("projectId"), projectId)),
+        switchCase(
+          isEmpty,
+          pipe(
+            tap(() => {
+              logger.debug(
+                `Creating project ${projectName}, projectId: ${projectId}`
+              );
+            }),
+            () =>
+              httpClientProject.post("/", {
+                name: projectName,
+                projectId,
+              }),
+            tap(() => {
+              logger.debug(`project ${projectName} created`);
+            })
+          ),
+          tap((project) => {
+            console.log(`project ${projectId} already exist`);
+          })
+        )
+      )()
+  )();

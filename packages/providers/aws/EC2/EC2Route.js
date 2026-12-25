@@ -1,42 +1,46 @@
-const assert = require("assert");
-const {
-  tap,
+import assert from "node:assert";
+import {
+  and,
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  flatMap,
   get,
-  pipe,
-  filter,
+  identity,
+  isEmpty,
   map,
   not,
-  eq,
-  switchCase,
-  pick,
-  assign,
-  flatMap,
-  and,
   omit,
   or,
-} = require("rubico");
-const {
-  isEmpty,
-  defaultsDeep,
-  find,
-  size,
-  append,
-  callProp,
+  pick,
+  pipe,
   prepend,
-  identity,
-  when,
+  size,
+  switchCase,
+  tap,
   unless,
-} = require("rubico/x");
+  when,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsRoute" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsRoute" });
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { retryCall } = require("@grucloud/core/Retry");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { compareAws } = require("../AwsCommon");
-const { tagResource, untagResource, appendCidrSuffix } = require("./EC2Common");
+import { compareAws, findFirstName } from "../AwsCommon.js";
+import {
+  tagResource,
+  untagResource,
+  appendCidrSuffix,
+  destroyAfterNetworkUsers,
+} from "./EC2Common.js";
 
 const ignoreErrorCodes = [
   "InvalidRouteTableID.NotFound",
@@ -46,16 +50,16 @@ const ignoreErrorCodes = [
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getRouteEntries-property
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const findId =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.RouteTableId);
       }),
@@ -70,40 +74,28 @@ const findId =
         assert(routeTable, `no rtb ${live.RouteTableId}`);
       }),
       get("name", "no-route-table-id"),
-      switchCase([
+      switchCase(
         () => live.CoreNetworkArn,
         append("::core-network"),
         // Nat Gateway
         () => live.NatGatewayId,
         append("::nat-gateway"),
         // Local route
-        () => live.GatewayId === "local",
+        eq(() => live.GatewayId, "local"),
         append("::local"),
         // VpnGateway
-        pipe([
-          () => live,
-          get("GatewayId", ""),
-          callProp("startsWith", "vgw-"),
-        ]),
-        pipe([append("::vgw")]),
+        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "vgw-")),
+        pipe(append("::vgw")),
         // Internet Gateway
-        pipe([
-          () => live,
-          get("GatewayId", ""),
-          callProp("startsWith", "igw-"),
-        ]),
-        pipe([append("::igw")]),
+        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "igw-")),
+        pipe(append("::igw")),
         // Lattice
-        pipe([() => live, eq(get("GatewayId"), "VpcLattice")]),
-        pipe([append("::vpclattice")]),
+        pipe(() => live, eq(get("GatewayId"), "VpcLattice")),
+        pipe(append("::vpclattice")),
         // Vpc Endpoint
-        pipe([
-          () => live,
-          get("GatewayId", ""),
-          callProp("startsWith", "vpce-"),
-        ]),
+        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "vpce-")),
         (rt) =>
-          pipe([
+          pipe(
             () => live,
             get("GatewayId"),
             lives.getById({
@@ -112,12 +104,12 @@ const findId =
               providerName: config.providerName,
             }),
             get("name", live.GatewayId),
-            prepend(`${rt}::`),
-          ])(),
+            prepend(`${rt}::`)
+          )(),
         // Instance
         () => live.InstanceId,
         (rt) =>
-          pipe([
+          pipe(
             () => live,
             get("InstanceId"),
             lives.getById({
@@ -126,38 +118,38 @@ const findId =
               providerName: config.providerName,
             }),
             get("name", live.InstanceId),
-            prepend(`${rt}::`),
-          ])(),
+            prepend(`${rt}::`)
+          )(),
         // Vpc Peering Connection
         () => live.VpcPeeringConnectionId,
-        pipe([append(`::pcx`)]),
+        pipe(append(`::pcx`)),
         // Network Interface
         () => live.NetworkInterfaceId,
-        pipe([append(`::eni`)]),
+        pipe(append(`::eni`)),
         // Transit Gateway
         () => live.TransitGatewayId,
-        pipe([append(`::tgw`)]),
+        pipe(append(`::tgw`)),
         // Egress Only Internet Gateway
         () => live.EgressOnlyInternetGatewayId,
-        pipe([append(`::eogw`)]),
+        pipe(append(`::eogw`)),
         // Other
         () => {
           assert(
             false,
             `invalid route target ${JSON.stringify(live, null, 4)}`
           );
-        },
-      ]),
-      switchCase([
-        pipe([
+        }
+      ),
+      switchCase(
+        pipe(
           () => live,
-          and([
+          and(
             get("DestinationPrefixListId"),
-            not(pipe([get("GatewayId", ""), callProp("startsWith", "vpce")])),
-          ]),
-        ]),
+            not(pipe(get("GatewayId", ""), callProp("startsWith", "vpce")))
+          )
+        ),
         (id) =>
-          pipe([
+          pipe(
             () => live,
             get("DestinationPrefixListId"),
             lives.getById({
@@ -169,33 +161,27 @@ const findId =
             tap((name) => {
               assert(name);
             }),
-            prepend(`${id}::`),
-          ])(),
-        appendCidrSuffix(live),
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+            prepend(`${id}::`)
+          )(),
+        appendCidrSuffix(live)
+      )
+    )();
 
-const findName = (params) => (live) => {
-  const fns = [findId(params)];
-  for (fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-  assert(false, "should have a name");
-};
+const findName = (params) =>
+  pipe(
+    findFirstName([findId(params)]),
+    tap((name) => {
+      assert(name, "should have a name");
+    })
+  );
 
 const isDefault = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       eq(get("GatewayId"), "local"), //
-      eq(get("GatewayId"), "VpcLattice"),
-    ]),
-  ]);
+      eq(get("GatewayId"), "VpcLattice")
+    )
+  );
 
 const findRoute = ({
   CoreNetworkArn,
@@ -209,7 +195,7 @@ const findRoute = ({
   VpcEndpointId,
   VpcPeeringConnectionId,
 }) =>
-  pipe([
+  pipe(
     tap((rt) => {
       assert(rt);
     }),
@@ -224,8 +210,8 @@ const findRoute = ({
       logger.debug(JSON.stringify(Routes));
     }),
     find(
-      pipe([
-        switchCase([
+      pipe(
+        switchCase(
           () => CoreNetworkArn,
           eq(get("CoreNetworkArn"), CoreNetworkArn),
           () => GatewayId,
@@ -249,14 +235,14 @@ const findRoute = ({
           //
           () => {
             assert(false, "missing route destination");
-          },
-        ]),
-      ])
-    ),
-  ]);
+          }
+        )
+      )
+    )
+  );
 
 const getListFromLive = ({ lives, config }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(lives);
       assert(config);
@@ -267,31 +253,28 @@ const getListFromLive = ({ lives, config }) =>
       providerName: config.providerName,
     }),
     flatMap((resource) =>
-      pipe([
-        tap(() => {
-          //logger.debug(`getList resource ${resource.name}`);
-        }),
+      pipe(
         () => resource,
         get("live"),
         ({ Routes, RouteTableId }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(Routes);
               assert(RouteTableId);
             }),
             () => Routes,
             map(
-              pipe([
+              pipe(
                 assign({
                   RouteTableId: () => RouteTableId,
-                }),
-              ])
-            ),
-          ])(),
-      ])()
+                })
+              )
+            )
+          )()
+      )()
     ),
-    filter(not(isEmpty)),
-  ])();
+    filterOut(isEmpty)
+  )();
 
 const createRouteVpcEndpoint =
   ({ endpoint, getById }) =>
@@ -302,47 +285,48 @@ const createRouteVpcEndpoint =
     resolvedDependencies,
     lives,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(VpcEndpointId);
         assert(RouteTableId);
       }),
       () => ({ VpcEndpointId, AddRouteTableIds: [RouteTableId] }),
       endpoint().modifyVpcEndpoint,
-      () =>
-        retryCall({
-          name: `modifyVpcEndpoint ${name}`,
-          fn: pipe([
-            () => ({ RouteTableId, GatewayId: VpcEndpointId }),
-            getById({}),
-          ]),
-          config: { retryCount: 12 * 5, retryDelay: 5e3 },
-          isExpectedResult: not(isEmpty),
-        }),
-      () =>
-        retryCall({
-          name: `modifyVpcEndpoint routeTable ${name}`,
-          fn: pipe([
-            () => ({
-              lives,
-              resolvedDependencies,
-            }),
-            dependencies().routeTable.getLive,
-            findRoute({ RouteTableId, GatewayId: VpcEndpointId }),
-          ]),
-          config: { retryCount: 12 * 5, retryDelay: 5e3 },
-          isExpectedResult: not(isEmpty),
-        }),
-    ])();
+      () => ({
+        name: `modifyVpcEndpoint ${name}`,
+        fn: pipe(
+          () => ({ RouteTableId, GatewayId: VpcEndpointId }),
+          getById({})
+        ),
+        config: { retryCount: 12 * 5, retryDelay: 5e3 },
+        isExpectedResult: not(isEmpty),
+      }),
+      retryCall,
+      () => ({
+        name: `modifyVpcEndpoint routeTable ${name}`,
+        fn: pipe(
+          () => ({
+            lives,
+            resolvedDependencies,
+          }),
+          dependencies().routeTable.getLive,
+          findRoute({ RouteTableId, GatewayId: VpcEndpointId })
+        ),
+        config: { retryCount: 12 * 5, retryDelay: 5e3 },
+        isExpectedResult: not(isEmpty),
+      }),
+      retryCall
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Route = ({ compare }) => ({
+export const EC2Route = ({ compare }) => ({
   type: "Route",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   findName,
   findId,
-  ignoreResource: () => pipe([get("isDefault")]),
+  ignoreResource: () => pipe(get("isDefault")),
   isDefault,
   managedByOther: isDefault,
   cannotBeDeleted: isDefault,
@@ -351,20 +335,20 @@ exports.EC2Route = ({ compare }) => ({
     getLiveTags: () => [],
   })({
     filterAll: () =>
-      pipe([
+      pipe(
         omit(["Origin", "State", "DestinationPrefixListId", "InstanceOwnerId"]),
-        when(get("InstanceId"), omit(["NetworkInterfaceId"])),
-      ]),
+        when(get("InstanceId"), omit(["NetworkInterfaceId"]))
+      ),
     filterTarget:
       () =>
       ({ VpcEndpointId, ...others }) =>
-        pipe([
+        pipe(
           () => others,
-          when(() => VpcEndpointId, defaultsDeep({ GatewayId: VpcEndpointId })),
-        ])(),
+          when(() => VpcEndpointId, defaultsDeep({ GatewayId: VpcEndpointId }))
+        )(),
   }),
   filterLive: () =>
-    pipe([pick(["DestinationCidrBlock", "DestinationIpv6CidrBlock"])]),
+    pipe(pick(["DestinationCidrBlock", "DestinationIpv6CidrBlock"])),
   inferName:
     ({
       dependenciesSpec: {
@@ -383,40 +367,40 @@ exports.EC2Route = ({ compare }) => ({
       },
     }) =>
     (properties) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(routeTable);
         }),
         () => routeTable,
-        switchCase([
+        switchCase(
           () => coreNetwork,
-          pipe([append("::core")]),
+          pipe(append("::core")),
           () => ig,
-          pipe([append("::igw")]),
+          pipe(append("::igw")),
           () => natGateway,
-          pipe([append("::nat-gateway")]),
+          pipe(append("::nat-gateway")),
           () => vpcEndpoint,
-          pipe([append(`::${vpcEndpoint}`)]),
+          pipe(append(`::${vpcEndpoint}`)),
           () => localGateway,
-          pipe([append(`::local-gateway`)]),
+          pipe(append(`::local-gateway`)),
           () => transitGateway,
-          pipe([append(`::tgw`)]),
+          pipe(append(`::tgw`)),
           () => egressOnlyInternetGateway,
-          pipe([append(`::eogw`)]),
+          pipe(append(`::eogw`)),
           () => ec2Instance,
-          pipe([append(`::${ec2Instance}`)]),
+          pipe(append(`::${ec2Instance}`)),
           () => vpcPeeringConnection,
-          pipe([append(`::pcx`)]),
+          pipe(append(`::pcx`)),
           () => vpnGateway,
-          pipe([append(`::vgw`)]),
-          pipe([append("::local")]),
-        ]),
-        switchCase([
+          pipe(append(`::vgw`)),
+          pipe(append("::local"))
+        ),
+        switchCase(
           () => prefixList,
           append(`::${prefixList}`),
-          appendCidrSuffix(properties),
-        ]),
-      ])(),
+          appendCidrSuffix(properties)
+        )
+      )(),
   dependencies: {
     coreNetwork: {
       type: "CoreNetwork",
@@ -445,15 +429,15 @@ exports.EC2Route = ({ compare }) => ({
       parent: true,
       parentForName: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GatewayId"),
           lives.getById({
             type: "InternetGateway",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     localGateway: {
       type: "LocalGateway",
@@ -475,12 +459,12 @@ exports.EC2Route = ({ compare }) => ({
       parent: true,
       parentForName: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           unless(
-            pipe([get("GatewayId", ""), callProp("startsWith", "vpce-")]),
+            pipe(get("GatewayId", ""), callProp("startsWith", "vpce-")),
             get("DestinationPrefixListId")
-          ),
-        ]),
+          )
+        ),
     },
     routeTable: {
       type: "RouteTable",
@@ -501,15 +485,15 @@ exports.EC2Route = ({ compare }) => ({
       parent: true,
       parentForName: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GatewayId"),
           lives.getById({
             type: "VpcEndpoint",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     vpcPeeringConnection: {
       type: "VpcPeeringConnection",
@@ -524,43 +508,37 @@ exports.EC2Route = ({ compare }) => ({
       parent: true,
       parentForName: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GatewayId"),
           lives.getById({
             type: "VpnGateway",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   ignoreErrorCodes,
   omitProperties: [],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeRoutes-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ RouteTableId }) => {
         assert(RouteTableId);
       }),
       ({ RouteTableId }) => ({
         RouteTableIds: [RouteTableId],
-      }),
-    ]),
+      })
+    ),
     method: "describeRouteTables",
     getField: "RouteTables",
-    decorate: ({ live }) => pipe([findRoute(live)]),
+    decorate: ({ live }) => pipe(findRoute(live)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeRoutes-property
-  getList: ({ endpoint }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      getListFromLive,
-    ]),
+  getList: ({ endpoint }) => pipe(getListFromLive),
   create: ({ client, endpoint, getById }) =>
-    pipe([
+    pipe(
       tap(({ payload, resolvedDependencies }) => {
         assert(payload);
         assert(resolvedDependencies);
@@ -568,14 +546,14 @@ exports.EC2Route = ({ compare }) => ({
         assert(endpoint);
         assert(getById);
       }),
-      switchCase([
-        and([
+      switchCase(
+        and(
           get("payload.VpcEndpointId"),
           eq(
             get("resolvedDependencies.vpcEndpoint.live.VpcEndpointType"),
             "Gateway"
-          ),
-        ]),
+          )
+        ),
         createRouteVpcEndpoint({ endpoint, getById }),
         client.create({
           method: "createRoute",
@@ -599,45 +577,45 @@ exports.EC2Route = ({ compare }) => ({
             payload,
             resolvedDependencies,
           }) =>
-            pipe([
-              () =>
-                retryCall({
-                  name: `create route ${name}, is up ? `,
-                  fn: pipe([
-                    () =>
-                      dependencies().routeTable.getLive({
-                        lives,
-                        resolvedDependencies,
-                      }),
-                    findRoute(payload),
-                  ]),
-                  config: { retryCount: 12 * 5, retryDelay: 5e3 },
-                  isExpectedResult: not(isEmpty),
-                }),
-            ]),
-        }),
-      ]),
-    ]),
+            pipe(
+              () => ({
+                name: `create route ${name}, is up ? `,
+                fn: pipe(
+                  () =>
+                    dependencies().routeTable.getLive({
+                      lives,
+                      resolvedDependencies,
+                    }),
+                  findRoute(payload)
+                ),
+                config: { retryCount: 12 * 5, retryDelay: 5e3 },
+                isExpectedResult: not(isEmpty),
+              }),
+              retryCall
+            ),
+        })
+      )
+    ),
   destroy: ({ client, endpoint, getById }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
         assert(getById);
       }),
-      switchCase([
+      switchCase(
         ({ live, lives, config }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(config);
             }),
-            and([
-              pipe([
+            and(
+              pipe(
                 () => live,
                 get("GatewayId", ""),
-                callProp("startsWith", "vpce"),
-              ]),
-              pipe([
+                callProp("startsWith", "vpce")
+              ),
+              pipe(
                 () => live,
                 get("GatewayId"),
                 lives.getById({
@@ -645,18 +623,18 @@ exports.EC2Route = ({ compare }) => ({
                   group: "EC2",
                   providerName: config.providerName,
                 }),
-                eq(get("live.VpcEndpointType"), "Gateway"),
-              ]),
-            ]),
-          ])(),
+                eq(get("live.VpcEndpointType"), "Gateway")
+              )
+            )
+          )(),
         ({ live: { GatewayId, RouteTableId } }) =>
-          pipe([
+          pipe(
             () => ({
               VpcEndpointId: GatewayId,
               RemoveRouteTableIds: [RouteTableId],
             }),
-            endpoint().modifyVpcEndpoint,
-          ])(),
+            endpoint().modifyVpcEndpoint
+          )(),
         client.destroy({
           pickId: pick([
             "DestinationCidrBlock",
@@ -668,9 +646,9 @@ exports.EC2Route = ({ compare }) => ({
           //TODO
           //getById,
           ignoreErrorCodes,
-        }),
-      ]),
-    ]),
+        })
+      )
+    ),
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
   configDefault: ({
@@ -692,18 +670,20 @@ exports.EC2Route = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(routeTable, "Route is missing the dependency 'routeTable'");
         assert(
-          ig ||
-            natGateway ||
-            vpcEndpoint ||
-            transitGateway ||
-            egressOnlyInternetGateway ||
-            ec2Instance ||
-            vpcPeeringConnection ||
-            vpnGateway,
+          or(
+            ig,
+            natGateway,
+            vpcEndpoint,
+            transitGateway,
+            egressOnlyInternetGateway,
+            ec2Instance,
+            vpcPeeringConnection,
+            vpnGateway
+          )(),
           "Route needs the dependency 'ig', or 'natGateway' or 'vpcEndpoint', or 'transitGateway' or 'egressOnlyInternetGateway' or 'ec2Instance', or 'vpcPeeringConnection' or 'vpnGateway'"
         );
       }),
@@ -717,7 +697,7 @@ exports.EC2Route = ({ compare }) => ({
           DestinationPrefixListId: getField(prefixList, "PrefixListId"),
         })
       ),
-      switchCase([
+      switchCase(
         () => coreNetwork,
         defaultsDeep({
           CoreNetworkArn: getField(coreNetwork, "CoreNetworkArn"),
@@ -760,7 +740,7 @@ exports.EC2Route = ({ compare }) => ({
         defaultsDeep({
           GatewayId: getField(vpnGateway, "VpnGatewayId"),
         }),
-        identity,
-      ]),
-    ])(),
+        identity
+      )
+    )(),
 });

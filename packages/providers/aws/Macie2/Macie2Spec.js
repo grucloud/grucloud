@@ -1,26 +1,21 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
 
-const { Macie2Account } = require("./Macie2Account");
-const { Macie2AllowList } = require("./Macie2AllowList");
+import { Macie2Account } from "./Macie2Account.js";
+import { Macie2AllowList } from "./Macie2AllowList.js";
 
-const {
-  Macie2ClassificationExportConfiguration,
-} = require("./Macie2ClassificationExportConfiguration");
-const { Macie2ClassificationJob } = require("./Macie2ClassificationJob");
-const { Macie2CustomDataIdentifier } = require("./Macie2CustomDataIdentifier");
-const { Macie2FindingsFilter } = require("./Macie2FindingsFilter");
-const { Macie2InvitationAccepter } = require("./Macie2InvitationAccepter");
-const { Macie2Member } = require("./Macie2Member");
-const {
-  Macie2OrganizationAdminAccount,
-} = require("./Macie2OrganizationAdminAccount");
+import { Macie2ClassificationExportConfiguration } from "./Macie2ClassificationExportConfiguration.js";
+import { Macie2ClassificationJob } from "./Macie2ClassificationJob.js";
+import { Macie2CustomDataIdentifier } from "./Macie2CustomDataIdentifier.js";
+import { Macie2FindingsFilter } from "./Macie2FindingsFilter.js";
+import { Macie2InvitationAccepter } from "./Macie2InvitationAccepter.js";
+import { Macie2Member } from "./Macie2Member.js";
+import { Macie2OrganizationAdminAccount } from "./Macie2OrganizationAdminAccount.js";
 
 const GROUP = "Macie2";
 
@@ -28,7 +23,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     Macie2Account({}),
     Macie2AllowList({}),
@@ -47,5 +42,5 @@ module.exports = pipe([
       compare: compare({}),
       tagsKey,
     })
-  ),
-]);
+  )
+);

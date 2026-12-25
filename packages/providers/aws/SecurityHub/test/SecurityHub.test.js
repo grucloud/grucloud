@@ -1,19 +1,23 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SecurityHub", async function () {
-  it("Account", () =>
-    pipe([
+describe("SecurityHub", function () {
+  it(
+    "Account",
+    pipe(
       () => ({
         groupType: "SecurityHub::Account",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("ActionTarget", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ActionTarget",
+    pipe(
       () => ({
         groupType: "SecurityHub::ActionTarget",
         livesNotFound: ({ config }) => [
@@ -24,10 +28,12 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("FindingAggregator", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "FindingAggregator",
+    pipe(
       () => ({
         groupType: "SecurityHub::FindingAggregator",
         livesNotFound: ({ config }) => [
@@ -38,10 +44,12 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Insight", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Insight",
+    pipe(
       () => ({
         groupType: "SecurityHub::Insight",
         livesNotFound: ({ config }) => [
@@ -52,44 +60,54 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("InviteAccepter", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "InviteAccepter",
+    pipe(
       () => ({
         groupType: "SecurityHub::InviteAccepter",
         livesNotFound: ({ config }) => [
           { InvitationId: "i12345678", AdministratorId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Member", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Member",
+    pipe(
       () => ({
         groupType: "SecurityHub::Member",
         livesNotFound: ({ config }) => [{ AccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationAdminAccount", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
+    pipe(
       () => ({
         groupType: "SecurityHub::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ AdminAccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationConfiguration",
+    pipe(
       () => ({
         groupType: "SecurityHub::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("ProductSubscription", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ProductSubscription",
+    pipe(
       () => ({
         groupType: "SecurityHub::ProductSubscription",
         livesNotFound: ({ config }) => [
@@ -101,10 +119,12 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("StandardsControl", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StandardsControl",
+    pipe(
       () => ({
         groupType: "SecurityHub::StandardsControl",
         livesNotFound: ({ config }) => [
@@ -119,10 +139,12 @@ describe("SecurityHub", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("StandardsSubscription", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StandardsSubscription",
+    pipe(
       () => ({
         groupType: "SecurityHub::StandardsSubscription",
         livesNotFound: ({ config }) => [
@@ -133,6 +155,7 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

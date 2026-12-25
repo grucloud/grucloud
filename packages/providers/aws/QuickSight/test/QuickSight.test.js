@@ -1,59 +1,71 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("QuickSight", async function () {
-  it("AccountSubscription", () =>
-    pipe([
+describe("QuickSight", function () {
+  it(
+    "AccountSubscription",
+    pipe(
       () => ({
         groupType: "QuickSight::AccountSubscription",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
-  it("Analysis", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Analysis",
+    pipe(
       () => ({
         groupType: "QuickSight::Analysis",
         livesNotFound: ({ config }) => [
           { AnalysisId: "i1234567890", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Dashboard", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Dashboard",
+    pipe(
       () => ({
         groupType: "QuickSight::Dashboard",
         livesNotFound: ({ config }) => [
           { DashboardId: "i13455", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DataSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DataSet",
+    pipe(
       () => ({
         groupType: "QuickSight::DataSet",
         livesNotFound: ({ config }) => [
           { DataSetId: "i13455", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DataSource", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DataSource",
+    pipe(
       () => ({
         groupType: "QuickSight::DataSource",
         livesNotFound: ({ config }) => [
           { DataSourceId: "i13455", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("IAMPolicyAssignment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "IAMPolicyAssignment",
+    pipe(
       () => ({
         groupType: "QuickSight::IAMPolicyAssignment",
         livesNotFound: ({ config }) => [
@@ -64,20 +76,24 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Folder", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Folder",
+    pipe(
       () => ({
         groupType: "QuickSight::Folder",
         livesNotFound: ({ config }) => [
           { FolderId: "i13455", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("FolderMembership", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "FolderMembership",
+    pipe(
       () => ({
         groupType: "QuickSight::FolderMembership",
         livesNotFound: ({ config }) => [
@@ -89,10 +105,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Group", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Group",
+    pipe(
       () => ({
         groupType: "QuickSight::Group",
         livesNotFound: ({ config }) => [
@@ -103,10 +121,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("GroupMembership", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GroupMembership",
+    pipe(
       () => ({
         groupType: "QuickSight::GroupMembership",
         livesNotFound: ({ config }) => [
@@ -117,10 +137,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Ingestion", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Ingestion",
+    pipe(
       () => ({
         groupType: "QuickSight::Ingestion",
         livesNotFound: ({ config }) => [
@@ -131,10 +153,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Template", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Template",
+    pipe(
       () => ({
         groupType: "QuickSight::Template",
         livesNotFound: ({ config }) => [
@@ -144,10 +168,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TemplateAlias", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TemplateAlias",
+    pipe(
       () => ({
         groupType: "QuickSight::TemplateAlias",
         livesNotFound: ({ config }) => [
@@ -158,10 +184,12 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RefreshSchedule", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RefreshSchedule",
+    pipe(
       () => ({
         groupType: "QuickSight::RefreshSchedule",
         livesNotFound: ({ config }) => [
@@ -172,52 +200,63 @@ describe("QuickSight", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Topic", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Topic",
+    pipe(
       () => ({
         groupType: "QuickSight::Topic",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("TopicPermission", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "TopicPermission",
+    pipe(
       () => ({
         groupType: "QuickSight::TopicPermission",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
-  it("Theme", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Theme",
+    pipe(
       () => ({
         groupType: "QuickSight::Theme",
         livesNotFound: ({ config }) => [
           { ThemeId: "e123", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("User", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "User",
+    pipe(
       () => ({
         groupType: "QuickSight::User",
         livesNotFound: ({ config }) => [
           { UserName: "e123", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("VPCConnection", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "VPCConnection",
+    pipe(
       () => ({
         groupType: "QuickSight::VPCConnection",
         livesNotFound: ({ config }) => [
           { VPCConnectionId: "v-12345", AwsAccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

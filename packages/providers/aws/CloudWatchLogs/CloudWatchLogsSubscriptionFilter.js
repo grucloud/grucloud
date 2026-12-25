@@ -1,17 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, first, keys, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  keys,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const findId = () => pipe([get("filterName")]);
+const findId = () => pipe(get("filterName"));
 
 const findDependenciesSubscriptionFilter =
   ({ type, group }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("destinationArn"),
       lives.getById({
@@ -19,8 +29,8 @@ const findDependenciesSubscriptionFilter =
         type,
         group,
       }),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
 const SubscriptionFilterDependencies = {
   lambdaFunction: {
@@ -53,7 +63,7 @@ const SubscriptionFilterDependencies = {
 };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
-exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
+export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
   type: "SubscriptionFilter",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
@@ -61,20 +71,20 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup } }) =>
     ({ filterName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(cloudWatchLogGroup);
           assert(filterName);
         }),
-        () => `${cloudWatchLogGroup}::${filterName}`,
-      ])(),
+        () => `${cloudWatchLogGroup}::${filterName}`
+      )(),
   findName:
     () =>
     ({ logGroupName, filterName }) =>
-      pipe([() => `${logGroupName}::${filterName}`])(),
+      pipe(() => `${logGroupName}::${filterName}`)(),
   findId,
   compare: compare({
-    filterAll: () => pipe([pick([])]),
+    filterAll: () => pipe(pick([])),
   }),
   omitProperties: ["destinationArn", "roleArn", "logGroupName", "creationTime"],
   dependencies: {
@@ -83,15 +93,15 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
       group: "CloudWatchLogs",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("logGroupName"),
           lives.getByName({
             providerName: config.providerName,
             type: "LogGroup",
             group: "CloudWatchLogs",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     role: {
       type: "Role",
@@ -104,42 +114,42 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
   getById: {
     method: "describeSubscriptionFilters",
     getField: "subscriptionFilters",
-    pickId: pipe([
-      ({ logGroupName, filterName }) => ({
-        logGroupName,
-        filterNamePrefix: filterName,
-      }),
-    ]),
+    pickId: pipe(
+      all({
+        logGroupName: get("logGroupName"),
+        filterNamePrefix: get("filterName"),
+      })
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putSubscriptionFilter-property
   create: {
     method: "putSubscriptionFilter",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // TODO
     // "Could not execute the lambda function. Make sure you have given CloudWatch Logs permission to execute your function.",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteSubscriptionFilter-property
   destroy: {
     method: "deleteSubscriptionFilter",
-    pickId: pipe([pick(["filterName", "logGroupName"])]),
+    pickId: pipe(pick(["filterName", "logGroupName"])),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "LogGroup", group: "CloudWatchLogs" },
-          pickKey: pipe([pick(["logGroupName"])]),
-          method: "describeSubscriptionFilters",
-          getParam: "subscriptionFilters",
-          config,
-          decorate: () =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "LogGroup", group: "CloudWatchLogs" },
+        pickKey: pipe(pick(["logGroupName"])),
+        method: "describeSubscriptionFilters",
+        getParam: "subscriptionFilters",
+        config,
+        decorate: () =>
+          pipe(
+            tap((params) => {
+              assert(true);
+            })
+          ),
+      },
+      client.getListWithParent
+    ),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -147,7 +157,7 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: { cloudWatchLogGroup, role, ...otherDeps },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cloudWatchLogGroup);
       }),
@@ -162,12 +172,12 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
         })
       ),
       assign({
-        destinationArn: pipe([
+        destinationArn: pipe(
           () => otherDeps,
           keys,
           first,
           (key) =>
-            pipe([
+            pipe(
               tap(() => {
                 assert(key);
                 assert(SubscriptionFilterDependencies[key].arn);
@@ -176,9 +186,9 @@ exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
                 getField(
                   otherDeps[key],
                   SubscriptionFilterDependencies[key].arn
-                ),
-            ])(),
-        ]),
-      }),
-    ])(),
+                )
+            )()
+        ),
+      })
+    )(),
 });

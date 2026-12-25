@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project origin-access-identity
-skinparam monochrome true
-+ Infra
-++ aws
-+++ CloudFront
-++++ OriginAccessControl (1)
-++++ OriginAccessIdentity (1)
-@endmindmap

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ResourceExplorer2", async function () {
-  it("Index", () =>
-    pipe([
+describe("ResourceExplorer2", function () {
+  it(
+    "Index",
+    pipe(
       () => ({
         groupType: "ResourceExplorer2::Index",
         livesNotFound: ({ config }) => [
@@ -18,10 +20,12 @@ describe("ResourceExplorer2", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("View", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "View",
+    pipe(
       () => ({
         groupType: "ResourceExplorer2::View",
         livesNotFound: ({ config }) => [
@@ -32,6 +36,7 @@ describe("ResourceExplorer2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

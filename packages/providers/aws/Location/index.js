@@ -1,1 +1,1 @@
-module.exports = require("./LocationSpec");
+export { default } from "./LocationSpec.js";

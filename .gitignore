@@ -10,10 +10,10 @@ test-results.xml
 .DS_Store
 list.svg
 inventory*.json
-mochawesome-report
 .clinic
 *.bkp
 *.dtmp
 bun.lockb
 package-lock.json
 packages/core/cli/test/fixtures/*.svg
+diagram-live.svg

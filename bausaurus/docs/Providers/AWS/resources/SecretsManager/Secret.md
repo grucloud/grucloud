@@ -7,7 +7,7 @@ Provides a [Secret](https://console.aws.amazon.com/secretsmanager/listsecrets)
 
 ## Examples
 
-Create a Secret:
+Call `generatePassword({ length })` with an integer of at least 8. The default length is 10. Each character is drawn from uppercase and lowercase letters, digits, and the symbols `!#$%&*+-_`.
 
 ```js
 exports.createResources = () => [
@@ -36,13 +36,13 @@ exports.createResources = () => [
 
 - [simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/SecretsManager/secrets-manager-simple)
 
-- [apigw-http-api-lambda-rds-proxy](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-http-api-lambda-rds-proxy)
+- [apigw-http-api-lambda-rds-proxy](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/apigw-http-api-lambda-rds-proxy)
 
-- [auroraserverless-secretsmanager](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/auroraserverless-secretsmanager)
+- [auroraserverless-secretsmanager](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/auroraserverless-secretsmanager)
 
-- [fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/fargate-aurora-serverless-cdk)
+- [fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/fargate-aurora-serverless-cdk)
 
-- [lambda-aurora-serverless](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/lambda-aurora-serverless)
+- [lambda-aurora-serverless](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/lambda-aurora-serverless)
 
 ## Properties
 

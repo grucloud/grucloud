@@ -1,46 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { all, defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getNewCallerReference } = require("../AwsCommon");
+import { getNewCallerReference } from "../AwsCommon.js";
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
       assert(live.Id);
     }),
     defaultsDeep({ Id: live.Id }),
-    omitIfEmpty(["PublicKeyConfig.Comment"]),
-  ]);
+    omitIfEmpty(["PublicKeyConfig.Comment"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontPublicKey = ({ compare }) => ({
+export const CloudFrontPublicKey = ({ compare }) => ({
   type: "PublicKey",
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>
-    pipe([
+    pipe(
       get("PublicKeyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PublicKeyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchPublicKey", "InvalidIfMatchVersion"],
   omitProperties: [
     "Id",
@@ -54,55 +53,52 @@ exports.CloudFrontPublicKey = ({ compare }) => ({
   getById: {
     method: "getPublicKeyConfig",
     decorate,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#listPublicKeys-property
   getList: {
     method: "listPublicKeys",
     getParam: "PublicKeyList.Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createPublicKey-property
   create: {
     method: "createPublicKey",
-    pickCreated: ({ payload }) => pipe([get("PublicKey")]),
+    pickCreated: ({ payload }) => pipe(get("PublicKey")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#updatePublicKey-property
   update: {
     method: "updatePublicKey",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         //TODO
         //omit(["PublicKeyConfig.Name"]),
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        defaultsDeep({ Id: live.Id, IfMatch: live.ETag })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deletePublicKey-property
   destroy: {
     method: "deletePublicKey",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id, ETag }) => {
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag }),
-    ]),
+      all({ Id: get("Id"), IfMatch: get("ETag") })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({ name, namespace, properties }) =>
-    pipe([
+    pipe(
       () => properties,
       defaultsDeep({
         PublicKeyConfig: { CallerReference: getNewCallerReference() },
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./IVSSpec");
+export { default } from "./IVSSpec.js";

@@ -1,32 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork, map, filter } = require("rubico");
-const { defaultsDeep, find, when, isObject, isIn } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  get,
+  isIn,
+  isObject,
+  map,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { Tagger, assignArnAttachment } = require("./NetworkManagerCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignArnAttachment } from "./NetworkManagerCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AttachmentId"),
     tap((AttachmentId) => {
       assert(AttachmentId);
-    }),
-  ]);
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([pick(["AttachmentId"])]);
+const pickId = pipe(pick(["AttachmentId"]));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -35,11 +50,11 @@ const decorate = ({ endpoint, config }) =>
       SubnetArns,
       Options,
     }),
-    assignArnAttachment({ config }),
-  ]);
+    assignArnAttachment({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerVpcAttachment = () => ({
+export const NetworkManagerVpcAttachment = () => ({
   type: "VpcAttachment",
   package: "networkmanager",
   client: "NetworkManager",
@@ -59,27 +74,27 @@ exports.NetworkManagerVpcAttachment = () => ({
     "OwnerAccountId",
   ],
   inferName: ({ dependenciesSpec: { coreNetwork, vpc } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpc);
       }),
       () => vpc,
       when(isObject, get("name")),
-      (vpcName) => `vpc-attach::${coreNetwork}::${vpcName}`,
-    ]),
+      prepend(`vpc-attach::${coreNetwork}::`)
+    ),
   dependencies: {
     coreNetwork: {
       type: "CoreNetwork",
       group: "NetworkManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CoreNetworkId"),
           tap((CoreNetworkId) => {
             assert(CoreNetworkId);
-          }),
-        ]),
+          })
+        ),
     },
     vpc: {
       type: "Vpc",
@@ -88,7 +103,7 @@ exports.NetworkManagerVpcAttachment = () => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.ResourceArn);
             }),
@@ -96,12 +111,10 @@ exports.NetworkManagerVpcAttachment = () => ({
               type: "Vpc",
               group: "EC2",
             }),
-            tap((params) => {
-              assert(true);
-            }),
+
             find(eq(get("live.VpcArn"), live.ResourceArn)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     subnets: {
       type: "Subnet",
@@ -110,7 +123,7 @@ exports.NetworkManagerVpcAttachment = () => ({
       dependencyIds:
         ({ lives, config }) =>
         ({ SubnetArns }) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Subnet",
               group: "EC2",
@@ -118,18 +131,18 @@ exports.NetworkManagerVpcAttachment = () => ({
             tap((params) => {
               assert(SubnetArns);
             }),
-            filter(pipe([get("live.Arn"), isIn(SubnetArns)])),
-            map(get("id")),
-          ])(),
+            filter(pipe(get("live.Arn"), isIn(SubnetArns))),
+            pluck("id")
+          )(),
     },
   },
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          coreNetworkName: pipe([
+        all({
+          coreNetworkName: pipe(
             tap(() => {
               assert(live.CoreNetworkId);
             }),
@@ -139,20 +152,20 @@ exports.NetworkManagerVpcAttachment = () => ({
               group: "NetworkManager",
               providerName: config.providerName,
             }),
-            get("name", live.CoreNetworkId),
-          ]),
-          vpcName: pipe([
+            get("name", live.CoreNetworkId)
+          ),
+          vpcName: pipe(
             lives.getByType({
               type: "Vpc",
               group: "EC2",
             }),
-            find(pipe([eq(get("live.VpcArn"), live.ResourceArn)])),
-            get("name", live.ResourceArn),
-          ]),
+            find(pipe(eq(get("live.VpcArn"), live.ResourceArn))),
+            get("name", live.ResourceArn)
+          ),
         }),
         ({ coreNetworkName, vpcName }) =>
-          `vpc-attach::${coreNetworkName}::${vpcName}`,
-      ])(),
+          `vpc-attach::${coreNetworkName}::${vpcName}`
+      )(),
   findId,
   getByName: getByNameCore,
   getById: {
@@ -166,13 +179,13 @@ exports.NetworkManagerVpcAttachment = () => ({
     enhanceParams: () => () => ({ AttachmentType: "VPC" }),
     method: "listAttachments",
     getParam: "Attachments",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createVpcAttachment-property
   create: {
     method: "createVpcAttachment",
     pickCreated: ({ payload: { VpcArn, CoreNetworkId }, endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(VpcArn);
         }),
@@ -182,10 +195,10 @@ exports.NetworkManagerVpcAttachment = () => ({
         }),
         endpoint().listAttachments,
         get("Attachments"),
-        find(eq(get("ResourceArn"), VpcArn)),
-      ]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("State"), "FAILED")]),
+        find(eq(get("ResourceArn"), VpcArn))
+      ),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("State"), "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateVpcAttachment-property
   // TODO updateVpcAttachment
@@ -206,18 +219,20 @@ exports.NetworkManagerVpcAttachment = () => ({
    */
   update: {
     method: "updateVpcAttachment",
-    filterParams: ({ payload }) =>
-      pipe([() => payload, pick(["Options"]), defaultsDeep(pickId(live))]),
+    filterParams: ({ payload, live }) =>
+      pipe(payload, pick(["Options"]), defaultsDeep(pickId(live))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteAttachment-property
   destroy: {
     method: "deleteAttachment",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -225,21 +240,24 @@ exports.NetworkManagerVpcAttachment = () => ({
     dependencies: { coreNetwork, vpc, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpc);
         assert(subnets);
       }),
-      () => ({
-        CoreNetworkId: getField(coreNetwork, "CoreNetworkId"),
-        VpcArn: getField(vpc, "VpcArn"),
-        SubnetArns: pipe([
+      all({
+        CoreNetworkId: () => getField(coreNetwork, "CoreNetworkId"),
+        VpcArn: () => getField(vpc, "VpcArn"),
+        SubnetArns: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "Arn")),
-        ])(),
-        Tags: buildTags({ config, namespace, name, UserTags: Tags }),
+          map((subnet) => getField(subnet, "Arn"))
+        ),
+        Tags: pipe(
+          () => ({ config, namespace, name, UserTags: Tags }),
+          buildTags
+        ),
       }),
-      defaultsDeep(otherProps),
-    ])(),
+      defaultsDeep(otherProps)
+    )(),
 });

@@ -1,45 +1,79 @@
-const assert = require("assert");
-const {
-  pipe,
-  map,
-  flatMap,
+import assert from "assert";
+import {
+  all,
   and,
-  tap,
-  filter,
-  get,
-  not,
-  eq,
-  switchCase,
-} = require("rubico");
-const {
-  pluck,
-  flatten,
-  isEmpty,
-  size,
-  groupBy,
-  values,
-  find,
-  isString,
-  isObject,
-  includes,
+  append,
+  assign,
   callProp,
-} = require("rubico/x");
-const logger = require("./logger")({ prefix: "Graph" });
-
-const {
-  formatNodeName,
+  eq,
+  every,
+  filter,
+  filterOut,
+  find,
+  flatMap,
+  flatten,
+  get,
+  groupBy,
+  identity,
+  isEmpty,
+  isIn,
+  isObject,
+  isString,
+  map,
+  not,
+  or,
+  pipe,
+  size,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
+import createLogger from "./logger.js";
+import {
+  buildGraph,
+  buildProviderFrame,
   formatNamespace,
-  buildSubGraphClusterNamespace,
-  buildSubGraphClusterProvider,
-  buildGraphRootLabel,
-} = require("./GraphCommon");
+  formatNodeName,
+} from "./GraphCommon.js";
+const logger = createLogger({ prefix: "Graph" });
 
 const NamespacesHide = ["kube-system", "kube-public", "kube-node-lease"];
 
 const ResourceTypesHide = ["Namespace"];
 
+const defaultTypesExclude = ["IAM"];
+
+const matchesAny = (list) =>
+  or(
+    pipe(get("group"), isIn(list)),
+    pipe(get("type"), isIn(list)),
+    pipe(get("groupType"), isIn(list))
+  );
+
+const excludeResources = (list = []) => filterOut(matchesAny(list));
+
+const computeTypesExclude =
+  (lives) =>
+  ({ includeAll, typesExclude = [] } = {}) =>
+    pipe(
+      typesExclude,
+      unless(
+        or(
+          () => includeAll,
+          pipe(
+            () => lives,
+            flatMap(get("results")),
+            flatMap(get("resources")),
+            filterOut(isEmpty),
+            every(matchesAny(defaultTypesExclude))
+          )
+        ),
+        append(defaultTypesExclude)
+      )
+    );
+
 const matchId = (idToMatch) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(idToMatch);
     }),
@@ -47,88 +81,63 @@ const matchId = (idToMatch) =>
     tap((id) => {
       assert(id);
     }),
-    eq(callProp("toUpperCase"), idToMatch.toUpperCase()),
-  ]);
+    eq(callProp("toUpperCase"), idToMatch.toUpperCase())
+  );
 
-const nodeNameFromResource = (resource) => resource.name || resource.id;
+const nodeNameFromResource = (resource) => resource.name ?? resource.id;
 
-const buildNode =
-  ({
-    namespace,
-    options: {
-      cluster: { node },
-    },
-  }) =>
-  (resource) =>
-    pipe([
-      tap(() => {
-        if (!resource.id) {
-          assert(resource.id, `no id`);
-        }
-      }),
-      () =>
-        `"${resource.type}::${namespace}::${nodeNameFromResource(
-          resource
-        )}" [label=<
-  <table color='${node.color}' border="0">
-     <tr><td align="text"><FONT color='${node.type.fontColor}' POINT-SIZE="${
-       node.type.pointSize
-     }"><B>${resource.groupType}</B></FONT><br align="left" /></td></tr>
-     <tr><td align="text"><FONT color='${node.name.fontColor}' POINT-SIZE="${
-       node.name.pointSize
-     }">${formatNodeName({
-       name: nodeNameFromResource(resource),
-     })}</FONT><br align="left" /></td></tr>
-  </table>>];\n`,
-    ])();
-
-const buildSubGraph = ({ providerName, options, namespace, resources }) =>
-  pipe([
-    tap(() => {
-      assert(options);
+const buildBox = ({ namespace }) =>
+  pipe(
+    tap(({ id }) => {
+      assert(id, `no id`);
     }),
-    () => resources,
-    map(buildNode({ namespace, options })),
-    callProp("join", "\n"),
-    buildSubGraphClusterNamespace({ namespace, providerName, options }),
-  ])();
+    all({
+      id: (resource) =>
+        `${resource.type}::${namespace}::${nodeNameFromResource(resource)}`,
+      type: get("groupType"),
+      name: pipe(nodeNameFromResource, formatNodeName),
+    })
+  );
+
+const buildNamespaceFrame = ([key, resources]) =>
+  pipe(key, formatNamespace, (namespace) => ({
+    title: namespace,
+    boxes: resources.map(buildBox({ namespace })),
+  }));
 
 //TODO
-const resourceNameFilterDefault = pipe([
+const resourceNameFilterDefault = pipe(
   get("name"),
   tap((name) => {
     assert(name);
-    if (!name.startsWith) {
-      assert(false);
-    }
+    assert(name.startsWith);
   }),
-  and([
+  and(
     //({ name }) => !name.startsWith("kube"),
-    (name) => !name.startsWith("system"),
+    not(callProp("startsWith", "system"))
     //({ name }) => !name.startsWith("default"),
-  ]),
-]);
+  )
+);
 
 const filterResources =
   ({
     namespacesHide = NamespacesHide,
     resourceTypesHide = ResourceTypesHide,
     resourceNameFilter = resourceNameFilterDefault,
+    typesExclude = [],
   }) =>
   (resources) =>
-    pipe([
-      tap(() => {
-        //logger.debug(`filterResources #resources ${size(resources)}`);
-      }),
+    pipe(
       () => resources,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
+      excludeResources(typesExclude),
       filter(
-        and([
+        and(
           get("show"),
-          (resource) => not(includes(resource.namespace))(namespacesHide),
-          (resource) => not(includes(resource.type))(resourceTypesHide),
-          resourceNameFilter,
-        ])
+          pipe(get("namespace"), not(isIn(namespacesHide))),
+          pipe(get("type"), not(isIn(resourceTypesHide))),
+          resourceNameFilter
+        )
       ),
       tap((filteredResources) => {
         logger.debug(
@@ -136,73 +145,40 @@ const filterResources =
             filteredResources
           )}`
         );
-      }),
-    ])();
+      })
+    )();
 
-const buildSubGraphLive = ({ providerName, resourcesPerType, options }) =>
-  pipe([
+const buildFrameLive = ({ providerName, results, options }) =>
+  pipe(
     tap(() => {
-      //logger.debug(`buildSubGraphLive ${providerName}`);
       assert(providerName);
-      assert(Array.isArray(resourcesPerType));
+      assert(Array.isArray(results));
     }),
-    () => resourcesPerType,
-    pluck("resources"),
-    flatten,
-    filter(not(isEmpty)),
-    tap((xxx) => {
-      //TODO check error
-    }),
+    () => results,
+    flatMap(get("resources")),
+    filterOut(isEmpty),
     filterResources(options),
     groupBy("namespace"),
-    map.entries(([namespace, resources]) => [
-      namespace,
-      buildSubGraph({
-        providerName,
-        options,
-        namespace: formatNamespace(namespace),
-        resources,
-      }),
-    ]),
-    values,
-    switchCase([
-      isEmpty,
-      () => "",
-      pipe([
-        callProp("join", "\n"),
-        buildSubGraphClusterProvider({ options, providerName }),
-      ]),
-    ]),
-    tap((result) => {
-      //logger.debug(`buildSubGraphLive done`);
-    }),
-  ])();
+    Array.from,
+    map(buildNamespaceFrame),
+    all({ providerName: () => providerName, frames: identity }),
+    buildProviderFrame
+  )();
 
 const findNamespace = ({ type, id, resources }) =>
-  pipe([
-    () => resources,
-    find(matchId(id)),
-    get("namespace"),
-    formatNamespace,
-    tap((namespace) => {
-      // logger.debug(
-      //   `findNamespace type: ${type}, id: ${id}, namespace: ${namespace}`
-      // );
-    }),
-  ])();
+  pipe(() => resources, find(matchId(id)), get("namespace"), formatNamespace)();
 
 const buildNodeFrom = ({ type, namespaceFrom, idFrom, nameFrom }) =>
-  `${type}::${formatNamespace(namespaceFrom)}::${nameFrom || idFrom}`;
+  `${type}::${formatNamespace(namespaceFrom)}::${nameFrom ?? idFrom}`;
 
 const buildNodeToId = ({ dependency, idTo, nameTo, resources }) =>
   `${dependency.type}::${findNamespace({
     type: dependency.type,
     id: idTo,
     resources,
-  })}::${nameTo || idTo}`;
+  })}::${nameTo ?? idTo}`;
 
 const associationIdString = ({
-  options: { edge },
   type,
   namespace: namespaceFrom,
   idFrom,
@@ -212,7 +188,7 @@ const associationIdString = ({
   dependency,
   resources,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(idTo);
       assert(nameFrom);
@@ -229,32 +205,35 @@ const associationIdString = ({
       // );
     }),
     () => resources,
-    switchCase([
-      pipe([find(matchId(idTo)), get("show")]),
-      pipe([
-        () => ({
-          nodeFrom: buildNodeFrom({ type, namespaceFrom, idFrom, nameFrom }),
-          nodeTo: buildNodeToId({
-            dependency,
-            resources,
-            idTo,
-            nameTo,
-          }),
-        }),
-        ({ nodeFrom, nodeTo }) =>
-          `"${nodeFrom}" -> "${nodeTo}" [color="${edge.color}"];`,
-      ]),
-      pipe([
+    switchCase(
+      pipe(find(matchId(idTo)), get("show")),
+      pipe(
+        all({
+          from: pipe(
+            () => ({ type, namespaceFrom, idFrom, nameFrom }),
+            buildNodeFrom
+          ),
+          to: pipe(
+            () => ({
+              dependency,
+              resources,
+              idTo,
+              nameTo,
+            }),
+            buildNodeToId
+          ),
+        })
+      ),
+      pipe(
         tap(() => {
           console.error(`Ignore ${nameFrom} ${nameTo}`);
         }),
-        () => "",
-      ]),
-    ]),
-  ])();
+        () => undefined
+      )
+    )
+  )();
 
 const associationIdObject = ({
-  options: { edge },
   type,
   idFrom,
   nameFrom,
@@ -263,66 +242,52 @@ const associationIdObject = ({
   dependency,
   resources,
 }) =>
-  pipe([
-    tap((id) => {
-      //assert(nameFrom);
-    }),
+  pipe(
     () => resources,
-    switchCase([
-      pipe([
+    switchCase(
+      pipe(
         find(
-          and([
+          and(
             eq(get("name"), dependencyId.name),
-            eq(get("namespace"), formatNamespace(dependencyId.namespace)),
-          ])
+            eq(get("namespace"), formatNamespace(dependencyId.namespace))
+          )
         ),
-        get("show"),
-      ]),
-      pipe([
-        () => ({
-          nodeFrom: `"${buildNodeFrom({
-            type,
-            namespaceFrom,
-            idFrom,
-            nameFrom,
-          })}"`,
-          nodeTo: `"${dependency.type}::${formatNamespace(
-            dependencyId.namespace
-          )}::${dependencyId.name}"`,
-        }),
-        ({ nodeFrom, nodeTo }) =>
-          `${nodeFrom} -> ${nodeTo} [color="${edge.color}"];`,
-        tap((xx) => {
-          logger.debug(``);
-        }),
-      ]),
-      () => "",
-    ]),
-    tap((xxx) => {
-      logger.debug(``);
-    }),
-  ]);
+        get("show")
+      ),
+      all({
+        from: pipe(
+          () => ({ type, namespaceFrom, idFrom, nameFrom }),
+          buildNodeFrom
+        ),
+        to: () =>
+          `${dependency.type}::${formatNamespace(dependencyId.namespace)}::${
+            dependencyId.name
+          }`,
+      }),
+      undefined
+    )
+  );
+
 const getResourceByType = ({ resourcesPerType, groupType }) =>
-  pipe([
+  pipe(
     () => resourcesPerType,
     find(eq(get("groupType"), groupType)),
-    get("resources"),
-  ])();
+    get("resources")
+  )();
 
 const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
-  pipe([
+  pipe(
     tap(() => {
       //logger.debug(`buildGraphAssociationLive`);
       assert(Array.isArray(resourcesPerType));
     }),
     () => resourcesPerType,
-    pluck("resources"),
-    flatten,
+    flatMap(get("resources")),
     filterResources(options),
-    filter(pipe([get("dependencies"), not(isEmpty)])),
+    filter(pipe(get("dependencies"), not(isEmpty))),
     flatMap(
       ({ providerName, type, group, namespace, id, name, dependencies }) =>
-        pipe([
+        pipe(
           tap(() => {
             // logger.debug(
             //   `buildGraphAssociationLive ${providerName}, type ${type}, name: ${name}, namespace: ${namespace}, #dependencies ${size(
@@ -333,8 +298,9 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
             assert(name);
           }),
           () => dependencies,
+          excludeResources(options.typesExclude),
           map((dependency) =>
-            pipe([
+            pipe(
               tap(() => {
                 assert(dependency.type);
                 assert(dependency.groupType);
@@ -346,12 +312,12 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
               }),
               () => dependency,
               get("ids", []),
-              filter(not(isEmpty)),
-              map((dependencyId) =>
-                switchCase([
+              filterOut(isEmpty),
+              map(
+                switchCase(
                   isString,
                   (idTo) =>
-                    pipe([
+                    pipe(
                       () => resourcesPerType,
                       find(eq(get("groupType"), dependency.groupType)),
                       get("resources"),
@@ -362,11 +328,11 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
                         );
                       }),
                       get("name"),
-                      switchCase([
+                      switchCase(
                         isEmpty,
-                        () => "",
-                        (nameTo) =>
-                          associationIdString({
+                        undefined,
+                        pipe(
+                          (nameTo) => ({
                             options,
                             type,
                             idFrom: id,
@@ -380,8 +346,10 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
                               groupType: dependency.groupType,
                             }),
                           }),
-                      ]),
-                    ])(),
+                          associationIdString
+                        )
+                      )
+                    )(),
                   isObject,
                   (dependencyId) =>
                     associationIdObject({
@@ -407,44 +375,34 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
                         dependencyId,
                       })}`
                     );
-                  },
-                ])(dependencyId)
-              ),
-            ])()
-          ),
-        ])()
+                  }
+                )
+              )
+            )()
+          )
+        )()
     ),
     flatten,
-    callProp("join", "\n"),
-    tap((result) => {
-      //logger.debug(`buildGraphAssociationLive done`);
-    }),
-  ])();
+    filterOut(isEmpty)
+  )();
 
-exports.buildGraphLive = ({ lives, options }) =>
-  pipe([
-    tap(() => {
-      //logger.debug(`buildGraphLive`);
+export const buildGraphLive = ({ lives, options }) =>
+  pipe(
+    options,
+    assign({ typesExclude: computeTypesExclude(lives) }),
+    all({
+      options: identity,
+      frames: (resolvedOptions) =>
+        lives.map(({ providerName, results }) =>
+          buildFrameLive({ providerName, results, options: resolvedOptions })
+        ),
+      arrows: (resolvedOptions) =>
+        lives.flatMap(({ results }) =>
+          buildGraphAssociationLive({
+            resourcesPerType: results,
+            options: resolvedOptions,
+          })
+        ),
     }),
-    () => `digraph graphname {
-  ${buildGraphRootLabel({ options })}
-
-  # Nodes
-  ${pipe([
-    map(({ providerName, results }) =>
-      buildSubGraphLive({ providerName, resourcesPerType: results, options })
-    ),
-    callProp("join", "\n"),
-  ])(lives)}
-  # Association
-  ${pipe([
-    map(({ results }) =>
-      buildGraphAssociationLive({ resourcesPerType: results, options })
-    ),
-    callProp("join", "\n"),
-  ])(lives)}
-}`,
-    tap((result) => {
-      //logger.debug(`buildGraphLive done`);
-    }),
-  ])();
+    buildGraph
+  );

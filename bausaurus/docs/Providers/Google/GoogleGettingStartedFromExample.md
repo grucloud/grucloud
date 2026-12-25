@@ -115,9 +115,7 @@ The infrastructure will be configured and described as Javascript code, defined 
 - [config.js](https://github.com/grucloud/grucloud/blob/main/examples/google/vm-simple/config.js): the configuration function.
 - [resources.js](https://github.com/grucloud/grucloud/blob/main/examples/google/vm-simple/resources.js): the infrastructure as (generated) code
 - [iac.js](https://github.com/grucloud/grucloud/blob/main/examples/google/vm-simple/iac.js): creates a google provider.
-- [hook.js](https://github.com/grucloud/grucloud/blob/main/examples/google/vm-simple/hook.js): user defined function executed after deployment or destruction.
-
-The next sections show how to create a new project from scratch.
+  The next sections show how to create a new project from scratch.
 
 > FYI, the [source code](https://github.com/grucloud/grucloud/blob/main/examples/google/vm-simple) for this example.
 
@@ -229,16 +227,19 @@ Now it is time to create the infrastructure **iac.js** file that describes the a
 // iac.js
 const { GoogleProvider } = require("@grucloud/provider-google");
 
-const createResources = async ({ provider }) => {
+const createResources = ({ provider }) => {
   const { config } = provider;
-  const server = provider.compute.makeVmInstance({
-    name: config.vm.name,
-    properties: () => config.vm.properties,
-  });
 
-  return {
-    server,
-  };
+  return [
+    {
+      type: "Instance",
+      group: "compute",
+      properties: () => ({
+        name: config.vm.name,
+        ...config.vm.properties,
+      }),
+    },
+  ];
 };
 
 exports.createStack = async ({ createProvider }) => {

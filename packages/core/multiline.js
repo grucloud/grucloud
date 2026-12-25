@@ -1,20 +1,20 @@
-const assert = require("assert");
-
+import assert from "assert";
+import { callProp, get, isFunction, pipe, tap } from "riocuru";
 // https://github.com/sindresorhus/multiline/blob/main/index.js
 
 const reCommentContents =
   /\/\*!?(?:@preserve)?[ \t]*(?:\r\n|\n)([\s\S]*?)(?:\r\n|\n)[ \t]*\*\//;
 
-exports.multiline = (fn) => {
-  if (typeof fn !== "function") {
-    throw new TypeError("Expected a function");
-  }
+const execRegex = (re) => (str) => re.exec(str);
 
-  const match = reCommentContents.exec(fn.toString());
-
-  if (!match) {
-    throw new TypeError("Multiline comment missing.");
-  }
-
-  return match[1];
-};
+export const multiline = pipe(
+  tap((fn) => {
+    assert(isFunction(fn), new TypeError("Expected a function"));
+  }),
+  callProp("toString"),
+  execRegex(reCommentContents),
+  tap((match) => {
+    assert(match, new TypeError("Multiline comment missing."));
+  }),
+  get(1)
+);

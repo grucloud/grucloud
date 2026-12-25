@@ -1,0 +1,27 @@
+{
+  "name": "@grucloud/deep-object-diff",
+  "version": "13.2.5",
+  "description": "Added, deleted and updated keys between two objects",
+  "type": "module",
+  "main": "deepObjectDiff.js",
+  "files": [
+    "deepObjectDiff.js"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=deepObjectDiff.js"
+  },
+  "author": "Frederic Heem",
+  "license": "ISC",
+  "dependencies": {
+    "riocuru": "0.10.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grucloud/grucloud"
+  },
+  "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/libs/deep-object-diff#readme"
+}

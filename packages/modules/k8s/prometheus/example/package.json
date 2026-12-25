@@ -5,7 +5,7 @@
   "main": "iac.js",
   "private": true,
   "scripts": {
-    "test": "mocha",
+    "test": "node test/iac.test.js",
     "plan": "gc plan",
     "graph-target": "gc graph --title 'Prometheus'",
     "graph-live": "gc list --graph --title 'Prometheus'"
@@ -30,11 +30,6 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-prometheus": "^13.2.5",
-    "@grucloud/provider-k8s": "^13.2.5",
-    "js-yaml": "4.1.0",
-    "rubico": "1.9.6"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
+    "@grucloud/provider-k8s": "^13.2.5"
   }
 }

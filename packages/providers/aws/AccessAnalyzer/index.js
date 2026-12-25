@@ -1,1 +1,1 @@
-module.exports = require("./AccessAnalyzerSpec");
+export { default } from "./AccessAnalyzerSpec.js";

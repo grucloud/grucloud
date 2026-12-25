@@ -1,1 +1,1 @@
-module.exports = require("./ServiceCatalogSpec");
+export { default } from "./ServiceCatalogSpec.js";

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Keyspaces", async function () {
-  it("Keyspace", () =>
-    pipe([
+describe("Keyspaces", function () {
+  it(
+    "Keyspace",
+    pipe(
       () => ({
         groupType: "Keyspaces::Keyspace",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("Keyspaces", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Table", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Table",
+    pipe(
       () => ({
         groupType: "Keyspaces::Table",
         livesNotFound: ({ config }) => [
@@ -27,6 +31,7 @@ describe("Keyspaces", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

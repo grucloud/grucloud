@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Backup", async function () {
-  it("BackupPlan", () =>
-    pipe([
+describe("Backup", function () {
+  it(
+    "BackupPlan",
+    pipe(
       () => ({
         groupType: "Backup::BackupPlan",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("BackupSelection", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackupSelection",
+    pipe(
       () => ({
         groupType: "Backup::BackupSelection",
         livesNotFound: ({ config }) => [
@@ -27,10 +31,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("BackupVault", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackupVault",
+    pipe(
       () => ({
         groupType: "Backup::BackupVault",
         livesNotFound: ({ config }) => [
@@ -39,10 +45,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("BackupVaultLockConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackupVaultLockConfiguration",
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultLockConfiguration",
         livesNotFound: ({ config }) => [
@@ -51,10 +59,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("BackupVaultNotification", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackupVaultNotification",
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultNotification",
         livesNotFound: ({ config }) => [
@@ -63,10 +73,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("BackupVaultPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackupVaultPolicy",
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultPolicy",
         livesNotFound: ({ config }) => [
@@ -75,10 +87,12 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Framework", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Framework",
+    pipe(
       () => ({
         groupType: "Backup::Framework",
         livesNotFound: ({ config }) => [
@@ -87,26 +101,31 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("GlobalSettings", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "GlobalSettings",
+    pipe(
       () => ({
         groupType: "Backup::GlobalSettings",
         livesNotFound: ({ config }) => [{}],
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("RegionSettings", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RegionSettings",
+    pipe(
       () => ({
         groupType: "Backup::RegionSettings",
         livesNotFound: ({ config }) => [{}],
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

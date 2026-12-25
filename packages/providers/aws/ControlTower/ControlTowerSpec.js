@@ -1,16 +1,15 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { ControlTowerControl } = require("./ControlTowerControl");
+import { ControlTowerControl } from "./ControlTowerControl.js";
 
 const GROUP = "ControlTower";
 const compareControlTower = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     ControlTowerControl({}),
@@ -21,5 +20,5 @@ module.exports = pipe([
       group: GROUP,
       compare: compareControlTower({}),
     })
-  ),
-]);
+  )
+);

@@ -1,6 +1,4 @@
 const path = require("path");
-const {} = require("rubico");
-const {} = require("rubico/x");
 
 exports.createResources = () => [
   {

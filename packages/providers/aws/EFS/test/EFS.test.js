@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EFS", async function () {
-  it("FileSystem", () =>
-    pipe([
+describe("EFS", function () {
+  it(
+    "FileSystem",
+    pipe(
       () => ({
         groupType: "EFS::FileSystem",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("FileSystemPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "FileSystemPolicy",
+    pipe(
       () => ({
         groupType: "EFS::FileSystemPolicy",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("AccessPoint", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "AccessPoint",
+    pipe(
       () => ({
         groupType: "EFS::AccessPoint",
         livesNotFound: ({ config }) => [
@@ -44,10 +50,12 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("MountTarget", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MountTarget",
+    pipe(
       () => ({
         groupType: "EFS::MountTarget",
         livesNotFound: ({ config }) => [
@@ -56,6 +64,7 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

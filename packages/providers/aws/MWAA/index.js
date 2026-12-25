@@ -1,1 +1,1 @@
-module.exports = require("./MWAASpec");
+export { default } from "./MWAASpec.js";

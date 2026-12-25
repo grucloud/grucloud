@@ -1,44 +1,53 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, tryCatch } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaPackageCommon");
+import { Tagger } from "./MediaPackageCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
       DomainName: tryCatch(
-        pipe([get("Url"), (url) => new URL(url).host]),
+        pipe(get("Url"), (url) => new URL(url).host),
         () => undefined
       ),
     }),
-    omitIfEmpty(["Whitelist", "Url", "DomainName"]),
-  ]);
+    omitIfEmpty(["Whitelist", "Url", "DomainName"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html
-exports.MediaPackageOriginEndpoint = () => ({
+export const MediaPackageOriginEndpoint = () => ({
   type: "OriginEndpoint",
   package: "mediapackage",
   client: "MediaPackage",
@@ -58,43 +67,43 @@ exports.MediaPackageOriginEndpoint = () => ({
     "CreatedAt",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     channel: {
       type: "Channel",
       group: "MediaPackage",
-      dependencyId: ({ lives, config }) => pipe([get("ChannelId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ChannelId")),
     },
     iamRoleSecret: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Authorization.SecretsRoleArn")]),
+        pipe(get("Authorization.SecretsRoleArn")),
     },
     secretsManagerSecret: {
       type: "Secret",
       group: "SecretsManager",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Authorization.CdnIdentifierSecret")]),
+        pipe(get("Authorization.CdnIdentifierSecret")),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -108,12 +117,12 @@ exports.MediaPackageOriginEndpoint = () => ({
   getList: {
     method: "listOriginEndpoints",
     getParam: "OriginEndpoints",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html#createOriginEndpoint-property
   create: {
     method: "createOriginEndpoint",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     shouldRetryOnExceptionMessages: [
       "The secret could not be accessed using the given role",
     ],
@@ -122,7 +131,7 @@ exports.MediaPackageOriginEndpoint = () => ({
   update: {
     method: "updateOriginEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html#deleteOriginEndpoint-property
   destroy: {
@@ -130,10 +139,12 @@ exports.MediaPackageOriginEndpoint = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -141,7 +152,7 @@ exports.MediaPackageOriginEndpoint = () => ({
     dependencies: { channel, iamRoleSecret, secretsManagerSecret },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap(() => {
         assert(channel);
@@ -165,6 +176,6 @@ exports.MediaPackageOriginEndpoint = () => ({
             CdnIdentifierSecret: getField(secretsManagerSecret, "ARN"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

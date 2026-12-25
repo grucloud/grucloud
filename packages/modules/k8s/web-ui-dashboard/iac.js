@@ -1,21 +1,20 @@
 const Dashboard = require("./resources");
 exports.hooks = [];
 
-exports.createResources = async ({ provider }) => {
-  const adminUsername = "dashboard-admin-user";
+const adminUsername = "dashboard-admin-user";
 
-  const serviceAccountAdminUser = provider.makeServiceAccount({
-    name: adminUsername,
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
     properties: () => ({
-      metadata: {
-        namespace: "kubernetes-dashboard",
-      },
+      metadata: { name: adminUsername, namespace: "kubernetes-dashboard" },
     }),
-  });
+  },
 
-  const clusterRoleBindingAdminUser = provider.makeClusterRoleBinding({
-    name: adminUsername,
+  {
+    type: "ClusterRoleBinding",
     properties: () => ({
+      metadata: { name: adminUsername },
       roleRef: {
         apiGroup: "rbac.authorization.k8s.io",
         kind: "ClusterRole",
@@ -29,13 +28,7 @@ exports.createResources = async ({ provider }) => {
         },
       ],
     }),
-  });
+  },
 
-  const dashboardResources = await Dashboard.createResources({ provider });
-
-  return {
-    ...dashboardResources,
-    serviceAccountAdminUser,
-    clusterRoleBindingAdminUser,
-  };
-};
+  ...Dashboard.createResources(),
+];

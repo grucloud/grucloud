@@ -1,18 +1,15 @@
 const RedisStack = require("@grucloud/module-k8s-redis");
 
+const namespace = { name: "test-redis" };
+
 // TODO use RedisStack.hook
-
-exports.createResources = ({ provider }) => {
-  const namespace = provider.makeNamespace({
+exports.createResources = ({ provider }) => [
+  {
+    type: "Namespace",
     properties: ({}) => ({
-      metadata: {
-        name: "test-redis",
-      },
+      metadata: namespace,
     }),
-  });
+  },
 
-  RedisStack.createResources({
-    provider,
-    resources: { namespace },
-  });
-};
+  ...RedisStack.createResources({ provider, resources: { namespace } }),
+];

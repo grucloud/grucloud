@@ -1,38 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EKSCommon");
+import { Tagger } from "./EKSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("fargateProfileArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ clusterName, fargateProfileName }) => {
     assert(clusterName);
     assert(fargateProfileName);
   }),
-  pick(["clusterName", "fargateProfileName"]),
-]);
+  pick(["clusterName", "fargateProfileName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-exports.EKSFargateProfile = () => ({
+export const EKSFargateProfile = () => ({
   type: "FargateProfile",
   package: "eks",
   client: "EKS",
@@ -49,50 +58,50 @@ exports.EKSFargateProfile = () => ({
   inferName:
     ({ dependenciesSpec: { cluster } }) =>
     ({ fargateProfileName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(cluster);
           assert(fargateProfileName);
         }),
-        () => `${cluster}::${fargateProfileName}`,
-      ])(),
+        () => `${cluster}::${fargateProfileName}`
+      )(),
   findName:
     () =>
     ({ clusterName, fargateProfileName }) =>
-      pipe([() => `${clusterName}::${fargateProfileName}`])(),
+      pipe(() => `${clusterName}::${fargateProfileName}`)(),
   findId: () =>
-    pipe([
+    pipe(
       get("fargateProfileArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("podExecutionRoleArn"),
           tap((podExecutionRoleArn) => {
             assert(podExecutionRoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     cluster: {
       type: "Cluster",
       group: "EKS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("clusterName"),
           lives.getByName({
             type: "Cluster",
             group: "EKS",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     subnets: {
       type: "Subnet",
@@ -111,35 +120,35 @@ exports.EKSFargateProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listFargateProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "EKS" },
-          pickKey: pipe([
-            tap(({ name }) => {
-              assert(name);
+    pipe(
+      {
+        parent: { type: "Cluster", group: "EKS" },
+        pickKey: pipe(
+          tap(({ name }) => {
+            assert(name);
+          }),
+          ({ name }) => ({ clusterName: name })
+        ),
+        method: "listFargateProfiles",
+        getParam: "fargateProfileNames",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            (fargateProfileName) => ({
+              fargateProfileName,
+              clusterName: parent.name,
             }),
-            ({ name }) => ({ clusterName: name }),
-          ]),
-          method: "listFargateProfiles",
-          getParam: "fargateProfileNames",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              (fargateProfileName) => ({
-                fargateProfileName,
-                clusterName: parent.name,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createFargateProfile-property
   create: {
     method: "createFargateProfile",
-    pickCreated: ({ payload }) => pipe([get("fargateProfile")]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([eq(get("status"), "CREATE_FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("fargateProfile")),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(eq(get("status"), "CREATE_FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#deleteFargateProfile-property
   destroy: {
@@ -147,10 +156,12 @@ exports.EKSFargateProfile = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -158,7 +169,7 @@ exports.EKSFargateProfile = () => ({
     dependencies: { cluster, iamRole, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
       }),
@@ -176,11 +187,11 @@ exports.EKSFargateProfile = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          subnets: pipe([
+          subnets: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

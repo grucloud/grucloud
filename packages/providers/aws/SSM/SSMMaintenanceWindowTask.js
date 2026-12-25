@@ -1,87 +1,82 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  set,
-  pick,
-  omit,
-  switchCase,
-  eq,
-  map,
+import assert from "node:assert";
+import {
+  append,
   assign,
-  flatMap,
-} = require("rubico");
-const {
+  callProp,
   defaultsDeep,
-  pluck,
+  eq,
   find,
-  when,
-  unless,
+  flatMap,
+  get,
   identity,
   isIn,
-  append,
-  prepend,
-  callProp,
   last,
-} = require("rubico/x");
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  set,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["WindowId", "WindowTaskId"]),
   tap(({ WindowId, WindowTaskId }) => {
     assert(WindowId);
     assert(WindowTaskId);
-  }),
-]);
+  })
+);
 
 const decorateJsonPath = (path) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(path);
     }),
     when(
       get(path),
-      set(
-        path,
-        pipe([get(path), Buffer.from, callProp("toString"), JSON.parse])
-      )
-    ),
-  ]);
+      set(path, pipe(get(path), Buffer.from, callProp("toString"), JSON.parse))
+    )
+  );
 
 const stringifyJsonPath = (path) =>
-  pipe([when(get(path), set(path, pipe([get(path), JSON.stringify])))]);
+  pipe(when(get(path), set(path, pipe(get(path), JSON.stringify))));
 
 const stringifyBufferPath = (path) =>
-  pipe([
-    when(get(path), set(path, pipe([get(path), JSON.stringify, Buffer.from]))),
-  ]);
+  pipe(
+    when(get(path), set(path, pipe(get(path), JSON.stringify, Buffer.from)))
+  );
 
-const stringifyJson = pipe([
+const stringifyJson = pipe(
   stringifyJsonPath("TaskInvocationParameters.StepFunctions.Input"),
-  stringifyBufferPath("TaskInvocationParameters.Lambda.Payload"),
-]);
+  stringifyBufferPath("TaskInvocationParameters.Lambda.Payload")
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     ({ Type, ...other }) => ({ TaskType: Type, ...other }),
     unless(get("Targets"), omit(["MaxErrors", "MaxConcurrency"])),
     decorateJsonPath("TaskInvocationParameters.StepFunctions.Input"),
-    decorateJsonPath("TaskInvocationParameters.Lambda.Payload"),
-  ]);
+    decorateJsonPath("TaskInvocationParameters.Lambda.Payload")
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMMaintenanceWindowTask = () => ({
+export const SSMMaintenanceWindowTask = () => ({
   type: "MaintenanceWindowTask",
   package: "ssm",
   client: "SSM",
   findName:
     ({ lives, config }) =>
     ({ Name, WindowId }) =>
-      pipe([
+      pipe(
         () => WindowId,
         lives.getById({
           type: "MaintenanceWindow",
@@ -92,17 +87,17 @@ exports.SSMMaintenanceWindowTask = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${Name}`),
-      ])(),
+        append(`::${Name}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("WindowTaskId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: ({ dependenciesSpec: { maintenanceWindow } }) =>
-    pipe([get("Name"), prepend(`${maintenanceWindow}::`)]),
+    pipe(get("Name"), prepend(`${maintenanceWindow}::`)),
   propertiesDefault: { Enabled: true },
   omitProperties: [
     "WindowTaskId",
@@ -118,7 +113,7 @@ exports.SSMMaintenanceWindowTask = () => ({
       group: "CloudWatch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AlarmConfiguration.Alarms"),
           pluck("Name"),
           map(
@@ -127,8 +122,8 @@ exports.SSMMaintenanceWindowTask = () => ({
               group: "CloudWatch",
               providerName: config.providerName,
             })
-          ),
-        ]),
+          )
+        ),
     },
     document: {
       type: "Document",
@@ -163,7 +158,7 @@ exports.SSMMaintenanceWindowTask = () => ({
       parent: true,
       list: true,
       dependencyIds: () =>
-        pipe([get("Targets"), flatMap(pipe([get("Values", [])]))]),
+        pipe(get("Targets"), flatMap(pipe(get("Values", [])))),
     },
     sfnStateMachine: {
       type: "StateMachine",
@@ -186,23 +181,21 @@ exports.SSMMaintenanceWindowTask = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       unless(
-        pipe([get("TaskType"), isIn(["AUTOMATION", "RUN_COMMAND"])]),
+        pipe(get("TaskType"), isIn(["AUTOMATION", "RUN_COMMAND"])),
         omit(["TaskArn"])
       ),
       when(
         get("Targets"),
         assign({
-          Targets: pipe([
+          Targets: pipe(
             get("Targets"),
             map(
               assign({
-                Values: pipe([
+                Values: pipe(
                   get("Values", []),
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   map(
                     replaceWithName({
                       groupType: "SSM::MaintenanceWindowTarget",
@@ -211,61 +204,59 @@ exports.SSMMaintenanceWindowTask = () => ({
                       providerConfig,
                       lives,
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   getById: {
     pickId,
     method: "getMaintenanceWindowTask",
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "MaintenanceWindow", group: "SSM" },
-          pickKey: pipe([
-            pick(["WindowId"]),
-            tap(({ WindowId }) => {
-              assert(WindowId);
-            }),
-          ]),
-          method: "describeMaintenanceWindowTasks",
-          getParam: "Tasks",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "MaintenanceWindow", group: "SSM" },
+        pickKey: pipe(
+          pick(["WindowId"]),
+          tap(({ WindowId }) => {
+            assert(WindowId);
+          })
+        ),
+        method: "describeMaintenanceWindowTasks",
+        getParam: "Tasks",
+        config,
+        decorate: () => pipe(getById({})),
+      },
+      client.getListWithParent
+    ),
   create: {
     method: "registerTaskWithMaintenanceWindow",
-    filterPayload: pipe([stringifyJson]),
+    filterPayload: pipe(stringifyJson),
     pickCreated: ({ payload }) =>
-      pipe([defaultsDeep({ WindowId: payload.WindowId })]),
+      pipe(defaultsDeep({ WindowId: payload.WindowId })),
   },
   update: {
     method: "updateMaintenanceWindowTask",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live)), stringifyJson])(),
+      pipe(() => payload, defaultsDeep(pickId(live)), stringifyJson)(),
   },
   destroy: { method: "deregisterTaskFromMaintenanceWindow", pickId },
   getByName:
     ({ getById, endpoint }) =>
     ({ name, lives, config, resolvedDependencies: { maintenanceWindow } }) =>
-      pipe([
+      pipe(
         () => ({
           WindowId: maintenanceWindow.live.WindowId,
         }),
         endpoint().describeMaintenanceWindowTasks,
         get("Tasks"),
-        find(
-          eq(get("Name"), pipe([() => name, callProp("split", "::"), last])())
-        ),
-      ])(),
+        find(eq(get("Name"), pipe(() => name, callProp("split", "::"), last)()))
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -281,10 +272,10 @@ exports.SSMMaintenanceWindowTask = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({ WindowId: getField(maintenanceWindow, "WindowId") }),
-      switchCase([
+      switchCase(
         () => document,
         defaultsDeep({ TaskArn: getField(document, "Arn") }),
         () => lambdaFunction,
@@ -297,7 +288,8 @@ exports.SSMMaintenanceWindowTask = () => ({
           TaskArn: getField(lambdaFunction, "Configuration.FunctionArn"),
         }),
         identity,
-      ]),
+        undefined
+      ),
       when(
         () => iamRoleService,
         defaultsDeep({ ServiceRoleArn: getField(iamRoleService, "Arn") })
@@ -323,6 +315,6 @@ exports.SSMMaintenanceWindowTask = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

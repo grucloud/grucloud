@@ -1,35 +1,32 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Comprehend";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const {
-  ComprehendDocumentClassifier,
-} = require("./ComprehendDocumentClassifier");
+import { ComprehendDocumentClassifier } from "./ComprehendDocumentClassifier.js";
 
-const { ComprehendEntityRecognizer } = require("./ComprehendEntityRecognizer");
+import { ComprehendEntityRecognizer } from "./ComprehendEntityRecognizer.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     ComprehendDocumentClassifier({}),
     ComprehendEntityRecognizer({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

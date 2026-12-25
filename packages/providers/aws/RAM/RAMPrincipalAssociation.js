@@ -1,35 +1,33 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
+import assert from "node:assert";
+import {
   assign,
-  eq,
-  filter,
-  not,
-  switchCase,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isEmpty,
-  when,
-  prepend,
-  find,
-  keys,
   callProp,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  first,
+  get,
+  isEmpty,
+  keys,
+  not,
+  omit,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
   values,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { assignValueFromConfig } = require("../AwsCommon");
+import { assignValueFromConfig } from "../AwsCommon.js";
 
 const findAssociatedEntity =
   ({ type, group }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
         assert(live.associatedEntity);
@@ -39,8 +37,8 @@ const findAssociatedEntity =
         group,
       }),
       find(eq(get("live.Arn"), live.associatedEntity)),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
 const PrincipalAssociationDependencies = {
   organisation: {
@@ -81,17 +79,17 @@ const PrincipalAssociationDependencies = {
   },
 };
 
-exports.PrincipalAssociationDependencies = PrincipalAssociationDependencies;
+export { PrincipalAssociationDependencies };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html
-exports.RAMPrincipalAssociation = ({}) => ({
+export const RAMPrincipalAssociation = ({}) => ({
   type: "PrincipalAssociation",
   package: "ram",
   client: "RAM",
   inferName:
     ({ dependenciesSpec: { resourceShare, ...dependencies } }) =>
     ({ associatedEntity }) =>
-      pipe([
+      pipe(
         tap((params) => {
           // assert(associatedEntity);
           assert(resourceShare);
@@ -101,12 +99,12 @@ exports.RAMPrincipalAssociation = ({}) => ({
         values,
         first,
         when(isEmpty, () => associatedEntity),
-        prepend(`ram-principal-assoc::${resourceShare}::`),
-      ])(),
+        prepend(`ram-principal-assoc::${resourceShare}::`)
+      )(),
   findName:
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.associatedEntity);
         }),
@@ -119,23 +117,23 @@ exports.RAMPrincipalAssociation = ({}) => ({
         //TODO
         when(
           isEmpty,
-          pipe([
+          pipe(
             () => live.associatedEntity,
             lives.getById({
               type: "User",
               group: "IAM",
             }),
-            get("name"),
-          ])
+            get("name")
+          )
         ),
         when(isEmpty, () => live.associatedEntity),
-        prepend(`ram-principal-assoc::${live.resourceShareName}::`),
-      ])(),
+        prepend(`ram-principal-assoc::${live.resourceShareName}::`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       ({ resourceShareArn, associatedEntity }) =>
-        `${resourceShareArn}::${associatedEntity}`,
-    ]),
+        `${resourceShareArn}::${associatedEntity}`
+    ),
   ignoreErrorCodes: ["UnknownResourceException"],
   dependencies: {
     resourceShare: {
@@ -154,45 +152,41 @@ exports.RAMPrincipalAssociation = ({}) => ({
     "status",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
-      switchCase([
-        pipe([
+    pipe(
+      switchCase(
+        pipe(
           get("associatedEntity"),
-          callProp("startsWith", "arn:aws:organizations"),
-        ]),
+          callProp("startsWith", "arn:aws:organizations")
+        ),
         omit(["associatedEntity"]),
-        assignValueFromConfig({ providerConfig, key: "associatedEntity" }),
-      ]),
-    ]),
+        assignValueFromConfig({ providerConfig, key: "associatedEntity" })
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#getResourceShareAssociations-property
   getById: {
     method: "getResourceShareAssociations",
     getField: "resourceShareAssociations",
-    pickId: pipe([
-      ({ resourceShareArn, associatedEntity }) => ({
-        resourceShareArns: [resourceShareArn],
-        associationType: "PRINCIPAL",
-        principal: associatedEntity,
-      }),
-    ]),
+    pickId: pipe(({ resourceShareArn, associatedEntity }) => ({
+      resourceShareArns: [resourceShareArn],
+      associationType: "PRINCIPAL",
+      principal: associatedEntity,
+    })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#getResourceShareAssociations-property
   getList: {
     extraParam: { associationType: "PRINCIPAL" },
     method: "getResourceShareAssociations",
     getParam: "resourceShareAssociations",
-    transformListPre: () =>
-      pipe([filter(not(eq(get("status"), "DISASSOCIATED")))]),
+    transformListPre: () => pipe(filterOut(eq(get("status"), "DISASSOCIATED"))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#associateResourceShare-property
   create: {
     method: "associateResourceShare",
     filterPayload: ({ associatedEntity, ...otheProps }) =>
-      pipe([() => ({ principals: [associatedEntity], ...otheProps })])(),
-    pickCreated: ({ payload }) =>
-      pipe([get("resourceShareAssociations"), first]),
-    isInstanceUp: pipe([eq(get("status"), "ASSOCIATED")]),
-    isInstanceError: pipe([eq(get("status"), "FAILED")]),
+      pipe(() => ({ principals: [associatedEntity], ...otheProps }))(),
+    pickCreated: ({ payload }) => pipe(get("resourceShareAssociations"), first),
+    isInstanceUp: pipe(eq(get("status"), "ASSOCIATED")),
+    isInstanceError: pipe(eq(get("status"), "FAILED")),
     getErrorMessage: get("statusMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#updateResourceShare-property
@@ -203,23 +197,19 @@ exports.RAMPrincipalAssociation = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#disassociateResourceShare-property
   destroy: {
     method: "disassociateResourceShare",
-    pickId: pipe([
-      ({ associatedEntity, resourceShareArn }) => ({
-        principals: [associatedEntity],
-        resourceShareArn,
-      }),
-    ]),
-    isInstanceDown: pipe([eq(get("status"), "DISASSOCIATED")]),
+    pickId: pipe(({ associatedEntity, resourceShareArn }) => ({
+      principals: [associatedEntity],
+      resourceShareArn,
+    })),
+    isInstanceDown: pipe(eq(get("status"), "DISASSOCIATED")),
   },
   getByName: ({ getList, endpoint }) =>
-    pipe([
+    pipe(
       ({ name }) => ({ params: { name, resourceShareStatus: "ACTIVE" } }),
       getList,
-      tap((params) => {
-        assert(true);
-      }),
-      first,
-    ]),
+
+      first
+    ),
   configDefault: ({
     name,
     namespace,
@@ -227,7 +217,7 @@ exports.RAMPrincipalAssociation = ({}) => ({
     dependencies: { resourceShare, ...principalDependencies },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(resourceShare);
       }),
@@ -236,19 +226,19 @@ exports.RAMPrincipalAssociation = ({}) => ({
         resourceShareArn: getField(resourceShare, "resourceShareArn"),
       }),
       when(
-        () => !isEmpty(principalDependencies),
+        not(() => isEmpty(principalDependencies)),
         assign({
-          associatedEntity: pipe([
+          associatedEntity: pipe(
             () => principalDependencies,
             keys,
             first,
             (depKey) =>
               getField(
                 principalDependencies[depKey],
-                PrincipalAssociationDependencies[depKey].arnKey || "Arn"
-              ),
-          ]),
+                PrincipalAssociationDependencies[depKey].arnKey ?? "Arn"
+              )
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

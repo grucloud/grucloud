@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
 
-const findName = () => pipe([get("loadBalancerName")]);
+const findName = () => pipe(get("loadBalancerName"));
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ loadBalancerName, instanceName }) => {
     assert(loadBalancerName);
     assert(instanceName);
@@ -12,81 +11,79 @@ const pickId = pipe([
   ({ loadBalancerName, instanceName }) => ({
     loadBalancerName,
     instanceNames: [instanceName],
-  }),
-]);
+  })
+);
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
     }),
-    switchCase([
+    switchCase(
       get("isAttached"),
-      ({ name, loadBalancerName }) => ({
-        certificateName: name,
-        loadBalancerName,
+      all({
+        certificateName: get("name"),
+        loadBalancerName: get("loadBalancerName"),
       }),
-      () => undefined,
-    ]),
-  ]);
+      undefined
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
   type: "LoadBalancerCertificateAttachment",
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
   omitProperties: ["loadBalancerName"],
   inferName: ({ dependenciesSpec: { certificate } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(certificate);
       }),
-      () => certificate,
-    ]),
+      () => certificate
+    ),
   cannotBeDeleted: () => () => true,
   dependencies: {
     loadBalancer: {
       type: "LoadBalancer",
       group: "Lightsail",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("loadBalancerName")]),
+      dependencyId: ({ lives, config }) => pipe(get("loadBalancerName")),
     },
     certificate: {
       type: "Certificate",
       group: "Lightsail",
-      dependencyId: ({ lives, config }) => pipe([get("certificateName")]),
+      dependencyId: ({ lives, config }) => pipe(get("certificateName")),
     },
   },
   findName,
   findId: findName,
   getByName: ({ getById }) =>
-    pipe([
+    pipe(
       ({ name, resolvedDependencies: { certificate } }) => ({
         loadBalancerName: certificate.live.loadbalancerName,
         certificateName: certificate.live.certificateName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-      getById({}),
-    ]),
+
+      getById({})
+    ),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "LoadBalancerCertificate", group: "Lightsail" },
-          pickKey: pipe([pick(["loadBalancerName"])]),
-          method: "getLoadBalancerTlsCertificates",
-          getParam: "tlsCertificates",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "LoadBalancerCertificate", group: "Lightsail" },
+        pickKey: pipe(pick(["loadBalancerName"])),
+        method: "getLoadBalancerTlsCertificates",
+        getParam: "tlsCertificates",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { loadBalancer, certificate },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(loadBalancer);
         assert(certificate);
@@ -99,39 +96,39 @@ exports.LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
       tap(({ loadBalancerName, certificateName }) => {
         assert(loadBalancerName);
         assert(certificateName);
-      }),
-    ])(),
+      })
+    )(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getLoadBalancer-property
   getById: {
     method: "getLoadBalancerTlsCertificates",
     getField: "tlsCertificates",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ loadBalancerName }) => {
         assert(loadBalancerName);
       }),
-      pick(["loadBalancerName"]),
-    ]),
+      pick(["loadBalancerName"])
+    ),
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
         }),
-        switchCase([
+        switchCase(
           get("isAttached"),
-          ({ name, loadBalancerName }) => ({
-            certificateName: name,
-            loadBalancerName,
+          all({
+            certificateName: get("name"),
+            loadBalancerName: get("loadBalancerName"),
           }),
-          () => undefined,
-        ]),
-      ]),
+          undefined
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#attachLoadBalancerTlsCertificate-property
   create: {
     filtePayload: pickId,
     method: "attachLoadBalancerTlsCertificate",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // No detach API
 });

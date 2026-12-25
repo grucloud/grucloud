@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ControlTower", async function () {
-  it("Control", () =>
-    pipe([
+describe("ControlTower", function () {
+  it(
+    "Control",
+    pipe(
       () => ({
         groupType: "ControlTower::Control",
         livesNotFound: ({ config }) => [
@@ -17,6 +19,7 @@ describe("ControlTower", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

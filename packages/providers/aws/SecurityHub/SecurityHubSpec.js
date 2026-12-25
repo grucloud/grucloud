@@ -1,47 +1,34 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "SecurityHub";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { SecurityHubAccount } = require("./SecurityHubAccount");
-const { SecurityHubActionTarget } = require("./SecurityHubActionTarget");
-const {
-  SecurityHubFindingAggregator,
-} = require("./SecurityHubFindingAggregator");
+import { SecurityHubAccount } from "./SecurityHubAccount.js";
+import { SecurityHubActionTarget } from "./SecurityHubActionTarget.js";
+import { SecurityHubFindingAggregator } from "./SecurityHubFindingAggregator.js";
 
-const { SecurityHubInsight } = require("./SecurityHubInsight");
-const { SecurityHubInviteAccepter } = require("./SecurityHubInviteAccepter");
+import { SecurityHubInsight } from "./SecurityHubInsight.js";
+import { SecurityHubInviteAccepter } from "./SecurityHubInviteAccepter.js";
 
-const { SecurityHubMember } = require("./SecurityHubMember");
+import { SecurityHubMember } from "./SecurityHubMember.js";
 
-const {
-  SecurityHubOrganizationAdminAccount,
-} = require("./SecurityHubOrganizationAdminAccount");
+import { SecurityHubOrganizationAdminAccount } from "./SecurityHubOrganizationAdminAccount.js";
 
-const {
-  SecurityHubOrganizationConfiguration,
-} = require("./SecurityHubOrganizationConfiguration");
+import { SecurityHubOrganizationConfiguration } from "./SecurityHubOrganizationConfiguration.js";
 
-const {
-  SecurityHubProductSubscription,
-} = require("./SecurityHubProductSubscription");
+import { SecurityHubProductSubscription } from "./SecurityHubProductSubscription.js";
 
-const {
-  SecurityHubStandardsControl,
-} = require("./SecurityHubStandardsControl");
+import { SecurityHubStandardsControl } from "./SecurityHubStandardsControl.js";
 
-const {
-  SecurityHubStandardsSubscription,
-} = require("./SecurityHubStandardsSubscription");
+import { SecurityHubStandardsSubscription } from "./SecurityHubStandardsSubscription.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     SecurityHubAccount({}),
     SecurityHubActionTarget({}),
@@ -56,13 +43,13 @@ module.exports = pipe([
     SecurityHubStandardsSubscription({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

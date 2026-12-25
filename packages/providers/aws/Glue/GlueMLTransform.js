@@ -1,86 +1,96 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, isIn, pluck, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./GlueCommon");
+import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:mlTransform/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:mlTransform/${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TransformId }) => {
     assert(TransformId);
   }),
-  pick(["TransformId"]),
-]);
+  pick(["TransformId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueMLTransform = () => ({
+export const GlueMLTransform = () => ({
   type: "MLTransform",
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
   omitProperties: ["Arn", "Status", "CreatedOn", "LastModifiedOn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
       pathId: "Role",
-      dependencyId: () => pipe([get("Role")]),
+      dependencyId: () => pipe(get("Role")),
     },
     kmsKey: {
       type: "Key",
@@ -94,7 +104,7 @@ exports.GlueMLTransform = () => ({
       group: "Glue",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("InputRecordTables"), pluck("TableName")]),
+        pipe(get("InputRecordTables"), pluck("TableName")),
     },
   },
   ignoreErrorCodes: ["EntityNotFoundException"],
@@ -108,19 +118,19 @@ exports.GlueMLTransform = () => ({
   getList: {
     method: "getMLTransforms",
     getParam: "Transforms",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createMLTransform-property
   create: {
     method: "createMLTransform",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("Status"), isIn(["READY"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("Status"), isIn(["READY"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateMLTransform-property
   update: {
     method: "updateMLTransform",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteMLTransform-property
   destroy: {
@@ -128,10 +138,12 @@ exports.GlueMLTransform = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -139,8 +151,7 @@ exports.GlueMLTransform = () => ({
     dependencies: { iamRole, kmsKey },
     config,
   }) =>
-    pipe([
-      tap((params) => {}),
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -158,6 +169,6 @@ exports.GlueMLTransform = () => ({
             MlUserDataEncryption: { KmsKeyId: getField(kmsKey, "Arn") },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

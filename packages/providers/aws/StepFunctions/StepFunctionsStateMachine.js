@@ -1,57 +1,55 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  eq,
-  switchCase,
+import assert from "node:assert";
+import {
   and,
-  or,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
+  assign,
   callProp,
-  isString,
-  uniq,
-  pluck,
+  defaultsDeep,
+  eq,
   find,
+  get,
   isIn,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+  isString,
+  map,
+  or,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  uniq,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, replaceEnv } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { deepMap } = require("@grucloud/core/utils/deepMap");
+import { buildTags, replaceEnv } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
-const { flattenObject } = require("@grucloud/core/Common");
+import { flattenObject } from "@grucloud/core/Common.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
-const { Tagger, assignTags } = require("./StepFunctionsCommon");
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { Tagger, assignTags } from "./StepFunctionsCommon.js";
 
 const pickId = pick(["stateMachineArn"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("stateMachineArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      definition: pipe([get("definition"), JSON.parse]),
+      definition: pipe(get("definition"), JSON.parse),
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html
-exports.StepFunctionsStateMachine = () => ({
+export const StepFunctionsStateMachine = () => ({
   type: "StateMachine",
   package: "sfn",
   client: "SFN",
@@ -85,110 +83,110 @@ exports.StepFunctionsStateMachine = () => ({
       group: "APIGateway",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
-          flattenObject({ filterKey: (key) => key === "ApiEndpoint" }),
+          flattenObject({ filterKey: eq("ApiEndpoint") }),
           map((ApiEndpoint) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "RestApi",
                 group: "APIGateway",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.endpoint"), isIn(ApiEndpoint)])),
-              get("id"),
-            ])()
+              find(pipe(get("live.endpoint"), isIn(ApiEndpoint))),
+              get("id")
+            )()
           ),
-          uniq,
-        ]),
+          uniq
+        ),
     },
     apiGatewayV2Apis: {
       type: "Api",
       group: "ApiGatewayV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
-          flattenObject({ filterKey: (key) => key === "ApiEndpoint" }),
+          flattenObject({ filterKey: eq("ApiEndpoint") }),
           map((ApiEndpoint) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Api",
                 group: "ApiGatewayV2",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.ApiId"), isIn(ApiEndpoint)])),
-              get("id"),
-            ])()
+              find(pipe(get("live.ApiId"), isIn(ApiEndpoint))),
+              get("id")
+            )()
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     glueJob: {
       type: "Job",
       group: "Glue",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
-          flattenObject({ filterKey: (key) => key === "JobName" }),
+          flattenObject({ filterKey: eq("JobName") }),
           map(
-            pipe([
+            pipe(
               lives.getById({
                 type: "Job",
                 group: "Glue",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
+              get("id")
+            )
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     logGroups: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("loggingConfiguration.destinations"),
           pluck("cloudWatchLogsLogGroup"),
           pluck("logGroupArn"),
           map((logGroupArn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "LogGroup",
                 group: "CloudWatchLogs",
                 providerName: config.providerName,
               }),
               find(({ id }) => logGroupArn.includes(id)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
-          flattenObject({ filterKey: (key) => key === "FunctionName" }),
+          flattenObject({ filterKey: eq("FunctionName") }),
           map(
-            pipe([
+            pipe(
               lives.getById({
                 type: "Function",
                 group: "Lambda",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
+              get("id")
+            )
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     //TODO
     // snsTopics: {
@@ -202,43 +200,43 @@ exports.StepFunctionsStateMachine = () => ({
       group: "SQS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
-          flattenObject({ filterKey: (key) => key === "QueueUrl" }),
+          flattenObject({ filterKey: eq("QueueUrl") }),
           map((QueueUrl) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Queue",
                 group: "SQS",
                 providerName: config.providerName,
               }),
               find(eq(get("live.QueueUrl"), QueueUrl)),
-              get("id"),
-            ])()
+              get("id")
+            )()
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        definition: pipe([
+        definition: pipe(
           get("definition"),
           deepMap(([key, value]) =>
-            pipe([
+            pipe(
               () => value,
-              switchCase([
-                and([
+              switchCase(
+                and(
                   isString,
-                  or([
+                  or(
                     callProp("startsWith", "https://"),
                     callProp("startsWith", "arn:"),
-                    callProp("endsWith", ".amazonaws.com"),
-                  ]),
-                ]),
-                pipe([
+                    callProp("endsWith", ".amazonaws.com")
+                  )
+                ),
+                pipe(
                   replaceEnv({
                     providerConfig,
                     lives,
@@ -250,28 +248,28 @@ exports.StepFunctionsStateMachine = () => ({
                       },
                     },
                   }),
-                  (newValue) => [key, newValue],
-                ]),
-                () => [key, value],
-              ]),
-            ])()
-          ),
-        ]),
+                  (newValue) => [key, newValue]
+                ),
+                () => [key, value]
+              )
+            )()
+          )
+        ),
       }),
       assign({
-        loggingConfiguration: pipe([
+        loggingConfiguration: pipe(
           get("loggingConfiguration"),
           when(
             get("destinations"),
             assign({
-              destinations: pipe([
+              destinations: pipe(
                 get("destinations"),
                 map(
                   assign({
-                    cloudWatchLogsLogGroup: pipe([
+                    cloudWatchLogsLogGroup: pipe(
                       get("cloudWatchLogsLogGroup"),
                       assign({
-                        logGroupArn: pipe([
+                        logGroupArn: pipe(
                           get("logGroupArn"),
                           replaceWithName({
                             groupType: "CloudWatchLogs::LogGroup",
@@ -279,18 +277,18 @@ exports.StepFunctionsStateMachine = () => ({
                             providerConfig,
                             lives,
                             withSuffix: true,
-                          }),
-                        ]),
-                      }),
-                    ]),
+                          })
+                        ),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getById: {
     method: "describeStateMachine",
     pickId,
@@ -299,25 +297,27 @@ exports.StepFunctionsStateMachine = () => ({
   getList: {
     method: "listStateMachines",
     getParam: "stateMachines",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
     noSortKey: true,
   },
   create: {
     method: "createStateMachine",
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
-        definition: pipe([get("definition"), JSON.stringify]),
-      }),
-    ]),
+        definition: pipe(get("definition"), JSON.stringify),
+      })
+    ),
     shouldRetryOnExceptionCodes: ["AccessDeniedException"],
   },
   update: { method: "updateStateMachine" },
   destroy: { method: "deleteStateMachine", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -325,7 +325,7 @@ exports.StepFunctionsStateMachine = () => ({
     dependencies: { role },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(role);
       }),
@@ -341,6 +341,6 @@ exports.StepFunctionsStateMachine = () => ({
           value: "value",
         }),
         roleArn: getField(role, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

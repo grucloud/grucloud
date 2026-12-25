@@ -1,26 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep, isIn, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  isIn,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ExportTaskIdentifier }) => {
     assert(ExportTaskIdentifier);
   }),
-  pick(["ExportTaskIdentifier"]),
-]);
+  pick(["ExportTaskIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSExportTask = () => ({
+export const RDSExportTask = () => ({
   type: "ExportTask",
   package: "rds",
   client: "RDS",
@@ -34,37 +42,37 @@ exports.RDSExportTask = () => ({
     "SourceArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ExportTaskIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ExportTaskIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ExportTaskIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ExportTaskNotFoundFault"],
   dependencies: {
     dbCluster: {
       type: "DBCluster",
       group: "RDS",
-      dependencyId: ({ lives, config }) => pipe([get("SourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceArn")),
     },
     dbSnapshot: {
       type: "DBSnapshot",
       group: "RDS",
-      dependencyId: ({ lives, config }) => pipe([get("SourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceArn")),
     },
     kmsKey: {
       type: "Key",
@@ -94,10 +102,10 @@ exports.RDSExportTask = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createExportTask-property
   create: {
     method: "startExportTask",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["COMPLETE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("FailureCause", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["COMPLETE"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("FailureCause", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#cancelExportTask-property
   destroy: {
@@ -112,9 +120,8 @@ exports.RDSExportTask = () => ({
     dependencies: { dbCluster, dbSnapshot, iamRole, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") })),
       when(
         () => iamRole,
@@ -122,14 +129,14 @@ exports.RDSExportTask = () => ({
           IamRoleArn: getField(iamRole, "Arn"),
         })
       ),
-      switchCase([
+      switchCase(
         () => dbCluster,
         defaultsDeep({ SourceArn: getField(dbCluster, "DBClusterArn") }),
         () => dbSnapshot,
         defaultsDeep({ SourceArn: getField(dbSnapshot, "DBSnapshotArn") }),
         () => {
           assert(false, "missing dbCluster or dbSnapshot");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

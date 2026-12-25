@@ -1,35 +1,31 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, map } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const { compare } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { findDependenciesResourceGroup, buildTags } = require("../AzureCommon");
+import assert from "node:assert";
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import { compare } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { findDependenciesResourceGroup, buildTags } from "../AzureCommon.js";
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         // https://docs.microsoft.com/en-us/rest/api/app/
         type: "ManagedEnvironment",
-        isInstanceDown: pipe([
-          tap((params) => {
-            assert(true);
-          }),
-          eq(get("properties.provisioningState"), "ScheduledForDelete"),
-        ]),
+        isInstanceDown: pipe(
+          eq(get("properties.provisioningState"), "ScheduledForDelete")
+        ),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           {
             type: "Workspace",
             group: "OperationalInsights",
             ids: [
-              pipe([
+              pipe(
                 () => live,
                 get(
                   "properties.appLogsConfiguration.logAnalyticsConfiguration.customerId"
                 ),
                 (customerId) =>
-                  pipe([
+                  pipe(
                     tap((params) => {
                       assert(customerId);
                     }),
@@ -39,14 +35,14 @@ exports.fnSpecs = ({ config }) =>
                       group: "OperationalInsights",
                     }),
                     find(eq(get("live.properties.customerId"), customerId)),
-                    get("id"),
-                  ])(),
-              ])(),
+                    get("id")
+                  )()
+              )(),
             ],
           },
         ],
         configDefault: ({ properties, dependencies: { workspace } }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(workspace);
             }),
@@ -65,12 +61,9 @@ exports.fnSpecs = ({ config }) =>
                   },
                 },
               },
-            }),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            })
+          )(),
       },
     ],
-    map(defaultsDeep({ group: "App" })),
-  ])();
+    map(defaultsDeep({ group: "App" }))
+  )();

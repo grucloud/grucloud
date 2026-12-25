@@ -1,20 +1,13 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const {
-  CodeCommitApprovalRuleTemplate,
-} = require("./CodeCommitApprovalRuleTemplate");
-const {
-  CodeCommitApprovalRuleTemplateAssociation,
-} = require("./CodeCommitApprovalRuleTemplateAssociation");
-const { CodeCommitRepository } = require("./CodeCommitRepository");
-const {
-  CodeCommitRepositoryTriggers,
-} = require("./CodeCommitRepositoryTriggers");
+import { compareAws } from "../AwsCommon.js";
+import { CodeCommitApprovalRuleTemplate } from "./CodeCommitApprovalRuleTemplate.js";
+import { CodeCommitApprovalRuleTemplateAssociation } from "./CodeCommitApprovalRuleTemplateAssociation.js";
+import { CodeCommitRepository } from "./CodeCommitRepository.js";
+import { CodeCommitRepositoryTriggers } from "./CodeCommitRepositoryTriggers.js";
 
 const GROUP = "CodeCommit";
 
@@ -25,7 +18,7 @@ const compare = compareAws({
   key: "key",
 });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     CodeCommitApprovalRuleTemplate({}),
@@ -34,13 +27,13 @@ module.exports = pipe([
     CodeCommitRepositoryTriggers({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

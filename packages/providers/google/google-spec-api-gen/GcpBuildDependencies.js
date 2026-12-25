@@ -1,29 +1,27 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  fork,
+import assert from "node:assert";
+import {
+  all,
   and,
-  get,
-  not,
-  switchCase,
-} = require("rubico");
-const {
-  isEmpty,
-  flatten,
-  values,
   callProp,
-  isObject,
+  eq,
+  filterOut,
+  flatten,
+  get,
   includes,
-} = require("rubico/x");
+  isEmpty,
+  isObject,
+  map,
+  not,
+  pipe,
+  switchCase,
+  tap,
+  values,
+} from "riocuru";
 
-const { getAllProperties, buildParentPath } = require("./GcpApiSpecCommon");
+import { getAllProperties, buildParentPath } from "./GcpApiSpecCommon.js";
 
 const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(params);
     }),
@@ -32,63 +30,60 @@ const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
       inventory,
       parentPath: buildParentPath(key)(parentPath),
       accumulator,
-    }),
-  ]);
+    })
+  );
 
-exports.buildDependenciesObject = buildDependenciesObject;
+export { buildDependenciesObject };
 
 const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
-  pipe([
+  pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
-    switchCase([
+    switchCase(
       get("properties"),
       // array of objects
-      pipe([
+      pipe(
         get("properties"),
         buildDependencies({
           key: `${key}[]`,
           inventory,
           parentPath,
           accumulator,
-        }),
-      ]),
+        })
+      ),
       // array of simple types
-      pipe([() => []]),
-    ]),
-  ]);
+      pipe(() => [])
+    )
+  );
 
 const buildDependencies =
   ({ inventory, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
           tap((params) => {
             assert(key);
           }),
-          switchCase([
-            pipe([get("enum")]),
+          switchCase(
+            pipe(get("enum")),
             () => [],
-            pipe([eq(get("type"), "boolean")]),
+            pipe(eq(get("type"), "boolean")),
             () => [],
-            pipe([eq(get("type"), "float")]),
+            pipe(eq(get("type"), "float")),
             () => [],
-            pipe([eq(get("type"), "number")]),
+            pipe(eq(get("type"), "number")),
             () => [],
-            and([get("selfLink"), () => !isEmpty(parentPath)]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
+            and(
+              get("selfLink"),
+              not(() => isEmpty(parentPath))
+            ),
+            pipe(
               () => [...parentPath, key, "selfLink"],
               callProp("join", "."),
               (pathId) => [
@@ -96,47 +91,39 @@ const buildDependencies =
                   pathId,
                   depId: key,
                 },
-              ],
-            ]),
-            and([
-              pipe([get("description"), includes("URL")]),
+              ]
+            ),
+            and(
+              pipe(get("description"), includes("URL")),
               //() => !isEmpty(parentPath),
-              not(pipe([get("description"), includes("[Output Only]")])),
-              eq(get("type"), "string"),
-            ]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              fork({
-                pathId: pipe([
-                  switchCase([
+              not(pipe(get("description"), includes("[Output Only]"))),
+              eq(get("type"), "string")
+            ),
+            pipe(
+              all({
+                pathId: pipe(
+                  switchCase(
                     get("items"),
                     () => [...parentPath, `${key}[]`],
-                    () => [...parentPath, key],
-                  ]),
-                  callProp("join", "."),
-                ]),
-                depId: pipe([() => key]),
+                    () => [...parentPath, key]
+                  ),
+                  callProp("join", ".")
+                ),
+                depId: pipe(() => key),
               }),
-              (x) => [x],
-            ]),
-            pipe([get("items")]),
+              (x) => [x]
+            ),
+            pipe(get("items")),
             buildDependenciesArray({
               key,
               inventory,
               parentPath,
               accumulator,
             }),
-            pipe([eq(get("type"), "string")]),
+            pipe(eq(get("type"), "string")),
             () => [],
             Array.isArray,
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
+            pipe(() => []),
             isObject,
             buildDependenciesObject({
               key,
@@ -145,17 +132,12 @@ const buildDependencies =
               accumulator,
             }),
             // None of the above
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
-          ]),
-        ])(),
+            pipe(() => [])
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();

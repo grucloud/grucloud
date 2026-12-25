@@ -1,18 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ListenerArn"]),
   tap(({ ListenerArn }) => {
     assert(ListenerArn);
-  }),
-]);
+  })
+);
 
-exports.GlobalAcceleratorListener = () => ({
+export const GlobalAcceleratorListener = () => ({
   type: "Listener",
   package: "global-accelerator",
   client: "GlobalAccelerator",
@@ -21,32 +20,32 @@ exports.GlobalAcceleratorListener = () => ({
   inferName:
     ({ dependenciesSpec: { accelerator } }) =>
     ({ Protocol, PortRanges }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(accelerator);
           assert(Protocol);
           assert(PortRanges);
         }),
         () =>
-          `${accelerator}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`,
-      ])(),
+          `${accelerator}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`
+      )(),
   findName: () =>
-    pipe([
+    pipe(
       tap(({ AcceleratorName, Protocol, PortRanges }) => {
         assert(AcceleratorName);
         assert(Protocol);
         assert(PortRanges);
       }),
       ({ AcceleratorName, Protocol, PortRanges }) =>
-        `${AcceleratorName}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`,
-    ]),
+        `${AcceleratorName}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ListenerArn"),
       tap((ListenerArn) => {
         assert(ListenerArn);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { ClientAffinity: "NONE" },
   omitProperties: ["AcceleratorArn", "ListenerArn"],
   dependencies: {
@@ -55,49 +54,49 @@ exports.GlobalAcceleratorListener = () => ({
       group: "GlobalAccelerator",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AcceleratorArn"),
           tap((AcceleratorArn) => {
             assert(AcceleratorArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Accelerator", group: "GlobalAccelerator" },
-          pickKey: pipe([pick(["AcceleratorArn"])]),
-          method: "listListeners",
-          getParam: "Listeners",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Name);
-                assert(parent.AcceleratorArn);
-              }),
-              defaultsDeep({
-                AcceleratorArn: parent.AcceleratorArn,
-                AcceleratorName: parent.Name,
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Accelerator", group: "GlobalAccelerator" },
+        pickKey: pipe(pick(["AcceleratorArn"])),
+        method: "listListeners",
+        getParam: "Listeners",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Name);
+              assert(parent.AcceleratorArn);
+            }),
+            defaultsDeep({
+              AcceleratorArn: parent.AcceleratorArn,
+              AcceleratorName: parent.Name,
+            })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   //TODO
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe([
+    ({ pickId, payload, diff, live }) =>
+      pipe(
         tap((params) => {
           assert(endpoint);
         }),
-        () => diff,
-      ])(),
+        () => diff
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#describeListener-property
   getById: {
     method: "describeListener",
@@ -107,7 +106,7 @@ exports.GlobalAcceleratorListener = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#createListener-property
   create: {
     method: "createListener",
-    pickCreated: ({ payload }) => pipe([get("Listener")]),
+    pickCreated: ({ payload }) => pipe(get("Listener")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteListener-property
   destroy: {
@@ -120,13 +119,13 @@ exports.GlobalAcceleratorListener = () => ({
     properties: { Tags, ...otherProps },
     dependencies: { accelerator },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accelerator);
       }),
       () => otherProps,
       defaultsDeep({
         AcceleratorArn: getField(accelerator, "AcceleratorArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

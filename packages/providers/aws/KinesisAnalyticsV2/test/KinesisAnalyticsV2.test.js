@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("KinesisAnalyticsV2", async function () {
-  it("Stream", () =>
-    pipe([
+describe("KinesisAnalyticsV2", function () {
+  it(
+    "Stream",
+    pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::Application",
         livesNotFound: ({ config }) => [
@@ -15,14 +17,17 @@ describe("KinesisAnalyticsV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("StreamConsumer", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "StreamConsumer",
+    pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::ApplicationSnapshot",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

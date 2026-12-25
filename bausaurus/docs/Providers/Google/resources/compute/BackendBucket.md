@@ -10,16 +10,18 @@ Provides a [backend bucket](https://console.cloud.google.com/net-services/loadba
 ```js
 const bucketName = "myfancybucketname";
 
-provider.storage.makeBucket({
-  name: bucketName,
-});
-
-provider.compute.makeBackendBucket({
-  name: "backend-bucket",
-  properties: () => ({
-    bucketName,
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({ name: bucketName }),
+  },
+  {
+    type: "BackendBucket",
+    group: "compute",
+    properties: () => ({ name: "backend-bucket", bucketName }),
+  },
+];
 ```
 
 ### Examples

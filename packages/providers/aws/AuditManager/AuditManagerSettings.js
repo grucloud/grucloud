@@ -1,9 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, omit, pipe, tap, when } from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const defaultSettings = {
   defaultAssessmentReportsDestination: undefined,
@@ -15,20 +14,20 @@ const defaultSettings = {
 };
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     get("settings"),
     omit(["kmsKey"]),
     omitIfEmpty(["defaultProcessOwners"]),
     when(
       get("evidenceFinderEnablement"),
       defaultsDeep({ evidenceFinderEnabled: true })
-    ),
-  ]);
+    )
+  );
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerSettings = () => ({
+export const AuditManagerSettings = () => ({
   type: "Settings",
   package: "auditmanager",
   client: "AuditManager",
@@ -46,24 +45,24 @@ exports.AuditManagerSettings = () => ({
     auditManagerAccount: {
       type: "AccountRegistration",
       group: "AuditManager",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("defaultProcessOwners.roleArn")]),
+        pipe(get("defaultProcessOwners.roleArn")),
     },
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("snsTopic")]),
+      dependencyId: ({ lives, config }) => pipe(get("snsTopic")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("defaultAssessmentReportsDestination.destination")]),
+        pipe(get("defaultAssessmentReportsDestination.destination")),
     },
   },
   getById: {
@@ -80,13 +79,13 @@ exports.AuditManagerSettings = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateSettings-property
   create: {
     method: "updateSettings",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateSettings-property
   update: {
     method: "updateSettings",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateSettings-property
   destroy: {
@@ -102,7 +101,7 @@ exports.AuditManagerSettings = () => ({
     dependencies: { snsTopic, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => iamRole,
@@ -117,6 +116,6 @@ exports.AuditManagerSettings = () => ({
         defaultsDeep({
           snsTopic: getField(snsTopic, "Attributes.TopicArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -8,37 +8,43 @@ Provides a [Https Target Proxy](https://console.cloud.google.com/net-services/lo
 ```js
 const bucketName = "mybucketname";
 
-provider.compute.makeSslCertificate({
-  name: "ssl-certificate",
-  properties: () => ({
-    managed: {
-      domains: [domain],
-    },
-  }),
-});
-
-provider.storage.makeBucket({
-  name: bucketName,
-});
-
-provider.compute.makeBackendBucket({
-  name: "backend-bucket",
-  properties: () => ({
-    bucketName,
-  }),
-});
-
-provider.compute.makeUrlMap({
-  name: "url-map",
-  dependencies: { service: "backend-bucket" },
-  properties: () => ({}),
-});
-
-provider.compute.makeHttpsTargetProxy({
-  name: "https-target-proxy",
-  dependencies: { sslCertificate: "ssl-certificate", urlMap: "url-map" },
-  properties: () => ({}),
-});
+exports.createResources = () => [
+  {
+    type: "SslCertificate",
+    group: "compute",
+    properties: () => ({
+      name: "ssl-certificate",
+      managed: {
+        domains: [domain],
+      },
+    }),
+  },
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({ name: bucketName }),
+  },
+  {
+    type: "BackendBucket",
+    group: "compute",
+    properties: () => ({ name: "backend-bucket", bucketName }),
+  },
+  {
+    type: "UrlMap",
+    group: "compute",
+    properties: () => ({ name: "url-map" }),
+    dependencies: () => ({ backendBucket: "backend-bucket" }),
+  },
+  {
+    type: "TargetHttpsProxy",
+    group: "compute",
+    properties: () => ({ name: "https-target-proxy" }),
+    dependencies: () => ({
+      sslCertificate: "ssl-certificate",
+      urlMap: "url-map",
+    }),
+  },
+];
 ```
 
 ### Examples

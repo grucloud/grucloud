@@ -1,24 +1,21 @@
-const assert = require("assert");
-const { map, pipe } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { DocDBDBCluster } = require("./DocDBDBCluster");
-const {
-  DocDBDBClusterParameterGroup,
-} = require("./DocDBDBClusterParameterGroup");
-const { DocDBDBClusterSnapshot } = require("./DocDBDBClusterSnapshot");
-const { DocDBDBInstance } = require("./DocDBDBInstance");
-const { DocDBDBSubnetGroup } = require("./DocDBDBSubnetGroup");
-const { DocDBEventSubscription } = require("./DocDBEventSubscription");
-const { DocDBGlobalCluster } = require("./DocDBGlobalCluster");
+import { DocDBDBCluster } from "./DocDBDBCluster.js";
+import { DocDBDBClusterParameterGroup } from "./DocDBDBClusterParameterGroup.js";
+import { DocDBDBClusterSnapshot } from "./DocDBDBClusterSnapshot.js";
+import { DocDBDBInstance } from "./DocDBDBInstance.js";
+import { DocDBDBSubnetGroup } from "./DocDBDBSubnetGroup.js";
+import { DocDBEventSubscription } from "./DocDBEventSubscription.js";
+import { DocDBGlobalCluster } from "./DocDBGlobalCluster.js";
 
 const GROUP = "DocDB";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     DocDBDBCluster({ compare }),
@@ -30,9 +27,6 @@ module.exports = pipe([
     DocDBGlobalCluster({}),
   ],
   map(
-    pipe([
-      createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}) }),
-    ])
-  ),
-]);
+    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare({}) }))
+  )
+);

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudFormation", async function () {
-  it("Stack", () =>
-    pipe([
+describe("CloudFormation", function () {
+  it(
+    "Stack",
+    pipe(
       () => ({
         groupType: "CloudFormation::Stack",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("StackSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "StackSet",
+    pipe(
       () => ({
         groupType: "CloudFormation::StackSet",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("StackSetInstance", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "StackSetInstance",
+    pipe(
       () => ({
         groupType: "CloudFormation::StackSetInstance",
         livesNotFound: ({ config }) => [
@@ -38,10 +44,12 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Type", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Type",
+    pipe(
       () => ({
         groupType: "CloudFormation::Type",
         livesNotFound: ({ config }) => [
@@ -51,6 +59,7 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

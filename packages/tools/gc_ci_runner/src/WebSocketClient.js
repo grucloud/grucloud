@@ -1,46 +1,35 @@
-import assert from "assert";
-import WebSocket from "ws";
-import rubico from "rubico";
-const { pipe, tap, switchCase, tryCatch } = rubico;
+import { and, get, switchCase, tryCatch } from "riocuru";
 
-const websockerMock = { close: () => {}, send: (message) => {} };
+const disconnected = { close: () => undefined, send: () => undefined };
 
-export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
-  pipe([
-    tap((params) => {
-      console.log("connectToWebSocketServer", wsUrl, "wsRoom", wsRoom);
-    }),
-    switchCase([
-      () => wsUrl && wsRoom,
-      pipe([
-        () => new WebSocket(wsUrl),
-        tryCatch(
-          (ws) =>
-            new Promise((resolve, reject) => {
-              ws.on("open", () => {
-                console.log("ws open");
-                ws.send(
-                  JSON.stringify({
-                    origin: "grucloud-container",
-                    command: "join",
-                    options: { room: wsRoom },
-                  })
-                );
-                resolve(ws);
-              });
-              ws.on("close", () => {
-                console.log("ws closed");
-                ws.close();
-                reject();
-              });
-              ws.on("error", (error) => {
-                console.error("ws error", error);
-                reject(error);
-              });
-            }),
-          (error) => websockerMock
-        ),
-      ]),
-      () => websockerMock,
-    ]),
-  ])();
+const connect = ({ wsUrl, wsRoom }) =>
+  new Promise(function (resolve, reject) {
+    const ws = new WebSocket(wsUrl);
+    ws.addEventListener("error", (event) => {
+      console.error(event.error);
+      reject(event.error);
+    });
+    const onClose = () => reject(new Error("WebSocket closed before joining"));
+    ws.addEventListener("close", onClose);
+    ws.addEventListener(
+      "open",
+      () => {
+        ws.removeEventListener("close", onClose);
+        ws.send(
+          JSON.stringify({
+            origin: "grucloud-container",
+            command: "join",
+            options: { room: wsRoom },
+          })
+        );
+        resolve(ws);
+      },
+      { once: true }
+    );
+  });
+
+export const connectToWebSocketServer = switchCase(
+  and(get("wsUrl"), get("wsRoom")),
+  tryCatch(connect, () => disconnected),
+  () => disconnected
+);

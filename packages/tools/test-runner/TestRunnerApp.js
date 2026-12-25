@@ -1,27 +1,14 @@
 #!/usr/bin/env node
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const path = require("path");
-const { Command } = require("commander");
+import assert from "node:assert";
+import { get, pipe, tap, tryCatch } from "riocuru";
+import path from "node:path";
+import { run } from "@grucloud/commander";
 
-const { walkDirectory } = require("./WalkDirectory");
-const { testRunner, environments } = require("./TestRunner");
-
-const createProgram = ({ version }) => {
-  const program = new Command();
-  program.storeOptionsAsProperties(false);
-  program.allowUnknownOption(); // For testing
-  program.version(version);
-  program.option("-i, --input <file>", "input directory", process.cwd());
-  program.option("-c, --command <string>", "command", "gc plan");
-
-  program.parse(process.argv);
-
-  return program;
-};
+import { walkDirectory } from "./WalkDirectory.js";
+import { testRunner, environments } from "./TestRunner.js";
 
 const main = (options) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(options);
       assert(options.input);
@@ -35,18 +22,42 @@ const main = (options) =>
     testRunner({
       command: options.command,
       environments,
-    }),
-  ])();
+    })
+  )();
 
-const program = createProgram({ version: "1.0" });
-const options = program.opts();
+const program = {
+  name: "gc-test",
+  version: "1.0",
+  options: [
+    {
+      flags: "-i, --input <file>",
+      description: "input directory",
+      default: process.cwd(),
+    },
+    {
+      flags: "-c, --command <string>",
+      description: "command",
+      default: "gc plan",
+    },
+  ],
+  run: pipe(get("programOptions"), main),
+};
 
-main(options)
-  .then(() => {
-    console.log("done");
-  })
-  .catch((error) => {
-    console.error("error");
-    console.error(error);
-    throw error;
-  });
+pipe(
+  process.argv,
+  tryCatch(
+    pipe(
+      run(program),
+      tap(() => {
+        console.log("done");
+      })
+    ),
+    pipe(
+      tap((error) => {
+        console.error("error");
+        console.error(error);
+      }),
+      (error) => Promise.reject(error)
+    )
+  )
+);

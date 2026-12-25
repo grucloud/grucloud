@@ -1,57 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, not } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterParameterGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterParameterGroupName }) => {
     assert(DBClusterParameterGroupName);
   }),
-  pick(["DBClusterParameterGroupName"]),
-]);
+  pick(["DBClusterParameterGroupName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Parameters: pipe([
+      Parameters: pipe(
         pickId,
         defaultsDeep({ Source: "user" }),
         endpoint().describeDBClusterParameters,
         get("Parameters"),
-        tap((params) => {
-          assert(true);
-        }),
-        map(pick(["ParameterName", "ParameterValue"])),
-      ]),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
 
-const isDefaultParameterGroup = pipe([
+        map(pick(["ParameterName", "ParameterValue"]))
+      ),
+    })
+  );
+
+const isDefaultParameterGroup = pipe(
   get("DBClusterParameterGroupName"),
-  callProp("startsWith", "default."),
-]);
+  callProp("startsWith", "default.")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBClusterParameterGroup = ({ compare }) => ({
+export const RDSDBClusterParameterGroup = ({ compare }) => ({
   type: "DBClusterParameterGroup",
   package: "rds",
   client: "RDS",
@@ -78,24 +82,18 @@ exports.RDSDBClusterParameterGroup = ({ compare }) => ({
   getList: {
     method: "describeDBClusterParameterGroups",
     getParam: "DBClusterParameterGroups",
-    filterResource: pipe([not(isDefaultParameterGroup)]),
+    filterResource: pipe(not(isDefaultParameterGroup)),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBClusterParameterGroup-property
   create: {
     method: "createDBClusterParameterGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterParameterGroup-property
   update: {
     method: "modifyDBClusterParameterGroup",
-    filterParams: ({ payload, diff, live }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload,
-      ])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterParameterGroup-property
   destroy: {
@@ -105,25 +103,27 @@ exports.RDSDBClusterParameterGroup = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   findName: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBClusterParameterGroupName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ DBClusterParameterGroupName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -131,10 +131,10 @@ exports.RDSDBClusterParameterGroup = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,59 +1,64 @@
-const assert = require("assert");
-const {
-  get,
-  switchCase,
-  pipe,
-  tap,
-  map,
-  tryCatch,
-  any,
-  eq,
-  omit,
-  pick,
-  filter,
-  assign,
-  fork,
+import assert from "node:assert";
+import {
+  all,
   and,
-} = require("rubico");
-const {
+  assign,
   callProp,
   defaultsDeep,
-  last,
-  identity,
-  prepend,
-  first,
-  when,
-  unless,
-  isEmpty,
+  eq,
+  filter,
   find,
-} = require("rubico/x");
+  first,
+  get,
+  identity,
+  includes,
+  isEmpty,
+  last,
+  lt,
+  map,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EC2Subnet" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EC2Subnet" });
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { tos } = require("@grucloud/core/tos");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { tos } from "@grucloud/core/tos.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   cidrSubnetV6,
   cidrSubnetV4,
+  cidrContains,
   cidrsToNewBits,
   cidrsToNetworkNumber,
-} = require("@grucloud/core/ipUtils");
+  cidrToSubnetPrefixV6,
+  ipToInt32,
+} from "@grucloud/cidr";
 
-const {
+import {
+  findNameInTags,
   findNameInTagsOrId,
   buildTags,
   destroyNetworkInterfaces,
   arnFromId,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
   buildAvailabilityZone,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const SubnetAttributes = [
   "MapPublicIpOnLaunch",
@@ -71,11 +76,64 @@ const managedByOther = isDefault;
 const findId = () => get("SubnetId");
 const pickId = pick(["SubnetId"]);
 
+const findCidr = switchCase(
+  get("CidrBlock"),
+  get("CidrBlock"),
+  pipe(get("Ipv6CidrBlockAssociationSet"), first, get("Ipv6CidrBlock"))
+);
+
+// "100.64.10.0/24" => "100.64.10.0", "2600:1f18:26dd:fe00::/64" => "2600:1f18:26dd:fe00"
+const cidrToSuffix = callProp("replace", /(::)?\/\d+$/, "");
+
+// The order of the addresses, the IPv4 ones first
+const cidrToSortKey = switchCase(
+  includes(":"),
+  identity,
+  pipe(
+    cidrToSuffix,
+    ipToInt32,
+    (start) => `${start}`,
+    callProp("padStart", 10, "0")
+  )
+);
+
+const hasSameName = (subnet) =>
+  and(
+    eq(get("VpcId"), subnet.VpcId),
+    eq(findNameInTags(), findNameInTags()(subnet))
+  );
+
+const isBefore = (subnet) =>
+  lt(pipe(findCidr, cidrToSortKey), cidrToSortKey(findCidr(subnet)));
+
+// Some subnets of a VPC may have the same tag "Name", for instance the ones of a secondary range.
+// The first one keeps this name, the others get their address too.
+const assignDistinctNames = (subnets) =>
+  pipe(
+    subnets,
+    map(
+      when(
+        and(findNameInTags(), (subnet) =>
+          pipe(subnets, some(and(hasSameName(subnet), isBefore(subnet))))
+        ),
+        assign({
+          DistinctName: pipe(
+            all({
+              name: findNameInTags(),
+              suffix: pipe(findCidr, cidrToSuffix),
+            }),
+            ({ name, suffix }) => `${name}-${suffix}`
+          ),
+        })
+      )
+    )
+  );
+
 const findName = ({ lives, config }) =>
-  pipe([
-    fork({
+  pipe(
+    all({
       vpcName: (live) =>
-        pipe([
+        pipe(
           () => live,
           get("VpcId"),
           lives.getById({
@@ -86,110 +144,127 @@ const findName = ({ lives, config }) =>
           get("name", live.VpcId),
           tap((name) => {
             assert(name, "no vpc name in subnet");
-          }),
-        ])(),
-      subnetName: switchCase([
+          })
+        )(),
+      subnetName: switchCase(
         get("DefaultForAz"),
-        pipe([get("AvailabilityZone", ""), last, prepend("subnet-default-")]),
-        findNameInTagsOrId({ findId })({ lives, config }),
-      ]),
+        pipe(get("AvailabilityZone", ""), last, prepend("subnet-default-")),
+        get("DistinctName"),
+        get("DistinctName"),
+        findNameInTagsOrId({ findId })({ lives, config })
+      ),
     }),
-    ({ vpcName, subnetName }) => `${vpcName}::${subnetName}`,
-  ]);
+    ({ vpcName, subnetName }) => `${vpcName}::${subnetName}`
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         get("SubnetId"),
         prepend("subnet/"),
-        arnFromId({ service: "ec2", config }),
-      ]),
-    }),
-  ]);
+        arnFromId({ service: "ec2", config })
+      ),
+    })
+  );
 
 const omitAssignIpv6AddressOnCreationIfIpv6Native = when(
   get("Ipv6Native"),
   omit(["AssignIpv6AddressOnCreation"])
 );
 
-exports.omitAssignIpv6AddressOnCreationIfIpv6Native =
-  omitAssignIpv6AddressOnCreationIfIpv6Native;
+export { omitAssignIpv6AddressOnCreationIfIpv6Native };
 
-const getFirstIpv6CidrBlock = pipe([
+const getFirstIpv6CidrBlock = pipe(
   get("Ipv6CidrBlockAssociationSet"),
   first,
-  get("Ipv6CidrBlock"),
-]);
+  get("Ipv6CidrBlock")
+);
 
 const filterLiveSubnetV4 = ({ lives, providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
       assert(providerConfig);
     }),
     when(get("CidrBlock"), (live) =>
-      pipe([
+      pipe(
         () => lives,
         find(eq(get("id"), live.VpcId)),
         get("live.CidrBlock"),
-        (vpcCidr) =>
-          pipe([
-            () => live,
-            assign({
-              NewBits: () =>
-                cidrsToNewBits({ vpcCidr, subnetCidr: live.CidrBlock }),
-              NetworkNumber: () =>
-                cidrsToNetworkNumber({ vpcCidr, subnetCidr: live.CidrBlock }),
-            }),
-            omit(["CidrBlock"]),
-          ])(),
-      ])()
-    ),
-  ]);
+        (vpcCidr) => ({ vpcCidr, subnetCidr: live.CidrBlock }),
+        switchCase(
+          cidrContains,
+          (cidrs) =>
+            pipe(
+              live,
+              assign({
+                NewBits: () => cidrsToNewBits(cidrs),
+                NetworkNumber: () => cidrsToNetworkNumber(cidrs),
+              }),
+              omit(["CidrBlock"])
+            ),
+          // In a secondary range of the VPC: the address range is kept as it is
+          () => live
+        )
+      )()
+    )
+  );
 
 const filterLiveSubnetV6 = when(
   getFirstIpv6CidrBlock,
   assign({
-    Ipv6SubnetPrefix: pipe([
-      getFirstIpv6CidrBlock,
-      tap((params) => {
-        assert(true);
-      }),
-      callProp("split", "/"),
-      first,
-      callProp("replaceAll", "::", ""),
-      callProp("slice", -2),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+    Ipv6SubnetPrefix: pipe(getFirstIpv6CidrBlock, cidrToSubnetPrefixV6),
   })
 );
 
-const extractSubnetName = pipe([callProp("split", "::"), last]);
+// The secondary range of the VPC which has this subnet, if any
+const findCidrBlockAssociationId =
+  ({ lives, config }) =>
+  ({ VpcId, CidrBlock }) =>
+    pipe(
+      lives.getByType({
+        type: "VpcIpv4CidrBlockAssociation",
+        group: "EC2",
+        providerName: config.providerName,
+      }),
+      find(
+        and(
+          () => CidrBlock,
+          eq(get("live.VpcId"), VpcId),
+          pipe(
+            get("live.CidrBlock"),
+            (vpcCidr) => ({ vpcCidr, subnetCidr: CidrBlock }),
+            cidrContains
+          )
+        )
+      ),
+      get("id")
+    )();
+
+const extractSubnetName = pipe(callProp("split", "::"), last);
 
 const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(SubnetId);
     }),
     map.entries(
       tryCatch(
         ([key, Value]) =>
-          pipe([
+          pipe(
             () => ({ [key]: { Value }, SubnetId }),
             tap((params) => {
               logger.debug(`modifySubnetAttribute ${JSON.stringify(params)}`);
             }),
             endpoint().modifySubnetAttribute,
-            () => [key, Value],
-          ])(),
+            () => [key, Value]
+          )(),
         (error, [key]) =>
-          pipe([
+          pipe(
             tap(() => {
               logger.error(
                 `modifySubnetAttribute ${JSON.stringify({
@@ -198,44 +273,43 @@ const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
                 })}`
               );
             }),
-            () => [key, { error: { error } }],
-          ])()
+            () => [key, { error: { error } }]
+          )()
       )
     ),
-    tap((params) => {
-      assert(true);
-    }),
-    tap.if(any(get("error")), (results) => {
-      throw Error(`modifySubnetAttribute error: ${tos(results)}`);
-    }),
-  ]);
+
+    tap.if(some(get("error")), (results) =>
+      Promise.reject(Error(`modifySubnetAttribute error: ${tos(results)}`))
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkSubnet.html
-exports.EC2Subnet = ({ compare }) => ({
+export const EC2Subnet = ({ compare }) => ({
   type: "Subnet",
   package: "ec2",
   client: "EC2",
   findName,
   findId,
   ignoreErrorCodes: ["InvalidSubnetID.NotFound"],
-  dependencies: {},
   cannotBeDeleted,
   managedByOther,
   isDefault,
   getResourceName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("DefaultForAz"),
-        pipe([get("AvailabilityZone", ""), last, prepend("subnet-default-")]),
+        pipe(get("AvailabilityZone", ""), last, prepend("subnet-default-")),
+        get("DistinctName"),
+        get("DistinctName"),
         get("Tags"),
         getResourceNameFromTag(),
-        get("SubnetId"),
-      ]),
-    ]),
+        get("SubnetId")
+      )
+    ),
   inferName:
     ({ resourceName, dependenciesSpec: { vpc } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
           assert(resourceName);
@@ -244,8 +318,8 @@ exports.EC2Subnet = ({ compare }) => ({
         callProp("split", "::"),
         last,
         prepend("::"),
-        prepend(vpc),
-      ])(),
+        prepend(vpc)
+      )(),
   omitProperties: [
     "VpcId",
     "AvailabilityZoneId",
@@ -259,9 +333,11 @@ exports.EC2Subnet = ({ compare }) => ({
     "OutpostArn",
     //TODO
     "PrivateDnsNameOptionsOnLaunch",
-    "CidrBlock",
+    "DistinctName",
     "Arn",
   ],
+  // An address range cannot be changed
+  omitPropertiesDiff: ["CidrBlock"],
   propertiesDefault: {
     MapPublicIpOnLaunch: false,
     MapCustomerOwnedIpOnLaunch: false,
@@ -276,35 +352,32 @@ exports.EC2Subnet = ({ compare }) => ({
     // },
   },
   compare: compare({
-    filterAll: () => pipe([omitAssignIpv6AddressOnCreationIfIpv6Native]),
+    filterAll: () => pipe(omitAssignIpv6AddressOnCreationIfIpv6Native),
     filterLive: () =>
-      pipe([
+      pipe(
         when(
           get("Ipv6CidrBlockAssociationSet"),
           assign({
-            Ipv6CidrBlock: pipe([
+            Ipv6CidrBlock: pipe(
               get("Ipv6CidrBlockAssociationSet"),
               first,
-              get("Ipv6CidrBlock"),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
+              get("Ipv6CidrBlock")
+            ),
           })
-        ),
-      ]),
+        )
+      ),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       omitAssignIpv6AddressOnCreationIfIpv6Native,
       filterLiveSubnetV4({ lives, providerConfig }),
       filterLiveSubnetV6,
       assign({
         AvailabilityZone: buildAvailabilityZone,
-      }),
-    ]),
+      })
+    ),
   findDefault: ({ name, resources, dependencies }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(name);
         assert(resources);
@@ -312,11 +385,8 @@ exports.EC2Subnet = ({ compare }) => ({
         assert(dependencies.vpc);
       }),
       () => resources,
-      find(and([get("isDefault"), eq(get("name"), name)])),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+      find(and(get("isDefault"), eq(get("name"), name)))
+    )(),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -325,6 +395,11 @@ exports.EC2Subnet = ({ compare }) => ({
       parent: true,
       parentForName: true,
       dependencyId: ({ lives, config }) => get("VpcId"),
+    },
+    vpcIpv4CidrBlockAssociation: {
+      type: "VpcIpv4CidrBlockAssociation",
+      group: "EC2",
+      dependencyId: findCidrBlockAssociationId,
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeSubnets-property
@@ -346,6 +421,7 @@ exports.EC2Subnet = ({ compare }) => ({
     method: "describeSubnets",
     getParam: "Subnets",
     decorate,
+    transformListPost: () => assignDistinctNames,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createSubnet-property
   create: {
@@ -356,17 +432,17 @@ exports.EC2Subnet = ({ compare }) => ({
     postCreate:
       ({ endpoint, payload }) =>
       ({ SubnetId }) =>
-        pipe([
+        pipe(
           () => payload,
           pick(SubnetAttributes),
           filter(identity),
-          modifySubnetAttribute({ endpoint, SubnetId }),
-        ])(),
+          modifySubnetAttribute({ endpoint, SubnetId })
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ name, payload, live, diff }) =>
+      pipe(
         tap(() => {
           logger.info(`update subnet: ${name}`);
           //logger.debug(tos({ payload, diff }));
@@ -375,14 +451,14 @@ exports.EC2Subnet = ({ compare }) => ({
         modifySubnetAttribute({ endpoint, SubnetId: live.SubnetId }),
         tap(() => {
           logger.info(`updated subnet ${name}`);
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteSubnet-property
   destroy: {
     pickId,
     preDestroy: ({ endpoint }) =>
       tap(({ SubnetId }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(SubnetId);
           }),
@@ -390,8 +466,8 @@ exports.EC2Subnet = ({ compare }) => ({
             Name: "subnet-id",
             Values: [SubnetId],
           }),
-          destroyNetworkInterfaces({ endpoint }),
-        ])()
+          destroyNetworkInterfaces({ endpoint })
+        )()
       ),
     method: "deleteSubnet",
   },
@@ -410,7 +486,7 @@ exports.EC2Subnet = ({ compare }) => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
       }),
@@ -430,36 +506,38 @@ exports.EC2Subnet = ({ compare }) => ({
         ],
       }),
       when(
-        () => NewBits && vpc.live,
+        and(
+          () => Number.isInteger(NewBits),
+          () => vpc.live
+        ),
         assign({
-          CidrBlock: () =>
-            cidrSubnetV4({
+          CidrBlock: pipe(
+            () => ({
               cidr: vpc.live.CidrBlock,
               newBits: NewBits,
               networkNumber: NetworkNumber,
             }),
+            cidrSubnetV4
+          ),
         })
       ),
       omitAssignIpv6AddressOnCreationIfIpv6Native,
       when(
         () => Ipv6SubnetPrefix,
         assign({
-          Ipv6CidrBlock: pipe([
+          Ipv6CidrBlock: pipe(
             () => vpc,
             get("live.Ipv6CidrBlockAssociationSet"),
             unless(
               isEmpty,
-              pipe([
+              pipe(
                 first,
                 get("Ipv6CidrBlock"),
-                cidrSubnetV6({
-                  subnetPrefix: Ipv6SubnetPrefix,
-                  prefixLength: "64",
-                }),
-              ])
-            ),
-          ]),
+                cidrSubnetV6({ subnetPrefix: Ipv6SubnetPrefix })
+              )
+            )
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

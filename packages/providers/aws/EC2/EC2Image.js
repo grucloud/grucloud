@@ -1,96 +1,119 @@
-const { get, map, switchCase, tryCatch, pipe, tap, assign } = require("rubico");
-const { isEmpty, defaultsDeep, last, unless, identity } = require("rubico/x");
+import {
+  assign,
+  callProp,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
-const assert = require("assert");
-const logger = require("@grucloud/core/logger")({ prefix: "AwsImage" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsImage" });
 
-const { findNameInTagsOrId, getByIdCore, buildTags } = require("../AwsCommon");
-const { createEC2, tagResource, untagResource } = require("./EC2Common");
+import { findNameInTagsOrId, getByIdCore, buildTags } from "../AwsCommon.js";
+import { createEC2, tagResource, untagResource } from "./EC2Common.js";
 
-exports.EC2Image = ({ spec, config }) => {
-  const ec2 = createEC2()(config);
+const ec2ImageEc2 = ({ config }) => createEC2()(config);
 
-  const findId = () => get("ImageId");
-  const findName = findNameInTagsOrId({ findId });
+const ec2ImageFindId = () => get("ImageId");
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
-  const getList = ({ resources = [] } = {}) =>
-    pipe([
-      tap(() => {
-        //logger.info(`getList #image ${size(resources)}`);
-      }),
+const ec2ImageFindName = ({ findId }) => findNameInTagsOrId({ findId });
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
+const ec2ImageGetList =
+  ({ getByName }) =>
+  ({ resources = [] } = {}) =>
+    pipe(
       () => resources,
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap((resource) => {
               logger.info(`getList image name ${resource.name}`);
             }),
-            getByName,
-          ]),
+            getByName
+          ),
           (error, resource) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(`ec2 image getList ${error}`);
               }),
-              (error) => ({ error, resource: resource.toJSON() }),
-            ])
+              (error) => ({ error, resource: resource.toJSON() })
+            )
         )
-      ),
-      tap((items) => {
-        //logger.info(`getList #image ${size(resources)}`);
-      }),
-    ])();
+      )
+    )();
 
-  const getByName = ({ name, properties }) =>
-    pipe([
-      tap(() => {
-        // logger.info(`getByName image ${name}`);
-      }),
-      () => properties(),
-      tap((params) => {
-        //logger.info(`getByName image params ${JSON.stringify({ params })}`);
-      }),
+const ec2ImageGetByName =
+  ({ ec2, config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+
       ec2().describeImages,
       get("Images"),
-      tap((items) => {
-        // logger.debug(`getByName #image: ${size(items)}`);
-      }),
-      (items) =>
-        items.sort((a, b) =>
-          switchCase([
-            () => new Date(a.CreationDate) > new Date(b.CreationDate),
-            () => 1,
-            () => -1,
-          ])()
-        ),
+
+      callProp(
+        "sort",
+        (a, b) => new Date(a.CreationDate) - new Date(b.CreationDate)
+      ),
       last,
-      switchCase([
+      unless(
         isEmpty,
-        identity,
-        assign({ Tags: () => buildTags({ name, config }) }),
-      ]),
-      tap((image) => {
-        //logger.debug(`getByName image: ${tos(image)}`);
-      }),
-      ,
-    ])();
+        assign({ Tags: pipe(() => ({ name, config }), buildTags) })
+      )
+    )();
 
-  const getById = getByIdCore({ fieldIds: "ImageIds", getList });
+const ec2ImageGetById = ({ getList }) =>
+  getByIdCore({ fieldIds: "ImageIds", getList });
 
-  const configDefault = async ({ name, properties, dependencies }) =>
-    defaultsDeep({})(properties);
+const ec2ImageConfigDefault = get("properties", {});
 
-  return {
-    spec,
-    findId,
-    getByName,
-    getById,
-    findName,
-    getList,
-    configDefault,
-    cannotBeDeleted: () => () => true,
-    tagResource: tagResource({ endpoint: ec2 }),
-    untagResource: untagResource({ endpoint: ec2 }),
-  };
-};
+export const EC2Image = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findId: ec2ImageFindId,
+      configDefault: ec2ImageConfigDefault,
+    },
+    assign({
+      ec2: ec2ImageEc2,
+      findName: ec2ImageFindName,
+    }),
+    assign({
+      getByName: ec2ImageGetByName,
+    }),
+    assign({
+      getList: ec2ImageGetList,
+    }),
+    assign({
+      getById: ec2ImageGetById,
+    }),
+    ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      findName,
+      getList,
+      configDefault,
+      ec2,
+    }) => ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      findName,
+      getList,
+      configDefault,
+      cannotBeDeleted: () => () => true,
+      tagResource: tagResource({ endpoint: ec2 }),
+      untagResource: untagResource({ endpoint: ec2 }),
+    })
+  );

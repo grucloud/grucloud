@@ -1,45 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, filter, map, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  filter,
+  get,
+  map,
+  or,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { isAwsError, compareAws } = require("../AwsCommon");
-const {
+import { isAwsError, compareAws } from "../AwsCommon.js";
+import {
   findDependenciesTgwAttachment,
   findNameRouteTableArm,
   inferNameRouteTableArm,
   transitGatewayAttachmentDependencies,
-} = require("./EC2TransitGatewayCommon");
+} from "./EC2TransitGatewayCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
     assert(TransitGatewayRouteTableId);
     assert(TransitGatewayAttachmentId);
   }),
-  pick(["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"]),
-]);
+  pick(["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"])
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
       assert(TransitGatewayRouteTableId);
       assert(TransitGatewayAttachmentId);
     }),
     ({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) =>
-      `${TransitGatewayAttachmentId}::${TransitGatewayRouteTableId}`,
-  ]);
+      `${TransitGatewayAttachmentId}::${TransitGatewayRouteTableId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
+export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
   type: "TransitGatewayRouteTableAssociation",
   package: "ec2",
   client: "EC2",
   omitProperties: ["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"],
   inferName: inferNameRouteTableArm({ prefix: "tgw-rtb-assoc" }),
   compare: compareAws({
-    filterTarget: () => pipe([pick([])]),
-    filterLive: () => pipe([pick([])]),
+    filterTarget: () => pipe(pick([])),
+    filterLive: () => pipe(pick([])),
   }),
   dependencies: {
     transitGatewayRouteTable: {
@@ -64,7 +73,7 @@ exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
   findId,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTransitGatewayAttachments-property
   getList: ({ endpoint }) =>
-    pipe([
+    pipe(
       () => ({}),
       endpoint().describeTransitGatewayAttachments,
       get("TransitGatewayAttachments"),
@@ -77,11 +86,8 @@ exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
           TransitGatewayAttachmentId,
           TransitGatewayRouteTableId,
         })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+      )
+    ),
 
   ignoreErrorCodes: ["InvalidRouteTableID.NotFound"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#associateTransitGatewayRouteTable-property
@@ -104,14 +110,16 @@ exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(transitGatewayRouteTable);
         //TODO direct connect
         assert(
-          transitGatewayVpcAttachment ||
-            transitGatewayVpnAttachment ||
+          or(
+            transitGatewayVpcAttachment,
+            transitGatewayVpnAttachment,
             transitGatewayAttachment
+          )()
         );
       }),
       () => properties,
@@ -147,9 +155,6 @@ exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
             "TransitGatewayAttachmentId"
           ),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])(),
+      )
+    )(),
 });

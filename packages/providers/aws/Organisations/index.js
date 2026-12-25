@@ -1,1 +1,1 @@
-module.exports = require("./OrganisationsSpec");
+export { default } from "./OrganisationsSpec.js";

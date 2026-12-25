@@ -1,35 +1,38 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
+  assign,
+  defaultsDeep,
+  filterOut,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
   pipe,
   tap,
-  get,
-  pick,
-  map,
-  flatMap,
   tryCatch,
-  assign,
-} = require("rubico");
-const { defaultsDeep, filterOut, isEmpty } = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceArn }) => {
     assert(ResourceArn);
   }),
-  pick(["ResourceArn"]),
-]);
+  pick(["ResourceArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2LoggingConfiguration = () => ({
+export const WAFV2LoggingConfiguration = () => ({
   type: "LoggingConfiguration",
   package: "wafv2",
   client: "WAFV2",
@@ -38,16 +41,16 @@ exports.WAFV2LoggingConfiguration = () => ({
   inferName:
     ({ dependenciesSpec: { webAcl } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(webAcl);
         }),
-        () => `${webAcl}`,
-      ])(),
+        () => `${webAcl}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ResourceArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ResourceArn);
         }),
@@ -57,24 +60,24 @@ exports.WAFV2LoggingConfiguration = () => ({
           group: "WAFv2",
           providerName: config.providerName,
         }),
-        get("name", ResourceArn),
-      ])(),
+        get("name", ResourceArn)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ResourceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        LogDestinationConfigs: pipe([
+        LogDestinationConfigs: pipe(
           get("LogDestinationConfigs"),
-          map(replaceAccountAndRegion({ lives, providerConfig })),
-        ]),
-      }),
-    ]),
+          map(replaceAccountAndRegion({ lives, providerConfig }))
+        ),
+      })
+    ),
   ignoreErrorCodes: ["WAFNonexistentItemException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#getLoggingConfiguration-property
   getById: {
@@ -90,70 +93,67 @@ exports.WAFV2LoggingConfiguration = () => ({
       pathId: "ResourceArn",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     cloudWatchLogGroup: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       list: true,
       pathId: "LogDestinationConfigs",
-      dependencyIds: ({ lives, config }) =>
-        pipe([get("LogDestinationConfigs")]),
+      dependencyIds: ({ lives, config }) => pipe(get("LogDestinationConfigs")),
     },
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
       list: true,
       pathId: "LogDestinationConfigs",
-      dependencyIds: ({ lives, config }) =>
-        pipe([get("LogDestinationConfigs")]),
+      dependencyIds: ({ lives, config }) => pipe(get("LogDestinationConfigs")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       list: true,
       pathId: "LogDestinationConfigs",
-      dependencyIds: ({ lives, config }) =>
-        pipe([get("LogDestinationConfigs")]),
+      dependencyIds: ({ lives, config }) => pipe(get("LogDestinationConfigs")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#listLoggingConfigurations-property
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["CLOUDFRONT", "REGIONAL"],
       flatMap((Scope) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({ Scope }),
             endpoint().listLoggingConfigurations,
             get("LoggingConfigurations"),
-            map(pipe([getById({})])),
-          ]),
+            map(pipe(getById({})))
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )()
       ),
-      filterOut(isEmpty),
-    ]),
+      filterOut(isEmpty)
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createLoggingConfiguration-property
   create: {
     method: "createLoggingConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#putLoggingConfiguration-property
   update: {
     method: "putLoggingConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#deleteLoggingConfiguration-property
   destroy: {
@@ -168,11 +168,11 @@ exports.WAFV2LoggingConfiguration = () => ({
     dependencies: { webACL },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(webACL);
       }),
       () => otherProps,
-      defaultsDeep({ ResourceArn: getField(webACL, "ARN") }),
-    ])(),
+      defaultsDeep({ ResourceArn: getField(webACL, "ARN") })
+    )(),
 });

@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppRunnerCommon");
-const { buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("VpcIngressConnectionArn");
 
-const pickId = pipe([pick(["VpcIngressConnectionArn"])]);
+const pickId = pipe(pick(["VpcIngressConnectionArn"]));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-exports.AppRunnerVpcIngressConnection = () => ({
+export const AppRunnerVpcIngressConnection = () => ({
   type: "VpcIngressConnection",
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  findName: () => pipe([get("VpcIngressConnectionName")]),
-  findId: () => pipe([get("VpcIngressConnectionArn")]),
+  findName: () => pipe(get("VpcIngressConnectionName")),
+  findId: () => pipe(get("VpcIngressConnectionArn")),
   inferName: () => get("VpcIngressConnectionName"),
   omitProperties: [
     "VpcIngressConnectionArn",
@@ -56,35 +55,37 @@ exports.AppRunnerVpcIngressConnection = () => ({
   getList: {
     method: "listVpcIngressConnections",
     getParam: "VpcIngressConnectionSummaryList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#createVpcIngressConnection-property
   create: {
     method: "createVpcIngressConnection",
-    pickCreated: ({ payload }) => pipe([get("VpcIngressConnection")]),
-    isInstanceUp: pipe([eq(get("Status"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("Status"), "FAILED_CREATION")]),
+    pickCreated: ({ payload }) => pipe(get("VpcIngressConnection")),
+    isInstanceUp: pipe(eq(get("Status"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("Status"), "FAILED_CREATION")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#updateVpcIngressConnection-property
   update: {
     method: "updateVpcIngressConnection",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        defaultsDeep({ VpcIngressConnectionArn: live.VpcIngressConnectionArn }),
-      ])(),
+        defaultsDeep({ VpcIngressConnectionArn: live.VpcIngressConnectionArn })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#deleteVpcIngressConnection-property
   destroy: {
     method: "deleteVpcIngressConnection",
     pickId,
-    isInstanceDown: pipe([eq(get("Status"), "DELETED")]),
-    isInstanceError: pipe([eq(get("Status"), "FAILED_DELETION")]),
+    isInstanceDown: pipe(eq(get("Status"), "DELETED")),
+    isInstanceError: pipe(eq(get("Status"), "FAILED_DELETION")),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -92,7 +93,7 @@ exports.AppRunnerVpcIngressConnection = () => ({
     dependencies: { service, vpcEndpoint },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(service);
         assert(vpcEndpoint);
@@ -110,6 +111,6 @@ exports.AppRunnerVpcIngressConnection = () => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

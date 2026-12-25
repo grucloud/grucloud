@@ -1,48 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const toServiceNetworkIdentifier = pipe([
+const toServiceNetworkIdentifier = pipe(
   tap(({ id }) => {
     assert(id);
   }),
   ({ id, ...other }) => ({
     serviceNetworkIdentifier: id,
     ...other,
-  }),
-]);
+  })
+);
 
-const { Tagger, assignTags } = require("./VpcLatticeCommon");
+import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ serviceNetworkIdentifier }) => {
     assert(serviceNetworkIdentifier);
   }),
-  pick(["serviceNetworkIdentifier"]),
-]);
+  pick(["serviceNetworkIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toServiceNetworkIdentifier,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-exports.VpcLatticeServiceNetwork = () => ({
+export const VpcLatticeServiceNetwork = () => ({
   type: "ServiceNetwork",
   package: "vpc-lattice",
   client: "VPCLattice",
@@ -56,26 +55,26 @@ exports.VpcLatticeServiceNetwork = () => ({
     "numberOfAssociatedVPCs",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getServiceNetwork-property
@@ -88,28 +87,28 @@ exports.VpcLatticeServiceNetwork = () => ({
   getList: {
     method: "listServiceNetworks",
     getParam: "items",
-    decorate: ({ getById }) => pipe([toServiceNetworkIdentifier, getById]),
+    decorate: ({ getById }) => pipe(toServiceNetworkIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createServiceNetwork-property
   create: {
     method: "createServiceNetwork",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(params);
         }),
-        toServiceNetworkIdentifier,
-      ]),
+        toServiceNetworkIdentifier
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateServiceNetwork-property
   update: {
     method: "updateServiceNetwork",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         toServiceNetworkIdentifier,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteServiceNetwork-property
   destroy: {
@@ -117,10 +116,12 @@ exports.VpcLatticeServiceNetwork = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -128,10 +129,10 @@ exports.VpcLatticeServiceNetwork = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

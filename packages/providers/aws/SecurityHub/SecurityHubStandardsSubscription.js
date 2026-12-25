@@ -1,72 +1,71 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, first, get, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StandardsSubscriptionArn }) => {
     assert(StandardsSubscriptionArn);
   }),
   ({ StandardsSubscriptionArn }) => ({
     StandardsSubscriptionArns: [StandardsSubscriptionArn],
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubStandardsSubscription = () => ({
+export const SecurityHubStandardsSubscription = () => ({
   type: "StandardsSubscription",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
   omitProperties: ["StandardsSubscriptionArn", "StandardsStatus"],
   inferName: () =>
-    pipe([
+    pipe(
       get("StandardsArn"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StandardsArn"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StandardsSubscriptionArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        StandardsArn: pipe([
+        StandardsArn: pipe(
           get("StandardsArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getStandardsSubscription-property
   getById: {
     method: "getEnabledStandards",
@@ -83,13 +82,11 @@ exports.SecurityHubStandardsSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createStandardsSubscription-property
   create: {
     filterPayload: (payload) =>
-      pipe([
-        () => ({
-          StandardsSubscriptionRequests: [payload],
-        }),
-      ])(),
+      pipe(() => ({
+        StandardsSubscriptionRequests: [payload],
+      }))(),
     method: "batchEnableStandards",
-    pickCreated: ({ payload }) => pipe([get("StandardsSubscriptions"), first]),
+    pickCreated: ({ payload }) => pipe(get("StandardsSubscriptions"), first),
     // isInstanceUp: pipe([eq(get("StandardsStatus"), "READY")]),
     // isInstanceError: pipe([eq(get("StandardsStatus"), "FAILED")]),
     // getErrorMessage: get("StandardsStatusReason", "error"),
@@ -98,11 +95,11 @@ exports.SecurityHubStandardsSubscription = () => ({
   update: {
     method: "batchEnableStandards",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteStandardsSubscription-property
   destroy: {
@@ -116,5 +113,5 @@ exports.SecurityHubStandardsSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

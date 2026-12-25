@@ -1,65 +1,64 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FindingAggregatorArn }) => {
     assert(FindingAggregatorArn);
   }),
-  pick(["FindingAggregatorArn"]),
-]);
+  pick(["FindingAggregatorArn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const extractName = pipe([
+const extractName = pipe(
   ({ RegionLinkingMode, Regions = [] }) =>
     `${RegionLinkingMode}::${Regions.join(",")}`,
   tap((Name) => {
     assert(Name);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubFindingAggregator = () => ({
+export const SecurityHubFindingAggregator = () => ({
   type: "FindingAggregator",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
   omitProperties: ["FindingAggregatorArn"],
   inferName: () =>
-    pipe([
+    pipe(
       extractName,
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       extractName,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("FindingAggregatorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
@@ -73,28 +72,22 @@ exports.SecurityHubFindingAggregator = () => ({
   getList: {
     method: "listFindingAggregators",
     getParam: "FindingAggregators",
-    decorate: ({ getById }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        getById,
-      ]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createFindingAggregator-property
   create: {
     method: "createFindingAggregator",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateFindingAggregator-property
   update: {
     method: "updateFindingAggregator",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteFindingAggregator-property
   destroy: {
@@ -108,5 +101,5 @@ exports.SecurityHubFindingAggregator = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

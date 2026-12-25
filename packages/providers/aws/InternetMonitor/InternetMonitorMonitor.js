@@ -1,37 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase, assign, map, eq } = require("rubico");
-const { defaultsDeep, isIn, callProp, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./InternetMonitorCommon");
+import { Tagger } from "./InternetMonitorCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("MonitorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MonitorName }) => {
     assert(MonitorName);
   }),
-  pick(["MonitorName"]),
-]);
+  pick(["MonitorName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
-exports.InternetMonitorMonitor = () => ({
+export const InternetMonitorMonitor = () => ({
   type: "Monitor",
   package: "internetmonitor",
   client: "InternetMonitor",
@@ -45,78 +58,75 @@ exports.InternetMonitorMonitor = () => ({
     "ProcessingStatusInfo",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("MonitorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   dependencies: {
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("InternetMeasurementsLogDelivery.S3Config.BucketName")]),
+        pipe(get("InternetMeasurementsLogDelivery.S3Config.BucketName")),
     },
     cloudFrontDistributions: {
       type: "Distribution",
       group: "CloudFront",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Resources")]),
+      dependencyIds: ({ lives, config }) => pipe(get("Resources")),
     },
     vpcs: {
       type: "Vpc",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Resources"),
           map((Arn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Vpc",
                 group: "EC2",
                 providerName: config.providerName,
               }),
               find(eq(get("live.VpcArn"), Arn)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     workspaces: {
       type: "Workspace",
       group: "Workspaces",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Resources")]),
+      dependencyIds: ({ lives, config }) => pipe(get("Resources")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       assign({
-        Resources: pipe([
+        Resources: pipe(
           get("Resources"),
           map(
-            pipe([
-              switchCase([
+            pipe(
+              switchCase(
                 callProp("startsWith", "arn:aws:cloudfront"),
                 replaceWithName({
                   groupType: "CloudFront::Distribution",
@@ -142,16 +152,13 @@ exports.InternetMonitorMonitor = () => ({
                 }),
                 () => {
                   assert(false);
-                },
-              ]),
-            ])
-          ),
-        ]),
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+                }
+              )
+            )
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#getMonitor-property
   getById: {
     method: "getMonitor",
@@ -162,31 +169,30 @@ exports.InternetMonitorMonitor = () => ({
   getList: {
     method: "listMonitors",
     getParam: "Monitors",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#createMonitor-property
   create: {
     method: "createMonitor",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["ERROR"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["ERROR"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#updateMonitor-property
   // TODO ResourcesToAdd ResourcesToRemove
   update: {
     method: "updateMonitor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#deleteMonitor-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
-          pick(["MonitorName"]),
-          assign({ Status: () => "INACTIVE" }),
-          endpoint().updateMonitor,
-        ])
+        pipe(
+          all({ MonitorName: get("MonitorName"), Status: "INACTIVE" }),
+          endpoint().updateMonitor
+        )
       ),
     method: "deleteMonitor",
     pickId,
@@ -195,10 +201,12 @@ exports.InternetMonitorMonitor = () => ({
     ],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -206,10 +214,10 @@ exports.InternetMonitorMonitor = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

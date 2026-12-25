@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CostExplorerCommon");
+import { Tagger, assignTags } from "./CostExplorerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("MonitorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MonitorArn }) => {
     assert(MonitorArn);
   }),
-  pick(["MonitorArn"]),
-]);
+  pick(["MonitorArn"])
+);
 
-const decorate = ({ endpoint }) => pipe([assignTags({ buildArn, endpoint })]);
+const decorate = ({ endpoint }) => pipe(assignTags({ buildArn, endpoint }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html
-exports.CostExplorerAnomalyMonitor = () => ({
+export const CostExplorerAnomalyMonitor = () => ({
   type: "AnomalyMonitor",
   package: "cost-explorer",
   client: "CostExplorer",
@@ -38,32 +37,32 @@ exports.CostExplorerAnomalyMonitor = () => ({
     "DimensionalValueCount",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("MonitorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["UnknownMonitorException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#getAnomalyMonitor-property
   getById: {
     method: "getAnomalyMonitors",
     getField: "AnomalyMonitors",
-    pickId: pipe([({ MonitorArn }) => ({ MonitorArnList: [MonitorArn] })]),
+    pickId: pipe(({ MonitorArn }) => ({ MonitorArnList: [MonitorArn] })),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#listAnomalyMonitors-property
@@ -74,20 +73,18 @@ exports.CostExplorerAnomalyMonitor = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#createAnomalyMonitor-property
   create: {
-    filterPayload: pipe([
-      ({ Tags, ...payload }) => ({
-        AnomalyMonitor: payload,
-        ResourceTags: Tags,
-      }),
-    ]),
+    filterPayload: pipe(({ Tags, ...payload }) => ({
+      AnomalyMonitor: payload,
+      ResourceTags: Tags,
+    })),
     method: "createAnomalyMonitor",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateAnomalyMonitor-property
   update: {
     method: "updateAnomalyMonitor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#deleteAnomalyMonitor-property
   destroy: {
@@ -95,10 +92,12 @@ exports.CostExplorerAnomalyMonitor = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -106,10 +105,10 @@ exports.CostExplorerAnomalyMonitor = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,22 +1,21 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { all, defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { Tagger, getNewCallerReference } = require("../AwsCommon");
+import { getNewCallerReference } from "../AwsCommon.js";
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
       assert(live.Id);
     }),
     defaultsDeep({ Id: live.Id }),
-    omitIfEmpty(["CloudFrontOriginAccessIdentityConfig.Comment"]),
-  ]);
+    omitIfEmpty(["CloudFrontOriginAccessIdentityConfig.Comment"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontOriginAccessIdentity = ({ compare }) => ({
+export const CloudFrontOriginAccessIdentity = ({ compare }) => ({
   type: "OriginAccessIdentity",
   package: "cloudfront",
   client: "CloudFront",
@@ -27,21 +26,21 @@ exports.CloudFrontOriginAccessIdentity = ({ compare }) => ({
   //       assert(name);
   //     }),
   //   ]),
-  filterLive: ({ lives }) => pipe([pick([])]),
+  filterLive: ({ lives }) => pipe(pick([])),
   findName: () =>
-    pipe([
+    pipe(
       get("CloudFrontOriginAccessIdentityConfig.Comment"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "NoSuchCloudFrontOriginAccessIdentity",
     "InvalidIfMatchVersion",
@@ -58,58 +57,55 @@ exports.CloudFrontOriginAccessIdentity = ({ compare }) => ({
   getById: {
     method: "getCloudFrontOriginAccessIdentityConfig",
     decorate,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#listCloudFrontOriginAccessIdentities-property
   getList: {
     method: "listCloudFrontOriginAccessIdentities",
     getParam: "CloudFrontOriginAccessIdentityList.Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createCloudFrontOriginAccessIdentity-property
   create: {
     method: "createCloudFrontOriginAccessIdentity",
-    pickCreated: ({ payload }) => pipe([get("CloudFrontOriginAccessIdentity")]),
+    pickCreated: ({ payload }) => pipe(get("CloudFrontOriginAccessIdentity")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#updateCloudFrontOriginAccessIdentity-property
   update: {
     method: "updateCloudFrontOriginAccessIdentity",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         //TODO
         //omit(["CloudFrontOriginAccessIdentityConfig.Name"]),
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        defaultsDeep({ Id: live.Id, IfMatch: live.ETag })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteCloudFrontOriginAccessIdentity-property
   destroy: {
     method: "deleteCloudFrontOriginAccessIdentity",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id, ETag }) => {
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag }),
-    ]),
+      all({ Id: get("Id"), IfMatch: get("ETag") })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({ name, namespace, properties }) =>
-    pipe([
+    pipe(
       () => properties,
       defaultsDeep({
         CloudFrontOriginAccessIdentityConfig: {
           Comment: name,
           CallerReference: getNewCallerReference(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

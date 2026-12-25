@@ -1,1 +1,1 @@
-module.exports = require("./OpenSearchServerlessSpec");
+export { default } from "./OpenSearchServerlessSpec.js";

@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { pipe, get, tap, filter, eq } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import { eq, filter, find, get, pipe, tap } from "riocuru";
 
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -14,12 +13,12 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
-exports.findDependenciesGraphqlId =
+export const findDependenciesGraphqlId =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.apiId);
       }),
@@ -29,14 +28,14 @@ exports.findDependenciesGraphqlId =
         providerName: config.providerName,
       }),
       find(eq(get("live.apiId"), live.apiId)),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
-exports.findDependenciesGraphqlApi = ({ live, lives, config }) => ({
+export const findDependenciesGraphqlApi = ({ live, lives, config }) => ({
   type: "GraphqlApi",
   group: "AppSync",
   ids: [
-    pipe([
+    pipe(
       tap(() => {
         assert(live.apiId);
       }),
@@ -46,31 +45,31 @@ exports.findDependenciesGraphqlApi = ({ live, lives, config }) => ({
         providerName: config.providerName,
       }),
       find(eq(get("live.apiId"), live.apiId)),
-      get("id"),
-    ])(),
+      get("id")
+    )(),
   ],
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#tagResource-property
-exports.tagResource =
-  ({ appSync, property }) =>
+export const tagResource =
+  ({ appSync: client, property }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (tags) => ({ resourceArn: live[property], tags }),
-      appSync().tagResource,
-    ]);
+      client().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#untagResource-property
-exports.untagResource =
-  ({ appSync, property }) =>
+export const untagResource =
+  ({ appSync: client, property }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (tagKeys) => ({ resourceArn: live[property], tagKeys }),
-      appSync().untagResource,
-    ]);
+      client().untagResource
+    );

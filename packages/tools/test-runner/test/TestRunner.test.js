@@ -1,15 +1,18 @@
-const assert = require("assert");
-const path = require("path");
+import assert from "node:assert";
+import path from "node:path";
+import { describe, it } from "node:test";
 
-const { testRunner, environments } = require("../TestRunner");
+import { testRunner, environments } from "../TestRunner.js";
 
-const { map, pipe, tap, get, assign } = require("rubico");
+import { assign, get, map, pipe, tap } from "riocuru";
 
 const defaultDirectory = "../../../examples/aws/APIGateway";
+const resolveFrom = (baseDir) => (name) => path.resolve(baseDir, name);
 
 describe("TestRunner", function () {
-  it("test runner", () =>
-    pipe([
+  it(
+    "test runner",
+    pipe(
       () => [
         { name: "apigw-api-key" },
         { name: "apigw-canary-deployment-cdk" },
@@ -17,15 +20,13 @@ describe("TestRunner", function () {
       ],
       map(
         assign({
-          directory: pipe([
-            get("name"),
-            (name) => path.resolve(defaultDirectory, name),
-          ]),
+          directory: pipe(get("name"), resolveFrom(defaultDirectory)),
         })
       ),
       testRunner({
         command: "gc plan",
         environments,
-      }),
-    ])());
+      })
+    )
+  );
 });

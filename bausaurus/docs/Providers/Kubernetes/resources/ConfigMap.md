@@ -10,25 +10,27 @@ Provides a [Kubernetes ConfigMap](https://kubernetes.io/docs/concepts/configurat
 ### Create a config map
 
 ```js
-const configMap = provider.makeConfigMap({
-  name: "myConfigMap",
-  properties: () => ({
-    metadata: {
-      name: "myConfigMap",
-      namespace: "myNamespace",
-    },
-    data: {
-      POSTGRES_USER: "dbuser",
-      POSTGRES_PASSWORD: "peggy went to the market",
-      POSTGRES_DB: "main",
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ConfigMap",
+    properties: () => ({
+      metadata: {
+        name: "myConfigMap",
+        namespace: "myNamespace",
+      },
+      data: {
+        POSTGRES_USER: "dbuser",
+        POSTGRES_PASSWORD: "peggy went to the market",
+        POSTGRES_DB: "main",
+      },
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [config map for postgres](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/postgres.js#L21)
+- [config map for postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L21)
 
 ## Dependencies
 

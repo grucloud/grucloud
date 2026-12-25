@@ -1,53 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ContactChannelArn }) => {
     assert(ContactChannelArn);
   }),
-  ({ ContactChannelArn }) => ({ ContactChannelId: ContactChannelArn }),
-]);
+  ({ ContactChannelArn }) => ({ ContactChannelId: ContactChannelArn })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ ContactArn }) => {
       assert(ContactArn);
     }),
-    ({ ContactArn, ...other }) => ({ ContactId: ContactArn, ...other }),
-  ]);
+    ({ ContactArn, ...other }) => ({ ContactId: ContactArn, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
-exports.SSMContactsContactChannel = () => ({
+export const SSMContactsContactChannel = () => ({
   type: "ContactChannel",
   package: "ssm-contacts",
   client: "SSMContacts",
   propertiesDefault: {},
   omitProperties: ["ContactChannelArn", "ContactId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ContactChannelArn"),
       tap((ContactChannelArn) => {
         assert(ContactChannelArn);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   dependencies: {
     contact: {
@@ -55,12 +54,12 @@ exports.SSMContactsContactChannel = () => ({
       group: "SSMContacts",
       parent: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ContactId"),
           tap((ContactId) => {
             assert(ContactId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#getContactChannel-property
@@ -71,32 +70,32 @@ exports.SSMContactsContactChannel = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#listContactChannels-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Contact", group: "SSMContacts" },
-          pickKey: pipe([
-            pick(["ContactId"]),
-            tap((ContactId) => {
-              assert(ContactId);
-            }),
-          ]),
-          method: "listContactChannels",
-          getParam: "ContactChannels",
-          config,
-          decorate: () => pipe([decorate()]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Contact", group: "SSMContacts" },
+        pickKey: pipe(
+          pick(["ContactId"]),
+          tap((ContactId) => {
+            assert(ContactId);
+          })
+        ),
+        method: "listContactChannels",
+        getParam: "ContactChannels",
+        config,
+        decorate: () => pipe(decorate()),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#createContactChannel-property
   create: {
     method: "createContactChannel",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#updateContactChannel-property
   update: {
     method: "updateContactChannel",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#deleteContactChannel-property
   destroy: {
@@ -111,13 +110,13 @@ exports.SSMContactsContactChannel = () => ({
     dependencies: { contact },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap(() => {
         assert(contact);
       }),
       defaultsDeep({
         ContactId: getField(contact, "ContactId"),
-      }),
-    ])(),
+      })
+    )(),
 });

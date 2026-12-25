@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, eq, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorMessages } = require("./GuardDutyCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorMessages } from "./GuardDutyCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId, FilterName }) => {
     assert(DetectorId);
     assert(FilterName);
   }),
-  pick(["DetectorId", "FilterName"]),
-]);
+  pick(["DetectorId", "FilterName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ Name, ...other }) => ({ FilterName: Name, ...other }),
-  ]);
+    ({ Name, ...other }) => ({ FilterName: Name, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyFilter = () => ({
+export const GuardDutyFilter = () => ({
   type: "Filter",
   package: "guardduty",
   client: "GuardDuty",
@@ -34,16 +33,16 @@ exports.GuardDutyFilter = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     ({ FilterName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
         }),
-        () => `${detector}::${FilterName}`,
-      ])(),
+        () => `${detector}::${FilterName}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("DetectorId"),
         tap((id) => {
@@ -59,18 +58,18 @@ exports.GuardDutyFilter = () => ({
           assert(name);
         }),
         append("::"),
-        append(live.FilterName),
-      ])(),
+        append(live.FilterName)
+      )(),
   findId:
     () =>
     ({ DetectorId, FilterName }) =>
-      pipe([() => `${DetectorId}::${FilterName}`])(),
+      pipe(() => `${DetectorId}::${FilterName}`)(),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DetectorId")),
     },
   },
   //ignoreErrorCodes,
@@ -82,29 +81,24 @@ exports.GuardDutyFilter = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listFilters-property
-  getList: {
-    method: "listFilters",
-    getParam: "Filters",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listFilters",
-          getParam: "FilterNames",
-          config,
-          decorate: () => pipe([(FilterName) => ({ FilterName }), getById]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listFilters",
+        getParam: "FilterNames",
+        config,
+        decorate: () => pipe(objOf("FilterName"), getById),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createFilters-property
   create: {
     // filterPayload: ({ DetectorId, ...payload }) =>
     //   pipe([() => ({ DetectorId, AccountDetails: [payload] })])(),
     method: "createFilter",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#deleteFilter-property
   destroy: {
@@ -120,7 +114,7 @@ exports.GuardDutyFilter = () => ({
     dependencies: { detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
@@ -128,6 +122,6 @@ exports.GuardDutyFilter = () => ({
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

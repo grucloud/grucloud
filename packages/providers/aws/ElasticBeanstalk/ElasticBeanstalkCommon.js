@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
+import assert from "node:assert";
+import { assign, get, objOf, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "updateTagsForResource",
   methodUnTagResource: "updateTagsForResource",
   ResourceArn: "ResourceArn",
@@ -12,36 +12,36 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticBeanstalk.html#updateTagsForResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (TagsToAdd) => ({ ResourceArn: buildArn(live), TagsToAdd }),
-      endpoint().updateTagsForResource,
-    ]);
+      endpoint().updateTagsForResource
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticBeanstalk.html#updateTagsForResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagsToRemove) => ({ ResourceArn: buildArn(live), TagsToRemove }),
-      endpoint().updateTagsForResource,
-    ]);
+      endpoint().updateTagsForResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticBeanstalk.html#listTagsForResource-property
-exports.assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+export const assignTags = ({ endpoint, buildArn }) =>
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         buildArn,
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );

@@ -52,16 +52,6 @@
       "cwd": "${workspaceRoot}/packages/providers/azure"
     },
     {
-      "name": "Debug OpenStack Provider",
-      "type": "node",
-      "request": "launch",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "test"],
-      "internalConsoleOptions": "openOnSessionStart",
-      "console": "integratedTerminal",
-      "cwd": "${workspaceRoot}/packages/providers/openstack"
-    },
-    {
       "name": "Debug K8s Provider",
       "type": "node",
       "request": "launch",
@@ -80,16 +70,6 @@
       "internalConsoleOptions": "openOnSessionStart",
       "console": "integratedTerminal",
       "cwd": "${workspaceRoot}/packages/providers/mock"
-    },
-    {
-      "name": "Debug test",
-      "type": "node",
-      "request": "launch",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "test:mocha"],
-      "internalConsoleOptions": "openOnSessionStart",
-      "console": "integratedTerminal",
-      "cwd": "${workspaceRoot}/"
     },
     {
       "name": "Azure Gen Spec and doc",

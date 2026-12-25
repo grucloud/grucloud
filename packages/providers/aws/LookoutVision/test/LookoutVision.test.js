@@ -1,18 +1,21 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["LookoutVision"] });
 
-describe("LookoutVision", async function () {
-  it.skip("Project", () =>
-    pipe([
+describe("LookoutVision", function () {
+  it.skip(
+    "Project",
+    pipe(
       () => ({
         config,
         groupType: "LookoutVision::Project",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

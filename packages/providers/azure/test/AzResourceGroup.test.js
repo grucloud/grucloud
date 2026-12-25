@@ -1,32 +1,32 @@
-const assert = require("assert");
-const { AzureProvider } = require("../AzureProvider");
-const { ConfigLoader } = require("@grucloud/core");
+import { describe, it } from "node:test";
+import { pipe } from "riocuru";
+import { AzureProvider } from "../AzureProvider.js";
 
-const {
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
-describe("AzResourceGroup", async function () {
-  let config;
-  const rgName = "dev-resource-group";
-  let provider;
-  let rg;
-  before(async function () {
-    try {
-      config = ConfigLoader({ path: "examples/azure" });
-    } catch (error) {
-      this.skip();
-    }
-    provider = AzureProvider({
-      name: "azure",
-      config,
-    });
-    rg = provider.makeResourceGroup({ name: rgName });
+describe("AzResourceGroup", function () {
+  const createResources = () => [
+    {
+      group: "Resources",
+      type: "ResourceGroup",
+      properties: () => ({ name: "dev-resource-group" }),
+    },
+  ];
+  const provider = AzureProvider({
+    config: () => ({ location: process.env.AZURE_LOCATION }),
+    createResources: [createResources],
   });
-  after(async () => {});
-  it.skip("az rg apply and destroy", async function () {
-    await testPlanDeploy({ provider });
-    await testPlanDestroy({ provider });
-  });
+
+  it.skip(
+    "az rg apply and destroy",
+    pipe(
+      () => ({ provider }),
+      testPlanDeploy,
+      () => ({ provider }),
+      testPlanDestroy
+    )
+  );
 });

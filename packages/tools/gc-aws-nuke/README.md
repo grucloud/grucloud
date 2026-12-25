@@ -109,7 +109,6 @@ CodeCommit
 CodeDeploy
 CodeGuruReviewer
 CodePipeline
-CodeStar
 CodeStarConnections
 CodeStarNotifications
 Cognito
@@ -140,7 +139,6 @@ EMR
 EMRContainers
 EMRServerless
 EventBridge
-Evidently
 Firehose
 Fis
 FMS
@@ -190,7 +188,6 @@ Organisations
 OSIS
 Pinpoint
 Pipes
-QLDB
 QuickSight
 RAM
 Rbin

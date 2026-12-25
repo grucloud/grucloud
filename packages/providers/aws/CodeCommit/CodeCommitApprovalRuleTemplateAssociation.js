@@ -1,51 +1,59 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep, includes } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  includes,
+  objOf,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ approvalRuleTemplateName, repositoryName }) => {
     assert(approvalRuleTemplateName);
     assert(repositoryName);
   }),
-  pick(["approvalRuleTemplateName", "repositoryName"]),
-]);
+  pick(["approvalRuleTemplateName", "repositoryName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ approvalRuleTemplateName, repositoryName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(approvalRuleTemplateName);
         assert(repositoryName);
       }),
-      () => `${approvalRuleTemplateName}::${repositoryName}`,
-    ])();
+      () => `${approvalRuleTemplateName}::${repositoryName}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html
-exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
+export const CodeCommitApprovalRuleTemplateAssociation = () => ({
   type: "ApprovalRuleTemplateAssociation",
   package: "codecommit",
   client: "CodeCommit",
   propertiesDefault: {},
   omitProperties: [],
   inferName: ({ dependenciesSpec: { approvalRuleTemplate, repository } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(approvalRuleTemplate);
         assert(repository);
       }),
-      () => `${approvalRuleTemplate}::${repository}`,
-    ]),
+      () => `${approvalRuleTemplate}::${repository}`
+    ),
   findName,
   findId: findName,
   ignoreErrorCodes: [
@@ -60,12 +68,12 @@ exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
       parent: true,
       pathId: "approvalRuleTemplateName",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("approvalRuleTemplateName"),
           tap((approvalRuleTemplateName) => {
             assert(approvalRuleTemplateName);
-          }),
-        ]),
+          })
+        ),
     },
     repository: {
       type: "Repository",
@@ -73,12 +81,12 @@ exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
       parent: true,
       pathId: "repositoryName",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("repositoryName"),
           tap((repositoryName) => {
             assert(repositoryName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#listRepositoriesForApprovalRuleTemplate-property
@@ -86,50 +94,46 @@ exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
     method: "listRepositoriesForApprovalRuleTemplate",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.repositoryName);
         }),
         get("repositoryNames"),
-        switchCase([
-          includes(live.repositoryName),
-          () => live,
-          () => undefined,
-        ]),
-      ]),
+        switchCase(includes(live.repositoryName), () => live, undefined)
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#listRepositoriesForApprovalRuleTemplate-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ApprovalRuleTemplate", group: "CodeCommit" },
-          pickKey: pipe([
-            tap(({ approvalRuleTemplateName }) => {
-              assert(approvalRuleTemplateName);
+    pipe(
+      {
+        parent: { type: "ApprovalRuleTemplate", group: "CodeCommit" },
+        pickKey: pipe(
+          tap(({ approvalRuleTemplateName }) => {
+            assert(approvalRuleTemplateName);
+          }),
+          pick(["approvalRuleTemplateName"])
+          //({ approvalRuleTemplateName }) => ({ approvalRuleTemplateName }),
+        ),
+        method: "listRepositoriesForApprovalRuleTemplate",
+        getParam: "repositoryNames",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.approvalRuleTemplateName);
             }),
-            pick(["approvalRuleTemplateName"]),
-            //({ approvalRuleTemplateName }) => ({ approvalRuleTemplateName }),
-          ]),
-          method: "listRepositoriesForApprovalRuleTemplate",
-          getParam: "repositoryNames",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.approvalRuleTemplateName);
-              }),
-              (repositoryName) => ({ repositoryName }),
-              defaultsDeep({
-                approvalRuleTemplateName: parent.approvalRuleTemplateName,
-              }),
-            ]),
-        }),
-    ])(),
+            objOf("repositoryName"),
+            defaultsDeep({
+              approvalRuleTemplateName: parent.approvalRuleTemplateName,
+            })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#associateApprovalRuleTemplateWithRepository-property
   create: {
     method: "associateApprovalRuleTemplateWithRepository",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#disassociateApprovalRuleTemplateFromRepository-property
   destroy: {
@@ -144,7 +148,7 @@ exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
     dependencies: { approvalRuleTemplate, repository },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(approvalRuleTemplate);
         assert(repository);
@@ -156,6 +160,6 @@ exports.CodeCommitApprovalRuleTemplateAssociation = () => ({
           "approvalRuleTemplateName"
         ),
         repositoryName: getField(repository, "repositoryName"),
-      }),
-    ])(),
+      })
+    )(),
 });

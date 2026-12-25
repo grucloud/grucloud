@@ -1,30 +1,32 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  first,
   flatMap,
+  get,
   map,
   pick,
-  eq,
-  filter,
-  not,
-} = require("rubico");
-const { defaultsDeep, find, first } = require("rubico/x");
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pick(["VpnConnectionId", "DestinationCidrBlock"]);
 const ignoreErrorCodes = ["InvalidVpnConnectionID.NotFound"];
 
 const findId = () =>
-  pipe([
+  pipe(
     ({ VpnConnectionId, DestinationCidrBlock }) =>
-      `vpn-conn-route::${VpnConnectionId}::${DestinationCidrBlock}`,
-  ]);
+      `vpn-conn-route::${VpnConnectionId}::${DestinationCidrBlock}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpnConnectionRoute = ({ compare }) => ({
+export const EC2VpnConnectionRoute = ({ compare }) => ({
   type: "VpnConnectionRoute",
   package: "ec2",
   client: "EC2",
@@ -32,7 +34,7 @@ exports.EC2VpnConnectionRoute = ({ compare }) => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("VpnConnectionId"),
         lives.getById({
@@ -45,8 +47,8 @@ exports.EC2VpnConnectionRoute = ({ compare }) => ({
           assert(vpnConnection);
         }),
         (vpnConnection) =>
-          `vpn-conn-route::${vpnConnection}::${live.DestinationCidrBlock}`,
-      ])(),
+          `vpn-conn-route::${vpnConnection}::${live.DestinationCidrBlock}`
+      )(),
   findId,
   pickId,
   inferName:
@@ -66,55 +68,53 @@ exports.EC2VpnConnectionRoute = ({ compare }) => ({
   getById: {
     method: "describeVpnConnections",
     getField: "VpnConnections",
-    pickId: pipe([
-      ({ VpnConnectionId }) => ({ VpnConnectionIds: [VpnConnectionId] }),
-    ]),
+    pickId: pipe(({ VpnConnectionId }) => ({
+      VpnConnectionIds: [VpnConnectionId],
+    })),
     decorate: ({ live, endpoint, config }) =>
-      pipe([
+      pipe(
         tap(({ Routes }) => {
           assert(live.VpnConnectionId);
           assert(Routes);
         }),
         get("Routes"),
         find(eq(get("DestinationCidrBlock"), live.DestinationCidrBlock)),
-        defaultsDeep(live),
-      ]),
+        defaultsDeep(live)
+      ),
   },
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "VpnConnection",
           group: "EC2",
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ VpnConnectionId, Routes = [] }) =>
-              pipe([() => Routes, map(defaultsDeep({ VpnConnectionId }))])(),
-          ])
+          pipe(get("live"), ({ VpnConnectionId, Routes = [] }) =>
+            pipe(() => Routes, map(defaultsDeep({ VpnConnectionId })))()
+          )
         ),
-        filter(not(eq(get("State"), "deleted"))),
-      ])(),
+        filterOut(eq(get("State"), "deleted"))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVpnConnectionRoute-property
   create: {
     method: "createVpnConnectionRoute",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("State"), "available")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("State"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVpnConnectionRoute-property
   destroy: {
     method: "deleteVpnConnectionRoute",
     pickId,
-    isInstanceDown: pipe([eq(get("State"), "deleted")]),
+    isInstanceDown: pipe(eq(get("State"), "deleted")),
   },
 
   getByName:
     ({ getById, endpoint }) =>
     ({ properties, resolvedDependencies: { vpnConnection } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(vpnConnection);
@@ -129,21 +129,21 @@ exports.EC2VpnConnectionRoute = ({ compare }) => ({
         get("Routes"),
         find(
           eq(get("DestinationCidrBlock"), properties({}).DestinationCidrBlock)
-        ),
-      ])(),
+        )
+      )(),
   configDefault: ({
     properties: { DestinationCidrBlock },
     dependencies: { vpnConnection },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(DestinationCidrBlock);
         assert(vpnConnection);
       }),
-      () => ({
+      all({
         DestinationCidrBlock,
-        VpnConnectionId: getField(vpnConnection, "VpnConnectionId"),
-      }),
-    ])(),
+        VpnConnectionId: () => getField(vpnConnection, "VpnConnectionId"),
+      })
+    )(),
 });

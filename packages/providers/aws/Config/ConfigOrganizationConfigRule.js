@@ -1,25 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ OrganizationConfigRuleName }) => {
     assert(OrganizationConfigRuleName);
   }),
-  pick(["OrganizationConfigRuleName"]),
-]);
+  pick(["OrganizationConfigRuleName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
-exports.ConfigOrganizationConfigRule = () => ({
+export const ConfigOrganizationConfigRule = () => ({
   type: "OrganizationConfigRule",
   package: "config-service",
   client: "ConfigService",
@@ -30,32 +30,32 @@ exports.ConfigOrganizationConfigRule = () => ({
     "LastUpdateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("OrganizationConfigRuleName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("OrganizationConfigRuleName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("OrganizationConfigRuleName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountsExcluded: {
       type: "Account",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("ExcludedAccounts")]),
+      dependencyIds: ({ lives, config }) => pipe(get("ExcludedAccounts")),
     },
     lambdaFunction: {
       type: "Function",
@@ -69,32 +69,32 @@ exports.ConfigOrganizationConfigRule = () => ({
   getById: {
     method: "describeOrganizationConfigRules",
     getField: "OrganizationConfigRules",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ OrganizationConfigRuleName }) => {
         assert(OrganizationConfigRuleName);
       }),
       ({ OrganizationConfigRuleName }) => ({
         OrganizationConfigRuleNames: [OrganizationConfigRuleName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeOrganizationConfigRules-property
   getList: {
     method: "describeOrganizationConfigRules",
     getParam: "OrganizationConfigRules",
-    filterResource: pipe([get("OrganizationConfigRuleMetadata")]),
+    filterResource: pipe(get("OrganizationConfigRuleMetadata")),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putOrganizationConfigRule-property
   create: {
     method: "putOrganizationConfigRule",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#updateOrganizationConfigRule-property
   update: {
     method: "putOrganizationConfigRule",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteOrganizationConfigRule-property
   destroy: {
@@ -108,16 +108,15 @@ exports.ConfigOrganizationConfigRule = () => ({
     dependencies: { accountsExcluded, lambdaFunction },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(
         () => accountsExcluded,
         defaultsDeep({
-          ExcludedAccounts: pipe([
+          ExcludedAccounts: pipe(
             () => accountsExcluded,
-            map((account) => getField(account, "Id")),
-          ])(),
+            map((account) => getField(account, "Id"))
+          )(),
         })
       ),
       when(
@@ -130,6 +129,6 @@ exports.ConfigOrganizationConfigRule = () => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

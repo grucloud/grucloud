@@ -1,13 +1,22 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep, identity, unless, isEmpty, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  isEmpty,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { ignoreErrorCodes } = require("./Macie2Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { ignoreErrorCodes } from "./Macie2Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const toAdministratorAccountId = ({ accountId, ...other }) => ({
   administratorAccountId: accountId,
@@ -15,15 +24,15 @@ const toAdministratorAccountId = ({ accountId, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toAdministratorAccountId,
-  ]);
+    toAdministratorAccountId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-exports.Macie2InvitationAccepter = () => ({
+export const Macie2InvitationAccepter = () => ({
   type: "InvitationAccepter",
   package: "macie2",
   client: "Macie2",
@@ -32,16 +41,16 @@ exports.Macie2InvitationAccepter = () => ({
   inferName:
     ({ dependenciesSpec: { administratorAccount } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(administratorAccount);
         }),
-        () => administratorAccount,
-      ])(),
+        () => administratorAccount
+      )(),
   findName:
     ({ lives, config }) =>
     ({ administratorAccountId }) =>
-      pipe([
+      pipe(
         () => administratorAccountId,
         get("administratorAccountId"),
         tap((id) => {
@@ -51,33 +60,33 @@ exports.Macie2InvitationAccepter = () => ({
           type: "Account",
           group: "Organisations",
         }),
-        get("name", administratorAccountId),
-      ]),
+        get("name", administratorAccountId)
+      ),
   findId: () =>
-    pipe([
+    pipe(
       get("administratorAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     account: {
       type: "Account",
       group: "Macie2",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
     administratorAccount: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("administratorAccountId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#listInvitations-property
@@ -85,14 +94,14 @@ exports.Macie2InvitationAccepter = () => ({
     method: "listInvitations",
     pickId,
     decorate: ({ live, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.administratorAccountId);
         }),
         get("invitations"),
         find(eq(get("accountId"), live.administratorAccountId)),
-        unless(isEmpty, decorate({ config })),
-      ]),
+        unless(isEmpty, decorate({ config }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#listInvitations-property
   getList: {
@@ -103,7 +112,7 @@ exports.Macie2InvitationAccepter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createInvitationAccepter-property
   create: {
     method: "acceptInvitation",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#disassociateFromAdministratorAccount-property
   destroy: {
@@ -118,10 +127,10 @@ exports.Macie2InvitationAccepter = () => ({
     dependencies: { administratorAccount },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         administratorAccountId: getField(administratorAccount, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

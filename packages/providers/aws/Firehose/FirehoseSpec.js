@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { FirehoseDeliveryStream } = require("./FirehoseDeliveryStream");
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { FirehoseDeliveryStream } from "./FirehoseDeliveryStream.js";
 
 const GROUP = "Firehose";
 
@@ -12,20 +11,20 @@ const tagsKey = "Tags";
 
 const compareFirehose = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     FirehoseDeliveryStream({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         isOurMinion,
         tagsKey,
         compare: compareFirehose({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

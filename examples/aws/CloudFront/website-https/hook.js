@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { Resolver } = require("dns").promises;
-const { retryCallOnError, retryCall } = require("@grucloud/core").Retry;
-const Axios = require("axios");
-const { pipe, get, switchCase } = require("rubico");
-const { first, find, isEmpty } = require("rubico/x");
-const { makeDomainName } = require("./dumpster");
+import assert from "node:assert";
+import { Resolver } from "node:dns/promises";
+import { retryCallOnError, retryCall } from "@grucloud/core/Retry.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { isEmpty, switchCase } from "riocuru";
+import { makeDomainName } from "./dumpster.js";
 
 const checkDig = async ({ nameServer, domain, type = "A" }) => {
   let commandParam = [domain, type];
@@ -17,14 +16,13 @@ const checkDig = async ({ nameServer, domain, type = "A" }) => {
 
   await retryCall({
     name: `dig ${commandParam}`,
-    // TODO rubico when
-    fn: switchCase([
+    fn: switchCase(
       () => type === "A",
       () => resolver.resolve4(domain),
       () => {
         //TODO
-      },
-    ]),
+      }
+    ),
     shouldRetryOnException: ({ error, name }) => {
       return true;
     },
@@ -35,7 +33,7 @@ const checkDig = async ({ nameServer, domain, type = "A" }) => {
   });
 };
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   const { DomainName, stage } = provider.config;
 
   const domainName = makeDomainName({
@@ -47,9 +45,8 @@ module.exports = ({ provider }) => {
 
   //const bucketUrl404 = `${bucketStorageUrl}/404.html`;
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -99,7 +96,7 @@ module.exports = ({ provider }) => {
           command: async ({ bucketUrlIndex }) => {
             await retryCallOnError({
               name: `get  ${bucketUrlIndex}`,
-              fn: () => axios.get(bucketUrlIndex),
+              fn: () => client.request(bucketUrlIndex),
               shouldRetryOnException: ({ error }) =>
                 [404].includes(error.response?.status),
               isExpectedResult: (result) => {
@@ -115,7 +112,7 @@ module.exports = ({ provider }) => {
           command: async ({ distrubutionUrl }) => {
             await retryCallOnError({
               name: `get  ${distrubutionUrl}`,
-              fn: () => axios.get(distrubutionUrl),
+              fn: () => client.request(distrubutionUrl),
               shouldRetryOnException: ({ error }) => {
                 return [404].includes(error.response?.status);
               },
@@ -164,7 +161,7 @@ module.exports = ({ provider }) => {
         //   command: async () => {
         //     await retryCallOnError({
         //       name: `get  ${bucketUrl}`,
-        //       fn: () => axios.get(bucketUrl),
+        //       fn: () => client.request(bucketUrl),
         //       shouldRetryOnException: ({ error }) =>
         //         [404].includes(error.response?.status),
         //       isExpectedResult: (result) => {
@@ -179,3 +176,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

@@ -1,46 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { buildTags } from "../AwsCommon.js";
+import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./SageMakerCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StudioLifecycleConfigArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StudioLifecycleConfigName }) => {
     assert(StudioLifecycleConfigName);
   }),
-  pick(["StudioLifecycleConfigName"]),
-]);
+  pick(["StudioLifecycleConfigName"])
+);
 
-const decodeBase64 = pipe([
+const decodeBase64 = pipe(
   tap(({ StudioLifecycleConfigContent }) => {
     assert(StudioLifecycleConfigContent);
   }),
   assign({
-    StudioLifecycleConfigContent: pipe([
-      ({ StudioLifecycleConfigContent }) =>
-        Buffer.from(StudioLifecycleConfigContent, "base64").toString(),
-    ]),
-  }),
-]);
+    StudioLifecycleConfigContent: pipe(({ StudioLifecycleConfigContent }) =>
+      Buffer.from(StudioLifecycleConfigContent, "base64").toString()
+    ),
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    decodeBase64,
-  ]);
+    decodeBase64
+  );
 
 const dataToBase64 = assign({
   StudioLifecycleConfigContent: ({ StudioLifecycleConfigContent }) =>
@@ -48,15 +47,15 @@ const dataToBase64 = assign({
 });
 
 const filterPayload = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    dataToBase64,
-  ]);
+    dataToBase64
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerStudioLifecycleConfig = () => ({
+export const SageMakerStudioLifecycleConfig = () => ({
   type: "StudioLifecycleConfig",
   package: "sagemaker",
   client: "SageMaker",
@@ -67,26 +66,26 @@ exports.SageMakerStudioLifecycleConfig = () => ({
     "LastModifiedTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     codeRepository: {
@@ -105,23 +104,25 @@ exports.SageMakerStudioLifecycleConfig = () => ({
   getList: {
     method: "listStudioLifecycleConfigs",
     getParam: "StudioLifecycleConfigs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createStudioLifecycleConfig-property
   create: {
     filterPayload,
     method: "createStudioLifecycleConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteStudioLifecycleConfig-property
   destroy: {
     method: "deleteStudioLifecycleConfig",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -130,10 +131,10 @@ exports.SageMakerStudioLifecycleConfig = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

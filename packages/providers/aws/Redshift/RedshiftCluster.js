@@ -1,59 +1,70 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign, or, omit } = require("rubico");
-const { defaultsDeep, when, first, pluck, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RedshiftCommon");
+import { Tagger } from "./RedshiftCommon.js";
 
-const pickId = pipe([pick(["ClusterIdentifier"])]);
+const pickId = pipe(pick(["ClusterIdentifier"]));
 
 const environmentVariables = [
   { path: "MasterUserPassword", suffix: "MASTER_USER_PASSWORD" },
 ];
 
 // arn:aws:redshift:us-east-2:123456789:cluster:t1
-const buildArn = ({ accountId, region }) =>
-  pipe([
+const buildArn = ({ config: { accountId, region, partition } }) =>
+  pipe(
     tap(({ ClusterIdentifier }) => {
       assert(ClusterIdentifier);
       assert(region);
     }),
     ({ ClusterIdentifier }) =>
-      `arn:${
-        config.partition
-      }:redshift:${region}:${accountId()}:cluster:${ClusterIdentifier}`,
-  ]);
+      `arn:${partition}:redshift:${region}:${accountId()}:cluster:${ClusterIdentifier}`
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    assign({ Arn: pipe([buildArn(config)]) }),
+    assign({ Arn: pipe(buildArn({ config })) }),
     when(
       eq(get("NumberOfNodes"), 1),
-      pipe([
+      pipe(
         omit(["NumberOfNodes"]),
-        defaultsDeep({ ClusterType: "single-node" }),
-      ])
+        defaultsDeep({ ClusterType: "single-node" })
+      )
     ),
     ({ AvailabilityZoneRelocationStatus, ...other }) => ({
-      AvailabilityZoneRelocation:
-        AvailabilityZoneRelocationStatus == "enabled" ? true : false,
+      AvailabilityZoneRelocation: AvailabilityZoneRelocationStatus == "enabled",
       ...other,
-    }),
-  ]);
+    })
+  );
 
-exports.RedshiftCluster = ({ compare }) => ({
+export const RedshiftCluster = ({ compare }) => ({
   type: "Cluster",
   package: "redshift",
   client: "Redshift",
   ignoreErrorCodes: ["ClusterNotFound", "ClusterNotFoundFault"],
-  findName: () => pipe([get("ClusterIdentifier")]),
-  findId: () => pipe([get("ClusterIdentifier")]),
+  findName: () => pipe(get("ClusterIdentifier")),
+  findId: () => pipe(get("ClusterIdentifier")),
   environmentVariables,
   propertiesDefault: {
     AvailabilityZoneRelocation: false,
@@ -117,42 +128,37 @@ exports.RedshiftCluster = ({ compare }) => ({
       group: "Redshift",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("ClusterParameterGroups"), pluck("ParameterGroupName")]),
+        pipe(get("ClusterParameterGroups"), pluck("ParameterGroupName")),
     },
     clusterSecurityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("ClusterSecurityGroups"), pluck("ClusterSecurityGroupName")]),
+        pipe(get("ClusterSecurityGroups"), pluck("ClusterSecurityGroupName")),
     },
     elasticIp: {
       type: "ElasticIpAddress",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
-          get("ElasticIpStatus.ElasticIp"),
-          (ElasticIp) =>
-            pipe([
-              lives.getByType({
-                type: "ElasticIpAddress",
-                group: "EC2",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.PublicIp"), ElasticIp)),
-              get("id"),
-            ])(),
-        ]),
+        pipe(get("ElasticIpStatus.ElasticIp"), (ElasticIp) =>
+          pipe(
+            lives.getByType({
+              type: "ElasticIpAddress",
+              group: "EC2",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.PublicIp"), ElasticIp)),
+            get("id")
+          )()
+        ),
     },
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("IamRoles"), pluck("IamRoleArn")]),
+        pipe(get("IamRoles"), pluck("IamRoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -164,7 +170,7 @@ exports.RedshiftCluster = ({ compare }) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")]),
+        pipe(get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeClusters-property
@@ -183,55 +189,55 @@ exports.RedshiftCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createCluster-property
   create: {
     method: "createCluster",
-    filterPayload: pipe([
-      ({ ClusterParameterGroups, ...other }) => ({
-        ClusterParameterGroupName: pipe([
-          () => ClusterParameterGroups,
-          first,
-          get("ParameterGroupName"),
-        ])(),
-        ...other,
-      }),
-    ]),
-    pickCreated: ({ payload }) => pipe([get("Cluster")]),
-    isInstanceUp: pipe([eq(get("ClusterAvailabilityStatus"), "Available")]),
-    isInstanceError: pipe([eq(get("ClusterAvailabilityStatus"), "Failed")]),
+    filterPayload: pipe(({ ClusterParameterGroups, ...other }) => ({
+      ClusterParameterGroupName: pipe(
+        () => ClusterParameterGroups,
+        first,
+        get("ParameterGroupName")
+      )(),
+      ...other,
+    })),
+    pickCreated: ({ payload }) => pipe(get("Cluster")),
+    isInstanceUp: pipe(eq(get("ClusterAvailabilityStatus"), "Available")),
+    isInstanceError: pipe(eq(get("ClusterAvailabilityStatus"), "Failed")),
     getErrorMessage: get("ClusterAvailabilityStatus", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteCluster-property
   destroy: {
     method: "deleteCluster",
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalClusterSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalClusterSnapshot: true })),
     shouldRetryOnExceptionMessages: [
       "There is an operation running on the Cluster",
     ],
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ClusterIdentifier: name,
       }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyCluster-property
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe([
+    ({ pickId, payload, diff, live }) =>
+      pipe(
         tap((params) => {
           assert(endpoint);
         }),
         () => diff,
         tap.if(
-          or([
+          or(
             get("liveDiff.updated.NumberOfNodes"),
-            get("liveDiff.updated.NodeType"),
-          ]),
-          pipe([
+            get("liveDiff.updated.NodeType")
+          ),
+          pipe(
             () => payload,
             pick([
               "NumberOfNodes",
@@ -239,18 +245,18 @@ exports.RedshiftCluster = ({ compare }) => ({
               "ClusterIdentifier",
               "AvailabilityZoneRelocation",
             ]),
-            endpoint().modifyCluster,
-          ])
+            endpoint().modifyCluster
+          )
         ),
         tap.if(
-          or([get("liveDiff.updated.AvailabilityZoneRelocation")]),
-          pipe([
+          or(get("liveDiff.updated.AvailabilityZoneRelocation")),
+          pipe(
             () => payload,
             pick(["ClusterIdentifier", "AvailabilityZoneRelocation"]),
-            endpoint().modifyCluster,
-          ])
-        ),
-      ])(),
+            endpoint().modifyCluster
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -265,7 +271,7 @@ exports.RedshiftCluster = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -278,15 +284,15 @@ exports.RedshiftCluster = ({ compare }) => ({
       when(
         () => clusterParameterGroups,
         assign({
-          ClusterParameterGroups: pipe([
+          ClusterParameterGroups: pipe(
             () => clusterParameterGroups,
             map((clusterParameterGroup) => ({
               ParameterGroupName: getField(
                 clusterParameterGroup,
                 "ParameterGroupName"
               ),
-            })),
-          ]),
+            }))
+          ),
         })
       ),
       when(
@@ -304,20 +310,20 @@ exports.RedshiftCluster = ({ compare }) => ({
       when(
         () => iamRoles,
         assign({
-          IamRoles: pipe([
+          IamRoles: pipe(
             () => iamRoles,
-            map((role) => getField(role, "Arn")),
-          ]),
+            map((role) => getField(role, "Arn"))
+          ),
         })
       ),
       when(
         () => vpcSecurityGroups,
         assign({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => vpcSecurityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

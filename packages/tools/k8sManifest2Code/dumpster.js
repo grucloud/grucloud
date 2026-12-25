@@ -1,42 +1,55 @@
-const path = require("path");
-const { readdir } = require("fs").promises;
-const { pipe, map, filter, switchCase, tap } = require("rubico");
-const { includes, identity, callProp, isEmpty } = require("rubico/x");
+import path from "node:path";
+import { readdir } from "node:fs/promises";
+import {
+  all,
+  callProp,
+  filter,
+  filterOut,
+  get,
+  identity,
+  isIn,
+  map,
+  or,
+  pipe,
+  when,
+} from "riocuru";
 
 const exludesFiles = [".DS_Store"];
-//TODO include pattern
 
-const fileMatch = ({ includePattern, name }) =>
-  pipe([
-    () => (!isEmpty(includePattern) ? name.match(includePattern) : true),
-    tap((match) => {
-      if (!match) {
-        assert(true);
-      }
-    }),
-  ]);
+const testPattern = (pattern) => (value) => pattern.test(value);
+
+// Keeps the directories to walk them, and the files matching includePattern.
+const isDirectoryOrMatch = (includePattern) =>
+  or(callProp("isDirectory"), pipe(get("name"), testPattern(includePattern)));
 
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
-  pipe([
+  pipe(
     () => readdir(dir, { withFileTypes: true }),
-    filter(({ name }) => !includes(name)(exludesFiles)),
-    filter(({ name }) => fileMatch({ name, includePattern })),
+    filterOut(pipe(get("name"), isIn(exludesFiles))),
+    filter(isDirectoryOrMatch(includePattern)),
     map((dirEntry) =>
-      pipe([
+      pipe(
         () => path.resolve(dir, dirEntry.name),
-        switchCase([
+        when(
           () => dirEntry.isDirectory(),
-          (res) => getFilesWalk({ dir: res, dirResolved }),
-          identity,
-        ]),
-      ])()
+          pipe(
+            all({
+              dir: identity,
+              dirResolved: () => dirResolved,
+              includePattern: () => includePattern,
+            }),
+            getFilesWalk
+          )
+        )
+      )()
     ),
     callProp("flat"),
-    map((file) => file.replace(`${dirResolved}/`, "")),
-  ])();
+    map(callProp("replace", `${dirResolved}/`, ""))
+  )();
 
-exports.getFiles = ({ dir, includePattern }) =>
-  pipe([
+export const getFiles = ({ dir, includePattern = /(?:)/ }) =>
+  pipe(
     () => path.resolve(dir),
-    (dirResolved) => getFilesWalk({ dir, dirResolved, includePattern }),
-  ])();
+    (dirResolved) => ({ dir, dirResolved, includePattern }),
+    getFilesWalk
+  )();

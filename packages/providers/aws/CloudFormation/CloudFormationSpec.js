@@ -1,28 +1,24 @@
-const assert = require("assert");
-const { pipe, tap, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
-const { CloudFormationStack } = require("./CloudFormationStack");
-const { CloudFormationStackSet } = require("./CloudFormationStackSet");
-const { CloudFormationType } = require("./CloudFormationType");
+import { CloudFormationStack } from "./CloudFormationStack.js";
+import { CloudFormationStackSet } from "./CloudFormationStackSet.js";
+import { CloudFormationType } from "./CloudFormationType.js";
 
 const GROUP = "CloudFormation";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     CloudFormationStack({}),
     CloudFormationStackSet({}),
     CloudFormationType({}),
   ],
   map(
-    pipe([
-      createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}) }),
-    ])
-  ),
-]);
+    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare({}) }))
+  )
+);

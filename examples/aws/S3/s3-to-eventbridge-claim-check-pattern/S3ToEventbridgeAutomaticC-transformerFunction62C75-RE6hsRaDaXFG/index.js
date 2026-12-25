@@ -7,7 +7,7 @@ const {
   PutEventsRequestEntry,
 } = require("@aws-sdk/client-eventbridge");
 const client = new EventBridgeClient({});
-const { v4 } = require("uuid");
+const { randomUUID } = require("node:crypto");
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
@@ -50,7 +50,7 @@ const transformS3Event = async (event) => {
     Detail: JSON.stringify({
       metadata: {
         domain: "CLAIMS",
-        "idempotency-key": v4(),
+        "idempotency-key": randomUUID(),
       },
       data: {
         user,
@@ -63,7 +63,7 @@ const transformS3Event = async (event) => {
   };
 };
 
-export async function handler(event) {
+exports.handler = async (event) => {
   const transformedEvent = await transformS3Event(event);
 
   console.log("Sending event", transformedEvent);
@@ -73,4 +73,4 @@ export async function handler(event) {
       Entries: [transformedEvent],
     })
   );
-}
+};

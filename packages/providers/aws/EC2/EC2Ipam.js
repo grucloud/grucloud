@@ -1,32 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, not, map, assign } = require("rubico");
-const { defaultsDeep, isEmpty, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import {
+  applyTo,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTags, replaceRegion } = require("../AwsCommon");
-const { tagResource, untagResource, assignIpamRegion } = require("./EC2Common");
+import { buildTags, findNameInTags, replaceRegion } from "../AwsCommon.js";
+import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
 
-const findId = () => pipe([get("IpamId")]);
+const findId = () => pipe(get("IpamId"));
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => [
         findNameInTags({}),
         get("Description"),
         // TODO add region ?
         () => "ipam",
       ],
-      map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      map(applyTo(live)),
+      find(not(isEmpty))
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Ipam = ({ compare }) => ({
+export const EC2Ipam = ({ compare }) => ({
   type: "Ipam",
   package: "ec2",
   client: "EC2",
@@ -46,24 +53,24 @@ exports.EC2Ipam = ({ compare }) => ({
     "ResourceDiscoveryAssociationCount",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       assignIpamRegion({ providerConfig }),
       assign({
-        OperatingRegions: pipe([
+        OperatingRegions: pipe(
           get("OperatingRegions"),
           map(
             assign({
-              RegionName: pipe([
+              RegionName: pipe(
                 get("RegionName"),
-                replaceRegion({ providerConfig }),
-              ]),
+                replaceRegion({ providerConfig })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getById: {
-    pickId: pipe([({ IpamId }) => ({ IpamIds: [IpamId] })]),
+    pickId: pipe(({ IpamId }) => ({ IpamIds: [IpamId] })),
     method: "describeIpams",
     getField: "Ipams",
   },
@@ -73,12 +80,12 @@ exports.EC2Ipam = ({ compare }) => ({
   },
   create: {
     method: "createIpam",
-    pickCreated: ({ payload }) => pipe([get("Ipam")]),
+    pickCreated: ({ payload }) => pipe(get("Ipam")),
     isInstanceUp: eq(get("State"), "create-complete"),
   },
   destroy: {
     method: "deleteIpam",
-    pickId: pipe([pick(["IpamId"]), defaultsDeep({ Cascade: true })]),
+    pickId: pipe(pick(["IpamId"]), defaultsDeep({ Cascade: true })),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -89,7 +96,7 @@ exports.EC2Ipam = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -98,6 +105,6 @@ exports.EC2Ipam = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

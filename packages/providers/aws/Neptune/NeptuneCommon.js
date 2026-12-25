@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
+import assert from "node:assert";
+import { assign, get, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
   methodUnTagResource: "removeTagsFromResource",
   ResourceArn: "ResourceName",
@@ -12,24 +12,24 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Neptune.html#addTagsToResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceName: buildArn(live), Tags }),
-      endpoint().addTagsToResource,
-    ]);
+      endpoint().addTagsToResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Neptune.html#removeTagsFromResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceName: buildArn(live), TagKeys }),
-      endpoint().removeTagsFromResource,
-    ]);
+      endpoint().removeTagsFromResource
+    );

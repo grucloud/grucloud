@@ -1,19 +1,23 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Athena", async function () {
-  it("DataCatalog", () =>
-    pipe([
+describe("Athena", function () {
+  it(
+    "DataCatalog",
+    pipe(
       () => ({
         groupType: "Athena::DataCatalog",
         livesNotFound: ({ config }) => [{ Name: "d123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Database", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Database",
+    pipe(
       () => ({
         groupType: "Athena::Database",
         livesNotFound: ({ config }) => [
@@ -26,26 +30,31 @@ describe("Athena", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("NamedQuery", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "NamedQuery",
+    pipe(
       () => ({
         groupType: "Athena::NamedQuery",
         livesNotFound: ({ config }) => [{ NamedQueryId: "n123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("PreparedStatement", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PreparedStatement",
+    pipe(
       () => ({
         groupType: "Athena::PreparedStatement",
         livesNotFound: ({ config }) => [
           { StatementName: "d123", WorkGroup: "w123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   // it.skip("View", () =>
   //   pipe([
   //     () => ({
@@ -54,12 +63,14 @@ describe("Athena", async function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it("WorkGroup", () =>
-    pipe([
+  it(
+    "WorkGroup",
+    pipe(
       () => ({
         groupType: "Athena::WorkGroup",
         livesNotFound: ({ config }) => [{ WorkGroup: "w123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

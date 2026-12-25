@@ -1,25 +1,24 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { SSMActivation } = require("./SSMActivation");
-const { SSMAssociation } = require("./SSMAssociation");
-const { SSMDocument } = require("./SSMDocument");
-const { SSMMaintenanceWindow } = require("./SSMMaintenanceWindow");
-const { SSMMaintenanceWindowTarget } = require("./SSMMaintenanceWindowTarget");
-const { SSMMaintenanceWindowTask } = require("./SSMMaintenanceWindowTask");
-const { SSMPatchBaseline } = require("./SSMPatchBaseline");
-const { SSMParameter } = require("./SSMParameter");
-const { SSMResourceDataSync } = require("./SSMResourceDataSync");
-const { SSMServiceSetting } = require("./SSMServiceSetting");
+import { SSMActivation } from "./SSMActivation.js";
+import { SSMAssociation } from "./SSMAssociation.js";
+import { SSMDocument } from "./SSMDocument.js";
+import { SSMMaintenanceWindow } from "./SSMMaintenanceWindow.js";
+import { SSMMaintenanceWindowTarget } from "./SSMMaintenanceWindowTarget.js";
+import { SSMMaintenanceWindowTask } from "./SSMMaintenanceWindowTask.js";
+import { SSMPatchBaseline } from "./SSMPatchBaseline.js";
+import { SSMParameter } from "./SSMParameter.js";
+import { SSMResourceDataSync as resourceDataItem } from "./SSMResourceDataSync.js";
+import { SSMServiceSetting } from "./SSMServiceSetting.js";
 
 const GROUP = "SSM";
 const compareSSM = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     SSMActivation({}),
     SSMAssociation({}),
@@ -29,13 +28,13 @@ module.exports = pipe([
     SSMMaintenanceWindowTask({}),
     SSMParameter({}),
     SSMPatchBaseline({}),
-    SSMResourceDataSync({}),
+    resourceDataItem({}),
     SSMServiceSetting({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compareSSM({}) }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, compare: compareSSM({}) })
+    )
+  )
+);

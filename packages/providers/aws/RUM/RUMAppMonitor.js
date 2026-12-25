@@ -1,42 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, set } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./RUMCommon");
+import { Tagger } from "./RUMCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:rum:${
             config.region
-          }:${config.accountId()}:appmonitor/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:appmonitor/${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -53,12 +63,12 @@ const decorate = ({ endpoint, config }) =>
     }) => ({ ...other, CwLogEnabled }),
     set(
       "AppMonitorConfiguration.Telemetries",
-      pipe([get("AppMonitorConfiguration.Telemetries"), callProp("sort")])
-    ),
-  ]);
+      pipe(get("AppMonitorConfiguration.Telemetries"), callProp("sort"))
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html
-exports.RUMAppMonitor = () => ({
+export const RUMAppMonitor = () => ({
   type: "AppMonitor",
   package: "rum",
   client: "RUM",
@@ -84,39 +94,39 @@ exports.RUMAppMonitor = () => ({
     "Arn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     identityPool: {
       type: "IdentityPool",
       group: "Cognito",
       dependencyId: ({ lives, config }) =>
-        pipe([get("AppMonitorConfiguration.IdentityPoolId")]),
+        pipe(get("AppMonitorConfiguration.IdentityPoolId")),
     },
     iamRoleGuest: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("AppMonitorConfiguration.GuestRoleArn")]),
+        pipe(get("AppMonitorConfiguration.GuestRoleArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#getAppMonitor-property
@@ -130,28 +140,23 @@ exports.RUMAppMonitor = () => ({
   getList: {
     method: "listAppMonitors",
     getParam: "AppMonitorSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#createAppMonitor-property
   create: {
     method: "createAppMonitor",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("State"), "CREATED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("State"), "CREATED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#updateAppMonitor-property
   update: {
     method: "updateAppMonitor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#deleteAppMonitor-property
   destroy: {
@@ -159,10 +164,12 @@ exports.RUMAppMonitor = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -170,7 +177,7 @@ exports.RUMAppMonitor = () => ({
     dependencies: { iamRoleGuest, identityPool },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -190,6 +197,6 @@ exports.RUMAppMonitor = () => ({
             IdentityPoolId: getField(identityPool, "IdentityPoolId"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

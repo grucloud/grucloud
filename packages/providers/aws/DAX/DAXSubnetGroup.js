@@ -1,69 +1,76 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SubnetGroupName }) => {
     assert(SubnetGroupName);
   }),
-  pick(["SubnetGroupName"]),
-]);
+  pick(["SubnetGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ SubnetIds: pipe([get("Subnets"), pluck("SubnetIdentifier")]) }),
-    omit(["Subnets"]),
-  ]);
+    assign({ SubnetIds: pipe(get("Subnets"), pluck("SubnetIdentifier")) }),
+    omit(["Subnets"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html
-exports.DAXSubnetGroup = ({ compare }) => ({
+export const DAXSubnetGroup = ({ compare }) => ({
   type: "SubnetGroup",
   package: "dax",
   client: "DAX",
   propertiesDefault: {},
   omitProperties: ["Arn", "VpcId", "SubnetIds"],
   inferName: () =>
-    pipe([
+    pipe(
       get("SubnetGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SubnetGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("SubnetGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SubnetIds"),
           tap((ids) => {
             assert(ids);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["SubnetGroupNotFoundFault"],
@@ -71,14 +78,14 @@ exports.DAXSubnetGroup = ({ compare }) => ({
   getById: {
     method: "describeSubnetGroups",
     getField: "SubnetGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ SubnetGroupName }) => {
         assert(SubnetGroupName);
       }),
       ({ SubnetGroupName }) => ({
         SubnetGroupNames: [SubnetGroupName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeSubnetGroups-property
@@ -90,12 +97,12 @@ exports.DAXSubnetGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#createSubnetGroup-property
   create: {
     method: "createSubnetGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#updateSubnetGroup-property
   update: {
     method: "updateSubnetGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#deleteSubnetGroup-property
   destroy: {
@@ -110,16 +117,16 @@ exports.DAXSubnetGroup = ({ compare }) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
       }),
       () => otherProps,
       defaultsDeep({
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
+      })
+    )(),
 });

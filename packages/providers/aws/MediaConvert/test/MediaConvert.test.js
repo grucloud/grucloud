@@ -1,36 +1,43 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["MediaConvert"] });
 
-describe("MediaConvert", async function () {
-  it("JobTemplate", () =>
-    pipe([
+describe("MediaConvert", function () {
+  it(
+    "JobTemplate",
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::JobTemplate",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Preset", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Preset",
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::Preset",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Queue", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Queue",
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::Queue",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,40 +1,29 @@
-const assert = require("assert");
-const { get, eq } = require("rubico");
-const { find } = require("rubico/x");
-module.exports = ({ stacks }) => {
-  assert(stacks);
-  const stack1 = find(eq(get("provider.name"), "mock-1"))(stacks);
-  assert(stack1);
-  const { volume } = stack1.resources;
-  assert(volume);
-  return {
+import assert from "node:assert";
+import { callProp, eq, find, get, noop, objOf, pipe, tap } from "riocuru";
+
+export default pipe(
+  get("stacks"),
+  tap(assert),
+  find(eq(get("provider.name"), "mock-1")),
+  tap(assert),
+  get("resources.volume"),
+  tap(assert),
+  (volume) => ({
     name: "mock",
     onDeployed: {
-      init: async () => {
-        const volumeLive = await volume.getLive();
-        assert(volumeLive);
-
-        return {
-          volumeLive,
-        };
-      },
+      init: pipe(
+        () => volume,
+        callProp("getLive"),
+        tap(assert),
+        objOf("volumeLive")
+      ),
       actions: [
-        {
-          name: "Volume test",
-          command: async ({ volumeLive }) => {
-            assert(true);
-          },
-        },
+        { name: "Volume test", command: pipe(get("volumeLive"), assert) },
       ],
     },
     onDestroyed: {
-      init: async () => {},
-      actions: [
-        {
-          name: "Check Ping KO",
-          command: async () => {},
-        },
-      ],
+      init: noop,
+      actions: [{ name: "Check Ping KO", command: noop }],
     },
-  };
-};
+  })
+);

@@ -1,19 +1,18 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Aps";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { AmpAlertManagerDefinition } = require("./AmpAlertManagerDefinition");
-const { AmpRuleGroupsNamespace } = require("./AmpRuleGroupsNamespace");
-const { AmpWorkspace } = require("./AmpWorkspace");
+import { AmpAlertManagerDefinition } from "./AmpAlertManagerDefinition.js";
+import { AmpRuleGroupsNamespace } from "./AmpRuleGroupsNamespace.js";
+import { AmpWorkspace } from "./AmpWorkspace.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     AmpAlertManagerDefinition({}),
@@ -21,13 +20,13 @@ module.exports = pipe([
     AmpWorkspace({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,1 +1,1 @@
-module.exports = require("./Route53RecoveryReadinessSpec");
+export { default } from "./Route53RecoveryReadinessSpec.js";

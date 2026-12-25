@@ -1,27 +1,26 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DirectoryId, RemoteDomainName }) => {
     assert(DirectoryId);
     assert(RemoteDomainName);
   }),
-  pick(["DirectoryId", "RemoteDomainName"]),
-]);
+  pick(["DirectoryId", "RemoteDomainName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-exports.DirectoryServiceConditionalForwarder = () => ({
+export const DirectoryServiceConditionalForwarder = () => ({
   type: "ConditionalForwarder",
   package: "directory-service",
   client: "DirectoryService",
@@ -30,17 +29,17 @@ exports.DirectoryServiceConditionalForwarder = () => ({
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     ({ RemoteDomainName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(directory);
           assert(RemoteDomainName);
         }),
-        () => `${directory}::${RemoteDomainName}`,
-      ])(),
+        () => `${directory}::${RemoteDomainName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ RemoteDomainName, DirectoryId }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(RemoteDomainName);
           assert(DirectoryId);
@@ -55,28 +54,28 @@ exports.DirectoryServiceConditionalForwarder = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${RemoteDomainName}`),
-      ])(),
+        append(`::${RemoteDomainName}`)
+      )(),
 
   findId: () =>
-    pipe([
+    pipe(
       get("DirectoryId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     directory: {
       type: "Directory",
       group: "DirectoryService",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DirectoryId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: [
@@ -87,44 +86,41 @@ exports.DirectoryServiceConditionalForwarder = () => ({
   getById: {
     method: "describeConditionalForwarders",
     getField: "ConditionalForwarders",
-    pickId: pipe([
-      pickId,
-      ({ DirectoryId, RemoteDomainName }) => ({
-        DirectoryId,
-        RemoteDomainNames: [RemoteDomainName],
-      }),
-    ]),
+    pickId: pipe(pickId, ({ DirectoryId, RemoteDomainName }) => ({
+      DirectoryId,
+      RemoteDomainNames: [RemoteDomainName],
+    })),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeConditionalForwarders-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Directory", group: "DirectoryService" },
-          pickKey: pipe([
-            pick(["DirectoryId"]),
-            tap(({ DirectoryId }) => {
-              assert(DirectoryId);
-            }),
-          ]),
-          method: "describeConditionalForwarders",
-          getParam: "ConditionalForwarders",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Directory", group: "DirectoryService" },
+        pickKey: pipe(
+          pick(["DirectoryId"]),
+          tap(({ DirectoryId }) => {
+            assert(DirectoryId);
+          })
+        ),
+        method: "describeConditionalForwarders",
+        getParam: "ConditionalForwarders",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#createConditionalForwarder-property
   create: {
     method: "createConditionalForwarder",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#updateConditionalForwarder-property
   update: {
     method: "updateConditionalForwarder",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#deleteConditionalForwarder-property
   destroy: {
@@ -139,11 +135,11 @@ exports.DirectoryServiceConditionalForwarder = () => ({
     dependencies: { directory },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(directory);
       }),
       () => otherProps,
-      defaultsDeep({ DirectoryId: getField(directory, "DirectoryId") }),
-    ])(),
+      defaultsDeep({ DirectoryId: getField(directory, "DirectoryId") })
+    )(),
 });

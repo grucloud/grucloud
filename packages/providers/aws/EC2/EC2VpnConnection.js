@@ -1,29 +1,41 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, not, assign } = require("rubico");
-const { defaultsDeep, when, prepend } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  not,
+  or,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, findNameInTagsOrId, arnFromId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId, arnFromId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "VpnConnection" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "VpnConnection" });
 
-const findId = () => pipe([get("VpnConnectionId")]);
+const findId = () => pipe(get("VpnConnectionId"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         get("VpnConnectionId"),
         prepend("vpn-connection/"),
-        arnFromId({ service: "ec2", config }),
-      ]),
-    }),
-  ]);
+        arnFromId({ service: "ec2", config })
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpnConnection = ({ compare }) => ({
+export const EC2VpnConnection = ({ compare }) => ({
   type: "VpnConnection",
   package: "ec2",
   client: "EC2",
@@ -32,7 +44,7 @@ exports.EC2VpnConnection = ({ compare }) => ({
   findId,
   cannotBeDeleted: () => eq(get("State"), "deleted"),
   // TODO managedByOther ?
-  ignoreResource: () => pipe([get("live"), eq(get("State"), "deleted")]),
+  ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   omitProperties: [
     "CustomerGatewayId",
     "VpnGatewayId",
@@ -79,33 +91,33 @@ exports.EC2VpnConnection = ({ compare }) => ({
   getById: {
     method: "describeVpnConnections",
     getField: "VpnConnections",
-    pickId: pipe([
-      ({ VpnConnectionId }) => ({ VpnConnectionIds: [VpnConnectionId] }),
-    ]),
+    pickId: pipe(({ VpnConnectionId }) => ({
+      VpnConnectionIds: [VpnConnectionId],
+    })),
     decorate,
   },
   getList: {
     method: "describeVpnConnections",
     getParam: "VpnConnections",
-    filterResource: pipe([not(eq(get("State"), "deleted"))]),
+    filterResource: pipe(not(eq(get("State"), "deleted"))),
     decorate,
   },
   create: {
     method: "createVpnConnection",
-    pickCreated: ({ payload }) => pipe([get("VpnConnection")]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(get("VpnConnection")),
+    isInstanceUp: pipe(
       tap(({ State }) => {
         logger.debug(`createVpnConnection state: ${State}`);
       }),
-      eq(get("State"), "available"),
-    ]),
+      eq(get("State"), "available")
+    ),
     configIsUp: { retryCount: 20 * 10, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVpnConnection-property
   destroy: {
     method: "deleteVpnConnection",
-    pickId: pipe([pick(["VpnConnectionId"])]),
-    isInstanceDown: pipe([eq(get("State"), "deleted")]),
+    pickId: pipe(pick(["VpnConnectionId"])),
+    isInstanceDown: pipe(eq(get("State"), "deleted")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) => ({
@@ -119,11 +131,11 @@ exports.EC2VpnConnection = ({ compare }) => ({
     dependencies: { customerGateway, vpnGateway, transitGateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(customerGateway);
         assert(
-          vpnGateway || transitGateway,
+          or(vpnGateway, transitGateway)(),
           "either vpnGateway or transitGateway is required"
         );
       }),
@@ -148,6 +160,6 @@ exports.EC2VpnConnection = ({ compare }) => ({
         defaultsDeep({
           TransitGatewayId: getField(transitGateway, "TransitGatewayId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

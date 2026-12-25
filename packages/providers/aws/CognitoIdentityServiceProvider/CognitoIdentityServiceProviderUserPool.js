@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { defaultsDeep, prepend } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pipe, prepend, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CognitoIdentityServiceProviderCommon");
+import { Tagger } from "./CognitoIdentityServiceProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ UserPoolId: Id }),
-]);
+  ({ Id }) => ({ UserPoolId: Id })
+);
 
 const liveToTags = ({ UserPoolTags, ...other }) => ({
   ...other,
@@ -33,48 +32,48 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      ProviderName: pipe([
+      ProviderName: pipe(
         get("Id"),
-        prepend(`cognito-idp.${config.region}.amazonaws.com/`),
-      ]),
+        prepend(`cognito-idp.${config.region}.amazonaws.com/`)
+      ),
     }),
     ({ Name, ...other }) => ({
       PoolName: Name,
       ...other,
     }),
-    liveToTags,
+    liveToTags
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#describeRiskConfiguration-property
     // describeRiskConfiguration in {UserPoolId} returns RiskConfiguration
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
-exports.CognitoIdentityServiceProviderUserPool = () => ({
+export const CognitoIdentityServiceProviderUserPool = () => ({
   type: "UserPool",
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",
   inferName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "Arn",
     "ProviderName",
@@ -144,13 +143,13 @@ exports.CognitoIdentityServiceProviderUserPool = () => ({
     enhanceParams: () => () => ({ MaxResults: 10 }),
     method: "listUserPools",
     getParam: "UserPools",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPool-property
   create: {
-    filterPayload: pipe([tagsToPayload]),
+    filterPayload: pipe(tagsToPayload),
     method: "createUserPool",
-    pickCreated: ({ payload }) => pipe([get("UserPool")]),
+    pickCreated: ({ payload }) => pipe(get("UserPool")),
     // TODO postCreate
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#setRiskConfiguration-property
   },
@@ -158,7 +157,7 @@ exports.CognitoIdentityServiceProviderUserPool = () => ({
   update: {
     method: "updateUserPool",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, tagsToPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, tagsToPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteUserPool-property
   destroy: {
@@ -166,10 +165,12 @@ exports.CognitoIdentityServiceProviderUserPool = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -177,7 +178,7 @@ exports.CognitoIdentityServiceProviderUserPool = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -186,6 +187,6 @@ exports.CognitoIdentityServiceProviderUserPool = () => ({
           name,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

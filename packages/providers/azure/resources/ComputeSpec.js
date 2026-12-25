@@ -1,42 +1,39 @@
-const assert = require("assert");
-const {
-  pipe,
-  eq,
-  tryCatch,
-  get,
-  tap,
-  pick,
-  map,
-  assign,
-  omit,
-  filter,
-  not,
+import assert from "node:assert";
+import {
   and,
-  switchCase,
-} = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  isEmpty,
-  find,
-  includes,
-  first,
-  when,
-  unless,
-  flatten,
+  assign,
   callProp,
-} = require("rubico/x");
-const fs = require("fs").promises;
-const path = require("path");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  first,
+  flatten,
+  get,
+  includes,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   findDependenciesResourceGroup,
   findDependenciesUserAssignedIdentity,
   configDefaultGeneric,
   assignDependenciesId,
-} = require("../AzureCommon");
+} from "../AzureCommon.js";
 
 const group = "Compute";
 
@@ -97,7 +94,7 @@ const virtualMachineDependenciesCommon = {
 const filterVirtualMachineProperties =
   ({ config }) =>
   ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(config);
@@ -109,91 +106,87 @@ const filterVirtualMachineProperties =
         "diagnosticsProfile",
         "networkProfile",
       ]),
-      tap((params) => {
-        assert(true);
-      }),
+
       omit([
         "storageProfile.imageReference.exactVersion",
         "osProfile.requireGuestProvisionSignal",
       ]),
       assign({
-        storageProfile: pipe([
+        storageProfile: pipe(
           get("storageProfile"),
           when(
             get("imageReference"),
             assign({
-              imageReference: pipe([
+              imageReference: pipe(
                 get("imageReference"),
-                tap((params) => {
-                  assert(true);
-                }),
+
                 when(
                   get("id"),
                   assign({
-                    id: pipe([
+                    id: pipe(
                       get("id"),
                       callProp(
                         "replace",
                         config.subscriptionId,
                         "${config.subscriptionId}"
                       ),
-                      (id) => () => "`" + id + "`",
-                    ]),
+                      (id) => () => "`" + id + "`"
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
           ),
           assign({
-            osDisk: pipe([
+            osDisk: pipe(
               get("osDisk"),
               assign({
-                managedDisk: pipe([
+                managedDisk: pipe(
                   get("managedDisk"),
                   omit(["id"]),
                   when(
                     get("diskEncryptionSet"),
                     assign({
-                      diskEncryptionSet: pipe([
+                      diskEncryptionSet: pipe(
                         get("diskEncryptionSet"),
                         assignDependenciesId({
                           group: "Compute",
                           type: "DiskEncryptionSet",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
+                        })
+                      ),
                     })
-                  ),
-                ]),
-              }),
-            ]),
-            dataDisks: pipe([
+                  )
+                ),
+              })
+            ),
+            dataDisks: pipe(
               get("dataDisks", []),
               map(
                 assign({
-                  managedDisk: pipe([
+                  managedDisk: pipe(
                     get("managedDisk"),
                     assignDependenciesId({
                       group: "Compute",
                       type: "Disk",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
+                    })
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
       }),
       assign({
-        networkProfile: pipe([
+        networkProfile: pipe(
           get("networkProfile"),
           when(
             get("networkInterfaces"),
             assign({
-              networkInterfaces: pipe([
+              networkInterfaces: pipe(
                 get("networkInterfaces"),
                 map(
                   assignDependenciesId({
@@ -202,49 +195,49 @@ const filterVirtualMachineProperties =
                     providerConfig,
                     lives,
                   })
-                ),
-              ]),
+                )
+              ),
             })
           ),
           when(
             get("networkInterfaceConfigurations"),
             assign({
-              networkInterfaceConfigurations: pipe([
+              networkInterfaceConfigurations: pipe(
                 get("networkInterfaceConfigurations"),
                 map(
                   assign({
-                    properties: pipe([
+                    properties: pipe(
                       get("properties"),
                       when(
                         get("networkSecurityGroup"),
                         assign({
-                          networkSecurityGroup: pipe([
+                          networkSecurityGroup: pipe(
                             get("networkSecurityGroup"),
                             assignDependenciesId({
                               group: "Network",
                               type: "NetworkSecurityGroup",
                               providerConfig,
                               lives,
-                            }),
-                          ]),
+                            })
+                          ),
                         })
                       ),
                       assign({
-                        ipConfigurations: pipe([
+                        ipConfigurations: pipe(
                           get("ipConfigurations"),
                           map(
-                            pipe([
+                            pipe(
                               assign({
-                                properties: pipe([
+                                properties: pipe(
                                   get("properties"),
                                   when(
                                     get("loadBalancerBackendAddressPools"),
                                     assign({
-                                      loadBalancerBackendAddressPools: pipe([
+                                      loadBalancerBackendAddressPools: pipe(
                                         get("loadBalancerBackendAddressPools"),
                                         map(
                                           assign({
-                                            id: pipe([
+                                            id: pipe(
                                               get("id"),
                                               replaceWithName({
                                                 groupType:
@@ -253,11 +246,11 @@ const filterVirtualMachineProperties =
                                                 lives,
                                                 path: "id",
                                                 withSuffix: true,
-                                              }),
-                                            ]),
+                                              })
+                                            ),
                                           })
-                                        ),
-                                      ]),
+                                        )
+                                      ),
                                     })
                                   ),
                                   when(
@@ -266,7 +259,7 @@ const filterVirtualMachineProperties =
                                     ),
                                     assign({
                                       applicationGatewayBackendAddressPools:
-                                        pipe([
+                                        pipe(
                                           get(
                                             "applicationGatewayBackendAddressPools"
                                           ),
@@ -278,18 +271,18 @@ const filterVirtualMachineProperties =
                                               lives,
                                               withSuffix: true,
                                             })
-                                          ),
-                                        ]),
+                                          )
+                                        ),
                                     })
                                   ),
                                   when(
                                     get("loadBalancerInboundNatPools"),
                                     assign({
-                                      loadBalancerInboundNatPools: pipe([
+                                      loadBalancerInboundNatPools: pipe(
                                         get("loadBalancerInboundNatPools"),
                                         map(
                                           assign({
-                                            id: pipe([
+                                            id: pipe(
                                               get("id"),
                                               replaceWithName({
                                                 groupType:
@@ -298,57 +291,57 @@ const filterVirtualMachineProperties =
                                                 lives,
                                                 path: "id",
                                                 withSuffix: true,
-                                              }),
-                                            ]),
+                                              })
+                                            ),
                                           })
-                                        ),
-                                      ]),
+                                        )
+                                      ),
                                     })
                                   ),
                                   assign({
-                                    subnet: pipe([
+                                    subnet: pipe(
                                       get("subnet"),
                                       assignDependenciesId({
                                         group: "Network",
                                         type: "Subnet",
                                         providerConfig,
                                         lives,
-                                      }),
-                                    ]),
-                                  }),
-                                ]),
-                              }),
-                            ])
-                          ),
-                        ]),
-                      }),
-                    ]),
+                                      })
+                                    ),
+                                  })
+                                ),
+                              })
+                            )
+                          )
+                        ),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-        osProfile: pipe([
+          )
+        ),
+        osProfile: pipe(
           get("osProfile"),
           when(
             get("linuxConfiguration.ssh.publicKeys"),
             assign({
-              linuxConfiguration: pipe([
+              linuxConfiguration: pipe(
                 get("linuxConfiguration"),
                 assign({
-                  ssh: pipe([
+                  ssh: pipe(
                     get("ssh"),
                     assign({
-                      publicKeys: pipe([
+                      publicKeys: pipe(
                         get("publicKeys", []),
                         map(
                           assign({
                             keyData: ({ keyData }) =>
-                              pipe([
+                              pipe(
                                 () => lives,
                                 find(
-                                  and([
+                                  and(
                                     eq(
                                       get("groupType"),
                                       "Compute::SshPublicKey"
@@ -356,11 +349,11 @@ const filterVirtualMachineProperties =
                                     eq(
                                       get("live.properties.publicKey"),
                                       keyData
-                                    ),
-                                  ])
+                                    )
+                                  )
                                 ),
                                 get("id"),
-                                switchCase([
+                                switchCase(
                                   isEmpty,
                                   () => keyData,
                                   replaceWithName({
@@ -368,27 +361,27 @@ const filterVirtualMachineProperties =
                                     path: "live.properties.publicKey",
                                     providerConfig,
                                     lives,
-                                  }),
-                                ]),
-                              ])(),
+                                  })
+                                )
+                              )(),
                           })
-                        ),
-                      ]),
-                    }),
-                  ]),
-                }),
-              ]),
+                        )
+                      ),
+                    })
+                  ),
+                })
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       }),
       omitIfEmpty(["networkProfile.networkInterfaces"]),
       omitIfEmpty([
         "osProfile.secrets",
         "storageProfile.dataDisks",
         "networkProfile",
-      ]),
-    ]);
+      ])
+    );
 
 const VirtualMachineDependencySshPublicKey = ({
   publicKeysPath,
@@ -398,25 +391,25 @@ const VirtualMachineDependencySshPublicKey = ({
 }) => ({
   type: "SshPublicKey",
   group: "Compute",
-  ids: pipe([
+  ids: pipe(
     () => live,
     get(publicKeysPath),
     map(({ keyData }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "SshPublicKey",
           group: "Compute",
         }),
         find(eq(get("live.properties.publicKey"), keyData)),
-        get("id"),
-      ])()
-    ),
-  ])(),
+        get("id")
+      )()
+    )
+  )(),
 });
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "SshPublicKey",
@@ -427,28 +420,28 @@ exports.fnSpecs = ({ config }) =>
           spec,
           programOptions,
         }) =>
-          pipe([
+          pipe(
             () => properties,
             when(get("publicKeyFile"), (props) =>
-              pipe([
+              pipe(
                 () => properties,
                 get("publicKeyFile"),
                 (publicKeyFile) =>
                   path.resolve(programOptions.workingDirectory, publicKeyFile),
                 tryCatch(
                   (fileName) => fs.readFile(fileName, "utf-8"),
-                  pipe([() => undefined])
+                  pipe(() => undefined)
                 ),
                 (publicKey) =>
-                  pipe([
+                  pipe(
                     () => props,
                     defaultsDeep({
                       properties: {
                         publicKey,
                       },
-                    }),
-                  ])(),
-              ])()
+                    })
+                  )()
+              )()
             ),
             defaultsDeep(
               configDefaultGeneric({
@@ -458,18 +451,15 @@ exports.fnSpecs = ({ config }) =>
                 spec,
               })
             ),
-            omit(["publicKeyFile"]),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            omit(["publicKeyFile"])
+          )(),
       },
       {
         type: "Disk",
         managedByOther:
           ({ lives, config }) =>
           (live) =>
-            pipe([
+            pipe(
               () => live.managedBy,
               lives.getById({
                 type: "VirtualMachine",
@@ -479,9 +469,9 @@ exports.fnSpecs = ({ config }) =>
               get("live.properties.storageProfile.osDisk.managedDisk.id", ""),
               eq(
                 callProp("toUpperCase"),
-                pipe([() => live, get("id"), callProp("toUpperCase")])()
-              ),
-            ])(),
+                pipe(() => live, get("id"), callProp("toUpperCase"))()
+              )
+            )(),
       },
       {
         type: "DiskEncryptionSet",
@@ -497,38 +487,36 @@ exports.fnSpecs = ({ config }) =>
             type: "Vault",
             group: "KeyVault",
             ids: [
-              pipe([() => live, get("properties.activeKey.sourceVault.id")])(),
+              pipe(() => live, get("properties.activeKey.sourceVault.id"))(),
             ],
           },
           {
             type: "Key",
             group: "KeyVault",
             ids: [
-              pipe([
+              pipe(
                 () => live,
                 get("properties.activeKey.keyUrl"),
                 (keyUrl) =>
-                  pipe([
+                  pipe(
                     lives.getByType({
                       type: "Key",
                       group: "KeyVault",
                       providerName: config.providerName,
                     }),
                     find(
-                      pipe([
-                        get("live.properties.keyUri"),
-                        (liveKeyUri) =>
-                          pipe([() => keyUrl, includes(liveKeyUri)])(),
-                      ])
+                      pipe(get("live.properties.keyUri"), (liveKeyUri) =>
+                        pipe(() => keyUrl, includes(liveKeyUri))()
+                      )
                     ),
-                    get("id"),
-                  ])(),
-              ])(),
+                    get("id")
+                  )()
+              )(),
             ],
           },
         ],
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(dependencies.vault);
               assert(dependencies.key);
@@ -543,11 +531,11 @@ exports.fnSpecs = ({ config }) =>
                   sourceVault: {
                     id: getField(dependencies.vault, "id"),
                   },
-                  keyUrl: pipe([
+                  keyUrl: pipe(
                     () => getField(dependencies.key, "versions"),
                     first,
-                    get("kid", "<< Not available yet >>"),
-                  ])(),
+                    get("kid", "<< Not available yet >>")
+                  )(),
                 },
               },
             }),
@@ -558,8 +546,8 @@ exports.fnSpecs = ({ config }) =>
                 config,
                 spec,
               })
-            ),
-          ])(),
+            )
+          )(),
       },
       {
         type: "VirtualMachineScaleSetVM",
@@ -603,20 +591,20 @@ exports.fnSpecs = ({ config }) =>
           {
             type: "NetworkSecurityGroup",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get(
                 "properties.virtualMachineProfile.networkProfile.networkInterfaceConfigurations"
               ),
               pluck("properties"),
               pluck("networkSecurityGroup"),
-              pluck("id"),
-            ])(),
+              pluck("id")
+            )(),
           },
           {
             type: "Subnet",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get(
                 "properties.virtualMachineProfile.networkProfile.networkInterfaceConfigurations"
@@ -626,8 +614,8 @@ exports.fnSpecs = ({ config }) =>
               flatten,
               pluck("properties"),
               pluck("subnet"),
-              pluck("id"),
-            ])(),
+              pluck("id")
+            )(),
           },
           VirtualMachineDependencySshPublicKey({
             live,
@@ -639,7 +627,7 @@ exports.fnSpecs = ({ config }) =>
           {
             type: "LoadBalancer",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get(
                 "properties.virtualMachineProfile.networkProfile.networkInterfaceConfigurations"
@@ -651,20 +639,20 @@ exports.fnSpecs = ({ config }) =>
               pluck("loadBalancerBackendAddressPools"),
               flatten,
               pluck("id"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               map(
-                pipe([
+                pipe(
                   callProp("split", "/"),
                   callProp("slice", 0, -2),
-                  callProp("join", "/"),
-                ])
-              ),
-            ])(),
+                  callProp("join", "/")
+                )
+              )
+            )(),
           },
           {
             type: "ApplicationGateway",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get(
                 "properties.virtualMachineProfile.networkProfile.networkInterfaceConfigurations"
@@ -676,60 +664,53 @@ exports.fnSpecs = ({ config }) =>
               pluck("applicationGatewayBackendAddressPools"),
               flatten,
               pluck("id"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               map(
-                pipe([
+                pipe(
                   callProp("split", "/"),
                   callProp("slice", 0, -2),
-                  callProp("join", "/"),
-                ])
-              ),
-            ])(),
+                  callProp("join", "/")
+                )
+              )
+            )(),
           },
           //TODO common
           {
             type: "Disk",
             group: "Compute",
             ids: [
-              pipe([
+              pipe(
                 () => live,
                 get(
                   "properties.virtualMachineProfile.storageProfile.osDisk.managedDisk.id"
-                ),
-              ])(),
+                )
+              )(),
             ],
           },
         ],
         filterLive: (context) =>
-          pipe([
+          pipe(
             pick(["name", "sku", "identity.type", "properties", "tags"]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 omit(["provisioningState", "uniqueId", "timeCreated"]),
                 assign({
-                  virtualMachineProfile: pipe([
+                  virtualMachineProfile: pipe(
                     get("virtualMachineProfile"),
-                    filterVirtualMachineProperties({ config })(context),
-                  ]),
-                }),
-                ,
-              ]),
-            }),
-          ]),
+                    filterVirtualMachineProperties({ config })(context)
+                  ),
+                })
+              ),
+            })
+          ),
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
-            tap(() => {
-              assert(true);
-            }),
+          pipe(
             () => properties,
             defaultsDeep(
               configDefaultGeneric({ properties, dependencies, config, spec })
-            ),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            )
+          )(),
       },
       {
         // https://docs.microsoft.com/en-us/rest/api/compute/virtual-machines
@@ -783,26 +764,26 @@ exports.fnSpecs = ({ config }) =>
           "properties.osProfile.requireGuestProvisionSignal",
         ],
         filterLive: (context) =>
-          pipe([
+          pipe(
             pick(["name", "tags", "properties", "identity.type"]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
-                filterVirtualMachineProperties({ config })(context),
-              ]),
-            }),
-          ]),
+                filterVirtualMachineProperties({ config })(context)
+              ),
+            })
+          ),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           findDependenciesUserAssignedIdentity({ live }),
           {
             type: "NetworkInterface",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("properties.networkProfile.networkInterfaces"),
-              pluck("id"),
-            ])(),
+              pluck("id")
+            )(),
           },
           VirtualMachineDependencySshPublicKey({
             lives,
@@ -815,21 +796,21 @@ exports.fnSpecs = ({ config }) =>
             type: "Disk",
             group: "Compute",
             ids: [
-              pipe([
+              pipe(
                 () => live,
-                get("properties.storageProfile.osDisk.managedDisk.id"),
-              ])(),
-              ...pipe([
+                get("properties.storageProfile.osDisk.managedDisk.id")
+              )(),
+              ...pipe(
                 () => live,
                 get("properties.storageProfile.dataDisks"),
                 pluck("managedDisk"),
-                pluck("id"),
-              ])(),
+                pluck("id")
+              )(),
             ],
           },
         ],
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(
                 dependencies.networkInterfaces,
@@ -842,22 +823,22 @@ exports.fnSpecs = ({ config }) =>
               defaultsDeep({
                 properties: {
                   networkProfile: {
-                    networkInterfaces: pipe([
+                    networkInterfaces: pipe(
                       () => dependencies,
                       get("networkInterfaces", []),
                       map((networkInterface) => ({
                         id: getField(networkInterface, "id"),
-                      })),
-                    ])(),
+                      }))
+                    )(),
                   },
                 },
               })
             ),
             defaultsDeep(
               configDefaultGeneric({ properties, dependencies, config, spec })
-            ),
-          ])(),
+            )
+          )(),
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

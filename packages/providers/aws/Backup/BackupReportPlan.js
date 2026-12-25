@@ -1,46 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+} from "riocuru";
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./BackupCommon");
+import { Tagger, assignTags } from "./BackupCommon.js";
 
 const buildArn = () => get("ReportPlanArn");
 //TODO
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     defaultsDeep(live),
     assignTags({ endpoint, buildArn: buildArn() }),
     assign({
-      ReportDeliveryChannel: pipe([
+      ReportDeliveryChannel: pipe(
         get("ReportDeliveryChannel"),
         assign({
-          Formats: pipe([
+          Formats: pipe(
             get("Formats"),
-            callProp("sort", (a, b) => a.localeCompare(b)),
-          ]),
-        }),
-      ]),
+            callProp("sort", (a, b) => a.localeCompare(b))
+          ),
+        })
+      ),
     }),
     omitIfEmpty([
       "ReportSetting.Accounts",
       "ReportSetting.OrganizationUnits",
       "ReportSetting.Regions",
-    ]),
-  ]);
+    ])
+  );
 
-const pickId = pipe([pick(["ReportPlanName"])]);
+const pickId = pipe(pick(["ReportPlanName"]));
 
-exports.BackupReportPlan = ({}) => ({
+export const BackupReportPlan = ({}) => ({
   type: "ReportPlan",
   package: "backup",
   client: "Backup",
   inferName: () => get("ReportPlanName"),
-  findName: () => pipe([get("ReportPlanName")]),
-  findId: () => pipe([get("ReportPlanName")]),
+  findName: () => pipe(get("ReportPlanName")),
+  findId: () => pipe(get("ReportPlanName")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   propertiesDefault: {},
@@ -58,39 +66,39 @@ exports.BackupReportPlan = ({}) => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ReportDeliveryChannel.S3BucketName")]),
+        pipe(get("ReportDeliveryChannel.S3BucketName")),
     },
     frameworks: {
       type: "Framework",
       group: "Backup",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("ReportSetting.FrameworkArns")]),
+        pipe(get("ReportSetting.FrameworkArns")),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        ReportSetting: pipe([
+        ReportSetting: pipe(
           get("ReportSetting"),
           assign({
-            FrameworkArns: pipe([
+            FrameworkArns: pipe(
               get("FrameworkArns"),
               map(
-                pipe([
+                pipe(
                   replaceWithName({
                     groupType: "Backup::Framework",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ])
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+                  })
+                )
+              )
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#describeReportPlan-property
   getById: {
     method: "describeReportPlan",
@@ -102,31 +110,33 @@ exports.BackupReportPlan = ({}) => ({
   getList: {
     method: "listReportPlans",
     getParam: "ReportPlans",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#createReportPlan-property
   create: {
     method: "createReportPlan",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     filterPayload: ({ Tags, ...other }) =>
-      pipe([() => ({ ...other, ReportPlanTags: Tags })])(),
-    isInstanceUp: pipe([eq(get("DeploymentStatus"), "COMPLETED")]),
-    isInstanceError: pipe([eq(get("DeploymentStatus"), "FAILED")]),
+      pipe(other, assign({ ReportPlanTags: Tags }))(),
+    isInstanceUp: pipe(eq(get("DeploymentStatus"), "COMPLETED")),
+    isInstanceError: pipe(eq(get("DeploymentStatus"), "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateReportPlan-property
   update: {
     method: "updateReportPlan",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteReportPlan-property
   destroy: {
     method: "deleteReportPlan",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -134,7 +144,7 @@ exports.BackupReportPlan = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -143,6 +153,6 @@ exports.BackupReportPlan = ({}) => ({
           namespace,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

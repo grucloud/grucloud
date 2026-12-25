@@ -1,74 +1,86 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, and, filter } = require("rubico");
-const { defaultsDeep, callProp, unless, isEmpty } = require("rubico/x");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RDSCommon");
+import { Tagger, assignTags } from "./RDSCommon.js";
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("OptionGroupName"),
-  callProp("startsWith", "default:"),
-]);
+  callProp("startsWith", "default:")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("OptionGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ OptionGroupName }) => {
     assert(OptionGroupName);
   }),
-  pick(["OptionGroupName"]),
-]);
+  pick(["OptionGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      Options: pipe([
+      Options: pipe(
         get("Options"),
         map(
-          pipe([
+          pipe(
             omitIfEmpty([
               "DBSecurityGroupMemberships",
               "VpcSecurityGroupMemberships",
             ]),
             assign({
-              OptionSettings: pipe([
+              OptionSettings: pipe(
                 get("OptionSettings"),
-                filter(and([get("Value"), get("IsModifiable")])),
-              ]),
-            }),
-          ])
-        ),
-      ]),
-    }),
-  ]);
+                filter(and(get("Value"), get("IsModifiable")))
+              ),
+            })
+          )
+        )
+      ),
+    })
+  );
 
 const modifyOptionGroupAdd = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     (OptionToInclude) => ({
       OptionsToInclude: [OptionToInclude],
       OptionGroupName: live.OptionGroupName,
       ApplyImmediately: true,
     }),
-    endpoint().modifyOptionGroup,
-  ]);
+    endpoint().modifyOptionGroup
+  );
 
 const modifyOptionGroupRemove = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.OptionGroupName);
     }),
@@ -77,15 +89,16 @@ const modifyOptionGroupRemove = ({ endpoint, live }) =>
       OptionGroupName: live.OptionGroupName,
       ApplyImmediately: true,
     }),
-    endpoint().modifyOptionGroup,
-  ]);
+    endpoint().modifyOptionGroup
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSOptionGroup = () => ({
+export const RDSOptionGroup = () => ({
   type: "OptionGroup",
   package: "rds",
   client: "RDS",
   propertiesDefault: {},
+  propertiesRemovable: ["Options"],
   omitProperties: [
     "VpcId",
     "AllowsVpcAndNonVpcInstanceMemberships",
@@ -95,26 +108,26 @@ exports.RDSOptionGroup = () => ({
     "CopyTimestamp",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("OptionGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("OptionGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("OptionGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["OptionGroupNotFoundFault"],
@@ -129,47 +142,49 @@ exports.RDSOptionGroup = () => ({
   getList: {
     method: "describeOptionGroups",
     getParam: "OptionGroupsList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createOptionGroup-property
   create: {
     method: "createOptionGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           get("Options", []),
           tap((id) => {
             assert(id);
           }),
-          unless(isEmpty, map(modifyOptionGroupAdd({ endpoint, live }))),
-        ])(),
+          unless(isEmpty, map(modifyOptionGroupAdd({ endpoint, live })))
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyOptionGroup-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "Options",
           onAdd: modifyOptionGroupAdd,
           onRemove: modifyOptionGroupRemove,
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteOptionGroup-property
   destroy: {
     method: "deleteOptionGroup",
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -177,10 +192,10 @@ exports.RDSOptionGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

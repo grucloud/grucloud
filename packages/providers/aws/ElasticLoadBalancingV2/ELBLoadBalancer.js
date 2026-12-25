@@ -1,42 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, or } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isEmpty,
-  unless,
-  pluck,
+import assert from "node:assert";
+import {
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  isEmpty,
+  map,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
   when,
-} = require("rubico/x");
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, hasKeyInTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "LoadBalancer",
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LoadBalancerArn }) => {
     assert(LoadBalancerArn);
   }),
-  pick(["LoadBalancerArn"]),
-]);
+  pick(["LoadBalancerArn"])
+);
 
 const assignTags = ({ endpoint }) =>
   unless(
     isEmpty,
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ LoadBalancerArn }) => ({ ResourceArns: [LoadBalancerArn] }),
         endpoint().describeTags,
         get("TagDescriptions"),
         first,
-        get("Tags"),
-      ]),
+        get("Tags")
+      ),
     })
   );
 
@@ -46,21 +54,21 @@ const toName = ({ LoadBalancerName, ...other }) => ({
 });
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     toName,
     assignTags({ endpoint }),
-    assign({ DNSName: pipe([get("DNSName", ""), callProp("toLowerCase")]) }),
-  ]);
+    assign({ DNSName: pipe(get("DNSName", ""), callProp("toLowerCase")) })
+  );
 
 const managedByOther = () =>
-  or([
+  or(
     hasKeyInTags({
       key: "elbv2.k8s.aws/cluster",
     }),
     hasKeyInTags({
       key: "elasticbeanstalk:environment-id",
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorCodes = [
   "LoadBalancerNotFound",
@@ -73,32 +81,32 @@ const ignoreErrorCodes = [
 // });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-exports.ElasticLoadBalancingV2LoadBalancer = () => ({
+export const ElasticLoadBalancingV2LoadBalancer = () => ({
   type: "LoadBalancer",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LoadBalancerArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   managedByOther,
   dependencies: {
@@ -107,7 +115,7 @@ exports.ElasticLoadBalancingV2LoadBalancer = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AvailabilityZones"), pluck("SubnetId")]),
+        pipe(get("AvailabilityZones"), pluck("SubnetId")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -131,12 +139,12 @@ exports.ElasticLoadBalancingV2LoadBalancer = () => ({
   filterLive: () => pick(["Name", "Scheme", "Type", "IpAddressType"]),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#getLoadBalancer-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      ({ Name }) => ({ Names: [Name] }),
-    ]),
+      ({ Name }) => ({ Names: [Name] })
+    ),
     method: "describeLoadBalancers",
     getField: "LoadBalancers",
     decorate,
@@ -150,31 +158,30 @@ exports.ElasticLoadBalancingV2LoadBalancer = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#createLoadBalancer-property
   create: {
     method: "createLoadBalancer",
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       get("State"),
       tap((State) => {
         logger.info(`createLoadBalancer state: ${State?.Code}`);
       }),
-      eq(get("Code"), "active"),
-    ]),
+      eq(get("Code"), "active")
+    ),
     isInstanceError: eq(get("State.Code"), "failed"),
     getErrorMessage: get("State.Reason", "failed"),
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     config: { retryCount: 60 * 10, retryDelay: 10e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#updateLoadBalancer-property
   update: {
     method: "updateLoadBalancer",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#deleteLoadBalancer-property
   destroy: {
     pickId,
     method: "deleteLoadBalancer",
   },
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
+  getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   tagger: ({ config }) => ({ tagResource, untagResource }),
   configDefault: ({
     name,
@@ -183,7 +190,7 @@ exports.ElasticLoadBalancingV2LoadBalancer = () => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(Array.isArray(subnets));
       }),
@@ -192,18 +199,22 @@ exports.ElasticLoadBalancingV2LoadBalancer = () => ({
         Type: "application",
         Scheme: "internet-facing",
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        Subnets: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+        Subnets: pipe(
+          subnets,
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
       }),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: map((securityGroup) =>
-            getField(securityGroup, "GroupId")
-          )(securityGroups),
+          SecurityGroups: pipe(
+            securityGroups,
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          ),
         })
       ),
       tap((result) => {
         assert(result);
-      }),
-    ])(),
+      })
+    )(),
 });

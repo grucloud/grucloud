@@ -1,1 +1,1 @@
-module.exports = require("./DocDBSpec");
+export { default } from "./DocDBSpec.js";

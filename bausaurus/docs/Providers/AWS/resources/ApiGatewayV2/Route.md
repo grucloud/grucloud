@@ -115,7 +115,7 @@ exports.createResources = () => [
     properties: ({}) => ({
       Handler: "my-function.handler",
       PackageType: "Zip",
-      Runtime: "nodejs14.x",
+      Runtime: "nodejs24.x",
       Description: "",
       Timeout: 3,
       MemorySize: 128,

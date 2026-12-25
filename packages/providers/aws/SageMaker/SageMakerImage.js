@@ -1,43 +1,42 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   ignoreErrorCodes,
   arnToId,
-} = require("./SageMakerCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./SageMakerCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ImageArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ImageName }) => {
     assert(ImageName);
   }),
-  pick(["ImageName"]),
-]);
+  pick(["ImageName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerImage = () => ({
+export const SageMakerImage = () => ({
   type: "Image",
   package: "sagemaker",
   client: "SageMaker",
@@ -51,26 +50,26 @@ exports.SageMakerImage = () => ({
     "LastModifiedTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ImageName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ImageName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ImageArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     iamRole: {
@@ -89,21 +88,21 @@ exports.SageMakerImage = () => ({
   getList: {
     method: "listImages",
     getParam: "Images",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createImage-property
   create: {
     method: "createImage",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("ImageStatus"), isIn(["CREATED"])]),
-    isInstanceError: pipe([get("ImageStatus"), isIn(["CREATE_FAILED"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("ImageStatus"), isIn(["CREATED"])),
+    isInstanceError: pipe(get("ImageStatus"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateImage-property
   update: {
     method: "updateImage",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteImage-property
   destroy: {
@@ -111,10 +110,12 @@ exports.SageMakerImage = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -122,7 +123,7 @@ exports.SageMakerImage = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -130,6 +131,6 @@ exports.SageMakerImage = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         RoleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

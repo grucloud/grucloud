@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import { assign, callProp, get, objOf, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,42 +11,42 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeyList",
 });
 
-exports.managedByEFS = pipe([
+export const managedByEFS = pipe(
   get("CreatorRequestId", "x"),
-  callProp("startsWith", "aws/efs/automatic-backup"),
-]);
+  callProp("startsWith", "aws/efs/automatic-backup")
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceArn: buildArn(live), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeyList) => ({ ResourceArn: buildArn(live), TagKeyList }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listTags-property
-exports.assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+export const assignTags = ({ endpoint, buildArn }) =>
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         buildArn,
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

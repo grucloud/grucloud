@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EKS", async function () {
-  it("Addon", () =>
-    pipe([
+describe("EKS", function () {
+  it(
+    "Addon",
+    pipe(
       () => ({
         groupType: "EKS::Addon",
         livesNotFound: ({ config }) => [
@@ -15,10 +17,12 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Cluster", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Cluster",
+    pipe(
       () => ({
         groupType: "EKS::Cluster",
         livesNotFound: ({ config }) => [
@@ -27,10 +31,12 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("FargateProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "FargateProfile",
+    pipe(
       () => ({
         groupType: "EKS::FargateProfile",
         livesNotFound: ({ config }) => [
@@ -40,21 +46,25 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("IdentityProviderConfig", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "IdentityProviderConfig",
+    pipe(
       () => ({
         groupType: "EKS::IdentityProviderConfig",
         livesNotFound: ({ config }) => [
           { clusterName: "c123", oidc: { identityProviderConfigName: "i123" } },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   //
-  it("NodeGroup", () =>
-    pipe([
+  it(
+    "NodeGroup",
+    pipe(
       () => ({
         groupType: "EKS::NodeGroup",
         livesNotFound: ({ config }) => [
@@ -64,6 +74,7 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

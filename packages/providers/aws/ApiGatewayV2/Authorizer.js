@@ -1,33 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, switchCase, omit } = require("rubico");
-const {
-  defaultsDeep,
+import assert from "node:assert";
+import {
   callProp,
-  when,
+  defaultsDeep,
+  eq,
+  find,
+  get,
   isEmpty,
   last,
-  find,
-} = require("rubico/x");
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { dependencyIdApi, ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { dependencyIdApi, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 const findId = () => get("AuthorizerId");
 const findName = () => get("Name");
 const pickId = pick(["ApiId", "AuthorizerId"]);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.ApiId);
     }),
-    defaultsDeep({ ApiId: live.ApiId, ApiName: live.ApiName }),
-  ]);
+    defaultsDeep({ ApiId: live.ApiId, ApiName: live.ApiName })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2Authorizer = () => ({
+export const ApiGatewayV2Authorizer = () => ({
   type: "Authorizer",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
@@ -38,7 +44,7 @@ exports.ApiGatewayV2Authorizer = () => ({
   ignoreErrorCodes,
   omitProperties: ["AuthorizerId", "ApiName"],
   filterLive: () =>
-    pipe([
+    pipe(
       pick([
         "Name",
         "AuthorizerType",
@@ -50,13 +56,13 @@ exports.ApiGatewayV2Authorizer = () => ({
         "JwtConfiguration",
       ]),
       when(
-        pipe([
+        pipe(
           get("JwtConfiguration.Issuer", ""),
-          callProp("startsWith", "https://cognito-idp"),
-        ]),
+          callProp("startsWith", "https://cognito-idp")
+        ),
         omit(["JwtConfiguration.Issuer"])
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     api: {
       type: "Api",
@@ -68,24 +74,21 @@ exports.ApiGatewayV2Authorizer = () => ({
       type: "UserPool",
       group: "CognitoIdentityServiceProvider",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("JwtConfiguration.Issuer", ""),
           callProp("split", "/"),
           last,
-          switchCase([
-            isEmpty,
-            () => undefined,
-            (Id) =>
-              pipe([
-                lives.getByType({
-                  type: "UserPool",
-                  group: "CognitoIdentityServiceProvider",
-                  providerName: config.providerName,
-                }),
-                find(eq(get("live.Id"), Id)),
-              ])(),
-          ]),
-        ]),
+          switchCase(isEmpty, undefined, (Id) =>
+            pipe(
+              lives.getByType({
+                type: "UserPool",
+                group: "CognitoIdentityServiceProvider",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.Id"), Id))
+            )()
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getAuthorizer-property
@@ -98,29 +101,28 @@ exports.ApiGatewayV2Authorizer = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#listAuthorizers-property
 
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Api", group: "ApiGatewayV2" },
-          pickKey: pipe([pick(["ApiId"])]),
-          method: "getAuthorizers",
-          getParam: "Items",
-          config,
-          decorate: ({ parent: { ApiId, Name: ApiName, Tags } }) =>
-            pipe([defaultsDeep({ ApiId, ApiName }), getById({})]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Api", group: "ApiGatewayV2" },
+        pickKey: pipe(pick(["ApiId"])),
+        method: "getAuthorizers",
+        getParam: "Items",
+        config,
+        decorate: ({ parent: { ApiId, Name: ApiName, Tags } }) =>
+          pipe(defaultsDeep({ ApiId, ApiName }), getById({})),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createAuthorizer-property
   create: {
     method: "createAuthorizer",
-    pickCreated: ({ payload }) =>
-      pipe([defaultsDeep({ ApiId: payload.ApiId })]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep({ ApiId: payload.ApiId })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateAuthorizer-property
   update: {
     method: "updateAuthorizer",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteAuthorizer-property
   destroy: {
@@ -135,7 +137,7 @@ exports.ApiGatewayV2Authorizer = () => ({
     dependencies: { api, userPool },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(api, "missing 'api' dependency");
       }),
@@ -153,6 +155,6 @@ exports.ApiGatewayV2Authorizer = () => ({
             }.amazonaws.com/${getField(userPool, "Id")}`,
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

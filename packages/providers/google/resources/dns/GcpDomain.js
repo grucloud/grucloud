@@ -1,111 +1,132 @@
-const assert = require("assert");
-const { tap, map, pipe, get, flatten, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { GCP_DOMAIN_BASE_URL } = require("./GcpDnsCommon");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  flatten,
+  get,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
-const {
-  logError,
-  axiosErrorToJSON,
+import {
   getByNameCore,
   isDownByIdCore,
-} = require("@grucloud/core/Common");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+  rejectHttpError,
+} from "@grucloud/core/Common.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GcpDomain" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpDomain" });
+import { tos } from "@grucloud/core/tos.js";
 
-exports.compareDomain = async ({ target, live }) =>
-  pipe([
+export const compareDomain = ({ target, live }) =>
+  pipe(
     tap(() => {
       logger.debug(`compareDomain ${tos({ target, live })}`);
       //assert(target.recordSet, "target.recordSet");
     }),
     tap((diff) => {
       logger.debug(`compareDomain ${tos(diff)}`);
-    }),
-  ])();
+    })
+  )();
 
-// https://cloud.google.com/domains/docs/
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+        recordSet: [],
+      })
+    );
 
-exports.GcpDomain = ({ spec, config }) => {
-  const { projectId, managedByDescription } = config;
+const findName = () => get("name");
 
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-      recordSet: [],
-    })(properties);
-
-  const findName = () => get("name");
-  const findId = findName;
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_DOMAIN_BASE_URL,
-    url: `/projects/${projectId}`,
-    config,
-  });
-
-  const getList = () =>
+const getList =
+  ({ httpClient, config }) =>
+  () =>
     tryCatch(
-      pipe([
-        () =>
-          retryCallOnError({
-            name: `getList`,
-            fn: () => axios.get("/locations/global/registrations"),
-            config,
-          }),
+      pipe(
+        () => ({
+          name: `getList`,
+          fn: pipe(() => "/locations/global/registrations", httpClient.get),
+          config,
+        }),
+        retryCallOnError,
         get("data.registrations"),
         tap((xxx) => {
           logger.debug(`getList`);
-        }),
-      ]),
-      (error) => {
-        logError(`list`, error);
-        throw axiosErrorToJSON(error);
-      }
+        })
+      ),
+      rejectHttpError({ prefix: "list" })
     )();
 
-  const getById = ({ id }) =>
+const getById =
+  ({ httpClient, config }) =>
+  ({ id }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `getById ${id}`,
-            fn: () => axios.get(`/locations/global/registrations/${id}`),
-            config,
-          }),
+        () => ({
+          name: `getById ${id}`,
+          fn: pipe(
+            () => `/locations/global/registrations/${id}`,
+            httpClient.get
+          ),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
-        }),
-      ]),
-      (error) => {
-        if (error.response?.status !== 404) {
-          logError(`getById ${id}`, error);
-          throw axiosErrorToJSON(error);
-        }
-        logger.debug(`getById ${id} not found`);
-      }
+        })
+      ),
+      switchCase(
+        eq(get("response.status"), 404),
+        () => {
+          logger.debug(`getById ${id} not found`);
+        },
+        rejectHttpError({ prefix: `getById ${id}` })
+      )
     )();
 
-  const getByName = getByNameCore({ getList, findName });
+// https://cloud.google.com/domains/docs/
 
-  const isDownById = isDownByIdCore({ getById, findId });
-
-  return {
+export const GcpDomain = pipe(
+  assign({
+    httpClient: pipe(
+      ({ config }) => ({
+        baseURL: GCP_DOMAIN_BASE_URL,
+        url: `/projects/${config.projectId}`,
+        config,
+      }),
+      createHttpClientGoogle
+    ),
+  }),
+  ({ spec, config, httpClient }) => ({
     spec,
-    configDefault,
-    getList,
+    configDefault: configDefault({ config }),
+    getList: getList({ httpClient, config }),
     findName,
-    getByName,
-    getById,
-    isDownById,
-    findId,
+    getByName: getByNameCore({
+      getList: getList({ httpClient, config }),
+      findName,
+    }),
+    getById: getById({ httpClient, config }),
+    isDownById: isDownByIdCore({
+      getById: getById({ httpClient, config }),
+      findId: findName,
+    }),
+    findId: findName,
     cannotBeDeleted: () => () => true,
-  };
-};
+  })
+);

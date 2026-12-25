@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1762.29" height="1013.7" viewBox="-40 -72 1762.29 1013.7" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1762.29" height="1013.7" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="717.66" y="-40" font-size="22" font-weight="bold" fill="#383838">Project codedeploy-ecs</text>
+<text x="782.47" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1730.29" height="925.7" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="913.7" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1714.29" height="877.7" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="873.7" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; Application::AppECS-cluster-api</title>
+<path d="M287.18,661.52L287.18,661.52C304.18,661.52 304.18,701.92 321.18,701.92L372.32,701.92" fill="none" stroke="#707070"></path>
+<polygon points="382.32,701.92 372.32,698.42 372.32,705.42" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; Role::roleECSCodeDeploy</title>
+<path d="M287.18,661.52L287.18,661.52C304.18,661.52 304.18,775.92 321.18,775.92L394.08,775.92" fill="none" stroke="#707070"></path>
+<polygon points="404.08,775.92 394.08,772.42 394.08,779.42" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; Service::api</title>
+<path d="M287.18,661.52L287.18,661.52C309.18,661.52 309.18,589.92 331.18,589.92L648.58,589.92C665.58,589.92 665.58,609.48 682.58,609.48L783.49,609.48" fill="none" stroke="#707070"></path>
+<polygon points="793.49,609.48 783.49,605.98 783.49,612.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; Cluster::cluster</title>
+<path d="M287.18,661.52L287.18,661.52C309.18,661.52 309.18,813.92 331.18,813.92L648.58,813.92C670.58,813.92 670.58,803.7 692.58,803.7L1018.88,803.7C1035.88,803.7 1035.88,764.43 1052.88,764.43L1150.24,764.43" fill="none" stroke="#707070"></path>
+<polygon points="1160.24,764.43 1150.24,760.93 1150.24,767.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; TargetGroup::EC2Co-Defau-MMUISWY3DEAQ</title>
+<path d="M287.18,661.52L287.18,661.52C309.18,661.52 309.18,579.92 331.18,579.92L648.58,579.92C670.58,579.92 670.58,571.48 692.58,571.48L1018.88,571.48C1035.88,571.48 1035.88,540.43 1052.88,540.43L1052.88,540.43" fill="none" stroke="#707070"></path>
+<polygon points="1062.88,540.43 1052.88,536.93 1052.88,543.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; TargetGroup::tg-cluste-api-2</title>
+<path d="M287.18,661.52L287.18,661.52C304.18,661.52 304.18,627.92 321.18,627.92L321.18,627.92" fill="none" stroke="#707070"></path>
+<polygon points="331.18,627.92 321.18,624.42 321.18,631.42" fill="#707070"></polygon></g>
+<g class="arrow"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api -&gt; Listener::listener::EC2Co-EcsEl-GK4BG406T8NP::HTTP::80</title>
+<path d="M287.18,661.52L287.18,661.52C304.18,661.52 304.18,541.92 321.18,541.92L329.17,541.92" fill="none" stroke="#707070"></path>
+<polygon points="339.17,541.92 329.17,538.42 329.17,545.42" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::ECS cluster - InternetGateway::ECS cluster - VPC -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1360.7,96.43L1380.27,96.43C1406.24,96.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::ECS cluster - InternetGateway::ECS cluster - VPC -&gt; InternetGateway::ECS cluster - InternetGateway</title>
+<path d="M1360.7,96.43L1380.27,96.43C1406.24,96.43 1406.24,71.1 1432.21,71.1L1432.21,71.1" fill="none" stroke="#707070"></path>
+<polygon points="1442.21,71.1 1432.21,67.6 1432.21,74.6" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::ECS cluster - VPC::ECS cluster - RouteTable::igw::0.0.0.0/0 -&gt; InternetGateway::ECS cluster - InternetGateway</title>
+<path d="M991.76,52L1018.88,52C1040.88,52 1040.88,58.43 1062.88,58.43L1380.27,58.43C1406.24,58.43 1406.24,71.1 1432.21,71.1L1432.21,71.1" fill="none" stroke="#707070"></path>
+<polygon points="1442.21,71.1 1432.21,67.6 1432.21,74.6" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::ECS cluster - VPC::ECS cluster - RouteTable::igw::0.0.0.0/0 -&gt; RouteTable::ECS cluster - VPC::ECS cluster - RouteTable</title>
+<path d="M991.76,52L1018.88,52C1035.88,52 1035.88,170.43 1052.88,170.43L1075.54,170.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,170.43 1075.54,166.93 1075.54,173.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::ECS cluster - VPC::ECS cluster - RouteTable -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1357.61,170.43L1380.27,170.43C1406.24,170.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 1 -&gt; RouteTable::ECS cluster - VPC::ECS cluster - RouteTable</title>
+<path d="M993.98,200L1018.88,200C1035.88,200 1035.88,170.43 1052.88,170.43L1075.54,170.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,170.43 1075.54,166.93 1075.54,173.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 1 -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 1</title>
+<path d="M993.98,200L1018.88,200C1035.88,200 1035.88,392.43 1052.88,392.43L1075.54,392.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,392.43 1075.54,388.93 1075.54,395.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 2 -&gt; RouteTable::ECS cluster - VPC::ECS cluster - RouteTable</title>
+<path d="M993.98,274L1018.88,274C1035.88,274 1035.88,170.43 1052.88,170.43L1075.54,170.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,170.43 1075.54,166.93 1075.54,173.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 2 -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 2</title>
+<path d="M993.98,274L1018.88,274C1035.88,274 1035.88,466.43 1052.88,466.43L1075.54,466.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,466.43 1075.54,462.93 1075.54,469.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::ECS cluster - VPC::api-1918 -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1347.84,838.43L1380.27,838.43C1406.24,838.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1362.06,318.43L1380.27,318.43C1406.24,318.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1362.06,244.43L1380.27,244.43C1406.24,244.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::api-1918-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::ECS cluster - VPC::api-1918</title>
+<path d="M991.33,841.7L1018.88,841.7C1035.88,841.7 1035.88,838.43 1052.88,838.43L1085.31,838.43" fill="none" stroke="#707070"></path>
+<polygon points="1095.31,838.43 1085.31,834.93 1085.31,841.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C</title>
+<path d="M996.22,422L1018.88,422C1035.88,422 1035.88,318.43 1052.88,318.43L1071.09,318.43" fill="none" stroke="#707070"></path>
+<polygon points="1081.09,318.43 1071.09,314.93 1071.09,321.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM-rule-ingress-tcp-1-65535 -&gt; SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM</title>
+<path d="M996.22,348L1018.88,348C1035.88,348 1035.88,244.43 1052.88,244.43L1071.09,244.43" fill="none" stroke="#707070"></path>
+<polygon points="1081.09,244.43 1071.09,240.93 1071.09,247.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM-rule-ingress-tcp-1-65535 -&gt; SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C</title>
+<path d="M996.22,348L1018.88,348C1035.88,348 1035.88,318.43 1052.88,318.43L1071.09,318.43" fill="none" stroke="#707070"></path>
+<polygon points="1081.09,318.43 1071.09,314.93 1071.09,321.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM</title>
+<path d="M996.22,126L1018.88,126C1035.88,126 1035.88,244.43 1052.88,244.43L1071.09,244.43" fill="none" stroke="#707070"></path>
+<polygon points="1081.09,244.43 1071.09,240.93 1071.09,247.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 1 -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1357.61,392.43L1380.27,392.43C1406.24,392.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 2 -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1357.61,466.43L1380.27,466.43C1406.24,466.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; Cluster::cluster</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,764.43 1052.88,764.43L1150.24,764.43" fill="none" stroke="#707070"></path>
+<polygon points="1160.24,764.43 1150.24,760.93 1150.24,767.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; TaskDefinition::first-run-task-definition</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,688.43 1052.88,688.43L1120.45,688.43" fill="none" stroke="#707070"></path>
+<polygon points="1130.45,688.43 1120.45,684.93 1120.45,691.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 1</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,392.43 1052.88,392.43L1075.54,392.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,392.43 1075.54,388.93 1075.54,395.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 2</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,466.43 1052.88,466.43L1075.54,466.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,466.43 1075.54,462.93 1075.54,469.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; SecurityGroup::sg::ECS cluster - VPC::api-1918</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,838.43 1052.88,838.43L1085.31,838.43" fill="none" stroke="#707070"></path>
+<polygon points="1095.31,838.43 1085.31,834.93 1085.31,841.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Service::api -&gt; TargetGroup::EC2Co-Defau-MMUISWY3DEAQ</title>
+<path d="M917.97,609.48L1018.88,609.48C1035.88,609.48 1035.88,540.43 1052.88,540.43L1052.88,540.43" fill="none" stroke="#707070"></path>
+<polygon points="1062.88,540.43 1052.88,536.93 1052.88,543.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>TaskDefinition::first-run-task-definition -&gt; Role::ecsTaskExecutionRole</title>
+<path d="M1312.7,688.43L1380.27,688.43L1432.21,688.43L1458.89,688.43" fill="none" stroke="#707070"></path>
+<polygon points="1468.89,688.43 1458.89,684.93 1458.89,691.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Listener::listener::EC2Co-EcsEl-GK4BG406T8NP::HTTP::80 -&gt; LoadBalancer::EC2Co-EcsEl-GK4BG406T8NP</title>
+<path d="M640.59,541.92L648.58,541.92C665.58,541.92 665.58,496 682.58,496L682.58,496" fill="none" stroke="#707070"></path>
+<polygon points="692.58,496 682.58,492.5 682.58,499.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Listener::listener::EC2Co-EcsEl-GK4BG406T8NP::HTTP::80 -&gt; TargetGroup::EC2Co-Defau-MMUISWY3DEAQ</title>
+<path d="M640.59,541.92L648.58,541.92C670.58,541.92 670.58,541.18 692.58,541.18L1018.88,541.18C1035.88,541.18 1035.88,540.43 1052.88,540.43L1052.88,540.43" fill="none" stroke="#707070"></path>
+<polygon points="1062.88,540.43 1052.88,536.93 1052.88,543.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>LoadBalancer::EC2Co-EcsEl-GK4BG406T8NP -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 1</title>
+<path d="M1018.88,496L1018.88,496C1035.88,496 1035.88,392.43 1052.88,392.43L1075.54,392.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,392.43 1075.54,388.93 1075.54,395.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>LoadBalancer::EC2Co-EcsEl-GK4BG406T8NP -&gt; Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 2</title>
+<path d="M1018.88,496L1018.88,496C1035.88,496 1035.88,466.43 1052.88,466.43L1075.54,466.43" fill="none" stroke="#707070"></path>
+<polygon points="1085.54,466.43 1075.54,462.93 1075.54,469.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>LoadBalancer::EC2Co-EcsEl-GK4BG406T8NP -&gt; SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C</title>
+<path d="M1018.88,496L1018.88,496C1035.88,496 1035.88,318.43 1052.88,318.43L1071.09,318.43" fill="none" stroke="#707070"></path>
+<polygon points="1081.09,318.43 1071.09,314.93 1071.09,321.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>TargetGroup::EC2Co-Defau-MMUISWY3DEAQ -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1380.27,540.43L1380.27,540.43C1406.24,540.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>TargetGroup::tg-cluste-api-2 -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M648.58,627.92L648.58,627.92C670.58,627.92 670.58,706.73 692.58,706.73L1018.88,706.73C1040.88,706.73 1040.88,726.43 1062.88,726.43L1380.27,726.43C1406.24,726.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="arrow"><title>TargetGroup::tg2 -&gt; Vpc::ECS cluster - VPC</title>
+<path d="M1380.27,614.43L1380.27,614.43C1406.24,614.43 1406.24,466.8 1432.21,466.8L1474.46,466.8" fill="none" stroke="#707070"></path>
+<polygon points="1484.46,466.8 1474.46,463.3 1474.46,470.3" fill="#707070"></polygon></g>
+<g class="box"><title>Application::AppECS-cluster-api</title>
+<rect x="382.32" y="673.92" width="215.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="394.32" y="695.92" font-size="16" font-weight="bold" fill="#707070">CodeDeploy::Application</text>
+<text x="394.32" y="717.92" font-size="16" font-weight="normal" fill="#383838">AppECS-cluster-api</text></g>
+<g class="box"><title>DeploymentConfig::my-deployment-config</title>
+<rect x="8.48" y="707.52" width="270.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="20.48" y="729.52" font-size="16" font-weight="bold" fill="#707070">CodeDeploy::DeploymentConfig</text>
+<text x="20.48" y="751.52" font-size="16" font-weight="normal" fill="#383838">my-deployment-config</text></g>
+<g class="box"><title>DeploymentGroup::AppECS-cluster-api::DgpECS-cluster-api</title>
+<rect x="0" y="633.52" width="287.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="655.52" font-size="16" font-weight="bold" fill="#707070">CodeDeploy::DeploymentGroup</text>
+<text x="12" y="677.52" font-size="16" font-weight="normal" fill="#383838">AppECS-cluster-api::DgpECS-clust...</text></g>
+<g class="box"><title>InternetGateway::ECS cluster - InternetGateway</title>
+<rect x="1442.21" y="43.1" width="240.08" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1454.21" y="65.1" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="1454.21" y="87.1" font-size="16" font-weight="normal" fill="#383838">ECS cluster - InternetGateway</text></g>
+<g class="box"><title>InternetGatewayAttachment::ig-attach::ECS cluster - InternetGateway::ECS cluster - VPC</title>
+<rect x="1082.45" y="68.43" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1094.45" y="90.43" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="1094.45" y="112.43" font-size="16" font-weight="normal" fill="#383838">ig-attach::ECS cluster - Interne...</text></g>
+<g class="box"><title>Route::ECS cluster - VPC::ECS cluster - RouteTable::igw::0.0.0.0/0</title>
+<rect x="719.7" y="24" width="272.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="731.7" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="731.7" y="68" font-size="16" font-weight="normal" fill="#383838">ECS cluster - VPC::ECS cluster -...</text></g>
+<g class="box"><title>RouteTable::ECS cluster - VPC::ECS cluster - RouteTable</title>
+<rect x="1085.54" y="142.43" width="272.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1097.54" y="164.43" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="1097.54" y="186.43" font-size="16" font-weight="normal" fill="#383838">ECS cluster - VPC::ECS cluster -...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 1</title>
+<rect x="717.47" y="172" width="276.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="729.47" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="729.47" y="216" font-size="16" font-weight="normal" fill="#383838">rt-assoc::ECS cluster - VPC::ECS...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::ECS cluster - VPC::ECS cluster - RouteTable::ECS cluster - VPC::ECS cluster - Public Subnet 2</title>
+<rect x="717.47" y="246" width="276.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="729.47" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="729.47" y="290" font-size="16" font-weight="normal" fill="#383838">rt-assoc::ECS cluster - VPC::ECS...</text></g>
+<g class="box"><title>SecurityGroup::sg::ECS cluster - VPC::api-1918</title>
+<rect x="1095.31" y="810.43" width="252.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1107.31" y="832.43" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1107.31" y="854.43" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::api-1918</text></g>
+<g class="box"><title>SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C</title>
+<rect x="1081.09" y="290.43" width="280.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1093.09" y="312.43" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1093.09" y="334.43" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::EC2Contai...</text></g>
+<g class="box"><title>SecurityGroup::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM</title>
+<rect x="1081.09" y="216.43" width="280.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1093.09" y="238.43" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1093.09" y="260.43" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::EC2Contai...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::api-1918-rule-ingress-tcp-80</title>
+<rect x="720.13" y="813.7" width="271.2" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="732.13" y="835.7" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="732.13" y="857.7" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::api-1918-...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-AlbSecurityGroup-1IB1H9AA9Q89C-rule-ingress-tcp-80</title>
+<rect x="715.24" y="394" width="280.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="727.24" y="416" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="727.24" y="438" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::EC2Contai...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM-rule-ingress-tcp-1-65535</title>
+<rect x="715.24" y="320" width="280.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="727.24" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="727.24" y="364" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::EC2Contai...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::ECS cluster - VPC::EC2ContainerService-cluster-EcsSecurityGroup-8PVOS9BE4BIM-rule-ingress-tcp-80</title>
+<rect x="715.24" y="98" width="280.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="727.24" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="727.24" y="142" font-size="16" font-weight="normal" fill="#383838">sg::ECS cluster - VPC::EC2Contai...</text></g>
+<g class="box"><title>Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 1</title>
+<rect x="1085.54" y="364.43" width="272.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1097.54" y="386.43" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1097.54" y="408.43" font-size="16" font-weight="normal" fill="#383838">ECS cluster - VPC::ECS cluster -...</text></g>
+<g class="box"><title>Subnet::ECS cluster - VPC::ECS cluster - Public Subnet 2</title>
+<rect x="1085.54" y="438.43" width="272.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1097.54" y="460.43" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1097.54" y="482.43" font-size="16" font-weight="normal" fill="#383838">ECS cluster - VPC::ECS cluster -...</text></g>
+<g class="box"><title>Vpc::ECS cluster - VPC</title>
+<rect x="1484.46" y="438.8" width="155.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1496.46" y="460.8" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1496.46" y="482.8" font-size="16" font-weight="normal" fill="#383838">ECS cluster - VPC</text></g>
+<g class="box"><title>Cluster::cluster</title>
+<rect x="1160.24" y="736.43" width="122.67" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1172.24" y="758.43" font-size="16" font-weight="bold" fill="#707070">ECS::Cluster</text>
+<text x="1172.24" y="780.43" font-size="16" font-weight="normal" fill="#383838">cluster</text></g>
+<g class="box"><title>Service::api</title>
+<rect x="793.49" y="581.48" width="124.48" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="805.49" y="603.48" font-size="16" font-weight="bold" fill="#707070">ECS::Service</text>
+<text x="805.49" y="625.48" font-size="16" font-weight="normal" fill="#383838">api</text></g>
+<g class="box"><title>TaskDefinition::first-run-task-definition</title>
+<rect x="1130.45" y="660.43" width="182.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1142.45" y="682.43" font-size="16" font-weight="bold" fill="#707070">ECS::TaskDefinition</text>
+<text x="1142.45" y="704.43" font-size="16" font-weight="normal" fill="#383838">first-run-task-definition</text></g>
+<g class="box"><title>Listener::listener::EC2Co-EcsEl-GK4BG406T8NP::HTTP::80</title>
+<rect x="339.17" y="513.92" width="301.42" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="351.17" y="535.92" font-size="16" font-weight="bold" fill="#707070">ElasticLoadBalancingV2::Listener</text>
+<text x="351.17" y="557.92" font-size="16" font-weight="normal" fill="#383838">listener::EC2Co-EcsEl-GK4BG406T8...</text></g>
+<g class="box"><title>LoadBalancer::EC2Co-EcsEl-GK4BG406T8NP</title>
+<rect x="692.58" y="468" width="326.3" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="704.58" y="490" font-size="16" font-weight="bold" fill="#707070">ElasticLoadBalancingV2::LoadBalancer</text>
+<text x="704.58" y="512" font-size="16" font-weight="normal" fill="#383838">EC2Co-EcsEl-GK4BG406T8NP</text></g>
+<g class="box"><title>TargetGroup::EC2Co-Defau-MMUISWY3DEAQ</title>
+<rect x="1062.88" y="512.43" width="317.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1074.88" y="534.43" font-size="16" font-weight="bold" fill="#707070">ElasticLoadBalancingV2::TargetGroup</text>
+<text x="1074.88" y="556.43" font-size="16" font-weight="normal" fill="#383838">EC2Co-Defau-MMUISWY3DEAQ</text></g>
+<g class="box"><title>TargetGroup::tg-cluste-api-2</title>
+<rect x="331.18" y="599.92" width="317.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="343.18" y="621.92" font-size="16" font-weight="bold" fill="#707070">ElasticLoadBalancingV2::TargetGroup</text>
+<text x="343.18" y="643.92" font-size="16" font-weight="normal" fill="#383838">tg-cluste-api-2</text></g>
+<g class="box"><title>TargetGroup::tg2</title>
+<rect x="1062.88" y="586.43" width="317.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1074.88" y="608.43" font-size="16" font-weight="bold" fill="#707070">ElasticLoadBalancingV2::TargetGroup</text>
+<text x="1074.88" y="630.43" font-size="16" font-weight="normal" fill="#383838">tg2</text></g>
+<g class="box"><title>Role::ecsTaskExecutionRole</title>
+<rect x="1468.89" y="660.43" width="186.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1480.89" y="682.43" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="1480.89" y="704.43" font-size="16" font-weight="normal" fill="#383838">ecsTaskExecutionRole</text></g>
+<g class="box"><title>Role::roleECSCodeDeploy</title>
+<rect x="404.08" y="747.92" width="171.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="416.08" y="769.92" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="416.08" y="791.92" font-size="16" font-weight="normal" fill="#383838">roleECSCodeDeploy</text></g></svg>

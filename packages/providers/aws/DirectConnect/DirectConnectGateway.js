@@ -1,27 +1,26 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 // TODO ownerAccount managedByOther
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ directConnectGatewayId }) => {
     assert(directConnectGatewayId);
   }),
-  pick(["directConnectGatewayId"]),
-]);
+  pick(["directConnectGatewayId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectGateway = () => ({
+export const DirectConnectGateway = () => ({
   type: "Gateway",
   package: "direct-connect",
   client: "DirectConnect",
@@ -34,26 +33,26 @@ exports.DirectConnectGateway = () => ({
     "directConnectGatewayArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("directConnectGatewayName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("directConnectGatewayName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("directConnectGatewayId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["DirectConnectClientException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#describeDirectConnectGateways-property
@@ -71,20 +70,20 @@ exports.DirectConnectGateway = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createDirectConnectGateway-property
   create: {
     method: "createDirectConnectGateway",
-    pickCreated: ({ payload }) => pipe([get("directConnectGateway")]),
-    isInstanceUp: pipe([eq(get("directConnectGatewayState"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("directConnectGateway")),
+    isInstanceUp: pipe(eq(get("directConnectGatewayState"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateDirectConnectGateway-property
   update: {
     method: "updateDirectConnectGateway",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteDirectConnectGateway-property
   destroy: {
     method: "deleteDirectConnectGateway",
     pickId,
-    isInstanceDown: pipe([eq(get("directConnectGatewayState"), "deleted")]),
+    isInstanceDown: pipe(eq(get("directConnectGatewayState"), "deleted")),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -93,5 +92,5 @@ exports.DirectConnectGateway = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

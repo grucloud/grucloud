@@ -1,65 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
-  Tagger,
-  //assignTags,
-} = require("./StorageGatewayCommon");
+import { Tagger } from "./StorageGatewayCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("PoolARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PoolARN }) => {
     assert(PoolARN);
   }),
-  pick(["PoolARN"]),
-]);
+  pick(["PoolARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
-exports.StorageGatewayTapePool = () => ({
+export const StorageGatewayTapePool = () => ({
   type: "TapePool",
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},
   omitProperties: ["PoolARN", "PoolStatus", "RetentionLockTimeInDays"],
   inferName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PoolARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidGatewayRequestException",
@@ -68,12 +64,12 @@ exports.StorageGatewayTapePool = () => ({
   getById: {
     method: "listTapePools",
     getField: "PoolInfos",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolARN }) => {
         assert(PoolARN);
       }),
-      ({ PoolARN }) => ({ PoolARNs: [PoolARN] }),
-    ]),
+      ({ PoolARN }) => ({ PoolARNs: [PoolARN] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#listTapePools-property
@@ -85,7 +81,7 @@ exports.StorageGatewayTapePool = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#createTapePool-property
   create: {
     method: "createTapePool",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // TODO update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#deleteTapePool-property
@@ -94,10 +90,12 @@ exports.StorageGatewayTapePool = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -105,10 +103,10 @@ exports.StorageGatewayTapePool = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./GlobalAcceleratorSpec");
+export { default } from "./GlobalAcceleratorSpec.js";

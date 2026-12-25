@@ -1,59 +1,59 @@
-const assert = require("assert");
-const {
-  get,
-  pipe,
-  map,
+import assert from "node:assert";
+import {
+  all,
+  and,
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  differenceWith,
   eq,
-  or,
-  tap,
-  pick,
   filter,
+  find,
+  first,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
   not,
   omit,
-  fork,
-  switchCase,
-  assign,
-} = require("rubico");
-const {
-  identity,
-  find,
-  defaultsDeep,
-  isEmpty,
-  append,
+  or,
+  pick,
+  pipe,
   prepend,
-  first,
+  switchCase,
+  tap,
   unless,
-  differenceWith,
-  callProp,
-  last,
   when,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EC2SecurityGroup" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EC2SecurityGroup" });
 
-const { hasKeyInTags, findEksCluster } = require("../AwsCommon");
+import { hasKeyInTags, findEksCluster } from "../AwsCommon.js";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const {
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import {
   buildTags,
   revokeSecurityGroupIngress,
   destroyNetworkInterfaces,
   arnFromId,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { addIcmpPorts } = require("./EC2SecurityGroupRule");
+import { addIcmpPorts } from "./EC2SecurityGroupRule.js";
 
-const {
+import {
   tagResource,
   untagResource,
   findDefaultWithVpcDependency,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(live.GroupName);
@@ -65,41 +65,39 @@ const findName =
         group: "EC2",
         providerName: config.providerName,
       }),
-      tap((vpc) => {
-        //assert(vpc);
-      }),
+
       get("name", live.VpcId),
       tap((vpcName) => {
         assert(vpcName);
       }),
       append("::"),
       append(live.GroupName),
-      prepend("sg::"),
-    ])();
+      prepend("sg::")
+    )();
 
 const findId = () => get("GroupId");
 
 const cannotBeDeleted = () =>
-  pipe([
-    or([
-      eq(get("GroupName"), "default"),
+  pipe(
+    or(
+      eq(get("GroupName"), "default")
       //pipe([get("Tags"), find(eq(get("Key"), "aws:eks:cluster-name"))]),
-    ]),
-  ]);
+    )
+  );
 
 const managedByOther = ({ lives, config }) =>
-  or([
-    pipe([
+  or(
+    pipe(
       get("Description"),
-      callProp("startsWith", "AWS created security group"),
-    ]), // Directory Service
-    pipe([get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")]), // CloudHSM
-    pipe([get("GroupName"), callProp("startsWith", "aws-cloud9-")]), // Cloud9
+      callProp("startsWith", "AWS created security group")
+    ), // Directory Service
+    pipe(get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")), // CloudHSM
+    pipe(get("GroupName"), callProp("startsWith", "aws-cloud9-")), // Cloud9
     // WorkSpaces
-    pipe([
+    pipe(
       get("Description"),
-      callProp("startsWith", "Amazon WorkSpaces Security Group"),
-    ]),
+      callProp("startsWith", "Amazon WorkSpaces Security Group")
+    ),
     hasKeyInTags({
       key: "aws:eks:cluster-name",
     }),
@@ -112,29 +110,29 @@ const managedByOther = ({ lives, config }) =>
     hasKeyInTags({
       key: "elasticbeanstalk:",
     }),
-    cannotBeDeleted({ lives, config }),
-  ]);
+    cannotBeDeleted({ lives, config })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupId }) => {
     assert(GroupId);
   }),
-  pick(["GroupId"]),
-]);
+  pick(["GroupId"])
+);
 
 const assignArn = ({ config }) =>
   assign({
-    Arn: pipe([
+    Arn: pipe(
       get("GroupId"),
       prepend("security-group/"),
-      arnFromId({ service: "ec2", config }),
-    ]),
+      arnFromId({ service: "ec2", config })
+    ),
   });
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      IpPermissions: pipe([
+      IpPermissions: pipe(
         get("IpPermissions"),
         callProp(
           "sort",
@@ -145,11 +143,11 @@ const decorate = ({ config }) =>
             `${FromPortA}${IpProtocolA}`.localeCompare(
               `${FromPortB}${IpProtocolB}`
             )
-        ),
-      ]),
+        )
+      ),
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // const findNamespace = (param) =>
 //   pipe([
@@ -169,18 +167,12 @@ const decorate = ({ config }) =>
 //     }),
 //   ])();
 
-const extractGroupName = pipe([callProp("split", "::"), last]);
-
-const ipPermissionsEquals = (a, b) =>
-  a.FromPort === b.FromPort &&
-  a.ToPort === b.ToPort &&
-  a.IpProtocol &&
-  b.IpProtocol;
+const extractGroupName = pipe(callProp("split", "::"), last);
 
 const revokePermissionDelete =
   ({ types, method, endpoint }) =>
   ({ target, live, liveIn }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(types);
         assert(target);
@@ -190,52 +182,57 @@ const revokePermissionDelete =
         assert(method);
       }),
       () => target[types],
-      differenceWith(ipPermissionsEquals, live[types]),
+      differenceWith(
+        (a, b) =>
+          and(
+            eq(a.FromPort, b.FromPort),
+            eq(a.ToPort, b.ToPort),
+            () => a.IpProtocol,
+            () => b.IpProtocol
+          )(),
+        live[types]
+      ),
       unless(
         isEmpty,
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
-          (IpPermissions) =>
-            endpoint()[method]({
-              GroupId: liveIn.GroupId,
-              IpPermissions,
-            }),
-        ])
-      ),
-    ])();
+        pipe((IpPermissions) =>
+          endpoint()[method]({
+            GroupId: liveIn.GroupId,
+            IpPermissions,
+          })
+        )
+      )
+    )();
 
 const revokeIngressRules =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`revokeIngressRules`);
       }),
       () => live,
       get("IpPermissions"),
-      filter(pipe([get("UserIdGroupPairs"), not(isEmpty)])),
+      filter(pipe(get("UserIdGroupPairs"), not(isEmpty))),
       map(
-        pipe([
+        pipe(
           omit(["IpRanges", "Ipv6Ranges", "PrefixListIds"]),
           (ipPermission) => ({
             GroupId: live.GroupId,
             IpPermissions: [ipPermission],
           }),
-          revokeSecurityGroupIngress({ endpoint }),
-        ])
-      ),
-    ])();
+          revokeSecurityGroupIngress({ endpoint })
+        )
+      )
+    )();
 
-const sortByFromPort = pipe([
-  callProp("sort", (a, b) => a.FromPort - b.FromPort),
-]);
+const sortByFromPort = pipe(
+  callProp("sort", (a, b) => a.FromPort - b.FromPort)
+);
 
 const getIpPermissions =
   ({ type, targetResources, lives, config }) =>
   ({ GroupName, VpcId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(type);
         assert(targetResources);
@@ -248,61 +245,61 @@ const getIpPermissions =
       tap((params) => {
         assert(Array.isArray(targetResources));
       }),
-      filter(eq(get("type"), type)),
       filter(
-        eq(
-          ({ dependencies }) =>
-            pipe([
-              dependencies,
-              get("securityGroup.name"),
-              callProp("split", "::"),
-              ([sg, vpcName]) =>
-                pipe([
-                  () => vpcName,
-                  lives.getByName({
-                    type: "Vpc",
-                    group: "EC2",
-                    providerName: config.providerName,
-                  }),
-                  get("id"),
-                ])(),
-              tap((vpcName) => {
-                assert(vpcName);
-              }),
-            ])(),
-          VpcId
-        )
-      ),
-      filter(
-        eq(
-          ({ dependencies }) =>
-            pipe([
-              dependencies,
-              get("securityGroup.name"),
-              callProp("split", "::"),
-              last,
-            ])(),
-          GroupName
+        and(
+          eq(get("type"), type),
+          eq(
+            ({ dependencies }) =>
+              pipe(
+                dependencies,
+                get("securityGroup.name"),
+                callProp("split", "::"),
+                ([sg, vpcName]) =>
+                  pipe(
+                    () => vpcName,
+                    lives.getByName({
+                      type: "Vpc",
+                      group: "EC2",
+                      providerName: config.providerName,
+                    }),
+                    get("id")
+                  )(),
+                tap((vpcName) => {
+                  assert(vpcName);
+                })
+              )(),
+            VpcId
+          ),
+          eq(
+            ({ dependencies }) =>
+              pipe(
+                dependencies,
+                get("securityGroup.name"),
+                callProp("split", "::"),
+                last
+              )(),
+            GroupName
+          )
         )
       ),
       map(({ properties }) =>
-        pipe([() => properties({}), addIcmpPorts, omit(["UserIdGroupPairs"])])()
+        pipe(() => ({}), properties, addIcmpPorts, omit(["UserIdGroupPairs"]))()
       ),
-      sortByFromPort,
-    ])();
+      sortByFromPort
+    )();
 
-const filterPermissions = pipe([
+const filterPermissions = pipe(
   map(
-    pipe([
+    pipe(
       omitIfEmpty(["PrefixListIds", "Ipv6Ranges", "IpRanges"]),
-      omit(["UserIdGroupPairs"]),
-    ])
+      omit(["UserIdGroupPairs"])
+    )
   ),
-  sortByFromPort,
-]);
+  sortByFromPort
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2SecurityGroup = ({ compare }) => ({
+export const EC2SecurityGroup = ({ compare }) => ({
   type: "SecurityGroup",
   package: "ec2",
   client: "EC2",
@@ -311,26 +308,32 @@ exports.EC2SecurityGroup = ({ compare }) => ({
   inferName:
     ({ resourceName, properties, dependenciesSpec: { vpc } }) =>
     ({ GroupName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
         }),
         () => resourceName,
         when(
           isEmpty,
-          pipe([
+          pipe(
             () => "sg::",
             when(() => vpc, append(`${vpc}::`)),
-            switchCase([() => GroupName, append(GroupName), append("default")]),
-          ])
-        ),
-      ])(),
+            append(
+              switchCase(
+                () => GroupName,
+                () => GroupName,
+                "default"
+              )()
+            )
+          )
+        )
+      )(),
   findName,
   findId,
   findDefault: findDefaultWithVpcDependency,
   compare: compare({
     filterTarget: ({ lives, config, targetResources }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(targetResources);
           assert(lives);
@@ -348,21 +351,18 @@ exports.EC2SecurityGroup = ({ compare }) => ({
             lives,
             config,
           }),
-        }),
-      ]),
+        })
+      ),
     filterLive: () =>
-      pipe([
+      pipe(
         assign({
-          IpPermissions: pipe([get("IpPermissions"), filterPermissions]),
-          IpPermissionsEgress: pipe([
+          IpPermissions: pipe(get("IpPermissions"), filterPermissions),
+          IpPermissionsEgress: pipe(
             get("IpPermissionsEgress"),
             filterPermissions,
             filter(
-              pipe([
-                tap((params) => {
-                  assert(true);
-                }),
-                not(eq(get("IpProtocol"), "-1")),
+              pipe(
+                not(eq(get("IpProtocol"), "-1"))
                 // assign({
                 //   IpRanges: pipe([
                 //     get("IpRanges"),
@@ -376,12 +376,12 @@ exports.EC2SecurityGroup = ({ compare }) => ({
                 //     IpRanges: [{ CidrIp: "0.0.0.0/0" }],
                 //     ToPort: undefined,
                 //   }),
-              ])
-            ),
-          ]),
-        }),
-      ]),
-    filterAll: () => pipe([omit(["Arn", "VpcId", "OwnerId", "GroupId"])]),
+              )
+            )
+          ),
+        })
+      ),
+    filterAll: () => pipe(omit(["Arn", "VpcId", "OwnerId", "GroupId"])),
   }),
   filterLive: () => pick(["GroupName", "Description"]),
   dependencies: {
@@ -397,18 +397,18 @@ exports.EC2SecurityGroup = ({ compare }) => ({
       group: "EKS",
       ignoreOnDestroy: true,
       dependencyId: ({ lives, config }) =>
-        pipe([findEksCluster({ config, lives }), get("id")]),
+        pipe(findEksCluster({ config, lives }), get("id")),
     },
   },
   addCode: ({ resource, lives }) =>
-    pipe([
+    pipe(
       () => resource,
       get("dependencies"),
       find(eq(get("type"), "Cluster")),
       get("ids"),
       first,
       unless(isEmpty, (id) =>
-        pipe([
+        pipe(
           () => lives,
           find(eq(get("id"), id)),
           get("name"),
@@ -417,23 +417,23 @@ exports.EC2SecurityGroup = ({ compare }) => ({
           }),
           (name) => `
                 filterLives: ({ resources }) =>
-                  pipe([
+                  pipe(
                     () => resources,
                     find(
-                      pipe([
+                      pipe(
                         get("live.Tags"),
                         find(
-                          and([
+                          and(
                             eq(get("Key"), "aws:eks:cluster-name"),
-                            eq(get("Value"), "${name}"),
-                          ])
-                        ),
-                      ])
-                    ),
-                  ])(),`,
-        ])()
-      ),
-    ])(),
+                            eq(get("Value"), "${name}")
+                          )
+                        )
+                      )
+                    )
+                  )(),`
+        )()
+      )
+    )(),
   ignoreErrorCodes: ["InvalidGroup.NotFound"],
   cannotBeDeleted,
   isDefault: cannotBeDeleted,
@@ -454,42 +454,42 @@ exports.EC2SecurityGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createSecurityGroup-property
   create: {
     method: "createSecurityGroup",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   update:
     ({ endpoint }) =>
-    async ({ diff }) =>
-      pipe([
+    ({ diff }) =>
+      pipe(
         () => diff,
-        fork({
-          ingress: pipe([
+        all({
+          ingress: pipe(
             revokePermissionDelete({
               endpoint,
               types: "IpPermissions",
               method: "revokeSecurityGroupIngress",
-            }),
-          ]),
-          egress: pipe([
+            })
+          ),
+          egress: pipe(
             revokePermissionDelete({
               endpoint,
               types: "IpPermissionsEgress",
               method: "revokeSecurityGroupEgress",
-            }),
-          ]),
-        }),
-      ])(),
+            })
+          ),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteSecurityGroup-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           tap(revokeIngressRules({ endpoint })),
           ({ GroupId }) => ({
             Name: "group-id",
             Values: [GroupId],
           }),
-          destroyNetworkInterfaces({ endpoint }),
-        ])
+          destroyNetworkInterfaces({ endpoint })
+        )
       ),
     pickId,
     method: "deleteSecurityGroup",
@@ -497,26 +497,26 @@ exports.EC2SecurityGroup = ({ compare }) => ({
   getByName:
     ({ endpoint, getList }) =>
     ({ name, resolvedDependencies, config }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(config);
           assert(getList);
           assert(resolvedDependencies);
         }),
-        fork({
-          groupName: pipe([() => name, extractGroupName]),
-          vpcId: pipe([
+        all({
+          groupName: pipe(() => name, extractGroupName),
+          vpcId: pipe(
             () => resolvedDependencies,
-            switchCase([
+            switchCase(
               get("vpc"),
               get("vpc.live.VpcId"),
               get("securityGroup"),
               get("securityGroup.live.VpcId"),
               () => {
                 assert(false, "SecurityGroup getByName, dependency error");
-              },
-            ]),
-          ]),
+              }
+            )
+          ),
         }),
         tap(({ vpcId, groupName }) => {
           assert(vpcId);
@@ -540,8 +540,8 @@ exports.EC2SecurityGroup = ({ compare }) => ({
         unless(isEmpty, decorate({ config })),
         tap((securityGroup) => {
           logger.debug(`getByName ${name}: ${JSON.stringify(securityGroup)}`);
-        }),
-      ])(),
+        })
+      )(),
   tagger: ({ config }) => ({
     tagResource,
     untagResource,
@@ -553,7 +553,7 @@ exports.EC2SecurityGroup = ({ compare }) => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
       }),
@@ -568,6 +568,6 @@ exports.EC2SecurityGroup = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

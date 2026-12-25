@@ -1,33 +1,31 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
   assign,
+  callProp,
+  defaultsDeep,
+  find,
+  get,
+  identity,
+  includes,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
   reduce,
   switchCase,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  identity,
-  find,
+  tap,
   unless,
-  isEmpty,
-  callProp,
-  includes,
   when,
-  append,
-} = require("rubico/x");
-const { camelCase } = require("change-case");
+} from "riocuru";
+import { camelCase } from "@grucloud/change-case";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./PipesCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./PipesCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const sourceDependencies = [
   { type: "Stream", group: "Kinesis", arnKey: "StreamARN" },
@@ -70,7 +68,7 @@ const targetDependencies = [
 ];
 
 const findArnKeyFromName = (name) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(name);
     }),
@@ -79,69 +77,64 @@ const findArnKeyFromName = (name) =>
       ...targetDependencies,
       ...enrichmentDependencies,
     ],
-    find(({ type, group }) =>
-      pipe([() => name, includes(`${group}${type}`)])()
-    ),
+    find(({ type, group }) => pipe(() => name, includes(`${group}${type}`))()),
     get("arnKey"),
     tap((arnKey) => {
       assert(arnKey);
-    }),
-  ])();
+    })
+  )();
 
 // side : Target  or Source
 const buildDependencies = ({ side, sourceTargetDependencies }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     () => sourceTargetDependencies,
     reduce(
       (acc, { type, group }) =>
-        pipe([
+        pipe(
           () => ({
             [`${camelCase(side)}${group}${type}`]: {
               type,
               group,
-              dependencyId: () => pipe([get(side)]),
+              dependencyId: () => pipe(get(side)),
             },
           }),
-          (dep) => ({ ...acc, ...dep }),
-        ])(),
+          (dep) => ({ ...acc, ...dep })
+        )(),
       {}
-    ),
-  ])();
+    )
+  )();
 
 const findSourceTargetDeps = ({ side, optional }) =>
-  pipe([
+  pipe(
     Object.entries,
     find(([name, dep]) => name.startsWith(side)),
     tap.if(
-      () => !optional,
+      not(() => optional),
       ([name, dep]) => {
         assert(name);
         assert(dep);
       }
     ),
-    unless(isEmpty, ([name, dep]) => getField(dep, findArnKeyFromName(name))),
-  ]);
+    unless(isEmpty, ([name, dep]) => getField(dep, findArnKeyFromName(name)))
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -149,58 +142,58 @@ const decorate = ({ endpoint, config }) =>
     JSON.parse,
     omitIfEmpty(["TargetParameters", "EnrichmentParameters"]),
     assign({
-      SourceParameters: pipe([
+      SourceParameters: pipe(
         get("SourceParameters"),
         when(
           get("FilterCriteria"),
           assign({
-            FilterCriteria: pipe([
+            FilterCriteria: pipe(
               get("FilterCriteria"),
               assign({
-                Filters: pipe([
+                Filters: pipe(
                   get("Filters"),
                   map(
                     assign({
-                      Pattern: pipe([get("Pattern"), JSON.parse]),
+                      Pattern: pipe(get("Pattern"), JSON.parse),
                     })
-                  ),
-                ]),
-              }),
-            ]),
+                  )
+                ),
+              })
+            ),
           })
-        ),
-      ]),
-    }),
-  ]);
+        )
+      ),
+    })
+  );
 
-const payloadStringify = pipe([
+const payloadStringify = pipe(
   assign({
-    SourceParameters: pipe([
+    SourceParameters: pipe(
       get("SourceParameters"),
       when(
         get("FilterCriteria"),
         assign({
-          FilterCriteria: pipe([
+          FilterCriteria: pipe(
             get("FilterCriteria"),
             assign({
-              Filters: pipe([
+              Filters: pipe(
                 get("Filters"),
                 map(
                   assign({
-                    Pattern: pipe([get("Pattern"), JSON.stringify]),
+                    Pattern: pipe(get("Pattern"), JSON.stringify),
                   })
-                ),
-              ]),
-            }),
-          ]),
+                )
+              ),
+            })
+          ),
         })
-      ),
-    ]),
-  }),
-]);
+      )
+    ),
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html
-exports.PipesPipe = () => ({
+export const PipesPipe = () => ({
   type: "Pipe",
   package: "pipes",
   client: "Pipes",
@@ -218,51 +211,51 @@ exports.PipesPipe = () => ({
     "Enrichment",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     sourceDynamoDB: {
       type: "Table",
       group: "DynamoDB",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Source"),
           callProp("split", "/"),
           callProp("slice", 0, -2),
-          callProp("join", "/"),
-        ]),
+          callProp("join", "/")
+        ),
     },
     sqsQueueDeadLetter: {
       type: "Queue",
       group: "SQS",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("SourceParameters.DynamoDBStreamParameters.DeadLetterConfig.Arn"),
-        ]),
+        pipe(
+          get("SourceParameters.DynamoDBStreamParameters.DeadLetterConfig.Arn")
+        ),
     },
     ...buildDependencies({
       side: "Source",
@@ -276,17 +269,15 @@ exports.PipesPipe = () => ({
       type: "LogGroup",
       group: "CloudWatchLogs",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Target"),
-          tap((params) => {
-            assert(true);
-          }),
-          switchCase([
+
+          switchCase(
             callProp("startsWith", "arn:aws:logs"),
             callProp("replace", ":*", ""),
-            () => undefined,
-          ]),
-        ]),
+            undefined
+          )
+        ),
     },
     ...buildDependencies({
       side: "Target",
@@ -294,35 +285,35 @@ exports.PipesPipe = () => ({
     }),
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        SourceParameters: pipe([
+        SourceParameters: pipe(
           get("SourceParameters"),
           when(
             get("DynamoDBStreamParameters"),
             assign({
-              DynamoDBStreamParameters: pipe([
+              DynamoDBStreamParameters: pipe(
                 get("DynamoDBStreamParameters"),
                 when(
                   get("DeadLetterConfig"),
                   assign({
-                    DeadLetterConfig: pipe([
+                    DeadLetterConfig: pipe(
                       get("DeadLetterConfig"),
                       assign({
-                        Arn: pipe([
+                        Arn: pipe(
                           get("Arn"),
-                          replaceAccountAndRegion({ lives, providerConfig }),
-                        ]),
-                      }),
-                    ]),
+                          replaceAccountAndRegion({ lives, providerConfig })
+                        ),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html#describePipe-property
   getById: {
@@ -334,19 +325,19 @@ exports.PipesPipe = () => ({
   getList: {
     method: "listPipes",
     getParam: "Pipes",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html#createPipe-property
   create: {
     filterPayload: payloadStringify,
     method: "createPipe",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html#updatePipe-property
   update: {
     method: "updatePipe",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, payloadStringify])(),
+      pipe(() => payload, payloadStringify)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html#deletePipe-property
   destroy: {
@@ -355,10 +346,12 @@ exports.PipesPipe = () => ({
     shouldRetryOnExceptionCodes: ["ConflictException"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -371,7 +364,7 @@ exports.PipesPipe = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
         assert(sourceTargetDeps);
@@ -381,33 +374,25 @@ exports.PipesPipe = () => ({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         RoleArn: getField(iamRole, "Arn"),
       }),
-      switchCase([
-        () => sourceDynamoDB,
-        assign({ Source: () => getField(sourceDynamoDB, "LatestStreamArn") }),
-        assign({
-          Source: pipe([
-            () => sourceTargetDeps,
-            findSourceTargetDeps({ side: "source" }),
-          ]),
-        }),
-      ]),
-      switchCase([
-        () => destinationCloudWatchLogGroup,
-        assign({
-          Target: () => `${getField(destinationCloudWatchLogGroup, "arn")}:*`,
-        }),
-        assign({
-          Target: pipe([
-            () => sourceTargetDeps,
-            findSourceTargetDeps({ side: "target" }),
-          ]),
-        }),
-      ]),
       assign({
-        Enrichment: pipe([
-          () => sourceTargetDeps,
-          findSourceTargetDeps({ side: "enrichment", optional: true }),
-        ]),
+        Source: switchCase(
+          () => sourceDynamoDB,
+          () => getField(sourceDynamoDB, "LatestStreamArn"),
+          pipe(() => sourceTargetDeps, findSourceTargetDeps({ side: "source" }))
+        ),
       }),
-    ])(),
+      assign({
+        Target: switchCase(
+          () => destinationCloudWatchLogGroup,
+          () => `${getField(destinationCloudWatchLogGroup, "arn")}:*`,
+          pipe(() => sourceTargetDeps, findSourceTargetDeps({ side: "target" }))
+        ),
+      }),
+      assign({
+        Enrichment: pipe(
+          () => sourceTargetDeps,
+          findSourceTargetDeps({ side: "enrichment", optional: true })
+        ),
+      })
+    )(),
 });

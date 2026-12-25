@@ -1,20 +1,21 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
+import assert from "node:assert";
+import {
+  all,
   eq,
-  or,
-  get,
+  filterOut,
   flatMap,
-  not,
-  fork,
+  flatten,
+  get,
+  isEmpty,
+  map,
+  or,
+  pipe,
   switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values } = require("rubico/x");
+  tap,
+  values,
+} from "riocuru";
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -22,13 +23,10 @@ const {
   findTypesByDiscriminator,
   getAllProperties,
   isKeyExcluded,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     getAllProperties,
     // fork({
     //   fromAllOf: pipe([
@@ -74,21 +72,18 @@ const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
       swagger,
       parentPath: buildParentPath(key)(parentPath),
       accumulator,
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    })
+  );
 
-exports.buildOmitPropertiesObject = buildOmitPropertiesObject;
+export { buildOmitPropertiesObject };
 
 const buildOmitPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
+  pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
-    switchCase([
+    switchCase(
       isSwaggerObject,
       // array of objects
       buildOmitPropertiesObject({
@@ -98,82 +93,67 @@ const buildOmitPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
         accumulator,
       }),
       // array of simple types
-      pipe([() => []]),
-    ]),
-  ]);
+      pipe(() => [])
+    )
+  );
 
 const buildOmitPropertiesEnum = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
-    fork({
-      fromBase: pipe([
-        pipe([
+  pipe(
+    all({
+      fromBase: pipe(
+        pipe(
           getAllProperties,
           buildOmitProperties({
             swagger,
             parentPath: buildParentPath(key)(parentPath),
             accumulator,
-          }),
-        ]),
-      ]),
-      fromEnums: pipe([
+          })
+        )
+      ),
+      fromEnums: pipe(
         findTypesByDiscriminator({ swagger }),
         flatMap(
-          pipe([
+          pipe(
             getAllProperties,
             buildOmitProperties({
               swagger,
               parentPath: buildParentPath(key)(parentPath),
               accumulator,
-            }),
-          ])
-        ),
-      ]),
+            })
+          )
+        )
+      ),
     }),
-    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums],
-  ]);
+    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums]
+  );
 
 const buildOmitProperties =
   ({ swagger, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(swagger);
       }),
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             isKeyExcluded({ key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // omit ?
-            or([isOmit({ key, obj }) /*, get("x-ms-mutability")*/]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [[...parentPath, key]],
-            ]),
+            or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
+            pipe(() => [[...parentPath, key]]),
             // is Array ?
-            pipe([get("items")]),
+            pipe(get("items")),
             buildOmitPropertiesArray({ key, swagger, parentPath, accumulator }),
             //discriminator
             //TODO
-            pipe([get("discriminator")]),
+            pipe(get("discriminator")),
             buildOmitPropertiesEnum({ key, swagger, parentPath, accumulator }),
             // is Object
             isSwaggerObject,
@@ -183,19 +163,14 @@ const buildOmitProperties =
               parentPath,
               accumulator,
             }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
-          ]),
-        ])(),
+            pipe(() => [])
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
-exports.buildOmitProperties = buildOmitProperties;
+export { buildOmitProperties };

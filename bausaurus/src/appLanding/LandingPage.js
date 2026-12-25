@@ -1,65 +1,76 @@
-import hero from "./Hero";
-import features from "./Features";
-import gettingStarted from "./GettingStarted";
-import gcCommands from "./GcCommands";
+import hero from "./Hero.js";
+import providers from "./Providers.js";
+import commands from "./Commands.js";
+import diagrams from "./Diagrams.js";
+import features from "./Features.js";
+import demo from "./Demo.js";
 
 export default function (context) {
   const { bau, css } = context;
-  const { div, p } = bau.tags;
-  const Hero = hero(context);
-  const Features = features(context);
-  const GettingStarted = gettingStarted(context);
-  const GcCommands = gcCommands(context);
+  const { main } = bau.tags;
 
+  const { Hero } = hero(context);
+  const { Providers } = providers(context);
+  const { Commands } = commands(context);
+  const { Diagrams } = diagrams(context);
+  const { Features } = features(context);
+  const { Demo } = demo(context);
+
+  // What the sections share: a band over the whole width, with its content in
+  // the middle
   const className = css`
-    grid-area: main;
+    --brand: #2f5fbf;
+    --brand-deep: #264e9e;
+    --sky: #f6f8fa;
+    --ink: #1f2937;
+    --ink-soft: #526072;
+    --line: #dfe4ea;
+    color: var(--ink);
+    line-height: 1.55;
+    & * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    > section {
+      padding: clamp(3rem, 6vw, 5.5rem) var(--gutter);
+      scroll-margin-top: 3.5rem;
+    }
+    & :where(h1, h2, h3, p, ul, dl, dd, figure) {
+      margin: 0;
+    }
+    & h2 {
+      font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    & h2 + p {
+      margin-top: 0.9rem;
+      max-width: 62ch;
+      font-size: 1.1rem;
+      color: var(--ink-soft);
+    }
+    & code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    & a:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+    }
   `;
 
-  const featuresContent = [
-    {
-      title: "Features",
-      Content: () => [
-        p("Generate code from live infrastructures."),
-        p("Deploy, destroy, and list resources on various clouds."),
-        p("Stateless."),
-        p("Share and compose infrastructure."),
-      ],
-    },
-    {
-      title: "Benefit",
-      Content: () => [
-        p("Avoid hand-coding your infrastructure."),
-        p("Stop paying for unused resources. Re-deploy them when necessary."),
-        p("Predictable deployment."),
-        p("Create various deployment stages: production, test, etc ..."),
-      ],
-    },
-    {
-      title: "Tech",
-      Content: () => [
-        p(
-          "Use Javascript, a true programming language, no more YAML or Domain Specific language."
-        ),
-        p("Easy to add new resources or new cloud providers."),
-        p("Robust against cloud service provider's API failures."),
-        p("Open Source."),
-      ],
-    },
-  ];
-
-  return function Main({}) {
-    return div(
-      {
-        class: className,
-      },
-      Hero({
-        name: "GruCloud",
-        text: "Infrastructure as Generated Code",
-        tagLine: "Bidirectional Infrastructure as Code Tool",
-      }),
-      Features({ featuresContent }),
-      GettingStarted(),
-      GcCommands()
+  function Main() {
+    return main(
+      { class: className },
+      Hero(),
+      Providers(),
+      Commands(),
+      Diagrams(),
+      Features(),
+      Demo()
     );
-  };
+  }
+
+  return { Main };
 }

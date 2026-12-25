@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("WorkSpacesWeb", async function () {
-  it("BrowserSettings", () =>
-    pipe([
+describe("WorkSpacesWeb", function () {
+  it(
+    "BrowserSettings",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::BrowserSettings",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("IdentityProvider", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "IdentityProvider",
+    pipe(
       // TODO  Invalid Request. The provided identity provider ARN is invalid
       () => ({
         groupType: "WorkSpacesWeb::IdentityProvider",
@@ -31,10 +35,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("NetworkSettings", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "NetworkSettings",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::NetworkSettings",
         livesNotFound: ({ config }) => [
@@ -45,10 +51,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Portal", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Portal",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::Portal",
         livesNotFound: ({ config }) => [
@@ -59,10 +67,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TrustStore", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TrustStore",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::TrustStore",
         livesNotFound: ({ config }) => [
@@ -73,10 +83,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("UserAccessLoggingSettings", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "UserAccessLoggingSettings",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::UserAccessLoggingSettings",
         livesNotFound: ({ config }) => [
@@ -89,10 +101,12 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("UserSettings", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "UserSettings",
+    pipe(
       () => ({
         groupType: "WorkSpacesWeb::UserSettings",
         livesNotFound: ({ config }) => [
@@ -103,6 +117,7 @@ describe("WorkSpacesWeb", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,78 +1,115 @@
-const assert = require("assert");
-const { MockProvider } = require("../MockProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import * as riocuru from "riocuru";
+import { callProp, pipe } from "riocuru";
+import { MockProvider } from "../MockProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-describe("MockProviderCornerCase", async function () {
-  before(async () => {});
-
-  it("undefined dependencies", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
+describe("MockProviderCornerCase", function () {
+  it("injects the same provider and Riocuru into both resource factories", function (t) {
+    const initial = t.mock.fn(() => []);
+    const update = t.mock.fn(() => []);
+    return pipe(
+      () => ({
+        createStack: () => ({
+          providerFactory: MockProvider,
           config: () => ({}),
-          createResources: () => [
-            {
-              type: "Server",
-              group: "Compute",
-              name: "web-server",
-              dependencies: () => ({ volume: undefined }),
-              properties: () => ({}),
-            },
-          ],
+          createResources: initial,
         }),
+        createResources: update,
       }),
-    });
-
-    await cli.planQuery();
+      Cli,
+      callProp("planQuery"),
+      function () {
+        assert.equal(initial.mock.callCount(), 1);
+        assert.equal(update.mock.callCount(), 1);
+        const [context] = initial.mock.calls[0].arguments;
+        const [override] = update.mock.calls[0].arguments;
+        assert.equal(context.provider.type(), "mock");
+        assert.equal(override.provider, context.provider);
+        assert.equal(context.riocuru, riocuru);
+        assert.equal(override.riocuru, riocuru);
+      }
+    )();
   });
 
-  it("same name, different type", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources: () => [
-            {
-              type: "Server",
-              group: "Compute",
-              name: "web-server",
-              dependencies: () => ({ volume: undefined }),
-              properties: () => ({}),
-            },
-            {
-              type: "Ip",
-              group: "Compute",
-              name: "web-server",
-              properties: () => ({}),
-            },
-          ],
+  it(
+    "undefined dependencies",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "Server",
+                group: "Compute",
+                name: "web-server",
+                dependencies: () => ({ volume: undefined }),
+                properties: () => ({}),
+              },
+            ],
+          }),
         }),
       }),
-    });
+      Cli,
+      callProp("planQuery")
+    )
+  );
 
-    await cli.planQuery();
-  });
+  it(
+    "same name, different type",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "Server",
+                group: "Compute",
+                name: "web-server",
+                dependencies: () => ({ volume: undefined }),
+                properties: () => ({}),
+              },
+              {
+                type: "Ip",
+                group: "Compute",
+                name: "web-server",
+                properties: () => ({}),
+              },
+            ],
+          }),
+        }),
+      }),
+      Cli,
+      callProp("planQuery")
+    )
+  );
   //TODO
-  it.skip("dependency to itself", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources: () => [
-            {
-              type: "SecurityGroup",
-              group: "Compute",
-              name: "sg",
-              properties: () => ({}),
-              dependencies: () => ({
-                securityGroup: "sg",
-              }),
-            },
-          ],
+  it.skip(
+    "dependency to itself",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "SecurityGroup",
+                group: "Compute",
+                name: "sg",
+                properties: () => ({}),
+                dependencies: () => ({
+                  securityGroup: "sg",
+                }),
+              },
+            ],
+          }),
         }),
       }),
-    });
-
-    await cli.planQuery({});
-  });
+      Cli,
+      callProp("planQuery", {})
+    )
+  );
 });

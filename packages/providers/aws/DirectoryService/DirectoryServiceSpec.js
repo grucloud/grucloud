@@ -1,32 +1,27 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
 
-const {
-  DirectoryServiceConditionalForwarder,
-} = require("./DirectoryServiceConditionalForwarder");
-const { DirectoryServiceDirectory } = require("./DirectoryServiceDirectory");
+import { DirectoryServiceConditionalForwarder } from "./DirectoryServiceConditionalForwarder.js";
+import { DirectoryServiceDirectory } from "./DirectoryServiceDirectory.js";
 // const {
 //   DirectoryServiceLogSubscription,
 // } = require("./DirectoryServiceLogSubscription");
-const { DirectoryServiceRegion } = require("./DirectoryServiceRegion");
-const {
-  DirectoryServiceSharedDirectory,
-} = require("./DirectoryServiceSharedDirectory");
+import { DirectoryServiceRegion } from "./DirectoryServiceRegion.js";
+import { DirectoryServiceSharedDirectory } from "./DirectoryServiceSharedDirectory.js";
 //const { DirectoryServiceSharedDirectoryAccepter } = require("./DirectoryServiceSharedDirectoryAccepter");
 
-const { DirectoryServiceTrust } = require("./DirectoryServiceTrust");
+import { DirectoryServiceTrust } from "./DirectoryServiceTrust.js";
 
 const GROUP = "DirectoryService";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     DirectoryServiceConditionalForwarder({}),
     DirectoryServiceDirectory({ compare }),
@@ -37,12 +32,12 @@ module.exports = pipe([
     // DirectoryServiceSharedDirectoryAccepter({})
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

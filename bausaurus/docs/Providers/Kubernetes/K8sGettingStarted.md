@@ -17,7 +17,7 @@ For this tutorial, we will define a [Namespace](https://www.grucloud.com/docs/k8
 
 ## Requirements
 
-Ensure **kubectl** is installed, and **minikube** is started: [K8s Requirements](./K8sRequirements.md)
+Ensure **kubectl** is installed, and a cluster is started, with **kind** or **minikube**: [K8s Requirements](./K8sRequirements.md)
 
 It is always a good idea to verify the current _kubectl_ context, especially when switching k8s clusters:
 
@@ -71,10 +71,10 @@ The `npm init` command will create a basic _package.json_:
 npm init
 ```
 
-Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [axios](https://github.com/axios/axios) and [rubico](https://rubico.land/), needed for the post-deployment hooks, which does some final health check.
+Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [riocuru](https://www.npmjs.com/package/riocuru), needed for the post-deployment hooks, which does some final health check.
 
 ```sh
-npm install @grucloud/core @grucloud/provider-k8s rubico axios
+npm install @grucloud/core @grucloud/provider-k8s riocuru
 ```
 
 ### config.js
@@ -105,82 +105,82 @@ Let's create the _iac.js_ with the following content:
 const { K8sProvider } = require("@grucloud/provider-k8s");
 
 // Create a namespace, service and deployment
-const createResources = async ({ provider }) => {
+const createResources = ({ provider }) => {
   const { config } = provider;
 
-  const namespace = provider.makeNamespace({
-    properties: ({}) => ({
-      metadata: {
-        name: config.namespace,
-      },
-    }),
-  });
-
-  const service = provider.makeService({
-    name: config.service.name,
-    properties: () => ({
-      metadata: {
-        name: config.service.name,
-        namespace: config.namespace,
-      },
-      spec: {
-        selector: {
-          app: config.appLabel,
+  return [
+    {
+      type: "Namespace",
+      properties: ({}) => ({
+        metadata: {
+          name: config.namespace,
         },
-        type: "NodePort",
-        ports: [
-          {
-            protocol: "TCP",
-            port: 80,
-            targetPort: 80,
-            nodePort: 30020,
+      }),
+    },
+    {
+      type: "Service",
+      properties: () => ({
+        metadata: {
+          name: config.service.name,
+          namespace: config.namespace,
+        },
+        spec: {
+          selector: {
+            app: config.appLabel,
           },
-        ],
-      },
-    }),
-  });
-
-  const deployment = provider.makeDeployment({
-    properties: ({}) => ({
-      metadata: {
-        name: config.deployment.name,
-        namespace: config.namespace,
-        labels: {
-          app: config.appLabel,
+          type: "NodePort",
+          ports: [
+            {
+              protocol: "TCP",
+              port: 80,
+              targetPort: 80,
+              nodePort: 30020,
+            },
+          ],
         },
-      },
-      spec: {
-        replicas: 1,
-        selector: {
-          matchLabels: {
+      }),
+    },
+    {
+      type: "Deployment",
+      properties: ({}) => ({
+        metadata: {
+          name: config.deployment.name,
+          namespace: config.namespace,
+          labels: {
             app: config.appLabel,
           },
         },
-        template: {
-          metadata: {
-            labels: {
+        spec: {
+          replicas: 1,
+          selector: {
+            matchLabels: {
               app: config.appLabel,
             },
           },
-          spec: {
-            containers: [
-              {
-                name: config.deployment.container.name,
-                image: config.deployment.container.image,
-                ports: [
-                  {
-                    containerPort: 80,
-                  },
-                ],
+          template: {
+            metadata: {
+              labels: {
+                app: config.appLabel,
               },
-            ],
+            },
+            spec: {
+              containers: [
+                {
+                  name: config.deployment.container.name,
+                  image: config.deployment.container.image,
+                  ports: [
+                    {
+                      containerPort: 80,
+                    },
+                  ],
+                },
+              ],
+            },
           },
         },
-      },
-    }),
-  });
-
-  return { namespace, service, deployment };
+      }),
+    },
+  ];
 };
 
 exports.createStack = async ({ createProvider }) => {
@@ -198,80 +198,116 @@ exports.createStack = async ({ createProvider }) => {
 
 When the resources are created, any code can be invoked, defined in [hook.js](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/hook.js), useful to perform some final health check.
 
-In this case, the _kubectl port-forward_ is called with the right option:
+It first waits for the deployment to be complete. Then it checks the web server through _kubectl port-forward_:
 
-```
+```sh
 kubectl --namespace myapp port-forward svc/nginx-service 8081:80
 ```
 
-Then, we'll use the _axios_ library to perform HTTP calls to the web server, retrying if necessary.
-
-When the website is up, it will open a browser at [http://localhost:8081](http://localhost:8081)
+The _HttpClient_ of _@grucloud/core_ performs the HTTP call to the web server, retrying if necessary. The _port-forward_ stops with the check. To see the website in a browser, run the command above and open [http://localhost:8081](http://localhost:8081).
 
 ```js
 // hook.js
-const assert = require("assert");
-const Axios = require("axios");
-const { pipe, tap, eq, get, or } = require("rubico");
-const { first } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core").Retry;
-const shell = require("shelljs");
+import assert from "node:assert";
+import { execFile, spawn } from "node:child_process";
+import { once } from "node:events";
+import { promisify } from "node:util";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
+import { eq, get, pipe, tap, tryCatch } from "riocuru";
 
-module.exports = ({ resources, provider }) => {
-  const localPort = 8081;
-  const url = `http://localhost:${localPort}`;
+const localPort = 8081;
+const url = `http://localhost:${localPort}`;
 
-  const servicePort = pipe([
-    () => resources.service.properties({}),
-    get("spec.ports"),
-    first,
-    get("port"),
-  ])();
+const client = HttpClient({ timeout: 5e3 });
 
-  const kubectlPortForwardCommand = `kubectl --namespace ${resources.namespace.name} port-forward svc/${resources.service.name} ${localPort}:${servicePort}`;
+const kubectl = (args) => promisify(execFile)("kubectl", args);
 
-  const axios = Axios.create({
-    timeout: 15e3,
-    withCredentials: true,
+const startPortForward = ({ namespace, service, servicePort }) =>
+  spawn(
+    "kubectl",
+    [
+      "--namespace",
+      namespace,
+      "port-forward",
+      "--pod-running-timeout=5s",
+      `svc/${service}`,
+      `${localPort}:${servicePort}`,
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] }
+  );
+
+// kubectl prints "Forwarding from" once ready, or exits when it cannot connect.
+const waitUntilReady = (child) =>
+  Promise.race([
+    once(child.stdout, "data"),
+    once(child, "exit").then(() =>
+      Promise.reject(new Error("kubectl port-forward stopped"))
+    ),
+  ]);
+
+const stop = (child) => tap(() => child.kill());
+
+// Each check has its own port-forward, which stops with it: kubectl does not
+// reconnect when its pod goes away, for instance during an update.
+const getThroughPortForward = pipe(startPortForward, (child) =>
+  pipe(
+    child,
+    tryCatch(
+      pipe(waitUntilReady, () => client.request(url), stop(child)),
+      pipe(stop(child), (error) => Promise.reject(error))
+    )
+  )
+);
+
+const checkWebServer = (params) =>
+  retryCallOnError({
+    name: `get ${url}`,
+    fn: () => getThroughPortForward(params),
+    shouldRetryOnException: () => true,
+    isExpectedResult: eq(get("status"), 200),
+    config: { retryCount: 10, retryDelay: 2e3 },
   });
 
-  return {
-    onDeployed: {
-      init: async () => {},
-      actions: [
-        {
-          name: `exec: '${kubectlPortForwardCommand}', check web server at ${url}`,
-          command: async () => {
-            // start kubectl port-forward
-            var child = shell.exec(kubectlPortForwardCommand, { async: true });
-            child.stdout.on("data", function (data) {});
+const hook = ({ provider }) => ({
+  onDeployed: {
+    init: () => {
+      const { namespace, deployment, service } = provider.config;
+      const target =
+        provider.resources().Service[`${namespace}::${service.name}`];
+      assert(target);
+      return {
+        namespace,
+        deployment: deployment.name,
+        service: service.name,
+        servicePort: get("spec.ports[0].port")(target.properties({})),
+      };
+    },
+    actions: [
+      {
+        name: "wait for the deployment",
+        command: ({ namespace, deployment }) =>
+          kubectl([
+            "--namespace",
+            namespace,
+            "rollout",
+            "status",
+            `deployment/${deployment}`,
+            "--timeout=120s",
+          ]),
+      },
+      {
+        name: `check web server at ${url}`,
+        command: checkWebServer,
+      },
+    ],
+  },
+  onDestroyed: {
+    init: () => {},
+  },
+});
 
-            // Get the web page, retry until it succeeds
-            await retryCallOnError({
-              name: `get ${url}`,
-              fn: () => axios.get(url),
-              shouldRetryOnException: ({ error }) =>
-                or([
-                  eq(get("code"), "ECONNREFUSED"),
-                  eq(get("response.status"), 404),
-                ])(error),
-              isExpectedResult: (result) => {
-                assert(result.headers["content-type"], `text/html`);
-                return [200].includes(result.status);
-              },
-              config: { retryCount: 20, retryDelay: 5e3 },
-            });
-            // Open a browser
-            shell.exec(`open ${url}`, { async: true });
-          },
-        },
-      ],
-    },
-    onDestroyed: {
-      init: () => {},
-    },
-  };
-};
+export { hook as default, hook as "module.exports" };
 ```
 
 ## Workflow
@@ -465,13 +501,11 @@ gc run --onDeployed
 
 ```txt
 Running OnDeployed resources on 1 provider: k8s
-Forwarding from 127.0.0.1:8081 -> 80
-Forwarding from [::1]:8081 -> 80
-Handling connection for 8081
 ✓ k8s
   ✓ Initialising
   ✓ default::onDeployed
-    ✓ exec: 'kubectl --namespace myapp port-forward svc/nginx-service 8081:80', check web server at http://localhost:8081
+    ✓ wait for the deployment
+    ✓ check web server at http://localhost:8081
 Command "gc run --onDeployed" executed in 5s
 ```
 
@@ -700,9 +734,9 @@ This example contains a vs code file called [launch.json](https://github.com/gru
 This tutorial described how to deploy, list, and destroy Kubernetes manifests from Javascript code.
 In this case, a namespace, a service, and a deployment.
 
-What's next? Let's see how to deploy a [full stack application on minikube](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/minikube).
+What's next? Have a look at the other [Kubernetes examples](./K8sExamples).
 
-Ready to try Kubernetes on EKS, the Amazon Elastic Kubernetes Service? Have a look at the project [full stack application on EKS](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lean).
+Ready to try Kubernetes on EKS, the Amazon Elastic Kubernetes Service? Have a look at the [EKS example](https://github.com/grucloud/grucloud/tree/main/examples/aws/EKS/eks-simple).
 
 Maybe you prefer using [kops](https://kops.sigs.k8s.io/) to set up your cluster? The tutorial [Setup Kops on AWS with Grucloud](https://dev.to/fredericheem/setup-kops-on-aws-with-grucloud-oia) explains how to automate the _kops_ setup
 

@@ -1,14 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, flatMap, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 const findName = () =>
-  pipe([
+  pipe(
     ({ loadBalancerName, instanceName }) =>
-      `${loadBalancerName}::${instanceName}`,
-  ]);
+      `${loadBalancerName}::${instanceName}`
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ loadBalancerName, instanceName }) => {
     assert(loadBalancerName);
     assert(instanceName);
@@ -16,76 +25,71 @@ const pickId = pipe([
   ({ loadBalancerName, instanceName }) => ({
     loadBalancerName,
     instanceNames: [instanceName],
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancerAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerAttachment = ({ compare }) => ({
   type: "LoadBalancerAttachment",
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
   omitProperties: ["loadBalancerName", "instanceName"],
   inferName: ({ dependenciesSpec: { loadBalancer, instance } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(loadBalancer);
         assert(instance);
       }),
-      () => `${loadBalancer}::${instance}`,
-    ]),
+      () => `${loadBalancer}::${instance}`
+    ),
   dependencies: {
     loadBalancer: {
       type: "LoadBalancer",
       group: "Lightsail",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("loadBalancerName")]),
+      dependencyId: ({ lives, config }) => pipe(get("loadBalancerName")),
     },
     instance: {
       type: "Instance",
       group: "Lightsail",
-      dependencyId: ({ lives, config }) => pipe([get("instanceName")]),
+      dependencyId: ({ lives, config }) => pipe(get("instanceName")),
     },
   },
   findName,
   findId: findName,
   getByName: ({ getById }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       ({ resolvedDependencies: { loadBalancer, instance } }) => ({
         loadBalancerName: loadBalancer.config.loadBalancerName,
         instanceName: instance.config.instanceName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-      getById({}),
-    ]),
+
+      getById({})
+    ),
   getList:
     ({ client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "LoadBalancer",
           group: "Lightsail",
         }),
         flatMap(({ live: { loadBalancerName, instanceHealthSummary } }) =>
-          pipe([
+          pipe(
             () => instanceHealthSummary,
             map(
-              pipe([pick(["instanceName"]), defaultsDeep({ loadBalancerName })])
-            ),
-          ])()
-        ),
-      ])(),
+              pipe(pick(["instanceName"]), defaultsDeep({ loadBalancerName }))
+            )
+          )()
+        )
+      )(),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { loadBalancer, instance },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(loadBalancer);
         assert(instance);
@@ -95,36 +99,36 @@ exports.LightsailLoadBalancerAttachment = ({ compare }) => ({
       defaultsDeep({
         loadBalancerName: loadBalancer.config.loadBalancerName,
         instanceName: instance.config.instanceName,
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getLoadBalancer-property
   getById: {
     method: "getLoadBalancer",
     getField: "loadBalancer",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ loadBalancerName, instanceName }) => {
         assert(loadBalancerName);
         assert(instanceName);
       }),
-      pick(["loadBalancerName"]),
-    ]),
+      pick(["loadBalancerName"])
+    ),
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
           assert(live.instanceName);
         }),
         get("instanceHealthSummary"),
-        find(eq(get("instanceName"), live.instanceName)),
-      ]),
+        find(eq(get("instanceName"), live.instanceName))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#attachInstancesToLoadBalancer-property
   create: {
-    filterPayload: pipe([pickId]),
+    filterPayload: pipe(pickId),
     method: "attachInstancesToLoadBalancer",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#detachDisk-property
   destroy: {

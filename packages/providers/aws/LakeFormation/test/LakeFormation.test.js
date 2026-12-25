@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LakeFormation", async function () {
-  it("DataLakeSettings", () =>
-    pipe([
+describe("LakeFormation", function () {
+  it(
+    "DataLakeSettings",
+    pipe(
       () => ({
         groupType: "LakeFormation::DataLakeSettings",
         livesNotFound: ({ config }) => [{}],
@@ -13,26 +15,32 @@ describe("LakeFormation", async function () {
         skipGetByName: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("LFTag", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LFTag",
+    pipe(
       () => ({
         groupType: "LakeFormation::LFTag",
         livesNotFound: ({ config }) => [{ TagKey: "toto" }],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Permissions", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Permissions",
+    pipe(
       () => ({
         groupType: "LakeFormation::Permissions",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Resource", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Resource",
+    pipe(
       () => ({
         groupType: "LakeFormation::Resource",
         livesNotFound: ({ config }) => [
@@ -40,10 +48,12 @@ describe("LakeFormation", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("ResourceLFTags", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourceLFTags",
+    pipe(
       () => ({
         groupType: "LakeFormation::ResourceLFTags",
         livesNotFound: ({ config }) => [
@@ -62,6 +72,7 @@ describe("LakeFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

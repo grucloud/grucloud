@@ -1,92 +1,102 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  eq,
+  filter,
+  find,
+  get,
+  includes,
+  map,
+  not,
   pipe,
   tap,
-  get,
-  eq,
-  and,
-  map,
-  fork,
-  filter,
-  assign,
-} = require("rubico");
-const { find, callProp, when, includes } = require("rubico/x");
-const path = require("path");
+  when,
+} from "riocuru";
+import path from "node:path";
 
-const {
+import {
   readModel,
   generatorMain,
   createWritersSpec,
   filterModel,
-} = require("@grucloud/core/generatorUtils");
-const { configTpl } = require("./configTpl");
+} from "@grucloud/core/generatorUtils.js";
+import { configTpl } from "./configTpl.js";
 
-const {
+import {
   getStorageAccountName,
   createContainerClient,
   getContainerName,
   getBlobName,
   readStreamToLocalFileWithLogs,
-} = require("./resources/StorageUtils");
+} from "./resources/StorageUtils.js";
 
 const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     () => lives,
     filter(eq(get("groupType"), "Storage::Blob")),
     map(({ name }) =>
-      pipe([
+      pipe(
         () => name,
         getStorageAccountName,
         (storageAccountName) =>
-          pipe([
+          pipe(
             () => lives,
             find(
-              and([
+              and(
                 eq(get("groupType"), "Storage::StorageAccount"),
-                eq(get("name"), storageAccountName),
-              ])
+                eq(get("name"), storageAccountName)
+              )
             ),
             get("live"),
-            createContainerClient({
-              containerName: getContainerName(name),
+            all({
+              containerClient: createContainerClient({
+                containerName: getContainerName(name),
+              }),
+              blobName: () => getBlobName(name),
             }),
-            callProp("getBlobClient", getBlobName(name)),
+            ({ containerClient, blobName }) =>
+              containerClient.getBlobClient(blobName),
             callProp("download", 0, undefined),
             (handle) =>
-              readStreamToLocalFileWithLogs({
-                readStream: handle.readableStreamBody,
-                fileName: path.resolve(
-                  programOptions.workingDirectory,
-                  "assets",
-                  getBlobName(name)
-                ),
-              }),
-          ])(),
-      ])()
-    ),
-  ])();
+              pipe(
+                all({
+                  readStream: () => handle.readableStreamBody,
+                  fileName: () =>
+                    path.resolve(
+                      programOptions.workingDirectory,
+                      "assets",
+                      getBlobName(name)
+                    ),
+                }),
+                readStreamToLocalFileWithLogs
+              )()
+          )()
+      )()
+    )
+  )();
 
 const downloadAssets = ({ specs, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(specs);
     }),
-    fork({
+    all({
       lives: readModel({
         writersSpec: createWritersSpec(specs),
         commandOptions,
         programOptions,
       }),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     ({ lives }) =>
-      pipe([() => downloadBlobs({ lives, commandOptions, programOptions })])(),
-  ])();
+      pipe(() => ({ lives, commandOptions, programOptions }), downloadBlobs)()
+  )();
 
 const replaceLocation = (providerConfig) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(providerConfig);
     }),
@@ -94,43 +104,35 @@ const replaceLocation = (providerConfig) =>
       get("location"),
       assign({
         location: ({ location }) =>
-          pipe([
+          pipe(
             () => location,
             // "UK West" => "ukwest"
             callProp("toLowerCase"),
             callProp("replaceAll", " ", ""),
             when(
               includes(providerConfig.location),
-              pipe([
+              pipe(
                 callProp(
                   "replaceAll",
                   providerConfig.location,
                   "config.location"
                 ),
-                (resource) => () => resource,
-              ])
-            ),
-          ])(),
+                (resource) => () => resource
+              )
+            )
+          )(),
       })
-    ),
-  ]);
+    )
+  );
 
 const azFilterModel = ({ providerConfig }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     filterModel({ field: "tags" }),
-    tap((params) => {
-      assert(true);
-    }),
-    map(assign({ live: pipe([get("live"), replaceLocation(providerConfig)]) })),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
 
-exports.generateCode = ({
+    map(assign({ live: pipe(get("live"), replaceLocation(providerConfig)) }))
+  );
+
+export const generateCode = ({
   specs,
   providers,
   providerName,
@@ -138,31 +140,26 @@ exports.generateCode = ({
   commandOptions,
   programOptions,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(specs);
       assert(providerName);
     }),
-    () =>
-      generatorMain({
-        providers,
-        name: "az2gc",
-        providerConfig,
-        providerType: "azure",
-        providerName,
-        specs,
-        commandOptions,
-        programOptions,
-        configTpl,
-        filterModel: azFilterModel({ providerConfig }),
-      }),
-    () =>
-      downloadAssets({
-        specs,
-        commandOptions,
-        programOptions,
-      }),
-    tap((params) => {
-      assert(true);
+    all({
+      providers,
+      name: "az2gc",
+      providerConfig: () => providerConfig,
+      providerType: "azure",
+      providerName,
+      specs,
+      commandOptions,
+      programOptions,
+      configTpl: () => configTpl,
+      filterModel: pipe(() => ({ providerConfig }), azFilterModel),
     }),
-  ])();
+    generatorMain,
+    tap.if(
+      pipe(() => commandOptions, not(get("skipAssets"))),
+      () => downloadAssets({ specs, commandOptions, programOptions })
+    )
+  )();

@@ -1,67 +1,71 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filterOut,
+  flatMap,
+  get,
+  identity,
+  isEmpty,
+  map,
+  objOf,
+  pick,
   pipe,
   tap,
-  get,
-  eq,
-  pick,
-  flatMap,
-  map,
   tryCatch,
-  assign,
-} = require("rubico");
-const { defaultsDeep, identity, filterOut, isEmpty } = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RbinCommon");
+import { Tagger, assignTags } from "./RbinCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Identifier }) =>
           `arn:${config.partition}:rbin:${
             config.region
-          }:${config.accountId()}:rule/${Identifier}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:rule/${Identifier}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["Identifier"]),
   tap(({ Identifier }) => {
     assert(Identifier);
-  }),
-]);
+  })
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Identifier"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-exports.RbinRule = ({}) => ({
+export const RbinRule = ({}) => ({
   type: "Rule",
   package: "rbin",
   client: "Rbin",
@@ -78,40 +82,40 @@ exports.RbinRule = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rbin.html#listRules-property
   getList: ({ endpoint, config }) =>
-    pipe([
+    pipe(
       () => ["EBS_SNAPSHOT", "EC2_IMAGE"],
       flatMap(
         tryCatch(
-          pipe([
-            (ResourceType) => ({ ResourceType }),
+          pipe(
+            objOf("ResourceType"),
             endpoint().listRules,
             get("Rules"),
             map(
-              pipe([pickId, endpoint().getRule, decorate({ endpoint, config })])
-            ),
-          ]),
+              pipe(pickId, endpoint().getRule, decorate({ endpoint, config }))
+            )
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )
       ),
-      filterOut(isEmpty),
-    ]),
+      filterOut(isEmpty)
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rbin.html#createRule-property
   create: {
     method: "createRule",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rbin.html#updateRule-property
   update: {
     method: "updateRule",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rbin.html#deleteRule-property
   destroy: {
@@ -119,10 +123,12 @@ exports.RbinRule = ({}) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,7 +136,7 @@ exports.RbinRule = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -139,6 +145,6 @@ exports.RbinRule = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

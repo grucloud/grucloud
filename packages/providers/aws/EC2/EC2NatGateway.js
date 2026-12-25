@@ -1,47 +1,51 @@
-const {
-  get,
-  pipe,
-  map,
-  tap,
-  eq,
-  not,
-  pick,
-  tryCatch,
+import {
   assign,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  find,
-  size,
-  first,
   callProp,
-  when,
-  unless,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
   isEmpty,
-} = require("rubico/x");
-const assert = require("assert");
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  size,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
+import assert from "node:assert";
 
-const { ipToInt32, ipDotFromInt32 } = require("@grucloud/core/ipUtils");
-const logger = require("@grucloud/core/logger")({ prefix: "AwsNatGateway" });
-const { tos } = require("@grucloud/core/tos");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { findNameInTagsOrId, buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { ipToInt32, ipDotFromInt32 } from "@grucloud/cidr";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsNatGateway" });
+import { tos } from "@grucloud/core/tos.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { tagResource, untagResource, compareEC2 } = require("./EC2Common");
+import {
+  tagResource,
+  untagResource,
+  compareEC2,
+  destroyAfterNetworkUsers,
+} from "./EC2Common.js";
 
 const findId = () => get("NatGatewayId");
 const pickId = pick(["NatGatewayId"]);
-const isInstanceDown = pipe([eq(get("State"), "deleted")]);
+const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
-const getBaseIpFromCidr = pipe([callProp("split", "/"), first]);
+const getBaseIpFromCidr = pipe(callProp("split", "/"), first);
 
 const indexOfIpAddress =
   (cidrBlock = "") =>
   (ipAddress) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(ipAddress);
         //assert(cidrBlock);
@@ -52,11 +56,11 @@ const indexOfIpAddress =
       (cidrBlockNumber) => ipToInt32(ipAddress) - cidrBlockNumber,
       tap((index) => {
         assert(index > 0, `${ipAddress} below ${cidrBlock}`);
-      }),
-    ])();
+      })
+    )();
 
 const ipFromIndex = ({ cidrBlock, index }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(cidrBlock);
     }),
@@ -64,24 +68,20 @@ const ipFromIndex = ({ cidrBlock, index }) =>
     getBaseIpFromCidr,
     ipToInt32,
     (cidrBlockNumber) => cidrBlockNumber + index,
-    ipDotFromInt32,
-  ])();
+    ipDotFromInt32
+  )();
 
-const getPrivateIp = pipe([
-  get("NatGatewayAddresses"),
-  first,
-  get("PrivateIp"),
-]);
+const getPrivateIp = pipe(get("NatGatewayAddresses"), first, get("PrivateIp"));
 
 const decorate = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(lives);
       assert(config);
     }),
     assign({
-      SubnetCidrBlock: pipe([
+      SubnetCidrBlock: pipe(
         get("SubnetId"),
         tap((SubnetId) => {
           assert(SubnetId);
@@ -91,25 +91,22 @@ const decorate = ({ endpoint, lives, config }) =>
           type: "Subnet",
           group: "EC2",
         }),
-        get("live.CidrBlock"),
-        tap((CidrBlock) => {
-          //assert(CidrBlock);
-        }),
-      ]),
+        get("live.CidrBlock")
+      ),
     }),
     assign({
       PrivateIpAddressIndex: ({ NatGatewayAddresses, SubnetCidrBlock }) =>
-        pipe([
+        pipe(
           () => ({ NatGatewayAddresses }),
           getPrivateIp,
-          unless(isEmpty, indexOfIpAddress(SubnetCidrBlock)),
-        ])(),
-    }),
-  ]);
+          unless(isEmpty, indexOfIpAddress(SubnetCidrBlock))
+        )(),
+    })
+  );
 
 const disassociateAddress = ({ endpoint }) =>
   tap(
-    pipe([
+    pipe(
       tap((live) => {
         assert(live);
         assert(endpoint);
@@ -121,7 +118,7 @@ const disassociateAddress = ({ endpoint }) =>
         );
       }),
       map(
-        pipe([
+        pipe(
           ({ AllocationId }) => ({
             Filters: [
               {
@@ -134,26 +131,27 @@ const disassociateAddress = ({ endpoint }) =>
           get("Addresses"),
           map(
             tryCatch(
-              pipe([pick(["AssociationId"]), endpoint().disassociateAddress]),
+              pipe(pick(["AssociationId"]), endpoint().disassociateAddress),
               // AuthFailure
               // You do not have permission to access the specified resource.
               (error, address) =>
-                pipe([
+                pipe(
                   tap(() => {
                     logger.info(`error disassociateAddress  ${tos(error)}`);
                   }),
-                  () => ({ error, address }),
-                ])()
+                  () => ({ error, address })
+                )()
             )
-          ),
-        ])
-      ),
-    ])
+          )
+        )
+      )
+    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.EC2NatGateway = () => ({
+export const EC2NatGateway = () => ({
   type: "NatGateway",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   propertiesDefault: { ConnectivityType: "public" },
@@ -171,7 +169,7 @@ exports.EC2NatGateway = () => ({
     "FailureMessage",
     "SubnetCidrBlock",
   ],
-  compare: compareEC2({ filterAll: () => pipe([pick([])]) }),
+  compare: compareEC2({ filterAll: () => pipe(pick([])) }),
   dependencies: {
     subnet: {
       type: "Subnet",
@@ -183,22 +181,22 @@ exports.EC2NatGateway = () => ({
       type: "ElasticIpAddress",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("NatGatewayAddresses"),
           pluck("AllocationId"),
           map((AllocationId) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "ElasticIpAddress",
                 group: "EC2",
                 providerName: config.providerName,
               }),
               find(eq(get("live.AllocationId"), AllocationId)),
-              get("id"),
-            ])()
+              get("id")
+            )()
           ),
-          first,
-        ]),
+          first
+        ),
     },
   },
   findName: findNameInTagsOrId({ findId }),
@@ -217,7 +215,7 @@ exports.EC2NatGateway = () => ({
     decorate,
   },
   create: {
-    filterPayload: pipe([
+    filterPayload: pipe(
       when(
         get("PrivateIpAddressIndex"),
         ({ PrivateIpAddressIndex, SubnetCidrBlock, ...other }) => ({
@@ -228,12 +226,12 @@ exports.EC2NatGateway = () => ({
           ...other,
         })
       ),
-      omit(["SubnetCidrBlock"]),
-    ]),
+      omit(["SubnetCidrBlock"])
+    ),
     method: "createNatGateway",
     pickCreated: () => get("NatGateway"),
-    isInstanceUp: pipe([eq(get("State"), "available")]),
-    isInstanceError: pipe([eq(get("State"), "failed")]),
+    isInstanceUp: pipe(eq(get("State"), "available")),
+    isInstanceError: pipe(eq(get("State"), "failed")),
     getErrorMessage: get("FailureMessage", "error"),
   },
   destroy: {
@@ -254,7 +252,7 @@ exports.EC2NatGateway = () => ({
     dependencies: { eip, subnet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(eip, "NatGateway is missing the dependency 'eip'");
         assert(subnet, "NatGateway is missing the dependency 'subnet'");
@@ -270,6 +268,6 @@ exports.EC2NatGateway = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

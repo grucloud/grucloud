@@ -1,39 +1,60 @@
-const { map, pipe, tap, tryCatch } = require("rubico");
-const assert = require("assert");
-const npath = require("path");
-const fs = require("fs");
-const util = require("node:util");
-const logger = require("../logger")({ prefix: "ConfigLoader" });
+import { objOf, pipe, tap, tryCatch, unless } from "riocuru";
+import assert from "assert";
+import npath from "path";
+import { access } from "fs/promises";
+import { createRequire } from "node:module";
+import util from "node:util";
+import createLogger from "../logger.js";
+const logger = createLogger({ prefix: "ConfigLoader" });
 
-const checkFileExist = (fileName) => {
-  assert(fileName);
-  if (!fs.existsSync(fileName)) {
-    const message = `Cannot open file ${fileName}`;
-    throw { code: 400, message };
-  }
-};
+const require = createRequire(import.meta.url);
+
+const fileExists = tryCatch(
+  pipe(access, () => true),
+  () => false
+);
+
+const checkFileExist = (fileName) =>
+  pipe(
+    fileName,
+    tap((fileName) => {
+      assert(fileName);
+    }),
+    unless(
+      fileExists,
+      pipe(
+        () => ({ code: 400, message: `Cannot open file ${fileName}` }),
+        (error) => Promise.reject(error)
+      )
+    )
+  );
 
 const configFromDefault = ({ configDir }) =>
-  pipe([
+  pipe(
     () => npath.join(configDir, "config.js"),
-    tryCatch(pipe([tap(checkFileExist), require]), (error) => {
+    tryCatch(pipe(tap(checkFileExist), require), (error) => {
       logger.info(
         `configFromDefault error loading config: configDir: ${configDir}, error: ${util.inspect(
           error
         )}`
       );
-    }),
-  ])();
+    })
+  )();
 
-exports.ConfigLoader = ({
+export const ConfigLoader = ({
   baseDir = process.cwd(),
   path = "",
-  stage = process.env.STAGE || "dev",
-}) => {
-  //console.log(`ConfigLoader ${baseDir} ${stage}`);
-  logger.info(`ConfigLoader ${baseDir}, ${stage}`);
-  const configDir = npath.join(baseDir, path);
-  process.env.CONFIG_DIR = configDir;
-
-  return configFromDefault({ configDir });
-};
+  stage = process.env.STAGE ?? "dev",
+}) =>
+  pipe(
+    tap(() => {
+      //console.log(`ConfigLoader ${baseDir} ${stage}`);
+      logger.info(`ConfigLoader ${baseDir}, ${stage}`);
+    }),
+    () => npath.join(baseDir, path),
+    tap((configDir) => {
+      process.env.CONFIG_DIR = configDir;
+    }),
+    objOf("configDir"),
+    configFromDefault
+  )();

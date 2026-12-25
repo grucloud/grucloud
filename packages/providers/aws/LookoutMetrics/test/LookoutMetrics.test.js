@@ -1,27 +1,32 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["LookoutMetrics"] });
 
-describe("LookoutMetrics", async function () {
-  it.skip("Alert", () =>
-    pipe([
+describe("LookoutMetrics", function () {
+  it.skip(
+    "Alert",
+    pipe(
       () => ({
         config,
         groupType: "LookoutMetrics::Alert",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("AnomalyDetector", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "AnomalyDetector",
+    pipe(
       () => ({
         config,
         groupType: "LookoutMetrics::AnomalyDetector",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,40 +1,48 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-let config = () => ({ region: "us-west-2", includeGroups: ["DeviceFarm"] });
+const config = () => ({ region: "us-west-2", includeGroups: ["DeviceFarm"] });
 
-describe("DeviceFarm", async function () {
-  it.skip("DevicePool", () =>
-    pipe([
+describe("DeviceFarm", function () {
+  it.skip(
+    "DevicePool",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::DevicePool",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("InstanceProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "InstanceProfile",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::InstanceProfile",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("NetworkProfile", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "NetworkProfile",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::NetworkProfile",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Project", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Project",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::Project",
@@ -46,10 +54,12 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("TestGridProject", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "TestGridProject",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::TestGridProject",
@@ -61,10 +71,12 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("VPCEConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "VPCEConfiguration",
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::VPCEConfiguration",
@@ -76,7 +88,8 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   //
 });

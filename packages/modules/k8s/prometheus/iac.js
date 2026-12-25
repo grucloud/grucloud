@@ -1,18 +1,13 @@
-const fs = require("fs").promises;
-const yaml = require("js-yaml");
-const { pipe } = require("rubico");
-const path = require("path");
+import { readFile } from "node:fs/promises";
+import { loadAll } from "@grucloud/yaml";
+import { pipe } from "riocuru";
+export { createResources } from "./resources.js";
 
-const Prometheus = require("./resources");
+export const hooks = [];
 
-exports.config = () => ({});
+export const config = () => ({});
 
-exports.hooks = [];
-
-exports.loadManifest = pipe([
-  () => fs.readFile(path.join(__dirname, "./prometheus.yaml")),
-  yaml.loadAll,
-]);
-
-exports.createResources = ({ provider }) =>
-  Prometheus.createResources({ provider });
+export const loadManifest = pipe(
+  () => readFile(new URL("./prometheus.yaml", import.meta.url), "utf8"),
+  loadAll
+);

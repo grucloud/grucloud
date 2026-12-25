@@ -1,10 +1,10 @@
-const { pipe, tap, eq, get } = require("rubico");
+import { eq, find, get, pipe, tap } from "riocuru";
 
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -13,34 +13,34 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ cognitoIdentityServiceProvider }) =>
   ({ live, id }) =>
-    pipe([
+    pipe(
       (Tags) => ({ ResourceArn: id, Tags }),
-      cognitoIdentityServiceProvider().tagResource,
-    ]);
+      cognitoIdentityServiceProvider().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ cognitoIdentityServiceProvider }) =>
   ({ live, id }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: id, TagKeys }),
-      cognitoIdentityServiceProvider().untagResource,
-    ]);
+      cognitoIdentityServiceProvider().untagResource
+    );
 
-exports.ignoreErrorCodes = ["ResourceNotFoundException"];
+export const ignoreErrorCodes = ["ResourceNotFoundException"];
 
-exports.dependencyIdUserPool =
+export const dependencyIdUserPool =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         providerName: config.providerName,
         type: "UserPool",
         group: "CognitoIdentityServiceProvider",
       }),
       find(eq(get("live.Id"), live.UserPoolId)),
-      get("id"),
-    ])();
+      get("id")
+    )();

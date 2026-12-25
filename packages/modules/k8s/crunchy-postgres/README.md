@@ -16,11 +16,13 @@ In your _iac.js_ file, import the package:
 const PostgresOperator = require("@grucloud/module-k8s-crunchy-postgres");
 ```
 
-Invoke the _createResources_ function with a K8sProvider instance
+Give the _createResources_ function to the K8sProvider
 
 ```js
-const postgresOperatorResources = await PostgresOperator.createResources({
-  provider,
+exports.createStack = ({ createProvider }) => ({
+  provider: createProvider(K8sProvider, {
+    createResources: PostgresOperator.createResources,
+  }),
 });
 ```
 

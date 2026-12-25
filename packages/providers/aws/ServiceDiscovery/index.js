@@ -1,1 +1,1 @@
-module.exports = require("./ServiceDiscoverySpec");
+export { default } from "./ServiceDiscoverySpec.js";

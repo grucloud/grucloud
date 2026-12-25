@@ -1,40 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./QuickSightCommon");
+import { Tagger, assignTags } from "./QuickSightCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TemplateId, AwsAccountId }) => {
     assert(TemplateId);
     assert(AwsAccountId);
   }),
-  pick(["TemplateId", "AwsAccountId"]),
-]);
+  pick(["TemplateId", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(config);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightTemplate = () => ({
+export const QuickSightTemplate = () => ({
   type: "Template",
   package: "quicksight",
   client: "QuickSight",
@@ -47,26 +46,26 @@ exports.QuickSightTemplate = () => ({
     "AwsAccountId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("TemplateId"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("TemplateId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TemplateId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
 
   ignoreErrorCodes: [
     "ResourceNotFoundException",
@@ -93,13 +92,13 @@ exports.QuickSightTemplate = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createTemplate-property
   create: {
     method: "createTemplate",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateTemplate-property
   update: {
     method: "updateTemplate",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteTemplate-property
   destroy: {
@@ -107,10 +106,12 @@ exports.QuickSightTemplate = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -118,11 +119,11 @@ exports.QuickSightTemplate = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

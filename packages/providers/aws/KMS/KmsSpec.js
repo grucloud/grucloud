@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { KmsKey } = require("./KmsKey");
-const { KmsReplicaKey } = require("./KmsReplicaKey");
+import { KmsKey } from "./KmsKey.js";
+import { KmsReplicaKey } from "./KmsReplicaKey.js";
 
 const GROUP = "KMS";
 
@@ -14,16 +13,16 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     KmsKey({ compare }),
     KmsReplicaKey({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, tagsKey, compare: compare({}) }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, tagsKey, compare: compare({}) })
+    )
+  )
+);

@@ -1,51 +1,44 @@
-const assert = require("assert");
-const {
-  pipe,
-  assign,
-  map,
-  tap,
-  pick,
-  or,
-  get,
-  filter,
-  eq,
-  all,
+import assert from "node:assert";
+import {
   and,
-  switchCase,
-} = require("rubico");
-const {
-  prepend,
-  find,
-  isEmpty,
+  assign,
   callProp,
-  identity,
+  eq,
+  every,
+  filter,
+  find,
   first,
-} = require("rubico/x");
-const { camelCase } = require("change-case");
-const { compareGoogle } = require("../../GoogleCommon");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+  get,
+  identity,
+  isEmpty,
+  map,
+  or,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
+import { camelCase } from "@grucloud/change-case";
+import { compareGoogle } from "../../GoogleCommon.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const {
+import {
   GcpServiceAccount,
   isOurMinionServiceAccount,
-} = require("./GcpServiceAccount");
+} from "./GcpServiceAccount.js";
 
-const { GcpIamPolicy, compareIamPolicy } = require("./GcpIamPolicy");
-const { GcpIamBinding, isOurMinionIamBinding } = require("./GcpIamBinding");
+import { GcpIamPolicy, compareIamPolicy } from "./GcpIamPolicy.js";
+import { GcpIamBinding, isOurMinionIamBinding } from "./GcpIamBinding.js";
 
 const GROUP = "iam";
 
-module.exports = () =>
-  map(
-    assign({
-      group: () => GROUP,
-      baseUrl: () => "https://iam.googleapis.com/v1",
-    })
-  )([
+export default pipe(
+  () => [
     {
       type: "ServiceAccount",
       Client: GcpServiceAccount,
-      inferName: () => pipe([get("accountId")]),
+      inferName: () => get("accountId"),
       //TODO remove
       methods: {
         get: {
@@ -60,32 +53,15 @@ module.exports = () =>
         },
       },
       isOurMinion: isOurMinionServiceAccount,
-      resourceVarName: pipe([prepend("sa_"), camelCase]),
+      resourceVarName: pipe(prepend("sa_"), camelCase),
       filterLive: () =>
-        pipe([
-          ({ email, description, displayName }) => ({
-            accountId: pipe([() => email, callProp("split", "@"), first])(),
-            serviceAccount: { displayName, description },
-          }),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+        pipe(({ email, description, displayName }) => ({
+          accountId: pipe(() => email, callProp("split", "@"), first)(),
+          serviceAccount: { displayName, description },
+        })),
       compare: compareGoogle({
-        filterTarget: () =>
-          pipe([
-            tap(({ serviceAccount }) => {
-              assert(true);
-            }),
-            ({ serviceAccount }) => serviceAccount,
-          ]),
-        filterLive: () =>
-          pipe([
-            tap((params) => {
-              assert(true);
-            }),
-            pick(["displayName", "description", "name"]),
-          ]),
+        filterTarget: () => get("serviceAccount"),
+        filterLive: () => pick(["displayName", "description", "name"]),
       }),
     },
     {
@@ -97,70 +73,64 @@ module.exports = () =>
       Client: GcpIamPolicy,
       isOurMinion: () => true,
       compare: compareIamPolicy,
-      filterLive: () => pipe([pick(["bindings"])]),
+      filterLive: () => pick(["bindings"]),
       ignoreResource: () => () => true,
     },
     {
       type: "Binding",
-      dependencies: {
-        serviceAccount: { type: "ServiceAccount", group: "iam" },
-      },
-      inferName: () => pipe([get("role")]),
+      inferName: () => get("role"),
       Client: GcpIamBinding,
       isOurMinion: isOurMinionIamBinding,
       compare: compareGoogle({
         filterTarget: () =>
-          pipe([
-            tap(({ serviceAccount }) => {
-              assert(true);
-            }),
-          ]),
+          tap(({ serviceAccount }) => {
+            assert(true);
+          }),
         filterLive: () =>
-          pipe([
-            tap((params) => {
-              assert(true);
-            }),
-          ]),
+          tap((params) => {
+            assert(true);
+          }),
       }),
-      filterLive: () => pipe([pick(["role"])]),
+      filterLive: () => pick(["role"]),
       dependencies: {
         serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
       },
       ignoreResource:
         ({ lives }) =>
         ({ dependencies, live, name }) =>
-          pipe([
+          pipe(
             () => live,
-            or([
-              pipe([and([eq(get("role"), "roles/owner")])]),
-              pipe([
+            or(
+              pipe(and(eq(get("role"), "roles/owner"))),
+              pipe(
                 get("members"),
                 filter(callProp("startsWith", "serviceAccount:")),
-                all(
-                  pipe([
-                    callProp("replace", "serviceAccount:", ""),
-                    (email) =>
-                      pipe([
-                        () => lives,
-                        find(
-                          and([
-                            eq(get("live.email"), email),
-                            eq(get("groupType"), "iam::ServiceAccount"),
-                          ])
-                        ),
-                        switchCase([
-                          isEmpty,
-                          () => true,
-                          get("managedByOther"),
-                        ]),
-                      ])(),
-                  ])
-                ),
-              ]),
-            ]),
+                every(
+                  pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+                    pipe(
+                      () => lives,
+                      find(
+                        and(
+                          eq(get("live.email"), email),
+                          eq(get("groupType"), "iam::ServiceAccount")
+                        )
+                      ),
+                      switchCase(isEmpty, true, get("managedByOther"))
+                    )()
+                  )
+                )
+              )
+            ),
             tap.if(identity, () => {
               console.log(`Ignore binding ${name}`);
-            }),
-          ])(),
+            })
+          )(),
     },
-  ]);
+  ],
+  map(
+    assign({
+      group: () => GROUP,
+      baseUrl: () => "https://iam.googleapis.com/v1",
+    })
+  )
+);

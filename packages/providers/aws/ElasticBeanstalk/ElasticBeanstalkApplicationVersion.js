@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { createAwsResource } = require("../AwsClient");
-const {
+import { createAwsResource } from "../AwsClient.js";
+import {
   tagResource,
   untagResource,
   assignTags,
-} = require("./ElasticBeanstalkCommon");
-const { buildTags } = require("../AwsCommon");
+} from "./ElasticBeanstalkCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ApplicationName", "VersionLabel"]),
   tap(({ ApplicationName, VersionLabel }) => {
     assert(ApplicationName);
     assert(VersionLabel);
-  }),
-]);
+  })
+);
 
-const buildArn = () => pipe([get("ApplicationVersionArn")]);
+const buildArn = () => pipe(get("ApplicationVersionArn"));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 const model = ({ config }) => ({
   package: "elastic-beanstalk",
@@ -35,7 +34,7 @@ const model = ({ config }) => ({
   getById: {
     method: "describeApplicationVersions",
     getField: "ApplicationVersions",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VersionLabel, ApplicationName }) => {
         assert(VersionLabel);
         assert(ApplicationName);
@@ -43,20 +42,20 @@ const model = ({ config }) => ({
       ({ VersionLabel, ApplicationName }) => ({
         VersionLabels: [VersionLabel],
         ApplicationName,
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#createApplicationVersion-property
   create: {
     method: "createApplicationVersion",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "Ready")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "Ready")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateApplicationVersion-property
   update: {
     method: "updateApplicationVersion",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#deleteApplicationVersion-property
   destroy: {
@@ -65,30 +64,30 @@ const model = ({ config }) => ({
   },
 });
 
-exports.ElasticBeanstalkApplicationVersion = ({ spec, config }) =>
+export const ElasticBeanstalkApplicationVersion = ({ spec, config }) =>
   createAwsResource({
     model: model({ config }),
     spec,
     config,
     findName: () =>
-      pipe([
+      pipe(
         ({ ApplicationName, VersionLabel }) =>
-          `${ApplicationName}::${VersionLabel}`,
-      ]),
-    findId: () => pipe([get("ApplicationVersionArn")]),
+          `${ApplicationName}::${VersionLabel}`
+      ),
+    findId: () => pipe(get("ApplicationVersionArn")),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeApplicationVersions-property
     getList: ({ client, endpoint, getById, config }) =>
-      pipe([
-        () =>
-          client.getListWithParent({
-            parent: { type: "Application", group: "ElasticBeanstalk" },
-            pickKey: pipe([pick(["ApplicationName"])]),
-            method: "describeApplicationVersions",
-            getParam: "ApplicationVersions",
-            config,
-            decorate,
-          }),
-      ])(),
+      pipe(
+        {
+          parent: { type: "Application", group: "ElasticBeanstalk" },
+          pickKey: pipe(pick(["ApplicationName"])),
+          method: "describeApplicationVersions",
+          getParam: "ApplicationVersions",
+          config,
+          decorate,
+        },
+        client.getListWithParent
+      ),
     getByName: getByNameCore,
     tagResource: tagResource({
       buildArn: buildArn(config),
@@ -103,7 +102,7 @@ exports.ElasticBeanstalkApplicationVersion = ({ spec, config }) =>
       dependencies: { application },
       config,
     }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(application);
         }),
@@ -115,6 +114,6 @@ exports.ElasticBeanstalkApplicationVersion = ({ spec, config }) =>
             namespace,
             UserTags: Tags,
           }),
-        }),
-      ])(),
+        })
+      )(),
   });

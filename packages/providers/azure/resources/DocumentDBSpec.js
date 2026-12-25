@@ -1,14 +1,24 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, map, or } = require("rubico");
-const { defaultsDeep, callProp, last, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  last,
+  map,
+  or,
+  pipe,
+  tap,
+} from "riocuru";
 
 const group = "DocumentDB";
 
 const SqlResourceSqlRoleDefinitionManagedByOther = () =>
   eq(get("properties.type"), "BuiltInRole");
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "SqlResourceSqlRoleDefinition",
@@ -18,5 +28,5 @@ exports.fnSpecs = ({ config }) =>
       //TODO not working with the defaults
       { type: "SqlResourceSqlContainer", propertiesDefaultArray: [] },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

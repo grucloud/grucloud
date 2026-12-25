@@ -1,68 +1,70 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
   eq,
   flatMap,
-  pick,
-  switchCase,
+  get,
+  last,
   map,
+  objOf,
   omit,
-} = require("rubico");
-const { defaultsDeep, callProp, last } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const {
+import {
   ServiceList,
   Tagger,
   assignTags,
-} = require("./ApplicationAutoScalingCommon");
+} from "./ApplicationAutoScalingCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ResourceId", "ScalableDimension", "ServiceNamespace"]),
   tap(({ ServiceNamespace, ResourceId, ScalableDimension }) => {
     assert(ServiceNamespace);
     assert(ResourceId);
     assert(ScalableDimension);
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ScalableTargetARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ config, endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     tap(({ ResourceId, ScalableDimension }) => {
       assert(ResourceId);
       assert(ScalableDimension);
     }),
-    ({ ResourceId, ScalableDimension }) =>
-      `${ResourceId}::${ScalableDimension}`,
-  ]);
+    ({ ResourceId, ScalableDimension }) => `${ResourceId}::${ScalableDimension}`
+  );
 
 const findDependencyId =
   ({ type, group, ServiceNamespace }) =>
   ({ lives, config }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         eq(get("ServiceNamespace"), ServiceNamespace),
-        pipe([
+        pipe(
           get("ResourceId"),
           callProp("split", "/"),
           last,
@@ -72,13 +74,13 @@ const findDependencyId =
             group,
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
-        () => undefined,
-      ]),
-    ]);
+          get("id")
+        ),
+        undefined
+      )
+    );
 
-exports.ApplicationAutoScalingTarget = ({}) => ({
+export const ApplicationAutoScalingTarget = ({}) => ({
   type: "Target",
   package: "application-auto-scaling",
   client: "ApplicationAutoScaling",
@@ -129,30 +131,25 @@ exports.ApplicationAutoScalingTarget = ({}) => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalableTargets-property
   getList: ({ endpoint, config }) =>
-    pipe([
+    pipe(
       //TODO
       () => ServiceList,
       flatMap(
-        pipe([
-          (ServiceNamespace) => ({ ServiceNamespace }),
+        pipe(
+          objOf("ServiceNamespace"),
           endpoint().describeScalableTargets,
           get("ScalableTargets"),
-          map(decorate({ endpoint, config })),
-        ])
-      ),
-    ]),
+          map(decorate({ endpoint, config }))
+        )
+      )
+    ),
   ignoreErrorCodes: ["ObjectNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalableTargets-property
   getById: {
-    pickId: pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      ({ ServiceNamespace, ResourceId }) => ({
-        ServiceNamespace,
-        ResourceIds: [ResourceId],
-      }),
-    ]),
+    pickId: pipe(({ ServiceNamespace, ResourceId }) => ({
+      ServiceNamespace,
+      ResourceIds: [ResourceId],
+    })),
     method: "describeScalableTargets",
     getField: "ScalableTargets",
     decorate,
@@ -160,7 +157,7 @@ exports.ApplicationAutoScalingTarget = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#registerScalableTarget-property
   create: {
     method: "registerScalableTarget",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "Unable to assume IAM role",
       "ECS service doesn't exist",
@@ -168,17 +165,19 @@ exports.ApplicationAutoScalingTarget = ({}) => ({
   },
   update: {
     method: "registerScalableTarget",
-    filterParams: ({ payload }) => pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#deregisterScalableTarget-property
   destroy: {
     method: "deregisterScalableTarget",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -186,10 +185,10 @@ exports.ApplicationAutoScalingTarget = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

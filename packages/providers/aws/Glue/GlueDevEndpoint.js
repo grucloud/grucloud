@@ -1,55 +1,65 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, isIn, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  objOf,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./GlueCommon");
+import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EndpointName }) => {
     assert(EndpointName);
   }),
-  pick(["EndpointName"]),
-]);
+  pick(["EndpointName"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:devEndpoint/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:devEndpoint/${Name}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueDevEndpoint = () => ({
+export const GlueDevEndpoint = () => ({
   type: "DevEndpoint",
   package: "glue",
   client: "Glue",
@@ -71,26 +81,26 @@ exports.GlueDevEndpoint = () => ({
     "LastModifiedTimestamp",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidInputException"],
   dependencies: {
     iamRole: {
@@ -122,17 +132,16 @@ exports.GlueDevEndpoint = () => ({
   getList: {
     method: "listDevEndpoints",
     getParam: "DevEndpointNames",
-    decorate: ({ getById }) =>
-      pipe([(DevEndpointName) => ({ DevEndpointName }), getById]),
+    decorate: ({ getById }) => pipe(objOf("DevEndpointName"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createDevEndpoint-property
   create: {
     method: "createDevEndpoint",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["READY"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("FailureReason", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["READY"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("FailureReason", "FAILED")),
     shouldRetryOnExceptionMessages: [
       "should be given assume role permissions for Glue Service",
       "is not authorized to perform",
@@ -144,12 +153,12 @@ exports.GlueDevEndpoint = () => ({
   update: {
     method: "updateDevEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
-        () => payload,
+      pipe(
+        () => payload
         // AddArguments DeleteArguments
         // AddPublicKeys DeletePublicKeys
         // CustomLibraries
-      ])(),
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteDevEndpoint-property
   destroy: {
@@ -157,10 +166,12 @@ exports.GlueDevEndpoint = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -168,7 +179,7 @@ exports.GlueDevEndpoint = () => ({
     dependencies: { iamRole, securityGroups, subnet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -180,10 +191,10 @@ exports.GlueDevEndpoint = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: pipe([
+          SecurityGroups: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
@@ -191,6 +202,6 @@ exports.GlueDevEndpoint = () => ({
         defaultsDeep({
           SubnetId: getField(subnet, "SubnetId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -34,11 +34,11 @@ Edit [config.js](./config.js) and set the following parameters:
 
 ## Requirements
 
-![aws-requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/aws-requirements.svg)
+![aws-requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/aws-requirements.svg)
 
 ## Workflow
 
-![gc-example-workflow.](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-example-workflow.svg)
+![gc-example-workflow.](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-example-workflow.svg)
 
 ### Route53Domain
 

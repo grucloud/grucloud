@@ -1,9 +1,0 @@
-{
-  "watch-files": ["**/*.js"],
-  "extension": ["js"],
-  "exclude": "node_modules",
-  "timeout": 1000e3,
-  "ui": "bdd",
-  "bail": false,
-  "recursive": true
-}

@@ -1,40 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { callProp, isIn, find, identity, append } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  append,
+  assign,
+  callProp,
+  find,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("ActivationId");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ActivationId"]),
   tap(({ ActivationId }) => {
     assert(ActivationId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMActivation = () => ({
+export const SSMActivation = () => ({
   type: "Activation",
   package: "ssm",
   client: "SSM",
   findName: () => get("Description"),
   findId: () =>
-    pipe([
+    pipe(
       get("ActivationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Description"),
   propertiesDefault: { RegistrationLimit: 1 },
   omitProperties: [
@@ -53,23 +63,21 @@ exports.SSMActivation = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ IamRole }) =>
-          pipe([
+          pipe(
             get("IamRole"),
             lives.getByType({
               type: "Role",
               group: "IAM",
               providerName: config.providerName,
             }),
-            find(pipe([get("live.RoleName"), isIn(IamRole)])),
-          ])(),
+            find(pipe(get("live.RoleName"), isIn(IamRole)))
+          )(),
     },
   },
   getById: {
-    pickId: pipe([
-      ({ ActivationId }) => ({
-        Filters: [{ FilterKey: "ActivationIds", FilterValues: [ActivationId] }],
-      }),
-    ]),
+    pickId: pipe(({ ActivationId }) => ({
+      Filters: [{ FilterKey: "ActivationIds", FilterValues: [ActivationId] }],
+    })),
     method: "describeActivations",
     getField: "ActivationList",
     decorate,
@@ -86,11 +94,13 @@ exports.SSMActivation = () => ({
   },
   destroy: { method: "deleteActivation", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "Activation" })]),
+      additionalParams: pipe(() => ({ ResourceType: "Activation" })),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -98,17 +108,17 @@ exports.SSMActivation = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
       }),
       () => otherProps,
       assign({
-        IamRole: pipe([
+        IamRole: pipe(
           () => getField(iamRole, "Path"),
           callProp("slice", 1),
-          append(getField(iamRole, "RoleName")),
-        ]),
-      }),
-    ])(),
+          append(getField(iamRole, "RoleName"))
+        ),
+      })
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./SchemasSpec");
+export { default } from "./SchemasSpec.js";

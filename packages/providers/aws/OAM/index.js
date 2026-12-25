@@ -1,1 +1,1 @@
-module.exports = require("./OAMSpec");
+export { default } from "./OAMSpec.js";

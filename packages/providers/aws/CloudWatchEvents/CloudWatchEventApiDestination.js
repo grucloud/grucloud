@@ -1,19 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
-exports.CloudWatchEventApiDestination = ({}) => ({
+export const CloudWatchEventApiDestination = ({}) => ({
   type: "ApiDestination",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("ApiDestinationArn"),
   dependencies: {
     connection: {
@@ -31,23 +30,6 @@ exports.CloudWatchEventApiDestination = ({}) => ({
     "LastModifiedTime",
   ],
   getByName: getByNameCore,
-  getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      tap((params) => {
-        assert(client);
-        assert(endpoint);
-        assert(getById);
-        assert(config);
-      }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "Connection", group: "CloudWatchEvents" },
-          pickKey: pipe([pick(["ConnectionArn"])]),
-          method: "listApiDestinations",
-          getParam: "ApiDestinations",
-          config,
-        }),
-    ])(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {
     method: "describeApiDestination",
@@ -73,7 +55,7 @@ exports.CloudWatchEventApiDestination = ({}) => ({
     dependencies: { connection },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(connection);
       }),
@@ -81,6 +63,6 @@ exports.CloudWatchEventApiDestination = ({}) => ({
       defaultsDeep({
         Name: name,
         ConnectionArn: getField(connection, "ConnectionArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

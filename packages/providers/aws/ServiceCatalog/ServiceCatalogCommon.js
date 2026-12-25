@@ -1,19 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, omit, switchCase } = require("rubico");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { assign, get, omit, pipe, switchCase, tap } from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-exports.assignDiffTags = ({ diff }) =>
-  pipe([
+export const assignDiffTags = ({ diff }) =>
+  pipe(
     omit(["Tags"]),
     assign({
-      AddTags: pipe([() => diff, get("liveDiff.added.Tags", [])]),
-      RemoveTags: pipe([() => diff, get("targetDiff.added.Tags", [])]),
-    }),
-  ]);
+      AddTags: pipe(() => diff, get("liveDiff.added.Tags", [])),
+      RemoveTags: pipe(() => diff, get("targetDiff.added.Tags", [])),
+    })
+  );
 
-exports.resourceId = ({ portfolio, product }) =>
-  pipe([
-    switchCase([
+export const resourceId = ({ portfolio, product }) =>
+  pipe(
+    switchCase(
       () => portfolio,
       () => getField(portfolio, "Id"),
       () => product,
@@ -24,5 +24,6 @@ exports.resourceId = ({ portfolio, product }) =>
       tap((ResourceId) => {
         assert(ResourceId);
       }),
-    ]),
-  ])();
+      undefined
+    )
+  )();

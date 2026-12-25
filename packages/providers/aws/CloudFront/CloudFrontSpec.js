@@ -1,44 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, assign, map } = require("rubico");
+import assert from "node:assert";
+import { assign, defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  CloudFrontContinuousDeploymentPolicy,
-} = require("./CloudFrontContinuousDeploymentPolicy");
+import { CloudFrontContinuousDeploymentPolicy } from "./CloudFrontContinuousDeploymentPolicy.js";
 
-const { CloudFrontDistribution } = require("./CloudFrontDistribution");
-const {
-  CloudFrontOriginAccessIdentity,
-} = require("./CloudFrontOriginAccessIdentity");
-const { CloudFrontCachePolicy } = require("./CloudFrontCachePolicy");
-const { CloudFrontFunction } = require("./CloudFrontFunction");
+import { CloudFrontDistribution } from "./CloudFrontDistribution.js";
+import { CloudFrontOriginAccessIdentity } from "./CloudFrontOriginAccessIdentity.js";
+import { CloudFrontCachePolicy } from "./CloudFrontCachePolicy.js";
+import { CloudFrontFunction } from "./CloudFrontFunction.js";
 
-const { CloudFrontKeyGroup } = require("./CloudFrontKeyGroup");
-const {
-  CloudFrontMonitoringSubscription,
-} = require("./CloudFrontMonitoringSubscription");
-const {
-  CloudFrontOriginAccessControl,
-} = require("./CloudFrontOriginAccessControl");
+import { CloudFrontKeyGroup } from "./CloudFrontKeyGroup.js";
+import { CloudFrontMonitoringSubscription } from "./CloudFrontMonitoringSubscription.js";
+import { CloudFrontOriginAccessControl } from "./CloudFrontOriginAccessControl.js";
 
-const {
-  CloudFrontOriginRequestPolicy,
-} = require("./CloudFrontOriginRequestPolicy");
+import { CloudFrontOriginRequestPolicy } from "./CloudFrontOriginRequestPolicy.js";
 
-const { CloudFrontPublicKey } = require("./CloudFrontPublicKey");
+import { CloudFrontPublicKey } from "./CloudFrontPublicKey.js";
 
-const {
-  CloudFrontResponseHeadersPolicy,
-} = require("./CloudFrontResponseHeadersPolicy");
-const { defaultsDeep } = require("rubico/x");
+import { CloudFrontResponseHeadersPolicy } from "./CloudFrontResponseHeadersPolicy.js";
 
 const GROUP = "CloudFront";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     CloudFrontContinuousDeploymentPolicy({ compare }),
     CloudFrontCachePolicy({ compare }),
@@ -53,10 +40,10 @@ module.exports = pipe([
     CloudFrontResponseHeadersPolicy({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({ compare: compare({}) }),
-      assign({ group: () => GROUP }),
-    ])
-  ),
-]);
+      assign({ group: () => GROUP })
+    )
+  )
+);

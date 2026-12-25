@@ -1,28 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq } = require("rubico");
-const { defaultsDeep, identity, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceId }) => {
     assert(ResourceId);
   }),
-  pick(["ResourceId"]),
-]);
+  pick(["ResourceId"])
+);
 
-const cannotBeDeleted = () => pipe([eq(get("FirewallFailOpen"), "DISABLED")]);
+const cannotBeDeleted = () => pipe(eq(get("FirewallFailOpen"), "DISABLED"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverFirewallConfig = () => ({
+export const Route53ResolverFirewallConfig = () => ({
   type: "FirewallConfig",
   package: "route53resolver",
   client: "Route53Resolver",
@@ -33,46 +42,43 @@ exports.Route53ResolverFirewallConfig = () => ({
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
         }),
-        () => `${vpc}`,
-      ])(),
+        () => `${vpc}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ResourceId, Id }) =>
-      pipe([
+      pipe(
         () => ResourceId,
         lives.getById({
           type: "Vpc",
           group: "EC2",
           providerName: config.providerName,
         }),
-        get("name", Id),
-        tap((name) => {
-          //assert(name);
-        }),
-      ])(),
+        get("name", Id)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
-  ignoreErrorCodes: ["ValidationException"],
+      })
+    ),
+  ignoreErrorCodes: ["ValidationException", "ResourceNotFoundException"],
   dependencies: {
     vpc: {
       type: "Vpc",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getFirewallConfig-property
@@ -91,17 +97,17 @@ exports.Route53ResolverFirewallConfig = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   create: {
     method: "updateFirewallConfig",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   update: {
     method: "updateFirewallConfig",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   destroy: {
     method: "updateFirewallConfig",
-    pickId: pipe([pickId, defaultsDeep({ FirewallFailOpen: "DISABLED" })]),
+    pickId: pipe(pickId, defaultsDeep({ FirewallFailOpen: "DISABLED" })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -111,11 +117,11 @@ exports.Route53ResolverFirewallConfig = () => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
       }),
       () => otherProps,
-      defaultsDeep({ ResourceId: getField(vpc, "VpcId") }),
-    ])(),
+      defaultsDeep({ ResourceId: getField(vpc, "VpcId") })
+    )(),
 });

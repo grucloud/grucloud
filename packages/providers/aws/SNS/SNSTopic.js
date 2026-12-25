@@ -1,95 +1,106 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit, and, eq } = require("rubico");
-const { defaultsDeep, callProp, last, when, size, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  last,
+  omit,
+  pick,
+  pipe,
+  size,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./SNSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const pickId = pipe([get("Attributes"), pick(["TopicArn"])]);
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./SNSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+const pickId = pipe(get("Attributes"), pick(["TopicArn"]));
 
 // TODO managedByOther "Attributes.Owner",
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Attributes.TopicArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const omitDefaultPolicy = pipe([
+const omitDefaultPolicy = pipe(
   when(
-    and([
+    and(
       eq(get("Policy.Id"), "__default_policy_ID"),
-      eq(pipe([get("Policy.Statement"), size]), 1),
-    ]),
+      eq(pipe(get("Policy.Statement"), size), 1)
+    ),
     omit(["Policy"])
-  ),
-]);
+  )
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Attributes: pipe([
+      Attributes: pipe(
         get("Attributes"),
         assign({
-          Policy: pipe([get("Policy"), JSON.parse, sortStatements]),
+          Policy: pipe(get("Policy"), JSON.parse, sortStatements),
         }),
         when(
           get("EffectiveDeliveryPolicy"),
-          pipe([
+          pipe(
             assign({
-              DeliveryPolicy: pipe([
-                get("EffectiveDeliveryPolicy"),
-                JSON.parse,
-              ]),
+              DeliveryPolicy: pipe(get("EffectiveDeliveryPolicy"), JSON.parse),
             }),
-            omit(["EffectiveDeliveryPolicy"]),
-          ])
-        ),
-      ]),
-      Tags: pipe([
+            omit(["EffectiveDeliveryPolicy"])
+          )
+        )
+      ),
+      Tags: pipe(
         get("Attributes"),
         ({ TopicArn }) => ({
           ResourceArn: TopicArn,
         }),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#removePermission-property
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#addPermission-property
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 
-exports.SNSTopic = ({ compare }) => ({
+export const SNSTopic = ({ compare }) => ({
   type: "Topic",
   package: "sns",
   client: "SNS",
   ignoreErrorCodes: ["NotFound", "NotFoundException"],
   findName: () =>
-    pipe([
+    pipe(
       get("Attributes.TopicArn"),
       callProp("split", ":"),
       last,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Attributes.TopicArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -97,15 +108,15 @@ exports.SNSTopic = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         ({ Attributes }) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Key",
               group: "KMS",
               providerName: config.providerName,
             }),
             find(eq(get("live.KeyId"), Attributes.KmsMasterKeyId)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   omitProperties: [
@@ -146,33 +157,27 @@ exports.SNSTopic = ({ compare }) => ({
   },
   compare: compare({
     filterLive: () =>
-      pipe([
+      pipe(
         assign({
-          Attributes: pipe([get("Attributes"), omitDefaultPolicy]),
-        }),
-      ]),
+          Attributes: pipe(get("Attributes"), omitDefaultPolicy),
+        })
+      ),
   }),
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       assign({
-        Attributes: pipe([
+        Attributes: pipe(
           get("Attributes"),
           assign({
-            Policy: pipe([
+            Policy: pipe(
               get("Policy"),
-              assignPolicyAccountAndRegion({ providerConfig, lives }),
-            ]),
+              assignPolicyAccountAndRegion({ providerConfig, lives })
+            ),
           }),
-          omitDefaultPolicy,
-        ]),
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
+          omitDefaultPolicy
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#getTopicAttributes-property
   getById: {
     method: "getTopicAttributes",
@@ -184,45 +189,50 @@ exports.SNSTopic = ({ compare }) => ({
     method: "listTopics",
     getParam: "Topics",
     decorate: ({ endpoint, getById }) =>
-      pipe([({ TopicArn }) => ({ Attributes: { TopicArn } }), getById]),
+      pipe(({ TopicArn }) => ({ Attributes: { TopicArn } }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#createTopic-property
   create: {
     method: "createTopic",
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
-        Attributes: pipe([
+        Attributes: pipe(
           get("Attributes"),
           assign({
-            Policy: pipe([get("Policy"), JSON.stringify]),
-            DeliveryPolicy: pipe([get("DeliveryPolicy"), JSON.stringify]),
-          }),
-        ]),
-      }),
-    ]),
-    pickCreated: () => pipe([({ TopicArn }) => ({ Attributes: { TopicArn } })]),
+            Policy: pipe(get("Policy"), JSON.stringify),
+            DeliveryPolicy: pipe(get("DeliveryPolicy"), JSON.stringify),
+          })
+        ),
+      })
+    ),
+    pickCreated: () => pipe(({ TopicArn }) => ({ Attributes: { TopicArn } })),
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => diff,
-        tap((params) => {
-          assert(true);
-          throw Error("TODO update topic");
-        }),
+        tap(
+          pipe(
+            () => "TODO update topic",
+            Error,
+            (err) => Promise.reject(err)
+          )
+        )
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#setTopicAttributes-property
         /**
          * AttributeName TopicArn AttributeValue
          */
-      ])(),
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#deleteTopic-property
   destroy: { method: "deleteTopic", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -230,7 +240,7 @@ exports.SNSTopic = ({ compare }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
@@ -241,6 +251,6 @@ exports.SNSTopic = ({ compare }) => ({
         defaultsDeep({
           Attributes: { KmsMasterKeyId: getField(kmsKey, "KeyId") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

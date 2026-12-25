@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudFront", async function () {
-  it("ContinuousDeploymentPolicy", () =>
-    pipe([
+describe("CloudFront", function () {
+  it(
+    "ContinuousDeploymentPolicy",
+    pipe(
       () => ({
         groupType: "CloudFront::ContinuousDeploymentPolicy",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("CloudFront", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Distribution", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Distribution",
+    pipe(
       () => ({
         groupType: "CloudFront::Distribution",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("CloudFront", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
-  it("CachePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "CachePolicy",
+    pipe(
       () => ({
         groupType: "CloudFront::CachePolicy",
         livesNotFound: ({ config }) => [
@@ -44,10 +50,12 @@ describe("CloudFront", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Function", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Function",
+    pipe(
       () => ({
         groupType: "CloudFront::Function",
         livesNotFound: ({ config }) => [
@@ -60,40 +68,31 @@ describe("CloudFront", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("KeyGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "KeyGroup",
+    pipe(
       () => ({
         groupType: "CloudFront::KeyGroup",
         livesNotFound: ({ config }) => [{ Id: "123", ETag: "E123456" }],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("MonitoringSubscription", () =>
-    pipe([
-      () => ({
-        groupType: "CloudFront::MonitoringSubscription",
-        livesNotFound: ({ config }) => [{ DistributionId: "d12345" }],
-        skipGetById: true,
-      }),
-    ])());
-  it("OriginAccessControl", () =>
-    pipe([
-      () => ({
-        groupType: "CloudFront::OriginAccessIdentity",
-        livesNotFound: ({ config }) => [
-          {
-            ETag: "ETVPDKIKX0DER",
-            Id: "a123s",
-          },
-        ],
-      }),
-      awsResourceTest,
-    ])());
-  it("OriginAccessIdentity", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MonitoringSubscription",
+    pipe(() => ({
+      groupType: "CloudFront::MonitoringSubscription",
+      livesNotFound: ({ config }) => [{ DistributionId: "d12345" }],
+      skipGetById: true,
+    }))
+  );
+  it(
+    "OriginAccessControl",
+    pipe(
       () => ({
         groupType: "CloudFront::OriginAccessIdentity",
         livesNotFound: ({ config }) => [
@@ -103,10 +102,27 @@ describe("CloudFront", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("OriginRequestPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OriginAccessIdentity",
+    pipe(
+      () => ({
+        groupType: "CloudFront::OriginAccessIdentity",
+        livesNotFound: ({ config }) => [
+          {
+            ETag: "ETVPDKIKX0DER",
+            Id: "a123s",
+          },
+        ],
+      }),
+      awsResourceTest
+    )
+  );
+  it(
+    "OriginRequestPolicy",
+    pipe(
       () => ({
         groupType: "CloudFront::OriginRequestPolicy",
         livesNotFound: ({ config }) => [
@@ -116,19 +132,23 @@ describe("CloudFront", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("PublicKey", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "PublicKey",
+    pipe(
       () => ({
         groupType: "CloudFront::PublicKey",
         livesNotFound: ({ config }) => [{ Id: "123", ETag: "E123456" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   // CloudFront Real-Time Logs deprecated according to ChatGPT
-  it("ResponseHeadersPolicy", () =>
-    pipe([
+  it(
+    "ResponseHeadersPolicy",
+    pipe(
       () => ({
         groupType: "CloudFront::ResponseHeadersPolicy",
         livesNotFound: ({ config }) => [
@@ -138,6 +158,7 @@ describe("CloudFront", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

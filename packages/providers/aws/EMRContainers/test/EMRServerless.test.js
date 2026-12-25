@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMRContainers", async function () {
-  it("VirtualCluster", () =>
-    pipe([
+describe("EMRContainers", function () {
+  it(
+    "VirtualCluster",
+    pipe(
       () => ({
         groupType: "EMRContainers::VirtualCluster",
         livesNotFound: ({ config }) => [
@@ -14,6 +16,7 @@ describe("EMRContainers", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,58 +1,57 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   ignoreErrorCodes,
   buildDependenciesPolicy,
   assignPolicyAccountAndRegion,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PolicyName, GroupName }) => {
     assert(PolicyName);
     assert(GroupName);
   }),
-  pick(["PolicyName", "GroupName"]),
-]);
+  pick(["PolicyName", "GroupName"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ PolicyDocument }) => {
       assert(PolicyDocument);
     }),
     assign({
-      PolicyDocument: pipe([
+      PolicyDocument: pipe(
         get("PolicyDocument"),
         decodeURIComponent,
-        JSON.parse,
-      ]),
-    }),
-  ]);
+        JSON.parse
+      ),
+    })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ PolicyDocument }) => {
     assert(PolicyDocument);
   }),
-  assign({ PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]) }),
-]);
+  assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify) })
+);
 
 const findName =
   ({ lives, config }) =>
   ({ GroupName, PolicyName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(GroupName);
         assert(PolicyName);
       }),
-      () => `${GroupName}::${PolicyName}`,
-    ])();
+      () => `${GroupName}::${PolicyName}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMGroupPolicy = () => ({
+export const IAMGroupPolicy = () => ({
   type: "GroupPolicy",
   package: "iam",
   client: "IAM",
@@ -61,13 +60,13 @@ exports.IAMGroupPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { group } }) =>
     ({ PolicyName }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(group);
           assert(PolicyName);
         }),
-        () => `${group}::${PolicyName}`,
-      ])(),
+        () => `${group}::${PolicyName}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes,
@@ -77,27 +76,27 @@ exports.IAMGroupPolicy = () => ({
       group: "IAM",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GroupName"),
           lives.getByName({
             type: "Group",
             group: "IAM",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     ...buildDependenciesPolicy({ policyKey: "PolicyDocument" }),
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        PolicyDocument: pipe([
+        PolicyDocument: pipe(
           get("PolicyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getGroupPolicy-property
   getById: {
     method: "getGroupPolicy",
@@ -106,40 +105,40 @@ exports.IAMGroupPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listGroupPolicies-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Group", group: "IAM" },
-          pickKey: pipe([
-            pick(["GroupName"]),
+    pipe(
+      {
+        parent: { type: "Group", group: "IAM" },
+        pickKey: pipe(
+          pick(["GroupName"]),
+          tap(({ GroupName }) => {
+            assert(GroupName);
+          })
+        ),
+        method: "listGroupPolicies",
+        getParam: "PolicyNames",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            (PolicyName) => ({ PolicyName, GroupName: parent.GroupName }),
             tap(({ GroupName }) => {
               assert(GroupName);
             }),
-          ]),
-          method: "listGroupPolicies",
-          getParam: "PolicyNames",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              (PolicyName) => ({ PolicyName, GroupName: parent.GroupName }),
-              tap(({ GroupName }) => {
-                assert(GroupName);
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#putGroupPolicy-property
   create: {
     filterPayload,
     method: "putGroupPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#putGroupPolicy-property
   update: {
     method: "putGroupPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteGroupPolicy-property
   destroy: {
@@ -154,7 +153,7 @@ exports.IAMGroupPolicy = () => ({
     dependencies: { group },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(group);
         assert(otherProps.PolicyDocument);
@@ -163,6 +162,6 @@ exports.IAMGroupPolicy = () => ({
       () => otherProps,
       defaultsDeep({
         GroupName: getField(group, "GroupName"),
-      }),
-    ])(),
+      })
+    )(),
 });

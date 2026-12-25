@@ -1,62 +1,59 @@
-const assert = require("assert");
-const path = require("path");
-const fs = require("fs").promises;
-const { snakeCase } = require("change-case");
-const prettier = require("prettier");
-const prompts = require("prompts");
-const { ESLint } = require("eslint");
-const { deepOmit } = require("./utils/deepOmit");
-const { deepOmitDefaults } = require("./utils/deepOmitDefault");
-
-const { differenceObject, omitIfEmpty } = require("./Common");
-const {
-  pipe,
-  tap,
-  set,
-  get,
-  eq,
-  map,
-  fork,
-  filter,
-  tryCatch,
-  switchCase,
+import assert from "assert";
+import path from "path";
+import { promises as fs } from "fs";
+import { snakeCase } from "@grucloud/change-case";
+import { format } from "@grucloud/js-format";
+import { prompt } from "@grucloud/prompts";
+import { deepOmit } from "./utils/deepOmit.js";
+import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
+import { differenceObject, omitIfEmpty } from "./Common.js";
+import {
+  all,
+  and,
+  append,
   assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  every,
+  filter,
+  filterOut,
+  find,
+  first,
+  flatMap,
+  flatten,
+  get,
+  groupBy,
+  gt,
+  identity,
+  includes,
+  isEmpty,
+  isFunction,
+  isObject,
+  isString,
+  map,
   not,
   or,
-  always,
-  and,
-  reduce,
-  any,
-  flatMap,
-  all,
-} = require("rubico");
-
-const {
-  first,
-  uniq,
-  size,
-  isEmpty,
-  find,
-  callProp,
+  pick,
+  pipe,
   pluck,
-  identity,
-  values,
-  groupBy,
-  flatten,
-  defaultsDeep,
-  includes,
-  isString,
-  isObject,
-  isFunction,
-  unless,
-  when,
-  append,
   prepend,
-} = require("rubico/x");
-const Diff = require("diff");
-
-const { resourcesTpl } = require("./resourcesTpl");
-
+  reduce,
+  set,
+  size,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  uniq,
+  unless,
+  values,
+  when,
+  applyTo,
+} from "riocuru";
+import { diffHunks } from "@grucloud/diff";
+import { resourcesTpl } from "./resourcesTpl.js";
+import { removeUnusedParameters } from "./removeUnusedParameters.js";
 // TOdO this is AWS Specific
 const ignoredTags = [
   "gc-",
@@ -71,51 +68,46 @@ const ignoredTags = [
   "stateMachine:createdBy",
 ];
 
-exports.filterModel = ({ field }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+export const filterModel = ({ field }) =>
+  pipe(
     map(
       assign({
-        live: pipe([
+        live: pipe(
           get("live"),
           when(
             get(field),
             assign({
-              [field]: pipe([
+              [field]: pipe(
                 get(field),
                 unless(
                   isEmpty,
                   //TODO use Object.entries, Object.fromEntries
-                  pipe([
+                  pipe(
                     map.entries(([key, value]) => [
                       key,
-                      key.startsWith("gc-") ? undefined : value,
+                      pipe(
+                        value,
+                        when(() => key.startsWith("gc-"), undefined)
+                      ),
                     ]),
-                    filter(not(isEmpty)),
-                  ])
-                ),
-              ]),
+                    filterOut(isEmpty)
+                  )
+                )
+              ),
             })
           ),
-          omitIfEmpty([field]),
-        ]),
+          omitIfEmpty([field])
+        ),
       })
-    ),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    )
+  );
 
-const ResourceVarNameDefault = pipe([
+const ResourceVarNameDefault = pipe(
   tap((name) => {
     assert(name, "missing resource name");
   }),
-  identity,
-]);
-
-exports.ResourceVarNameDefault = ResourceVarNameDefault;
+  identity
+);
 
 const findDependencyNames = ({
   dependencyKey,
@@ -126,7 +118,7 @@ const findDependencyNames = ({
   lives,
   filterDependency = () => () => true,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(type);
       assert(group);
@@ -136,25 +128,19 @@ const findDependencyNames = ({
       assert(Array.isArray(resource.dependencies));
     }),
     () => resource.dependencies,
-    tap((dependencies) => {
-      //console.log(resource.uri, "dependencies ", dependencies);
-    }),
     find(
-      and([
+      and(
         eq(get("groupType"), `${group}::${type}`),
-        switchCase([
+        switchCase(
           get("dependencyKey"),
           eq(get("dependencyKey"), dependencyKey),
-          () => true,
-        ]),
-      ])
+          true
+        )
+      )
     ),
     unless(isEmpty, ({ ids, providerName }) =>
-      pipe([
+      pipe(
         () => ids,
-        tap((ids) => {
-          assert(true);
-        }),
         map(
           findLiveById({
             type,
@@ -163,119 +149,114 @@ const findDependencyNames = ({
             providerName: resource.providerName,
           })
         ),
-        tap((deps) => {
-          assert(true);
-          //console.log(resource.uri, "#deps ", size(deps));
-        }),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         filter(filterDependency({ resource })),
         map(
-          pipe([
+          pipe(
             tap(({ providerName }) => {
               assert(providerName);
             }),
-            switchCase([
+            switchCase(
               eq(get("providerName"), providerName),
               // Same region
               ({ name }) => `${name}`,
               // Cross region
-              ({ name, providerName }) => ({ name, provider: providerName }),
-            ]),
-          ])
+              all({
+                name: get("name"),
+                provider: get("providerName"),
+              })
+            )
+          )
         ),
-        (dependencyVarNames) => ({ list, dependencyVarNames }),
-      ])()
-    ),
-  ])();
+        (dependencyVarNames) => ({ list, dependencyVarNames })
+      )()
+    )
+  )();
 
 const envVarName = ({ name, suffix }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(suffix);
       assert(name);
     }),
-    () => `${snakeCase(name).toUpperCase()}_${snakeCase(suffix).toUpperCase()}`,
-  ])();
-
-exports.envVarName = envVarName;
+    () => [name, suffix],
+    map(pipe(snakeCase, callProp("toUpperCase"))),
+    callProp("join", "_")
+  )();
 
 const isNotOurTagKey = not(
-  or([
+  or(
     (tag) =>
-      pipe([
+      pipe(
         () => ignoredTags,
-        any((ignoredTag) => tag.startsWith(ignoredTag)),
-      ])(),
-    eq(identity, "Name"),
-    eq(identity, "fingerprint"), // GCP
-  ])
+        some((ignoredTag) => tag.startsWith(ignoredTag))
+      )(),
+    eq("Name"),
+    eq("fingerprint") // GCP
+  )
 );
 const omitDependencyIds =
   ({ dependencies = {} }) =>
   (live) =>
-    pipe([
+    pipe(
       () => dependencies,
       pluck("pathId"),
       values,
-      filter(not(isEmpty)),
-      filter(not(includes("[]"))),
-      (pathIds) => pipe([() => live, deepOmit(pathIds)])(),
-    ])();
+      filterOut(isEmpty),
+      filterOut(includes("[]")),
+      (pathIds) => pipe(() => live, deepOmit(pathIds))()
+    )();
 
 const rejectEnvironmentVariable = ({ resource, props, lives }) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       callProp("hasOwnProperty", "rejectEnvironmentVariable"),
       ({ rejectEnvironmentVariable }) =>
         rejectEnvironmentVariable({ resource, lives })(props),
-      () => false,
-    ]),
-  ]);
+      false
+    )
+  );
 
 const omitEnvInFile = ({ resource, props }) =>
-  switchCase([
+  switchCase(
     callProp("hasOwnProperty", "writeInEnvFile"),
     ({ writeInEnvFile }) => writeInEnvFile({ resource })(props),
-    callProp("hasOwnProperty", "rejectEnvironmentVariable"),
-  ]);
+    callProp("hasOwnProperty", "rejectEnvironmentVariable")
+  );
 
 const addEnvironmentVariables =
   ({ resource, environmentVariables, lives }) =>
   (props) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(props);
       }),
       () => environmentVariables,
-      filter(not(rejectEnvironmentVariable({ resource, props, lives }))),
+      filterOut(rejectEnvironmentVariable({ resource, props, lives })),
       tap.if(not(isEmpty), (params) => {
         assert(true);
       }),
       reduce(
         (acc, { path, suffix, array }) =>
-          pipe([
+          pipe(
             () => acc,
             unless(
-              pipe([get(path), isFunction]),
+              pipe(get(path), isFunction),
               set(path, () =>
-                pipe([
+                pipe(
                   () =>
                     `process.env.${envVarName({
                       name: resource.name,
                       suffix,
                     })}`,
-                  when(
-                    () => array,
-                    pipe([prepend("JSON.parse("), append(")")])
-                  ),
-                ])
+                  when(() => array, pipe(prepend("JSON.parse("), append(")")))
+                )
               )
-            ),
-            ,
-          ])(),
+            )
+          )(),
         props
-      ),
-    ])();
+      )
+    )();
 
 const buildProperties = ({
   providerConfig,
@@ -296,7 +277,7 @@ const buildProperties = ({
     filterLiveExtra = () => identity,
   },
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(environmentVariables);
       assert(filterLive);
@@ -332,120 +313,103 @@ const buildProperties = ({
     tap((params) => {
       assert(Array.isArray(omitProperties));
     }),
-    when(() => isEmpty(pickPropertiesCreate), pipe([deepOmit(omitProperties)])),
+    when(() => isEmpty(pickPropertiesCreate), pipe(deepOmit(omitProperties))),
     deepOmit(omitPropertiesExtra),
     differenceObject(propertiesDefault),
     deepOmitDefaults(propertiesDefaultArray),
-    tap((params) => {
-      assert(true);
-    }),
     assign({
-      [tagsKey]: pipe([
+      [tagsKey]: pipe(
         () => resource,
         tap((params) => {
           assert(tagsKey);
         }),
         get("live"),
-        get(tagsKey, []),
-        switchCase([
+        get([tagsKey], []),
+        switchCase(
           Array.isArray,
-          pipe([
+          pipe(
             filter((tag) =>
-              pipe([
-                () => ["Key", "key", "TagKey"],
-                all(pipe([(key) => get(key, "")(tag), isNotOurTagKey])),
-              ])()
+              pipe(
+                ["Key", "key", "TagKey"],
+                every((key) => pipe(tag, get([key], ""), isNotOurTagKey))
+              )
             ),
             filter(
-              pipe([
-                when(get("key"), pipe([assign({ Key: get("key") })])),
-                when(get("TagKey"), pipe([assign({ Key: get("TagKey") })])),
-                providerConfig.filterTags,
-              ])
+              pipe(
+                when(get("key"), pipe(assign({ Key: get("key") }))),
+                when(get("TagKey"), pipe(assign({ Key: get("TagKey") }))),
+                providerConfig.filterTags
+              )
             ),
-            map(pipe([map(pipe([replaceRegion({ providerConfig })]))])),
-          ]),
+            map(pipe(map(pipe(replaceRegion({ providerConfig })))))
+          ),
           // tags as objects
-          pipe([
+          pipe(
             Object.entries,
             filter(([key, value]) => isNotOurTagKey(key)),
             filter(([Key, Value]) => providerConfig.filterTags({ Key, Value })),
-            Object.fromEntries,
-          ]),
-        ]),
-      ]),
+            Object.fromEntries
+          )
+        )
+      ),
     }),
-    tap((params) => {
-      assert(true);
-    }),
-    omitIfEmpty([tagsKey]),
-  ])();
+    omitIfEmpty([tagsKey])
+  )();
 
-const isNumeric = (num) =>
-  (typeof num === "number" || (typeof num === "string" && num.trim() !== "")) &&
-  !isNaN(num);
+const isNumeric = and(
+  or(Number.isFinite, and(isString, pipe(callProp("trim"), not(isEmpty)))),
+  not(pipe(Number, Number.isNaN))
+);
 
 const printPropertiesDo = (value) =>
-  pipe([
+  pipe(
     () => value,
-    switchCase([
+    switchCase(
       isFunction,
-      (fun) => pipe([() => fun()])(),
+      applyTo(),
       isString,
-      pipe([
-        switchCase([
-          and([includes("\n"), includes("${"), not(includes("/**"))]),
-          pipe([(value) => `multiline(()=>{/*\n${value}\n*/})`]),
+      pipe(
+        switchCase(
+          and(includes("\n"), includes("${"), not(includes("/**"))),
+          pipe((value) => `multiline(()=>{/*\n${value}\n*/})`),
           includes("\n"),
-          pipe([callProp("replaceAll", "`", "\\`"), (value) => `\`${value}\``]),
-          (value) => JSON.stringify(value),
-        ]),
-      ]),
+          pipe(callProp("replaceAll", "`", "\\`"), (value) => `\`${value}\``),
+          // One value only: switchCase gets the value alone, so no replacer or space reaches JSON.stringify.
+          JSON.stringify
+        )
+      ),
       isNumeric,
-      pipe([identity]),
+      pipe(identity),
       Array.isArray,
-      pipe([
+      pipe(
         map(printPropertiesDo),
         callProp("join", ","),
-        (result) => `[${result}]`,
-      ]),
+        (result) => `[${result}]`
+      ),
       isObject,
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         Object.entries,
         map(([key, value]) =>
-          pipe([
+          pipe(
             () => key,
-            switchCase([
+            switchCase(
               callProp("startsWith", "`"),
               () => `[${key}]`,
-              `"${key}"`,
-            ]),
+              `"${key}"`
+            ),
             append(": "),
             append(`${printPropertiesDo(value)}`),
-            append(","),
-          ])()
+            append(",")
+          )()
         ),
         callProp("join", "\n"),
-        (result) => `{\n${result}}`,
-      ]),
-      pipe([identity]),
-    ]),
-  ])();
+        (result) => `{\n${result}}`
+      ),
+      pipe(identity)
+    )
+  )();
 
-const printProperties = (value) =>
-  pipe([
-    tap(() => {
-      //console.log("In:", JSON.stringify(value, null, 4));
-    }),
-    () => value,
-    printPropertiesDo,
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+const printProperties = (value) => pipe(() => value, printPropertiesDo)();
 
 const configBuildPropertiesDefault = ({
   resource,
@@ -453,127 +417,127 @@ const configBuildPropertiesDefault = ({
   hasNoProperty,
   providerConfig,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(resource);
       assert(providerConfig);
     }),
     () => properties,
     providerConfig.transformResource({ resource }),
-    switchCase([
-      and([not(isEmpty), () => !resource.isDefault, () => !hasNoProperty]),
-      pipe([
+    switchCase(
+      and(
+        not(isEmpty),
+        not(() => resource.isDefault),
+        not(() => hasNoProperty)
+      ),
+      pipe(
         printProperties,
         prepend(
           "\nproperties: ({config, getId, generatePassword, multiline}) => ("
         ),
-        append("),"),
-      ]),
-      pipe([() => ""]),
-    ]),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+        append("),")
+      ),
+      pipe(() => "")
+    )
+  )();
 
-exports.hasDependency = ({ type, group }) =>
-  pipe([
+export const hasDependency = ({ type, group }) =>
+  pipe(
     tap(() => {
       assert(type);
       assert(group);
     }),
     get("dependencies"),
-    filter(and([eq(get("type"), type), eq(get("group"), group)])),
-    pluck("ids"),
-    flatten,
-    not(isEmpty),
-  ]);
+    filter(and(eq(get("type"), type), eq(get("group"), group))),
+    flatMap(get("ids")),
+    not(isEmpty)
+  );
 
 const envTpl = ({ resource, environmentVariables = [], lives }) =>
-  pipe([
+  pipe(
     () => environmentVariables,
     filter(
-      or([
+      or(
         not(
           rejectEnvironmentVariable({ resource, props: resource.live, lives })
         ),
-        omitEnvInFile({ resource, props: resource.live }),
-      ])
+        omitEnvInFile({ resource, props: resource.live })
+      )
     ),
     map(({ suffix }) => `${envVarName({ name: resource.name, suffix })}=\n`),
-    callProp("join", ""),
-  ])();
+    callProp("join", "")
+  )();
 
 const replaceRegion = ({ providerConfig, asFunction = true }) =>
-  switchCase([
-    pipe([
+  replaceRegionWith({
+    providerConfig,
+    asFunction,
+    accountId: providerConfig.accountId?.(),
+  });
+
+const replaceRegionWith = ({ providerConfig, asFunction, accountId }) =>
+  switchCase(
+    pipe(
       tap((resource) => {
-        if (!isString(resource)) {
-          assert(isString(resource));
-        }
+        assert(isString(resource));
       }),
-      or([
-        includes(providerConfig.region),
-        includes(providerConfig.accountId && providerConfig.accountId()),
-      ]),
-    ]),
-    pipe([
+      or(includes(providerConfig.region), includes(accountId))
+    ),
+    pipe(
       callProp("replaceAll", providerConfig.region, "${config.region}"),
-      callProp(
-        "replaceAll",
-        providerConfig.accountId && providerConfig.accountId(),
-        "${config.accountId()}"
-      ),
-      switchCase([
+      callProp("replaceAll", accountId, "${config.accountId()}"),
+      switchCase(
         () => asFunction,
         (resource) => () => "`" + resource + "`",
-        (resource) => "`" + resource + "`",
-      ]),
-    ]),
-    pipe([
+        (resource) => "`" + resource + "`"
+      )
+    ),
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
-  ]);
+      })
+    )
+  );
 
 const dependencyValue = ({ key, list, resource, providerConfig }) =>
-  pipe([
+  pipe(
     tap((dependencyVarNames) => {
-      if (!Array.isArray(dependencyVarNames)) {
-        assert(Array.isArray(dependencyVarNames));
-      }
+      assert(Array.isArray(dependencyVarNames));
       assert(providerConfig);
-      if (!list) {
-        if (size(dependencyVarNames) > 1) {
-          assert(key);
-          assert(resource);
-          assert(
-            false,
-            `key ${key} has multiple dependencies for ${resource.groupType}`
-          );
-        }
-      }
     }),
+    tap.if(
+      and(
+        not(() => list),
+        gt(size, 1)
+      ),
+      () => {
+        assert(key);
+        assert(resource);
+        assert(
+          false,
+          `key ${key} has multiple dependencies for ${resource.groupType}`
+        );
+      }
+    ),
     callProp("sort"),
     map(
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        switchCase([
+      pipe(
+        switchCase(
           isString,
-          pipe([
+          pipe(
             providerConfig.transformResourceName({ resource }),
             replaceRegion({ providerConfig, asFunction: false }),
-            unless(includes("`"), pipe([prepend('"'), append('"')])),
-          ]),
-          pipe([JSON.stringify]),
-        ]),
-      ])
+            unless(includes("`"), pipe(prepend('"'), append('"')))
+          ),
+          pipe(JSON.stringify)
+        )
+      )
     ),
-    when(() => list, pipe([(values) => `[${values}]`])),
-  ]);
+    when(
+      () => list,
+      pipe((values) => `[${values}]`)
+    )
+  );
 
 const buildDependencies = ({
   providerConfig,
@@ -581,10 +545,10 @@ const buildDependencies = ({
   lives,
   dependencies = {},
 }) =>
-  switchCase([
+  switchCase(
     () => /*resource.managedByOther*/ false,
-    () => "",
-    pipe([
+    "",
+    pipe(
       tap(() => {
         assert(resource);
         assert(lives);
@@ -595,12 +559,9 @@ const buildDependencies = ({
       () => dependencies,
       map.entries(([dependencyKey, dependency]) => [
         dependencyKey,
-        pipe([
+        pipe(
           () => dependency,
           defaultsDeep({ dependencyKey }),
-          tap((params) => {
-            assert(true);
-          }),
           defaultsDeep({
             findDependencyNames,
           }),
@@ -610,90 +571,78 @@ const buildDependencies = ({
               resource,
               lives,
               ...dependency,
-            }),
-          tap((deps) => {
-            // console.log(
-            //   `buildDependencies ${resource.name} : ${JSON.stringify(
-            //     dependency
-            //   )}, ${JSON.stringify(deps)}`
-            // );
-          }),
-        ])(),
+            })
+        )(),
       ]),
-      tap((params) => {
-        assert(true);
-      }),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       map.entries(([key, { list, dependencyVarNames, providerName }]) => [
         key,
-        !isEmpty(dependencyVarNames) &&
-          `${key}: ${dependencyValue({ key, list, resource, providerConfig })(
-            dependencyVarNames
-          )}`,
+        pipe(
+          dependencyVarNames,
+          switchCase(
+            isEmpty,
+            undefined,
+            (names) =>
+              `${key}: ${pipe(
+                names,
+                dependencyValue({ key, list, resource, providerConfig })
+              )}`
+          )
+        ),
       ]),
       values,
-      filter((x) => x),
-      tap((params) => {
-        assert(true);
-      }),
-      switchCase([
+      filter(identity),
+      switchCase(
         isEmpty,
-        () => "",
+        "",
         (values) => `dependencies: ({ config }) =>({ 
        ${values.join(",\n")}
-     }),`,
-      ]),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
-  ])();
+     }),`
+      )
+    )
+  )();
 
-const buildPrefix = switchCase([
+const buildPrefix = switchCase(
   get("isDefault"),
-  () => "isDefault: true,",
+  "isDefault: true,",
   get("managedByOther"),
-  () => "readOnly:true,",
-  () => "",
-]);
+  "readOnly:true,",
+  ""
+);
 
 const transformName = ({ providerConfig, resource }) =>
-  pipe([
+  pipe(
     providerConfig.transformResourceName({ resource }),
-    switchCase([
-      pipe([includes(providerConfig.region)]),
-      pipe([
+    switchCase(
+      pipe(includes(providerConfig.region)),
+      pipe(
         replaceRegion({ providerConfig, asFunction: false }),
         prepend("name: ({config}) => "),
-        append(","),
-      ]),
-      pipe([prepend('name: "'), append('",')]),
-    ]),
-  ]);
+        append(",")
+      ),
+      pipe(prepend('name: "'), append('",'))
+    )
+  );
 
 const buildName = ({ spec, resourceName, resource, providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(providerConfig);
     }),
-    switchCase([
+    switchCase(
       () => spec.getResourceName,
-      pipe([
+      pipe(
         () => spec.getResourceName({ providerConfig })(resource.live),
-        tap((params) => {
-          assert(true);
-        }),
-        switchCase([
-          isEmpty,
-          () => "",
-          transformName({ providerConfig, resource }),
-        ]),
-      ]),
-      and([() => spec.inferName, () => !resource.managedByOther]),
-      () => "",
-      pipe([() => resourceName, transformName({ providerConfig, resource })]),
-    ]),
-  ])();
+        switchCase(isEmpty, "", transformName({ providerConfig, resource }))
+      ),
+      and(
+        () => spec.inferName,
+        not(() => resource.managedByOther)
+      ),
+      "",
+      pipe(() => resourceName, transformName({ providerConfig, resource }))
+    )
+  )();
 
 const codeTpl = ({
   providerName,
@@ -711,7 +660,7 @@ const codeTpl = ({
   additionalCode = "",
   spec,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(resource);
       assert(providerConfig);
@@ -727,10 +676,10 @@ const codeTpl = ({
       buildName({ spec, inferName, resourceName, resource, providerConfig })
     ),
     append(buildPrefix(resource)),
-    switchCase([
+    switchCase(
       () => additionalCode,
       append(additionalCode),
-      pipe([
+      pipe(
         append(
           configBuildPropertiesDefault({
             resource,
@@ -738,9 +687,9 @@ const codeTpl = ({
             providerConfig,
             hasNoProperty: hasNoProperty({ resource }),
           })
-        ),
-      ]),
-    ]),
+        )
+      )
+    ),
     append(
       buildDependencies({
         providerConfig,
@@ -749,148 +698,90 @@ const codeTpl = ({
         dependencies,
       })
     ),
-    append("},"),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    append("},")
+  )();
 
-const displayDiff = pipe([
-  get("hunks"),
-  map(({ lines, newLines }) =>
-    pipe([
-      tap((params) => {
-        console.log(`New lines ${newLines}`);
-      }),
-      () => lines,
-      map((line) => {
-        console.log(line);
-      }),
-    ])()
-  ),
-]);
+const displayDiff = map(({ lines, newLines }) =>
+  pipe(
+    tap((params) => {
+      console.log(`New lines ${newLines}`);
+    }),
+    () => lines,
+    map((line) => {
+      console.log(line);
+    })
+  )()
+);
 
 const promptSave =
   ({ commandOptions, filename }) =>
   ({ contentFormated, contentOld }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(contentFormated);
         assert(contentOld);
       }),
-      () =>
-        Diff.structuredPatch(
-          `${filename}.old`,
-          `${filename}.new`,
-          contentOld,
-          contentFormated,
-          "old",
-          "new"
-        ),
-      tap((params) => {
-        assert(true);
-      }),
-      switchCase([
-        pipe([get("hunks"), isEmpty]),
-        pipe([
+      diffHunks({ from: contentOld, to: contentFormated }),
+      switchCase(
+        isEmpty,
+        pipe(
           tap((params) => {
             console.log(`Infrastructure has not changed in ${filename}`);
           }),
-          () => false,
-        ]), // No diff, do not save
-        pipe([
+          () => false
+        ), // No diff, do not save
+        pipe(
           tap((params) => {
             console.log(
               `Some changes has been detected between the lives resources and the target code in ${filename}`
             );
           }),
           displayDiff,
-          switchCase([
+          switchCase(
             () => commandOptions.prompt,
-            pipe([
+            pipe(
               () => ({
                 type: "confirm",
-                name: "confirmWrite",
                 message: `Write new infrastructure to ${filename}`,
                 initial: false,
               }),
-              prompts,
-              get("confirmWrite"),
-            ]),
-            () => true,
-          ]),
-        ]),
-      ]),
-    ])();
+              prompt
+            ),
+            true
+          )
+        )
+      )
+    )();
 
-const createESLint = () =>
-  new ESLint({
-    fix: true,
-    plugins: {
-      autofix: require("eslint-plugin-autofix"),
-    },
-    baseConfig: {
-      env: {
-        es6: true,
-        node: true,
-      },
-      parserOptions: {
-        ecmaVersion: 2017,
-      },
-      extends: ["eslint:recommended"],
-      plugins: ["autofix"],
-      rules: {
-        "autofix/no-unused-vars": "warn",
-      },
-    },
-  });
+// Without any helper, the parameter of createResources is not needed.
+const removeEmptyParameter = callProp(
+  "replace",
+  /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
+  "$1()"
+);
 
 const formatContent = ({ content }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(content);
     }),
-    () => createESLint(),
-    (eslint) =>
-      pipe([
-        () => eslint.lintText(content),
-        tap((params) => {
-          assert(true);
+    () => content,
+    tryCatch(
+      pipe(removeUnusedParameters, removeEmptyParameter, format),
+      pipe(
+        tap((error) => {
+          console.error(error);
+          console.error(content);
         }),
-        first,
-        switchCase([
-          get("fatalErrorCount"),
-          pipe([
-            tap((result) => {
-              console.log("Error linting");
-              console.log(content);
-              console.log(JSON.stringify(result, null, 4));
-            }),
-            () => content,
-          ]),
-          get("output", content),
-        ]),
-        tryCatch(
-          (output) => prettier.format(output, { parser: "babel" }),
-          (error, output) =>
-            pipe([
-              tap(() => {
-                console.error(error);
-                console.error(output);
-              }),
-              () => {
-                throw error;
-              },
-            ])()
-        ),
-      ])(),
-  ]);
-exports.formatContent = formatContent;
+        (error) => Promise.reject(error)
+      )
+    )
+  );
 
 const loadCurrentAndTarget =
   ({ filename, programOptions, commandOptions }) =>
   (content) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(filename);
         assert(content);
@@ -901,23 +792,19 @@ const loadCurrentAndTarget =
       }),
       assign({
         contentOld: tryCatch(
-          pipe([
-            ({ filenameResolved }) => fs.readFile(filenameResolved, "utf-8"),
-          ]),
-          (error) => {
-            //Ignore error
-          }
+          pipe(({ filenameResolved }) =>
+            fs.readFile(filenameResolved, "utf-8")
+          ),
+          //Ignore error
+          () => undefined
         ),
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const writeToFile =
   ({ filename, programOptions, commandOptions }) =>
   (content) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(filename);
         assert(content);
@@ -926,39 +813,34 @@ const writeToFile =
       () => content,
       loadCurrentAndTarget({ filename, programOptions, commandOptions }),
       assign({
-        doSave: pipe([
-          switchCase([
+        doSave: pipe(
+          switchCase(
             get("contentOld"),
             promptSave({ commandOptions, filename }),
-            () => true,
-          ]),
-        ]),
+            true
+          )
+        ),
       }),
       tap.if(
         get("doSave"),
         tryCatch(
-          pipe([
-            ({ filenameResolved, contentFormated }) =>
-              fs.writeFile(filenameResolved, contentFormated),
-          ]),
+          pipe(({ filenameResolved, contentFormated }) =>
+            fs.writeFile(filenameResolved, contentFormated)
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap(() => {
                 console.error(`Cannot write to file '${filename}`);
                 console.error(error);
               }),
-              () => {
-                throw error;
-              },
-            ])()
+              () => Promise.reject(error)
+            )()
         )
-      ),
-    ])();
-
-exports.writeToFile = writeToFile;
+      )
+    )();
 
 const hasResourceInDependency = (resource) =>
-  pipe([
+  pipe(
     tap((resourceIn) => {
       assert(resource);
       assert(resource.id);
@@ -972,22 +854,21 @@ const hasResourceInDependency = (resource) =>
     }),
     get("dependencies"),
     filter(
-      and([
+      and(
         eq(get("type"), resource.type),
         eq(get("group"), resource.group),
-        eq(get("providerName"), resource.providerName),
-      ])
+        eq(get("providerName"), resource.providerName)
+      )
     ),
-    pluck("ids"),
-    flatten,
+    flatMap(get("ids")),
     map(when(isObject, get("id"))),
-    includes(resource.id),
-  ]);
+    includes(resource.id)
+  );
 
 const findResourceSpec =
   ({ writersSpec }) =>
   ({ group, type }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(writersSpec);
         assert(group);
@@ -996,13 +877,13 @@ const findResourceSpec =
       () => writersSpec,
       find(eq(get("group"), group)),
       get("types"),
-      find(eq(get("type"), type)),
-    ])();
+      find(eq(get("type"), type))
+    )();
 
 const findDependencySpec =
   ({ writersSpec, resource }) =>
   (dependency) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(writersSpec);
         assert(resource.id);
@@ -1011,31 +892,27 @@ const findDependencySpec =
       }),
       () => resource,
       findResourceSpec({ writersSpec }),
-      switchCase([
+      switchCase(
         get("dependencies"),
-        pipe([
+        pipe(
           get("dependencies"),
           values,
           filter(
-            and([
+            and(
               eq(get("type"), dependency.type),
-              eq(get("group"), dependency.group),
-            ])
-          ),
-        ]),
-        pipe([
-          tap((params) => {
-            //console.error("cannot find dependency: ", resource.id);
-          }),
-          () => [],
-        ]),
-      ]),
-    ])();
+              eq(get("group"), dependency.group)
+            )
+          )
+        ),
+        //console.error("cannot find dependency: ", resource.id);
+        () => []
+      )
+    )();
 
 const findUsedBy =
   ({ lives, writersSpec }) =>
   (resource) =>
-    pipe([
+    pipe(
       tap(() => {
         //console.log("findUsedBy", resource.id);
         assert(resource);
@@ -1045,56 +922,45 @@ const findUsedBy =
       }),
       () => lives,
       filter(hasResourceInDependency(resource)),
-      filter(
-        not(
-          and([
-            eq(get("id"), resource.id),
-            eq(get("groupType"), resource.groupType),
-          ])
+      filterOut(
+        and(
+          eq(get("id"), resource.id),
+          eq(get("groupType"), resource.groupType)
         )
       ),
-      tap((params) => {
-        assert(true);
-      }),
       filter(
-        pipe([
+        pipe(
           tap(({ group, type }) => {
             assert(group);
             assert(type);
           }),
           findResourceSpec({ writersSpec }),
-          tap((result) => {
-            assert(true);
-          }),
-          switchCase([
+          switchCase(
             get("dependencies"),
-            pipe([
+            pipe(
               get("dependencies"),
               values,
-              tap((params) => {
-                assert(true);
-              }),
-              any(
+              some(
                 //TODO groupType
-                and([
+                and(
                   eq(get("type"), resource.type),
-                  eq(get("group"), resource.group),
-                ])
-              ),
-            ]),
-            () => false,
-          ]),
-        ])
+                  eq(get("group"), resource.group)
+                )
+              )
+            ),
+            false
+          )
+        )
       ),
       flatMap((dep) => [dep, ...findUsedBy({ lives, writersSpec })(dep)]),
-      uniq,
-    ])();
+      uniq
+    )();
 
 // TODO split in 2
 const removeDefaultDependencies =
   ({ writersSpec }) =>
   (lives) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(writersSpec);
       }),
@@ -1102,12 +968,12 @@ const removeDefaultDependencies =
       map(
         assign({
           dependencies: (resource) =>
-            pipe([
+            pipe(
               () => resource.dependencies,
               map(
                 assign({
                   ids: ({ group, type, ids, providerName }) =>
-                    pipe([
+                    pipe(
                       tap(() => {
                         assert(group);
                         assert(type);
@@ -1115,58 +981,48 @@ const removeDefaultDependencies =
                       }),
                       () => ({ group, type }),
                       findResourceSpec({ writersSpec }),
-                      switchCase([
+                      switchCase(
                         isEmpty,
                         () => [],
-                        pipe([
+                        pipe(
                           () => ({ group, type }),
                           findDependencySpec({ writersSpec, resource }),
                           first,
-                          switchCase([
-                            isEmpty,
-                            tap((params) => {
-                              assert(true);
-                            }),
-                            ({ excludeDefaultDependencies }) =>
-                              pipe([
-                                () => ids,
-                                filter(
-                                  not(
-                                    pipe([
-                                      findLiveById({
-                                        lives,
-                                        type,
-                                        group,
-                                        providerName,
-                                      }),
-                                      //TODO isDefault ?
-                                      and([
-                                        or([
-                                          get("managedByOther"),
-                                          //get("isDefault"),
-                                        ]),
-                                        () => excludeDefaultDependencies,
-                                      ]),
-                                    ])
+                          unless(isEmpty, ({ excludeDefaultDependencies }) =>
+                            pipe(
+                              () => ids,
+                              filterOut(
+                                pipe(
+                                  findLiveById({
+                                    lives,
+                                    type,
+                                    group,
+                                    providerName,
+                                  }),
+                                  //TODO isDefault ?
+                                  and(
+                                    or(
+                                      get("managedByOther")
+                                      //get("isDefault"),
+                                    ),
+                                    () => excludeDefaultDependencies
                                   )
-                                ),
-                              ])(),
-                          ]),
-                        ]),
-                      ]),
-                    ])(),
+                                )
+                              )
+                            )()
+                          )
+                        )
+                      )
+                    )(),
                 })
-              ),
-            ])(),
+              )
+            )(),
         })
       ),
-      tap((params) => {
-        assert(true);
-      }),
       map(
         assign({
           dependencies: (resource) =>
-            pipe([
+            pipe(
               tap(() => {
                 assert(resource.uri);
               }),
@@ -1175,19 +1031,16 @@ const removeDefaultDependencies =
               map(
                 assign({
                   ids: ({ group, type, ids, providerName }) =>
-                    pipe([
+                    pipe(
                       tap(() => {
                         assert(type);
                         assert(group);
                         assert(providerName);
-                        if (!ids) {
-                          //assert(ids);
-                        }
                         //assert(ids);
                       }),
                       () => ids,
                       filter((id) =>
-                        pipe([
+                        pipe(
                           () => id,
                           tap((id) => {
                             assert(id);
@@ -1198,48 +1051,44 @@ const removeDefaultDependencies =
                             group,
                             providerName,
                           }),
-                          switchCase([
+                          switchCase(
                             isEmpty,
-                            pipe([() => true]),
+                            pipe(() => true),
                             (dependency) =>
-                              pipe([
+                              pipe(
                                 () => dependency,
                                 findDependencySpec({ writersSpec, resource }),
-                                filter(not(isEmpty)),
-                                any((spec) =>
-                                  switchCase([
+                                filterOut(isEmpty),
+                                some((spec) =>
+                                  switchCase(
                                     () => isFunction(spec.filterDependency),
-                                    pipe([
-                                      () =>
-                                        spec.filterDependency({ resource })(
-                                          dependency
-                                        ),
-                                    ]),
-                                    () => true,
-                                  ])()
-                                ),
-                                tap.if(isEmpty, () => {
-                                  //console.log(`Ignoring dependency ${id}`);
-                                }),
-                              ])(),
-                          ]),
-                        ])()
-                      ),
-                    ])(),
+                                    pipe(() =>
+                                      spec.filterDependency({ resource })(
+                                        dependency
+                                      )
+                                    ),
+                                    true
+                                  )()
+                                )
+                                // tap.if(isEmpty, () => {
+                                //   console.log(`Ignoring dependency ${id}`);
+                                // })
+                              )()
+                          )
+                        )()
+                      )
+                    )(),
                 })
-              ),
-            ])(),
+              )
+            )(),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      )
+    )();
 
 const addUsedBy =
   ({ writersSpec }) =>
   (lives) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(writersSpec);
         assert(lives);
@@ -1249,11 +1098,8 @@ const addUsedBy =
         assign({
           usedBy: findUsedBy({ lives, writersSpec }),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      )
+    )();
 
 const readModel = ({
   writersSpec,
@@ -1261,7 +1107,7 @@ const readModel = ({
   programOptions,
   filterModel = identity,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(writersSpec);
       assert(programOptions);
@@ -1276,41 +1122,29 @@ const readModel = ({
       ),
     JSON.parse,
     get("result"),
-    tap((params) => {
-      assert(true);
-    }),
-    tap.if(get("error"), () => {
-      throw Error("input inventory has errors, aborting");
-    }),
+    tap.if(get("error"), () =>
+      Promise.reject(Error("input inventory has errors, aborting"))
+    ),
     get("lives.results"),
-    pluck("results"),
-    flatten,
-    pluck("resources"),
-    flatten,
+    flatMap(get("results")),
+    flatMap(get("resources")),
     filterModel,
     removeDefaultDependencies({ writersSpec }),
-    addUsedBy({ writersSpec }),
-  ]);
-
-exports.readModel = readModel;
+    addUsedBy({ writersSpec })
+  );
 
 const readMapping = ({ commandOptions, programOptions }) =>
   tryCatch(
-    pipe([
-      tap(() => {
-        //console.log("readMapping", options.mapping);
-      }),
+    pipe(
       () =>
         fs.readFile(
-          path.resolve(programOptions.workingDirectory, options.mapping),
+          path.resolve(programOptions.workingDirectory, commandOptions.mapping),
           "utf-8"
         ),
-      JSON.parse,
-    ]),
+      JSON.parse
+    ),
     () => ({})
   );
-
-exports.readMapping = readMapping;
 
 const buildFilename = ({
   providerName,
@@ -1318,7 +1152,7 @@ const buildFilename = ({
   commandOptions: { outputDir, outputFile },
   workingDirectory,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(outputFile);
       assert(workingDirectory);
@@ -1333,29 +1167,28 @@ const buildFilename = ({
       path.resolve(workingDirectory, outputDir, directory, `${outputFile}.js`),
     tap((fileName) => {
       assert(fileName);
-    }),
-  ])();
+    })
+  )();
 
 const writeResourcesToFile =
   ({ providers, providerName, resourcesTpl, programOptions, commandOptions }) =>
   (resourceMap) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(providers);
         assert(providerName);
       }),
       () => resourceMap,
-      pluck("types"),
-      flatten,
-      pluck("resources"),
-      flatten,
-      filter(not(isEmpty)),
+      flatMap(get("types")),
+      flatMap(get("resources")),
+      filterOut(isEmpty),
       filter(eq(get("providerName"), providerName)),
-      fork({
+      all({
         resourcesVarNames: pluck("resourceVarName"),
-        resourcesCode: pipe([pluck("code"), callProp("join", "\n")]),
+        resourcesCode: pipe(pluck("code"), callProp("join", "\n")),
       }),
-      ({ resourcesCode }) => resourcesTpl({ resourcesCode }),
+      pick(["resourcesCode"]),
+      resourcesTpl,
       writeToFile({
         filename: buildFilename({
           providerName,
@@ -1366,36 +1199,36 @@ const writeResourcesToFile =
         }),
         programOptions,
         commandOptions,
-      }),
-    ])();
+      })
+    )();
+
+const writeFileContent = (content) => (filename) =>
+  fs.writeFile(filename, content);
 
 const writeEnv =
   ({ filename, programOptions }) =>
   (resourceMap) =>
-    pipe([
+    pipe(
       () => resourceMap,
-      tap((params) => {
-        assert(true);
-      }),
       map(({ group, types }) =>
-        pipe([
+        pipe(
           () => types,
           map(({ resources }) =>
-            pipe([
+            pipe(
               () => resources,
               pluck("env"),
-              filter(not(isEmpty)),
-              unless(isEmpty, pipe([callProp("join", "\n")])),
-            ])()
+              filterOut(isEmpty),
+              unless(isEmpty, pipe(callProp("join", "\n")))
+            )()
           ),
-          filter(not(isEmpty)),
-        ])()
+          filterOut(isEmpty)
+        )()
       ),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       callProp("join", "\n"),
       unless(isEmpty, (formatted) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(programOptions.workingDirectory);
             assert(filename);
@@ -1405,96 +1238,78 @@ const writeEnv =
           tap((filenameResolved) => {
             console.log(`Env file written to ${filenameResolved}`);
           }),
-          (filenameResolved) => fs.writeFile(filenameResolved, formatted),
-        ])()
-      ),
-    ])();
+          writeFileContent(formatted)
+        )()
+      )
+    )();
 
 const matchId = (idToMatch) =>
-  switchCase([
+  switchCase(
     () => isString(idToMatch),
-    pipe([
-      tap((params) => {}),
-      fork({
-        id: pipe([get("id"), callProp("toUpperCase")]),
-        idToMatchUC: pipe([() => idToMatch.toUpperCase()]),
+    pipe(
+      all({
+        id: pipe(get("id"), callProp("toUpperCase")),
+        idToMatchUC: pipe(() => idToMatch.toUpperCase()),
       }),
-      ({ id, idToMatchUC }) => id === idToMatchUC,
-    ]),
-    () => false,
-  ]);
+      ({ id, idToMatchUC }) => eq(id, idToMatchUC)()
+    ),
+    false
+  );
 
 const isEqualById = ({ type, group, providerName, id }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(id);
     }),
-    and([
+    and(
       // check id?.providerName
-      or([matchId(id), matchId(id?.id)]),
+      or(matchId(id), matchId(id?.id)),
       eq(get("type"), type),
-      eq(get("group"), group),
+      eq(get("group"), group)
       // Do not check by providerName, search in all providers.
-    ]),
-  ]);
+    )
+  );
 
 const findLiveById =
   ({ lives, type, group, providerName }) =>
   (id) =>
-    pipe([
+    pipe(
       tap(() => {
-        if (!providerName) {
-          assert(providerName);
-        }
+        assert(providerName);
         assert(group);
         assert(lives);
         assert(type);
         assert(id, `no id for ${type}, id: ${id},`);
       }),
       () => lives,
-      find(isEqualById({ type, group, providerName, id })),
-      tap((live) => {
-        if (!live) {
-          assert(true);
-          //console.error(`no live for ${type}, id: ${id},`);
-          //assert(live, `no live for ${type}, id: ${id},`);
-        }
-      }),
-    ])();
-
-exports.findLiveById = findLiveById;
+      find(isEqualById({ type, group, providerName, id }))
+    )();
 
 const ignoreDefault =
   ({ lives }) =>
   (resource) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(resource);
       }),
       () => resource,
-      or([
-        and([
-          or([get("managedByOther") /*, get("cannotBeDeleted")*/]),
-          pipe([
-            get("usedBy", []),
-            tap((params) => {
-              assert(true);
-            }),
-            not(find(eq(get("managedByOther"), false))),
-          ]),
-        ]),
-        pipe([get("name"), callProp("startsWith", "mc_")]),
-      ]),
-      tap.if(identity, (xxx) => {
-        // console.log(
-        //   "ignoreDefault",
-        //   resource.name,
-        //   " #usedBy",
-        //   size(resource.usedBy)
-        // );
-      }),
-    ])();
+      or(
+        and(
+          or(get("managedByOther") /*, get("cannotBeDeleted")*/),
+          pipe(get("usedBy", []), not(find(eq(get("managedByOther"), false))))
+        ),
+        pipe(get("name"), callProp("startsWith", "mc_"))
+      )
+      // tap.if(identity, (xxx) => {
+      //   console.log(
+      //     "ignoreDefault",
+      //     resource.name,
+      //     " #usedBy",
+      //     size(resource.usedBy)
+      //   );
+      // })
+    )();
 
 const writeResource =
   ({
@@ -1511,9 +1326,9 @@ const writeResource =
     codeBuildProperties,
     hasNoProperty,
     inferName,
-    properties = always({}),
+    properties = () => ({}),
     dependencies = {},
-    addCode = always(""),
+    addCode = () => "",
     environmentVariables = [],
     ignoreResource = () => () => false,
     options,
@@ -1522,52 +1337,46 @@ const writeResource =
     spec,
   }) =>
   ({ resource, lives, mapping }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(resource.providerName);
         assert(spec);
       }),
       () => resource,
-      switchCase([
-        or([ignoreResource({ lives }), ignoreDefault({ lives })]),
+      switchCase(
+        or(ignoreResource({ lives }), ignoreDefault({ lives })),
         (resource) => {
           assert(true);
           //console.log(" Ignore", resource.name);
         },
-        pipe([
-          tap((params) => {
-            assert(true);
-            // console.log(" Writing", resource.name);
-          }),
-          fork({
+        pipe(
+          all({
             providerName: () => resource.providerName,
             resourceVarName: () => resourceVarName(resource.name),
             resourceName: () => resourceName(resource.name),
-            properties: pipe([
-              () =>
-                buildProperties({
-                  providerConfig,
-                  lives,
-                  resource,
-                  filterLive,
-                  tagsKey,
-                  propertiesDefault,
-                  dependencies,
-                  environmentVariables,
-                  commandOptions,
-                  programOptions,
-                  spec,
-                }),
+            properties: pipe(
+              () => ({
+                providerConfig,
+                lives,
+                resource,
+                filterLive,
+                tagsKey,
+                propertiesDefault,
+                dependencies,
+                environmentVariables,
+                commandOptions,
+                programOptions,
+                spec,
+              }),
+              buildProperties,
               (props) =>
-                pipe([
-                  () => properties({ resource, mapping }),
-                  defaultsDeep(props),
-                ])(),
-            ]),
-            additionalCode: () => addCode({ resource, lives }),
-          }),
-          tap((params) => {
-            assert(true);
+                pipe(
+                  () => ({ resource, mapping }),
+                  properties,
+                  defaultsDeep(props)
+                )()
+            ),
+            additionalCode: pipe(() => ({ resource, lives }), addCode),
           }),
           ({
             providerName,
@@ -1588,7 +1397,7 @@ const writeResource =
               providerType,
               providerConfig,
               group,
-              type: typeTarget || type,
+              type: typeTarget ?? type,
               resource,
               resourceVarName,
               resourceName,
@@ -1601,13 +1410,10 @@ const writeResource =
               additionalCode,
               spec,
             }),
-          }),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
-      ]),
-    ])();
+          })
+        )
+      )
+    )();
 
 const writeResources =
   ({
@@ -1635,7 +1441,7 @@ const writeResources =
     spec,
   }) =>
   ({ lives, mapping }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(type);
@@ -1643,68 +1449,63 @@ const writeResources =
         assert(providerType);
       }),
       () => lives,
-      filter(and([eq(get("type"), type), eq(get("group"), group)])),
+      filter(and(eq(get("type"), type), eq(get("group"), group))),
       tap.if(not(isEmpty), (resources) => {
         console.log(`Resources ${group}::${type} #${size(resources)}`);
       }),
       map(
         tryCatch(
-          pipe([
-            tap((params) => {
-              assert(true);
-            }),
-            (resource) =>
-              writeResource({
-                providerType,
-                providerConfig,
-                environmentVariables,
-                commandOptions,
-                programOptions,
-                type,
-                typeTarget,
-                group,
-                providerName,
-                properties,
-                filterLive,
-                inferName,
-                dependencies,
-                ignoreResource,
-                resourceVarName,
-                resourceName,
-                codeBuildProperties,
-                configBuildProperties,
-                hasNoProperty,
-                addCode,
-                spec,
-              })({
-                resource,
-                lives,
-                mapping,
+          pipe(
+            all({ resource: identity, lives, mapping }),
+            writeResource({
+              providerType,
+              providerConfig,
+              environmentVariables,
+              commandOptions,
+              programOptions,
+              type,
+              typeTarget,
+              group,
+              providerName,
+              properties,
+              filterLive,
+              inferName,
+              dependencies,
+              ignoreResource,
+              resourceVarName,
+              resourceName,
+              codeBuildProperties,
+              configBuildProperties,
+              hasNoProperty,
+              addCode,
+              spec,
+            })
+          ),
+          (error) =>
+            pipe(
+              tap(() => {
+                console.error("Error ", error);
               }),
-          ]),
-          (error) => {
-            console.error("Error ", error);
-            throw error;
-          }
+              () => Promise.reject(error)
+            )()
         )
-      ),
-    ])();
+      )
+    )();
 
-const createWritersSpec = pipe([
+const createWritersSpec = pipe(
   groupBy("group"),
   map.entries(([group, value]) => [group, { group, types: value }]),
-  values,
-]);
-exports.createWritersSpec = createWritersSpec;
+  values
+);
 
-const providersToSpecs = pipe([
+const providersToSpecs = pipe(
   flatMap(callProp("getSpecs")),
   groupBy("groupType"),
   (groupTypeMap) => [...groupTypeMap.values()],
-  map(first),
-]);
+  map(first)
+);
 
-exports.generatorMain = ({
+export const generatorMain = ({
   providers,
   providerName,
   providerConfig,
@@ -1714,12 +1515,12 @@ exports.generatorMain = ({
   filterModel = identity,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap((xxx) => {
         assert(providers);
         assert(providerName);
       }),
-      fork({
+      all({
         lives: readModel({
           commandOptions,
           programOptions,
@@ -1727,33 +1528,29 @@ exports.generatorMain = ({
           filterModel,
         }),
         mapping: readMapping({ commandOptions, programOptions }),
-        providerConfig: pipe([
+        providerConfig: pipe(
           () => providerConfig,
           defaultsDeep({
             transformResourceName: ({ resource }) => identity,
             transformResource: ({ resource }) => identity,
             filterTags: (tags) => identity,
-          }),
-        ]),
+          })
+        ),
       }),
       ({ lives, mapping, providerConfig }) =>
-        pipe([
+        pipe(
           () => providers,
           filter(eq(get("name"), providerName)),
           providersToSpecs,
           createWritersSpec,
-          tap((params) => {
-            assert(true);
-          }),
-
           map(({ group, types }) => ({
             group,
-            types: pipe([
+            types: pipe(
               () => types,
               map((spec) => ({
                 type: spec.type,
                 typeTarget: spec.typeTarget,
-                resources: pipe([
+                resources: pipe(
                   () => ({ lives, mapping }),
                   writeResources({
                     providerConfig,
@@ -1765,12 +1562,12 @@ exports.generatorMain = ({
                     ...spec,
                     spec,
                   }),
-                  filter(not(isEmpty)),
-                ])(),
-              })),
-            ])(),
+                  filterOut(isEmpty)
+                )(),
+              }))
+            )(),
           })),
-          fork({
+          all({
             resources: writeResourcesToFile({
               providers,
               providerName,
@@ -1783,12 +1580,24 @@ exports.generatorMain = ({
               programOptions,
               commandOptions,
             }),
-          }),
-        ])(),
-    ]),
-    (error) => {
-      //TODO handle that upper in the stack
-      error.stack && console.log(error.stack);
-      throw error;
-    }
+          })
+        )()
+    ),
+    pipe(
+      tap.if(get("stack"), ({ stack }) => {
+        console.log(stack);
+      }),
+      (error) => Promise.reject(error)
+    )
   )();
+
+export {
+  ResourceVarNameDefault,
+  envVarName,
+  formatContent,
+  writeToFile,
+  readModel,
+  readMapping,
+  findLiveById,
+  createWritersSpec,
+};

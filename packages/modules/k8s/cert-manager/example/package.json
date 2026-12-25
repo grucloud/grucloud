@@ -16,7 +16,7 @@
     "destroy-all": "gc destroy -f -a",
     "onDeployed": "gc run --onDeployed",
     "onDestroyed": "gc run --onDestroyed",
-    "test": "mocha --exit"
+    "test": "node test/iac.test.js"
   },
   "repository": {
     "type": "git",
@@ -37,8 +37,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-crunchy-postgres": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
   }
 }

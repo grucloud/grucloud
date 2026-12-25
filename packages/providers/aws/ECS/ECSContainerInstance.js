@@ -1,6 +1,4 @@
 // const assert = require("assert");
-// const { pipe, tap, get } = require("rubico");
-// const { defaultsDeep, isEmpty, unless } = require("rubico/x");
 
 // const { findNameInTagsOrId } = require("../AwsCommon");
 // const { getByNameCore } = require("@grucloud/core/Common");

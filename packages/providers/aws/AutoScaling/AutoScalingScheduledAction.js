@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AutoScalingGroupName, ScheduledActionName }) => {
     assert(AutoScalingGroupName);
     assert(ScheduledActionName);
   }),
-  pick(["AutoScalingGroupName", "ScheduledActionName"]),
-]);
+  pick(["AutoScalingGroupName", "ScheduledActionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-exports.AutoScalingScheduledAction = () => ({
+export const AutoScalingScheduledAction = () => ({
   type: "ScheduledAction",
   package: "auto-scaling",
   client: "AutoScaling",
@@ -29,30 +28,30 @@ exports.AutoScalingScheduledAction = () => ({
   inferName:
     ({ dependenciesSpec: { autoScalingGroup } }) =>
     ({ ScheduledActionName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(autoScalingGroup);
           assert(ScheduledActionName);
         }),
-        () => `${autoScalingGroup}::${ScheduledActionName}`,
-      ])(),
+        () => `${autoScalingGroup}::${ScheduledActionName}`
+      )(),
   findName:
     () =>
     ({ AutoScalingGroupName, ScheduledActionName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(AutoScalingGroupName);
           assert(ScheduledActionName);
         }),
-        () => `${AutoScalingGroupName}::${ScheduledActionName}`,
-      ])(),
+        () => `${AutoScalingGroupName}::${ScheduledActionName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ScheduledActionARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationError"],
   dependencies: {
     autoScalingGroup: {
@@ -61,7 +60,7 @@ exports.AutoScalingScheduledAction = () => ({
       pathId: "AutoScalingGroupName",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AutoScalingGroupName"),
           lives.getByName({
             providerName: config.providerName,
@@ -71,22 +70,22 @@ exports.AutoScalingScheduledAction = () => ({
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeScheduledActions-property
   getById: {
     method: "describeScheduledActions",
     getField: "ScheduledUpdateGroupActions",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ScheduledActionName }) => {
         assert(ScheduledActionName);
       }),
       ({ ScheduledActionName }) => ({
         ScheduledActionNames: [ScheduledActionName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeScheduledActions-property
@@ -98,13 +97,13 @@ exports.AutoScalingScheduledAction = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#putScheduledUpdateGroupAction-property
   create: {
     method: "putScheduledUpdateGroupAction",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#putScheduledUpdateGroupAction-property
   update: {
     method: "putScheduledUpdateGroupAction",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#deleteScheduledAction-property
   destroy: {
@@ -119,7 +118,7 @@ exports.AutoScalingScheduledAction = () => ({
     dependencies: { autoScalingGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(autoScalingGroup);
       }),
@@ -131,7 +130,7 @@ exports.AutoScalingScheduledAction = () => ({
         ),
       }),
       assign({
-        StartTime: pipe([() => new Date(Date.now() + 2 * 60e3)]),
-      }),
-    ])(),
+        StartTime: pipe(() => new Date(Date.now() + 2 * 60e3)),
+      })
+    )(),
 });

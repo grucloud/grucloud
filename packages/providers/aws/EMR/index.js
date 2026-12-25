@@ -1,1 +1,1 @@
-module.exports = require("./EMRSpec");
+export { default } from "./EMRSpec.js";

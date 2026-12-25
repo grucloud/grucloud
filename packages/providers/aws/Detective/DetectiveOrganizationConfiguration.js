@@ -1,41 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["GraphArn"]),
   tap(({ GraphArn }) => {
     assert(GraphArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.GraphArn);
     }),
-    defaultsDeep({ GraphArn: live.GraphArn }),
-  ]);
+    defaultsDeep({ GraphArn: live.GraphArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
-exports.DetectiveOrganizationConfiguration = () => ({
+export const DetectiveOrganizationConfiguration = () => ({
   type: "OrganizationConfiguration",
   package: "detective",
   client: "Detective",
   propertiesDefault: {},
   omitProperties: ["GraphArn"],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
   findId: () =>
-    pipe([
+    pipe(
       get("GraphArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted: () => () => true,
   managedByOther: () => () => true,
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
@@ -45,12 +44,12 @@ exports.DetectiveOrganizationConfiguration = () => ({
       group: "Detective",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("GraphArn"),
           tap((GraphArn) => {
             assert(GraphArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#describeOrganizationConfiguration-property
@@ -61,32 +60,32 @@ exports.DetectiveOrganizationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#describeOrganizationConfiguration-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Graph", group: "Detective" },
-          pickKey: pipe([
-            pick(["GraphArn"]),
-            tap(({ GraphArn }) => {
-              assert(GraphArn);
-            }),
-          ]),
-          method: "describeOrganizationConfiguration",
-          config,
-          decorate: ({ live }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Graph", group: "Detective" },
+        pickKey: pipe(
+          pick(["GraphArn"]),
+          tap(({ GraphArn }) => {
+            assert(GraphArn);
+          })
+        ),
+        method: "describeOrganizationConfiguration",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#updateOrganizationConfiguration-property
   update: {
     method: "updateOrganizationConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#deleteOrganizationConfiguration-property
   getByName: getByNameCore,
@@ -97,13 +96,13 @@ exports.DetectiveOrganizationConfiguration = () => ({
     dependencies: { graph },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(graph);
       }),
       () => otherProps,
       defaultsDeep({
         GraphArn: getField(graph, "GraphArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

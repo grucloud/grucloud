@@ -6,8 +6,6 @@ Integrate the [Aws Load Balancer Controller](https://kubernetes-sigs.github.io/a
 
 See a simple [example](example/README.md).
 
-This module is also used to deploy a [full starter kit](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lbc)
-
 ## Dependecencies
 
 This module depends on the [cert-manager](https://www.npmjs.com/package/@grucloud/module-k8s-cert-manager) which install Custom Resource Definition, aka CRD
@@ -39,55 +37,30 @@ Modify the generated **resource.js** in 2 places:
 - Specify the cluster name for the _LoadBalancerController Deployment_
 - Add the AWS Load Balancer Role as a dependencies of _LoadBalancerController ServiceAccount_. This will link the k8s Serive Account to the Load Balancer AWS IAM Role.
 
-```txt
-git diff
-diff --git a/packages/modules/k8s/aws-load-balancer/resources.js b/packages/modules/k8s/aws-load-balancer/resources.js
-index d149bd7c..ae273988 100644
---- a/packages/modules/k8s/aws-load-balancer/resources.js
-+++ b/packages/modules/k8s/aws-load-balancer/resources.js
-@@ -558,6 +558,9 @@ exports.createResources = async ({ provider, resources }) => {
-       }),
-     }
-   );
-+  assert(provider.dependencies.aws.config.eks);
-+  const clusterName = provider.dependencies.aws.config.eks.cluster.name;
-+  assert(clusterName);
+```js
+exports.createResources = ({ provider, resources }) => {
+  const clusterName = provider.dependencies.aws.config.EKS.cluster.name;
 
-   const kubeSystemawsLoadBalancerControllerDeployment = provider.makeDeployment(
-     {
-@@ -591,7 +594,7 @@ exports.createResources = async ({ provider, resources }) => {
-               containers: [
-                 {
-                   args: [
--                    "--cluster-name=your-cluster-name",
-+                    `--cluster-name=${clusterName}`,
-                     "--ingress-class=alb",
-                   ],
-                   image: "amazon/aws-alb-ingress-controller:v2.1.2",
-```
-
-```txt
-diff --git a/packages/modules/k8s/aws-load-balancer/resources.js b/packages/modules/k8s/aws-load-balancer/resources.js
-index ae273988..76cc1aa9 100644
---- a/packages/modules/k8s/aws-load-balancer/resources.js
-+++ b/packages/modules/k8s/aws-load-balancer/resources.js
-@@ -323,12 +323,17 @@ exports.createResources = async ({ provider, resources }) => {
-     }
-   );
-
-+  assert(resources.lbc.roleLoadBalancer);
-   const kubeSystemawsLoadBalancerControllerServiceAccount = provider.makeServiceAccount(
-     {
-       name: "kube-system-aws-load-balancer-controller",
--      properties: () => ({
-+      dependencies: { role: resources.lbc.roleLoadBalancer },
-+      properties: ({ dependencies: { role } }) => ({
-         apiVersion: "v1",
-         metadata: {
-+          annotations: {
-+            "eks.amazonaws.com/role-arn": role?.live?.Arn,
-+          },
-           labels: {
-             "app.kubernetes.io/component": "controller",
-             "app.kubernetes.io/name": "aws-load-balancer-controller",
+  return [
+    {
+      type: "ServiceAccount",
+      dependencies: () => ({
+        role: { name: resources.lbc.roleLoadBalancer.name, provider: "aws" },
+      }),
+      properties: ({ dependencies }) => ({
+        metadata: {
+          annotations: {
+            "eks.amazonaws.com/role-arn": dependencies?.role?.live?.Arn,
+          },
+          // ...
+        },
+      }),
+    },
+    {
+      type: "Deployment",
+      // in the arguments of the container: `--cluster-name=${clusterName}`
+    },
+    // ...
+  ];
+};
 ```

@@ -1,12 +1,13 @@
-const { assign } = require("rubico");
-const { AwsProvider } = require("@grucloud/provider-aws");
-const { createResources } = require("./resources");
-const { createResourcesS3Object } = require("./resourcesS3Objects");
+import config from "./config.js";
+import { assign } from "riocuru";
+import { AwsProvider } from "@grucloud/provider-aws";
+import { createResources } from "./resources.js";
+import { createResourcesS3Object } from "./resourcesS3Objects.js";
 
-exports.createStack = assign({
+export const createStack = assign({
   provider: ({ createProvider }) =>
     createProvider(AwsProvider, {
       createResources: [createResourcesS3Object, createResources],
-      config: require("./config"),
+      config,
     }),
 });

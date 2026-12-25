@@ -1,91 +1,104 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map, or } = require("rubico");
-const { defaultsDeep, callProp, when, isIn } = require("rubico/x");
-const yaml = require("js-yaml");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { loadJson } from "@grucloud/yaml";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
 const ignoreErrorMessages = ["does not exist"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html
 
 const findName = () =>
-  pipe([
+  pipe(
     get("StackName"),
     tap((StackName) => {
       assert(StackName);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
-    }),
-  ]);
+    })
+  );
 
 const managedByOther = () =>
-  pipe([
+  pipe(
     get("StackName"),
-    or([
+    or(
       callProp("startsWith", "awsconfigconforms-"),
       callProp("startsWith", "CDK"),
-      callProp("startsWith", "Infra-ECS-Cluster"),
-    ]),
-  ]);
+      callProp("startsWith", "Infra-ECS-Cluster")
+    )
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["StackName"]),
   tap(({ StackName }) => {
     assert(StackName);
-  }),
-]);
+  })
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ StackId }) => {
           assert(StackId);
         }),
         ({ StackId }) =>
           `arn:${config.partition}:cloudformation:${
             config.region
-          }:${config.accountId()}:stack/${StackId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:stack/${StackId}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      TemplateBody: pipe([
+      TemplateBody: pipe(
         pickId,
         endpoint().getTemplate,
         get("TemplateBody"),
         tap((TemplateBody) => {
           assert(TemplateBody);
         }),
-        (TemplateBody) => yaml.load(TemplateBody, { schema: yaml.JSON_SCHEMA }),
-      ]),
-      Resources: pipe([
+        loadJson
+      ),
+      Resources: pipe(
         pickId,
         endpoint().describeStackResources,
         get("StackResources"),
-        map(omit(["StackName", "StackId"])),
-      ]),
+        map(omit(["StackName", "StackId"]))
+      ),
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
-exports.CloudFormationStack = () => ({
+export const CloudFormationStack = () => ({
   type: "Stack",
   package: "cloudformation",
   client: "CloudFormation",
@@ -111,13 +124,13 @@ exports.CloudFormationStack = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleARN")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleARN")),
     },
     snsTopics: {
       type: "Topic",
       group: "SNS",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("NotificationARNs")]),
+      dependencyIds: ({ lives, config }) => pipe(get("NotificationARNs")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#getStack-property
@@ -136,27 +149,27 @@ exports.CloudFormationStack = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#createStack-property
   create: {
     method: "createStack",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("StackStatus"), isIn(["CREATE_COMPLETE"])]),
-    isInstanceError: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("StackStatus"), isIn(["CREATE_COMPLETE"])),
+    isInstanceError: pipe(
       get("StackStatus"),
-      isIn(["CREATE_FAILED", "ROLLBACK_FAILED"]),
-    ]),
-    getErrorMessage: pipe([get("StackStatusReason", "FAILED")]),
+      isIn(["CREATE_FAILED", "ROLLBACK_FAILED"])
+    ),
+    getErrorMessage: pipe(get("StackStatusReason", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#updateStack-property
   update: {
     method: "updateStack",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#deleteStack-property
   destroy: {
     pickId,
     method: "deleteStack",
     ignoreErrorMessages,
-    isInstanceDown: pipe([get("StackStatus"), isIn(["DELETE_COMPLETE"])]),
-    isInstanceError: pipe([eq(get("StackStatus"), "DELETE_FAILED")]),
-    getErrorMessage: pipe([get("StackStatusReason", "DELETE_FAILED")]),
+    isInstanceDown: pipe(get("StackStatus"), isIn(["DELETE_COMPLETE"])),
+    isInstanceError: pipe(eq(get("StackStatus"), "DELETE_FAILED")),
+    getErrorMessage: pipe(get("StackStatusReason", "DELETE_FAILED")),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -166,7 +179,7 @@ exports.CloudFormationStack = () => ({
     dependencies: { iamRole, snsTopics },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -180,11 +193,11 @@ exports.CloudFormationStack = () => ({
       when(
         () => snsTopics,
         assign({
-          NotificationARNs: pipe([
+          NotificationARNs: pipe(
             () => snsTopics,
-            map((snsTopic) => getField(snsTopic, "Attributes.TopicArn")),
-          ]),
+            map((snsTopic) => getField(snsTopic, "Attributes.TopicArn"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./ImagebuilderSpec");
+export { default } from "./ImagebuilderSpec.js";

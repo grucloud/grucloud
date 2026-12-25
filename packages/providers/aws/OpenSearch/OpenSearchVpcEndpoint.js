@@ -1,35 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { all, defaultsDeep, eq, get, map, not, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VpcEndpointId }) => {
     assert(VpcEndpointId);
   }),
-  pick(["VpcEndpointId"]),
-]);
+  pick(["VpcEndpointId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const managedByOtherAccount = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(config.accountId());
     }),
-    not(eq(get("VpcEndpointOwner"), config.accountId())),
-  ]);
+    not(eq(get("VpcEndpointOwner"), config.accountId()))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-exports.OpenSearchVpcEndpoint = ({ compare }) => ({
+export const OpenSearchVpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
   package: "opensearch",
   client: "OpenSearch",
@@ -43,20 +42,20 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
     "Endpoint",
   ],
   inferName: ({ dependenciesSpec: { openSearchDomain, vpc } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(openSearchDomain);
         assert(vpc);
       }),
-      () => `vpce::${openSearchDomain}::${vpc}`,
-    ]),
+      () => `vpce::${openSearchDomain}::${vpc}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          openSearchDomain: pipe([
+        all({
+          openSearchDomain: pipe(
             get("DomainArn"),
             tap((id) => {
               assert(id);
@@ -65,9 +64,9 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
               type: "Domain",
               group: "OpenSearch",
             }),
-            get("name"),
-          ]),
-          vpc: pipe([
+            get("name")
+          ),
+          vpc: pipe(
             get("VpcOptions.VPCId"),
             tap((id) => {
               assert(id);
@@ -77,22 +76,22 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         tap(({ openSearchDomain, vpc }) => {
           assert(openSearchDomain);
           assert(vpc);
         }),
-        ({ openSearchDomain, vpc }) => `vpce::${openSearchDomain}::${vpc}`,
-      ])(),
+        ({ openSearchDomain, vpc }) => `vpce::${openSearchDomain}::${vpc}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("VpcEndpointId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther: managedByOtherAccount,
   dependencies: {
     openSearchDomain: {
@@ -127,33 +126,33 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
   getById: {
     method: "describeVpcEndpoints",
     getField: "VpcEndpoints",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VpcEndpointId }) => {
         assert(VpcEndpointId);
       }),
-      ({ VpcEndpointId }) => ({ VpcEndpointIds: [VpcEndpointId] }),
-    ]),
+      ({ VpcEndpointId }) => ({ VpcEndpointIds: [VpcEndpointId] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#describeVpcEndpoints-property
   getList: {
     method: "listVpcEndpoints",
     getParam: "VpcEndpointSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#createVpcEndpoint-property
   create: {
     method: "createVpcEndpoint",
-    pickCreated: ({ payload }) => pipe([get("VpcEndpoint")]),
-    isInstanceUp: pipe([eq(get("Status"), "ACTIVE")]),
-    isInstanceError: pipe([eq(get("Status"), "CREATE_FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("VpcEndpoint")),
+    isInstanceUp: pipe(eq(get("Status"), "ACTIVE")),
+    isInstanceError: pipe(eq(get("Status"), "CREATE_FAILED")),
     getErrorMessage: get("VpcEndpointErrors.ErrorMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#updateVpcEndpoint-property
   update: {
     method: "updateVpcEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#deleteVpcEndpoint-property
   destroy: {
@@ -168,7 +167,7 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
     dependencies: { openSearchDomain, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(openSearchDomain);
         assert(subnets);
@@ -178,15 +177,15 @@ exports.OpenSearchVpcEndpoint = ({ compare }) => ({
       defaultsDeep({
         DomainArn: getField(openSearchDomain, "ARN"),
         VpcOptions: {
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
-          SecurityGroupIds: pipe([
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

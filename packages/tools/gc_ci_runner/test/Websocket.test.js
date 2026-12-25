@@ -1,46 +1,38 @@
-import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
-import { describe, it } from "node:test";
-
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { it } from "node:test";
+import { callProp, pipe, tap } from "riocuru";
 import { connectToWebSocketServer } from "../src/WebSocketClient.js";
 
-const promisifyWsClient = (ws) =>
-  new Promise((resolve, reject) => {
-    ws.on("close", () => {
-      console.log("close");
-      ws.close();
-      resolve();
-    });
-    ws.on("error", (error) => {
-      console.log(error);
-      reject();
-    });
-  });
+const { WS_URL: wsUrl, WS_ROOM: wsRoom } = process.env;
 
-describe("Websocket", () => {
-  it("connectToWebSocketServer", () =>
-    pipe([
-      tap(() => {
-        assert(process.env.WS_ROOM);
-        assert(process.env.WS_URL);
-      }),
-      () => ({ wsUrl: process.env.WS_URL, wsRoom: process.env.WS_ROOM }),
-      connectToWebSocketServer,
-      (ws) =>
-        pipe([
-          tap(async () => {
-            assert(ws);
-            ws.send(
-              JSON.stringify({
-                origin: "docker",
-                command: "logs",
-                data: "my logs",
-              })
-            );
-            ws.close();
-            await promisifyWsClient(ws);
-          }),
-        ])(),
-    ])());
+it("allows logging without a configured room", () =>
+  pipe(
+    { wsUrl },
+    connectToWebSocketServer,
+    tap(callProp("send", "logs")),
+    callProp("close")
+  ));
+
+const message = JSON.stringify({
+  origin: "docker",
+  command: "logs",
+  data: "my logs",
 });
+
+it(
+  "joins a room and sends logs",
+  { skip: ![wsUrl, wsRoom].every(Boolean), timeout: 10000 },
+  () =>
+    pipe(
+      { wsUrl, wsRoom },
+      connectToWebSocketServer,
+      tap((ws) => assert.equal(ws.readyState, WebSocket.OPEN)),
+      tap(callProp("send", message)),
+      function (ws) {
+        const closed = once(ws, "close");
+        ws.close();
+        return closed;
+      }
+    )
+);

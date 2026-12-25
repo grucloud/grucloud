@@ -1,4 +1,4 @@
-module.exports = () => ({
+export default () => ({
   port: 8089,
   routes: ["/volume", "/ip", "/security_group", "/server", "/image"],
   seeds: [

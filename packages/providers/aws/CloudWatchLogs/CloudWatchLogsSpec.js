@@ -1,26 +1,17 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { CloudWatchLogsDestination } = require("./CloudWatchLogsDestination");
-const {
-  CloudWatchLogsDestinationPolicy,
-} = require("./CloudWatchLogsDestinationPolicy");
-const { CloudWatchLogsLogGroup } = require("./CloudWatchLogsLogGroup");
-const { CloudWatchLogsMetricFilter } = require("./CloudWatchLogsMetricFilter");
-const { CloudWatchLogsStream } = require("./CloudWatchLogsStream");
-const {
-  CloudWatchLogsResourcePolicy,
-} = require("./CloudWatchLogsResourcePolicy");
-const {
-  CloudWatchLogsQueryDefinition,
-} = require("./CloudWatchLogsQueryDefinition");
-const {
-  CloudWatchLogsSubscriptionFilter,
-} = require("./CloudWatchLogsSubscriptionFilter");
+import { CloudWatchLogsDestination } from "./CloudWatchLogsDestination.js";
+import { CloudWatchLogsDestinationPolicy } from "./CloudWatchLogsDestinationPolicy.js";
+import { CloudWatchLogsLogGroup } from "./CloudWatchLogsLogGroup.js";
+import { CloudWatchLogsMetricFilter } from "./CloudWatchLogsMetricFilter.js";
+import { CloudWatchLogsStream } from "./CloudWatchLogsStream.js";
+import { CloudWatchLogsResourcePolicy } from "./CloudWatchLogsResourcePolicy.js";
+import { CloudWatchLogsQueryDefinition } from "./CloudWatchLogsQueryDefinition.js";
+import { CloudWatchLogsSubscriptionFilter } from "./CloudWatchLogsSubscriptionFilter.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
 const GROUP = "CloudWatchLogs";
@@ -28,7 +19,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     CloudWatchLogsDestination({ compare }),
     CloudWatchLogsDestinationPolicy({ compare }),
@@ -40,13 +31,13 @@ module.exports = pipe([
     CloudWatchLogsSubscriptionFilter({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

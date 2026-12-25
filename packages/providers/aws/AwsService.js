@@ -1,10 +1,10 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { pipe, tap } from "riocuru";
 
-const { createAwsResource } = require("./AwsClient");
+import { createAwsResource } from "./AwsClient.js";
 
-exports.createAwsService = ({
-  package,
+export const createAwsService = ({
+  package: packageName,
   client,
   type,
   region,
@@ -37,7 +37,7 @@ exports.createAwsService = ({
   findDependencies,
   ...other
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(other);
     }),
@@ -52,12 +52,12 @@ exports.createAwsService = ({
       environmentVariables,
       ignoreResource,
       onDeployed,
-      Client: ({ spec, config, getContext }) =>
-        createAwsResource({
+      Client: pipe(
+        ({ spec, config, getContext }) => ({
           getContext,
           getEndpointConfig,
           model: {
-            package,
+            package: packageName,
             client,
             region,
             getById,
@@ -85,7 +85,9 @@ exports.createAwsService = ({
           findDependencies,
           ...tagger({ config }),
         }),
+        createAwsResource
+      ),
       findDefault,
       ...other,
-    }),
-  ])();
+    })
+  )();

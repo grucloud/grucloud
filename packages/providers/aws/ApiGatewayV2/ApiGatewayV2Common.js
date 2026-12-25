@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, omit, tap, assign, get } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import { assign, callProp, get, omit, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,54 +11,45 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.managedByOther = () =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    get("ApiGatewayManaged"),
-  ]);
+export const managedByOther = () => pipe(get("ApiGatewayManaged"));
 
-exports.dependencyIdApi = ({ lives, config }) =>
-  pipe([
+export const dependencyIdApi = ({ lives, config }) =>
+  pipe(
     get("ApiId"),
     tap((ApiId) => {
       assert(ApiId);
-    }),
-  ]);
+    })
+  );
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
-exports.buildPayloadDescriptionTags = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+export const buildPayloadDescriptionTags = pipe(
   assign({
-    Description: pipe([
+    Description: pipe(
       ({ Description = "", Tags }) =>
         `${Description} tags:${JSON.stringify(Tags)}`,
-      callProp("trim"),
-    ]),
+      callProp("trim")
+    ),
   }),
-  omit(["Tags"]),
-]);
+  omit(["Tags"])
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildResourceArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (Tags) => ({ ResourceArn: buildResourceArn(live), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildResourceArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildResourceArn(live), TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );

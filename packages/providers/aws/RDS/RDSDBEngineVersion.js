@@ -1,49 +1,45 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   imageDescriptionFromId,
   fetchImageIdFromDescription,
-} = require("../EC2/EC2Common");
+} from "../EC2/EC2Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Engine, EngineVersion }) => {
     assert(Engine);
     assert(EngineVersion);
   }),
-  pick(["Engine", "EngineVersion"]),
-]);
+  pick(["Engine", "EngineVersion"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     when(
       get("Manifest"),
-      assign({ Manifest: pipe([get("Manifest"), JSON.parse]) })
+      assign({ Manifest: pipe(get("Manifest"), JSON.parse) })
     ),
     when(
       get("Image.ImageId"),
       assign({
-        Image: pipe([
+        Image: pipe(
           get("Image"),
           assign({
-            Description: pipe([imageDescriptionFromId({ config })]),
-          }),
-        ]),
+            Description: pipe(imageDescriptionFromId({ config })),
+          })
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const filterPayload = assign({
-  Manifest: pipe([get("Manifest"), JSON.stringify]),
+  Manifest: pipe(get("Manifest"), JSON.stringify),
 });
 
 const findName =
@@ -52,7 +48,7 @@ const findName =
     `${Engine}::${EngineVersion}`;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBEngineVersion = () => ({
+export const RDSDBEngineVersion = () => ({
   type: "DBEngineVersion",
   package: "rds",
   client: "RDS",
@@ -76,7 +72,7 @@ exports.RDSDBEngineVersion = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("DatabaseInstallationFilesS3BucketName")]),
+        pipe(get("DatabaseInstallationFilesS3BucketName")),
     },
   },
   getById: {
@@ -86,7 +82,7 @@ exports.RDSDBEngineVersion = () => ({
     decorate,
   },
   getList: {
-    filterResource: pipe([get("Image")]),
+    filterResource: pipe(get("Image")),
     method: "describeDBEngineVersions",
     getParam: "DBEngineVersions",
     decorate,
@@ -115,11 +111,11 @@ exports.RDSDBEngineVersion = () => ({
     config,
     endpoint,
   }) =>
-    pipe([
+    pipe(
       () => Image,
       fetchImageIdFromDescription({ config }),
       (ImageId) =>
-        pipe([
+        pipe(
           () => otherProps,
           defaultsDeep({
             Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -130,7 +126,7 @@ exports.RDSDBEngineVersion = () => ({
             defaultsDeep({
               KMSKeyId: getField(kmsKey, "Arn"),
             })
-          ),
-        ])(),
-    ])(),
+          )
+        )()
+    )(),
 });

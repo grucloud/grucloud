@@ -1,39 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./QuickSightCommon");
+import { Tagger, assignTags } from "./QuickSightCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VPCConnectionId, AwsAccountId }) => {
     assert(VPCConnectionId);
   }),
-  pick(["VPCConnectionId", "AwsAccountId"]),
-]);
+  pick(["VPCConnectionId", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightVPCConnection = () => ({
+export const QuickSightVPCConnection = () => ({
   type: "VPCConnection",
   package: "quicksight",
   client: "QuickSight",
@@ -51,32 +60,32 @@ exports.QuickSightVPCConnection = () => ({
     "NetworkInterfaces",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     subnets: {
       type: "Subnet",
@@ -105,21 +114,21 @@ exports.QuickSightVPCConnection = () => ({
       () => ({ AwsAccountId: config.accountId() }),
     method: "listVPCConnections",
     getParam: "VPCConnectionSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createVPCConnection-property
   create: {
     method: "createVPCConnection",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("Status"), isIn(["CREATION_SUCCESSFUL"])]),
-    isInstanceError: pipe([get("Status"), isIn(["CREATION_FAILED"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("Status"), isIn(["CREATION_SUCCESSFUL"])),
+    isInstanceError: pipe(get("Status"), isIn(["CREATION_FAILED"])),
     // getErrorMessage: pipe([get("StateChangeReason.Message", "FAILED")]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateVPCConnection-property
   update: {
     method: "updateVPCConnection",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteVPCConnection-property
   destroy: {
@@ -127,10 +136,12 @@ exports.QuickSightVPCConnection = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -138,7 +149,7 @@ exports.QuickSightVPCConnection = () => ({
     dependencies: { iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
@@ -153,20 +164,20 @@ exports.QuickSightVPCConnection = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

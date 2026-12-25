@@ -1,14 +1,25 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, tap, get, fork, assign, tryCatch } = require("rubico");
-const { defaultsDeep, when, first, isIn } = require("rubico/x");
-const Json2yaml = require("@grucloud/core/cli/json2yaml");
+import {
+  all,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  isIn,
+  objOf,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import * as Json2yaml from "@grucloud/core/cli/json2yaml.js";
 
-const { deepMap } = require("@grucloud/core/utils/deepMap");
+import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -17,21 +28,21 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listTagsForResource-property
-exports.assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceArn) => ({ ResourceArn }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
-exports.conformancePackdependencies = {
+    })
+  );
+export const conformancePackdependencies = {
   stack: {
     type: "Stack",
     group: "CloudFormation",
@@ -41,26 +52,26 @@ exports.conformancePackdependencies = {
   s3BucketDelivery: {
     type: "Bucket",
     group: "S3",
-    dependencyId: ({ lives, config }) => pipe([get("DeliveryS3Bucket")]),
+    dependencyId: ({ lives, config }) => pipe(get("DeliveryS3Bucket")),
   },
   s3BucketTemplate: {
     type: "Bucket",
     group: "S3",
-    dependencyId: ({ lives, config }) => pipe([get("TemplateS3Uri")]),
+    dependencyId: ({ lives, config }) => pipe(get("TemplateS3Uri")),
   },
 };
 
-exports.conformanceDecorate =
+export const conformanceDecorate =
   ({ describeConformancePackStatus, ConformancePackStatusDetails }) =>
   ({ endpoint, parent, lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(lives);
       }),
       () => live,
-      fork({
-        TemplateBody: pipe([
+      all({
+        TemplateBody: pipe(
           ({ ConformancePackName, ConformancePackId }) =>
             `awsconfigconforms-${ConformancePackName}-${ConformancePackId}`,
           lives.getByName({
@@ -79,16 +90,16 @@ exports.conformanceDecorate =
                 value.replace(`-${live.ConformancePackId}`, ""),
               ]
             )
-          ),
-        ]),
-        Details: pipe([
+          )
+        ),
+        Details: pipe(
           ({ ConformancePackName }) => ({
             ConformancePackNames: [ConformancePackName],
           }),
           endpoint()[describeConformancePackStatus],
           get(ConformancePackStatusDetails),
-          first,
-        ]),
+          first
+        ),
         // Rules: pipe([
         //   pickId,
         //   endpoint().describeConformancePackCompliance,
@@ -96,29 +107,27 @@ exports.conformanceDecorate =
         // ]),
       }),
       ({ Details, ...other }) => ({ ...Details, ...other }),
-      tap((params) => {
-        assert(true);
-      }),
-      defaultsDeep(live),
-    ])();
 
-const filterPayload = pipe([
+      defaultsDeep(live)
+    )();
+
+const filterPayload = pipe(
   assign({
-    TemplateBody: pipe([
+    TemplateBody: pipe(
       get("TemplateBody"),
       tap((TemplateBody) => {
         assert(TemplateBody);
       }),
-      Json2yaml.stringify,
-    ]),
-  }),
-]);
+      Json2yaml.stringify
+    ),
+  })
+);
 
-exports.conformanceCreate = ({ putConformancePack }) => ({
+export const conformanceCreate = ({ putConformancePack }) => ({
   filterPayload,
   method: putConformancePack,
-  pickCreated: ({ payload }) => pipe([() => payload]),
-  isInstanceUp: pipe([get("ConformancePackState"), isIn(["CREATE_COMPLETE"])]),
-  isInstanceError: pipe([get("ConformancePackState"), isIn(["FAILED"])]),
-  getErrorMessage: pipe([get("ConformancePackStatusReason", "FAILED")]),
+  pickCreated: ({ payload }) => pipe(() => payload),
+  isInstanceUp: pipe(get("ConformancePackState"), isIn(["CREATE_COMPLETE"])),
+  isInstanceError: pipe(get("ConformancePackState"), isIn(["FAILED"])),
+  getErrorMessage: pipe(get("ConformancePackStatusReason", "FAILED")),
 });

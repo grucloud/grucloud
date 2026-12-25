@@ -3,7 +3,6 @@ allowBuilds:
   cpu-features: false
   es5-ext: false
   esbuild: false
-  nx: false
   ssh2: false
 blockExoticSubdeps: false
 saveExact: true
@@ -23,6 +22,15 @@ packages:
   - "!examples/aws/S3/s3-object-lambda/sam-app-ResizeFunction*"
   - "!examples/aws/StepFunctions/lambda-sfn/sam-app-LambdaProxy*"
   - "!packages/providers/azure/az-spec-api-gen"
-  - "!packages/providers/openstack"
 minimumReleaseAgeExclude:
   - "@grucloud/mindmap@0.4.0"
+  - riocuru@0.6.0 || 0.7.0 || 0.8.0 || 0.8.1 || 0.9.0 || 0.10.0 || 0.10.1 || 0.10.2 || 0.10.3 || 0.10.4
+  - eslint-plugin-riocuru@0.33.0 || 0.43.1 || 0.43.2 || 0.43.3 || 0.47.0 || 0.48.0 || 0.49.0 || 0.52.0 || 0.53.0 || 0.55.0 || 0.56.0 || 0.57.0 || 0.58.0
+  - "@grucloud/bau-css@0.407.0"
+  - "@grucloud/bau-ui@0.407.0"
+  - "@grucloud/bau@0.407.0"
+  - "@grucloud/bausaurus-core@0.407.0"
+  - "@grucloud/bausaurus-theme-classic@0.407.0"
+  - "@grucloud/bausaurus@0.407.0"
+  - "@grucloud/commander@13.2.5"
+  - "@grucloud/yaml@13.2.5"

@@ -1,19 +1,17 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { pipe, tap } from "riocuru";
 
-const {
-  awsExecCommand,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
 
-exports.getContactInformation = pipe([
+export const getContactInformation = pipe(
   tap(({ profile }) => {
     assert(profile);
   }),
   ({ profile }) => `account get-contact-information --profile ${profile}`,
   awsExecCommand({
-    textEnd: pipe([
+    textEnd: pipe(
       ({ textStart, result }) =>
-        `${textStart}\nFull name: ${result.ContactInformation.FullName}`,
-    ]),
-  }),
-]);
+        `${textStart}\nFull name: ${result.ContactInformation.FullName}`
+    ),
+  })
+);

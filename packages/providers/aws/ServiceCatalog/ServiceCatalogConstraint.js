@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, fork, assign, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { all, assign, defaultsDeep, get, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
-  }),
-]);
+  })
+);
 
 const toConstraintId = ({ ConstraintId, ...other }) => ({
   Id: ConstraintId,
   ...other,
 });
 
-const filterPayload = pipe([
-  assign({ Parameters: pipe([get("Parameters"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Parameters: pipe(get("Parameters"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogConstraint = () => ({
+export const ServiceCatalogConstraint = () => ({
   type: "Constraint",
   package: "service-catalog",
   client: "ServiceCatalog",
@@ -38,20 +37,20 @@ exports.ServiceCatalogConstraint = () => ({
   inferName:
     ({ dependenciesSpec: { product, portfolio } }) =>
     ({ Type }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(product);
           assert(portfolio);
           assert(Type);
         }),
-        () => `${portfolio}::${product}::${Type}`,
-      ])(),
+        () => `${portfolio}::${product}::${Type}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
-          product: pipe([
+      pipe(
+        all({
+          product: pipe(
             () => live,
             get("ProductId"),
             tap((id) => {
@@ -62,9 +61,9 @@ exports.ServiceCatalogConstraint = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.ProductId),
-          ]),
-          portfolio: pipe([
+            get("name", live.ProductId)
+          ),
+          portfolio: pipe(
             () => live,
             get("PortfolioId"),
             tap((id) => {
@@ -75,53 +74,53 @@ exports.ServiceCatalogConstraint = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.PortfolioId),
-          ]),
+            get("name", live.PortfolioId)
+          ),
         }),
         tap(({ portfolio, product }) => {
           assert(portfolio);
           assert(product);
         }),
-        ({ portfolio, product }) => `${portfolio}::${product}::${live.Type}`,
-      ])(),
+        ({ portfolio, product }) => `${portfolio}::${product}::${live.Type}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ PortfolioId, ProductId }) => {
         assert(PortfolioId);
         assert(ProductId);
       }),
       ({ PortfolioId, ProductId, Type }) =>
-        `${PortfolioId}::${ProductId}::${Type}`,
-    ]),
+        `${PortfolioId}::${ProductId}::${Type}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParametersException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("Parameters.RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("Parameters.RoleArn")),
     },
     portfolio: {
       type: "Portfolio",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("PortfolioId")]),
+      dependencyId: ({ lives, config }) => pipe(get("PortfolioId")),
     },
     product: {
       type: "Product",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ProductId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ProductId")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Description: pipe([
+        Description: pipe(
           get("Description"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getProductPortfolioAssociation-property
   getById: {
     method: "describeConstraint",
@@ -129,40 +128,36 @@ exports.ServiceCatalogConstraint = () => ({
     decorate:
       ({ live }) =>
       ({ ConstraintDetail, ConstraintParameters, Status }) =>
-        pipe([
-          () => ({
-            ...ConstraintDetail,
-            Status,
-            Parameters: ConstraintParameters,
-          }),
+        pipe(
+          () => ConstraintDetail,
+          assign({ Status, Parameters: ConstraintParameters }),
           toConstraintId,
-          assign({ Parameters: pipe([get("Parameters"), JSON.parse]) }),
-        ])(),
+          assign({ Parameters: pipe(get("Parameters"), JSON.parse) })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Portfolio", group: "ServiceCatalog" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
-            }),
-            ({ Id }) => ({ PortfolioId: Id }),
-          ]),
-          method: "listConstraintsForPortfolio",
-          getParam: "ConstraintDetails",
-          config,
-          decorate: ({ parent }) => pipe([toConstraintId, getById({})]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Portfolio", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ PortfolioId: Id })
+        ),
+        method: "listConstraintsForPortfolio",
+        getParam: "ConstraintDetails",
+        config,
+        decorate: ({ parent }) => pipe(toConstraintId, getById({})),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createConstraint-property
   create: {
     filterPayload,
     method: "createConstraint",
-    pickCreated: ({ payload }) =>
-      pipe([get("ConstraintDetail"), toConstraintId]),
+    pickCreated: ({ payload }) => pipe(get("ConstraintDetail"), toConstraintId),
     shouldRetryOnExceptionCodes: ["ResourceNotFoundException"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deleteConstraint-property
@@ -176,7 +171,7 @@ exports.ServiceCatalogConstraint = () => ({
     dependencies: { iamRole, product, portfolio },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(product);
         assert(portfolio);
@@ -194,6 +189,6 @@ exports.ServiceCatalogConstraint = () => ({
             RoleArn: getField(iamRole, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

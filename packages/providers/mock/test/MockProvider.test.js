@@ -1,61 +1,96 @@
-const assert = require("assert");
-const Axios = require("axios");
-const urljoin = require("url-join");
+import { before, describe, it } from "node:test";
+import assert from "node:assert";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { createLives } from "@grucloud/core/Lives.js";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 
-const { forEach } = require("rubico/x");
-const { createStack } = require("./MockStack");
+import { createStack } from "./MockStack.js";
+import { callProp, forEach, get, objOf, pipe, tap } from "riocuru";
 
 const BASE_URL = "http://localhost:8089";
 
-const createAxios = ({ url }) => {
-  assert(url);
-  return Axios.create({
-    baseURL: urljoin(BASE_URL, url),
-    headers: { "Content-Type": "application/json" },
-  });
-};
+const createHttpClient = pipe(
+  get("url"),
+  tap(assert),
+  joinUrl(BASE_URL),
+  objOf("baseURL"),
+  HttpClient
+);
 
-const displayResource = (resource, depth = 0) => {
-  console.log(
-    "  ".repeat(depth),
-    resource.toJSON && resource.toJSON(),
-    resource.usedBy && [...resource.usedBy().keys()].join("\n")
+const displayResource = ({ resource, depth = 0 }) =>
+  pipe(
+    resource,
+    tap((resource) => {
+      console.log("  ".repeat(depth), resource.toJSON?.());
+    }),
+    get("dependencies", []),
+    forEach((dependency) => {
+      displayResource({ resource: dependency, depth: depth + 1 });
+    })
   );
-  resource.dependencies &&
-    forEach((dep) => {
-      displayResource(dep, depth + 1);
-    })(resource.dependencies);
-};
 
-describe("MockProvider", async function () {
-  let stack;
-  let provider;
-  let resources;
-
-  before(async () => {
-    stack = await createStack({
-      createProvider: (provider) =>
-        provider({ config: () => ({ createAxios }) }),
-    });
-    provider = stack.provider;
-    await provider.start();
-    resources = stack.resources;
+describe("MockProvider", function () {
+  const { provider } = createStack({
+    createProvider: (provider) =>
+      provider({ config: () => ({ createHttpClient }) }),
   });
 
-  it("type", async function () {
+  before(() => provider.start());
+
+  it("type", function () {
     assert.equal(provider.type(), "mock");
   });
 
-  it("list config", async function () {
-    const configs = provider.listConfig();
-    assert(configs);
-  });
+  it(
+    "lives follows setLives",
+    pipe(
+      createLives,
+      tap(provider.setLives),
+      tap((lives) => {
+        assert.equal(provider.lives, lives);
+      })
+    )
+  );
 
-  it("list resources", async function () {
-    const resources = provider.getTargetResources();
-    assert(resources);
-    resources.map((resource) => {
-      displayResource(resource);
-    });
-  });
+  it(
+    "config follows makeConfig",
+    pipe(
+      () => ({ token: "before" }),
+      (session) =>
+        pipe(
+          () => ({
+            createProvider: (provider) =>
+              provider({
+                config: () => ({ createHttpClient, token: session.token }),
+              }),
+          }),
+          createStack,
+          get("provider"),
+          tap(({ config }) => {
+            assert.equal(config.token, "before");
+            session.token = "after";
+          }),
+          tap(({ config }) => {
+            assert.equal(config.token, "after");
+          })
+        )()
+    )
+  );
+
+  it(
+    "list config",
+    pipe(() => provider, callProp("listConfig"), assert)
+  );
+
+  it(
+    "list resources",
+    pipe(
+      () => provider,
+      callProp("getTargetResources"),
+      tap(assert),
+      forEach((resource) => {
+        displayResource({ resource });
+      })
+    )
+  );
 });

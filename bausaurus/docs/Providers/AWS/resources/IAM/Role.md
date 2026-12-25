@@ -230,11 +230,11 @@ exports.createResources = () => [
 
 - [APIGateway restapi-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/APIGateway/restapi-lambda)
 - [ApiGatewayV2 http-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/ApiGatewayV2/http-lambda)
-- [apigw-http-api-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-http-api-eventbridge)
+- [apigw-http-api-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-http-api-eventbridge)
 - [AppRunner apprunner-simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/AppRunner/apprunner-simple)
 - [aws-cdk-examples/application-load-balancer-fargate-service]((https://github.com/grucloud/grucloud/tree/main/examples/aws/aws-cdk-examples/application-load-balancer-fargate-service)
 - [AppSync graphql](https://github.com/grucloud/grucloud/blob/main/examples/aws/AppSync/graphql)
-- [serverless-patterns appsync-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/appsync-eventbridge)
+- [serverless-patterns appsync-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/AppSync/appsync-eventbridge)
 - [CodeBuild codebuild-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodeBuild/codebuild-simple)
 - [Codedeploy codedeploy-ecs](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodeDeploy/codedeploy-ecs)
 - [CodePipeline code-pipeline-ecr](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodePipeline/code-pipeline-ecr)
@@ -243,8 +243,8 @@ exports.createResources = () => [
 - [Step function invoking a Glue job](https://github.com/grucloud/grucloud/tree/main/examples/aws/Firehose/firehose-delivery-stream)
 - [IAM simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/IAM/iam)
 - [RDS aurora-v2](https://github.com/grucloud/grucloud/blob/main/examples/aws/RDS/aurora-v2)
-- [apigw-http-api-lambda-rds-proxy](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/apigw-http-api-lambda-rds-proxy)
-- [StepFunctions send item to dynamoDB](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sfn-dynamodb)
+- [apigw-http-api-lambda-rds-proxy](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/apigw-http-api-lambda-rds-proxy)
+- [StepFunctions send item to dynamoDB](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-dynamodb)
 
 ### List
 

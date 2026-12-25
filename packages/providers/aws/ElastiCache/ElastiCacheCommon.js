@@ -1,10 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, tryCatch, map } = require("rubico");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { assign, get, map, objOf, pipe, tap, tryCatch } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
   methodUnTagResource: "removeTagsFromResource",
   ResourceArn: "ResourceName",
@@ -13,90 +13,90 @@ exports.Tagger = createTagger({
 });
 
 const tagsKey = "Tags";
-exports.tagsKey = tagsKey;
+export { tagsKey };
 
-exports.compare = compareAws({ tagsKey, key: "Key" });
+export const compare = compareAws({ tagsKey, key: "Key" });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#addTagsToResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceName: buildArn(live), Tags }),
-      endpoint().addTagsToResource,
-    ]);
+      endpoint().addTagsToResource
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#removeTagsFromResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceName: buildArn(live), TagKeys }),
-      endpoint().removeTagsFromResource,
-    ]);
+      endpoint().removeTagsFromResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#listTagsForResource-property
-exports.assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+export const assignTags = ({ endpoint, buildArn }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceName) => ({ ResourceName }),
+          objOf("ResourceName"),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
-        (error) => pipe([() => []])()
+          get("TagList")
+        ),
+        (error) => pipe(() => [])()
       ),
-    }),
-  ]);
+    })
+  );
 
-exports.cloudWatchLogGroupsDeps = {
+export const cloudWatchLogGroupsDeps = {
   cloudWatchLogGroups: {
     type: "LogGroup",
     group: "CloudWatchLogs",
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("LogDeliveryConfigurations"),
         map(
-          pipe([
+          pipe(
             get("DestinationDetails.CloudWatchLogsDetails.LogGroup"),
             lives.getByName({
               providerName: config.providerName,
               type: "LogGroup",
               group: "CloudWatchLogs",
             }),
-            get("id"),
-          ])
-        ),
-      ]),
+            get("id")
+          )
+        )
+      ),
   },
 };
 
-exports.firehoseDeliveryStreamsDeps = {
+export const firehoseDeliveryStreamsDeps = {
   firehoseDeliveryStreams: {
     type: "DeliveryStream",
     group: "Firehose",
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("LogDeliveryConfigurations"),
         map(
-          pipe([
+          pipe(
             get("DestinationDetails.KinesisFirehoseDetails.DeliveryStream"),
             lives.getByName({
               type: "DeliveryStream",
               group: "Firehose",
               providerConfig: config.providerConfig,
             }),
-            get("id"),
-          ])
-        ),
-      ]),
+            get("id")
+          )
+        )
+      ),
   },
 };

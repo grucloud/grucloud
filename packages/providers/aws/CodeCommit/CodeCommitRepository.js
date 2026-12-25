@@ -1,32 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./CodeCommitCommon");
+import { Tagger, assignTags } from "./CodeCommitCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ repositoryName }) => {
     assert(repositoryName);
   }),
-  pick(["repositoryName"]),
-]);
+  pick(["repositoryName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([assignTags({ buildArn: buildArn(), endpoint })]);
+  pipe(assignTags({ buildArn: buildArn(), endpoint }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html
-exports.CodeCommitRepository = () => ({
+export const CodeCommitRepository = () => ({
   type: "Repository",
   package: "codecommit",
   client: "CodeCommit",
@@ -41,26 +40,26 @@ exports.CodeCommitRepository = () => ({
     "Arn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("repositoryName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("repositoryName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("repositoryName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["RepositoryDoesNotExistException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getRepository-property
   getById: {
@@ -73,13 +72,13 @@ exports.CodeCommitRepository = () => ({
   getList: {
     method: "listRepositories",
     getParam: "repositories",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#createRepository-property
   create: {
     method: "createRepository",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#updateRepository-property
   //   update: {
@@ -93,10 +92,12 @@ exports.CodeCommitRepository = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -104,10 +105,10 @@ exports.CodeCommitRepository = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./AppflowSpec");
+export { default } from "./AppflowSpec.js";

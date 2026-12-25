@@ -10,34 +10,44 @@ Provides a [bucket storage](https://console.cloud.google.com/storage/browser/) f
 ### Simple Bucket
 
 ```js
-provider.storage.makeBucket({
-  name: "myuniquebucketname",
-  properties: () => ({ storageClass: "STANDARD" }),
-});
+exports.createResources = () => [
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({
+      name: "myuniquebucketname",
+      storageClass: "STANDARD",
+    }),
+  },
+];
 ```
 
 ### Static Website Bucket
 
 ```js
-provider.storage.makeBucket({
-  name: "demo.yourwebsite.com",
-  properties: () => ({
-    iamConfiguration: {
-      uniformBucketLevelAccess: {
-        enabled: true,
-      },
-    },
-    iam: {
-      bindings: [
-        {
-          role: "roles/storage.objectViewer",
-          members: ["allUsers"],
+exports.createResources = () => [
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({
+      name: "demo.yourwebsite.com",
+      iamConfiguration: {
+        uniformBucketLevelAccess: {
+          enabled: true,
         },
-      ],
-    },
-    website: { mainPageSuffix: "index.html", notFoundPage: "404.html" },
-  }),
-});
+      },
+      iam: {
+        bindings: [
+          {
+            role: "roles/storage.objectViewer",
+            members: ["allUsers"],
+          },
+        ],
+      },
+      website: { mainPageSuffix: "index.html", notFoundPage: "404.html" },
+    }),
+  },
+];
 ```
 
 ## Example Code

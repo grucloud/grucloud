@@ -1,37 +1,44 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CognitoIdentity", async function () {
-  it("IdentityPool", () =>
-    pipe([
+describe("CognitoIdentity", function () {
+  it(
+    "IdentityPool",
+    pipe(
       () => ({
         groupType: "Cognito::IdentityPool",
         livesNotFound: ({ config }) => [
           { IdentityPoolId: "us-east-1:64a8f1cb-e5e1-4d32-9405-ca6e7ff4ee4a" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("IdentityPoolProviderPrincipalTag", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "IdentityPoolProviderPrincipalTag",
+    pipe(
       () => ({
         groupType: "Cognito::IdentityPoolProviderPrincipalTag",
         livesNotFound: ({ config }) => [
           { IdentityPoolId: "us-east-1:64a8f1cb-e5e1-4d32-9405-ca6e7ff4ee4a" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("IdentityPoolRolesAttachments", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "IdentityPoolRolesAttachments",
+    pipe(
       () => ({
         groupType: "Cognito::IdentityPoolRolesAttachments",
         livesNotFound: ({ config }) => [
           { IdentityPoolId: "us-east-1:64a8f1cb-e5e1-4d32-9405-ca6e7ff4ee4a" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

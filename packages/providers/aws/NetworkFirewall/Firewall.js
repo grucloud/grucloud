@@ -1,45 +1,53 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   omitEncryptionConfiguration,
-} = require("./NetworkFirewallCommon");
+} from "./NetworkFirewallCommon.js";
 
-const pickId = pipe([pick(["FirewallArn"])]);
+const pickId = pipe(pick(["FirewallArn"]));
 
 const decorate =
   ({ endpoint }) =>
   ({ Firewall, ...otherProp }) =>
-    pipe([
+    pipe(
       () => ({ ...Firewall, ...otherProp }),
       assign({
-        Tags: pipe([
+        Tags: pipe(
           ({ FirewallArn }) => ({ ResourceArn: FirewallArn }),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
-      }),
-    ])();
+          get("Tags")
+        ),
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html
-exports.Firewall = ({ compare }) => ({
+export const Firewall = ({ compare }) => ({
   type: "Firewall",
   package: "network-firewall",
   client: "NetworkFirewall",
   findName: () => get("FirewallName"),
-  findId: () => pipe([get("FirewallArn")]),
-  inferName: () => pipe([get("FirewallName")]),
+  findId: () => pipe(get("FirewallArn")),
+  inferName: () => pipe(get("FirewallName")),
   compare: compare({
-    filterLive: () => pipe([omitEncryptionConfiguration]),
+    filterLive: () => pipe(omitEncryptionConfiguration),
   }),
   filterLive: ({ resource, programOptions }) =>
-    pipe([omitEncryptionConfiguration]),
+    pipe(omitEncryptionConfiguration),
   omitProperties: [
     "UpdateToken",
     "FirewallStatus",
@@ -60,7 +68,7 @@ exports.Firewall = ({ compare }) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("SubnetMappings"), pluck("SubnetId")]),
+        pipe(get("SubnetMappings"), pluck("SubnetId")),
     },
     firewallPolicy: {
       type: "Policy",
@@ -90,7 +98,7 @@ exports.Firewall = ({ compare }) => ({
   getList: {
     method: "listFirewalls",
     getParam: "Firewalls",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#createFirewall-property
   create: { method: "createFirewall", pickCreated: () => get("Firewall") },
@@ -112,7 +120,7 @@ exports.Firewall = ({ compare }) => ({
     dependencies: { vpc, subnets, firewallPolicy },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(otherProps.FirewallName);
         assert(vpc);
@@ -122,12 +130,12 @@ exports.Firewall = ({ compare }) => ({
       () => otherProps,
       defaultsDeep({
         VpcId: getField(vpc, "VpcId"),
-        SubnetMappings: pipe([
+        SubnetMappings: pipe(
           () => subnets,
-          map((subnet) => ({ SubnetId: getField(subnet, "SubnetId") })),
-        ])(),
+          map((subnet) => ({ SubnetId: getField(subnet, "SubnetId") }))
+        )(),
         FirewallPolicyArn: getField(firewallPolicy, "FirewallPolicyArn"),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

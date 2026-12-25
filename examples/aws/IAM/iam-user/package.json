@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node test/iac.test.js",
     "tree": "gc tree",
-    "list": "gc list -g",
+    "list": "gc list",
+    "list-graph": "gc list -g",
     "gencode": "gc gencode",
     "plan": "gc plan",
     "apply": "gc apply -f",
@@ -17,7 +18,6 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "rubico": "1.9.6"
+    "@grucloud/provider-aws": "^13.2.5"
   }
 }

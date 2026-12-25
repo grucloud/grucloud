@@ -35,27 +35,27 @@ When using the _AWS Load Balancer Controller_ to create the load balancer & asso
 ```js
 const clusterName = "cluster";
 
-exports.createResources = () => [
+exports.createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "LoadBalancer",
     group: "ElasticLoadBalancingV2",
     name: "load-balancer",
     readOnly: true,
     filterLives: ({ resources }) =>
-      pipe([
+      pipe(
         () => resources,
         find(
-          pipe([
+          pipe(
             get("live.Tags"),
             find(
-              and([
+              and(
                 eq(get("Key"), "elbv2.k8s.aws/cluster"),
-                eq(get("Value"), clusterName),
-              ])
-            ),
-          ])
-        ),
-      ])(),
+                eq(get("Value"), clusterName)
+              )
+            )
+          )
+        )
+      )(),
   },
 ];
 ```
@@ -66,10 +66,10 @@ exports.createResources = () => [
 - [code deploy ecs](https://github.com/grucloud/grucloud/blob/main/examples/aws/CodeDeploy/codedeploy-ecs)
 - [EKS with load balancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/EKS/eks-load-balancer)
 - [Route53 failover policy](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/routing-failover-policy)
-- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-fargate-cdk)
-- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/apigw-vpclink-pvt-alb)
-- [serverless-patterns fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/fargate-aurora-serverless-cdk)
-- [serverless-patterns fargate-eventbridge](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/fargate-eventbridge)
+- [serverless-patterns apigw-fargate-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-fargate-cdk)
+- [serverless-patterns apigw-vpclink-pvt-alb](https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb)
+- [serverless-patterns fargate-aurora-serverless-cdk](https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/fargate-aurora-serverless-cdk)
+- [serverless-patterns fargate-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/fargate-eventbridge)
 - [wafv2-loadbalancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/WAFv2/wafv2-loadbalancer)
 
 ## Properties

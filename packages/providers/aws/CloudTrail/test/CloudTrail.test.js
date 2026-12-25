@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudTrail", async function () {
-  it("Channel", () =>
-    pipe([
+describe("CloudTrail", function () {
+  it(
+    "Channel",
+    pipe(
       () => ({
         groupType: "CloudTrail::Channel",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("CloudTrail", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Trail", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Trail",
+    pipe(
       () => ({
         groupType: "CloudTrail::Trail",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("CloudTrail", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("EventDataStore", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "EventDataStore",
+    pipe(
       () => ({
         groupType: "CloudTrail::EventDataStore",
         livesNotFound: ({ config }) => [
@@ -43,6 +49,7 @@ describe("CloudTrail", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

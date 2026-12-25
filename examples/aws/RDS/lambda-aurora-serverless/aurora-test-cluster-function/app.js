@@ -1,7 +1,10 @@
-const AWS = require("aws-sdk");
-const rdsDataService = new AWS.RDSDataService();
+const {
+  RDSDataClient,
+  ExecuteStatementCommand,
+} = require("@aws-sdk/client-rds-data");
+const rdsDataService = new RDSDataClient({});
 
-async function RunCommand(sqlStatement, sqlValues){
+async function RunCommand(sqlStatement, sqlValues) {
   // Prepare the SQL parameters required for Data API
   let sqlParams = {
     secretArn: process.env.SecretArn,
@@ -21,7 +24,9 @@ async function RunCommand(sqlStatement, sqlValues){
   console.log("SQL Parameters:\n", JSON.stringify(sqlParams));
 
   // Use the Data API ExecuteStatement operation to run the SQL command
-  const result = await rdsDataService.executeStatement(sqlParams).promise();
+  const result = await rdsDataService.send(
+    new ExecuteStatementCommand(sqlParams)
+  );
   //console.log("Result:\n", result);
   return result;
 }
@@ -47,9 +52,12 @@ exports.handler = async (event, context) => {
     }
 
     // Create SQL statements
-    const sqlCreate = "CREATE TABLE IF NOT EXISTS music (id INT AUTO_INCREMENT PRIMARY KEY, artist VARCHAR(128), album VARCHAR(128));";
-    const sqlInsert = "INSERT INTO music (artist, album) VALUES (:artist, :album);";
-    const sqlSelect = "SELECT id, artist, album FROM music WHERE id=(SELECT LAST_INSERT_ID());";
+    const sqlCreate =
+      "CREATE TABLE IF NOT EXISTS music (id INT AUTO_INCREMENT PRIMARY KEY, artist VARCHAR(128), album VARCHAR(128));";
+    const sqlInsert =
+      "INSERT INTO music (artist, album) VALUES (:artist, :album);";
+    const sqlSelect =
+      "SELECT id, artist, album FROM music WHERE id=(SELECT LAST_INSERT_ID());";
     const sqlValues = {
       artist: artist,
       album: album,

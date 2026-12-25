@@ -1,8 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, map } = require("rubico");
-const { defaultsDeep, find, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  objOf,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const classiferNames = [
   "CsvClassifier",
@@ -12,32 +22,29 @@ const classiferNames = [
 ];
 
 const getName = (live) =>
-  pipe([
+  pipe(
     () => classiferNames,
-    map((path) => get(`${path}.Name`)(live)),
-    find(not(isEmpty)),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    map((path) => pipe(live, get(`${path}.Name`))),
+    find(not(isEmpty))
+  )();
 
-const pickId = pipe([
+const pickId = pipe(
   getName,
-  (Name) => ({ Name }),
+  objOf("Name"),
   tap(({ Name }) => {
     assert(Name);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueClassifier = () => ({
+export const GlueClassifier = () => ({
   type: "Classifier",
   package: "glue",
   client: "Glue",
@@ -56,21 +63,21 @@ exports.GlueClassifier = () => ({
     "XMLClassifier.LastUpdated",
     "XMLClassifier.Version",
   ],
-  inferName: () => pipe([getName]),
+  inferName: () => pipe(getName),
   findName: () =>
-    pipe([
+    pipe(
       getName,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       getName,
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getClassifier-property
   getById: {
@@ -89,17 +96,17 @@ exports.GlueClassifier = () => ({
   create: {
     //filterPayload,
     method: "createClassifier",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateClassifier-property
   update: {
     method: "updateClassifier",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         //filterPayload,
-        defaultsDeep({ Name: payload.name }),
-      ])(),
+        defaultsDeep({ Name: payload.name })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteClassifier-property
   destroy: {
@@ -113,5 +120,5 @@ exports.GlueClassifier = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

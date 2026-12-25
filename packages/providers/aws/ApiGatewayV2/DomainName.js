@@ -1,39 +1,51 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit, assign, map, and } = require("rubico");
-const { defaultsDeep, pluck, when, first } = require("rubico/x");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 const buildArn =
   ({ config }) =>
   ({ DomainName }) =>
     `arn:${config.partition}:apigateway:${config.region}::/domainnames/${DomainName}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DomainName }) => {
     assert(DomainName);
   }),
-  pick(["DomainName"]),
-]);
+  pick(["DomainName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2DomainName = () => ({
+export const ApiGatewayV2DomainName = () => ({
   type: "DomainName",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
-  propertiesDefault: {},
   inferName: () => get("DomainName"),
   findName: () => get("DomainName"),
   findId: () => get("DomainName"),
@@ -49,37 +61,37 @@ exports.ApiGatewayV2DomainName = () => ({
     "DomainNameConfigurations[].SecurityPolicy",
   ],
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       when(
         eq(get("ApiMappingSelectionExpression"), "$request.basepath"),
         omit(["ApiMappingSelectionExpression"])
       ),
       assign({
-        DomainNameConfigurations: pipe([
+        DomainNameConfigurations: pipe(
           get("DomainNameConfigurations"),
           map(
             assign({
-              CertificateArn: pipe([
+              CertificateArn: pipe(
                 get("CertificateArn"),
                 replaceWithName({
                   groupType: "ACM::Certificate",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   dependencies: {
     certificates: {
       type: "Certificate",
       group: "ACM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("DomainNameConfigurations"), pluck("CertificateArn")]),
+        pipe(get("DomainNameConfigurations"), pluck("CertificateArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getDomainName-property
@@ -92,7 +104,7 @@ exports.ApiGatewayV2DomainName = () => ({
   getList: {
     method: "getDomainNames",
     getParam: "Items",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createDomainName-property
   create: {
@@ -101,11 +113,11 @@ exports.ApiGatewayV2DomainName = () => ({
       "UnsupportedCertificate",
       "BadRequestException",
     ],
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       get("DomainNameConfigurations"),
       first,
-      and([get("HostedZoneId"), get("ApiGatewayDomainName")]),
-    ]),
+      and(get("HostedZoneId"), get("ApiGatewayDomainName"))
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateDomainName-property
   // update: {
@@ -119,10 +131,12 @@ exports.ApiGatewayV2DomainName = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,10 +144,10 @@ exports.ApiGatewayV2DomainName = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ config, namespace, name, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

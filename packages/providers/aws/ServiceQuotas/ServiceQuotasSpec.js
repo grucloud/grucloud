@@ -1,27 +1,26 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html
 
-const { ServiceQuotasServiceQuota } = require("./ServiceQuotasServiceQuota");
+import { ServiceQuotasServiceQuota } from "./ServiceQuotasServiceQuota.js";
 
 const GROUP = "ServiceQuotas";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [ServiceQuotasServiceQuota({ compare })],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

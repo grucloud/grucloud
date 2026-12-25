@@ -1,58 +1,59 @@
-const assert = require("assert");
-const { defaultsDeep } = require("rubico/x");
-
-const MockClient = require("../MockClient");
-const { createSpec } = require("../../../core/SpecDefault");
-const { createAxiosMock } = require("../MockAxios");
-const MockCloud = require("../MockCloud");
+import { describe, it } from "node:test";
+import assert from "node:assert";
+import { get, objOf, pipe, tap } from "riocuru";
+import { MockClient } from "../MockClient.js";
+import { createSpec } from "@grucloud/core/SpecDefault.js";
+import { createMockHttpClient } from "../MockHttpClient.js";
+import { MockCloud } from "../MockCloud.js";
 
 describe("MockClient", function () {
-  const BASE_URL = "http://localhost:8089";
-  const url = `/server`;
-  let mockClient;
-  const config = { mockCloud: MockCloud(), createAxios: createAxiosMock };
+  const config = {
+    mockCloud: MockCloud(),
+    createHttpClient: createMockHttpClient,
+  };
+  const spec = createSpec({ config })({ type: "Server" });
+  const mockClient = MockClient({ spec, url: "/server", config });
 
-  const spec = createSpec({ config })({
-    type: "Server",
+  it("regex", () => {
+    assert(!/^\/.+/.test("http://ggg/"));
+    assert(/^\/.+/.test("/123"));
   });
-
-  it("regex", async function () {
-    const r = new RegExp(/^\/.+/);
-    assert(!r.test("http://ggg/"));
-    assert(r.test("/123"));
-  });
-  before(async function () {
-    mockClient = MockClient({
-      spec,
-      url,
-      config,
-    });
-  });
-  it("list", async function () {
-    const items = await mockClient.getList();
-    assert(items);
-  });
-  it("get by id", async function () {
-    const result = await mockClient.getById({ id: "asdfg" });
-    assert(!result);
-  });
-  it("create", async function () {
-    const { id } = await mockClient.create({
-      name: "ciccio",
-      payload: { name: "ciccio" },
-    });
-
-    {
-      const items = await mockClient.getList();
-      assert.equal(items.length, 2);
-    }
-    {
-      const data = await mockClient.getById({ id });
-      assert(data.id);
-      assert.equal(data.id, id);
-    }
-    {
-      await mockClient.destroy({ id });
-    }
-  });
+  it(
+    "list",
+    pipe(() => mockClient.getList(), assert)
+  );
+  it(
+    "get by id",
+    pipe(
+      () => ({ id: "asdfg" }),
+      mockClient.getById,
+      (result) => {
+        assert(!result);
+      }
+    )
+  );
+  it(
+    "create",
+    pipe(
+      () => ({ name: "ciccio", payload: { name: "ciccio" } }),
+      mockClient.create,
+      get("id"),
+      tap(
+        pipe(
+          () => mockClient.getList(),
+          (items) => {
+            assert.equal(items.length, 2);
+          }
+        )
+      ),
+      tap((id) =>
+        pipe({ id }, mockClient.getById, (data) => {
+          assert(data.id);
+          assert.equal(data.id, id);
+        })
+      ),
+      objOf("id"),
+      mockClient.destroy
+    )
+  );
 });

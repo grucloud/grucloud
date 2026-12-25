@@ -1,20 +1,22 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
+import assert from "node:assert";
+import {
+  all,
+  callProp,
   eq,
-  or,
-  get,
+  filterOut,
   flatMap,
-  not,
-  fork,
+  flatten,
+  get,
+  isEmpty,
+  map,
+  or,
+  pipe,
   switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values, callProp } = require("rubico/x");
+  tap,
+  values,
+} from "riocuru";
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -22,7 +24,7 @@ const {
   findTypesByDiscriminator,
   isKeyExcluded,
   getAllProperties,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const buildDefaultPropertiesObject = ({
   key,
@@ -30,36 +32,31 @@ const buildDefaultPropertiesObject = ({
   parentPath,
   accumulator,
 }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    fork({
-      fromAllOf: pipe([
+  pipe(
+    all({
+      fromAllOf: pipe(
         get("allOf", []),
         map(
-          pipe([
+          pipe(
             get("properties"),
             buildDefaultProperties({
               swagger,
               parentPath: buildParentPath(key)(parentPath),
               accumulator,
-            }),
-          ])
+            })
+          )
         ),
-        flatten,
-      ]),
-      fromProperties: pipe([
+        flatten
+      ),
+      fromProperties: pipe(
         get("properties"),
-        tap((params) => {
-          assert(true);
-        }),
+
         buildDefaultProperties({
           swagger,
           parentPath: buildParentPath(key)(parentPath),
           accumulator,
-        }),
-      ]),
+        })
+      ),
       // fromAditionalProperties: switchCase([
       //   get("additionalProperties"),
       //   pipe([
@@ -73,13 +70,10 @@ const buildDefaultPropertiesObject = ({
       ...fromAllOf,
       ...fromProperties,
       ...fromAditionalProperties,
-    ],
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    ]
+  );
 
-exports.buildDefaultPropertiesObject = buildDefaultPropertiesObject;
+export { buildDefaultPropertiesObject };
 
 const buildDefaultPropertiesArray = ({
   key,
@@ -87,24 +81,14 @@ const buildDefaultPropertiesArray = ({
   parentPath,
   accumulator,
 }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-      //console.log("array", key, parentPath.join("."));
-    }),
+  pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
-    switchCase([
+    switchCase(
       isPreviousProperties({ parentPath, key }),
-      pipe([
-        tap((params) => {
-          assert(true);
-          //console.log("buildDefaultPropertiesArray loop detected ", key, "\n");
-        }),
-        () => [],
-      ]),
+      pipe(() => []),
       isSwaggerObject,
       // array of objects
       buildDefaultPropertiesObject({
@@ -114,9 +98,9 @@ const buildDefaultPropertiesArray = ({
         accumulator,
       }),
       // array of simple types
-      pipe([() => []]),
-    ]),
-  ]);
+      pipe(() => [])
+    )
+  );
 
 const buildDefaultPropertiesEnum = ({
   key,
@@ -124,39 +108,39 @@ const buildDefaultPropertiesEnum = ({
   parentPath,
   accumulator,
 }) =>
-  pipe([
-    fork({
-      fromBase: pipe([
-        pipe([
+  pipe(
+    all({
+      fromBase: pipe(
+        pipe(
           getAllProperties,
           buildDefaultProperties({
             swagger,
             parentPath: buildParentPath(key)(parentPath),
             accumulator,
-          }),
-        ]),
-      ]),
-      fromEnums: pipe([
+          })
+        )
+      ),
+      fromEnums: pipe(
         findTypesByDiscriminator({ swagger }),
         flatMap(
-          pipe([
+          pipe(
             getAllProperties,
             buildDefaultProperties({
               swagger,
               parentPath: buildParentPath(key)(parentPath),
               accumulator,
-            }),
-          ])
-        ),
-      ]),
+            })
+          )
+        )
+      ),
     }),
-    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums],
-  ]);
+    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums]
+  );
 
 const buildDefaultProperties =
   ({ swagger, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(swagger);
         //console.log("parentPath", parentPath.join("."));
@@ -164,49 +148,24 @@ const buildDefaultProperties =
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             isKeyExcluded({ key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-                //console.log("buildDefaultProperties loop detected ", key, "\n");
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // is omit ?
-            or([isOmit({ key, obj })]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
+            or(isOmit({ key, obj })),
+            pipe(() => []),
             // default ?
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              callProp("hasOwnProperty", "default"),
-            ]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              get("default"),
-              (defaultValue) => [[[...parentPath, key], defaultValue]],
+            pipe(callProp("hasOwnProperty", "default")),
+            pipe(get("default"), (defaultValue) => [
+              [[...parentPath, key], defaultValue],
             ]),
             // is Array ?
-            pipe([get("items")]),
+            pipe(get("items")),
             buildDefaultPropertiesArray({
               key,
               swagger,
@@ -215,7 +174,7 @@ const buildDefaultProperties =
             }),
             //discriminator
             //TODO
-            pipe([get("discriminator")]),
+            pipe(get("discriminator")),
             buildDefaultPropertiesEnum({
               key,
               swagger,
@@ -230,19 +189,14 @@ const buildDefaultProperties =
               parentPath,
               accumulator,
             }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
-          ]),
-        ])(),
+            pipe(() => [])
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
-exports.buildDefaultProperties = buildDefaultProperties;
+export { buildDefaultProperties };

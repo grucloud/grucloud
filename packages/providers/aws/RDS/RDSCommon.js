@@ -1,46 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, assign, omit, get, eq, or, tryCatch } = require("rubico");
-const { find, when, callProp, defaultsDeep } = require("rubico/x");
-const { createTagger } = require("../AwsTagger");
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  objOf,
+  omit,
+  or,
+  pipe,
+  tryCatch,
+  when,
+} from "riocuru";
+import { createTagger } from "../AwsTagger.js";
 
-const isAuroraEngine = pipe([get("Engine"), callProp("startsWith", "aurora")]);
-exports.isAuroraEngine = isAuroraEngine;
+const isAuroraEngine = pipe(get("Engine"), callProp("startsWith", "aurora"));
+export { isAuroraEngine };
 
-const isNeptune = pipe([get("Engine"), callProp("startsWith", "neptune")]);
-exports.isNeptune = isNeptune;
+const isNeptune = pipe(get("Engine"), callProp("startsWith", "neptune"));
+export { isNeptune };
 
-exports.assignManageMasterUserPassword = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+export const assignManageMasterUserPassword = pipe(
   when(
     get("MasterUserSecret"),
-    pipe([
+    pipe(
       defaultsDeep({ ManageMasterUserPassword: true }),
-      omit(["MasterUserSecret", "MasterUserPassword"]),
-    ])
-  ),
-]);
-exports.environmentVariables = [
+      omit(["MasterUserSecret", "MasterUserPassword"])
+    )
+  )
+);
+export const environmentVariables = [
   { path: "MasterUsername", suffix: "MASTER_USERNAME" },
   { path: "MasterUserPassword", suffix: "MASTER_USER_PASSWORD" },
 ];
 
-exports.omitAllocatedStorage = pipe([
-  when(or([isAuroraEngine, isNeptune]), omit(["AllocatedStorage"])),
-]);
+export const omitAllocatedStorage = pipe(
+  when(or(isAuroraEngine, isNeptune), omit(["AllocatedStorage"]))
+);
 
-exports.omitDBClusterParameterGroupDefault = pipe([
+export const omitDBClusterParameterGroupDefault = pipe(
   when(
-    pipe([
+    pipe(
       get("DBClusterParameterGroup", ""),
-      callProp("startsWith", "default."),
-    ]),
+      callProp("startsWith", "default.")
+    ),
     omit(["DBClusterParameterGroup"])
-  ),
-]);
+  )
+);
 
-exports.omitUsernamePassword = when(
+export const omitUsernamePassword = when(
   isNeptune,
   omit(["MasterUsername", "MasterUserPassword"])
 );
@@ -49,11 +57,11 @@ exports.omitUsernamePassword = when(
 // When MultiAZ = true, here is the error:
 // AutoMinorVersionUpgrade can only be specified for a Multi-AZ DB cluster. You can use CreateDBInstance to set AutoMinorVersionUpgrade for a DB instance in a different type of DB cluster.
 // For now, omit omitAutoMinorVersionUpgrade
-exports.omitAutoMinorVersionUpgrade = pipe([
-  when(() => true /*not(get("MultiAZ"))*/, omit(["AutoMinorVersionUpgrade"])),
-]);
+export const omitAutoMinorVersionUpgrade = pipe(
+  when(() => true /*not(get("MultiAZ"))*/, omit(["AutoMinorVersionUpgrade"]))
+);
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
   methodUnTagResource: "removeTagsFromResource",
   ResourceArn: "ResourceName",
@@ -61,35 +69,35 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceName) => ({ ResourceName }),
+          objOf("ResourceName"),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
-exports.renameTagList = pipe([
+export const renameTagList = pipe(
   assign({ Tags: get("TagList") }),
-  omit(["TagList"]),
-]);
+  omit(["TagList"])
+);
 
-exports.findDependenciesSecret =
+export const findDependenciesSecret =
   ({ secretField, rdsUsernameField }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         type: "Secret",
         group: "SecretsManager",
         providerName: config.providerName,
       }),
-      find(eq(get(`live.SecretString.${secretField}`), live[rdsUsernameField])),
-    ])();
+      find(eq(get(`live.SecretString.${secretField}`), live[rdsUsernameField]))
+    )();

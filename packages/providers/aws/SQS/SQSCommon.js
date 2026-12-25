@@ -1,11 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, filter, set, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { throwIfNotAwsError } = require("../AwsCommon");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  filter,
+  get,
+  map,
+  pick,
+  pipe,
+  set,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { throwIfNotAwsError } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagQueue",
   methodUnTagResource: "untagQueue",
   ResourceArn: "QueueUrl",
@@ -14,67 +23,65 @@ exports.Tagger = createTagger({
 });
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
     }),
     defaultsDeep({
       QueueUrl: live.QueueUrl,
-    }),
-  ]);
+    })
+  );
 
 const filterPayloadSNSAttribute = ({ attributeName }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     set(
       `Attributes.${attributeName}`,
-      pipe([get(`Attributes.${attributeName}`), JSON.stringify])
-    ),
-  ]);
+      pipe(get(`Attributes.${attributeName}`), JSON.stringify)
+    )
+  );
 
 const pickId = ({ attributeName }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(attributeName);
     }),
     pick(["QueueUrl"]),
-    defaultsDeep({ AttributeNames: [attributeName] }),
-  ]);
+    defaultsDeep({ AttributeNames: [attributeName] })
+  );
 
-exports.createSNSAttribute = ({ attributeName }) => ({
+export const createSNSAttribute = ({ attributeName }) => ({
   filterPayload: filterPayloadSNSAttribute({ attributeName }),
   method: "setQueueAttributes",
-  pickCreated: ({ payload }) => pipe([() => payload]),
+  pickCreated: ({ payload }) => pipe(() => payload),
   isInstanceUp: () => true,
 });
 
-exports.updateSNSAttribute = ({ attributeName }) => ({
+export const updateSNSAttribute = ({ attributeName }) => ({
   filterParams: ({ payload, live }) =>
-    pipe([() => payload, filterPayloadSNSAttribute({ attributeName })])(),
+    pipe(() => payload, filterPayloadSNSAttribute({ attributeName }))(),
   method: "setQueueAttributes",
 });
 
-exports.getByIdSNSAttribute = ({ attributeName }) => ({
+export const getByIdSNSAttribute = ({ attributeName }) => ({
   pickId: pickId({ attributeName }),
   method: "getQueueAttributes",
   decorate,
 });
 
-exports.destroySNSAttribute = ({ attributeName }) => ({
-  pickId: pipe([
-    ({ QueueUrl }) => ({ QueueUrl, Attributes: { [attributeName]: "" } }),
-  ]),
+export const destroySNSAttribute = ({ attributeName }) => ({
+  pickId: pipe(({ QueueUrl }) => ({
+    QueueUrl,
+    Attributes: { [attributeName]: "" },
+  })),
   method: "setQueueAttributes",
   isInstanceDown: () => true,
 });
 
-exports.getListSQSAttribute =
+export const getListSQSAttribute =
   ({ attributeName }) =>
   ({ client, endpoint, getById }) =>
   ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(lives);
         assert(config);
@@ -84,12 +91,10 @@ exports.getListSQSAttribute =
         group: "SQS",
         providerName: config.providerName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       filter(get(`live.Attributes.${attributeName}`)),
       map(
-        pipe([
+        pipe(
           get("live"),
           pick([
             "QueueName",
@@ -99,30 +104,28 @@ exports.getListSQSAttribute =
           ]),
           set(
             `Attributes.${attributeName}`,
-            pipe([get(`Attributes.${attributeName}`), JSON.parse])
-          ),
-        ])
-      ),
-    ])();
+            pipe(get(`Attributes.${attributeName}`), JSON.parse)
+          )
+        )
+      )
+    )();
 
-exports.getByNameSQSAttribute =
+export const getByNameSQSAttribute =
   ({ attributeName }) =>
   ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       tryCatch(
-        pipe([
+        pipe(
           ({ name }) => ({ QueueName: name }),
           endpoint().getQueueUrl,
-          tap((params) => {
-            assert(true);
-          }),
-          getById({}),
-        ]),
-        throwIfNotAwsError("QueueDoesNotExist")
-      ),
-    ]);
 
-exports.ignoreErrorCodes = [
+          getById({})
+        ),
+        throwIfNotAwsError("QueueDoesNotExist")
+      )
+    );
+
+export const ignoreErrorCodes = [
   "AWS.SimpleQueueService.NonExistentQueue",
   "QueueDoesNotExist",
 ];

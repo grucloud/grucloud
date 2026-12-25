@@ -1,37 +1,43 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  all,
   assign,
-  pipe,
-  tap,
-  get,
-  pick,
-  tryCatch,
-  set,
-  omit,
+  callProp,
+  defaultsDeep,
   eq,
   flatMap,
-} = require("rubico");
-const { defaultsDeep, last, callProp, when } = require("rubico/x");
+  get,
+  identity,
+  last,
+  objOf,
+  omit,
+  pick,
+  pipe,
+  set,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { findInStatement, sortStatements } = require("../IAM/IAMCommon");
-const { throwIfNotAwsError } = require("../AwsCommon");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { findInStatement, sortStatements } from "../IAM/IAMCommon.js";
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const { Tagger, ignoreErrorCodes } = require("./SQSCommon");
+import { Tagger, ignoreErrorCodes } from "./SQSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("QueueUrl"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () => get("Attributes.QueueArn");
-const pickId = pipe([pick(["QueueUrl"])]);
+const pickId = pipe(pick(["QueueUrl"]));
 
-const queueUrlToName = pipe([
+const queueUrlToName = pipe(
   get("QueueUrl"),
   tap((QueueUrl) => {
     assert(QueueUrl);
@@ -40,48 +46,47 @@ const queueUrlToName = pipe([
   last,
   tap((name) => {
     assert(name);
-  }),
-]);
+  })
+);
 
 const omitDefaultPolicy = assign({
-  Attributes: pipe([
+  Attributes: pipe(
     get("Attributes"),
-    when(eq(get("Policy.Id"), "__default_policy_ID"), omit(["Policy"])),
-  ]),
+    when(eq(get("Policy.Id"), "__default_policy_ID"), omit(["Policy"]))
+  ),
 });
 
-const findName = () => pipe([queueUrlToName]);
+const findName = () => pipe(queueUrlToName);
 
 const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      tags: pipe([pickId, endpoint().listQueueTags, get("Tags")]),
-    }),
-  ]);
+      tags: pipe(pickId, endpoint().listQueueTags, get("Tags")),
+    })
+  );
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
-    (QueueUrl) => ({ QueueUrl }),
-    assign({
-      Attributes: pipe([
-        pickId,
-        defaultsDeep({ AttributeNames: ["All"] }),
+  pipe(
+    all({
+      QueueUrl: identity,
+      Attributes: pipe(
+        all({ QueueUrl: identity, AttributeNames: ["All"] }),
         endpoint().getQueueAttributes,
         get("Attributes"),
         when(
           get("Policy"),
           assign({
-            Policy: pipe([get("Policy"), JSON.parse, sortStatements]),
+            Policy: pipe(get("Policy"), JSON.parse, sortStatements),
           })
-        ),
-      ]),
+        )
+      ),
     }),
     omitDefaultPolicy,
-    assign({ QueueName: pipe([queueUrlToName]) }),
-    assignTags({ endpoint }),
-  ]);
+    assign({ QueueName: pipe(queueUrlToName) }),
+    assignTags({ endpoint })
+  );
 
-exports.SQSQueue = () => ({
+export const SQSQueue = () => ({
   type: "Queue",
   package: "sqs",
   client: "SQS",
@@ -104,12 +109,12 @@ exports.SQSQueue = () => ({
       group: "SNS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Attributes.Policy.Statement", []),
           flatMap(
             findInStatement({ type: "Topic", group: "SNS", lives, config })
-          ),
-        ]),
+          )
+        ),
     },
   },
   omitProperties: [
@@ -125,25 +130,25 @@ exports.SQSQueue = () => ({
     "Attributes.RedriveAllowPolicy",
   ],
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       omit(["QueueUrl"]),
       assign({
-        Attributes: pipe([
+        Attributes: pipe(
           get("Attributes"),
           when(
             get("Policy"),
             assign({
-              Policy: pipe([
+              Policy: pipe(
                 get("Policy"),
-                assignPolicyAccountAndRegion({ providerConfig, lives }),
-              ]),
+                assignPolicyAccountAndRegion({ providerConfig, lives })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getById: {
-    pickId: pipe([queueUrlToName, (QueueNamePrefix) => ({ QueueNamePrefix })]),
+    pickId: pipe(queueUrlToName, objOf("QueueNamePrefix")),
     method: "listQueues",
     getField: "QueueUrls",
     decorate,
@@ -153,7 +158,7 @@ exports.SQSQueue = () => ({
   getList: {
     method: "listQueues",
     getParam: "QueueUrls",
-    decorate: ({ getById }) => pipe([(QueueUrl) => ({ QueueUrl }), getById]),
+    decorate: ({ getById }) => pipe(objOf("QueueUrl"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html#createQueue-property
   create: {
@@ -162,30 +167,30 @@ exports.SQSQueue = () => ({
       "AWS.SimpleQueueService.QueueDeletedRecently",
       "QueueDeletedRecently",
     ],
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
-        Attributes: pipe([
+        Attributes: pipe(
           get("Attributes"),
           assign({
-            Policy: pipe([get("Policy"), JSON.stringify]),
-          }),
-        ]),
-      }),
-    ]),
+            Policy: pipe(get("Policy"), JSON.stringify),
+          })
+        ),
+      })
+    ),
     configIsUp: { repeatCount: 1, repeatDelay: 60e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html#updateQueue-property
   update: {
     pickId,
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         when(
           get("Attributes.Policy"),
           set("Attributes.Policy", JSON.stringify(payload.Attributes.Policy))
         ),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
     method: "setQueueAttributes",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html#deleteQueue-property
@@ -195,20 +200,22 @@ exports.SQSQueue = () => ({
     ignoreErrorCodes,
   },
   getByName: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       tryCatch(
-        pipe([
+        pipe(
           ({ name }) => ({ QueueName: name }),
           endpoint().getQueueUrl,
-          getById({}),
-        ]),
+          getById({})
+        ),
         throwIfNotAwsError("QueueDoesNotExist")
-      ),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      )
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -216,11 +223,11 @@ exports.SQSQueue = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         QueueName: name,
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

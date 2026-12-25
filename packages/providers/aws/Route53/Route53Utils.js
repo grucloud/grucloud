@@ -1,33 +1,31 @@
-const {
+import {
+  all,
+  and,
+  assign,
+  defaultsDeep,
+  differenceWith,
+  eq,
+  filter,
+  find,
+  flatten,
+  get,
+  identity,
+  isDeepEqual,
+  isEmpty,
   map,
+  not,
+  omit,
+  or,
+  pick,
   pipe,
+  pluck,
+  switchCase,
   tap,
   tryCatch,
-  get,
-  switchCase,
-  pick,
-  filter,
-  assign,
-  fork,
-  or,
-  not,
-  eq,
-  omit,
-  and,
-} = require("rubico");
-const {
-  find,
-  pluck,
-  defaultsDeep,
-  isEmpty,
-  identity,
-  differenceWith,
-  isDeepEqual,
-  flatten,
-} = require("rubico/x");
+} from "riocuru";
 
-exports.filterEmptyResourceRecords = switchCase([
-  pipe([get("ResourceRecords"), isEmpty]),
+export const filterEmptyResourceRecords = switchCase(
+  pipe(get("ResourceRecords"), isEmpty),
   omit(["ResourceRecords"]),
-  identity,
-]);
+  identity
+);

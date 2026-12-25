@@ -1,87 +1,58 @@
-const assert = require("assert");
-const path = require("path");
+import path from "node:path";
+import { describe, it } from "node:test";
 
-const { pipe, tap, get, eq, tryCatch } = require("rubico");
+import { all, pipe } from "riocuru";
 
-const { SpecGroupDirs } = require("../../AzureSpecDirs");
+import { SpecGroupDirs } from "../../AzureSpecDirs.js";
 
-const { processSwaggerFiles, processSwagger } = require("../AzureRestApi");
+import { processSwaggerFiles, processSwagger } from "../AzureRestApi.js";
 
 //const specDir = "node_modules/azure-rest-api-specs/specification/";
 const specDir = "../../../../../azure-rest-api-specs/specification/";
 
 describe("AzureRestApi", function () {
-  before(async function () {});
-
-  it.skip("processSwagger compute", async function () {
-    await pipe([
-      () => ({
-        name: "compute.json",
-      }),
-      processSwagger({
-        dir: path.resolve(
+  it.skip(
+    "processSwagger compute",
+    pipe(
+      () =>
+        path.resolve(
           process.cwd(),
           specDir,
-          "compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2021-07-01"
+          "compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2021-07-01",
+          "compute.json"
         ),
-        group: "Microsoft.Compute",
-        groupDir: "compute",
-        apiVersion: "2021-07-01",
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
-  });
+      processSwagger
+    )
+  );
 
-  it.skip("processSwagger webapp", async function () {
-    await pipe([
-      () => ({
-        name: "WebApps.json",
-      }),
-      processSwagger({
-        dir: path.resolve(
+  it.skip(
+    "processSwagger webapp",
+    pipe(
+      () =>
+        path.resolve(
           process.cwd(),
           specDir,
-          "web/resource-manager/Microsoft.Web/stable/2021-02-01"
+          "web/resource-manager/Microsoft.Web/stable/2021-02-01",
+          "WebApps.json"
         ),
-        group: "Microsoft.Web",
-        groupDir: "web",
-        apiVersion: "2021-02-01",
+      processSwagger
+    )
+  );
+  it(
+    "processSwaggerFiles",
+    pipe(
+      all({
+        directorySpec: () => path.resolve(process.cwd(), specDir),
+        directoryDoc: () =>
+          path.resolve(
+            process.cwd(),
+            "../../../../docusaurus/docs/azure/resources/"
+          ),
+        outputSchemaFile: () =>
+          path.resolve(process.cwd(), "../", "schema", `AzureSchema.json`),
+        filterDirs: () => SpecGroupDirs,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
-  });
-  it.only("processSwaggerFiles", async function () {
-    await pipe([
-      tryCatch(
-        pipe([
-          () => ({
-            directorySpec: path.resolve(process.cwd(), specDir),
-            directoryDoc: path.resolve(
-              process.cwd(),
-              "../../../../docusaurus/docs/azure/resources/"
-            ),
-            outputSchemaFile: path.resolve(
-              process.cwd(),
-              "../",
-              "schema",
-              `AzureSchema.json`
-            ),
-            filterDirs: SpecGroupDirs,
-          }),
-          processSwaggerFiles,
-        ]),
-        (error) => {
-          //assert(false, `error generating ${group}`);
-          throw error;
-        }
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
-  });
+      processSwaggerFiles
+    )
+  );
 });

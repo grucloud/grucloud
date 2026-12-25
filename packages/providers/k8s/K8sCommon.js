@@ -1,164 +1,160 @@
-const assert = require("assert");
-const {
-  pipe,
-  get,
-  tap,
-  eq,
-  switchCase,
-  assign,
-  or,
+import assert from "node:assert";
+import {
+  all,
   and,
-  pick,
+  applyTo,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  identity,
+  isEmpty,
+  isFunction,
   map,
   not,
   omit,
-} = require("rubico");
-const {
-  find,
-  first,
-  isEmpty,
-  isFunction,
-  identity,
-  defaultsDeep,
-} = require("rubico/x");
-const { detailedDiff } = require("deep-object-diff");
-const Diff = require("diff");
+  or,
+  pick,
+  pipe,
+  set,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
-const fs = require("fs");
-const https = require("https");
-const logger = require("@grucloud/core/logger")({ prefix: "K8sCommon" });
-const { tos } = require("@grucloud/core/tos");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-const {
+import fs from "node:fs/promises";
+import { createNodeFetch } from "@grucloud/http-client";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sCommon" });
+import { tos } from "@grucloud/core/tos.js";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import {
   isOurMinionObject,
   omitIfEmpty,
   compare,
   assignHasDiff,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-exports.inferNameNamespace = () =>
-  pipe([
+export const inferNameNamespace = () =>
+  pipe(
     get("metadata"),
     tap((metadata) => {
       assert(metadata);
     }),
-    ({ name, namespace = "default" }) => `${namespace}::${name}`,
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    ({ name, namespace = "default" }) => `${namespace}::${name}`
+  );
 
-exports.inferNameNamespaceLess = () =>
-  pipe([
+export const inferNameNamespaceLess = () =>
+  pipe(
     get("metadata.name"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
-const getNamespace = pipe([
-  switchCase([isEmpty, () => `default`, get("name")]),
+const getNamespace = pipe(
+  switchCase(isEmpty, `default`, get("name")),
   tap((namespaceName) => {
     //logger.debug(`getNamespace namespaceName: ${namespaceName}`);
     assert(namespaceName);
-  }),
-]);
+  })
+);
 
-exports.getNamespace = getNamespace;
+export { getNamespace };
+
+const omitVolumeMountsReadOnly = map(
+  when(
+    get("volumeMounts"),
+    assign({ volumeMounts: pipe(get("volumeMounts"), omit(["readOnly"])) })
+  )
+);
 
 const pickCompare = ({ metadata, spec, data }) => ({
-  metadata: pick(["annotations", "labels"])(metadata),
-  spec: pipe([
+  metadata: pipe(metadata, pick(["annotations", "labels"])),
+  spec: pipe(
     () => spec,
     //TODO move in compare
-    assign({
-      template: pipe([
-        get("template"),
-        assign({
-          spec: pipe([
-            get("spec"),
-            assign({
-              containers: pipe([
-                get("containers"),
-                map(
-                  assign({
-                    volumeMounts: pipe([
-                      get("volumeMounts"),
-                      omit(["readOnly"]),
-                    ]),
-                  })
-                ),
-              ]),
-            }),
-          ]),
-        }),
-      ]),
-    }),
-  ])(),
+    // Only the workloads have a template: do not add an empty one to a Pod or a Service
+    when(
+      get("template.spec.containers"),
+      set(
+        "template.spec.containers",
+        pipe(get("template.spec.containers"), omitVolumeMountsReadOnly)
+      )
+    )
+  )(),
   data,
 });
 
-exports.compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
-  pipe([
+export const compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
+  pipe(
     compare({
       filterAll,
       filterTarget,
-      filterTargetDefault: pipe([pickCompare]),
+      filterTargetDefault: pipe(pickCompare),
       filterLive,
-      filterLiveDefault: pipe([
+      filterLiveDefault: pipe(
         pickCompare,
         omitIfEmpty([
           //TODO remove
           "spec.template.spec.containers[0].env",
           "metadata.annotations",
-        ]),
-      ]),
+        ])
+      ),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
-      targetDiff: pipe([
+      targetDiff: pipe(
         get("targetDiff"),
         omitIfEmpty(["updated.data", "updated"]),
-        omit(["added", "deleted"]),
-      ]),
-      liveDiff: pipe([
+        omit(["added", "deleted"])
+      ),
+      liveDiff: pipe(
         get("liveDiff"),
         omit(["deleted"]),
-        omitIfEmpty(["added", "updated.data", "updated"]),
-      ]),
+        omitIfEmpty(["added", "updated.data", "updated"])
+      ),
     }),
-    assignHasDiff,
-  ]);
+    assignHasDiff
+  );
 
-exports.displayNameResourceDefault = ({ name }) => name;
-exports.displayNameResourceNamespace = ({ name, dependencies, properties }) =>
-  pipe([
+export const displayNameResourceDefault = get("name");
+export const displayNameResourceNamespace = ({
+  name,
+  dependencies,
+  properties,
+}) =>
+  pipe(
     tap(() => {
       assert(name);
       assert(isFunction(properties));
       assert(isFunction(dependencies));
     }),
-    () => name,
-  ])();
+    () => name
+  )();
 
-exports.displayNameDefault = pipe([get("name")]);
-exports.displayNameNamespace = ({ name }) =>
-  pipe([
+export const displayNameDefault = pipe(get("name"));
+export const displayNameNamespace = ({ name }) =>
+  pipe(
     tap(() => {
       assert(name);
     }),
-    () => name,
-  ])();
+    () => name
+  )();
 
-exports.shouldRetryOnException = ({ error, name }) => {
-  logger.error(`k8s shouldRetryOnException ${tos({ name, error })}`);
-  return false;
-};
+export const shouldRetryOnException = ({ error, name }) =>
+  pipe(
+    tap(() => {
+      logger.error(`k8s shouldRetryOnException ${tos({ name, error })}`);
+    }),
+    () => false
+  )();
 
-exports.getServerUrl = (kubeConfig) =>
-  pipe([
+export const getServerUrl = (kubeConfig) =>
+  pipe(
     () => kubeConfig,
     tap((kubeConfig) => {
       //logger.debug("getServerUrl");
@@ -167,44 +163,51 @@ exports.getServerUrl = (kubeConfig) =>
     get("clusters"),
     find(eq(get("name"), kubeConfig["current-context"])),
     get("cluster.server"),
-    tap.if(isEmpty, () => {
-      throw Error(`missing clusters[0].server ${tos({ kubeConfig })}`);
+    tap((server) => {
+      assert(
+        !isEmpty(server),
+        `missing clusters[0].server ${tos({ kubeConfig })}`
+      );
     }),
     tap((server) => {
       logger.debug(`getServerUrl ${server}`);
+    })
+  )();
+
+export const joinServerUrl = (kubeConfig) => (path) =>
+  pipe(kubeConfig, getServerUrl, joinUrl, applyTo(path))();
+
+export const joinDeleteUrl = (kubeConfig) =>
+  pipe(
+    joinServerUrl(kubeConfig),
+    (url) => new URL(url),
+    tap((url) => {
+      url.searchParams.set("gracePeriodSeconds", "10");
     }),
-  ])();
+    get("href")
+  );
 
 const findCluster = (kubeConfig) =>
-  pipe([
-    tap(() => {
-      //assert(kubeConfig["current-context"]);
-    }),
+  pipe(
     () => kubeConfig,
     get("clusters"),
     find(eq(get("name"), kubeConfig["current-context"])),
     tap((cluster) => {
       assert(cluster);
-    }),
-  ])();
+    })
+  )();
 
 const findContext = (kubeConfig) =>
-  pipe([
-    tap(() => {
-      //assert(kubeConfig["current-context"]);
-    }),
+  pipe(
     () => kubeConfig,
     get("contexts"),
-    find(eq(get("name"), kubeConfig["current-context"])),
-    tap((context) => {
-      //assert(context);
-    }),
-  ])();
+    find(eq(get("name"), kubeConfig["current-context"]))
+  )();
 
-exports.findContext = findContext;
+export { findContext };
 
 const findUser = (kubeConfig) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(kubeConfig);
       //assert(kubeConfig["current-context"]);
@@ -213,104 +216,86 @@ const findUser = (kubeConfig) =>
     () => kubeConfig,
     findContext,
     get("context.user"),
-    tap((user) => {
-      //assert(user);
-    }),
+
     (user) =>
-      pipe([
-        () => kubeConfig.users,
-        find(eq(get("name"), user)),
-        get("user"),
-      ])(),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
-exports.findUser = findUser;
+      pipe(() => kubeConfig.users, find(eq(get("name"), user)), get("user"))()
+  )();
+export { findUser };
 
-exports.createAxiosMakerK8s = ({ config, contentType }) =>
-  pipe([
-    config.kubeConfig,
-    (kubeConfig) =>
-      pipe([
-        () => kubeConfig,
-        findUser,
-        tap((user) => {
-          //assert(user);
-        }),
-        switchCase([
-          // GCP GKE
-          get("auth-provider.config"),
-          pipe([
-            () => kubeConfig,
-            findCluster,
-            get("cluster"),
-            tap((cluster) => {
-              assert(cluster);
-            }),
-            (cluster) =>
-              new https.Agent({
-                ca: [
-                  Buffer.from(cluster["certificate-authority-data"], "base64"),
-                ],
-              }),
-          ]),
-          // AWS EKS, minikube
-          and([get("client-certificate"), get("client-key")]),
-          (user) =>
-            new https.Agent({
-              rejectUnauthorized: false,
-              cert: fs.readFileSync(user["client-certificate"]),
-              key: fs.readFileSync(user["client-key"]),
-            }),
-          // Azure AKS
-          and([get("client-certificate-data"), get("client-key-data")]),
-          (user) =>
-            new https.Agent({
-              rejectUnauthorized: false,
-              cert: Buffer.from(user["client-certificate-data"], "base64"),
-              key: Buffer.from(user["client-key-data"], "base64"),
-            }),
-          () => undefined,
-        ]),
-        (httpsAgent) =>
-          AxiosMaker({
-            contentType,
-            httpsAgent,
-            timeout: 15e3,
-            onHeaders: pipe([
-              tap(() => {
-                assert(
-                  config.accessToken,
-                  "config.accessToken function not set"
-                );
-              }),
-              () => config.accessToken(),
-              switchCase([
-                isEmpty,
-                () => ({}),
-                (accessToken) => ({
-                  Authorization: `Bearer ${accessToken}`,
-                }),
-              ]),
-            ]),
+export const createHttpClientK8s = ({ config, contentType }) =>
+  pipe(config.kubeConfig, (kubeConfig) =>
+    pipe(
+      () => kubeConfig,
+      findUser,
+
+      switchCase(
+        // GCP GKE
+        get("auth-provider.config"),
+        pipe(
+          () => kubeConfig,
+          findCluster,
+          get("cluster"),
+          tap((cluster) => {
+            assert(cluster);
           }),
-      ])(),
-  ])();
+          (cluster) => ({
+            ca: Buffer.from(cluster["certificate-authority-data"], "base64"),
+          })
+        ),
+        // AWS EKS, minikube
+        and(get("client-certificate"), get("client-key")),
+        pipe(
+          all({
+            cert: pipe(get("client-certificate"), fs.readFile),
+            key: pipe(get("client-key"), fs.readFile),
+          }),
+          assign({ rejectUnauthorized: false })
+        ),
+        // Azure AKS
+        and(get("client-certificate-data"), get("client-key-data")),
+        (user) => ({
+          rejectUnauthorized: false,
+          cert: Buffer.from(user["client-certificate-data"], "base64"),
+          key: Buffer.from(user["client-key-data"], "base64"),
+        }),
+        undefined
+      ),
+      when(Boolean, createNodeFetch),
+      (fetch) => ({
+        contentType,
+        fetch,
+        timeout: 15e3,
+        onHeaders: pipe(
+          tap(() => {
+            assert(config.accessToken, "config.accessToken function not set");
+          }),
+          () => config.accessToken(),
+          switchCase(
+            isEmpty,
+            () => ({}),
+            (accessToken) => ({
+              Authorization: `Bearer ${accessToken}`,
+            })
+          )
+        ),
+      }),
+      HttpClient
+    )()
+  )();
 
-exports.isOurMinion = ({ live, lives, config }) =>
-  or([
+export const isOurMinion = ({ live, lives, config }) =>
+  or(
     () => isOurMinionObject({ tags: live.metadata.annotations, config }),
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         logger.info(`isOurMinion ${live.metadata.name}`);
       }),
       () => first(live.metadata.ownerReferences),
-      switchCase([
+      switchCase(
         not(isEmpty),
         ({ kind, uid }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: kind,
@@ -319,9 +304,9 @@ exports.isOurMinion = ({ live, lives, config }) =>
             get("managedByUs"),
             tap((result) => {
               logger.info(`isOurMinion ${live.metadata?.name}: ${result}`);
-            }),
-          ])(),
-        () => false,
-      ]),
-    ]),
-  ])();
+            })
+          )(),
+        false
+      )
+    )
+  )();

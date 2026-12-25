@@ -1,52 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, eq } = require("rubico");
-const { defaultsDeep, when, identity, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaLiveCommon");
+import { Tagger } from "./MediaLiveCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ChannelId }) => {
     assert(ChannelId);
   }),
-  pick(["ChannelId"]),
-]);
+  pick(["ChannelId"])
+);
 
 const toChannelId = ({ Id, ...other }) => ({ ChannelId: Id, ...other });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toChannelId,
     assign({
-      Destinations: pipe([
+      Destinations: pipe(
         get("Destinations"),
-        map(pipe([omitIfEmpty(["MediaPackageSettings"])])),
-      ]),
-      EncoderSettings: pipe([
+        map(pipe(omitIfEmpty(["MediaPackageSettings"])))
+      ),
+      EncoderSettings: pipe(
         get("EncoderSettings"),
-        map(pipe([omitIfEmpty(["CaptionDescriptions"])])),
-      ]),
+        map(pipe(omitIfEmpty(["CaptionDescriptions"])))
+      ),
     }),
-    omitIfEmpty(["AvailBlanking"]),
-  ]);
+    omitIfEmpty(["AvailBlanking"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html
-exports.MediaLiveChannel = () => ({
+export const MediaLiveChannel = () => ({
   type: "Channel",
   package: "medialive",
   client: "MediaLive",
@@ -68,39 +79,39 @@ exports.MediaLiveChannel = () => ({
     "EncoderSettings.NielsenConfiguration",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ChannelId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     inputs: {
       type: "Input",
       group: "MediaLive",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("InputAttachments"), pluck("InputId")]),
+        pipe(get("InputAttachments"), pluck("InputId")),
     },
     subnets: {
       type: "Subnet",
@@ -116,13 +127,13 @@ exports.MediaLiveChannel = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        InputAttachments: pipe([
+        InputAttachments: pipe(
           get("InputAttachments"),
           map(
             assign({
-              InputId: pipe([
+              InputId: pipe(
                 get("InputId"),
                 replaceWithName({
                   groupType: "MediaLive::Input",
@@ -130,13 +141,13 @@ exports.MediaLiveChannel = () => ({
                   //pathLive: "live.InputId",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#describeChannel-property
   getById: {
     method: "describeChannel",
@@ -147,36 +158,33 @@ exports.MediaLiveChannel = () => ({
   getList: {
     method: "listChannels",
     getParam: "Channels",
-    decorate: ({ getById }) => pipe([toChannelId, getById]),
+    decorate: ({ getById }) => pipe(toChannelId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#createChannel-property
   create: {
     method: "createChannel",
-    pickCreated: ({ payload }) => pipe([get("Channel"), toChannelId]),
+    pickCreated: ({ payload }) => pipe(get("Channel"), toChannelId),
     shouldRetryOnExceptionMessages: ["Make sure the role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#updateChannel-property
   update: {
     method: "updateChannel",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#deleteChannel-property
   destroy: {
     method: "deleteChannel",
     pickId,
-    isInstanceDown: pipe([
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("State"), "DELETED"),
-    ]),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -184,7 +192,7 @@ exports.MediaLiveChannel = () => ({
     dependencies: { iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -194,10 +202,10 @@ exports.MediaLiveChannel = () => ({
         () => subnets,
         defaultsDeep({
           Vpc: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -205,12 +213,12 @@ exports.MediaLiveChannel = () => ({
         () => securityGroups,
         defaultsDeep({
           Vpc: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

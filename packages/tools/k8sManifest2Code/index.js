@@ -1,42 +1,56 @@
 #!/usr/bin/env node
-const { last } = require("rubico/x");
-const path = require("path");
-const { Command } = require("commander");
-const { main } = require("./k8s-manifest2code");
+import { append, callProp, get, last, pipe, tap, tryCatch } from "riocuru";
+import path from "node:path";
+import { run } from "@grucloud/commander";
+import { main } from "./k8s-manifest2code.js";
 
-const defautFullYamlFile = `${last(process.cwd().split(path.sep))}.yaml`;
+const defautFullYamlFile = pipe(
+  process,
+  callProp("cwd"),
+  callProp("split", path.sep),
+  last,
+  append(".yaml")
+);
 
-const createProgram = ({ version }) => {
-  const program = new Command();
-  program.storeOptionsAsProperties(false);
-  program.allowUnknownOption(); // For testing
-  program.version(version);
-  program.requiredOption("-i, --input <file>", "k8s yaml manifest");
-  program.option(
-    "-o, --output <file>",
-    "javascript output file",
-    "resources.js"
-  );
-  program.option(
-    "--fullYamlFile <file>",
-    "write a YAML manifest combining all the manifest in directory",
-    defautFullYamlFile
-  );
-
-  program.parse(process.argv);
-
-  return program;
+const program = {
+  name: "k8s-manifest2code",
+  version: "1.0",
+  options: [
+    {
+      flags: "-i, --input <file>",
+      description: "k8s yaml manifest",
+      isRequired: true,
+    },
+    {
+      flags: "-o, --output <file>",
+      description: "javascript output file",
+      default: "resources.js",
+    },
+    {
+      flags: "--fullYamlFile <file>",
+      description:
+        "write a YAML manifest combining all the manifest in directory",
+      default: defautFullYamlFile,
+    },
+  ],
+  run: pipe(get("programOptions"), main),
 };
 
-const program = createProgram({ version: "1.0" });
-const options = program.opts();
-
-main(options)
-  .then(() => {
-    console.log("done");
-  })
-  .catch((error) => {
-    console.error("error");
-    console.error(error);
-    throw error;
-  });
+pipe(
+  process.argv,
+  tryCatch(
+    pipe(
+      run(program),
+      tap(() => {
+        console.log("done");
+      })
+    ),
+    pipe(
+      tap((error) => {
+        console.error("error");
+        console.error(error);
+      }),
+      (error) => Promise.reject(error)
+    )
+  )
+);

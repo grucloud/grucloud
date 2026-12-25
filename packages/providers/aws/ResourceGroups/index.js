@@ -1,1 +1,1 @@
-module.exports = require("./ResourceGroupsSpec");
+export { default } from "./ResourceGroupsSpec.js";

@@ -1,57 +1,67 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, omit, map, tryCatch } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignAttachedPolicies,
   sortPolicies,
   ignoreErrorCodes,
   filterAttachedPolicies,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("GroupName"),
     tap((GroupName) => {
       assert(GroupName);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["GroupName"]),
   tap(({ GroupName }) => {
     assert(GroupName);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ GroupName }) => {
       assert(GroupName);
     }),
     assign({
-      AttachedPolicies: pipe([
+      AttachedPolicies: pipe(
         pick(["GroupName"]),
         defaultsDeep({ MaxItems: 1e3 }),
         endpoint().listAttachedGroupPolicies,
         get("AttachedPolicies"),
-        sortPolicies,
-      ]),
-    }),
-  ]);
+        sortPolicies
+      ),
+    })
+  );
 
 const attachGroupPolicy = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ PolicyArn }) => {
       assert(PolicyArn);
       assert(live.GroupName);
@@ -59,11 +69,11 @@ const attachGroupPolicy = ({ endpoint, live }) =>
     }),
     pick(["PolicyArn"]),
     defaultsDeep({ GroupName: live.GroupName }),
-    endpoint().attachGroupPolicy,
-  ]);
+    endpoint().attachGroupPolicy
+  );
 
 const detachGroupPolicy = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ PolicyArn }) => {
       assert(endpoint);
       assert(live.GroupName);
@@ -71,13 +81,13 @@ const detachGroupPolicy = ({ endpoint, live }) =>
     }),
     pick(["PolicyArn"]),
     defaultsDeep({ GroupName: live.GroupName }),
-    endpoint().detachGroupPolicy,
-  ]);
+    endpoint().detachGroupPolicy
+  );
 
 // Attached Policy
 const deleteGroupPolicy = ({ endpoint, live }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(({ PolicyName }) => {
         assert(endpoint);
         assert(PolicyName);
@@ -85,33 +95,33 @@ const deleteGroupPolicy = ({ endpoint, live }) =>
       }),
       pick(["PolicyName"]),
       defaultsDeep({ GroupName: live.GroupName }),
-      endpoint().deleteGroupPolicy,
-    ]),
-    () => {}
+      endpoint().deleteGroupPolicy
+    ),
+    () => undefined
   );
 
-exports.IAMGroup = ({}) => ({
+export const IAMGroup = ({}) => ({
   type: "Group",
   package: "iam",
   client: "IAM",
-  propertiesDefault: {},
+  propertiesRemovable: ["AttachedPolicies"],
   omitProperties: ["GroupId", "Arn", "CreateDate", "Policies"],
   inferName: findName,
   findName,
   findId,
   propertiesDefault: { Path: "/" },
   filterLive: ({ lives }) =>
-    pipe([
+    pipe(
       pick(["GroupName", "Path", "AttachedPolicies"]),
-      filterAttachedPolicies({ lives }),
-    ]),
+      filterAttachedPolicies({ lives })
+    ),
   dependencies: {
     policies: {
       type: "Policy",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AttachedPolicies"), pluck("PolicyArn")]),
+        pipe(get("AttachedPolicies"), pluck("PolicyArn")),
     },
   },
   ignoreErrorCodes,
@@ -126,7 +136,7 @@ exports.IAMGroup = ({}) => ({
   getList: {
     method: "listGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createGroup-property
   create: {
@@ -136,36 +146,36 @@ exports.IAMGroup = ({}) => ({
     postCreate:
       ({ endpoint, name, payload }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           get("AttachedPolicies", []),
-          map(attachGroupPolicy({ endpoint, live })),
-        ])(),
+          map(attachGroupPolicy({ endpoint, live }))
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateMyResource-property
   update:
     ({ endpoint }) =>
     ({ name, diff, payload, live }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "AttachedPolicies",
           onAdd: attachGroupPolicy,
           onRemove: detachGroupPolicy,
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteGroup-property
   destroy: {
     pickId,
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           //
           () => live,
           get("AttachedPolicies"),
-          map(detachGroupPolicy({ endpoint, live })),
-        ])()
+          map(detachGroupPolicy({ endpoint, live }))
+        )()
       ),
     method: "deleteGroup",
     ignoreErrorCodes,
@@ -180,13 +190,13 @@ exports.IAMGroup = ({}) => ({
     properties: { Tags, ...otherProps },
     dependencies: { policies = [] },
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       assignAttachedPolicies({ policies }),
       defaultsDeep(otherProps),
       defaultsDeep({
         GroupName: name,
-      }),
+      })
       // Cannot set Tags
-    ])(),
+    )(),
 });

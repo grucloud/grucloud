@@ -1,47 +1,26 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compare } = require("@grucloud/core/Common");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compare } from "@grucloud/core/Common.js";
+import { createAwsService } from "../AwsService.js";
 
-const {
-  ServiceCatalogBudgetResourceAssociation,
-} = require("./ServiceCatalogBudgetResourceAssociation");
-const { ServiceCatalogConstraint } = require("./ServiceCatalogConstraint");
-const {
-  ServiceCatalogOrganizationsAccess,
-} = require("./ServiceCatalogOrganizationsAccess");
-const { ServiceCatalogPortfolio } = require("./ServiceCatalogPortfolio");
-const {
-  ServiceCatalogPortfolioShare,
-} = require("./ServiceCatalogPortfolioShare");
-const { ServiceCatalogProduct } = require("./ServiceCatalogProduct");
-const {
-  ServiceCatalogProductPortfolioAssociation,
-} = require("./ServiceCatalogProductPortfolioAssociation");
-const {
-  ServiceCatalogPrincipalPortfolioAssociation,
-} = require("./ServiceCatalogPrincipalPortfolioAssociation");
-const {
-  ServiceCatalogProvisionedProduct,
-} = require("./ServiceCatalogProvisionedProduct");
-const {
-  ServiceCatalogProvisioningArtifact,
-} = require("./ServiceCatalogProvisioningArtifact");
-const {
-  ServiceCatalogServiceAction,
-} = require("./ServiceCatalogServiceAction");
-const {
-  ServiceCatalogServiceActionAssociation,
-} = require("./ServiceCatalogServiceActionAssociation");
-const { ServiceCatalogTagOption } = require("./ServiceCatalogTagOption");
-const {
-  ServiceCatalogTagOptionResourceAssociation,
-} = require("./ServiceCatalogTagOptionResourceAssociation");
+import { ServiceCatalogBudgetResourceAssociation } from "./ServiceCatalogBudgetResourceAssociation.js";
+import { ServiceCatalogConstraint } from "./ServiceCatalogConstraint.js";
+import { ServiceCatalogOrganizationsAccess } from "./ServiceCatalogOrganizationsAccess.js";
+import { ServiceCatalogPortfolio } from "./ServiceCatalogPortfolio.js";
+import { ServiceCatalogPortfolioShare } from "./ServiceCatalogPortfolioShare.js";
+import { ServiceCatalogProduct } from "./ServiceCatalogProduct.js";
+import { ServiceCatalogProductPortfolioAssociation } from "./ServiceCatalogProductPortfolioAssociation.js";
+import { ServiceCatalogPrincipalPortfolioAssociation } from "./ServiceCatalogPrincipalPortfolioAssociation.js";
+import { ServiceCatalogProvisionedProduct } from "./ServiceCatalogProvisionedProduct.js";
+import { ServiceCatalogProvisioningArtifact } from "./ServiceCatalogProvisioningArtifact.js";
+import { ServiceCatalogServiceAction } from "./ServiceCatalogServiceAction.js";
+import { ServiceCatalogServiceActionAssociation } from "./ServiceCatalogServiceActionAssociation.js";
+import { ServiceCatalogTagOption } from "./ServiceCatalogTagOption.js";
+import { ServiceCatalogTagOptionResourceAssociation } from "./ServiceCatalogTagOptionResourceAssociation.js";
 
 const GROUP = "ServiceCatalog";
 
-module.exports = pipe([
+export default pipe(
   () => [
     ServiceCatalogBudgetResourceAssociation({}),
     ServiceCatalogConstraint({}),
@@ -59,12 +38,12 @@ module.exports = pipe([
     ServiceCatalogTagOptionResourceAssociation({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

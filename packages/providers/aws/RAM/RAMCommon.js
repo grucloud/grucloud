@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, not, eq } = require("rubico");
+import assert from "node:assert";
+import { eq, get, not, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceShareArn",
@@ -11,11 +11,11 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.managedByOtherAccount = ({ config }) =>
-  pipe([
+export const managedByOtherAccount = ({ config }) =>
+  pipe(
     tap((params) => {
       assert(config);
       assert(config.accountId());
     }),
-    not(eq(get("owningAccountId"), config.accountId())),
-  ]);
+    not(eq(get("owningAccountId"), config.accountId()))
+  );

@@ -1,0 +1,120 @@
+import { describe, it } from "node:test";
+import assert from "assert";
+import { eq, get, isDeepEqual, map, pipe } from "riocuru";
+import {
+  compare,
+  differenceObject,
+  flattenObject,
+  isPartOf,
+} from "../../Common.js";
+import { hasTag } from "../../TagName.js";
+describe("Common", function () {
+  it("flattenObject", function () {
+    const result = flattenObject({
+      filterKey: eq("c"),
+    })({
+      a: true,
+      b: { c: "toto" },
+    });
+    assert.equal(result[0], "toto");
+  });
+
+  it("differenceObject 1", function () {
+    const result = differenceObject({ b: true })({ a: true });
+    assert(
+      isDeepEqual(result)({
+        a: true,
+      })
+    );
+  });
+  it("differenceObject 2", function () {
+    const result = differenceObject({ a: false })({ a: true });
+    assert(
+      isDeepEqual(result)({
+        a: true,
+      })
+    );
+  });
+  it("differenceObject 3", function () {
+    const result = differenceObject({ a: false })({ a: false });
+    assert(isDeepEqual(result)({}));
+  });
+  it("differenceObject 4", function () {
+    const result = differenceObject({ a: { a1: 1 } })({
+      a: { a2: 2 },
+    });
+    assert(isDeepEqual(result)({ a: { a2: 2 } }));
+  });
+  it("differenceObject 5", function () {
+    const result = differenceObject({ a: { a1: 1 } })({
+      a: { a1: 1 },
+    });
+    assert(isDeepEqual(result)({}));
+  });
+  it("differenceObject []", function () {
+    const result = differenceObject({ a: ["toto"] })({
+      a: ["toto", "new"],
+    });
+    assert(isDeepEqual(result)({ a: ["new"] }));
+  });
+  it("compare detects a size or a length changed to 0", () =>
+    pipe(
+      {
+        live: { size: 1, length: 1 },
+        target: { size: 0, length: 0 },
+      },
+      compare(),
+      ({ hasDiff, liveDiff }) => {
+        assert.equal(hasDiff, true);
+        assert.deepEqual(liveDiff, { updated: { size: 0, length: 0 } });
+      }
+    ));
+  it("compare finds no difference between equal objects", () =>
+    pipe(
+      { live: { size: 0 }, target: { size: 0 } },
+      compare(),
+      get("hasDiff"),
+      (hasDiff) => assert.equal(Boolean(hasDiff), false)
+    ));
+  it("compare ignores what the provider has added", () =>
+    pipe(
+      { live: { a: 1, added: { b: 1 } }, target: { a: 1 } },
+      compare(),
+      get("hasDiff"),
+      (hasDiff) => assert.equal(Boolean(hasDiff), false)
+    ));
+  it("compare does not show what the provider has added in an update", () =>
+    pipe(
+      { live: { a: 1, added: 1 }, target: { a: 2 } },
+      compare(),
+      ({ hasDiff, liveDiff, targetDiff }) =>
+        assert.deepEqual(
+          { hasDiff, liveDiff, targetDiff },
+          {
+            hasDiff: true,
+            liveDiff: { updated: { a: 2 } },
+            targetDiff: { updated: { a: 1 } },
+          }
+        )
+    ));
+  it("compare detects a removed array item, label and removable property", () =>
+    pipe(
+      [
+        { live: { a: [1, 2] }, target: { a: [1] } },
+        { live: { labels: { a: "1" } }, target: { labels: {} } },
+        { live: { b: 1 }, target: {}, propertiesRemovable: ["b"] },
+      ],
+      map(pipe(compare(), get("hasDiff"))),
+      (hasDiffs) => assert.deepEqual(hasDiffs, [true, true, true])
+    ));
+  it("isPartOf looks for a substring", () =>
+    pipe(["s3", "ec2"], map(isPartOf("arn:aws:s3")), (found) =>
+      assert.deepEqual(found, [true, false])
+    ));
+  it("hasTag, with and without a name", () =>
+    pipe(
+      [{ name: "a-tag", tag: "-tag" }, { tag: "-tag" }],
+      map(hasTag),
+      (has) => assert.deepEqual(has, [true, false])
+    ));
+});

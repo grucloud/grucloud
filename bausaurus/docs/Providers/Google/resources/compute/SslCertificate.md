@@ -6,14 +6,18 @@ title: SSL Certificate
 Provides a managed [SSL certificate](https://console.cloud.google.com/net-services/loadbalancing/advanced/sslCertificates/list).
 
 ```js
-provider.compute.makeSslCertificate({
-  name: "ssl-certificate",
-  properties: () => ({
-    managed: {
-      domains: ["yourdomainhere.com"],
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "SslCertificate",
+    group: "compute",
+    properties: () => ({
+      name: "ssl-certificate",
+      managed: {
+        domains: ["yourdomainhere.com"],
+      },
+    }),
+  },
+];
 ```
 
 ### Examples

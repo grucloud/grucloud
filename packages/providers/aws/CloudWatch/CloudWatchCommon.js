@@ -1,9 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, tryCatch } = require("rubico");
-const { callProp, find } = require("rubico/x");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  find,
+  get,
+  objOf,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceARN",
@@ -11,40 +19,40 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceARN) => ({ ResourceARN }),
+          objOf("ResourceARN"),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
-exports.dependenciesSnsAlarms = {
+    })
+  );
+export const dependenciesSnsAlarms = {
   snsTopicAlarmActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([get("AlarmActions"), find(callProp("startsWith", "arn:aws:sns"))]),
+      pipe(get("AlarmActions"), find(callProp("startsWith", "arn:aws:sns"))),
   },
   snsTopicOKActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([get("OKActions"), find(callProp("startsWith", "arn:aws:sns"))]),
+      pipe(get("OKActions"), find(callProp("startsWith", "arn:aws:sns"))),
   },
   snsTopicInsufficientDataActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("InsufficientDataActions"),
-        find(callProp("startsWith", "arn:aws:sns")),
-      ]),
+        find(callProp("startsWith", "arn:aws:sns"))
+      ),
   },
 };

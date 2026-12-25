@@ -37,7 +37,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [SNS with Lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sns-lambda)
+- [SNS with Lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sns-lambda)
 
 ## List
 

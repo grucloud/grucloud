@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["assessmentId", "assessmentReportId"]),
   tap(({ assessmentId, assessmentReportId }) => {
     assert(assessmentId);
     assert(assessmentReportId);
-  }),
-]);
+  })
+);
 
 const toAssessmentReportId = ({ id, ...other }) => ({
   assessmentReportId: id,
@@ -22,18 +21,15 @@ const toAssessmentReportId = ({ id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toAssessmentReportId,
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    toAssessmentReportId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerAssessmentReport = () => ({
+export const AuditManagerAssessmentReport = () => ({
   type: "AssessmentReport",
   package: "auditmanager",
   client: "AuditManager",
@@ -48,44 +44,44 @@ exports.AuditManagerAssessmentReport = () => ({
     "assessmentName",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("assessmentReportId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     assessment: {
       type: "Assessment",
       group: "AuditManager",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("assessmentId"),
           tap((assessmentId) => {
             assert(assessmentId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getAssessmentReport-property
@@ -104,7 +100,7 @@ exports.AuditManagerAssessmentReport = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createAssessment-property
   create: {
     method: "createAssessmentReport",
-    pickCreated: ({ payload }) => pipe([get("assessmentReport")]),
+    pickCreated: ({ payload }) => pipe(get("assessmentReport")),
     // status COMPLETE  FAILED
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateAssessmentReport-property
@@ -121,13 +117,13 @@ exports.AuditManagerAssessmentReport = () => ({
     dependencies: { assessment },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(assessment);
       }),
       () => otherProps,
       defaultsDeep({
         assessmentId: getField(assessment, "assessmentId"),
-      }),
-    ])(),
+      })
+    )(),
 });

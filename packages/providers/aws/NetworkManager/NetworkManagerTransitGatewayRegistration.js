@@ -1,19 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import { all, eq, find, get, pick, pipe, tap } from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "CoreNetwork" });
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "CoreNetwork" });
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     ({ TransitGatewayArn, GlobalNetworkId }) =>
-      `${TransitGatewayArn}::${GlobalNetworkId}`,
-  ]);
+      `${TransitGatewayArn}::${GlobalNetworkId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerTransitGatewayRegistration = () => ({
+export const NetworkManagerTransitGatewayRegistration = () => ({
   type: "TransitGatewayRegistration",
   package: "networkmanager",
   client: "NetworkManager",
@@ -21,13 +21,13 @@ exports.NetworkManagerTransitGatewayRegistration = () => ({
   ignoreErrorMessages: ["Incorrect input"],
   omitProperties: ["GlobalNetworkId", "TransitGatewayArn", "State"],
   inferName: ({ dependenciesSpec: { globalNetwork, transitGateway } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(globalNetwork);
         assert(transitGateway);
       }),
-      () => `tgw-assoc::${globalNetwork}::${transitGateway}`,
-    ]),
+      () => `tgw-assoc::${globalNetwork}::${transitGateway}`
+    ),
   dependencies: {
     globalNetwork: {
       type: "GlobalNetwork",
@@ -41,99 +41,92 @@ exports.NetworkManagerTransitGatewayRegistration = () => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "TransitGateway",
               group: "EC2",
               providerName: config.providerName,
             }),
             find(eq(get("live.TransitGatewayArn"), live.TransitGatewayArn)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          globalNetworkName: pipe([
+        all({
+          globalNetworkName: pipe(
             get("GlobalNetworkId"),
             lives.getById({
               type: "GlobalNetwork",
               group: "NetworkManager",
               providerName: config.providerName,
             }),
-            get("name", live.GlobalNetworkId),
-          ]),
-          transitGatewayName: pipe([
+            get("name", live.GlobalNetworkId)
+          ),
+          transitGatewayName: pipe(
             lives.getByType({
               type: "TransitGateway",
               group: "EC2",
               providerName: config.providerName,
             }),
             find(eq(get("live.TransitGatewayArn"), live.TransitGatewayArn)),
-            get("name", live.TransitGatewayArn),
-          ]),
+            get("name", live.TransitGatewayArn)
+          ),
         }),
         ({ globalNetworkName, transitGatewayName }) =>
-          `tgw-assoc::${globalNetworkName}::${transitGatewayName}`,
-      ])(),
+          `tgw-assoc::${globalNetworkName}::${transitGatewayName}`
+      )(),
   findId,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getTransitGatewayRegistrations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GlobalNetwork", group: "NetworkManager" },
-          pickKey: pipe([
-            tap((params) => {
-              assert(true);
-            }),
-            pick(["GlobalNetworkId"]),
-          ]),
-          method: "getTransitGatewayRegistrations",
-          getParam: "TransitGatewayRegistrations",
-          config,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "GlobalNetwork", group: "NetworkManager" },
+        pickKey: pipe(pick(["GlobalNetworkId"])),
+        method: "getTransitGatewayRegistrations",
+        getParam: "TransitGatewayRegistrations",
+        config,
+      },
+      client.getListWithParent
+    ),
   getByName: getByNameCore,
   getById: {
     method: "getTransitGatewayRegistrations",
-    pickId: pipe([
-      ({ GlobalNetworkId, TransitGatewayArn }) => ({
-        GlobalNetworkId,
-        TransitGatewayArns: [TransitGatewayArn],
-      }),
-    ]),
+    pickId: pipe(({ GlobalNetworkId, TransitGatewayArn }) => ({
+      GlobalNetworkId,
+      TransitGatewayArns: [TransitGatewayArn],
+    })),
     getField: "TransitGatewayRegistrations",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#registerTransitGateway-property
   create: {
     method: "registerTransitGateway",
-    pickCreated: ({ payload }) => pipe([get("TransitGatewayRegistration")]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(get("TransitGatewayRegistration")),
+    isInstanceUp: pipe(
       tap(({ State }) => {
         logger.info(`registerTransitGateway State: ${State}`);
       }),
-      eq(get("State.Code"), "AVAILABLE"),
-    ]),
+      eq(get("State.Code"), "AVAILABLE")
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deregisterTransitGateway-property
   destroy: {
     method: "deregisterTransitGateway",
-    pickId: pipe([pick(["TransitGatewayArn", "GlobalNetworkId"])]),
+    pickId: pipe(pick(["TransitGatewayArn", "GlobalNetworkId"])),
   },
   configDefault: ({ dependencies: { globalNetwork, transitGateway } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
         assert(transitGateway);
       }),
-      () => ({
-        GlobalNetworkId: getField(globalNetwork, "GlobalNetworkId"),
-        TransitGatewayArn: getField(transitGateway, "TransitGatewayArn"),
-      }),
-    ])(),
+      all({
+        GlobalNetworkId: () => getField(globalNetwork, "GlobalNetworkId"),
+        TransitGatewayArn: () => getField(transitGateway, "TransitGatewayArn"),
+      })
+    )(),
 });

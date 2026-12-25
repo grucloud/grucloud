@@ -1,1 +1,1 @@
-module.exports = require("./BackupSpec");
+export { default } from "./BackupSpec.js";

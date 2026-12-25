@@ -1,213 +1,198 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  differenceWith,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  groupBy,
+  includes,
+  isDeepEqual,
+  isEmpty,
+  isIn,
   map,
+  not,
+  objOf,
+  or,
+  pick,
   pipe,
+  pluck,
+  some,
   tap,
   tryCatch,
-  get,
-  filter,
-  assign,
-  flatMap,
-  or,
-  not,
-  eq,
-  and,
-  pick,
-  any,
-} = require("rubico");
-const {
-  callProp,
-  groupBy,
-  find,
-  pluck,
-  defaultsDeep,
-  isEmpty,
-  includes,
-  differenceWith,
-  isDeepEqual,
   when,
-} = require("rubico/x");
+} from "riocuru";
 
-const { AwsClient } = require("../AwsClient");
-const util = require("node:util");
+import { AwsClient } from "../AwsClient.js";
+import util from "node:util";
 
-const logger = require("@grucloud/core/logger")({ prefix: "HostedZone" });
-const { retryCall } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const {
-  getByNameCore,
-  logError,
-  axiosErrorToJSON,
-} = require("@grucloud/core/Common");
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "HostedZone" });
+import { retryCall } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import { getByNameCore, rejectHttpError } from "@grucloud/core/Common.js";
+import {
   buildTags,
   findNamespaceInTags,
   getNewCallerReference,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { filterEmptyResourceRecords } = require("./Route53Utils");
-const {
+import { filterEmptyResourceRecords } from "./Route53Utils.js";
+import {
   createRoute53,
   tagResource,
   untagResource,
   hostedZoneIdToResourceId,
-} = require("./Route53Common");
-const {
-  createRoute53Domains,
-} = require("../Route53Domains/Route53DomainCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./Route53Common.js";
+import { createRoute53Domains } from "../Route53Domains/Route53DomainCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DomainNameFormat.html
 // TODO make it generic
 // parseInt("052",8) => 42
 // String.fromCharCode(42) => *
 
-const isCreatedByCloudMap = pipe([
+const isCreatedByCloudMap = pipe(
   get("HostedZoneConfig.Comment", ""),
-  callProp("startsWith", "Created by AWS Cloud Map namespace with ARN"),
-]);
+  callProp("startsWith", "Created by AWS Cloud Map namespace with ARN")
+);
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       //
-      pipe([get("Name"), callProp("endsWith", ".aoss.amazonaws.com.")]),
-      isCreatedByCloudMap,
-    ]),
-  ]);
+      pipe(get("Name"), callProp("endsWith", ".aoss.amazonaws.com.")),
+      isCreatedByCloudMap
+    )
+  );
 
 const cannotBeDeleted = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       //
-      isCreatedByCloudMap,
-    ]),
-  ]);
+      isCreatedByCloudMap
+    )
+  );
 
-const octalReplace = pipe([callProp("replaceAll", "\\052", "*")]);
+const octalReplace = pipe(callProp("replaceAll", "\\052", "*"));
 
 //Check for the final dot
 const findName = () =>
-  pipe([
+  pipe(
     get("Name"),
     tap((Name) => {
       assert(Name);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("HostedZoneId"),
     tap((HostedZoneId) => {
       assert(HostedZoneId);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["Id"]),
   tap(({ Id }) => {
     assert(Id);
-  }),
-]);
+  })
+);
 
 const canDeleteRecord = (zoneName) =>
-  not(
-    and([
-      (record) => ["NS", "SOA"].includes(record.Type),
-      eq(get("Name"), zoneName),
-    ])
-  );
+  not(and(pipe(get("Type"), isIn(["NS", "SOA"])), eq(get("Name"), zoneName)));
 
 const findNsRecordByName = (name) =>
-  find(and([eq(get("Name"), name), eq(get("Type"), "NS")]));
+  find(and(eq(get("Name"), name), eq(get("Type"), "NS")));
 
-exports.findNsRecordByName = findNsRecordByName;
+export { findNsRecordByName };
 
 const findDnsServers = (live) =>
-  pipe([
+  pipe(
     () => live.RecordSet,
     findNsRecordByName(live.Name),
     get("ResourceRecords"),
-    pluck("Value"),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    pluck("Value")
+  )();
 
-exports.findDnsServers = findDnsServers;
+export { findDnsServers };
 
 const decorate =
   ({ endpoint, config }) =>
   ({ DelegationSet, HostedZone }) =>
-    pipe([
-      () => ({ ...HostedZone, DelegationSet }),
+    pipe(
+      () => HostedZone,
+      assign({ DelegationSet }),
       tap(({ Id }) => {
         assert(Id);
       }),
-      assign({ HostedZoneId: pipe([get("Id"), hostedZoneIdToResourceId]) }),
+      assign({ HostedZoneId: pipe(get("Id"), hostedZoneIdToResourceId) }),
       assign({
-        RecordSet: pipe([
+        RecordSet: pipe(
           pick(["HostedZoneId"]),
           endpoint().listResourceRecordSets,
           get("ResourceRecordSets"),
           map(
-            pipe([
+            pipe(
               assign({
-                Name: pipe([get("Name"), octalReplace]),
+                Name: pipe(get("Name"), octalReplace),
               }),
               when(
                 get("AliasTarget"),
                 assign({
-                  AliasTarget: pipe([
+                  AliasTarget: pipe(
                     get("AliasTarget"),
                     assign({
-                      DNSName: pipe([get("DNSName"), octalReplace]),
-                    }),
-                  ]),
+                      DNSName: pipe(get("DNSName"), octalReplace),
+                    })
+                  ),
                 })
-              ),
-            ])
-          ),
-        ]),
-        Tags: pipe([
-          ({ HostedZoneId }) => ({
-            ResourceId: HostedZoneId,
-            ResourceType: "hostedzone",
-          }),
+              )
+            )
+          )
+        ),
+        Tags: pipe(
+          all({ ResourceId: get("HostedZoneId"), ResourceType: "hostedzone" }),
           endpoint().listTagsForResource,
-          get("ResourceTagSet.Tags"),
-        ]),
+          get("ResourceTagSet.Tags")
+        ),
       }),
       ({ Config, ...other }) => ({ ...other, HostedZoneConfig: Config }),
       // arn:aws:route53:::hostedzone/hosted-zone-id
       assign({
-        Arn: pipe([
+        Arn: pipe(
           tap(({ HostedZoneId }) => {
             assert(HostedZoneId);
           }),
           ({ HostedZoneId }) =>
-            `arn:${config.partition}:route53:::hostedzone/${HostedZoneId}`,
-        ]),
-      }),
-    ])();
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.Route53HostedZone = ({ spec, config }) => {
-  const route53 = createRoute53()(config);
-  const route53Domains = createRoute53Domains()(config);
-  const client = AwsClient({ spec, config })(route53);
+            `arn:${config.partition}:route53:::hostedzone/${HostedZoneId}`
+        ),
+      })
+    )();
+const ResourceType = "hostedzone";
 
-  const getById = client.getById({
+const hostedZoneGetById = ({ client }) =>
+  client.getById({
     pickId,
     method: "getHostedZone",
     ignoreErrorCodes: ["NoSuchHostedZone"],
     decorate,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZones-property
-  const getList = client.getList({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZones-property
+
+const hostedZoneGetList = ({ client, getById, config }) =>
+  client.getList({
     method: "listHostedZones",
     getParam: "HostedZones",
-    decorate: () => pipe([getById({})]),
+    decorate: () => pipe(getById({})),
     // When at least one of the hosted zone is private:
     //   Get the list of VPCs
     //   For each VPCs, call listHostedZonesByVPC to get the hosted zones associated to the VPC
@@ -216,11 +201,11 @@ exports.Route53HostedZone = ({ spec, config }) => {
     transformListPost:
       ({ lives, endpoint }) =>
       (hostedZones) =>
-        pipe([
+        pipe(
           () => hostedZones,
           when(
-            any(get("HostedZoneConfig.PrivateZone")),
-            pipe([
+            some(get("HostedZoneConfig.PrivateZone")),
+            pipe(
               lives.getByType({
                 type: "Vpc",
                 group: "EC2",
@@ -229,7 +214,7 @@ exports.Route53HostedZone = ({ spec, config }) => {
               callProp("sort", (a, b) => a.name.localeCompare(b.name)),
               pluck("live"),
               flatMap(({ VpcId /*Region */ }) =>
-                pipe([
+                pipe(
                   //TODO add region to the VPC, then
                   () => ({
                     VPCId: VpcId,
@@ -241,40 +226,32 @@ exports.Route53HostedZone = ({ spec, config }) => {
                     defaultsDeep({
                       VPCId: VpcId /*, VPCRegion: config.region*/,
                     })
-                  ),
-                ])()
+                  )
+                )()
               ),
               groupBy("HostedZoneId"),
               (mapZone) =>
-                pipe([
+                pipe(
                   () => hostedZones,
                   map(
                     assign({
                       VpcAssociations: ({ HostedZoneId }) =>
-                        pipe([
+                        pipe(
                           () => mapZone.get(HostedZoneId),
-                          map(pick(["VPCId", "VPCRegion", "Owner"])),
-                        ])(),
+                          map(pick(["VPCId", "VPCRegion", "Owner"]))
+                        )(),
                     })
-                  ),
-                ])(),
-            ])
-          ),
-        ])(),
+                  )
+                )()
+            )
+          )
+        )(),
   });
 
-  const getByName = getByNameCore({ getList, findName });
-
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getHostedZone-property
-
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createHostedZone-property
-  const create = ({
-    name,
-    namespace,
-    payload = {},
-    resolvedDependencies: { domain },
-  }) =>
-    pipe([
+const hostedZoneCreate =
+  ({ route53, route53Domains, config }) =>
+  ({ name, namespace, payload = {}, resolvedDependencies: { domain } }) =>
+    pipe(
       tap(() => {
         assert(name);
         assert(payload);
@@ -287,7 +264,7 @@ exports.Route53HostedZone = ({ spec, config }) => {
         logger.debug(`created hosted zone: ${name}, result: ${tos(result)}`);
       }),
       tap(
-        pipe([
+        pipe(
           get("HostedZone.Id"),
           tap((Id) => {
             assert(Id);
@@ -298,20 +275,23 @@ exports.Route53HostedZone = ({ spec, config }) => {
             AddTags: payload.Tags,
             ResourceType: "hostedzone",
           }),
-          route53().changeTagsForResource,
-        ])
+          route53().changeTagsForResource
+        )
       ),
       tap.if(
-        ({ DelegationSet }) =>
-          domain &&
-          DelegationSet &&
-          !isEmpty(
-            differenceWith(
-              isDeepEqual,
-              DelegationSet.NameServers
-            )(domain.live.Nameservers.map(({ Name }) => Name))
-          ),
-        pipe([
+        and(
+          () => domain,
+          get("DelegationSet"),
+          not(({ DelegationSet }) =>
+            isEmpty(
+              differenceWith(
+                isDeepEqual,
+                DelegationSet.NameServers
+              )(domain.live.Nameservers.map(get("Name")))
+            )
+          )
+        ),
+        pipe(
           get("DelegationSet.NameServers"),
           tap((NameServers) => {
             logger.debug(
@@ -320,9 +300,9 @@ exports.Route53HostedZone = ({ spec, config }) => {
               )}`
             );
           }),
-          map((nameserver) => ({ Name: nameserver })),
+          map(objOf("Name")),
           tryCatch(
-            pipe([
+            pipe(
               //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Domains.html#updateDomainNameservers-property
               (Nameservers) => ({
                 DomainName: domain.live.DomainName,
@@ -332,67 +312,76 @@ exports.Route53HostedZone = ({ spec, config }) => {
               tap(({ OperationId }) => {
                 logger.debug(`updateDomainNameservers ${tos({ OperationId })}`);
               }),
-              ({ OperationId }) =>
-                retryCall({
-                  name: `updateDomainNameservers: getOperationDetail OperationId: ${OperationId}`,
-                  fn: pipe([
-                    () => ({ OperationId }),
-                    route53Domains().getOperationDetail,
-                    tap((details) => {
-                      logger.debug(
-                        `updateDomainNameservers details: ${util.inspect(
-                          details
-                        )}`
-                      );
-                    }),
-                    tap(({ Status, Message }) =>
-                      pipe([
-                        tap(() => {
-                          logger.debug(
-                            `updateDomainNameservers Status: ${Status}, Message: ${Message}`
-                          );
-                        }),
-                        () => ["ERROR", "FAILED"],
-                        tap.if(includes(Status), () => {
-                          logger.error(
-                            `Cannot updateDomainNameservers: ${Message}`
-                          );
-                          throw Error(
-                            `Cannot updateDomainNameservers: ${Message}`
-                          );
-                        }),
-                      ])()
-                    ),
-                  ]),
-                  isExpectedResult: or([
-                    pipe([get("Status"), isEmpty]), //TODO SDK v3 does not have Status
-                    pipe([eq(get("Status"), "SUCCESSFUL")]),
-                  ]),
-                  config,
-                }),
+              ({ OperationId }) => ({
+                name: `updateDomainNameservers: getOperationDetail OperationId: ${OperationId}`,
+                fn: pipe(
+                  () => ({ OperationId }),
+                  route53Domains().getOperationDetail,
+                  tap((details) => {
+                    logger.debug(
+                      `updateDomainNameservers details: ${util.inspect(
+                        details
+                      )}`
+                    );
+                  }),
+                  tap(({ Status, Message }) =>
+                    pipe(
+                      tap(() => {
+                        logger.debug(
+                          `updateDomainNameservers Status: ${Status}, Message: ${Message}`
+                        );
+                      }),
+                      () => ["ERROR", "FAILED"],
+                      tap.if(
+                        includes(Status),
+                        pipe(
+                          tap(() => {
+                            logger.error(
+                              `Cannot updateDomainNameservers: ${Message}`
+                            );
+                          }),
+                          () => `Cannot updateDomainNameservers: ${Message}`,
+                          Error,
+                          (err) => Promise.reject(err)
+                        )
+                      )
+                    )()
+                  )
+                ),
+                isExpectedResult: or(
+                  pipe(get("Status"), isEmpty), //TODO SDK v3 does not have Status
+                  pipe(eq(get("Status"), "SUCCESSFUL"))
+                ),
+                config,
+              }),
+              retryCall
               // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Domains.html#getOperationDetail-property
-            ]),
-            (error) => {
-              logger.error(`updateDomainNameservers ${tos({ error })}`);
-              throw error;
-            }
-          ),
-        ])
+            ),
+            pipe(
+              tap((error) => {
+                logger.error(`updateDomainNameservers ${tos({ error })}`);
+              }),
+              (error) => Promise.reject(error)
+            )
+          )
+        )
       ),
       tap((HostedZone) => {
         logger.debug(`created done`);
-      }),
-    ])();
+      })
+    )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
-  const destroy = client.destroy({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
+
+const hostedZoneDestroy = ({ client, getById, config }) =>
+  client.destroy({
     pickId,
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => live,
           ({ Id: HostedZoneId }) =>
-            pipe([
+            pipe(
               () => ({
                 HostedZoneId,
               }),
@@ -402,14 +391,13 @@ exports.Route53HostedZone = ({ spec, config }) => {
                 logger.debug(`destroy ${tos(ResourceRecordSet)}`);
               }),
               filter(canDeleteRecord(live.Name)),
-              map((ResourceRecordSet) => ({
-                Action: "DELETE",
-                ResourceRecordSet:
-                  filterEmptyResourceRecords(ResourceRecordSet),
-              })),
-              tap((Changes) => {
-                //logger.debug(`destroy ${tos(Changes)}`);
-              }),
+              map(
+                all({
+                  Action: "DELETE",
+                  ResourceRecordSet: filterEmptyResourceRecords,
+                })
+              ),
+
               tap.if(not(isEmpty), (Changes) =>
                 endpoint().changeResourceRecordSets({
                   HostedZoneId,
@@ -417,9 +405,9 @@ exports.Route53HostedZone = ({ spec, config }) => {
                     Changes,
                   },
                 })
-              ),
-            ])(),
-        ])()
+              )
+            )()
+        )()
       ),
     method: "deleteHostedZone",
     getById,
@@ -427,9 +415,12 @@ exports.Route53HostedZone = ({ spec, config }) => {
     config,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#updateHostedZoneComment-property
-  const update = ({ name, payload, live, diff }) =>
-    pipe([
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#updateHostedZoneComment-property
+
+const hostedZoneUpdate =
+  ({ route53 }) =>
+  ({ name, payload, live, diff }) =>
+    pipe(
       tap(() => {
         logger.info(`update hosted zone ${name}, diff: ${tos(diff)}`);
         assert(name, "name");
@@ -441,7 +432,7 @@ exports.Route53HostedZone = ({ spec, config }) => {
       () => diff,
       tap.if(
         get("liveDiff.updated.HostedZoneConfig.Comment"),
-        pipe([
+        pipe(
           tap((params) => {
             assert(live.Id);
           }),
@@ -456,19 +447,24 @@ exports.Route53HostedZone = ({ spec, config }) => {
           route53().updateHostedZoneComment,
           tap((params) => {
             assert(params);
-          }),
-        ])
+          })
+        )
       ),
       tap.if(
         get("needUpdateRecordSet"),
         tryCatch(
-          pipe([
+          pipe(
             () =>
-              map((ResourceRecordSet) => ({
-                Action: "DELETE",
-                ResourceRecordSet:
-                  filterEmptyResourceRecords(ResourceRecordSet),
-              }))(diff.deletions),
+              pipe(
+                diff,
+                get("deletions"),
+                map(
+                  all({
+                    Action: "DELETE",
+                    ResourceRecordSet: filterEmptyResourceRecords,
+                  })
+                )
+              ),
             tap((Changes) => {
               logger.debug(`update changes ${tos(Changes)}`);
             }),
@@ -481,28 +477,23 @@ exports.Route53HostedZone = ({ spec, config }) => {
               }),
             tap(({ ChangeInfo }) => {
               logger.info(`updated ${name}, ChangeInfo: ${ChangeInfo}`);
-            }),
-          ]),
-          (error) => {
-            logError(`update`, error);
-            //TODO axios here ?
-            throw axiosErrorToJSON(error);
-          }
+            })
+          ),
+          rejectHttpError({ prefix: "update" })
         )
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      )
+    )();
 
-  const configDefault = ({
+const hostedZoneConfigDefault =
+  ({ config }) =>
+  ({
     name,
     properties: { Tags, ...otherProp },
     namespace,
     dependencies: { vpc, delegationSet },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProp,
       defaultsDeep({
         Name: name,
@@ -522,28 +513,39 @@ exports.Route53HostedZone = ({ spec, config }) => {
       when(
         () => delegationSet,
         defaultsDeep({ DelegationSetId: getField(delegationSet, "Id") })
-      ),
-      tap((params) => {
-        assert(true);
+      )
+    )();
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
+export const Route53HostedZone = ({ spec, config }) =>
+  pipe(
+    { spec, config },
+    assign({
+      route53: ({ config }) => createRoute53()(config),
+      route53Domains: ({ config }) => createRoute53Domains()(config),
+    }),
+    assign({
+      client: ({ spec, config, route53 }) =>
+        AwsClient({ spec, config })(route53),
+    }),
+    assign({ getById: hostedZoneGetById }),
+    assign({ getList: hostedZoneGetList }),
+    (context) => ({
+      spec,
+      findId,
+      getByName: getByNameCore({ getList: context.getList, findName }),
+      findName,
+      create: hostedZoneCreate(context),
+      update: hostedZoneUpdate(context),
+      destroy: hostedZoneDestroy(context),
+      getList: context.getList,
+      configDefault: hostedZoneConfigDefault(context),
+      managedByOther,
+      cannotBeDeleted,
+      findNamespace: findNamespaceInTags,
+      tagResource: tagResource({ ResourceType })({ endpoint: context.route53 }),
+      untagResource: untagResource({ ResourceType })({
+        endpoint: context.route53,
       }),
-    ])();
-
-  const ResourceType = "hostedzone";
-
-  return {
-    spec,
-    findId,
-    getByName,
-    findName,
-    create,
-    update,
-    destroy,
-    getList,
-    configDefault,
-    managedByOther,
-    cannotBeDeleted,
-    findNamespace: findNamespaceInTags,
-    tagResource: tagResource({ ResourceType })({ endpoint: route53 }),
-    untagResource: untagResource({ ResourceType })({ endpoint: route53 }),
-  };
-};
+    })
+  );

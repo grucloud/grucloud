@@ -1,33 +1,32 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./FMSCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./FMSCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-exports.FMSAdminAccount = () => ({
+export const FMSAdminAccount = () => ({
   type: "AdminAccount",
   package: "fms",
   client: "FMS",
   propertiesDefault: {},
   omitProperties: [],
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   inferName: () => () => "default",
   ignoreErrorCodes,
   dependencies: {
@@ -35,12 +34,12 @@ exports.FMSAdminAccount = () => ({
       type: "Account",
       group: "Organisations",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("AdminAccount"),
           tap((AdminAccount) => {
             assert(AdminAccount);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getAdminAccount-property
@@ -57,7 +56,7 @@ exports.FMSAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#associateAdminAccount-property
   create: {
     method: "associateAdminAccount",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deleteAdminAccount-property
   destroy: {
@@ -72,13 +71,13 @@ exports.FMSAdminAccount = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
       () => otherProps,
       defaultsDeep({
         AdminAccount: getField(account, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

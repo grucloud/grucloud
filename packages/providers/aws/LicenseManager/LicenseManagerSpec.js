@@ -1,19 +1,14 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { LicenseManagerAssociation } = require("./LicenseManagerAssociation");
-const { LicenseManagerGrant } = require("./LicenseManagerGrant");
-const {
-  LicenseManagerGrantAccepter,
-} = require("./LicenseManagerGrantAccepter");
-const { LicenseManagerLicense } = require("./LicenseManagerLicense");
-const {
-  LicenseManagerLicenseConfiguration,
-} = require("./LicenseManagerLicenseConfiguration");
+import { LicenseManagerAssociation } from "./LicenseManagerAssociation.js";
+import { LicenseManagerGrant } from "./LicenseManagerGrant.js";
+import { LicenseManagerGrantAccepter } from "./LicenseManagerGrantAccepter.js";
+import { LicenseManagerLicense } from "./LicenseManagerLicense.js";
+import { LicenseManagerLicenseConfiguration } from "./LicenseManagerLicenseConfiguration.js";
 
 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html
 const GROUP = "LicenseManager";
@@ -21,7 +16,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     LicenseManagerAssociation({}),
     LicenseManagerGrant({}),
@@ -30,13 +25,13 @@ module.exports = pipe([
     LicenseManagerLicenseConfiguration({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

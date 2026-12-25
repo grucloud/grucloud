@@ -1,224 +1,223 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  set,
-  eq,
-  assign,
-  omit,
-  filter,
-  tryCatch,
-  not,
-  or,
-  switchCase,
-  fork,
-  reduce,
+import assert from "node:assert";
+import {
+  all,
   and,
-} = require("rubico");
-const {
-  includes,
-  flatten,
-  uniq,
-  find,
-  defaultsDeep,
-  identity,
-  isEmpty,
-  values,
+  assign,
   callProp,
-  when,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
   first,
-  last,
-  prepend,
-  isObject,
-  size,
+  flatten,
+  get,
+  identity,
+  includes,
+  isEmpty,
   isIn,
+  isObject,
+  last,
+  map,
+  objOf,
+  omit,
+  or,
+  pipe,
+  prepend,
+  reduce,
+  set,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  uniq,
   unless,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+  values,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "RestApi",
 });
 
-const {
+import {
   getByNameCore,
   buildTagsObject,
   omitIfEmpty,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const { flattenObject } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { flattenObject } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { throwIfNotAwsError } = require("../AwsCommon");
-const {
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import {
   diffToPatch,
   ignoreErrorCodes,
   Tagger,
   filterPayloadRestApiPolicy,
-} = require("./APIGatewayCommon");
+} from "./APIGatewayCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://kpqhd4gd6e.execute-api.us-east-1.amazonaws.com
 const assignUrl = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      url: pipe([
+      url: pipe(
         tap(({ id }) => {
           assert(id);
         }),
-        ({ id }) => `https://${id}.execute-api.${config.region}.amazonaws.com`,
-      ]),
-    }),
-  ]);
+        ({ id }) => `https://${id}.execute-api.${config.region}.amazonaws.com`
+      ),
+    })
+  );
 
 const assignEndpoint = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      endpoint: pipe([
+      endpoint: pipe(
         tap(({ id }) => {
           assert(id);
         }),
-        ({ id }) => `${id}.execute-api.${config.region}.amazonaws.com`,
-      ]),
-    }),
-  ]);
+        ({ id }) => `${id}.execute-api.${config.region}.amazonaws.com`
+      ),
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config.region);
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ id }) => {
           assert(id);
         }),
         ({ id }) =>
-          `arn:${config.partition}:apigateway:${config.region}::/restapis/${id}`,
-      ]),
-    }),
-  ]);
+          `arn:${config.partition}:apigateway:${config.region}::/restapis/${id}`
+      ),
+    })
+  );
 
 const assignArnV2 = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      arnv2: pipe([
+      arnv2: pipe(
         ({ id }) =>
           `arn:${config.partition}:execute-api:${
             config.region
-          }:${config.accountId()}:${id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:${id}`
+      ),
+    })
+  );
 
 const findId = () => get("id");
 const findName = () => get("name");
 
-const pickId = pipe([({ id }) => ({ restApiId: id })]);
+const pickId = pipe(({ id }) => ({ restApiId: id }));
 
-const buildName = pipe([callProp("split", "."), last]);
+const buildName = pipe(callProp("split", "."), last);
 
 const buildRequestParameters = ({ requestParameters, extra }) =>
-  pipe([
+  pipe(
     () => requestParameters,
     map.entries(([key, value]) => [
       key,
       {
         name: buildName(key),
-        in: pipe([
+        in: pipe(
           () => key,
           callProp("replace", "method.request.", ""),
           callProp("split", "."),
           first,
-          callProp("replace", "querystring", "query"),
-        ])(),
+          callProp("replace", "querystring", "query")
+        )(),
         required: value,
         ...extra,
         //type: "string", //Swagger 2.0
         schema: { type: "string" },
       },
     ]),
-    values,
-  ])();
+    values
+  )();
 
 const buildIntegrationRequestParameters = ({ integrationRequestParameters }) =>
-  pipe([
+  pipe(
     () => integrationRequestParameters,
     map.entries(([key, value]) => [
       key,
       {
         name: buildName(key),
-        in: pipe([
+        in: pipe(
           () => key,
           callProp("replace", "integration.request.", ""),
           callProp("split", "."),
           first,
-          callProp("replace", "querystring", "query"),
-        ])(),
+          callProp("replace", "querystring", "query")
+        )(),
         required: true,
         schema: {
           type: "string",
         },
       },
     ]),
-    values,
-  ])();
+    values
+  )();
 
 const updateObject = (update) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       isObject,
       map.entries(([key, value]) => [
         key,
-        pipe([
+        pipe(
           () => value,
-          switchCase([
+          switchCase(
             Array.isArray,
             identity,
             isObject,
             updateObject(update),
-            () => update(key, value),
-          ]),
-        ])(),
+            () => update(key, value)
+          )
+        )(),
       ]),
-      identity,
-    ]),
-  ]);
+      identity
+    )
+  );
 
 const assignSecurity = ({ method, authorizers }) =>
-  pipe([
+  pipe(
     when(
       () => method.authorizerId,
       assign({
-        security: pipe([
+        security: pipe(
           () => authorizers,
           find(eq(get("id"), method.authorizerId)),
           get("name"),
           tap((name) => {
             assert(name);
           }),
-          (name) => [{ [name]: [] }],
-        ]),
+          (name) => [{ [name]: [] }]
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const assignMethodIntegration = ({ method }) =>
-  pipe([
+  pipe(
     when(
       () => method.methodIntegration,
       assign({
-        ["x-amazon-apigateway-integration"]: pipe([
+        ["x-amazon-apigateway-integration"]: pipe(
           () => method,
           get("methodIntegration", {}),
           omitIfEmpty(["requestParameters", "requestTemplates"]),
@@ -232,17 +231,17 @@ const assignMethodIntegration = ({ method }) =>
             ...otherProps,
             ...(integrationResponses && {
               responses: {
-                default: pipe([() => integrationResponses, values, first])(),
+                default: pipe(() => integrationResponses, values, first)(),
               },
             }),
-          }),
-        ]),
+          })
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const assignAuth = ({ method }) =>
-  pipe([
+  pipe(
     unless(
       () => method.authorizationType == "NONE",
       assign({
@@ -250,11 +249,11 @@ const assignAuth = ({ method }) =>
           type: method.authorizationType,
         }),
       })
-    ),
-  ]);
+    )
+  );
 
 const buildOpenApiMethodResponses = ({ method }) =>
-  pipe([
+  pipe(
     () => method,
     get("methodResponses", {}),
     map.entries(([key, { statusCode, responseParameters, responseModels }]) => [
@@ -262,16 +261,16 @@ const buildOpenApiMethodResponses = ({ method }) =>
       {
         description: `${statusCode} response`,
         ...(responseParameters && {
-          headers: pipe([
+          headers: pipe(
             () => responseParameters,
             map.entries(([key, value]) => [
-              pipe([() => key, callProp("split", "."), last])(),
+              pipe(() => key, callProp("split", "."), last)(),
               { schema: { type: "string" } },
-            ]),
-          ])(),
+            ])
+          )(),
         }),
         ...(responseModels && {
-          content: pipe([
+          content: pipe(
             () => responseModels,
             map.entries(([key, value]) => [
               key,
@@ -280,15 +279,12 @@ const buildOpenApiMethodResponses = ({ method }) =>
                   $ref: `#/components/schemas/${value}`,
                 },
               },
-            ]),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            ])
+          )(),
         }),
       },
-    ]),
-  ])();
+    ])
+  )();
 
 // const swaggerPath = ({ resources }) =>
 //   pipe([
@@ -351,11 +347,11 @@ const buildOpenApiMethodResponses = ({ method }) =>
 //   ])();
 
 const buildOpenApiRequestBody = ({ requestModels }) =>
-  pipe([
+  pipe(
     when(
       () => requestModels,
       assign({
-        requestBody: pipe([
+        requestBody: pipe(
           () => requestModels,
           map.entries(([contentType, type]) => [
             contentType,
@@ -371,120 +367,130 @@ const buildOpenApiRequestBody = ({ requestModels }) =>
             },
           ]),
           values,
-          first,
-        ]),
+          first
+        ),
       })
-    ),
-  ]);
-const buildHttpMethod = pipe([
-  switchCase([
+    )
+  );
+const buildHttpMethod = pipe(
+  switchCase(
     eq(get("httpMethod"), "ANY"),
-    () => "x-amazon-apigateway-any-method",
-    pipe([get("httpMethod"), callProp("toLowerCase")]),
-  ]),
-]);
+    "x-amazon-apigateway-any-method",
+    pipe(get("httpMethod"), callProp("toLowerCase"))
+  )
+);
 
 const buildOpenApiPath = ({ resources, authorizers }) =>
-  pipe([
+  pipe(
     () => resources,
     reduce(
       (acc, resource) =>
-        set(
-          resource.path,
-          pipe([
-            () => resource.methods,
-            reduce(
-              (acc, method) =>
-                pipe([
-                  () => acc,
-                  set(
-                    buildHttpMethod(method),
-                    pipe([
-                      () => ({}),
-                      when(
-                        () => method.operationName,
-                        assign({ operationId: () => method.operationName })
-                      ),
-                      buildOpenApiRequestBody(method),
-                      when(
-                        () => method.requestParameters,
+        pipe(
+          acc,
+          set(
+            resource.path,
+            pipe(
+              () => resource.methods,
+              reduce(
+                (acc, method) =>
+                  pipe(
+                    () => acc,
+                    set(
+                      buildHttpMethod(method),
+                      pipe(
+                        () => ({}),
+                        when(
+                          () => method.operationName,
+                          assign({ operationId: () => method.operationName })
+                        ),
+                        buildOpenApiRequestBody(method),
+                        when(
+                          () => method.requestParameters,
+                          assign({
+                            parameters: () => buildRequestParameters(method),
+                          })
+                        ),
+                        when(
+                          () =>
+                            pipe(
+                              method,
+                              get("methodIntegration.requestParameters")
+                            ),
+                          assign({
+                            parameters: pipe(
+                              () => ({
+                                integrationRequestParameters:
+                                  method.methodIntegration.requestParameters,
+                              }),
+                              buildIntegrationRequestParameters
+                            ),
+                          })
+                        ),
                         assign({
-                          parameters: () => buildRequestParameters(method),
-                        })
-                      ),
-                      when(
-                        () =>
-                          get("methodIntegration.requestParameters")(method),
-                        assign({
-                          parameters: () =>
-                            buildIntegrationRequestParameters({
-                              integrationRequestParameters:
-                                method.methodIntegration.requestParameters,
-                            }),
-                        })
-                      ),
-                      assign({
-                        responses: () =>
-                          buildOpenApiMethodResponses({ method }),
-                      }),
-                      omitIfEmpty(["parameters", "responses"]),
-                      assignAuth({ method }),
-                      assignSecurity({ method, authorizers }),
-                      assignMethodIntegration({ method }),
-                    ])()
-                  ),
-                ])(),
-              {}
-            ),
-          ])()
-        )(acc),
+                          responses: pipe(
+                            () => ({ method }),
+                            buildOpenApiMethodResponses
+                          ),
+                        }),
+                        omitIfEmpty(["parameters", "responses"]),
+                        assignAuth({ method }),
+                        assignSecurity({ method, authorizers }),
+                        assignMethodIntegration({ method })
+                      )()
+                    )
+                  )(),
+                {}
+              )
+            )()
+          )
+        ),
       {}
-    ),
-  ])();
+    )
+  )();
 
 const buildModelSchema = ({ models, refPrefix }) =>
-  pipe([
+  pipe(
     () => models,
     reduce(
       (acc, model) =>
-        set(
-          model.name,
-          pipe([
-            () => model.schema,
-            JSON.parse,
-            (schema) =>
-              pipe([
-                () => schema,
-                updateObject((key, value) =>
-                  pipe([
-                    () => value,
-                    when(
-                      () => key === "$ref",
-                      pipe([
-                        callProp("split", "/"),
-                        last,
-                        prepend(`#/${refPrefix}/`),
-                      ])
-                    ),
-                  ])()
-                ),
-              ])(),
-          ])()
-        )(acc),
+        pipe(
+          acc,
+          set(
+            model.name,
+            pipe(
+              () => model.schema,
+              JSON.parse,
+              (schema) =>
+                pipe(
+                  () => schema,
+                  updateObject((key, value) =>
+                    pipe(
+                      () => value,
+                      when(
+                        eq(() => key, "$ref"),
+                        pipe(
+                          callProp("split", "/"),
+                          last,
+                          prepend(`#/${refPrefix}/`)
+                        )
+                      )
+                    )()
+                  )
+                )()
+            )()
+          )
+        ),
       {}
-    ),
-  ])();
+    )
+  )();
 
 // openapi v3
 const buildSecuritySchemes = ({ authorizers }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     () => authorizers,
     reduce(
       (acc, { name, token, authType, id, ...other }) =>
-        pipe([
+        pipe(
           () => other,
           omitIfEmpty([
             "authorizerCredentials",
@@ -504,14 +510,11 @@ const buildSecuritySchemes = ({ authorizers }) =>
                 ...props,
               },
             },
-          }),
-        ])(),
+          })
+        )(),
       {}
-    ),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    )
+  )();
 
 // const generateSwagger2Schema =
 //   ({ name, description }) =>
@@ -540,21 +543,21 @@ const buildSecuritySchemes = ({ authorizers }) =>
 const generateOpenApi2Schema =
   ({ name, description }) =>
   ({ resources, models, authorizers }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(resources);
         assert(models);
         assert(name);
       }),
-      () => ({
+      all({
         openapi: "3.0.1",
-        info: {
+        info: () => ({
           description,
           title: name,
           version: "1",
-        },
-        paths: buildOpenApiPath({ resources, authorizers }),
-        components: {
+        }),
+        paths: pipe(() => ({ resources, authorizers }), buildOpenApiPath),
+        components: () => ({
           securitySchemes: buildSecuritySchemes({
             authorizers,
           }),
@@ -562,28 +565,25 @@ const generateOpenApi2Schema =
             models,
             refPrefix: "components/schemas",
           }),
-        },
+        }),
       }),
-      omitIfEmpty(["components.securitySchemes"]),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      omitIfEmpty(["components.securitySchemes"])
+    )();
 
 const fetchRestApiChilds =
   ({ endpoint }) =>
   ({ restApiId }) =>
-    pipe([
+    pipe(
       () => ({ restApiId }),
-      fork({
-        resources: pipe([
+      all({
+        resources: pipe(
           endpoint().getResources,
           get("items"),
           callProp("sort", (a, b) => a.path.localeCompare(b.path)),
           map(
             assign({
               methods: ({ id: resourceId }) =>
-                pipe([
+                pipe(
                   () => [
                     "ANY",
                     "GET",
@@ -595,41 +595,41 @@ const fetchRestApiChilds =
                   ],
                   map((httpMethod) =>
                     tryCatch(
-                      pipe([
+                      pipe(
                         () => ({
                           restApiId,
                           resourceId,
                           httpMethod,
                         }),
-                        endpoint().getMethod,
-                      ]),
+                        endpoint().getMethod
+                      ),
                       throwIfNotAwsError("NotFoundException")
                     )()
                   ),
-                  filter(not(isEmpty)),
+                  filterOut(isEmpty),
                   callProp("sort", (a, b) =>
                     a.httpMethod.localeCompare(b.httpMethod)
-                  ),
-                ])(),
+                  )
+                )(),
             })
-          ),
-        ]),
-        models: pipe([
+          )
+        ),
+        models: pipe(
           endpoint().getModels,
           get("items"),
-          callProp("sort", (a, b) => a.name.localeCompare(b.name)),
-        ]),
-        authorizers: pipe([endpoint().getAuthorizers, get("items")]),
-      }),
-    ])();
+          callProp("sort", (a, b) => a.name.localeCompare(b.name))
+        ),
+        authorizers: pipe(endpoint().getAuthorizers, get("items")),
+      })
+    )();
 
-const isPrivateApi = pipe([
+const isPrivateApi = pipe(
   get("endpointConfiguration.types"),
-  find(includes("PRIVATE")),
-]);
+  find(includes("PRIVATE"))
+);
 
 const setPrivatePolicyDefault = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap(({ endpointConfiguration }) => {
       assert(endpoint);
       assert(config);
@@ -638,7 +638,7 @@ const setPrivatePolicyDefault = ({ endpoint, config, live }) =>
     }),
     when(
       isPrivateApi,
-      pipe([
+      pipe(
         () => ({
           id: live.id,
           policy: {
@@ -657,53 +657,43 @@ const setPrivatePolicyDefault = ({ endpoint, config, live }) =>
             ],
           },
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         filterPayloadRestApiPolicy,
-        tap((params) => {
-          assert(true);
-        }),
-        endpoint().updateRestApi,
-        tap((params) => {
-          assert(true);
-        }),
-      ])
-    ),
-  ]);
+
+        endpoint().updateRestApi
+      )
+    )
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
     assignArnV2({ config }),
     assignUrl({ config }),
     assignEndpoint({ config }),
     assign({
       deployments: ({ id: restApiId }) =>
-        pipe([
+        pipe(
           () => ({ restApiId }),
           endpoint().getDeployments,
           get("items"),
           tap((deployments) => {
             logger.debug(`restApi #deployments ${size(deployments)}`);
-          }),
-        ])(),
+          })
+        )(),
       schema: ({ id: restApiId, name, description }) =>
-        pipe([
+        pipe(
           () => ({ restApiId }),
           fetchRestApiChilds({ endpoint }),
-          generateOpenApi2Schema({ name, description }),
-        ])(),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+          generateOpenApi2Schema({ name, description })
+        )(),
+    })
+  );
 
 const putRestApi =
   ({ endpoint, payload }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(id);
       }),
@@ -714,15 +704,15 @@ const putRestApi =
       }),
       JSON.stringify,
       (body) => ({ body, restApiId: id, mode: "overwrite" }),
-      endpoint().putRestApi,
-    ])();
+      endpoint().putRestApi
+    )();
 
 const createVpcEndpoints = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     get("endpointConfiguration.vpcEndpointIds"),
     unless(
       isEmpty,
-      pipe([
+      pipe(
         map((value) => ({
           op: "add",
           path: "/endpointConfiguration/vpcEndpointIds",
@@ -732,20 +722,20 @@ const createVpcEndpoints = ({ endpoint, live }) =>
           restApiId: live.id,
           patchOperations,
         }),
-        endpoint().updateRestApi,
-      ])
-    ),
-  ]);
+        endpoint().updateRestApi
+      )
+    )
+  );
 
 const createDeployment = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     () => live,
     ({ id }) => ({ restApiId: id }),
-    endpoint().createDeployment,
-  ]);
+    endpoint().createDeployment
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.RestApi = ({ compare }) => ({
+export const RestApi = ({ compare }) => ({
   type: "RestApi",
   package: "api-gateway",
   client: "APIGateway",
@@ -768,11 +758,12 @@ exports.RestApi = ({ compare }) => ({
   propertiesDefault: {
     disableExecuteApiEndpoint: false,
     endpointConfiguration: {
+      ipAddressType: "ipv4",
       ipv6: false,
     },
   },
   compare: compare({
-    filterTarget: () => pipe([omit(["deployment"])]),
+    filterTarget: () => pipe(omit(["deployment"])),
   }),
   ignoreErrorCodes,
   getById: {
@@ -787,12 +778,12 @@ exports.RestApi = ({ compare }) => ({
     noSortKey: true,
   },
   create: {
-    filterPayload: pipe([omit(["schemaFile", "schema", "deployment"])]),
+    filterPayload: pipe(omit(["schemaFile", "schema", "deployment"])),
     method: "createRestApi",
     postCreate:
       ({ endpoint, config, payload }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(live.id);
           }),
@@ -803,50 +794,50 @@ exports.RestApi = ({ compare }) => ({
           () => payload,
           createVpcEndpoints({ endpoint, live }),
           () => payload,
-          createDeployment({ endpoint, live }),
-        ])(),
+          createDeployment({ endpoint, live })
+        )(),
   },
   update: {
     postUpdate:
       ({ endpoint, name, payload, diff, programOptions }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(endpoint);
             assert(live.id);
           }),
           () => diff,
           when(
-            or([
+            or(
               get("liveDiff.updated.schema"),
               get("liveDiff.added.schema"),
-              get("liveDiff.deleted.schema"),
-            ]),
-            pipe([
+              get("liveDiff.deleted.schema")
+            ),
+            pipe(
               //TODO
               () => ({ restApiId: live.id, ...payload.deployment }),
               tap(() => {
                 logger.info(`createDeployment ${name}`);
               }),
-              endpoint().createDeployment,
-            ])
-          ),
-        ])(),
+              endpoint().createDeployment
+            )
+          )
+        )(),
     method: "updateRestApi",
     filterParams: ({ payload, live, diff, endpoint }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff, endpoint }),
-        fork({
-          other: pipe([
+        all({
+          other: pipe(
             diffToPatch, //
-            filter(not(pipe([get("path"), isIn(["/schema"])]))),
-          ]),
+            filterOut(pipe(get("path"), isIn(["/schema"])))
+          ),
         }),
         ({ other }) => ({
           restApiId: live.id,
           patchOperations: [...other],
-        }),
-      ])(),
+        })
+      )(),
   },
   destroy: {
     method: "deleteRestApi",
@@ -855,60 +846,57 @@ exports.RestApi = ({ compare }) => ({
   filterLive:
     ({ providerConfig, lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(providerConfig);
         }),
         () => live,
         assign({
-          schema: pipe([
+          schema: pipe(
             get("schema"),
             when(
               get("components"),
               assign({
-                components: pipe([
+                components: pipe(
                   get("components"),
                   when(
                     get("securitySchemes"),
                     assign({
-                      securitySchemes: pipe([
+                      securitySchemes: pipe(
                         get("securitySchemes"),
                         map(
                           assign({
-                            ["x-amazon-apigateway-authorizer"]: pipe([
+                            ["x-amazon-apigateway-authorizer"]: pipe(
                               get("x-amazon-apigateway-authorizer"),
-                              tap((params) => {
-                                assert(true);
-                              }),
 
                               when(
                                 get("authorizerCredentials"),
                                 assign({
-                                  authorizerCredentials: pipe([
+                                  authorizerCredentials: pipe(
                                     get("authorizerCredentials"),
                                     replaceAccountAndRegion({
                                       providerConfig,
                                       lives,
-                                    }),
-                                  ]),
+                                    })
+                                  ),
                                 })
                               ),
                               when(
                                 get("authorizerUri"),
                                 assign({
-                                  authorizerUri: pipe([
+                                  authorizerUri: pipe(
                                     get("authorizerUri"),
                                     replaceAccountAndRegion({
                                       providerConfig,
                                       lives,
-                                    }),
-                                  ]),
+                                    })
+                                  ),
                                 })
                               ),
                               when(
                                 get("providerARNs"),
                                 assign({
-                                  providerARNs: pipe([
+                                  providerARNs: pipe(
                                     get("providerARNs"),
                                     map(
                                       replaceWithName({
@@ -919,162 +907,162 @@ exports.RestApi = ({ compare }) => ({
                                         providerConfig,
                                         lives,
                                       })
-                                    ),
-                                  ]),
+                                    )
+                                  ),
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
-                        ),
-                      ]),
+                        )
+                      ),
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
             ),
             assign({
-              paths: pipe([
+              paths: pipe(
                 get("paths"),
                 map(
-                  pipe([
+                  pipe(
                     map(
-                      pipe([
+                      pipe(
                         when(
                           get("x-amazon-apigateway-integration"),
                           assign({
-                            "x-amazon-apigateway-integration": pipe([
+                            "x-amazon-apigateway-integration": pipe(
                               get("x-amazon-apigateway-integration"),
                               when(
                                 get("requestTemplates"),
                                 assign({
-                                  requestTemplates: pipe([
+                                  requestTemplates: pipe(
                                     get("requestTemplates"),
                                     map(
                                       replaceAccountAndRegion({
                                         providerConfig,
                                         lives,
                                       })
-                                    ),
-                                  ]),
+                                    )
+                                  ),
                                 })
                               ),
                               when(
                                 get("credentials"),
                                 assign({
-                                  credentials: pipe([
+                                  credentials: pipe(
                                     get("credentials"),
                                     replaceAccountAndRegion({
                                       providerConfig,
                                       lives,
-                                    }),
-                                  ]),
+                                    })
+                                  ),
                                 })
                               ),
                               when(
                                 get("uri"),
                                 assign({
-                                  uri: pipe([
+                                  uri: pipe(
                                     get("uri"),
                                     replaceAccountAndRegion({
                                       providerConfig,
                                       lives,
-                                    }),
-                                  ]),
+                                    })
+                                  ),
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
-                        ),
-                      ])
-                    ),
-                  ])
-                ),
-              ]),
-            }),
-          ]),
-          deployment: pipe([
+                        )
+                      )
+                    )
+                  )
+                )
+              ),
+            })
+          ),
+          deployment: pipe(
             () => live,
             get("deployments"),
             first,
             get("id"),
             (deploymentId) =>
-              pipe([
+              pipe(
                 () => lives,
                 find(
-                  and([
+                  and(
                     eq(get("groupType"), "APIGateway::Stage"),
-                    or([
+                    or(
                       eq(get("live.deploymentId"), deploymentId),
-                      eq(get("live.canarySettings.deploymentId"), deploymentId),
-                    ]),
-                  ])
+                      eq(get("live.canarySettings.deploymentId"), deploymentId)
+                    )
+                  )
                 ),
-                get("live.stageName"),
-              ])(),
-            (stageName) => ({
-              stageName,
-            }),
-          ]),
-        }),
-      ])(),
+                get("live.stageName")
+              )(),
+            objOf("stageName")
+          ),
+        })
+      )(),
   dependencies: {
     roles: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("schema.paths"),
-          flattenObject({ filterKey: (key) => key === "credentials" }),
+          flattenObject({ filterKey: eq("credentials") }),
           map(
-            pipe([
+            pipe(
               lives.getById({
                 type: "Role",
                 group: "IAM",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
+              get("id")
+            )
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     vpcEndpoints: {
       type: "VpcEndpoint",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("endpointConfiguration.vpcEndpointIds")]),
+        pipe(get("endpointConfiguration.vpcEndpointIds")),
     },
     userPools: {
       type: "UserPool",
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("schema.components.securitySchemes"),
-          map(pipe([get("x-amazon-apigateway-authorizer.providerARNs")])),
+          map(pipe(get("x-amazon-apigateway-authorizer.providerARNs"))),
           values,
           flatten,
           map((Arn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "UserPool",
                 group: "CognitoIdentityServiceProvider",
                 providerName: config.providerName,
               }),
               find(eq(get("live.Arn"), Arn)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -1082,25 +1070,25 @@ exports.RestApi = ({ compare }) => ({
     dependencies: { vpcEndpoints },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         name,
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       }),
       assign({
-        description: pipe([get("schema.info.description")]),
+        description: pipe(get("schema.info.description")),
       }),
       when(
         () => vpcEndpoints,
         defaultsDeep({
           endpointConfiguration: {
-            vpcEndpointIds: pipe([
+            vpcEndpointIds: pipe(
               () => vpcEndpoints,
-              map((vpcEndpoint) => getField(vpcEndpoint, "VpcEndpointId")),
-            ])(),
+              map((vpcEndpoint) => getField(vpcEndpoint, "VpcEndpointId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

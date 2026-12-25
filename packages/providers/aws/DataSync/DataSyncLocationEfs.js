@@ -1,38 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq } = require("rubico");
-const { defaultsDeep, when, find, identity, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, findEfsFromLocation, assignTags } = require("./DataSyncCommon");
+import { Tagger, findEfsFromLocation, assignTags } from "./DataSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("LocationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LocationArn }) => {
     assert(LocationArn);
   }),
-  pick(["LocationArn"]),
-]);
+  pick(["LocationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-exports.DataSyncLocationEfs = () => ({
+export const DataSyncLocationEfs = () => ({
   type: "LocationEfs",
   package: "datasync",
   client: "DataSync",
@@ -49,44 +60,44 @@ exports.DataSyncLocationEfs = () => ({
     "AgentArns",
   ],
   inferName: ({ dependenciesSpec: { efsFileSystem } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(efsFileSystem);
       }),
-      () => `${efsFileSystem}`,
-    ]),
+      () => `${efsFileSystem}`
+    ),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       findEfsFromLocation({ lives, config }),
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LocationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidRequestException"],
   dependencies: {
     agents: {
       type: "Agent",
       group: "DataSync",
       list: true,
-      dependencyIds: () => pipe([get("AgentArns")]),
+      dependencyIds: () => pipe(get("AgentArns")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: () => pipe([get("FileSystemAccessRoleArn")]),
+      dependencyId: () => pipe(get("FileSystemAccessRoleArn")),
     },
     efsAccessPoint: {
       type: "AccessPoint",
       group: "EFS",
-      dependencyId: ({ lives, config }) => pipe([get("AccessPointArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("AccessPointArn")),
     },
     efsMountTarget: {
       type: "MountTarget",
@@ -98,40 +109,38 @@ exports.DataSyncLocationEfs = () => ({
       group: "EFS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           findEfsFromLocation({ lives, config }),
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     subnet: {
       type: "Subnet",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Ec2Config.SubnetArn"),
-          (subnetArn) =>
-            pipe([
-              lives.getByType({
-                type: "Subnet",
-                group: "EC2",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.Arn"), subnetArn)),
-            ])(),
-        ]),
+        pipe(get("Ec2Config.SubnetArn"), (subnetArn) =>
+          pipe(
+            lives.getByType({
+              type: "Subnet",
+              group: "EC2",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.Arn"), subnetArn))
+          )()
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Ec2Config.SecurityGroupArns"),
           map((securityGroupArn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "SecurityGroup",
                 group: "EC2",
@@ -141,10 +150,10 @@ exports.DataSyncLocationEfs = () => ({
               get("id"),
               tap((id) => {
                 assert(id);
-              }),
-            ])()
-          ),
-        ]),
+              })
+            )()
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#describeLocationEfs-property
@@ -156,28 +165,26 @@ exports.DataSyncLocationEfs = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#listLocations-property
   getList: {
     enhanceParams: () =>
-      pipe([
-        () => ({
-          Filters: [
-            { Name: "LocationType", Operator: "Equals", Values: ["EFS"] },
-          ],
-        }),
-      ]),
+      pipe(() => ({
+        Filters: [
+          { Name: "LocationType", Operator: "Equals", Values: ["EFS"] },
+        ],
+      })),
     method: "listLocations",
     getParam: "Locations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createLocationEfs-property
   create: {
     method: "createLocationEfs",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     shouldRetryOnExceptionMessages: ["No available mount targets for"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#updateLocationEfs-property
   update: {
     method: "updateLocationEfs",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#deleteLocationEfs-property
   destroy: {
@@ -185,10 +192,12 @@ exports.DataSyncLocationEfs = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -203,7 +212,7 @@ exports.DataSyncLocationEfs = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(efsFileSystem);
         assert(subnet);
@@ -214,10 +223,10 @@ exports.DataSyncLocationEfs = () => ({
         EfsFilesystemArn: getField(efsFileSystem, "FileSystemArn"),
         Ec2Config: {
           SubnetArn: getField(subnet, "Arn"),
-          SecurityGroupArns: pipe([
+          SecurityGroupArns: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "Arn")),
-          ])(),
+            map((sg) => getField(sg, "Arn"))
+          )(),
         },
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
@@ -234,12 +243,12 @@ exports.DataSyncLocationEfs = () => ({
       when(
         () => agents,
         defaultsDeep({
-          AgentArns: pipe([
+          AgentArns: pipe(
             () => agents,
             // TODO
-            map((agent) => getField(agent, "Arn")),
-          ])(),
+            map((agent) => getField(agent, "Arn"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

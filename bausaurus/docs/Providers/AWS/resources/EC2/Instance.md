@@ -33,13 +33,13 @@ exports.createResources = () => [
 
 ### Examples
 
-- [one ec2](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instanceec2-simple/)
-- [ec2 with elastic ip address, key pair](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instanceec2)
-- [attached an EBS volume](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instancevolume)
+- [one ec2](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Instance/ec2-simple)
+- [ec2 with elastic ip address, key pair](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Instance/ec2)
+- [attached an EBS volume](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/volume)
 - [example with IAM](https://github.com/grucloud/grucloud/blob/main/examples/aws/IAM/iam)
-- [full example](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instanceec2-vpc)
-- [EC2 based launch template](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/InstancelaunchTemplate)
-- [EC2 based launch template](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/InstancelaunchTemplate-sg)
+- [full example](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Instance/ec2-vpc)
+- [EC2 based launch template](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/LaunchTemplate/launchTemplate-simple)
+- [EC2 based launch template](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/LaunchTemplate/launchTemplate-sg)
 
 ### Properties
 

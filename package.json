@@ -5,6 +5,18 @@
   "private": true,
   "homepage": "https://www.grucloud.com",
   "scripts": {
+    "format": "prettier --write",
+    "format:check": "prettier --check",
+    "lint": "eslint packages scripts",
+    "release:version": "node scripts/version.mjs",
+    "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
+    "release:libs": "pnpm --filter './packages/libs/*' -r publish --access public",
+    "test:scripts": "node --test 'scripts/*.test.mjs'",
+    "test": "pnpm run test:scripts && pnpm --filter './packages/libs/*' --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test && pnpm run test:offline",
+    "test:offline": "pnpm --filter @grucloud/core --filter @grucloud/provider-aws --filter @grucloud/provider-google --filter @grucloud/provider-azure --filter @grucloud/provider-k8s --filter @grucloud/aws-nuke -r --no-bail --no-sort run test:offline",
+    "ci:install": "pnpm --filter . --filter './packages/libs/*...' --filter @grucloud/core... --filter @grucloud/provider-mock... --filter @grucloud/provider-k8s... --filter @grucloud/provider-aws... --filter @grucloud/provider-google... --filter @grucloud/provider-azure... --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code,gc-aws-nuke}...' install --frozen-lockfile --ignore-scripts",
+    "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",
+    "tree": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run tree --noOpen",
     "cpd": "jscpd -i resource.js -i hook.js -i 'packages/core/template/**' -i '**/node_modules/**'  -r console --format 'javascript,typescript' ./packages/core ./packages/providers",
     "cpd:core": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/core",
     "cpd:aws": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/providers/aws",
@@ -22,16 +34,16 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "devDependencies": {
+    "eslint": "10.17.0",
+    "eslint-plugin-riocuru": "0.58.0",
+    "eslint-scope": "7.2.2",
+    "espree": "9.6.1",
     "jscpd": "3.5.4",
-    "lerna": "10.1.3",
-    "prettier": "2.8.8"
+    "prettier": "2.8.8",
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/grucloud/grucloud"
-  },
-  "np": {
-    "yarn": false,
-    "branch": "main"
   }
 }

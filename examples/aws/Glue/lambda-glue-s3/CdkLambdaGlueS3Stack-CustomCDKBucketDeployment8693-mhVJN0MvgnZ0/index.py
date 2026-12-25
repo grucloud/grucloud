@@ -107,7 +107,7 @@ def handler(event, context):
         # if we are updating without retention and the destination changed, delete first
         if request_type == "Update" and not retain_on_delete and old_s3_dest != s3_dest:
             if not old_s3_dest:
-                logger.warn("cannot delete old resource without old resource properties")
+                logger.warning("cannot delete old resource without old resource properties")
                 return
 
             aws_command("s3", "rm", old_s3_dest, "--recursive")

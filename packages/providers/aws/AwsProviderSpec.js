@@ -1,32 +1,35 @@
-const {
-  pipe,
-  tap,
-  flatMap,
-  filter,
-  eq,
-  get,
-  map,
-  switchCase,
-  assign,
-  tryCatch,
-} = require("rubico");
-const {
-  find,
-  includes,
+import {
   append,
+  assign,
   callProp,
-  unless,
+  eq,
+  filter,
+  filterOut,
+  find,
+  first,
+  flatMap,
+  get,
+  identity,
+  includes,
   isEmpty,
   isIn,
-  filterOut,
-  identity,
-  first,
   last,
+  map,
+  pipe,
   prepend,
+  switchCase,
+  tap,
+  tryCatch,
   uniq,
-} = require("rubico/x");
+  unless,
+  applyTo,
+} from "riocuru";
 
-const assert = require("assert");
+import assert from "node:assert";
+import { createRequire } from "node:module";
+
+// The groups and their AWS SDK clients are loaded on demand.
+const require = createRequire(import.meta.url);
 const AwsServicesAvailability = require("./AwsServicesAvailability.json");
 
 const defaultExcludes = [
@@ -34,19 +37,16 @@ const defaultExcludes = [
   "AppIntegrations",
   "ApplicationInsights",
   "Appflow",
-  "AppMesh",
   "AppStream",
   "Aps",
   "AuditManager",
   "Batch",
   "CloudHSMV2",
   "CodeCatalyst",
-  "CodeGuruReviewer",
   "ControlTower",
   "Comprehend",
   "Connect",
   "DataBrew",
-  "DataPipeline",
   "DataSync",
   "DAX",
   "Detective",
@@ -60,7 +60,6 @@ const defaultExcludes = [
   "EMR",
   "EMRContainers",
   "EMRServerless",
-  "Evidently",
   "Fis",
   "FMS",
   "Glue",
@@ -100,8 +99,6 @@ const defaultExcludes = [
   "OpenSearch",
   "OpenSearchServerless",
   "OSIS",
-  "Pinpoint",
-  "QLDB",
   "QuickSight",
   "Rbin",
   "ResourceExplorer2",
@@ -124,7 +121,6 @@ const defaultExcludes = [
   "SSMIncidents",
   "StorageGateway",
   "Synthetics",
-  "TimestreamWrite",
   "Transfer",
   "VpcLattice",
   "WorkSpaces",
@@ -143,7 +139,6 @@ const GROUPS = [
   ["APIGateway", "apigateway", "api-gateway"],
   ["ApiGatewayV2", "apigatewayv2"],
   ["AppConfig", "appconfig"],
-  ["AppMesh", "appmesh", "app-mesh"],
   ["AppRunner", "apprunner"],
   [
     "ApplicationAutoScaling",
@@ -169,12 +164,9 @@ const GROUPS = [
   ["CodeCommit", "codecommit"],
   ["CodeDeploy", "codedeploy"],
   ["CodePipeline", "codepipeline"],
-  ["CodeGuruReviewer", "codeguru-reviewer"],
-  ["CodeStar", "codestar"],
   ["CodeStarConnections", "codestar-connections"],
   ["CodeStarNotifications", "codestar-notifications"],
   ["Config", "config", "config-service"],
-  ["Cloud9", "cloud9"],
   ["CloudFront", "cloudfront"],
   ["CloudFormation", "cloudformation"],
   ["CloudHSMV2", "cloudhsmv2", "cloudhsm-v2"],
@@ -192,7 +184,6 @@ const GROUPS = [
   ["Comprehend", "comprehend"],
   ["ControlTower", "controltower"],
   ["CostExplorer", "costexplorer", "cost-explorer"],
-  ["CUR", "cur", "cost-and-usage-report-service"],
   ["DataSync", "datasync"],
   ["DAX", "dax"],
   ["DataBrew", "databrew"],
@@ -215,7 +206,6 @@ const GROUPS = [
   ["EMRContainers", "emr-containers"],
   ["EMRServerless", "emr-serverless"],
   ["ElasticLoadBalancingV2", "elb", "elastic-load-balancing-v2"],
-  ["Evidently", "evidently"],
   ["EventBridge", "eventbridge"],
   ["Firehose", "firehose"],
   ["Fis", "fis"],
@@ -237,7 +227,7 @@ const GROUPS = [
   ["Kendra", "kendra"],
   ["Keyspaces", "keyspaces"],
   ["Kinesis", "kinesis"],
-  ["KinesisAnalyticsV2", "kinesisanalytics", "kinesis-analytics"],
+  ["KinesisAnalyticsV2", "kinesisanalytics", "kinesis-analytics-v2"],
   ["KinesisVideo", "kinesisvideo", "kinesis-video"],
   ["KMS", "kms"],
   ["LakeFormation", "lakeformation"],
@@ -265,8 +255,6 @@ const GROUPS = [
   ["Organisations", "organizations"],
   ["OSIS", "osis"],
   ["Pipes", "pipes"],
-  ["Pinpoint", "pinpoint"],
-  ["QLDB", "qldb"],
   ["QuickSight", "quicksight"],
   ["RAM", "ram"],
   ["Rbin", "rbin"],
@@ -294,7 +282,7 @@ const GROUPS = [
   ["SecurityHub", "securityhub"],
   ["ServiceDiscovery", "servicediscovery"],
   ["ServiceQuotas", "service-quotas"],
-  ["SESV2", "ses"],
+  ["SESV2", "ses", "sesv2"],
   ["ServiceCatalog", "servicecatalog", "service-catalog"],
   ["Signer", "signer"],
   ["Shield", "shield"],
@@ -307,7 +295,6 @@ const GROUPS = [
   ["SSMIncidents", "ssm-incidents"],
   ["StorageGateway", "storagegateway", "storage-gateway"],
   ["Synthetics", "synthetics"],
-  ["TimestreamWrite", "timestream-write"],
   ["Transfer", "transfer"],
   ["VpcLattice", "vpc-lattice"],
   ["WAFv2", "waf", "wafv2"],
@@ -315,7 +302,7 @@ const GROUPS = [
   ["WorkSpacesWeb", "workspaces-web"],
   ["XRay", "xray"],
 ];
-exports.GROUPS = GROUPS;
+export { GROUPS };
 
 // TODO open an AWS ticket support
 const mapRegionService = {
@@ -340,70 +327,58 @@ const GROUPS_GLOBAL = [
 ];
 
 const appendMissingServices = ({ region }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(region);
     }),
     unless(
       () => isEmpty(mapRegionService[region]),
       append(mapRegionService[region])
-    ),
-  ]);
+    )
+  );
 
 const findServicesPerRegion = ({ region = "us-east-1" }) =>
-  pipe([
-    tap(() => {
-      //assert(region);
-    }),
+  pipe(
     () => AwsServicesAvailability,
     find(eq(get("region"), region)),
     get("services"),
     tap((services) => {
       assert(services, `no service for region '${region}'`);
-    }),
-  ])();
+    })
+  )();
 
 const doExcludeGroups = ({
   config: { includeGroups = [], includeAllResources, excludeGroups = [] },
 }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    switchCase([
+  pipe(
+    switchCase(
       () => includeAllResources,
       identity,
       () => isEmpty(includeGroups),
       filterOut(isIn(defaultExcludes)),
-      filter(isIn([...defaultIncludes, ...includeGroups])),
-    ]),
-    filterOut(isIn(excludeGroups)),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+      filter(isIn([...defaultIncludes, ...includeGroups]))
+    ),
+    filterOut(isIn(excludeGroups))
+  );
 
 const excludeResources = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     filterOut(
-      pipe([
+      pipe(
         get("groupType"),
         tap((groupType) => {
           assert(groupType);
         }),
-        isIn(config.excludeResources),
-      ])
-    ),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+        isIn(config.excludeResources)
+      )
+    )
+  );
 
-exports.fnSpecs = (config) =>
-  pipe([
+export const fnSpecs = (config) =>
+  pipe(
     tap(() => {
       assert(config);
       //assert(config.region);
@@ -411,34 +386,30 @@ exports.fnSpecs = (config) =>
     () => config,
     findServicesPerRegion,
     (servicesPerRegion) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(servicesPerRegion);
         }),
         () => GROUPS,
         filter(([group, client]) =>
-          pipe([() => servicesPerRegion, includes(client)])()
+          pipe(() => servicesPerRegion, includes(client))()
         ),
         map(([group]) => group),
         append(GROUPS_MISSING),
         unless(() => config.noGlobalEndpoint, append(GROUPS_GLOBAL)),
         appendMissingServices(config),
-        tap((params) => {
-          assert(true);
-        }),
+
         doExcludeGroups({ config }),
-        tap((params) => {
-          assert(true);
-        }),
+
         uniq,
         callProp("sort", (a, b) => a.localeCompare(b)),
-        flatMap(pipe([(group) => require(`./${group}`), (fn) => fn()])),
-        tap((params) => {
-          assert(true);
-        }),
+        flatMap(
+          pipe((group) => require(`./${group}/index.js`).default, applyTo())
+        ),
+
         filterOut(isEmpty),
         filter(({ group }) =>
-          pipe([
+          pipe(
             () => GROUPS,
             find(eq(first, group)),
             last,
@@ -446,24 +417,22 @@ exports.fnSpecs = (config) =>
               assert(packageName, `no packageName for ${group}`);
             }),
             prepend("@aws-sdk/client-"),
-            tryCatch(require, (error) => false),
-          ])()
+            tryCatch(require, (error) => false)
+          )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         map(
           assign({
             groupType: ({ type, group }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(type);
                   assert(group);
                 }),
-                () => `${group}::${type}`,
-              ])(),
+                () => `${group}::${type}`
+              )(),
           })
         ),
-        excludeResources({ config }),
-      ])(),
-  ])();
+        excludeResources({ config })
+      )()
+  )();

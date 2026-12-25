@@ -1,1 +1,1 @@
-module.exports = require("./DeviceFarmSpec");
+export { default } from "./DeviceFarmSpec.js";

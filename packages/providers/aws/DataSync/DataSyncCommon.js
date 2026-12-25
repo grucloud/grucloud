@@ -1,10 +1,22 @@
-const assert = require("assert");
-const { pipe, tap, eq, get, tryCatch, assign } = require("rubico");
-const { callProp, find, first, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  objOf,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,36 +24,36 @@ exports.Tagger = createTagger({
   UnTagsKey: "Keys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceArn) => ({ ResourceArn }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
 const findS3FromLocationUri = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("LocationUri"),
     callProp("replace", "s3://", ""),
     callProp("split", "/"),
     first,
     tap((bucketName) => {
       assert(bucketName);
-    }),
-  ]);
+    })
+  );
 
-exports.findS3FromLocationUri = findS3FromLocationUri;
+export { findS3FromLocationUri };
 
 const findEfsFromLocation = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("LocationUri"),
     tap((LocationUri) => {
       assert(LocationUri);
@@ -53,20 +65,20 @@ const findEfsFromLocation = ({ lives, config }) =>
       assert(fsId);
     }),
     (fsId) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "FileSystem",
           group: "EFS",
           providerName: config.providerName,
         }),
-        find(eq(get("live.FileSystemId"), fsId)),
-      ])(),
-  ]);
+        find(eq(get("live.FileSystemId"), fsId))
+      )()
+  );
 
-exports.findEfsFromLocation = findEfsFromLocation;
+export { findEfsFromLocation };
 
 const findFsxFromLocation = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("LocationUri"),
     tap((LocationUri) => {
       assert(LocationUri);
@@ -80,15 +92,15 @@ const findFsxFromLocation = ({ lives, config }) =>
       assert(fsId);
     }),
     (fsId) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "FileSystem",
           group: "FSx",
           providerName: config.providerName,
         }),
         find(eq(get("live.FileSystemId"), fsId)),
-        when(isEmpty, () => ({ name: fsId, id: fsId })),
-      ])(),
-  ]);
+        when(isEmpty, () => ({ name: fsId, id: fsId }))
+      )()
+  );
 
-exports.findFsxFromLocation = findFsxFromLocation;
+export { findFsxFromLocation };

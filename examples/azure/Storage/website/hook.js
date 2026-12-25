@@ -1,10 +1,10 @@
-const assert = require("assert");
-const Axios = require("axios");
-const { pipe, tap, get, eq } = require("rubico");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { eq, get, pipe, tap } from "riocuru";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-module.exports = ({ provider }) => {
-  const axios = Axios.create({
+const hook = ({ provider }) => {
+  const client = HttpClient({
     timeout: 15e3,
   });
   return {
@@ -23,14 +23,14 @@ module.exports = ({ provider }) => {
           command: async ({ url }) =>
             retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: eq(get("error.response.status"), 404),
-              isExpectedResult: pipe([
+              isExpectedResult: pipe(
                 tap(({ headers }) => {
                   assert.equal(headers["content-type"], `text/html`);
                 }),
-                eq(get("status"), 200),
-              ]),
+                eq(get("status"), 200)
+              ),
               config: { retryCount: 20, retryDelay: 5e3 },
             }),
         },
@@ -50,3 +50,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

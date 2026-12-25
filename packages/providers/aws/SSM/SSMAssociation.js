@@ -1,60 +1,71 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, tryCatch } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("AssociationId");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AssociationId"]),
   tap(({ AssociationId }) => {
     assert(AssociationId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
       Tags: tryCatch(
-        pipe([
-          ({ AssociationId }) => ({
-            ResourceId: AssociationId,
+        pipe(
+          all({
+            ResourceId: get("AssociationId"),
             ResourceType: "Association",
           }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(error);
             }),
-            () => [],
-          ])()
+            () => []
+          )()
       ),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMAssociation = () => ({
+export const SSMAssociation = () => ({
   type: "Association",
   package: "ssm",
   client: "SSM",
   findName: () => get("AssociationName"),
   findId: () =>
-    pipe([
+    pipe(
       get("AssociationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("AssociationName"),
   propertiesDefault: { RegistrationLimit: 1 },
   omitProperties: [
@@ -74,7 +85,7 @@ exports.SSMAssociation = () => ({
       group: "CloudWatch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AlarmConfiguration.Alarms"),
           pluck("Name"),
           map(
@@ -83,8 +94,8 @@ exports.SSMAssociation = () => ({
               group: "CloudWatch",
               providerName: config.providerName,
             })
-          ),
-        ]),
+          )
+        ),
     },
     document: {
       type: "Document",
@@ -107,7 +118,7 @@ exports.SSMAssociation = () => ({
   getList: {
     method: "listAssociations",
     getParam: "Associations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   create: {
     method: "createAssociation",
@@ -115,11 +126,13 @@ exports.SSMAssociation = () => ({
   },
   destroy: { method: "deleteAssociation", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "Association" })]),
+      additionalParams: pipe(() => ({ ResourceType: "Association" })),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -127,14 +140,11 @@ exports.SSMAssociation = () => ({
     dependencies: { document },
     config,
   }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
-      when(() => document, assign({ Name: () => getField(document, "Arn") })),
-    ])(),
+      when(() => document, assign({ Name: () => getField(document, "Arn") }))
+    )(),
 });

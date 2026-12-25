@@ -1,35 +1,34 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import { defaultsDeep, get, map, omit, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./Route53RecoveryReadinessCommon");
+import { Tagger } from "./Route53RecoveryReadinessCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["RecoveryGroupName"]),
   tap(({ RecoveryGroupName }) => {
     assert(RecoveryGroupName);
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("RecoveryGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-exports.Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
+export const Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
   type: "RecoveryGroup",
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",
   region: "us-west-2",
   inferName: () => get("RecoveryGroupName"),
-  findName: () => pipe([get("RecoveryGroupName")]),
-  findId: () => pipe([get("RecoveryGroupArn")]),
+  findName: () => pipe(get("RecoveryGroupName")),
+  findId: () => pipe(get("RecoveryGroupArn")),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     cells: {
@@ -54,26 +53,27 @@ exports.Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
   create: {
     method: "createRecoveryGroup",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#updateRecoveryGroup-property
   update: {
     method: "updateRecoveryGroup",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#deleteRecoveryGroup-property
   destroy: { method: "deleteRecoveryGroup", pickId },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([({ name }) => ({ RecoveryGroupName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ RecoveryGroupName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -81,11 +81,14 @@ exports.Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
     dependencies: { cells },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-        Cells: pipe([() => cells, map((cell) => getField(cell, "CellArn"))])(),
-      }),
-    ])(),
+        Cells: pipe(
+          () => cells,
+          map((cell) => getField(cell, "CellArn"))
+        )(),
+      })
+    )(),
 });

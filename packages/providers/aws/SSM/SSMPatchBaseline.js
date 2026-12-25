@@ -1,49 +1,46 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  omit,
+import assert from "node:assert";
+import {
   assign,
-  switchCase,
-  or,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
   callProp,
-  identity,
-  last,
-  unless,
+  defaultsDeep,
+  eq,
   first,
+  get,
+  identity,
   isEmpty,
-} = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+  last,
+  omit,
+  or,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("BaselineId");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["BaselineId"]),
   tap(({ BaselineId }) => {
     assert(BaselineId);
-  }),
-]);
+  })
+);
 
-const managedByOther = () =>
-  pipe([get("Name"), callProp("startsWith", "AWS-")]);
+const managedByOther = () => pipe(get("Name"), callProp("startsWith", "AWS-"));
 
 const omitDefaultBaseline = when(
   eq(get("DefaultBaseline"), false),
-  pipe([omit(["DefaultBaseline"])])
+  pipe(omit(["DefaultBaseline"]))
 );
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     defaultsDeep(live),
     omitIfEmpty([
       "GlobalFilters.PatchFilters",
@@ -56,7 +53,7 @@ const decorate = ({ endpoint, live }) =>
     unless(
       managedByOther(),
       assign({
-        Tags: pipe([
+        Tags: pipe(
           get("BaselineId"),
           callProp("split", "/"),
           last,
@@ -65,24 +62,24 @@ const decorate = ({ endpoint, live }) =>
             ResourceType: "PatchBaseline",
           }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const registerDefaultPatchBaseline = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ BaselineId }) => {
       assert(BaselineId);
     }),
     pick(["BaselineId"]),
-    endpoint().registerDefaultPatchBaseline,
-  ]);
+    endpoint().registerDefaultPatchBaseline
+  );
 
 const registerDefaultPatchBaselineDefault = ({ endpoint }) =>
   tap((live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.OperatingSystem);
       }),
@@ -103,13 +100,13 @@ const registerDefaultPatchBaselineDefault = ({ endpoint }) =>
       first,
       unless(
         isEmpty,
-        pipe([pick(["BaselineId"]), endpoint().registerDefaultPatchBaseline])
-      ),
-    ])()
+        pipe(pick(["BaselineId"]), endpoint().registerDefaultPatchBaseline)
+      )
+    )()
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMPatchBaseline = () => ({
+export const SSMPatchBaseline = () => ({
   type: "PatchBaseline",
   package: "ssm",
   client: "SSM",
@@ -117,12 +114,12 @@ exports.SSMPatchBaseline = () => ({
   cannotBeDeleted: managedByOther,
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("BaselineId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Name"),
   propertiesDefault: {
     ApprovedPatchesComplianceLevel: "UNSPECIFIED",
@@ -149,7 +146,7 @@ exports.SSMPatchBaseline = () => ({
     decorate:
       ({ getById }) =>
       (live) =>
-        pipe([() => live, getById])(),
+        pipe(() => live, getById)(),
   },
   create: {
     method: "createPatchBaseline",
@@ -157,48 +154,45 @@ exports.SSMPatchBaseline = () => ({
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("DefaultBaseline"),
-            pipe([() => live, registerDefaultPatchBaseline({ endpoint })])
-          ),
-        ])(),
+            pipe(() => live, registerDefaultPatchBaseline({ endpoint }))
+          )
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => diff,
         tap((params) => {
           assert(payload);
         }),
-        switchCase([
-          pipe([() => payload, get("DefaultBaseline")]),
-          pipe([() => live, registerDefaultPatchBaseline({ endpoint })]),
-          pipe([() => live, registerDefaultPatchBaselineDefault({ endpoint })]),
-        ]),
+        switchCase(
+          pipe(() => payload, get("DefaultBaseline")),
+          pipe(() => live, registerDefaultPatchBaseline({ endpoint })),
+          pipe(() => live, registerDefaultPatchBaselineDefault({ endpoint }))
+        ),
         () => payload,
         defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        }),
-        endpoint().updatePatchBaseline,
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+
+        endpoint().updatePatchBaseline
+      )(),
   destroy: {
     preDestroy: registerDefaultPatchBaselineDefault,
     method: "deletePatchBaseline",
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "PatchBaseline" })]),
+      additionalParams: pipe(() => ({ ResourceType: "PatchBaseline" })),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -206,13 +200,10 @@ exports.SSMPatchBaseline = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,43 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, setup } = require("./MediaConvertCommon");
+import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
 
-const cannotBeDeleted = () => pipe([eq(get("Name"), "Default")]);
+const cannotBeDeleted = () => pipe(eq(get("Name"), "Default"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config, endpointConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpointConfig);
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint, endpointConfig }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint, endpointConfig })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-exports.MediaConvertQueue = () => ({
+export const MediaConvertQueue = () => ({
   type: "Queue",
   package: "mediaconvert",
   client: "MediaConvert",
@@ -53,26 +49,26 @@ exports.MediaConvertQueue = () => ({
   ],
   setup,
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["NotFoundException"],
@@ -90,20 +86,20 @@ exports.MediaConvertQueue = () => ({
     getEndpointConfig: identity,
     method: "listQueues",
     getParam: "Queues",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createQueue-property
   create: {
     getEndpointConfig: identity,
     method: "createQueue",
-    pickCreated: ({ payload }) => pipe([get("Queue")]),
+    pickCreated: ({ payload }) => pipe(get("Queue")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#updateQueue-property
   update: {
     getEndpointConfig: identity,
     method: "updateQueue",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#deleteQueue-property
   destroy: {
@@ -112,10 +108,12 @@ exports.MediaConvertQueue = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -123,10 +121,10 @@ exports.MediaConvertQueue = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53RecoveryControlConfig", async function () {
-  it("Cluster", () =>
-    pipe([
+describe("Route53RecoveryControlConfig", function () {
+  it(
+    "Cluster",
+    pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::Cluster",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("Route53RecoveryControlConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ControlPanel", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ControlPanel",
+    pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::ControlPanel",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("Route53RecoveryControlConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RoutingControl", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RoutingControl",
+    pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::RoutingControl",
         livesNotFound: ({ config }) => [
@@ -44,10 +50,12 @@ describe("Route53RecoveryControlConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SafetyRule", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SafetyRule",
+    pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::SafetyRule",
         livesNotFound: ({ config }) => [
@@ -60,6 +68,7 @@ describe("Route53RecoveryControlConfig", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

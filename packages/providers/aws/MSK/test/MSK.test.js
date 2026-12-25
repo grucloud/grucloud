@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MSK", async function () {
-  it("ClusterV2", () =>
-    pipe([
+describe("MSK", function () {
+  it(
+    "ClusterV2",
+    pipe(
       () => ({
         groupType: "MSK::ClusterV2",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("MSK", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Configuration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Configuration",
+    pipe(
       () => ({
         groupType: "MSK::Configuration",
         livesNotFound: ({ config }) => [
@@ -30,6 +34,7 @@ describe("MSK", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SESV2Common");
+import { Tagger, assignTags } from "./SESV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PoolName }) => {
     assert(PoolName);
   }),
-  pick(["PoolName"]),
-]);
+  pick(["PoolName"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ PoolName }) => {
       assert(PoolName);
     }),
@@ -31,46 +30,46 @@ const assignArn = ({ config }) =>
         `arn:${config.partition}:ses:${
           config.region
         }:${config.accountId()}:dedicated-ip-pool/${PoolName}`,
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2DedicatedIpPool = ({ compare }) => ({
+export const SESV2DedicatedIpPool = ({ compare }) => ({
   type: "DedicatedIpPool",
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
   omitProperties: ["Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getDedicatedIpPool-property
   getById: {
@@ -83,12 +82,12 @@ exports.SESV2DedicatedIpPool = ({ compare }) => ({
   getList: {
     method: "listDedicatedIpPools",
     getParam: "DedicatedIpPools",
-    decorate: ({ getById }) => pipe([(PoolName) => ({ PoolName }), getById]),
+    decorate: ({ getById }) => pipe(objOf("PoolName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createDedicatedIpPool-property
   create: {
     method: "createDedicatedIpPool",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteDedicatedIpPool-property
   destroy: {
@@ -96,11 +95,13 @@ exports.SESV2DedicatedIpPool = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ PoolName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ PoolName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -108,10 +109,10 @@ exports.SESV2DedicatedIpPool = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

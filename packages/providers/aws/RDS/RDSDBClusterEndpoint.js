@@ -1,52 +1,57 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, switchCase, not } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterEndpointArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterEndpointIdentifier }) => {
     assert(DBClusterEndpointIdentifier);
   }),
-  pick(["DBClusterEndpointIdentifier"]),
-]);
+  pick(["DBClusterEndpointIdentifier"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const managedByOther = () => pipe([not(get("DBClusterEndpointIdentifier"))]);
+const managedByOther = () => pipe(not(get("DBClusterEndpointIdentifier")));
 
-const findNameClusterEndpoint = pipe([
-  switchCase([
+const findNameClusterEndpoint = pipe(
+  switchCase(
     get("DBClusterEndpointIdentifier"),
     get("DBClusterEndpointIdentifier"),
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       ({ DBClusterIdentifier, EndpointType }) =>
-        `${DBClusterIdentifier}::${EndpointType}`,
-    ]),
-  ]),
-]);
+        `${DBClusterIdentifier}::${EndpointType}`
+    )
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBClusterEndpoint = ({ compare }) => ({
+export const RDSDBClusterEndpoint = ({ compare }) => ({
   type: "DBClusterEndpoint",
   package: "rds",
   client: "RDS",
@@ -68,7 +73,7 @@ exports.RDSDBClusterEndpoint = ({ compare }) => ({
     cluster: {
       type: "DBCluster",
       group: "RDS",
-      dependencyId: ({ lives, config }) => pipe([get("DBClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("DBClusterIdentifier")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#getDBClusterEndpoint-property
@@ -87,13 +92,13 @@ exports.RDSDBClusterEndpoint = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBClusterEndpoint-property
   create: {
     method: "createDBClusterEndpoint",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterEndpoint-property
   update: {
     method: "modifyDBClusterEndpoint",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterEndpoint-property
   destroy: {
@@ -102,20 +107,22 @@ exports.RDSDBClusterEndpoint = ({ compare }) => ({
   },
   managedByOther,
   cannotBeDeleted: managedByOther,
-  findName: () => pipe([findNameClusterEndpoint]),
+  findName: () => pipe(findNameClusterEndpoint),
   findId: () =>
-    pipe([
+    pipe(
       findNameClusterEndpoint,
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBClusterEndpointIdentifier: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ DBClusterEndpointIdentifier: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -123,7 +130,7 @@ exports.RDSDBClusterEndpoint = ({ compare }) => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
       }),
@@ -131,6 +138,6 @@ exports.RDSDBClusterEndpoint = ({ compare }) => ({
       defaultsDeep({
         DBClusterIdentifier: getField(cluster, "DBClusterIdentifier"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

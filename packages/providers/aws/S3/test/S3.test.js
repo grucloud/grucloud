@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("S3", async function () {
+describe("S3", function () {
   // it("XXX", () =>
   //   pipe([
   //     () => ({

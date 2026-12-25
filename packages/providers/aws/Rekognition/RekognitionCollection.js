@@ -1,37 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./RekognitionCommon");
+import { Tagger, assignTags } from "./RekognitionCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CollectionARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CollectionId }) => {
     assert(CollectionId);
   }),
-  pick(["CollectionId"]),
-]);
+  pick(["CollectionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html
-exports.RekognitionCollection = () => ({
+export const RekognitionCollection = () => ({
   type: "Collection",
   package: "rekognition",
   client: "Rekognition",
@@ -43,26 +42,26 @@ exports.RekognitionCollection = () => ({
     "FaceCount",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("CollectionId"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CollectionId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CollectionARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#describeCollection-property
   getById: {
@@ -74,13 +73,12 @@ exports.RekognitionCollection = () => ({
   getList: {
     method: "listCollections",
     getParam: "CollectionIds",
-    decorate: ({ getById }) =>
-      pipe([(CollectionId) => ({ CollectionId }), getById]),
+    decorate: ({ getById }) => pipe(objOf("CollectionId"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createCollection-property
   create: {
     method: "createCollection",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#deleteCollection-property
@@ -89,10 +87,12 @@ exports.RekognitionCollection = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -100,10 +100,10 @@ exports.RekognitionCollection = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

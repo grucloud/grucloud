@@ -1,37 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./SignerCommon");
+import { Tagger } from "./SignerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ profileName }) => {
     assert(profileName);
   }),
-  pick(["profileName"]),
-]);
+  pick(["profileName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html
-exports.SignerSigningProfile = () => ({
+export const SignerSigningProfile = () => ({
   type: "SigningProfile",
   package: "signer",
   client: "Signer",
@@ -54,32 +62,32 @@ exports.SignerSigningProfile = () => ({
     "signingMaterial",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("profileName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("profileName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("profileName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     certificate: {
       type: "Certificate",
       group: "ACM",
-      dependencyId: () => pipe([get("signingMaterial.certificateArn")]),
+      dependencyId: () => pipe(get("signingMaterial.certificateArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#getSigningProfile-property
@@ -92,29 +100,29 @@ exports.SignerSigningProfile = () => ({
   getList: {
     method: "listSigningProfiles",
     getParam: "profiles",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#putSigningProfile-property
   create: {
     method: "putSigningProfile",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
+    isInstanceUp: pipe(
       get("status"),
       tap((status) => {
         assert(status);
       }),
-      isIn(["Active"]),
-    ]),
+      isIn(["Active"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#putSigningProfile-property
   update: {
     method: "putSigningProfile",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#deleteSigningProfile-property
   destroy: {
     method: "revokeSigningProfile",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ profileName, profileVersion }) => {
         assert(profileName);
         assert(profileVersion);
@@ -123,15 +131,17 @@ exports.SignerSigningProfile = () => ({
       defaultsDeep({
         effectiveTime: new Date(),
         reason: "revoked by GruCloud",
-      }),
-    ]),
-    isInstanceDown: pipe([get("status"), isIn(["Revoked", "Canceled"])]),
+      })
+    ),
+    isInstanceDown: pipe(get("status"), isIn(["Revoked", "Canceled"])),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -139,7 +149,7 @@ exports.SignerSigningProfile = () => ({
     dependencies: { certificate },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(otherProps.platformId);
         assert(otherProps.profileName);
@@ -155,6 +165,6 @@ exports.SignerSigningProfile = () => ({
             certificateArn: getField(certificate, "CertificateArn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

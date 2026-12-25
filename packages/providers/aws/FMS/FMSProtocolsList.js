@@ -1,45 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./FMSCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./FMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ProtocolsListArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ListId }) => {
     assert(ListId);
   }),
-  pick(["ListId"]),
-]);
+  pick(["ListId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ ProtocolsListArn, ...ProtocolsList }) => ({
-      ...ProtocolsList,
+    ({ ProtocolsList, ProtocolsListArn }) => ({
       ProtocolsListArn,
+      ...ProtocolsList,
     }),
-    assignTags({ buildArn: buildArn(), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(), endpoint })
+  );
 
-const filterPayload = pipe([
-  ({ Tags, ...ProtocolsList }) => ({ ProtocolsList, TagList: Tags }),
-]);
+const filterPayload = pipe(({ Tags, ...ProtocolsList }) => ({
+  ProtocolsList,
+  TagList: Tags,
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-exports.FMSProtocolsList = () => ({
+export const FMSProtocolsList = () => ({
   type: "ProtocolsList",
   package: "fms",
   client: "FMS",
@@ -52,26 +52,26 @@ exports.FMSProtocolsList = () => ({
     "LastUpdateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ListName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ListName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ListId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getProtocolsList-property
   getById: {
@@ -84,24 +84,24 @@ exports.FMSProtocolsList = () => ({
     enhanceParams: () => () => ({ MaxResults: 100 }),
     method: "listProtocolsLists",
     getParam: "ProtocolsLists",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putProtocolsList-property
   create: {
     filterPayload,
     method: "putProtocolsList",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putProtocolsList-property
   update: {
     method: "putProtocolsList",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
         defaultsDeep({ ListUpdateToken: live.ListUpdateToken }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deleteProtocolsList-property
   destroy: {
@@ -109,10 +109,12 @@ exports.FMSProtocolsList = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -120,10 +122,10 @@ exports.FMSProtocolsList = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

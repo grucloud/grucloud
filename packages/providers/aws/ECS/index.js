@@ -1,1 +1,1 @@
-module.exports = require("./ECSSpec");
+export { default } from "./ECSSpec.js";

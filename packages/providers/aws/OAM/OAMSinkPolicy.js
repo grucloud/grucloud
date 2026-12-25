@@ -1,31 +1,30 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SinkIdentifier }) => {
     assert(SinkIdentifier);
   }),
-  pick(["SinkIdentifier"]),
-]);
+  pick(["SinkIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ Policy: pipe([get("Policy"), JSON.parse]) }),
-  ]);
+    assign({ Policy: pipe(get("Policy"), JSON.parse) })
+  );
 
-const filterPayload = pipe([
-  assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html
-exports.OAMSinkPolicy = () => ({
+export const OAMSinkPolicy = () => ({
   type: "SinkPolicy",
   package: "oam",
   client: "OAM",
@@ -35,16 +34,16 @@ exports.OAMSinkPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { sink } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(sink);
         }),
-        () => `${sink}`,
-      ])(),
+        () => `${sink}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ SinkArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(SinkArn);
         }),
@@ -57,27 +56,27 @@ exports.OAMSinkPolicy = () => ({
         get("name", SinkArn),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("SinkArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     sink: {
       type: "Sink",
       group: "OAM",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("SinkArn"),
           tap((SinkArn) => {
             assert(SinkArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -89,33 +88,33 @@ exports.OAMSinkPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#getSinkPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Sink", group: "OAM" },
-          pickKey: pipe([
-            tap(({ Identifier }) => {
-              assert(Identifier);
-            }),
-            ({ Identifier }) => ({ SinkIdentifier: Identifier }),
-          ]),
-          method: "getSinkPolicy",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Sink", group: "OAM" },
+        pickKey: pipe(
+          tap(({ Identifier }) => {
+            assert(Identifier);
+          }),
+          ({ Identifier }) => ({ SinkIdentifier: Identifier })
+        ),
+        method: "getSinkPolicy",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#createSinkPolicy-property
   create: {
     filterPayload,
     method: "putSinkPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#updateSinkPolicy-property
   update: {
     method: "putSinkPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#deleteSinkPolicy-property
   // destroy: {
@@ -130,11 +129,11 @@ exports.OAMSinkPolicy = () => ({
     dependencies: { sink },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(sink);
       }),
       () => otherProps,
-      defaultsDeep({ SinkArn: getField(sink, "Arn") }),
-    ])(),
+      defaultsDeep({ SinkArn: getField(sink, "Arn") })
+    )(),
 });

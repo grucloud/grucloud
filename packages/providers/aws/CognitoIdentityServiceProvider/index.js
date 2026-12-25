@@ -1,1 +1,1 @@
-module.exports = require("./CognitoIdentityServiceProviderSpec");
+export { default } from "./CognitoIdentityServiceProviderSpec.js";

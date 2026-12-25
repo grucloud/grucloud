@@ -1,42 +1,41 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const {
+import {
   getByNameCore,
   omitIfEmpty,
   buildTagsObject,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, setup } = require("./MediaConvertCommon");
+import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, endpointConfig, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(endpointConfig);
     }),
     assignTags({ buildArn: buildArn(config), endpoint, endpointConfig }),
-    omitIfEmpty(["HopDestinations"]),
-  ]);
+    omitIfEmpty(["HopDestinations"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-exports.MediaConvertJobTemplate = () => ({
+export const MediaConvertJobTemplate = () => ({
   type: "JobTemplate",
   package: "mediaconvert",
   client: "MediaConvert",
@@ -49,26 +48,26 @@ exports.MediaConvertJobTemplate = () => ({
   omitProperties: ["Arn", "CreatedAt", "LastUpdated"],
   getEndpointConfig: identity,
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#getJobTemplate-property
   getById: {
@@ -81,18 +80,18 @@ exports.MediaConvertJobTemplate = () => ({
   getList: {
     method: "listJobTemplates",
     getParam: "JobTemplates",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createJobTemplate-property
   create: {
     method: "createJobTemplate",
-    pickCreated: ({ payload }) => pipe([get("JobTemplate")]),
+    pickCreated: ({ payload }) => pipe(get("JobTemplate")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#updateJobTemplate-property
   update: {
     method: "updateJobTemplate",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#deleteJobTemplate-property
   destroy: {
@@ -100,10 +99,12 @@ exports.MediaConvertJobTemplate = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -111,10 +112,10 @@ exports.MediaConvertJobTemplate = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

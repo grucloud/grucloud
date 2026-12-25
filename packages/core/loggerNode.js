@@ -1,61 +1,21 @@
-const { createLogger, format, transports } = require("winston");
-const fs = require("fs");
+import { createLogger } from "@grucloud/winston";
+import { append, get, objOf, pipe, switchCase } from "riocuru";
 
-const formatTimestamp = format.combine(
-  format.timestamp({ format: "HH:mm:ss.SSS" }),
-  format.printf(
-    (info) =>
-      `${info.timestamp} ${info.level.padEnd(5, " ")}: ${info.message}` +
-      (info.splat !== undefined ? `${info.splat}` : " ")
-  )
-);
-
-const transportFiles = [
-  {
-    filename: "artifacts/grucloud-error.log",
-    level: "error",
-    format: formatTimestamp,
-  },
-  {
-    filename: "artifacts/grucloud-debug.log",
-    level: "debug",
-    format: formatTimestamp,
-  },
+const files = [
+  { filename: "artifacts/grucloud-error.log", level: "error" },
+  { filename: "artifacts/grucloud-debug.log", level: "debug" },
 ];
 
-transportFiles.forEach((item) => {
-  try {
-    fs.unlinkSync(item.filename);
-  } catch (error) {}
-});
-
-const logger = createLogger({
-  level: "debug",
-  format: format.combine(format.splat(), format.simple()),
-  transports: transportFiles.map((item) => new transports.File(item)),
-});
-
-if (process.env.CONTINUOUS_INTEGRATION) {
-  logger.add(
-    new transports.Console({
-      level: "info",
-      format: formatTimestamp,
-    })
-  );
-}
-
-logger.add(
-  new transports.Console({
-    level: "error",
-    format: formatTimestamp,
-  })
+const consoleOutputs = switchCase(
+  get("CONTINUOUS_INTEGRATION"),
+  () => [{ stream: process.stdout, level: "info" }],
+  () => []
 );
 
-module.exports = ({ prefix = "" }) => {
-  return {
-    logger,
-    error: (...args) => logger.error(`${prefix.padEnd(12, " ")} ${args}`),
-    info: (...args) => logger.info(`${prefix.padEnd(12, " ")} ${args}`),
-    debug: (...args) => logger.debug(`${prefix.padEnd(12, " ")} ${args}`),
-  };
-};
+export default pipe(
+  process.env,
+  consoleOutputs,
+  append(files),
+  objOf("outputs"),
+  createLogger
+);

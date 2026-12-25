@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, pick } = require("rubico");
-const { defaultsDeep, identity, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import { identity, isDeepEqual, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const defaultBlock = {
   BlockPublicAccessConfiguration: {
@@ -13,25 +12,25 @@ const defaultBlock = {
   },
 };
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => () => "default";
 
-const isDisabled = pipe([
+const isDisabled = pipe(
   pick(["BlockPublicAccessConfiguration"]),
   JSON.stringify,
   JSON.parse,
-  (live) => isDeepEqual(live, defaultBlock),
-]);
+  (live) => isDeepEqual(live)(defaultBlock)
+);
 
-const cannotBeDeleted = () => pipe([isDisabled]);
+const cannotBeDeleted = () => pipe(isDisabled);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-exports.EMRBlockPublicAccessConfiguration = () => ({
+export const EMRBlockPublicAccessConfiguration = () => ({
   type: "BlockPublicAccessConfiguration",
   package: "emr",
   client: "EMR",
@@ -60,17 +59,17 @@ exports.EMRBlockPublicAccessConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   create: {
     method: "putBlockPublicAccessConfiguration",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   update: {
     method: "putBlockPublicAccessConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   destroy: {
     method: "putBlockPublicAccessConfiguration",
-    pickId: pipe([() => defaultBlock]),
+    pickId: pipe(() => defaultBlock),
     isInstaceDown: () => true,
   },
   getByName: getByNameCore,
@@ -80,5 +79,5 @@ exports.EMRBlockPublicAccessConfiguration = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

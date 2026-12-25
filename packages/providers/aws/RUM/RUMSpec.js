@@ -1,33 +1,32 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "RUM";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { RUMAppMonitor } = require("./RUMAppMonitor");
-const { RUMMetricsDestination } = require("./RUMMetricsDestination");
+import { RUMAppMonitor } from "./RUMAppMonitor.js";
+import { RUMMetricsDestination } from "./RUMMetricsDestination.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     RUMAppMonitor({ compare }),
     RUMMetricsDestination({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

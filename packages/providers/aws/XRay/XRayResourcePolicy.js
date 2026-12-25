@@ -1,80 +1,83 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, and, assign } = require("rubico");
-const {
-  defaultsDeep,
+import assert from "node:assert";
+import {
+  and,
   append,
-  find,
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
   isEmpty,
+  pick,
+  pipe,
+  tap,
   unless,
-} = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ PolicyDocument }) => {
     assert(PolicyDocument);
   }),
   assign({
-    PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
-  }),
-]);
+    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+  })
+);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PolicyName, PolicyRevisionId }) => {
     assert(PolicyName);
   }),
-  pick(["PolicyName", "PolicyRevisionId"]),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  pick(["PolicyName", "PolicyRevisionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     tap(({ PolicyDocument }) => {
       assert(PolicyDocument);
     }),
-    assign({ PolicyDocument: pipe([get("PolicyDocument"), JSON.parse]) }),
-  ]);
+    assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.parse) })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html
-exports.XRayResourcePolicy = () => ({
+export const XRayResourcePolicy = () => ({
   type: "ResourcePolicy",
   package: "xray",
   client: "XRay",
   propertiesDefault: {},
   omitProperties: ["LastUpdatedTime", "PolicyRevisionId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("PolicyName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () => (live) =>
-    pipe([
+    pipe(
       () => live,
       get("PolicyName"),
       tap((PolicyName) => {
         assert(PolicyName);
         assert(live.PolicyRevisionId);
       }),
-      unless(() => live.Latest, append(`::${live.PolicyRevisionId}`)),
-    ])(),
+      unless(() => live.Latest, append(`::${live.PolicyRevisionId}`))
+    )(),
   findId:
     () =>
     ({ PolicyName, PolicyRevisionId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(PolicyName);
           assert(PolicyRevisionId);
         }),
-        () => `${PolicyName}::${PolicyRevisionId}`,
-      ])(),
+        () => `${PolicyName}::${PolicyRevisionId}`
+      )(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidPolicyRevisionIdException",
@@ -85,44 +88,44 @@ exports.XRayResourcePolicy = () => ({
     getField: "ResourcePolicies",
     pickId,
     decorate: ({ live, config }) =>
-      pipe([
+      pipe(
         get("ResourcePolicies"),
         find(
-          and([
+          and(
             //
             eq(get("PolicyName"), live.PolicyName),
-            get("Latest"),
-          ])
+            get("Latest")
+          )
         ),
-        unless(isEmpty, decorate({ config })),
-      ]),
+        unless(isEmpty, decorate({ config }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#listResourcePolicies-property
   getList: {
     method: "listResourcePolicies",
     getParam: "ResourcePolicies",
     transformListPost: () =>
-      pipe([
+      pipe(
         callProp("sort", (a, b) => b.PolicyRevisionId - a.PolicyRevisionId),
         unless(isEmpty, ([latestItem, ...others]) => [
           { ...latestItem, Latest: true },
           ...others,
         ]),
-        callProp("reverse"),
-      ]),
+        callProp("reverse")
+      ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#putResourcePolicy-property
   create: {
     filterPayload,
     method: "putResourcePolicy",
-    pickCreated: ({ payload }) => pipe([get("ResourcePolicy")]),
+    pickCreated: ({ payload }) => pipe(get("ResourcePolicy")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#putResourcePolicy-property
   update: {
     method: "putResourcePolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#deleteResourcePolicy-property
   destroy: {
@@ -136,5 +139,5 @@ exports.XRayResourcePolicy = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

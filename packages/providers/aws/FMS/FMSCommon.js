@@ -1,14 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, tryCatch } = require("rubico");
+import assert from "node:assert";
+import { assign, get, objOf, pipe, tap, tryCatch } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.ignoreErrorCodes = [
+export const ignoreErrorCodes = [
   "ResourceNotFoundException",
   "AccessDeniedException",
 ];
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -16,17 +16,17 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (ResourceArn) => ({ ResourceArn }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );

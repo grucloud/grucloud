@@ -1,44 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./Macie2Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./Macie2Common.js";
 
-const {
-  Tagger,
-  //assignTags,
-} = require("./Macie2Common");
+import { Tagger } from "./Macie2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ accountId }) => {
     assert(accountId);
   }),
-  ({ accountId }) => ({ id: accountId }),
-]);
+  ({ accountId }) => ({ id: accountId })
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorMessages = [];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-exports.Macie2Member = () => ({
+export const Macie2Member = () => ({
   type: "Member",
   package: "macie2",
   client: "Macie2",
@@ -54,14 +50,14 @@ exports.Macie2Member = () => ({
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
         }),
-        () => account,
-      ])(),
+        () => account
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("accountId"),
       tap((id) => {
         assert(id);
@@ -74,27 +70,27 @@ exports.Macie2Member = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("accountId"),
           tap((accountId) => {
             assert(accountId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes,
@@ -109,29 +105,30 @@ exports.Macie2Member = () => ({
   getList: {
     method: "listMembers",
     getParam: "members",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createMember-property
   create: {
-    filterPayload: ({ tags, ...account }) =>
-      pipe([() => ({ account, tags })])(),
+    filterPayload: ({ tags, ...account }) => pipe(() => ({ account, tags }))(),
     method: "createMember",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#deleteMember-property
   destroy: {
-    preDestroy: ({ endpoint }) => pipe([pickId, endpoint().disassociateMember]),
+    preDestroy: ({ endpoint }) => pipe(pickId, endpoint().disassociateMember),
     method: "deleteMember",
     pickId,
-    isInstanceDown: pipe([eq(get("relationshipStatus"), "Removed")]),
+    isInstanceDown: pipe(eq(get("relationshipStatus"), "Removed")),
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -139,7 +136,7 @@ exports.Macie2Member = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
@@ -147,7 +144,7 @@ exports.Macie2Member = () => ({
       defaultsDeep({
         accountId: getField(account, "Id"),
         email: getField(account, "Email"),
-        tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+        tags: buildTagsObject({ name, config, namespace, userTags: tags }),
+      })
+    )(),
 });

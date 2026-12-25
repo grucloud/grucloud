@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project accessanalyzer-simple
-skinparam monochrome true
-+ Infra
-++ aws
-+++ AccessAnalyzer
-++++ Analyzer (1)
-++++ ArchiveRule (1)
-@endmindmap

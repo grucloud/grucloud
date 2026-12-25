@@ -1,32 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AccessAnalyzerCommon");
+import { Tagger } from "./AccessAnalyzerCommon.js";
 
 const buildArn = () => get("arn");
 
-const pickId = pipe([pick(["analyzerName"])]);
+const pickId = pipe(pick(["analyzerName"]));
 
 const decorate =
   () =>
   ({ name, ...other }) => ({ analyzerName: name, ...other });
 
-exports.AccessAnalyzerAnalyzer = ({ compare }) => ({
+export const AccessAnalyzerAnalyzer = ({ compare }) => ({
   type: "Analyzer",
   package: "accessanalyzer",
   client: "AccessAnalyzer",
   inferName: () =>
-    pipe([
+    pipe(
       get("analyzerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findName: () => pipe([get("analyzerName")]),
-  findId: () => pipe([get("analyzerName")]),
+      })
+    ),
+  findName: () => pipe(get("analyzerName")),
+  findId: () => pipe(get("analyzerName")),
   propertiesDefault: {},
   omitProperties: [
     "arn",
@@ -52,7 +51,7 @@ exports.AccessAnalyzerAnalyzer = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#createAnalyzer-property
   create: {
     method: "createAnalyzer",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: eq(get("status"), "ACTIVE"),
     isInstanceError: eq(get("status"), "FAILED"),
     getErrorMessage: get("statusReason.code", "failed"),
@@ -63,10 +62,12 @@ exports.AccessAnalyzerAnalyzer = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -74,10 +75,10 @@ exports.AccessAnalyzerAnalyzer = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

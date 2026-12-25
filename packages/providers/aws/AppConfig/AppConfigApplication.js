@@ -1,48 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, identity, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ ApplicationId: Id }),
-]);
+  ({ Id }) => ({ ApplicationId: Id })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Id }) => {
           assert(Id);
         }),
         ({ Id }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:application/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/${Id}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-exports.AppConfigApplication = () => ({
+export const AppConfigApplication = () => ({
   type: "Application",
   package: "appconfig",
   client: "AppConfig",
@@ -50,19 +49,19 @@ exports.AppConfigApplication = () => ({
   omitProperties: ["Id", "Arn"],
   inferName: () => get("Name"),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getApplication-property
   getById: {
     method: "getApplication",
@@ -73,18 +72,18 @@ exports.AppConfigApplication = () => ({
   getList: {
     method: "listApplications",
     getParam: "Items",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateApplication-property
   update: {
     method: "updateApplication",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ ApplicationId: live.Id })])(),
+      pipe(() => payload, defaultsDeep({ ApplicationId: live.Id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteApplication-property
   destroy: {
@@ -93,10 +92,12 @@ exports.AppConfigApplication = () => ({
     shouldRetryOnExceptionMessages: ["Cannot delete application"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -104,10 +105,10 @@ exports.AppConfigApplication = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

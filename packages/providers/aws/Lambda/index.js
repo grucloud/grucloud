@@ -1,1 +1,1 @@
-module.exports = require("./LambdaSpec");
+export { default } from "./LambdaSpec.js";

@@ -1,22 +1,21 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
 
-const { TransferAccess } = require("./TransferAccess");
-const { TransferServer } = require("./TransferServer");
-const { TransferUser } = require("./TransferUser");
-const { TransferWorkflow } = require("./TransferWorkflow");
+import { TransferAccess } from "./TransferAccess.js";
+import { TransferServer } from "./TransferServer.js";
+import { TransferUser } from "./TransferUser.js";
+import { TransferWorkflow } from "./TransferWorkflow.js";
 
 const GROUP = "Transfer";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     TransferAccess({ compare }),
     TransferServer({ compare }),
@@ -29,5 +28,5 @@ module.exports = pipe([
       group: GROUP,
       compare: compare({}),
     })
-  ),
-]);
+  )
+);

@@ -1,12 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, omit, switchCase } = require("rubico");
-const urljoin = require("url-join");
-const { omitIfEmpty, compare } = require("@grucloud/core/Common");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleCommon" });
-const shell = require("shelljs");
+import assert from "node:assert";
+import {
+  eq,
+  get,
+  isEmpty,
+  objOf,
+  omit,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
+import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleCommon" });
+import { runCommandSync } from "@grucloud/core/utils/shellRun.js";
 
-exports.buildLabel = ({
+export const buildLabel = ({
   managedByKey,
   stageTagKey,
   managedByValue,
@@ -16,42 +27,45 @@ exports.buildLabel = ({
   [stageTagKey]: stage,
 });
 
-exports.createAxiosMakerGoogle = ({
+export const createHttpClientGoogle = ({
   baseURL = "",
   url = "",
   config,
   contentType,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(baseURL);
     }),
-    () => urljoin(baseURL, url),
-    (baseURL) =>
-      AxiosMaker({
-        baseURL,
-        contentType,
-        onHeaders: () => {
-          const accessToken = config.accessToken();
+    () => url,
+    joinUrl(baseURL),
+    (baseURL) => ({
+      baseURL,
+      contentType,
+      onHeaders: pipe(
+        () => config.accessToken(),
+        tap((accessToken) => {
           assert(accessToken, "accessToken not set");
-          return {
-            Authorization: `Bearer ${accessToken}`,
-          };
-        },
-      }),
-  ])();
+        }),
+        (accessToken) => ({
+          Authorization: `Bearer ${accessToken}`,
+        })
+      ),
+    }),
+    HttpClient
+  )();
 
-exports.compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
-  pipe([
+export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
+  pipe(
     compare({
       filterAll,
       filterTarget,
-      filterTargetDefault: pipe([
+      filterTargetDefault: pipe(
         omit(["kind", "name", "zone", "metadata.name", "metadata.kind"]),
-        omitIfEmpty(["metadata"]),
-      ]),
+        omitIfEmpty(["metadata"])
+      ),
       filterLive,
-      filterLiveDefault: pipe([
+      filterLiveDefault: pipe(
         omit([
           "kind",
           "selfLink",
@@ -81,71 +95,82 @@ exports.compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
           "tags.fingerprint",
           "name",
         ]),
-        omitIfEmpty(["tags", "metadata.labels", "metadata"]),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+        omitIfEmpty(["tags", "metadata.labels", "metadata"])
+      ),
+    })
+  );
 
-const runGCloudCommand = tryCatch(
-  ({ command }) => {
-    logger.debug(`runGCloudCommand: ${command}`);
-
-    const { stdout, stderr, code } = shell.exec(command, { silent: true });
-    if (code !== 0) {
-      throw { message: `command '${command}' failed`, stdout, stderr, code };
-    }
-    const config = JSON.parse(stdout);
-    logger.debug(
-      `runGCloudCommand: '${command}' result: ${JSON.stringify(config)}`
-    );
-    return config;
-  },
-  (error) => {
+const toCommandError = pipe(
+  tap((error) => {
     logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
-    //throw error;
-    return { error };
-  }
+  }),
+  objOf("error")
 );
 
-exports.runGCloudCommand = runGCloudCommand;
+const runGCloudCommand = tryCatch(
+  ({ command }) =>
+    pipe(
+      tap(() => {
+        logger.debug(`runGCloudCommand: ${command}`);
+      }),
+      () => command,
+      runCommandSync,
+      switchCase(
+        eq(get("code"), 0),
+        pipe(
+          get("stdout"),
+          JSON.parse,
+          tap((config) => {
+            logger.debug(
+              `runGCloudCommand: '${command}' result: ${JSON.stringify(config)}`
+            );
+          })
+        ),
+        pipe(
+          ({ stdout, stderr, code }) => ({
+            message: `command '${command}' failed`,
+            stdout,
+            stderr,
+            code,
+          }),
+          toCommandError
+        )
+      )
+    )(),
+  toCommandError
+);
 
-const getDefaultAccessToken = pipe([
+export { runGCloudCommand };
+
+const getDefaultAccessToken = pipe(
   () => ({
     command: "gcloud auth print-access-token --format json",
   }),
   runGCloudCommand,
-  switchCase([
+  switchCase(
     get("error"),
-    pipe([
+    pipe(
       () => ({
         command: "gcloud auth login",
       }),
       runGCloudCommand,
       get("error"),
-      switchCase([
+      switchCase(
         isEmpty,
         () => getDefaultAccessToken(),
-        (error) => {
-          throw error;
-        },
-      ]),
-    ]),
-    pipe([
+        (error) => Promise.reject(error)
+      )
+    ),
+    pipe(
       get("token"),
       tap((token) => {
         assert(token, `no token`);
-      }),
-    ]),
-  ]),
-]);
+      })
+    )
+  )
+);
 
-exports.getDefaultAccessToken = getDefaultAccessToken;
+export { getDefaultAccessToken };
 
-exports.ServiceAccountEmail = ({ serviceAccountName, projectId }) =>
+export const ServiceAccountEmail = ({ serviceAccountName, projectId }) =>
   `${serviceAccountName}@${projectId}.iam.gserviceaccount.com`;

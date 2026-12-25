@@ -1,1 +1,1 @@
-module.exports = require("./ElastiCacheSpec");
+export { default } from "./ElastiCacheSpec.js";

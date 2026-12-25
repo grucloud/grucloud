@@ -1,42 +1,53 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, callProp, when, identity, last } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  last,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ComprehendCommon");
+import { Tagger, assignTags } from "./ComprehendCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EntityRecognizerArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EntityRecognizerArn }) => {
     assert(EntityRecognizerArn);
   }),
-  pick(["EntityRecognizerArn"]),
-]);
+  pick(["EntityRecognizerArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      RecognizerName: pipe([
+      RecognizerName: pipe(
         get("EntityRecognizerArn"),
         callProp("split", "entity-recognizer/"),
-        last,
-      ]),
+        last
+      ),
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html
-exports.ComprehendEntityRecognizer = () => ({
+export const ComprehendEntityRecognizer = () => ({
   type: "EntityRecognizer",
   package: "comprehend",
   client: "Comprehend",
@@ -57,26 +68,26 @@ exports.ComprehendEntityRecognizer = () => ({
     "VpcConfig",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("RecognizerName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("RecognizerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EntityRecognizerArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKeyModel: {
@@ -112,13 +123,13 @@ exports.ComprehendEntityRecognizer = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("DataAccessRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DataAccessRoleArn")),
     },
     s3BucketAnnotation: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InputDataConfig.Annotations.S3Uri"),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -126,14 +137,14 @@ exports.ComprehendEntityRecognizer = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3BucketDocument: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InputDataConfig.Documents.S3Uri"),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -141,8 +152,8 @@ exports.ComprehendEntityRecognizer = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#getEntityRecognizer-property
@@ -156,19 +167,19 @@ exports.ComprehendEntityRecognizer = () => ({
   getList: {
     method: "listEntityRecognizers",
     getParam: "EntityRecognizerPropertiesList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#createEntityRecognizer-property
   create: {
     method: "createEntityRecognizer",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#updateEntityRecognizer-property
   update: {
     method: "updateEntityRecognizer",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#deleteEntityRecognizer-property
   destroy: {
@@ -176,10 +187,12 @@ exports.ComprehendEntityRecognizer = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -194,7 +207,7 @@ exports.ComprehendEntityRecognizer = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
       }),
@@ -225,10 +238,10 @@ exports.ComprehendEntityRecognizer = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            Subnets: pipe([
+            Subnets: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -236,12 +249,12 @@ exports.ComprehendEntityRecognizer = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

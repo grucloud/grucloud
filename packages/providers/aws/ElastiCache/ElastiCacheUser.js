@@ -1,33 +1,42 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, omit } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, compare } = require("./ElastiCacheCommon");
+import { Tagger, assignTags, compare } from "./ElastiCacheCommon.js";
 
-const pickId = pipe([pick(["UserId"])]);
-const buildArn = () => pipe([get("ARN")]);
+const pickId = pipe(pick(["UserId"]));
+const buildArn = () => pipe(get("ARN"));
 
-const managedByOther = () => pipe([eq(get("UserName"), "default")]);
+const managedByOther = () => pipe(eq(get("UserName"), "default"));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     ({ Authentication, ...other }) => ({
       ...other,
       AuthenticationMode: Authentication,
     }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
-exports.ElastiCacheUser = () => ({
+export const ElastiCacheUser = () => ({
   type: "User",
   package: "elasticache",
   client: "ElastiCache",
   inferName: () => get("UserName"),
-  findName: () => pipe([get("UserName")]),
-  findId: () => pipe([get("UserId")]),
+  findName: () => pipe(get("UserName")),
+  findId: () => pipe(get("UserId")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["UserNotFound", "UserNotFoundFault"],
@@ -44,19 +53,19 @@ exports.ElastiCacheUser = () => ({
       suffix: "ELASTICACHE_USER_PASSWORDS",
       array: true,
       rejectEnvironmentVariable: () =>
-        pipe([eq(get("AuthenticationMode.Type"), "iam")]),
+        pipe(eq(get("AuthenticationMode.Type"), "iam")),
     },
   ],
   compare: compare({
-    filterTarget: () => pipe([omit(["Passwords"])]),
+    filterTarget: () => pipe(omit(["Passwords"])),
   }),
   filterLiveExtra: () =>
-    pipe([
+    pipe(
       when(
         eq(get("Authentication.Type"), "no-password"),
         omit(["Authentication"])
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#describeUsers-property
   getById: {
     method: "describeUsers",
@@ -73,14 +82,14 @@ exports.ElastiCacheUser = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createUser-property
   create: {
     method: "createUser",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#updateUser-property
   update: {
     method: "modifyUser",
     //TODO
-    filterParams: ({ payload }) => pipe([() => payload])(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteUser-property
   destroy: {
@@ -88,10 +97,12 @@ exports.ElastiCacheUser = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -99,7 +110,7 @@ exports.ElastiCacheUser = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -108,6 +119,6 @@ exports.ElastiCacheUser = () => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeStarConnections", async function () {
-  it("Connection", () =>
-    pipe([
+describe("CodeStarConnections", function () {
+  it(
+    "Connection",
+    pipe(
       () => ({
         groupType: "CodeStarConnections::Connection",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("CodeStarConnections", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("Host", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "Host",
+    pipe(
       () => ({
         groupType: "CodeStarConnections::Host",
         livesNotFound: ({ config }) => [
@@ -30,6 +34,7 @@ describe("CodeStarConnections", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

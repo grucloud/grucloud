@@ -1,24 +1,24 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { assign, defaultsDeep, eq, first, get, pipe, tap, when } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./CloudTrailCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./CloudTrailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EventDataStoreArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EventDataStoreArn }) => {
     assert(EventDataStoreArn);
   }),
-  ({ EventDataStoreArn }) => ({ EventDataStore: EventDataStoreArn }),
-]);
+  ({ EventDataStoreArn }) => ({ EventDataStore: EventDataStoreArn })
+);
 
 const tagsToPayload = ({ Tags, ...other }) => ({
   ...other,
@@ -26,44 +26,44 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 });
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ EventDataStoreArn }) => ({ ResourceIdList: [EventDataStoreArn] }),
         endpoint().listTags,
         get("ResourceTagList"),
         first,
-        get("TagsList"),
-      ]),
-    }),
-  ]);
+        get("TagsList")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-exports.CloudTrailEventDataStore = ({}) => ({
+export const CloudTrailEventDataStore = ({}) => ({
   type: "EventDataStore",
   package: "cloudtrail",
   client: "CloudTrail",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EventDataStoreArn"),
       tap((EventDataStoreArn) => {
         assert(EventDataStoreArn);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EventDataStoreNotFoundException"],
   omitProperties: ["KmsKeyId"],
   dependencies: {
@@ -82,22 +82,24 @@ exports.CloudTrailEventDataStore = ({}) => ({
   getList: {
     method: "listEventDataStores",
     getParam: "EventDataStores",
-    decorate: ({ endpoint, getById }) => pipe([getById]),
+    decorate: ({ endpoint, getById }) => pipe(getById),
   },
   create: {
     filterPayload: tagsToPayload,
     method: "createEventDataStore",
-    pickCreated: ({ pickId }) => pipe([pickId]),
-    isInstanceUp: pipe([eq(get("Status"), "ENABLED")]),
+    pickCreated: get("pickId"),
+    isInstanceUp: pipe(eq(get("Status"), "ENABLED")),
   },
   update: { method: "updateEventDataStore" },
   destroy: { method: "deleteEventDataStore", pickId },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ EventDataStoreArn: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ EventDataStoreArn: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -105,7 +107,7 @@ exports.CloudTrailEventDataStore = ({}) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -115,6 +117,6 @@ exports.CloudTrailEventDataStore = ({}) => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

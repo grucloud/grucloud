@@ -1,31 +1,34 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pipe, tap } from "riocuru";
 
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+      })
+    );
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/addresses
-exports.GcpAddress = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, region, managedByDescription, providerName } = config;
-
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-    })(properties);
-
-  const isInstanceUp = get("address");
-
-  return GoogleClient({
+export const GcpAddress = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+  }),
+  ({ spec, config }) => ({
     spec,
     baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/regions/${region}/addresses/`,
+    url: `/projects/${config.projectId}/regions/${config.region}/addresses/`,
     config,
-    isInstanceUp,
-    configDefault,
-  });
-};
+    isInstanceUp: get("address"),
+    configDefault: configDefault({ config }),
+  }),
+  GoogleClient
+);

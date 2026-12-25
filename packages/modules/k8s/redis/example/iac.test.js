@@ -1,16 +1,10 @@
+const { describe, it } = require("node:test");
 const assert = require("assert");
 const { Cli } = require("@grucloud/core/cli/cliCommands");
 const { createStack } = require("./iac");
 
-describe("K8S Redis Module", async function () {
-  before(async function () {
-    try {
-      ConfigLoader({ path: "../../../../examples/multi" });
-    } catch (error) {
-      this.skip();
-    }
-  });
-  it("run", async function () {
+describe.skip("K8S Redis Module", async function () {
+  it("run", { timeout: 35 * 60e3 }, async function () {
     const cli = await Cli({
       createStack,
     });
@@ -42,5 +36,5 @@ describe("K8S Redis Module", async function () {
       commandOptions: { our: true },
     });
     assert(result);
-  }).timeout(35 * 60e3);
+  });
 });

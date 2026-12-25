@@ -1,39 +1,32 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, isDeepEqual } = require("rubico/x");
+import { get, identity, isDeepEqual, pipe } from "riocuru";
 
 const cannotBeDeleted = () =>
-  pipe([
-    get("autoEnable"),
-    (autoEnable) =>
-      isDeepEqual(autoEnable, {
-        ec2: false,
-        ecr: false,
-      }),
-  ]);
+  pipe(get("autoEnable"), (autoEnable) =>
+    isDeepEqual(autoEnable)({
+      ec2: false,
+      ecr: false,
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html
-exports.Inspector2OrganizationConfiguration = ({}) => ({
+export const Inspector2OrganizationConfiguration = ({}) => ({
   type: "OrganizationConfiguration",
   package: "inspector2",
   client: "Inspector2",
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   inferName: () => () => "default",
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   cannotBeDeleted,
   omitProperties: ["maxAccountLimitReached"],
   ignoreResource: () =>
-    pipe([
-      get("live"),
-      get("autoEnable"),
-      (autoEnable) =>
-        isDeepEqual(autoEnable, {
-          ec2: false,
-          ecr: false,
-          //TODO lambda
-        }),
-    ]),
+    pipe(get("live.autoEnable"), (autoEnable) =>
+      isDeepEqual(autoEnable)({
+        ec2: false,
+        ecr: false,
+        //TODO lambda
+      })
+    ),
   getById: {
     method: "describeOrganizationConfiguration",
     pickId: () => ({}),
@@ -41,11 +34,11 @@ exports.Inspector2OrganizationConfiguration = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "updateOrganizationConfiguration",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html#updateOrganizationConfiguration-property
   destroy: {
@@ -57,8 +50,9 @@ exports.Inspector2OrganizationConfiguration = ({}) => ({
       },
     }),
   },
-  getList: ({ endpoint, getById }) => pipe([getById({}), (result) => [result]]),
-  getByName: ({ getList, endpoint, getById }) => pipe([getById({})]),
+  getList: ({ endpoint, getById }) =>
+    pipe(identity, getById({}), (result) => [result]),
+  getByName: ({ getList, endpoint, getById }) => pipe(getById({})),
   configDefault: ({ name, namespace, properties: { ...otherProps } }) =>
-    pipe([() => otherProps, defaultsDeep({})])(),
+    pipe(() => otherProps)(),
 });

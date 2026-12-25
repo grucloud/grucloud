@@ -1,37 +1,46 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, identity, callProp, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./EMRCommon");
+import { Tagger } from "./EMRCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StudioId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StudioId }) => {
     assert(StudioId);
   }),
-  pick(["StudioId"]),
-]);
+  pick(["StudioId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-exports.EMRStudio = () => ({
+export const EMRStudio = () => ({
   type: "Studio",
   package: "emr",
   client: "EMR",
@@ -49,26 +58,26 @@ exports.EMRStudio = () => ({
     "Url",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StudioArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "ValidationException",
@@ -78,12 +87,12 @@ exports.EMRStudio = () => ({
     serviceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceRole")),
     },
     userRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("UserRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("UserRole")),
     },
     subnets: {
       type: "Subnet",
@@ -110,7 +119,7 @@ exports.EMRStudio = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("DefaultS3Location"), callProp("replace", "s3://", "")]),
+        pipe(get("DefaultS3Location"), callProp("replace", "s3://", "")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#describeStudio-property
@@ -124,19 +133,19 @@ exports.EMRStudio = () => ({
   getList: {
     method: "listStudios",
     getParam: "Studios",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#createStudio-property
   create: {
     method: "createStudio",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#updateStudio-property
   update: {
     method: "updateStudio",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#deleteStudio-property
   destroy: {
@@ -144,10 +153,12 @@ exports.EMRStudio = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -162,7 +173,7 @@ exports.EMRStudio = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -182,10 +193,10 @@ exports.EMRStudio = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
@@ -205,6 +216,6 @@ exports.EMRStudio = () => ({
         defaultsDeep({
           VpcId: getField(vpc, "VpcId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

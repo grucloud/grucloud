@@ -1,31 +1,43 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, not, any, and } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  not,
+  pick,
+  pipe,
+  some,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 const ignoreErrorMessages = ["Configuration ARN does not exist"];
 const ignoreErrorCodes = ["NotFoundException"];
 
-const { Tagger } = require("./MQCommon");
+import { Tagger } from "./MQCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
   ({ Id }) => ({
     ConfigurationId: Id,
-  }),
-]);
+  })
+);
 
 const dataToBase64 = assign({
   Data: ({ Data }) => Buffer.from(Data).toString("base64"),
@@ -34,7 +46,7 @@ const dataToBase64 = assign({
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.Id);
       }),
@@ -42,7 +54,7 @@ const decorate =
       when(
         () => live.LatestRevision,
         assign({
-          Data: pipe([
+          Data: pipe(
             tap((params) => {
               assert(live.LatestRevision.Revision);
             }),
@@ -51,51 +63,51 @@ const decorate =
               ConfigurationRevision: live.LatestRevision.Revision,
             }),
             endpoint().describeConfigurationRevision,
-            ({ Data }) => Buffer.from(Data, "base64").toString(),
-          ]),
+            ({ Data }) => Buffer.from(Data, "base64").toString()
+          ),
         })
-      ),
-    ])();
+      )
+    )();
 
-exports.MQConfiguration = ({}) => ({
+export const MQConfiguration = ({}) => ({
   type: "Configuration",
   package: "mq",
   client: "Mq",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   ignoreResource:
     ({ lives }) =>
     ({ live }) =>
-      pipe([
+      pipe(
         () => lives,
         not(
-          any(
-            and([
+          some(
+            and(
               eq(get("groupType"), "MQ::Broker"),
-              eq(get("live.Configuration.Id"), live.Id),
-            ])
+              eq(get("live.Configuration.Id"), live.Id)
+            )
           )
-        ),
-      ])(),
+        )
+      )(),
   omitProperties: [
     "Arn",
     "ConfigurationId",
@@ -119,43 +131,45 @@ exports.MQConfiguration = ({}) => ({
   getList: {
     method: "listConfigurations",
     getParam: "Configurations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#createConfiguration-property
   create: {
     method: "createConfiguration",
-    filterPayload: pipe([dataToBase64]),
+    filterPayload: pipe(dataToBase64),
     pickCreated: ({ payload }) => identity,
     //isInstanceUp: eq(get("State"), "ACTIVE"),
     postCreate:
       ({ payload }) =>
       (live) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(live.Id);
           }),
           () => payload,
           pick(["Data", "Description"]),
           dataToBase64,
-          defaultsDeep({ ConfigurationId: live.Id }),
-        ])(),
+          defaultsDeep({ ConfigurationId: live.Id })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#updateConfiguration-property
   update: {
     method: "updateConfiguration",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         pick(["Data", "Description"]),
         dataToBase64,
-        defaultsDeep({ ConfigurationId: live.Id }),
-      ])(),
+        defaultsDeep({ ConfigurationId: live.Id })
+      )(),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -163,10 +177,10 @@ exports.MQConfiguration = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

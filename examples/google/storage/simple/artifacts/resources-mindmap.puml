@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project Gcp Storate simple
-skinparam monochrome true
-+ Infra
-++ google
-+++ storage
-++++ Bucket (1)
-++++ Object (1)
-@endmindmap

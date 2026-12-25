@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { map, pipe, tap, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { InternetMonitorMonitor } = require("./InternetMonitorMonitor");
+import { InternetMonitorMonitor } from "./InternetMonitorMonitor.js";
 
 const GROUP = "InternetMonitor";
 
@@ -13,19 +12,19 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     InternetMonitorMonitor({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

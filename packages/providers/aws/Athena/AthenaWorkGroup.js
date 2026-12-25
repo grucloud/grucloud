@@ -1,40 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./AthenaCommon");
+import { Tagger } from "./AthenaCommon.js";
 
 const ignoreErrorMessages = ["not found"];
 
 const buildArn =
-  ({ region, accountId }) =>
+  ({ config: { region, accountId, partition } }) =>
   ({ WorkGroup }) =>
-    `arn:${
-      config.partition
-    }:athena:${region}:${accountId()}:workgroup/${WorkGroup}`;
+    `arn:${partition}:athena:${region}:${accountId()}:workgroup/${WorkGroup}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkGroup }) => {
     assert(WorkGroup);
   }),
-  pick(["WorkGroup"]),
-]);
+  pick(["WorkGroup"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ Name }) => ({ WorkGroup: Name }),
-  ]);
+    ({ Name }) => ({ WorkGroup: Name })
+  );
 
-const cannotBeDeleted = () => pipe([eq(get("WorkGroup"), "primary")]);
+const cannotBeDeleted = () => pipe(eq(get("WorkGroup"), "primary"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
-exports.AthenaWorkGroup = ({ compare }) => ({
+export const AthenaWorkGroup = ({ compare }) => ({
   type: "WorkGroup",
   package: "athena",
   client: "Athena",
@@ -48,13 +45,13 @@ exports.AthenaWorkGroup = ({ compare }) => ({
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ResultConfiguration.ExecutionRole")]),
+        pipe(get("ResultConfiguration.ExecutionRole")),
     },
     s3BucketOutput: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Configuration.ResultConfiguration.OutputLocation")]),
+        pipe(get("Configuration.ResultConfiguration.OutputLocation")),
     },
     kmsKey: {
       type: "Key",
@@ -65,19 +62,19 @@ exports.AthenaWorkGroup = ({ compare }) => ({
     // TODO kmsKey customer
   },
   findName: () =>
-    pipe([
+    pipe(
       get("WorkGroup"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkGroup"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#getWorkGroup-property
   getById: {
@@ -92,26 +89,26 @@ exports.AthenaWorkGroup = ({ compare }) => ({
     method: "listWorkGroups",
     getParam: "WorkGroups",
     decorate: ({ getById }) =>
-      pipe([({ Name }) => ({ WorkGroup: Name }), getById]),
+      pipe(({ Name }) => ({ WorkGroup: Name }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createWorkGroup-property
   create: {
     filterPayload: ({ WorkGroup, ...other }) =>
-      pipe([() => ({ Name: WorkGroup, ...other })])(),
+      pipe(() => ({ Name: WorkGroup, ...other }))(),
     method: "createWorkGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#updateWorkGroup-property
   update: {
     method: "updateWorkGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         ({ Configuration, ...other }) => ({
           ConfigurationUpdates: Configuration,
           ...other,
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#deleteWorkGroup-property
   destroy: {
@@ -120,11 +117,13 @@ exports.AthenaWorkGroup = ({ compare }) => ({
     ignoreErrorMessages,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ WorkGroup: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ WorkGroup: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -132,7 +131,7 @@ exports.AthenaWorkGroup = ({ compare }) => ({
     dependencies: { kmsKey, iamRoleExecution },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -156,6 +155,6 @@ exports.AthenaWorkGroup = ({ compare }) => ({
             ExecutionRole: getField(iamRoleExecution, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

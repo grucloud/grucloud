@@ -1,39 +1,38 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  switchCase,
+import assert from "node:assert";
+import {
+  all,
   assign,
-  fork,
-} = require("rubico");
-const {
   defaultsDeep,
-  identity,
-  unless,
-  isEmpty,
+  eq,
   find,
+  get,
+  identity,
   includes,
-} = require("rubico/x");
+  isEmpty,
+  or,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FolderId, AwsAccountId, MemberId, MemberType }) => {
     assert(FolderId);
     assert(AwsAccountId);
     assert(MemberId);
     assert(MemberType);
   }),
-  pick(["FolderId", "AwsAccountId", "MemberId", "MemberType"]),
-]);
+  pick(["FolderId", "AwsAccountId", "MemberId", "MemberType"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap(({ MemberArn }) => {
       assert(MemberArn);
       assert(config);
@@ -44,28 +43,28 @@ const decorate = ({ endpoint, config, live }) =>
       FolderId: live.FolderId,
     }),
     assign({
-      MemberType: pipe([
+      MemberType: pipe(
         get("MemberArn"),
-        switchCase([
+        switchCase(
           includes("analysis"),
-          () => "ANALYSIS",
+          "ANALYSIS",
           includes("dashboard"),
-          () => "DASHBOARD",
+          "DASHBOARD",
           includes("dataset"),
-          () => "DATASET",
+          "DATASET",
           () => {
             assert(
               false,
               "MemberArn should includes analysis, dashboard, or dataset"
             );
-          },
-        ]),
-      ]),
-    }),
-  ]);
+          }
+        )
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightFolderMembership = () => ({
+export const QuickSightFolderMembership = () => ({
   type: "FolderMembership",
   package: "quicksight",
   client: "QuickSight",
@@ -74,23 +73,23 @@ exports.QuickSightFolderMembership = () => ({
   inferName:
     ({ dependenciesSpec: { folder, analysis, dashboard, dataSet } }) =>
     () =>
-      pipe([
+      pipe(
         tap(() => {
           assert(folder);
-          assert(analysis || dashboard || dataSet);
+          assert(or(analysis, dashboard, dataSet)());
         }),
-        () => `${folder}::${analysis || dashboard || dataSet}`,
-      ])(),
+        () => `${folder}::${analysis ?? dashboard ?? dataSet}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.MemberId);
         }),
         () => live,
-        fork({
-          folder: pipe([
+        all({
+          folder: pipe(
             get("FolderId"),
             tap((id) => {
               assert(id);
@@ -100,49 +99,49 @@ exports.QuickSightFolderMembership = () => ({
               group: "QuickSight",
               providerName: config.providerName,
             }),
-            get("name", live.FolderId),
-          ]),
-          analysis: pipe([
+            get("name", live.FolderId)
+          ),
+          analysis: pipe(
             get("MemberId"),
             lives.getById({
               type: "Analysis",
               group: "QuickSight",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          dashboard: pipe([
+            get("name")
+          ),
+          dashboard: pipe(
             get("MemberId"),
             lives.getById({
               type: "Dashboard",
               group: "QuickSight",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          dataSet: pipe([
+            get("name")
+          ),
+          dataSet: pipe(
             get("MemberId"),
             lives.getById({
               type: "DataSet",
               group: "QuickSight",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         ({ folder, analysis, dashboard, dataSet }) =>
-          `${folder}::${analysis || dashboard || dataSet}`,
-      ])(),
+          `${folder}::${analysis ?? dashboard ?? dataSet}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ FolderId, MemberId, MemberType }) => {
         assert(FolderId);
         assert(MemberType);
         assert(MemberId);
       }),
       ({ FolderId, MemberType, MemberId }) =>
-        `${FolderId}::${MemberType}::${MemberId}`,
-    ]),
+        `${FolderId}::${MemberType}::${MemberId}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     folder: {
@@ -150,45 +149,45 @@ exports.QuickSightFolderMembership = () => ({
       group: "QuickSight",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FolderId"),
           tap((FolderId) => {
             assert(FolderId);
-          }),
-        ]),
+          })
+        ),
     },
     analysis: {
       type: "Analysis",
       group: "QuickSight",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberId"),
           tap((MemberId) => {
             assert(MemberId);
-          }),
-        ]),
+          })
+        ),
     },
     dashboard: {
       type: "Dashboard",
       group: "QuickSight",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberId"),
           tap((MemberId) => {
             assert(MemberId);
-          }),
-        ]),
+          })
+        ),
     },
     dataSet: {
       type: "DataSet",
       group: "QuickSight",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberId"),
           tap((MemberId) => {
             assert(MemberId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listFolderMembers-property
@@ -196,44 +195,44 @@ exports.QuickSightFolderMembership = () => ({
     method: "listFolderMembers",
     pickId,
     decorate: ({ live, config }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.FolderId);
         }),
         get("FolderMemberList"),
         find(eq(get("MemberId"), live.MemberId)),
-        unless(isEmpty, decorate({ config, live })),
-      ]),
+        unless(isEmpty, decorate({ config, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listFolderMembers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Folder", group: "QuickSight" },
-          pickKey: pipe([
-            pick(["FolderId"]),
-            tap(({ FolderId }) => {
-              assert(FolderId);
+    pipe(
+      {
+        parent: { type: "Folder", group: "QuickSight" },
+        pickKey: pipe(
+          pick(["FolderId"]),
+          tap(({ FolderId }) => {
+            assert(FolderId);
+          })
+        ),
+        method: "listFolderMembers",
+        getParam: "FolderMemberList",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            defaultsDeep({
+              AwsAccountId: config.accountId(),
+              FolderId: parent.FolderId,
             }),
-          ]),
-          method: "listFolderMembers",
-          getParam: "FolderMemberList",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              defaultsDeep({
-                AwsAccountId: config.accountId(),
-                FolderId: parent.FolderId,
-              }),
-              decorate({ config, live: parent }),
-            ]),
-        }),
-    ])(),
+            decorate({ config, live: parent })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createFolderMembership-property
   create: {
     method: "createFolderMembership",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteFolderMembership-property
@@ -249,7 +248,7 @@ exports.QuickSightFolderMembership = () => ({
     dependencies: { folder, analysis, dashboard, dataSet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(folder);
       }),
@@ -258,7 +257,7 @@ exports.QuickSightFolderMembership = () => ({
         AwsAccountId: config.accountId(),
         FolderId: getField(folder, "FolderId"),
       }),
-      switchCase([
+      switchCase(
         () => analysis,
         defaultsDeep({ MemberId: getField(analysis, "AnalysisId") }),
         () => dashboard,
@@ -267,7 +266,7 @@ exports.QuickSightFolderMembership = () => ({
         defaultsDeep({ MemberId: getField(analysis, "DataSetId") }),
         () => {
           assert(false, "analysis, dashboard or dataSet is required");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

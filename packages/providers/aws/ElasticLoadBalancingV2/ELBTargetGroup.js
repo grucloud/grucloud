@@ -1,38 +1,44 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, or, eq } = require("rubico");
-const {
+import assert from "node:assert";
+import {
+  assign,
   defaultsDeep,
+  eq,
   first,
-  when,
+  get,
   isEmpty,
-  unless,
+  or,
+  pick,
+  pipe,
   pluck,
-} = require("rubico/x");
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, hasKeyInTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TargetGroupArn }) => {
     assert(TargetGroupArn);
   }),
-  pick(["TargetGroupArn"]),
-]);
+  pick(["TargetGroupArn"])
+);
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       hasKeyInTags({
         key: "elbv2.k8s.aws/cluster",
       }),
       hasKeyInTags({
         key: "elasticbeanstalk:environment-id",
-      }),
-    ]),
-  ]);
+      })
+    )
+  );
 
 // const findNamespace = findNamespaceInTagsOrEksCluster({
 //   key: "elbv2.k8s.aws/cluster",
@@ -42,58 +48,56 @@ const assignTags = ({ endpoint }) =>
   unless(
     isEmpty,
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ TargetGroupArn }) => ({ ResourceArns: [TargetGroupArn] }),
         endpoint().describeTags,
         get("TagDescriptions"),
         first,
-        get("Tags"),
-      ]),
+        get("Tags")
+      ),
     })
   );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     ({ TargetGroupName, ...other }) => ({ Name: TargetGroupName, ...other }),
     assignTags({ endpoint }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
-      Targets: pipe([
+      Targets: pipe(
         pick(["TargetGroupArn"]),
         endpoint().describeTargetHealth,
-        get("TargetHealthDescriptions"),
-      ]),
-    }),
-  ]);
+        get("TargetHealthDescriptions")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-exports.ElasticLoadBalancingV2TargetGroup = () => ({
+export const ElasticLoadBalancingV2TargetGroup = () => ({
   type: "TargetGroup",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TargetGroupArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   ignoreErrorCodes: ["TargetGroupNotFound", "TargetGroupNotFoundException"],
   dependencies: {
@@ -143,7 +147,7 @@ exports.ElasticLoadBalancingV2TargetGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#createTargetGroup-property
   create: {
     method: "createTargetGroup",
-    pickCreated: () => pipe([get("TargetGroups"), first]),
+    pickCreated: () => pipe(get("TargetGroups"), first),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#updateTargetGroup-property
   //TODO
@@ -166,10 +170,7 @@ exports.ElasticLoadBalancingV2TargetGroup = () => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
-      tap(() => {
-        //assert(vpc);
-      }),
+    pipe(
       () => otherProps,
       defaultsDeep({
         //TODO move to propertiesDefault
@@ -180,6 +181,6 @@ exports.ElasticLoadBalancingV2TargetGroup = () => ({
       when(
         eq(get("HealthCheckProtocol"), "HTTP"),
         defaultsDeep({ HealthCheckPort: "traffic-port" })
-      ),
-    ])(),
+      )
+    )(),
 });

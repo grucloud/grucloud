@@ -1,65 +1,67 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  filterOut,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
   pipe,
   tap,
-  get,
-  pick,
   tryCatch,
-  flatMap,
-  map,
-  assign,
-} = require("rubico");
-const { defaultsDeep, isEmpty, filterOut } = require("rubico/x");
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   Tagger,
   assignTags,
   dependenciesRuleGroup,
   filterLiveRuleGroup,
-} = require("./WAFV2Common");
+} from "./WAFV2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id, LockToken, Name, Scope }) => {
     assert(Id);
     //assert(LockToken);
     assert(Name);
     assert(Scope);
   }),
-  pick(["Id", "LockToken", "Name", "Scope"]),
-]);
+  pick(["Id", "LockToken", "Name", "Scope"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.LockToken);
       assert(live.Scope);
     }),
     assignTags({ endpoint, findId }),
-    defaultsDeep({ LockToken: live.LockToken, Scope: live.Scope }),
-  ]);
+    defaultsDeep({ LockToken: live.LockToken, Scope: live.Scope })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2RuleGroup = () => ({
+export const WAFV2RuleGroup = () => ({
   type: "RuleGroup",
   package: "wafv2",
   client: "WAFV2",
@@ -72,38 +74,38 @@ exports.WAFV2RuleGroup = () => ({
     "LabelNamespace",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   ignoreErrorCodes: ["WAFNonexistentItemException"],
   dependencies: dependenciesRuleGroup,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Rules: pipe([
+        Rules: pipe(
           get("Rules"),
           map(
             assign({
-              Statement: pipe([
+              Statement: pipe(
                 get("Statement"),
-                filterLiveRuleGroup({ providerConfig, lives }),
-              ]),
+                filterLiveRuleGroup({ providerConfig, lives })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#getRuleGroup-property
   getById: {
     method: "getRuleGroup",
@@ -113,37 +115,37 @@ exports.WAFV2RuleGroup = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#listRuleGroups-property
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["CLOUDFRONT", "REGIONAL"],
       flatMap((Scope) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({ Scope }),
             endpoint().listRuleGroups,
             get("RuleGroups"),
-            map(pipe([defaultsDeep({ Scope }), getById({})])),
-          ]),
+            map(pipe(defaultsDeep({ Scope }), getById({})))
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )()
       ),
-      filterOut(isEmpty),
-    ]),
+      filterOut(isEmpty)
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createRuleGroup-property
   create: {
     method: "createRuleGroup",
-    pickCreated: ({ payload }) => pipe([get("Summary"), defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(get("Summary"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#updateRuleGroup-property
   update: {
     method: "updateRuleGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#deleteRuleGroup-property
   destroy: {
@@ -151,10 +153,12 @@ exports.WAFV2RuleGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -162,10 +166,10 @@ exports.WAFV2RuleGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

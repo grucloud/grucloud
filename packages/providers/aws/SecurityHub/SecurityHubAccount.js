@@ -1,60 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, switchCase } = require("rubico");
-const { defaultsDeep, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import { get, isEmpty, pipe, switchCase, tap, tryCatch, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([() => "default"]);
+const pickId = pipe(() => "default");
 
 const isStandardsEnabled = ({ endpoint }) =>
-  pipe([
+  pipe(
     tryCatch(
-      pipe([
+      pipe(
         () => ({}),
         endpoint().getEnabledStandards,
         () => ({
           Enable: true,
-        }),
-      ]),
+        })
+      ),
       (error) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(error);
           }),
-          () => undefined,
-        ])()
-    ),
-  ]);
+          () => undefined
+        )()
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubAccount = () => ({
+export const SecurityHubAccount = () => ({
   type: "Account",
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: { Enable: true },
   omitProperties: [],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById:
     ({ endpoint }) =>
     () =>
-      pipe([isStandardsEnabled({ endpoint })]),
+      pipe(isStandardsEnabled({ endpoint })),
   getList: ({ endpoint }) =>
-    pipe([
+    pipe(
       isStandardsEnabled({ endpoint }),
-      switchCase([isEmpty, () => [], (result) => [result]]),
-    ]),
+      switchCase(
+        isEmpty,
+        () => [],
+        (result) => [result]
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createAccount-property
   create: {
     method: "enableSecurityHub",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateAccount-property
   update: {
     method: "enableSecurityHub",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // Custom update
   // update:
@@ -91,5 +94,5 @@ exports.SecurityHubAccount = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

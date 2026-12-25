@@ -1,19 +1,23 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ACMPCA", async function () {
-  it.skip("Certificate", () =>
-    pipe([
+describe("ACMPCA", function () {
+  it.skip(
+    "Certificate",
+    pipe(
       () => ({
         groupType: "ACMPCA::Certificate",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("CertificateAuthority", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "CertificateAuthority",
+    pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthority",
         livesNotFound: ({ config }) => [
@@ -24,18 +28,22 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("CertificateAuthorityCertificate", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "CertificateAuthorityCertificate",
+    pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthorityCertificate",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
-  it("Permission", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Permission",
+    pipe(
       () => ({
         groupType: "ACMPCA::Permission",
         livesNotFound: ({ config }) => [
@@ -47,10 +55,12 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Policy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Policy",
+    pipe(
       () => ({
         groupType: "ACMPCA::Policy",
         livesNotFound: ({ config }) => [
@@ -61,6 +71,7 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

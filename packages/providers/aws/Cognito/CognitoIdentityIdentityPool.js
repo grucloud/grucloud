@@ -1,63 +1,61 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
+import assert from "node:assert";
+import {
+  all,
   and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  pluck,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = require("rubico/x");
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CognitoIdentityCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./CognitoIdentityCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IdentityPoolId }) => {
     assert(IdentityPoolId);
   }),
-  pick(["IdentityPoolId"]),
-]);
+  pick(["IdentityPoolId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ IdentityPoolId }) =>
           `arn:${config.partition}:cognito-identity:${
             config.region
-          }:${config.accountId()}:identitypool/${IdentityPoolId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:identitypool/${IdentityPoolId}`
+      ),
+    })
+  );
 
 const liveToTags = ({ IdentityPoolTags, ...other }) => ({
   ...other,
@@ -70,10 +68,10 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([liveToTags, assignArn({ config })]);
+  pipe(liveToTags, assignArn({ config }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html
-exports.CognitoIdentityIdentityPool = ({ compare }) => ({
+export const CognitoIdentityIdentityPool = ({ compare }) => ({
   type: "IdentityPool",
   package: "cognito-identity",
   client: "CognitoIdentity",
@@ -86,33 +84,33 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
     "LastModifiedDate",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("IdentityPoolName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("IdentityPoolName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("IdentityPoolId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     cognitoIdentityProviders: {
       type: "UserPoolClient",
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("CognitoIdentityProviders"), pluck("ClientId")]),
+        pipe(get("CognitoIdentityProviders"), pluck("ClientId")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -127,18 +125,18 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
     enhanceParams: () => () => ({ MaxResults: 60 }),
     method: "listIdentityPools",
     getParam: "IdentityPools",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   create: {
     filterPayload: tagsToPayload,
     method: "createIdentityPool",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#updateIdentityPool-property
   update: {
     method: "updateIdentityPool",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, tagsToPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, tagsToPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#deleteIdentityPool-property
   destroy: {
@@ -147,30 +145,30 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
   },
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        IdentityPoolName: pipe([
+        IdentityPoolName: pipe(
           get("IdentityPoolName"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
       }),
       when(
         get("CognitoIdentityProviders"),
         assign({
-          CognitoIdentityProviders: pipe([
+          CognitoIdentityProviders: pipe(
             get("CognitoIdentityProviders"),
             map(
               assign({
-                ClientId: pipe([
+                ClientId: pipe(
                   get("ClientId"),
                   replaceWithName({
                     groupType: "CognitoIdentityServiceProvider::UserPoolClient",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
-                ProviderName: pipe([
+                  })
+                ),
+                ProviderName: pipe(
                   get("ProviderName"),
                   replaceWithName({
                     groupType: "CognitoIdentityServiceProvider::UserPool",
@@ -178,18 +176,20 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
                     pathLive: "live.ProviderName",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      )
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -197,7 +197,7 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -206,6 +206,6 @@ exports.CognitoIdentityIdentityPool = ({ compare }) => ({
           namespace,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

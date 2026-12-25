@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { KinesisStream } = require("./KinesisStream");
-const { KinesisStreamConsumer } = require("./KinesisStreamConsumer");
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { KinesisStream } from "./KinesisStream.js";
+import { KinesisStreamConsumer } from "./KinesisStreamConsumer.js";
 
 const GROUP = "Kinesis";
 
@@ -13,21 +12,21 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     KinesisStream({ compare }),
     KinesisStreamConsumer({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         isOurMinion,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DataSync", async function () {
-  it("LocationEfs", () =>
-    pipe([
+describe("DataSync", function () {
+  it(
+    "LocationEfs",
+    pipe(
       () => ({
         groupType: "DataSync::LocationEfs",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LocationFsxLustre", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LocationFsxLustre",
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxLustre",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LocationFsxOpenZfs", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LocationFsxOpenZfs",
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxOpenZfs",
         livesNotFound: ({ config }) => [
@@ -44,10 +50,12 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LocationFsxWindows", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LocationFsxWindows",
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxWindows",
         livesNotFound: ({ config }) => [
@@ -58,10 +66,12 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LocationS3", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LocationS3",
+    pipe(
       () => ({
         groupType: "DataSync::LocationS3",
         livesNotFound: ({ config }) => [
@@ -72,10 +82,12 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Task", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Task",
+    pipe(
       () => ({
         groupType: "DataSync::Task",
         livesNotFound: ({ config }) => [
@@ -86,6 +98,7 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

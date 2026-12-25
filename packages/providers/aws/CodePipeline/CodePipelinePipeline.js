@@ -1,58 +1,60 @@
-const assert = require("assert");
-const {
-  pipe,
-  map,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
   assign,
-  flatMap,
-  filter,
+  defaultsDeep,
   eq,
-} = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+  filter,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./CodePipelineCommon");
+import { Tagger, assignTags } from "./CodePipelineCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.pipelineArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-exports.CodePipelinePipeline = ({}) => ({
+export const CodePipelinePipeline = ({}) => ({
   type: "Pipeline",
   package: "codepipeline",
   client: "CodePipeline",
   inferName: () =>
-    pipe([
+    pipe(
       get("pipeline.name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findName: () => pipe([get("pipeline.name")]),
+      })
+    ),
+  findName: () => pipe(get("pipeline.name")),
   findId: () =>
-    pipe([
+    pipe(
       get("metadata.pipelineArn"),
       tap((pipelineArn) => {
         assert(pipelineArn);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["PipelineNotFoundException", "ResourceNotFoundException"],
   dependencies: {
     role: {
@@ -65,76 +67,76 @@ exports.CodePipelinePipeline = ({}) => ({
       group: "CodeStarConnections",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("pipeline.stages"),
           flatMap(
-            pipe([
-              pipe([
+            pipe(
+              pipe(
                 get("actions"),
                 filter(
                   eq(get("actionTypeId.provider"), "CodeStarSourceConnection")
                 ),
-                map(get("configuration.ConnectionArn")),
-              ]),
-            ])
-          ),
-        ]),
+                pluck("configuration.ConnectionArn")
+              )
+            )
+          )
+        ),
     },
     codeBuildProjects: {
       type: "Project",
       group: "CodeBuild",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("pipeline.stages"),
           flatMap(
-            pipe([
-              pipe([
+            pipe(
+              pipe(
                 get("actions"),
                 filter(eq(get("actionTypeId.provider"), "CodeBuild")),
                 map(
-                  pipe([
+                  pipe(
                     get("configuration.ProjectName"),
                     lives.getByName({
                       type: "Project",
                       group: "CodeBuild",
                       providerName: config.providerName,
                     }),
-                    get("id"),
-                  ])
-                ),
-              ]),
-            ])
-          ),
-        ]),
+                    get("id")
+                  )
+                )
+              )
+            )
+          )
+        ),
     },
     ecrRepository: {
       type: "Repository",
       group: "ECR",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("pipeline.stages"),
           flatMap(
-            pipe([
-              pipe([
+            pipe(
+              pipe(
                 get("actions"),
                 filter(eq(get("actionTypeId.provider"), "ECR")),
                 map(
-                  pipe([
+                  pipe(
                     get("configuration.RepositoryName"),
                     lives.getByName({
                       type: "Repository",
                       group: "ECR",
                       providerName: config.providerName,
                     }),
-                    get("id"),
-                  ])
-                ),
-              ]),
-            ])
-          ),
-        ]),
+                    get("id")
+                  )
+                )
+              )
+            )
+          )
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -146,7 +148,7 @@ exports.CodePipelinePipeline = ({}) => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("pipeline.artifactStore.location")]),
+        pipe(get("pipeline.artifactStore.location")),
     },
   },
   omitProperties: [
@@ -157,51 +159,49 @@ exports.CodePipelinePipeline = ({}) => ({
   ],
   propertiesDefault: {},
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        pipeline: pipe([
+        pipeline: pipe(
           get("pipeline"),
           assign({
-            artifactStore: pipe([
+            artifactStore: pipe(
               get("artifactStore"),
               assign({
-                location: pipe([
+                location: pipe(
                   get("location"),
-                  replaceAccountAndRegion({ lives, providerConfig }),
-                ]),
-              }),
-            ]),
-            stages: pipe([
+                  replaceAccountAndRegion({ lives, providerConfig })
+                ),
+              })
+            ),
+            stages: pipe(
               get("stages"),
               map(
                 assign({
-                  actions: pipe([
+                  actions: pipe(
                     get("actions"),
                     map(
-                      pipe([
+                      pipe(
                         when(
                           get("roleArn"),
                           assign({
-                            roleArn: pipe([
+                            roleArn: pipe(
                               get("roleArn"),
                               replaceAccountAndRegion({
                                 providerConfig,
                                 lives,
-                              }),
-                            ]),
+                              })
+                            ),
                           })
                         ),
                         assign({
-                          configuration: pipe([
+                          configuration: pipe(
                             get("configuration"),
                             when(
                               get("ConnectionArn"),
                               assign({
-                                ConnectionArn: pipe([
+                                ConnectionArn: pipe(
                                   get("ConnectionArn"),
-                                  tap((params) => {
-                                    assert(true);
-                                  }),
+
                                   replaceWithName({
                                     groupType:
                                       "CodeStarConnections::Connection",
@@ -209,26 +209,26 @@ exports.CodePipelinePipeline = ({}) => ({
                                     pathLive: "id",
                                     providerConfig,
                                     lives,
-                                  }),
-                                ]),
+                                  })
+                                ),
                               })
-                            ),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
+                            )
+                          ),
+                        })
+                      )
+                    )
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              )
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#getPipeline-property
   getById: {
     method: "getPipeline",
-    pickId: pipe([get("pipeline"), pick(["name"])]),
+    pickId: pipe(get("pipeline"), pick(["name"])),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#listPipelines-property
@@ -236,36 +236,32 @@ exports.CodePipelinePipeline = ({}) => ({
     method: "listPipelines",
     getParam: "pipelines",
     decorate: ({ getById }) =>
-      pipe([({ name }) => ({ pipeline: { name } }), getById]),
+      pipe(({ name }) => ({ pipeline: { name } }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#createPipeline-property
   create: {
     method: "createPipeline",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#updatePipeline-property
   //TODO
   update: {
     method: "updatePipeline",
-    filterParams: ({ payload, live }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload,
-      ])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#deletePipeline-property
   destroy: {
     method: "deletePipeline",
-    pickId: pipe([get("pipeline"), pick(["name"])]),
+    pickId: pipe(get("pipeline"), pick(["name"])),
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ pipeline: { name } }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ pipeline: { name } }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -273,7 +269,7 @@ exports.CodePipelinePipeline = ({}) => ({
     dependencies: { role, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         pipeline: { roleArn: getField(role, "Arn") },
@@ -298,6 +294,6 @@ exports.CodePipelinePipeline = ({}) => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

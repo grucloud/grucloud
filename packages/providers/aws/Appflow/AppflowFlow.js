@@ -1,30 +1,40 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, when, identity, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppflowCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { Tagger } from "./AppflowCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("flowArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ flowName }) => {
     assert(flowName);
   }),
-  pick(["flowName"]),
-]);
+  pick(["flowName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -33,14 +43,11 @@ const decorate = ({ endpoint }) =>
       "metadataCatalogConfig",
       "triggerConfig.triggerProperties.Scheduled",
       "triggerConfig.triggerProperties",
-    ]),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    ])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
-exports.AppflowFlow = () => ({
+export const AppflowFlow = () => ({
   type: "Flow",
   package: "appflow",
   client: "Appflow",
@@ -56,39 +63,39 @@ exports.AppflowFlow = () => ({
     "kmsArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("flowName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("flowName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("flowArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     connectorProfileSource: {
       type: "ConnectorProfile",
       group: "Appflow",
       dependencyId: ({ lives, config }) =>
-        pipe([get("sourceFlowConfig.connectorProfileName")]),
+        pipe(get("sourceFlowConfig.connectorProfileName")),
     },
     connectorProfileDestinations: {
       type: "ConnectorProfile",
       group: "Appflow",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("destinationFlowConfigList"), pluck("connectorProfileName")]),
+        pipe(get("destinationFlowConfigList"), pluck("connectorProfileName")),
     },
     //TODO
     // glueDataCatalog: {
@@ -108,15 +115,12 @@ exports.AppflowFlow = () => ({
       group: "CloudWatchEvents",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationFlowConfigList"),
-          pluck("destinationConnectorProperties.EventBridge.TODO"), //TODO
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+          pluck("destinationConnectorProperties.EventBridge.TODO") //TODO
+        ),
       dependencyId: ({ lives, config }) =>
-        pipe([get("destination_flow_config.eventBus")]), // TODO
+        pipe(get("destination_flow_config.eventBus")), // TODO
     },
     kmsKey: {
       type: "Key",
@@ -129,50 +133,44 @@ exports.AppflowFlow = () => ({
       group: "Redshift",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationFlowConfigList"),
-          pluck("destinationConnectorProperties.Redshift.TODO"), //TODO
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+          pluck("destinationConnectorProperties.Redshift.TODO") //TODO
+        ),
     },
     s3BucketSource: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("sourceFlowConfig.sourceConnectorProperties.S3.bucketName"),
           lives.getByName({
             type: "Bucket",
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3BucketDestinations: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationFlowConfigList"),
           pluck("destinationConnectorProperties.S3.bucketName"),
           map(
-            pipe([
+            pipe(
               lives.getByName({
                 type: "Bucket",
                 group: "S3",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -186,20 +184,14 @@ exports.AppflowFlow = () => ({
   getList: {
     method: "listFlows",
     getParam: "flows",
-    decorate: ({ getById }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        getById,
-      ]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#createFlow-property
   create: {
     method: "createFlow",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("flowStatus"), "Active")]),
-    isInstanceError: pipe([eq(get("flowStatus"), "Errored")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("flowStatus"), "Active")),
+    isInstanceError: pipe(eq(get("flowStatus"), "Errored")),
     getErrorMessage: get("flowStatusMessage", "error"),
     // TODO retry "The request was rejected because a specified KMS ARN, or an ARN in a key policy, is either not valid or not found."
   },
@@ -207,19 +199,21 @@ exports.AppflowFlow = () => ({
   update: {
     method: "updateFlow",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#deleteFlow-property
   destroy: {
     method: "deleteFlow",
-    pickId: pipe([pickId, defaultsDeep({ forceDelete: true })]),
+    pickId: pipe(pickId, defaultsDeep({ forceDelete: true })),
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ flowName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ flowName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -227,7 +221,7 @@ exports.AppflowFlow = () => ({
     dependencies: { eventBus, kmsKey, redshiftCluster },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -244,7 +238,7 @@ exports.AppflowFlow = () => ({
         defaultsDeep({
           kmsArn: getField(kmsKey, "Arn"),
         })
-      ),
+      )
       // TODO
       //   when(
       //     () => redshiftCluster,
@@ -252,5 +246,5 @@ exports.AppflowFlow = () => ({
       //       kmsKeyId: getField(redshiftCluster, "Arn"),
       //     })
       //   ),
-    ])(),
+    )(),
 });

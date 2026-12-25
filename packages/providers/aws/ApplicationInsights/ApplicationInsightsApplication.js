@@ -1,45 +1,44 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ApplicationInsightsCommon");
+import { Tagger, assignTags } from "./ApplicationInsightsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceGroupName }) => {
     assert(ResourceGroupName);
   }),
-  pick(["ResourceGroupName"]),
-]);
+  pick(["ResourceGroupName"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ ResourceGroupName }) => {
           assert(ResourceGroupName);
         }),
         ({ ResourceGroupName }) =>
           `arn:${config.partition}:applicationinsights:${
             config.region
-          }:${config.accountId()}:application/resource-group/${ResourceGroupName}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/resource-group/${ResourceGroupName}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -48,11 +47,11 @@ const decorate = ({ endpoint, config }) =>
     ({ DiscoveryType, ...other }) => ({
       ...other,
       GroupingType: DiscoveryType,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html
-exports.ApplicationInsightsApplication = () => ({
+export const ApplicationInsightsApplication = () => ({
   type: "Application",
   package: "application-insights",
   client: "ApplicationInsights",
@@ -71,32 +70,32 @@ exports.ApplicationInsightsApplication = () => ({
     "MediumSeverityProblemsCount",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ResourceGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ResourceGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ResourceGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("OpsItemSNSTopicArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("OpsItemSNSTopicArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html#getApplication-property
@@ -110,18 +109,18 @@ exports.ApplicationInsightsApplication = () => ({
   getList: {
     method: "listApplications",
     getParam: "ApplicationInfoList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([get("ApplicationInfo")]),
+    pickCreated: ({ payload }) => pipe(get("ApplicationInfo")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html#updateApplication-property
   update: {
     method: "updateApplication",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html#deleteApplication-property
   destroy: {
@@ -129,10 +128,12 @@ exports.ApplicationInsightsApplication = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -140,7 +141,7 @@ exports.ApplicationInsightsApplication = () => ({
     dependencies: { snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -150,6 +151,6 @@ exports.ApplicationInsightsApplication = () => ({
         defaultsDeep({
           OpsItemSNSTopicArn: getField(snsTopic, "Attributes.TopicArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

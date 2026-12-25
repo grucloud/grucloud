@@ -1,19 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AccountId"]),
   tap(({ AccountId }) => {
     assert(AccountId);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
-exports.OrganisationsAccount = ({}) => ({
+export const OrganisationsAccount = ({}) => ({
   type: "Account",
   package: "organizations",
   client: "Organizations",
@@ -22,8 +21,8 @@ exports.OrganisationsAccount = ({}) => ({
   cannotBeDeleted: () => () => true,
   omitProperties: ["Arn", "Id", "Status", "JoinedTimestamp", "JoinedMethod"],
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Id")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Id")),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#describeAccount-property
   getById: {
     method: "describeAccount",
@@ -38,17 +37,12 @@ exports.OrganisationsAccount = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createAccount-property
   create: {
     method: "createAccount",
-    filterPayload: pipe([
-      ({ Name, ...other }) => ({ AccountName: Name, ...other }),
-    ]),
-    pickCreated: ({ payload }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        get("CreateAccountStatus"),
-      ]),
-    isInstanceUp: pipe([() => true]),
+    filterPayload: pipe(({ Name, ...other }) => ({
+      AccountName: Name,
+      ...other,
+    })),
+    pickCreated: ({ payload }) => pipe(get("CreateAccountStatus")),
+    isInstanceUp: pipe(() => true),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#closeAccount-property
   destroy: {
@@ -64,7 +58,7 @@ exports.OrganisationsAccount = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -73,6 +67,6 @@ exports.OrganisationsAccount = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

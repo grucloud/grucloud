@@ -1,33 +1,36 @@
-const assert = require("assert");
-const { eq, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, pipe, tap } from "riocuru";
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+
+const isDefault = () => eq(get("name"), "default");
+
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+      })
+    );
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/networks
-exports.GcpNetwork = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-
-  const { projectId, managedByDescription } = config;
-  const isDefault = () => eq(get("name"), "default");
-  const cannotBeDeleted = isDefault;
-  const managedByOther = isDefault;
-
-  const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-    })(properties);
-
-  return GoogleClient({
+export const GcpNetwork = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  ({ spec, config }) => ({
     spec,
     baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/global/networks`,
+    url: `/projects/${config.projectId}/global/networks`,
     config,
-    configDefault,
+    configDefault: configDefault({ config }),
     isDefault,
-    cannotBeDeleted,
-    managedByOther,
-  });
-};
+    cannotBeDeleted: isDefault,
+    managedByOther: isDefault,
+  }),
+  GoogleClient
+);

@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, map } = require("rubico");
-const { first, prepend, values } = require("rubico/x");
+import assert from "node:assert";
+import { assign, first, get, map, pipe, prepend, tap, values } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceId",
@@ -20,7 +19,7 @@ const liveToTags = ({ TagList, ...other }) => ({
 const findVpcName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("VpcId"),
       tap((id) => {
@@ -34,33 +33,34 @@ const findVpcName =
       get("name", live.VpcId),
       tap((name) => {
         assert(name);
-      }),
-    ])();
+      })
+    )();
 
-exports.decorateCluster = ({ endpoint, config, lives }) =>
-  pipe([
+export const decorateCluster = ({ endpoint, config, lives }) =>
+  pipe(
     ({ SubnetMapping, ...other }) => ({
       ...other,
       SubnetIds: values(SubnetMapping),
     }),
     assign({
-      ClusterName: pipe([findVpcName({ config, lives }), prepend("cluster::")]),
+      ClusterName: pipe(findVpcName({ config, lives }), prepend("cluster::")),
     }),
     liveToTags,
     assign({
       Hsms: ({ Hsms, ClusterName }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(ClusterName);
           }),
           () => Hsms,
-          map((hsm) => ({
-            ...hsm,
-            HsmName: `${ClusterName}::${hsm.AvailabilityZone}`,
-          })),
-        ])(),
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+          map(
+            assign({
+              HsmName: pipe(
+                get("AvailabilityZone"),
+                prepend(`${ClusterName}::`)
+              ),
+            })
+          )
+        )(),
+    })
+  );

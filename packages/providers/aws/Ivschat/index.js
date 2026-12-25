@@ -1,1 +1,1 @@
-module.exports = require("./IvschatSpec");
+export { default } from "./IvschatSpec.js";

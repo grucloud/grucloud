@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const path = require("path");
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+import assert from "node:assert";
+import { pipe, tap } from "riocuru";
+import path from "node:path";
 const { Client } = require("pg");
-const { retryCall } = require("@grucloud/core").Retry;
+import { retryCall } from "@grucloud/core/Retry.js";
 
 // psql postgresql://postgres:peggywenttothemarket@db-instance.cwzy9iilw73e.eu-west-2.rds.amazonaws.com:5432
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   return {
     onDeployed: {
       init: async () => {
@@ -34,12 +36,12 @@ module.exports = ({ provider }) => {
             return true;
           },
           shouldRetryOnException: (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => true,
-            ])(),
+              () => true
+            )(),
           config: { retryCount: 40, retryDelay: 5e3 },
         });
 
@@ -49,11 +51,11 @@ module.exports = ({ provider }) => {
         };
       },
       cleanUp: ({ client }) =>
-        pipe([
+        pipe(
           tap(() => {
             client.end();
-          }),
-        ])(),
+          })
+        )(),
       actions: [
         {
           name: "create database",
@@ -76,3 +78,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

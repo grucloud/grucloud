@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Glue", async function () {
-  it("Database", () =>
-    pipe([
+describe("Glue", function () {
+  it(
+    "Database",
+    pipe(
       () => ({
         groupType: "Glue::Database",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Classifier", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Classifier",
+    pipe(
       () => ({
         groupType: "Glue::Classifier",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Connection", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Connection",
+    pipe(
       () => ({
         groupType: "Glue::Connection",
         livesNotFound: ({ config }) => [
@@ -38,10 +44,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Crawler", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Crawler",
+    pipe(
       () => ({
         groupType: "Glue::Crawler",
         livesNotFound: ({ config }) => [
@@ -50,10 +58,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DevEndpoint", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DevEndpoint",
+    pipe(
       () => ({
         groupType: "Glue::Crawler",
         livesNotFound: ({ config }) => [
@@ -62,10 +72,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Job", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Job",
+    pipe(
       () => ({
         groupType: "Glue::Job",
         livesNotFound: ({ config }) => [
@@ -74,18 +86,22 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("MLTransform", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "MLTransform",
+    pipe(
       () => ({
         groupType: "Glue::MLTransform",
         livesNotFound: ({ config }) => [{ TransformId: "t12345" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Partition", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Partition",
+    pipe(
       () => ({
         groupType: "Glue::Partition",
         livesNotFound: ({ config }) => [
@@ -96,10 +112,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Registry", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Registry",
+    pipe(
       () => ({
         groupType: "Glue::Registry",
         livesNotFound: ({ config }) => [
@@ -110,18 +128,22 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ResourcePolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ResourcePolicy",
+    pipe(
       () => ({
         groupType: "Glue::ResourcePolicy",
         livesNotFound: ({ config }) => [{ PolicyHash: "123456789" }],
       }),
-      awsResourceTest,
-    ])());
-  it("Schema", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Schema",
+    pipe(
       () => ({
         groupType: "Glue::Schema",
         livesNotFound: ({ config }) => [
@@ -131,10 +153,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SecurityConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SecurityConfiguration",
+    pipe(
       () => ({
         groupType: "Glue::SecurityConfiguration",
         livesNotFound: ({ config }) => [
@@ -143,10 +167,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Table", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Table",
+    pipe(
       () => ({
         groupType: "Glue::Table",
         livesNotFound: ({ config }) => [
@@ -156,10 +182,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Trigger", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Trigger",
+    pipe(
       () => ({
         groupType: "Glue::Trigger",
         livesNotFound: ({ config }) => [
@@ -168,10 +196,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("UserDefinedFunction", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "UserDefinedFunction",
+    pipe(
       () => ({
         groupType: "Glue::UserDefinedFunction",
         livesNotFound: ({ config }) => [
@@ -181,10 +211,12 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Workflow", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Workflow",
+    pipe(
       () => ({
         groupType: "Glue::Workflow",
         livesNotFound: ({ config }) => [
@@ -193,6 +225,7 @@ describe("Glue", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

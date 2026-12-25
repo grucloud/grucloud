@@ -136,7 +136,7 @@ exports.createResources = () => [
 
 ### Examples
 
-- [HTTPS static website ](https://github.com/grucloud/grucloud/blob/main/examples/aws/website-https/resources.js)
+- [HTTPS static website ](https://github.com/grucloud/grucloud/blob/main/examples/aws/CloudFront/website-https/resources.js)
 - [Cloudfront distribution with origin access identity](https://github.com/grucloud/grucloud/blob/main/examples/aws/CloudFront/cloudfront-distribution/resources.js)
 - [WebACL with CloudFront](https://github.com/grucloud/grucloud/blob/main/examples/aws/WAFv2/wafv2-cloudfront)
 

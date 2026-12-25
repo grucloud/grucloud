@@ -1,41 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  when,
+} from "riocuru";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const ignoreErrorMessages = ["Configuration ARN does not exist"];
 
-const pickId = pipe([pick(["Arn"])]);
+const pickId = pipe(pick(["Arn"]));
 
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       when(
         get("LatestRevision.Revision"),
-        pipe([
+        pipe(
           () => ({ Arn: live.Arn, Revision: live.LatestRevision.Revision }),
           endpoint().describeConfigurationRevision,
           assign({
             ServerProperties: ({ ServerProperties }) =>
               Buffer.from(ServerProperties).toString(),
           }),
-          defaultsDeep(live),
-        ])
+          defaultsDeep(live)
+        )
       ),
-      omitIfEmpty(["KafkaVersions"]),
-    ])();
+      omitIfEmpty(["KafkaVersions"])
+    )();
 
-exports.MSKConfiguration = ({}) => ({
+export const MSKConfiguration = ({}) => ({
   type: "Configuration",
   package: "kafka",
   client: "Kafka",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Arn")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Arn")),
   omitProperties: [
     "Arn",
     "CreationTime",
@@ -44,7 +51,7 @@ exports.MSKConfiguration = ({}) => ({
     "Revision",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([omitIfEmpty(["KafkaVersions"])]),
+    pipe(omitIfEmpty(["KafkaVersions"])),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#describeConfiguration-property
   getById: {
     method: "describeConfiguration",
@@ -56,17 +63,17 @@ exports.MSKConfiguration = ({}) => ({
   getList: {
     method: "listConfigurations",
     getParam: "Configurations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#createConfiguration-property
   create: {
     method: "createConfiguration",
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
         ServerProperties: ({ ServerProperties }) =>
           Buffer.from(ServerProperties),
-      }),
-    ]),
+      })
+    ),
     pickCreated: ({ payload }) => identity,
     isInstanceUp: eq(get("State"), "ACTIVE"),
   },
@@ -74,7 +81,7 @@ exports.MSKConfiguration = ({}) => ({
   update: {
     method: "updateConfiguration",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ Arn: live.Arn })])(),
+      pipe(() => payload, defaultsDeep({ Arn: live.Arn }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#deleteConfiguration-property
   destroy: {
@@ -88,5 +95,5 @@ exports.MSKConfiguration = ({}) => ({
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

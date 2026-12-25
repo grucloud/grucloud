@@ -1,105 +1,122 @@
-const assert = require("assert");
-const { pipe, tap, map, pick, omit, assign, get, fork } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { shellRun } = require("@grucloud/core/utils/shellRun");
+import assert from "node:assert";
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "ContainerService" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "ContainerService" });
 
 const group = "ContainerService";
 
 const kubeConfigUpdate = ({ id, name }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(name);
       assert(id);
     }),
     tap.if(
-      () => !process.env.CONTINUOUS_INTEGRATION,
-      pipe([
+      not(() => process.env.CONTINUOUS_INTEGRATION),
+      pipe(
         () => id,
         callProp("split", "/"),
-        fork({
+        all({
           resourceGroup: (ids) => ids[4],
         }),
         ({ resourceGroup }) =>
           `az aks get-credentials --resource-group ${resourceGroup} --name ${name} --overwrite-existing`,
-        shellRun,
-      ])
-    ),
-  ])();
+        shellRun
+      )
+    )
+  )();
 
 const kubeConfigRemove = ({ name }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(name);
       logger.debug(`kubeConfigRemove: ${name}`);
     }),
     tap.if(
-      () => !process.env.CONTINUOUS_INTEGRATION && name,
-      pipe([
+      and(
+        not(() => process.env.CONTINUOUS_INTEGRATION),
+        () => name
+      ),
+      pipe(
         () =>
           `kubectl config delete-context ${name}; kubectl config delete-cluster ${name}`,
-        shellRun,
-      ])
-    ),
-  ])();
+        shellRun
+      )
+    )
+  )();
 
 const assignContainerProp = assign({
-  agentPoolProfiles: pipe([
+  agentPoolProfiles: pipe(
     get("agentPoolProfiles"),
-    map(pipe([omit(["provisioningState", "powerState", "nodeImageVersion"])])),
-  ]),
-  addonProfiles: pipe([
+    map(pipe(omit(["provisioningState", "powerState", "nodeImageVersion"])))
+  ),
+  addonProfiles: pipe(
     get("addonProfiles"),
     when(
       get("ingressApplicationGateway"),
       assign({
-        ingressApplicationGateway: pipe([
+        ingressApplicationGateway: pipe(
           get("ingressApplicationGateway"),
           pick(["enabled", "config"]),
           assign({
-            config: pipe([
+            config: pipe(
               get("config"),
-              pick(["applicationGatewayName", "subnetCIDR"]),
-            ]),
-          }),
-        ]),
+              pick(["applicationGatewayName", "subnetCIDR"])
+            ),
+          })
+        ),
       })
     ),
     when(
       get("httpApplicationRouting"),
       assign({
-        httpApplicationRouting: pipe([
+        httpApplicationRouting: pipe(
           get("httpApplicationRouting"),
-          pick(["enabled"]),
-        ]),
+          pick(["enabled"])
+        ),
       })
     ),
     //TODO check
     when(
       get("azureKeyvaultSecretsProvider"),
       assign({
-        ingressApplicationGateway: pipe([
+        ingressApplicationGateway: pipe(
           get("azureKeyvaultSecretsProvider"),
-          omit(["identity"]),
-        ]),
+          omit(["identity"])
+        ),
       })
-    ),
-  ]),
-  networkProfile: pipe([
+    )
+  ),
+  networkProfile: pipe(
     get("networkProfile"),
     omit(["podCidrs", "serviceCidrs", "ipFamilies"]),
     assign({
-      loadBalancerProfile: pipe([
+      loadBalancerProfile: pipe(
         get("loadBalancerProfile"),
-        pick(["managedOutboundIPs"]),
-      ]),
-    }),
-  ]),
+        pick(["managedOutboundIPs"])
+      ),
+    })
+  ),
 });
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "AgentPool",
@@ -147,5 +164,5 @@ exports.fnSpecs = ({ config }) =>
         ],
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

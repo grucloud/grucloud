@@ -1,81 +1,100 @@
-const assert = require("assert");
-const { pipe, tap, get, switchCase, assign, pick, eq, or } = require("rubico");
-const {
-  defaultsDeep,
-  isEmpty,
-  find,
-  prepend,
+import assert from "node:assert";
+import {
+  all,
+  and,
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
   identity,
-  last,
-} = require("rubico/x");
-const tls = require("tls");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+  isEmpty,
+  isObject,
+  not,
+  objOf,
+  or,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import tls from "node:tls";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "IamOIDC",
 });
 
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
-const formatThumbPrint = pipe([
+const formatThumbPrint = pipe(
   get("fingerprint"),
-  (fingerprint) => fingerprint.replace(/:/g, ""),
-  //TODO check
-  //callProp("replace", /:/g, ""),
-  callProp("toLowerCase"),
-]);
+  callProp("replace", /:/g, ""),
+  callProp("toLowerCase")
+);
 
-const getLastCertificate = (certificate) => {
-  let list = new Set();
-  let certs = [];
-  do {
-    list.add(certificate);
-    certs.push(certificate);
-    logger.debug(`issuer: ${JSON.stringify(certificate.issuer)}`);
-    logger.debug(`subject: ${JSON.stringify(certificate.subject)}`);
-    logger.debug(`fingerprint: ${formatThumbPrint(certificate)}`);
-    certificate = certificate.issuerCertificate;
-  } while (
-    certificate &&
-    typeof certificate === "object" &&
-    !list.has(certificate)
+// Walks up the issuers until one is missing or already seen: the chain may loop on the root.
+const findLastCertificate = ({ certificate, seen }) =>
+  pipe(
+    certificate,
+    tap(() => {
+      seen.add(certificate);
+      logger.debug(`issuer: ${JSON.stringify(certificate.issuer)}`);
+      logger.debug(`subject: ${JSON.stringify(certificate.subject)}`);
+      logger.debug(`fingerprint: ${formatThumbPrint(certificate)}`);
+    }),
+    get("issuerCertificate"),
+    switchCase(
+      and(
+        isObject,
+        not((issuer) => seen.has(issuer))
+      ),
+      pipe(all({ certificate: identity, seen }), findLastCertificate),
+      () => certificate
+    )
   );
-  return last(certs);
-};
+
+const getLastCertificate = (certificate) =>
+  findLastCertificate({ certificate, seen: new Set() });
 // https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc_verify-thumbprint.html
 const fetchThumbprint = ({ Url }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.info(`fetchFingerPrint ${Url}`);
     }),
     () => new URL(Url),
-    ({ port, hostname }) => ({
-      host: hostname,
-      port: port || 443,
+    all({
+      host: get("hostname"),
+      port: pipe(get("port"), when(isEmpty, 443)),
       rejectUnauthorized: false,
     }),
     (tlsOptions) =>
-      new Promise((resolve, reject) => {
-        const tlsStream = tls.connect(tlsOptions, () => {
-          resolve(tlsStream.getPeerCertificate(true));
-        });
-      }),
+      new Promise((resolve) =>
+        pipe(tlsOptions, tls.connect, (tlsStream) =>
+          tlsStream.once("secureConnect", () =>
+            resolve(tlsStream.getPeerCertificate(true))
+          )
+        )
+      ),
     getLastCertificate,
     formatThumbPrint,
     tap((fingerprint) => {
       logger.debug(`fingerprint ${fingerprint}`);
-    }),
-  ])();
+    })
+  )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagOpenIDConnectProvider-property
 const tagResource = tagResourceIam({
@@ -90,7 +109,7 @@ const untagResource = untagResourceIam({
 });
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(live.OpenIDConnectProviderArn);
     }),
@@ -100,37 +119,33 @@ const decorate = ({ endpoint, live }) =>
       OpenIDConnectProviderArn: () => live.OpenIDConnectProviderArn,
     }),
     assign({
-      Tags: pipe([
-        pickId,
-        endpoint().listOpenIDConnectProviderTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+      Tags: pipe(pickId, endpoint().listOpenIDConnectProviderTags, get("Tags")),
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("OpenIDConnectProviderArn"),
     tap((OpenIDConnectProviderArn) => {
       assert(OpenIDConnectProviderArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ OpenIDConnectProviderArn }) => {
     assert(OpenIDConnectProviderArn);
   }),
-  pick(["OpenIDConnectProviderArn"]),
-]);
+  pick(["OpenIDConnectProviderArn"])
+);
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("Url"),
       (Url) =>
-        pipe([
+        pipe(
           lives.getByType({
             providerName: config.providerName,
             type: "Cluster",
@@ -138,63 +153,64 @@ const findName =
           }),
           find(eq(get("live.identity.oidc.issuer"), `https://${Url}`)),
           get("name"),
-          switchCase([
+          switchCase(
             isEmpty,
-            pipe([() => Url, callProp("replace", "https://", "")]),
-            prepend("eks-cluster::"),
-          ]),
-        ])(),
-      prepend("oidp::"),
-    ])();
+            pipe(() => Url, callProp("replace", "https://", "")),
+            prepend("eks-cluster::")
+          )
+        )(),
+      prepend("oidp::")
+    )();
 
 const addClientID = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((ClientID) => {
       assert(ClientID);
       assert(live);
     }),
-    (ClientID) => ({ ClientID }),
+    objOf("ClientID"),
     defaultsDeep(pickId(live)),
-    endpoint().addClientIDToOpenIDConnectProvider,
-  ]);
+    endpoint().addClientIDToOpenIDConnectProvider
+  );
 
 const removeClientID = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((ClientID) => {
       assert(ClientID);
       assert(live);
     }),
-    (ClientID) => ({ ClientID }),
+    objOf("ClientID"),
     defaultsDeep(pickId(live)),
-    endpoint().removeClientIDFromOpenIDConnectProvider,
-  ]);
+    endpoint().removeClientIDFromOpenIDConnectProvider
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMOpenIDConnectProvider = ({ compare }) => ({
+export const IAMOpenIDConnectProvider = ({ compare }) => ({
   type: "OpenIDConnectProvider",
   package: "iam",
   client: "IAM",
   propertiesDefault: {},
+  propertiesRemovable: ["ClientIDList"],
   omitProperties: ["ThumbprintList", "CreateDate", "OpenIDConnectProviderArn"],
   inferName:
     ({ dependenciesSpec }) =>
     (properties) =>
-      pipe([
+      pipe(
         () => dependenciesSpec,
-        switchCase([
+        switchCase(
           get("cluster"),
-          pipe([get("cluster"), prepend("eks-cluster::")]),
-          pipe([
+          pipe(get("cluster"), prepend("eks-cluster::")),
+          pipe(
             () => properties,
             get("Url"),
             tap((Url) => {
               assert(Url);
             }),
-            callProp("replace", "https://", ""),
-          ]),
-        ]),
-        prepend("oidp::"),
-      ])(),
+            callProp("replace", "https://", "")
+          )
+        ),
+        prepend("oidp::")
+      )(),
   findName,
   findId,
   ignoreErrorCodes,
@@ -206,26 +222,26 @@ exports.IAMOpenIDConnectProvider = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Cluster",
               group: "EKS",
               providerName: config.providerName,
             }),
             find(eq(get("live.identity.oidc.issuer"), `https://${live.Url}`)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   compare: compare({
     filterLive: () =>
-      pipe([assign({ Url: pipe([get("Url"), prepend("https://")]) })]),
+      pipe(assign({ Url: pipe(get("Url"), prepend("https://")) })),
   }),
   hasNoProperty: ({ lives, resource }) =>
-    pipe([
+    pipe(
       () => resource,
-      or([hasDependency({ type: "Cluster", group: "EKS" })]),
-    ])(),
+      or(hasDependency({ type: "Cluster", group: "EKS" }))
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getOpenIDConnectProvider-property
   getById: {
     pickId,
@@ -237,42 +253,43 @@ exports.IAMOpenIDConnectProvider = ({ compare }) => ({
     method: "listOpenIDConnectProviders",
     getParam: "OpenIDConnectProviderList",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((Arn) => {
           assert(Arn);
         }),
         ({ Arn }) => ({ OpenIDConnectProviderArn: Arn }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createOpenIDConnectProvider-property
   create: {
     method: "createOpenIDConnectProvider",
     filterPayload: (payload) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(payload.Url);
         }),
         () => ({ Url: payload.Url }),
         fetchThumbprint,
-        (thumbprint) => defaultsDeep({ ThumbprintList: [thumbprint] })(payload),
-      ])(),
-    pickCreated: ({ payload }) => pipe([identity]),
+        (thumbprint) =>
+          pipe(payload, defaultsDeep({ ThumbprintList: [thumbprint] }))
+      )(),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#addClientIDToOpenIDConnectProvider-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#removeClientIDFromOpenIDConnectProvider-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "ClientIDList",
           onAdd: addClientID,
           onRemove: removeClientID,
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteOpenIDConnectProvider-property
   destroy: {
     pickId,
@@ -290,7 +307,7 @@ exports.IAMOpenIDConnectProvider = ({ compare }) => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(name);
       }),
@@ -298,15 +315,17 @@ exports.IAMOpenIDConnectProvider = ({ compare }) => ({
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
       }),
-      switchCase([
-        () => cluster,
-        defaultsDeep({
-          Url: getField(cluster, "identity.oidc.issuer"),
-        }),
-        defaultsDeep({
-          Url: `https://${Url}`,
-        }),
-      ]),
-      defaultsDeep({ ClientIDList: ["sts.amazonaws.com"] }),
-    ])(),
+      defaultsDeep(
+        switchCase(
+          () => cluster,
+          () => ({
+            Url: getField(cluster, "identity.oidc.issuer"),
+          }),
+          () => ({
+            Url: `https://${Url}`,
+          })
+        )()
+      ),
+      defaultsDeep({ ClientIDList: ["sts.amazonaws.com"] })
+    )(),
 });

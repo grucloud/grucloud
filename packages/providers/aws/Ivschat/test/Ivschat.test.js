@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["Ivschat"] });
 
-describe("IvschatRoom", async function () {
-  it("LoggingConfiguration", () =>
-    pipe([
+describe("IvschatRoom", function () {
+  it(
+    "LoggingConfiguration",
+    pipe(
       () => ({
         config,
         groupType: "Ivschat::LoggingConfiguration",
@@ -19,10 +21,12 @@ describe("IvschatRoom", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Room", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Room",
+    pipe(
       () => ({
         config,
         groupType: "Ivschat::Room",
@@ -34,6 +38,7 @@ describe("IvschatRoom", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

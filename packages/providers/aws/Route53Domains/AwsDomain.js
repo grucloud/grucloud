@@ -1,49 +1,70 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import { assign, defaultsDeep, get, pick, pipe } from "riocuru";
 
-const { AwsClient } = require("../AwsClient");
-const { createRoute53Domains } = require("./Route53DomainCommon");
+import { AwsClient } from "../AwsClient.js";
+import { createRoute53Domains } from "./Route53DomainCommon.js";
 
 const findName = () => get("DomainName");
 const findId = findName;
 const pickId = pick(["DomainName"]);
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.AwsDomain = ({ spec, config }) => {
-  const route53Domains = createRoute53Domains()(config);
-  const client = AwsClient({ spec, config })(route53Domains);
+const awsDomainRoute53Domains = ({ config }) => createRoute53Domains()(config);
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDomain-property
-  const getById = client.getById({
+const awsDomainClient = ({ spec, config, route53Domains }) =>
+  AwsClient({ spec, config })(route53Domains);
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDomain-property
+const awsDomainGetById = ({ client }) =>
+  client.getById({
     pickId,
     method: "getDomainDetail",
     ignoreErrorCodes: ["NoSuchDomain"],
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listDomains-property
-  const getList = client.getList({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listDomains-property
+const awsDomainGetList = ({ client, getById }) =>
+  client.getList({
     method: "listDomains",
     getParam: "Domains",
-    decorate: () => pipe([getById({})]),
+    decorate: () => pipe(getById({})),
   });
 
-  const getByName = pipe([({ name }) => ({ DomainName: name }), getById({})]);
+const awsDomainGetByName = ({ getById }) =>
+  pipe(({ name }) => ({ DomainName: name }), getById({}));
 
-  const configDefault = async ({ name, properties }) =>
+const awsDomainConfigDefault = ({ name, properties }) =>
+  pipe(
+    properties,
     defaultsDeep({
       DomainName: name,
-    })(properties);
+    })
+  );
 
-  return {
-    spec,
-    configDefault,
-    findId,
-    getByName,
-    getById,
-    cannotBeDeleted: () => () => true,
-    managedByOther: () => () => true,
-    findName,
-    getList,
-  };
-};
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
+export const AwsDomain = ({ spec, config }) =>
+  pipe(
+    { spec, config, configDefault: awsDomainConfigDefault },
+    assign({
+      route53Domains: awsDomainRoute53Domains,
+    }),
+    assign({
+      client: awsDomainClient,
+    }),
+    assign({
+      getById: awsDomainGetById,
+    }),
+    assign({
+      getList: awsDomainGetList,
+      getByName: awsDomainGetByName,
+    }),
+    ({ spec, configDefault, getByName, getById, getList }) => ({
+      spec,
+      configDefault,
+      findId,
+      getByName,
+      getById,
+      cannotBeDeleted: () => () => true,
+      managedByOther: () => () => true,
+      findName,
+      getList,
+    })
+  );

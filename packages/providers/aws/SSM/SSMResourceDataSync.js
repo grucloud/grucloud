@@ -1,26 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find, isIn, when, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SyncName }) => {
     assert(SyncName);
   }),
-  pick(["SyncName", "SyncType"]),
-]);
+  pick(["SyncName", "SyncType"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMResourceDataSync = () => ({
+export const SSMResourceDataSync = () => ({
   type: "ResourceDataSync",
   package: "ssm",
   client: "SSM",
@@ -35,26 +46,26 @@ exports.SSMResourceDataSync = () => ({
     "S3Destination.AWSKMSKeyARN",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("SyncName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SyncName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SyncName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceDataSyncNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -74,14 +85,14 @@ exports.SSMResourceDataSync = () => ({
     method: "listResourceDataSync",
     pickId,
     decorate: ({ live, endpoint, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.SyncName);
         }),
         get("ResourceDataSyncItems"),
         find(eq(get("SyncName"), live.SyncName)),
-        unless(isEmpty, decorate({ config, endpoint })),
-      ]),
+        unless(isEmpty, decorate({ config, endpoint }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html#listResourceDataSync-property
   getList: {
@@ -93,16 +104,16 @@ exports.SSMResourceDataSync = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html#createResourceDataSync-property
   create: {
     method: "createResourceDataSync",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("LastStatus"), isIn(["Successful"])]),
-    isInstanceError: pipe([get("LastStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("LastSyncStatusMessage", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("LastStatus"), isIn(["Successful"])),
+    isInstanceError: pipe(get("LastStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("LastSyncStatusMessage", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html#updateResourceDataSync-property
   update: {
     method: "updateResourceDataSync",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html#deleteResourceDataSync-property
   destroy: {
@@ -117,14 +128,13 @@ exports.SSMResourceDataSync = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps, //
-      defaultsDeep({}),
       when(
         () => kmsKey,
         defaultsDeep({
           S3Destination: { AWSKMSKeyARN: getField(kmsKey, "Arn") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

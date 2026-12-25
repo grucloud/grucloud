@@ -1,32 +1,30 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  and,
+  callProp,
   eq,
+  filter,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  includes,
+  isEmpty,
+  isIn,
+  keys,
   map,
   pipe,
+  some,
+  switchCase,
   tap,
   tryCatch,
-  get,
-  filter,
-  switchCase,
-  flatMap,
-  any,
-  and,
-} = require("rubico");
-const {
-  filterOut,
-  isIn,
-  callProp,
-  isEmpty,
-  find,
-  keys,
-  includes,
-} = require("rubico/x");
+} from "riocuru";
 
-const constants = require("fs");
-const { readdir } = require("fs").promises;
+import constants from "node:fs";
+import { readdir } from "node:fs/promises";
 
-const path = require("path");
-const fs = require("fs").promises;
+import path from "node:path";
+import fs from "node:fs/promises";
 
 const IncludeListExpensive = [
   //"EMR", //TODO
@@ -116,7 +114,6 @@ const IncludeList = [
   // "ElasticBeanstalk"
   "ElasticLoadBalancingV2",
   "Elemental",
-  "Evidently",
   //"FSx", $$$
   "Firehose",
   "Glacier",
@@ -161,7 +158,6 @@ const IncludeList = [
   //"Organisation",
   //  "Pinpoint"
   "Pipes",
-  "QLDB",
   // "QuickSight",
   //"RAM",
   // "RDS", $$
@@ -293,39 +289,39 @@ const ExcludeDirsDefault = [
   "next-sst-grucloud",
 ];
 
-const fileExist = pipe([
+const fileExist = pipe(
   tap((directory) => {
     assert(directory);
   }),
   tryCatch(
-    tap(pipe([(fileName) => fs.access(fileName, constants.F_OK)])),
+    tap(pipe((fileName) => fs.access(fileName, constants.F_OK))),
     (error, filename) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(error);
         }),
-        () => {
-          throw Error(`directory '${filename}' does not exist`);
-        },
-      ])()
-  ),
-]);
+        () => `directory '${filename}' does not exist`,
+        Error,
+        (err) => Promise.reject(err)
+      )()
+  )
+);
 
 const filterExcludeFiles = ({ excludeDirs }) =>
-  pipe([
+  pipe(
     filterOut(
-      pipe([
+      pipe(
         get("name"),
         tap((content) => {
           assert(content);
         }),
-        isIn([excludeDirs, ...ExcludeDirsDefault]),
-      ])
-    ),
-  ]);
+        isIn([excludeDirs, ...ExcludeDirsDefault])
+      )
+    )
+  );
 
 const filterIncludeDir = ({ IncludeList }) =>
-  pipe([filter(({ name }) => pipe([() => IncludeList, includes(name)])())]);
+  pipe(filter(({ name }) => pipe(() => IncludeList, includes(name))()));
 //
 
 // const isGruCloudExample = ({ directory, name }) =>
@@ -348,7 +344,7 @@ const filterIncludeDir = ({ IncludeList }) =>
 const walkDirectoryUnit =
   ({ excludeDirs = [], directory }) =>
   (name) =>
-    pipe([
+    pipe(
       () => name,
       tap((params) => {
         assert(directory);
@@ -357,42 +353,37 @@ const walkDirectoryUnit =
       () => readdir(path.resolve(directory, name), { withFileTypes: true }),
       filterExcludeFiles({ excludeDirs }),
 
-      tap((params) => {
-        assert(true);
-      }),
       (dirs) =>
-        pipe([
+        pipe(
           () => dirs,
-          switchCase([
-            and([
+          switchCase(
+            and(
               find(eq(get("name"), "resources.js")),
-              find(eq(get("name"), "package.json")),
-            ]),
-            pipe([() => [{ name, directory: path.resolve(directory, name) }]]),
-            pipe([
+              find(eq(get("name"), "package.json"))
+            ),
+            pipe(() => [{ name, directory: path.resolve(directory, name) }]),
+            pipe(
               filter(callProp("isDirectory")),
               flatMap(
-                pipe([
+                pipe(
                   get("name"),
                   walkDirectoryUnit({
                     excludeDirs,
                     directory: path.resolve(directory, name),
-                  }),
-                ])
-              ),
-            ]),
-          ]),
-        ])(),
-      tap((params) => {
-        assert(true);
-      }),
-      filterOut(isEmpty),
-    ])();
+                  })
+                )
+              )
+            )
+          )
+        )(),
 
-exports.walkDirectory =
+      filterOut(isEmpty)
+    )();
+
+export const walkDirectory =
   ({ excludeDirs = [] }) =>
   (directory) =>
-    pipe([
+    pipe(
       //
       () => directory,
       fileExist,
@@ -401,10 +392,5 @@ exports.walkDirectory =
       filterExcludeFiles({ excludeDirs }),
       //filterIncludeDir({ IncludeList }),
       //filterIncludeDir({ IncludeList: IncludeListExpensive }),
-      flatMap(
-        pipe([get("name"), walkDirectoryUnit({ excludeDirs, directory })])
-      ),
-      tap((directory) => {
-        assert(true);
-      }),
-    ])();
+      flatMap(pipe(get("name"), walkDirectoryUnit({ excludeDirs, directory })))
+    )();

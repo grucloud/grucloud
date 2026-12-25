@@ -1,1 +1,1 @@
-module.exports = require("./ApplicationAutoScalingSpec");
+export { default } from "./ApplicationAutoScalingSpec.js";

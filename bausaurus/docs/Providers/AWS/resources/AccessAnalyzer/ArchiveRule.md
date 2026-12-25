@@ -33,7 +33,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [accessanalyzer-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/AccessArchiveRule/accessanalyzer-simple)
+- [accessanalyzer-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/AccessAnalyzer/accessanalyzer-simple)
 
 ## Dependencies
 

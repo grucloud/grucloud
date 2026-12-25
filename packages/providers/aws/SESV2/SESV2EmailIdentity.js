@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SESV2Common");
+import { Tagger } from "./SESV2Common.js";
 
 const buildArn =
   ({ config }) =>
@@ -14,25 +13,25 @@ const buildArn =
       config.region
     }:${config.accountId()}:identity/${EmailIdentity}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EmailIdentity }) => {
     assert(EmailIdentity);
   }),
-  pick(["EmailIdentity"]),
-]);
+  pick(["EmailIdentity"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.EmailIdentity);
     }),
-    defaultsDeep({ EmailIdentity: live.EmailIdentity }),
-  ]);
+    defaultsDeep({ EmailIdentity: live.EmailIdentity })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#putEmailIdentityFeedbackAttributes-property
 const putEmailIdentityFeedbackAttributes = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ EmailIdentity }) => {
       assert(endpoint);
       assert(EmailIdentity);
@@ -41,12 +40,12 @@ const putEmailIdentityFeedbackAttributes = ({ endpoint }) =>
       EmailIdentity,
       EmailForwardingEnabled: FeedbackForwardingStatus,
     }),
-    endpoint().putEmailIdentityFeedbackAttributes,
-  ]);
+    endpoint().putEmailIdentityFeedbackAttributes
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#putEmailIdentityMailFromAttributes-property
 const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ EmailIdentity }) => {
       assert(endpoint);
       assert(EmailIdentity);
@@ -55,11 +54,11 @@ const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
       EmailIdentity,
       ...MailFromAttributes,
     }),
-    endpoint().putEmailIdentityMailFromAttributes,
-  ]);
+    endpoint().putEmailIdentityMailFromAttributes
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2EmailIdentity = ({ compare }) => ({
+export const SESV2EmailIdentity = ({ compare }) => ({
   type: "EmailIdentity",
   package: "sesv2",
   client: "SESv2",
@@ -71,37 +70,37 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
     "MailFromAttributes.MailFromDomainStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     configurationSet: {
       type: "ConfigurationSet",
       group: "SESV2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ConfigurationSetName"),
           tap((ConfigurationSetName) => {
             assert(ConfigurationSetName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -118,30 +117,30 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
     decorate:
       ({ getById }) =>
       ({ IdentityName }) =>
-        pipe([
+        pipe(
           () => ({ EmailIdentity: IdentityName }),
           getById,
-          defaultsDeep({ EmailIdentity: IdentityName }),
-        ])(),
+          defaultsDeep({ EmailIdentity: IdentityName })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createEmailIdentity-property
   create: {
     method: "createEmailIdentity",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           putEmailIdentityFeedbackAttributes({ endpoint }),
           () => payload,
-          putEmailIdentityMailFromAttributes({ endpoint }),
-        ])(),
+          putEmailIdentityMailFromAttributes({ endpoint })
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff, endpoint }),
         updateResourceObject({
           path: "FeedbackForwardingStatus",
@@ -154,8 +153,8 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
           onDeleted: putEmailIdentityFeedbackAttributes({ endpoint }),
           onAdded: putEmailIdentityFeedbackAttributes({ endpoint }),
           onUpdated: putEmailIdentityFeedbackAttributes({ endpoint }),
-        }),
-      ])(),
+        })
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteEmailIdentity-property
   destroy: {
@@ -163,11 +162,13 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ EmailIdentity: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ EmailIdentity: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -175,7 +176,7 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
     dependencies: { configurationSet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(configurationSet);
       }),
@@ -188,6 +189,6 @@ exports.SESV2EmailIdentity = ({ compare }) => ({
         defaultsDeep({
           ConfigurationSetName: configurationSet.config.ConfigurationSetName,
         })
-      ),
-    ])(),
+      )
+    )(),
 });

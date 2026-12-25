@@ -1,44 +1,53 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { Tagger, assignTags } = require("./GlueCommon");
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:crawler/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:crawler/${Name}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -52,11 +61,11 @@ const decorate = ({ endpoint, config }) =>
       "Targets.JdbcTargets",
       "Targets.MongoDBTargets",
       "Targets.S3Targets[].Exclusions",
-    ]),
-  ]);
+    ])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueCrawler = () => ({
+export const GlueCrawler = () => ({
   type: "Crawler",
   package: "glue",
   client: "Glue",
@@ -87,47 +96,47 @@ exports.GlueCrawler = () => ({
     "Role",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   dependencies: {
     database: {
       type: "Database",
       group: "Glue",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DatabaseName"),
           lives.getByName({
             type: "Database",
             group: "Glue",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Role"),
           callProp("replace", "service-role/", ""),
           lives.getByName({
@@ -135,18 +144,18 @@ exports.GlueCrawler = () => ({
             group: "IAM",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3Buckets: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Targets.S3Targets"),
           map(
-            pipe([
+            pipe(
               get("Path"),
               callProp("replace", "s3://", ""),
               lives.getById({
@@ -154,10 +163,10 @@ exports.GlueCrawler = () => ({
                 group: "S3",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
   },
   // filterLive: ({ lives, providerConfig }) =>
@@ -185,26 +194,27 @@ exports.GlueCrawler = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createCrawler-property
   create: {
     method: "createCrawler",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("State"), "READY")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("State"), "READY")),
     shouldRetryOnExceptionMessages: ["Service is unable to assume role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateCrawler-property
   update: {
     method: "updateCrawler",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteCrawler-property
   destroy: {
     method: "deleteCrawler",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
+    Tagger
+  ),
+  getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   configDefault: ({
     name,
     namespace,
@@ -212,7 +222,7 @@ exports.GlueCrawler = () => ({
     dependencies: { iamRole, database },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(database);
         assert(iamRole);
@@ -223,6 +233,6 @@ exports.GlueCrawler = () => ({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         DatabaseName: getField(database, "Name"),
         Role: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

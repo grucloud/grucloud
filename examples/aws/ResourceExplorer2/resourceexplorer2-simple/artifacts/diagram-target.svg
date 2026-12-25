@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="565.01" height="298" viewBox="-40 -72 565.01 298" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="565.01" height="298" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="67.66" y="-40" font-size="22" font-weight="bold" fill="#383838">Project resourceexplorer2-simple</text>
+<text x="183.82" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="533.01" height="210" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="198" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="517.01" height="162" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="158" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>View::all-resources -&gt; Index::default</title>
+<path d="M217.84,52L217.84,52C234.84,52 234.84,89 251.84,89L251.84,89" fill="none" stroke="#707070"></path>
+<polygon points="261.84,89 251.84,85.5 251.84,92.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>View::my-view -&gt; Index::default</title>
+<path d="M217.84,126L217.84,126C234.84,126 234.84,89 251.84,89L251.84,89" fill="none" stroke="#707070"></path>
+<polygon points="261.84,89 251.84,85.5 251.84,92.5" fill="#707070"></polygon></g>
+<g class="box"><title>Index::default</title>
+<rect x="261.84" y="61" width="223.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="273.84" y="83" font-size="16" font-weight="bold" fill="#707070">ResourceExplorer2::Index</text>
+<text x="273.84" y="105" font-size="16" font-weight="normal" fill="#383838">default</text></g>
+<g class="box"><title>View::all-resources</title>
+<rect x="0" y="24" width="217.84" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="46" font-size="16" font-weight="bold" fill="#707070">ResourceExplorer2::View</text>
+<text x="12" y="68" font-size="16" font-weight="normal" fill="#383838">all-resources</text></g>
+<g class="box"><title>View::my-view</title>
+<rect x="0" y="98" width="217.84" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="120" font-size="16" font-weight="bold" fill="#707070">ResourceExplorer2::View</text>
+<text x="12" y="142" font-size="16" font-weight="normal" fill="#383838">my-view</text></g></svg>

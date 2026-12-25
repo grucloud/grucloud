@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MQ", async function () {
-  it("Broker", () =>
-    pipe([
+describe("MQ", function () {
+  it(
+    "Broker",
+    pipe(
       () => ({
         groupType: "MQ::Broker",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("MQ", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Configuration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Configuration",
+    pipe(
       () => ({
         groupType: "MQ::Configuration",
         livesNotFound: ({ config }) => [
@@ -28,11 +32,13 @@ describe("MQ", async function () {
         ],
         skipDelete: true, // NO AWS API to delete a configuration
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
   // TODO
-  it.skip("User", () =>
-    pipe([
+  it.skip(
+    "User",
+    pipe(
       () => ({
         groupType: "MQ::User",
         livesNotFound: ({ config }) => [
@@ -42,6 +48,7 @@ describe("MQ", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,15 +1,18 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EventBridge", async function () {
-  it("Endpoint", () =>
-    pipe([
+describe("EventBridge", function () {
+  it(
+    "Endpoint",
+    pipe(
       () => ({
         groupType: "EventBridge::Endpoint",
         livesNotFound: ({ config }) => [{ Name: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

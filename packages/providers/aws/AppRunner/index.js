@@ -1,1 +1,1 @@
-module.exports = require("./AppRunnerSpec");
+export { default } from "./AppRunnerSpec.js";

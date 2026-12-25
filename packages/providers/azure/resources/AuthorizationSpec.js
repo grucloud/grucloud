@@ -1,94 +1,78 @@
-const assert = require("assert");
-const {
-  pipe,
-  not,
+import assert from "node:assert";
+import {
+  and,
+  callProp,
+  defaultsDeep,
   eq,
+  filter,
+  find,
+  flatten,
   get,
-  tap,
+  includes,
   map,
-  set,
-  switchCase,
-  pick,
+  not,
   omit,
   or,
-  and,
-  filter,
-  any,
-} = require("rubico");
-const {
-  includes,
-  defaultsDeep,
+  pick,
+  pipe,
   pluck,
-  flatten,
-  find,
+  set,
+  some,
+  switchCase,
+  tap,
   when,
-  callProp,
-} = require("rubico/x");
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const group = "Authorization";
 
 const roleAssignmentFilterDep =
   ({ resource }) =>
   (dependency) =>
-    pipe([
+    pipe(
       () => dependency,
       get("id"),
-      callProp(
-        "match",
-        new RegExp(`^${resource.live.properties.scope}$`, "ig")
-      ),
-    ])();
+      callProp("match", new RegExp(`^${resource.live.properties.scope}$`, "ig"))
+    )();
 
 const roleAssignmentManagedByOther = ({ lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config.objectId());
       assert(lives);
     }),
-    or([
+    or(
       not(eq(get("properties.principalId"), config.objectId())),
       // and([
       //   eq(get("live.properties.principalType"), "ServicePrincipal"),
       //   not(get("live.properties.principalName")),
       // ]),
-      pipe([
+      pipe(
         // dependency scope starting with mc_ , mamaged by the aks cluster
-        tap((params) => {
-          assert(true);
-        }),
-        get("id"),
-        includes("resourceGroups/MC_"),
-      ]),
-      pipe([
-        get("properties.scope"),
-        callProp("toUpperCase"),
-        (scope) =>
-          pipe([
-            () => lives.getByProvider(config),
-            pluck("resources"),
-            flatten,
-            not(any(eq(pipe([get("id"), callProp("toUpperCase")]), scope))),
-          ])(),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-    ]),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
 
-exports.fnSpecs = ({ config }) =>
-  pipe([
+        get("id"),
+        includes("resourceGroups/MC_")
+      ),
+      pipe(get("properties.scope"), callProp("toUpperCase"), (scope) =>
+        pipe(
+          () => lives.getByProvider(config),
+          pluck("resources"),
+          flatten,
+          not(some(eq(pipe(get("id"), callProp("toUpperCase")), scope)))
+        )()
+      )
+    )
+  );
+
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "RoleDefinition",
-        hideResource: () => pipe([eq(get("properties.type"), "BuiltInRole")]),
-        managedByOther: () => pipe([eq(get("properties.type"), "BuiltInRole")]),
-        findName: () => pipe([get("properties.roleName")]),
+        hideResource: () => eq(get("properties.type"), "BuiltInRole"),
+        managedByOther: () => eq(get("properties.type"), "BuiltInRole"),
+        findName: () => get("properties.roleName"),
       },
       {
         type: "RoleAssignment",
@@ -157,31 +141,29 @@ exports.fnSpecs = ({ config }) =>
         managedByOther: roleAssignmentManagedByOther,
         cannotBeDeleted: roleAssignmentManagedByOther,
         decorate:
-          ({ axios, lives }) =>
+          ({ httpClient, lives }) =>
           (live) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(config);
               }),
               () => live,
               set(
                 "properties.roleName",
-                pipe([
+                pipe(
                   get("properties.roleDefinitionId"),
                   lives.getById({
                     providerName: config.providerName,
                     type: "RoleDefinition",
                     group: "Authorization",
                   }),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  get("name"),
-                ])()
+
+                  get("name")
+                )()
               ),
               set(
                 "properties.principalName",
-                pipe([
+                pipe(
                   () => config,
                   lives.getByProvider,
                   pluck("resources"),
@@ -192,17 +174,17 @@ exports.fnSpecs = ({ config }) =>
                       live.properties.principalId
                     )
                   ),
-                  get("name"),
-                ])()
-              ),
-            ])(),
+                  get("name")
+                )()
+              )
+            )(),
         findDependencies: ({ live, lives }) => [
           {
             type: "RoleDefinition",
             group: "Authorization",
-            ids: [pipe([() => live.roleDefinitionId])()],
+            ids: [pipe(() => live.roleDefinitionId)()],
           },
-          ...pipe([
+          ...pipe(
             tap((params) => {
               assert(lives);
               assert(live.properties.principalId);
@@ -211,14 +193,14 @@ exports.fnSpecs = ({ config }) =>
             pluck("resources"),
             flatten,
             filter(
-              or([
-                pipe([
+              or(
+                pipe(
                   get("id", ""),
                   callProp(
                     "match",
                     new RegExp(`^${live.properties.scope}$`, "ig")
-                  ),
-                ]),
+                  )
+                ),
                 eq(
                   get("live.identity.principalId"),
                   live.properties.principalId
@@ -229,14 +211,14 @@ exports.fnSpecs = ({ config }) =>
                     "live.properties.identityProfile.kubeletidentity.objectId"
                   ),
                   live.properties.principalId
-                ),
-              ])
+                )
+              )
             ),
-            map(({ group, type, id }) => ({ group, type, ids: [id] })),
-          ])(),
+            map(({ group, type, id }) => ({ group, type, ids: [id] }))
+          )(),
         ],
         configDefault: ({ properties, dependencies, config, lives }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(lives);
               assert(config.subscriptionId);
@@ -247,7 +229,7 @@ exports.fnSpecs = ({ config }) =>
               properties: {
                 roleDefinitionId: when(
                   () => properties.properties.roleName,
-                  pipe([
+                  pipe(
                     lives.getByType({
                       providerName: config.providerName,
                       type: "RoleDefinition",
@@ -262,10 +244,10 @@ exports.fnSpecs = ({ config }) =>
                     get("id"),
                     tap((id) => {
                       assert(id);
-                    }),
-                  ])
+                    })
+                  )
                 )(),
-                principalId: switchCase([
+                principalId: switchCase(
                   () => dependencies.principalManagedCluster,
                   () =>
                     getField(
@@ -284,8 +266,8 @@ exports.fnSpecs = ({ config }) =>
                       dependencies.principalVirtualMachine,
                       "identity.principalId"
                     ),
-                  () => undefined,
-                ])(),
+                  undefined
+                )(),
               },
             }),
             when(
@@ -308,13 +290,10 @@ exports.fnSpecs = ({ config }) =>
               properties: {
                 scope: `/subscriptions/${config.subscriptionId}`,
               },
-            }),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            })
+          )(),
         filterLive: ({}) =>
-          pipe([
+          pipe(
             pick([
               "name",
               "properties.roleName",
@@ -326,9 +305,9 @@ exports.fnSpecs = ({ config }) =>
             when(
               eq(get("properties.principalType"), "ServicePrincipal"),
               omit(["properties.principalId"])
-            ),
-          ]),
+            )
+          ),
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

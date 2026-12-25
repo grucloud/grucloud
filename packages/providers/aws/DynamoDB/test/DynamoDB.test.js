@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DynamoDB", async function () {
-  it.skip("GlobalTable", () =>
-    pipe([
+describe("DynamoDB", function () {
+  it.skip(
+    "GlobalTable",
+    pipe(
       () => ({
         groupType: "DynamoDB::GlobalTable",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("DynamoDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Table", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Table",
+    pipe(
       () => ({
         groupType: "DynamoDB::Table",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("DynamoDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("TableItem", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "TableItem",
+    pipe(
       () => ({
         groupType: "DynamoDB::TableItem",
         livesNotFound: ({ config }) => [
@@ -40,10 +46,12 @@ describe("DynamoDB", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("KinesisStreamingDestination", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "KinesisStreamingDestination",
+    pipe(
       () => ({
         groupType: "DynamoDB::KinesisStreamingDestination",
         livesNotFound: ({ config }) => [
@@ -56,6 +64,7 @@ describe("DynamoDB", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,15 +1,14 @@
-const { pipe, tap, get, not } = require("rubico");
-const { includes } = require("rubico/x");
+import { createRequire } from "node:module";
+import { get, isIn, not, pipe } from "riocuru";
 
-const pkg = require("../package.json");
+const pkg = createRequire(import.meta.url)("../package.json");
 
 // https://www.npmjs.com/package/@aws-sdk/credential-providers#fromini
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   credentials: { profile: "oregon" },
   includeGroups: ["NetworkManager"],
-  filterTags: pipe([
-    get("Key"),
-    (key) => pipe([() => ["Project", "Terraform"], not(includes(key))])(),
-  ]),
+  filterTags: pipe(get("Key"), not(isIn(["Project", "Terraform"]))),
 });
+
+export { config as default, config as "module.exports" };

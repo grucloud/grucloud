@@ -1,61 +1,68 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, switchCase } = require("rubico");
-const {
+import assert from "node:assert";
+import {
+  assign,
   defaultsDeep,
-  isIn,
-  when,
-  pluck,
+  eq,
+  get,
   identity,
   isEmpty,
+  isIn,
+  map,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
   unless,
-} = require("rubico/x");
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const toTargetGroupIdentifier = pipe([
+const toTargetGroupIdentifier = pipe(
   tap(({ id }) => {
     assert(id);
   }),
   ({ id, ...other }) => ({
     targetGroupIdentifier: id,
     ...other,
-  }),
-]);
+  })
+);
 
-const { Tagger, assignTags } = require("./VpcLatticeCommon");
+import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ targetGroupIdentifier }) => {
     assert(targetGroupIdentifier);
   }),
-  pick(["targetGroupIdentifier"]),
-]);
+  pick(["targetGroupIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toTargetGroupIdentifier,
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      targets: pipe([pickId, endpoint().listTargets, get("items")]),
-    }),
-  ]);
+      targets: pipe(pickId, endpoint().listTargets, get("items")),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-exports.VpcLatticeTargetGroup = () => ({
+export const VpcLatticeTargetGroup = () => ({
   type: "TargetGroup",
   package: "vpc-lattice",
   client: "VPCLattice",
@@ -74,102 +81,102 @@ exports.VpcLatticeTargetGroup = () => ({
     "targets[].status",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("targetGroupIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.type);
         }),
         () => live,
         assign({
-          targets: pipe([
+          targets: pipe(
             get("targets"),
             map(
-              pipe([
-                switchCase([
-                  () => live.type === "LAMBDA",
+              pipe(
+                switchCase(
+                  eq(() => live.type, "LAMBDA"),
                   assign({
-                    id: pipe([
+                    id: pipe(
                       get("id"),
                       replaceWithName({
                         groupType: "Lambda::Function",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   }),
-                  () => live.type === "INSTANCE",
+                  eq(() => live.type, "INSTANCE"),
                   assign({
-                    id: pipe([
+                    id: pipe(
                       get("id"),
                       replaceWithName({
                         groupType: "EC2::Instance",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   }),
-                  () => live.type === "ALB",
+                  eq(() => live.type, "ALB"),
                   assign({
-                    id: pipe([
+                    id: pipe(
                       get("id"),
                       replaceWithName({
                         groupType: "ElasticLoadBalancingV2::LoadBalancer",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   }),
-                  identity,
-                ]),
-              ])
-            ),
-          ]),
-        }),
-      ])(),
+                  identity
+                )
+              )
+            )
+          ),
+        })
+      )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     ec2Instances: {
       type: "Instance",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("targets"), pluck("id")]),
+      dependencyIds: ({ lives, config }) => pipe(get("targets"), pluck("id")),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("targets"), pluck("id")]),
+      dependencyIds: ({ lives, config }) => pipe(get("targets"), pluck("id")),
     },
     elbLoadBalancers: {
       type: "LoadBalancer",
       group: "ElasticLoadBalancingV2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("targets"), pluck("id")]),
+      dependencyIds: ({ lives, config }) => pipe(get("targets"), pluck("id")),
     },
     vpc: {
       type: "Vpc",
@@ -187,30 +194,30 @@ exports.VpcLatticeTargetGroup = () => ({
   getList: {
     method: "listTargetGroups",
     getParam: "items",
-    decorate: ({ getById }) => pipe([toTargetGroupIdentifier, getById]),
+    decorate: ({ getById }) => pipe(toTargetGroupIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createTargetGroup-property
   create: {
     method: "createTargetGroup",
-    pickCreated: ({ payload }) => pipe([toTargetGroupIdentifier]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("status"), isIn(["CREATE_FAILED"])]),
-    getErrorMessage: pipe([get("failureMessage", "CREATE_FAILED")]),
+    pickCreated: ({ payload }) => pipe(toTargetGroupIdentifier),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("status"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: pipe(get("failureMessage", "CREATE_FAILED")),
     postCreate:
       ({ endpoint, payload }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           pick(["targets"]),
           defaultsDeep({ targetGroupIdentifier: live.targetGroupIdentifier }),
-          endpoint().registerTargets,
-        ])(),
+          endpoint().registerTargets
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateTargetGroup-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         // registerTargets
         () => payload,
         pick(["targets"]),
@@ -220,28 +227,27 @@ exports.VpcLatticeTargetGroup = () => ({
         () => payload,
         get("config"),
         defaultsDeep({ targetGroupIdentifier: live.targetGroupIdentifier }),
-        endpoint().updateTargetGroup,
-      ])(),
+        endpoint().updateTargetGroup
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteTargetGroup-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
+        pipe(
           pick(["targetGroupIdentifier", "targets"]),
-          unless(pipe([get("targets"), isEmpty]), endpoint().deregisterTargets),
-        ])
+          unless(pipe(get("targets"), isEmpty), endpoint().deregisterTargets)
+        )
       ),
     method: "deleteTargetGroup",
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -249,7 +255,7 @@ exports.VpcLatticeTargetGroup = () => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -259,6 +265,6 @@ exports.VpcLatticeTargetGroup = () => ({
         defaultsDeep({
           config: { vpcIdentifier: getField(vpc, "VpcId") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

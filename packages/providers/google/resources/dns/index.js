@@ -1,1 +1,1 @@
-module.exports = require("./GcpDnsSpec");
+export { default } from "./GcpDnsSpec.js";

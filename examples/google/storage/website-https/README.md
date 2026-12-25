@@ -44,19 +44,19 @@ The file [route53Utils.js](https://github.com/grucloud/grucloud/blob/main/exampl
 
 Ensure **gc**, the GruCloud CLI is installed:
 
-![cli](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![cli](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 ### GCP
 
 Follow this flowchart to install and configure the `gcloud` CLI.
 
-![gcp-requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gcp-requirements.svg)
+![gcp-requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gcp-requirements.svg)
 
 ### AWS
 
 Ensure the AWS CLI is installed as it will be invoked in the [hook.js](https://github.com/grucloud/grucloud/blob/main/examples/google/storage/website-https/hook.js) to add and remove a DNS record to map the domain name to the load balancer's IP address.
 
-![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/aws-requirements.svg)
+![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/aws-requirements.svg)
 
 ### Route53 Domain
 
@@ -93,7 +93,7 @@ You could also visit the [Route53 Dashboard](https://console.aws.amazon.com/rout
 
 ## Getting the source code
 
-![project-setup](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-project-setup.svg)
+![project-setup](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-project-setup.svg)
 
 > This example is located at `examples/google/storage/website-https`
 
@@ -114,7 +114,7 @@ The _init_ command will create the project, set up the billing, enable the API s
 gc init
 ```
 
-![gc-init-gcp](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gcp-provider-init.svg)
+![gc-init-gcp](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gcp-provider-init.svg)
 
 ## Add the service account as the domain owner
 
@@ -155,7 +155,7 @@ Follow the manual steps at the [domain name verification documentation](https://
 
 This chart shows the GruCloud CLI main commands:
 
-![gc-work-flow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-commands.svg)
+![gc-work-flow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-commands.svg)
 
 ### Deploy
 

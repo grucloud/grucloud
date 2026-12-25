@@ -10,23 +10,27 @@ Provides a Virtual Machine instance.
 ### Simple VM
 
 ```js
-provider.compute.makeVmInstance({
-  name: "web-server",
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
-        {
-          key: "enable-oslogin",
-          value: "True",
-        },
-      ],
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "web-server",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "enable-oslogin",
+            value: "True",
+          },
+        ],
+      },
+    }),
+  },
+];
 ```
 
 To list the available source image:
@@ -38,61 +42,70 @@ gcloud compute images list
 ### Attach a public IP address
 
 ```js
-provider.compute.makeAddress({
-  name: `ip-webserver`,
-});
-
-const server = provider.compute.makeVmInstance({
-  name: `webserver`,
-  dependencies: { ip: `ip-webserver` },
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
-        {
-          key: "enable-oslogin",
-          value: "True",
-        },
-      ],
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Address",
+    group: "compute",
+    properties: () => ({ name: "ip-webserver" }),
+  },
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "webserver",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "enable-oslogin",
+            value: "True",
+          },
+        ],
+      },
+    }),
+    dependencies: () => ({ ip: "ip-webserver" }),
+  },
+];
 ```
 
 ### Attach a service account
 
 ```js
-provider.iam.makeServiceAccount({
-  name: `sa-dev`,
-  properties: () => ({
-    serviceAccount: {
-      displayName: "SA dev",
-    },
-  }),
-});
-
-// Allocate a server
-const server = provider.compute.makeVmInstance({
-  name: `webserver`,
-  dependencies: () => ({ serviceAccount: `sa-dev` }),
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
-        {
-          key: "enable-oslogin",
-          value: "True",
-        },
-      ],
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
+    group: "iam",
+    properties: () => ({
+      accountId: "sa-dev",
+      serviceAccount: {
+        displayName: "SA dev",
+      },
+    }),
+  },
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "webserver",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "enable-oslogin",
+            value: "True",
+          },
+        ],
+      },
+    }),
+    dependencies: () => ({ serviceAccount: "sa-dev" }),
+  },
+];
 ```
 
 ### Authenticate with a local SSH key pair
@@ -102,91 +115,100 @@ const publicKey = fs.readFileSync(
   path.resolve(process.env.HOME, ".ssh/id_rsa.pub")
 );
 
-const ip = provider.compute.makeAddress({
-  name: `ip-webserver-ssh-keys`,
-});
-
-const firewall22 = provider.compute.makeFirewall({
-  name: `firewall-22`,
-  properties: () => ({
-    allowed: [
-      {
-        IPProtocol: "tcp",
-        ports: ["22"],
-      },
-    ],
-  }),
-});
-
-const server = provider.compute.makeVmInstance({
-  name: `webserver-ssh-keys`,
-  dependencies: { ip },
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
+exports.createResources = () => [
+  {
+    type: "Address",
+    group: "compute",
+    properties: () => ({ name: "ip-webserver-ssh-keys" }),
+  },
+  {
+    type: "Firewall",
+    group: "compute",
+    properties: () => ({
+      name: "firewall-22",
+      allowed: [
         {
-          key: "ssh-keys",
-          value: `ubuntu:${publicKey}`,
+          IPProtocol: "tcp",
+          ports: ["22"],
         },
       ],
-    },
-  }),
-});
+    }),
+  },
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "webserver-ssh-keys",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "ssh-keys",
+            value: `ubuntu:${publicKey}`,
+          },
+        ],
+      },
+    }),
+    dependencies: () => ({ ip: "ip-webserver-ssh-keys" }),
+  },
+];
 ```
 
 ### Authenticate with oslogin
 
 ```js
-const server = provider.compute.makeVmInstance({
-  name: `webserver`,
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
-        {
-          key: "enable-oslogin",
-          value: "True",
-        },
-      ],
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "webserver",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "enable-oslogin",
+            value: "True",
+          },
+        ],
+      },
+    }),
+  },
+];
 ```
 
 ### VM Intance into a specific network
 
 ```js
-// Vpc network
-const network = provider.compute.makeNetwork({
-  name: `vpc`,
-  properties: () => ({ autoCreateSubnetworks: false }),
-});
-
-// Subnetwork
-const subNetwork = provider.ec2.makeSubnetwork({
-  name: `subnetwork`,
-  dependencies: { network },
-  properties: () => ({
-    ipCidrRange: "10.164.0.0/20",
-  }),
-});
-
-// Allocate a server
-const server = provider.compute.makeVmInstance({
-  name: `my-server`,
-  dependencies: { subNetwork },
-  properties: () => ({
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Network",
+    group: "compute",
+    properties: () => ({ name: "vpc", autoCreateSubnetworks: false }),
+  },
+  {
+    type: "Subnetwork",
+    group: "compute",
+    properties: () => ({ name: "subnetwork", ipCidrRange: "10.164.0.0/20" }),
+    dependencies: () => ({ network: "vpc" }),
+  },
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "my-server",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+    }),
+    dependencies: () => ({ subNetwork: "subnetwork" }),
+  },
+];
 ```
 
 ## Examples Code

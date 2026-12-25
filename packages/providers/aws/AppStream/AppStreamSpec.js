@@ -1,32 +1,27 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-const { AppStreamAppBlock } = require("./AppStreamAppBlock");
-const { AppStreamApplication } = require("./AppStreamApplication");
-const { AppStreamDirectoryConfig } = require("./AppStreamDirectoryConfig");
-const { AppStreamEntitlement } = require("./AppStreamEntitlement");
-const { AppStreamFleet } = require("./AppStreamFleet");
-const { AppStreamImageBuilder } = require("./AppStreamImageBuilder");
-const { AppStreamStack } = require("./AppStreamStack");
-const { AppStreamUser } = require("./AppStreamUser");
-const {
-  AppStreamUserStackAssociation,
-} = require("./AppStreamUserStackAssociation");
-const {
-  AppStreamUsageReportSubscription,
-} = require("./AppStreamUsageReportSubscription");
+import { AppStreamAppBlock } from "./AppStreamAppBlock.js";
+import { AppStreamApplication } from "./AppStreamApplication.js";
+import { AppStreamDirectoryConfig } from "./AppStreamDirectoryConfig.js";
+import { AppStreamEntitlement } from "./AppStreamEntitlement.js";
+import { AppStreamFleet } from "./AppStreamFleet.js";
+import { AppStreamImageBuilder } from "./AppStreamImageBuilder.js";
+import { AppStreamStack } from "./AppStreamStack.js";
+import { AppStreamUser } from "./AppStreamUser.js";
+import { AppStreamUserStackAssociation } from "./AppStreamUserStackAssociation.js";
+import { AppStreamUsageReportSubscription } from "./AppStreamUsageReportSubscription.js";
 
 const GROUP = "AppStream";
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     AppStreamAppBlock({ compare }),
     AppStreamApplication({ compare }),
@@ -40,13 +35,13 @@ module.exports = pipe([
     AppStreamUserStackAssociation({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

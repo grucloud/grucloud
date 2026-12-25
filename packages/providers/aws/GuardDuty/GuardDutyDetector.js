@@ -1,68 +1,67 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import assert from "node:assert";
+import {
   assign,
-  switchCase,
-  eq,
-  omit,
-} = require("rubico");
-const {
   defaultsDeep,
-  identity,
-  pluck,
-  isEmpty,
-  unless,
+  eq,
   filterOut,
+  get,
+  identity,
+  isEmpty,
   isIn,
-} = require("rubico/x");
+  objOf,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorMessages } = require("./GuardDutyCommon");
+import { Tagger, ignoreErrorMessages } from "./GuardDutyCommon.js";
 
 const defaultName = "detector";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId }) => {
     assert(DetectorId);
   }),
-  pick(["DetectorId"]),
-]);
+  pick(["DetectorId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ DetectorId }) =>
           `arn:${config.partition}:guardduty:${
             config.region
-          }:${config.accountId()}:detector/${DetectorId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:detector/${DetectorId}`
+      ),
+    })
+  );
 
-const statusToEnable = pipe([
-  switchCase([
+const statusToEnable = pipe(
+  switchCase(
     eq(get("Status"), "ENABLED"),
     defaultsDeep({ Enable: true }),
-    defaultsDeep({ Enable: false }),
-  ]),
-]);
+    defaultsDeep({ Enable: false })
+  )
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
@@ -73,17 +72,17 @@ const decorate = ({ endpoint, config, live }) =>
     assignArn({ config }),
     // Remove read only features
     assign({
-      Features: pipe([
+      Features: pipe(
         get("Features"),
         filterOut(
-          pipe([get("Name"), isIn(["CLOUD_TRAIL", "DNS_LOGS", "FLOW_LOGS"])])
-        ),
-      ]),
-    }),
-  ]);
+          pipe(get("Name"), isIn(["CLOUD_TRAIL", "DNS_LOGS", "FLOW_LOGS"]))
+        )
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyDetector = () => ({
+export const GuardDutyDetector = () => ({
   type: "Detector",
   package: "guardduty",
   client: "GuardDuty",
@@ -99,26 +98,26 @@ exports.GuardDutyDetector = () => ({
     "Features[].AdditionalConfiguration.UpdatedAt",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DetectorId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // filterLive: ({ lives, providerConfig }) =>
   //   pipe([
@@ -153,43 +152,40 @@ exports.GuardDutyDetector = () => ({
     decorate:
       ({ getById, index }) =>
       (DetectorId) =>
-        pipe([
+        pipe(
           () => ({ DetectorId }),
           getById,
-          switchCase([
+          switchCase(
             eq(() => index, 0),
             defaultsDeep({ Name: defaultName }),
-            defaultsDeep({ Name: `${defaultName}_${index}` }),
-          ]),
-        ])(),
+            defaultsDeep({ Name: `${defaultName}_${index}` })
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createDetector-property
   create: {
     method: "createDetector",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#updateDetector-property
   update: {
     method: "updateDetector",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#deleteDetector-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           endpoint().listInvitations,
           get("Invitations"),
           pluck("AccountId"),
           unless(
             isEmpty,
-            pipe([
-              (AccountIds) => ({ AccountIds }),
-              endpoint().deleteInvitations,
-            ])
-          ),
-        ])
+            pipe(objOf("AccountIds"), endpoint().deleteInvitations)
+          )
+        )
       ),
     method: "deleteDetector",
     pickId,
@@ -197,10 +193,12 @@ exports.GuardDutyDetector = () => ({
     // TODO Retry on "The request is rejected because the current account cannot delete detector while it has invited or associated members"
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -208,10 +206,10 @@ exports.GuardDutyDetector = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

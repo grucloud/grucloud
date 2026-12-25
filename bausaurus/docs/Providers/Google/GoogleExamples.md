@@ -9,12 +9,6 @@ title: Google Examples
 
 ![Virtual Machine](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/google/vm-network/artifacts/diagram-target.svg)
 
-## DNS
-
-### [DNS GitHub Page](https://github.com/grucloud/grucloud/tree/main/examples/google/dns/github-page)
-
-![Virtual Machine](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/google/dns/github-page/artifacts/diagram-target.svg)
-
 ## IAM
 
 ### [IAM binding](https://github.com/grucloud/grucloud/tree/main/examples/google/iam/iam-binding)

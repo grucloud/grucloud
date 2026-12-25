@@ -1,66 +1,65 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  filterOut,
+  first,
+  flatten,
   get,
+  identity,
+  isEmpty,
+  map,
+  objOf,
   omit,
   pick,
-  eq,
-  assign,
-  switchCase,
-  filter,
-  not,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
+  pipe,
   pluck,
-  flatten,
-  identity,
-  callProp,
-  isEmpty,
+  switchCase,
+  tap,
   when,
-  first,
-} = require("rubico/x");
-const {
+} from "riocuru";
+import {
   buildTags,
   compareAws,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./FirehoseCommon");
+import { Tagger, assignTags } from "./FirehoseCommon.js";
 
-const pickId = pipe([pick(["DeliveryStreamName"])]);
+const pickId = pipe(pick(["DeliveryStreamName"]));
 
-const bucketArnToId = pipe([callProp("replace", "arn:aws:s3:::", "")]);
+const bucketArnToId = pipe(callProp("replace", "arn:aws:s3:::", ""));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DeliveryStreamName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate =
   ({ endpoint }) =>
   ({ Destinations, ...other }) =>
-    pipe([
+    pipe(
       () => Destinations,
       first,
       omit(["DestinationId"]),
       when(
         get("HttpEndpointDestinationDescription"),
         assign({
-          HttpEndpointDestinationConfiguration: pipe([
+          HttpEndpointDestinationConfiguration: pipe(
             get("HttpEndpointDestinationDescription"),
             ({ S3DestinationDescription, ...other }) => ({
               ...other,
               S3Configuration: S3DestinationDescription,
-            }),
-          ]),
+            })
+          ),
         })
       ),
       omit(["HttpEndpointDestinationDescription"]),
@@ -87,19 +86,19 @@ const decorate =
         omit(["ExtendedS3DestinationConfiguration.ProcessingConfiguration"])
       ),
       (Destination) => ({ ...other, ...Destination }),
-      assignTags({ endpoint }),
-    ])();
+      assignTags({ endpoint })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html
-exports.FirehoseDeliveryStream = ({}) => ({
+export const FirehoseDeliveryStream = ({}) => ({
   type: "DeliveryStream",
   package: "firehose",
   client: "Firehose",
   inferName: () => get("DeliveryStreamName"),
-  findName: () => pipe([get("DeliveryStreamName")]),
-  findId: () => pipe([get("DeliveryStreamARN")]),
+  findName: () => pipe(get("DeliveryStreamName")),
+  findId: () => pipe(get("DeliveryStreamARN")),
   propertiesDefault: {},
-  compare: compareAws({ filterTarget: () => pipe([omit([])]) }),
+  compare: compareAws({ filterTarget: () => pipe(omit([])) }),
   omitProperties: [
     "CreateTimestamp",
     "DeliveryStreamARN",
@@ -110,146 +109,140 @@ exports.FirehoseDeliveryStream = ({}) => ({
     "DeliveryStreamEncryptionConfiguration",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       when(
         get("HttpEndpointDestinationConfiguration"),
         assign({
-          HttpEndpointDestinationConfiguration: pipe([
+          HttpEndpointDestinationConfiguration: pipe(
             get("HttpEndpointDestinationConfiguration"),
             assign({
-              RoleARN: pipe([
+              RoleARN: pipe(
                 get("RoleARN"),
                 replaceWithName({
                   groupType: "IAM::Role",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
-              S3Configuration: pipe([
+                })
+              ),
+              S3Configuration: pipe(
                 get("S3Configuration"),
                 assign({
-                  RoleARN: pipe([
+                  RoleARN: pipe(
                     get("RoleARN"),
                     replaceWithName({
                       groupType: "IAM::Role",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                    })
+                  ),
+                })
+              ),
+            })
+          ),
         })
       ),
       when(
         get("ExtendedS3DestinationConfiguration"),
         assign({
-          ExtendedS3DestinationConfiguration: pipe([
+          ExtendedS3DestinationConfiguration: pipe(
             get("ExtendedS3DestinationConfiguration"),
             assign({
-              BucketARN: pipe([
+              BucketARN: pipe(
                 get("BucketARN"),
-                replaceAccountAndRegion({ lives, providerConfig }),
-              ]),
+                replaceAccountAndRegion({ lives, providerConfig })
+              ),
             }),
             when(
               get("ProcessingConfiguration"),
               assign({
-                ProcessingConfiguration: pipe([
+                ProcessingConfiguration: pipe(
                   get("ProcessingConfiguration"),
                   assign({
-                    Processors: pipe([
+                    Processors: pipe(
                       get("Processors"),
                       map(
                         assign({
-                          Parameters: pipe([
+                          Parameters: pipe(
                             get("Parameters"),
                             map(
-                              pipe([
-                                tap((params) => {
-                                  assert(true);
-                                }),
-                                switchCase([
+                              pipe(
+                                switchCase(
                                   eq(get("ParameterName"), "LambdaArn"),
                                   assign({
-                                    ParameterValue: pipe([
+                                    ParameterValue: pipe(
                                       get("ParameterValue"),
                                       replaceWithName({
                                         groupType: "Lambda::Function",
                                         path: "id",
                                         providerConfig,
                                         lives,
-                                      }),
-                                    ]),
+                                      })
+                                    ),
                                   }),
                                   eq(get("ParameterName"), "RoleArn"),
                                   assign({
-                                    ParameterValue: pipe([
+                                    ParameterValue: pipe(
                                       get("ParameterValue"),
                                       replaceWithName({
                                         groupType: "IAM::Role",
                                         path: "id",
                                         providerConfig,
                                         lives,
-                                      }),
-                                    ]),
+                                      })
+                                    ),
                                   }),
-                                  identity,
-                                ]),
-                              ])
-                            ),
-                          ]),
+                                  identity
+                                )
+                              )
+                            )
+                          ),
                         })
-                      ),
-                    ]),
-                  }),
-                ]),
+                      )
+                    ),
+                  })
+                ),
               })
             ),
             assign({
-              RoleARN: pipe([
+              RoleARN: pipe(
                 get("RoleARN"),
                 replaceWithName({
                   groupType: "IAM::Role",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             }),
             when(
               get("S3BackupDescription"),
               assign({
-                S3BackupDescription: pipe([
+                S3BackupDescription: pipe(
                   get("S3BackupDescription"),
                   when(
                     get("RoleARN"),
                     assign({
-                      RoleARN: pipe([
+                      RoleARN: pipe(
                         get("RoleARN"),
                         replaceWithName({
                           groupType: "IAM::Role",
                           path: "id",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
+                        })
+                      ),
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
       ),
-      omit(["S3DestinationDescription"]),
-    ]),
+      omit(["S3DestinationDescription"])
+    ),
   dependencies: {
     kinesisStream: {
       type: "Stream",
@@ -260,19 +253,19 @@ exports.FirehoseDeliveryStream = ({}) => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("S3DestinationDescription.BucketARN", ""), bucketArnToId]),
+        pipe(get("S3DestinationDescription.BucketARN", ""), bucketArnToId),
     },
     s3BucketBackup: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "ExtendedS3DestinationDescription.S3BackupDescription.BucketARN",
             ""
           ),
-          bucketArnToId,
-        ]),
+          bucketArnToId
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -284,31 +277,28 @@ exports.FirehoseDeliveryStream = ({}) => ({
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("ExtendedS3DestinationConfiguration"),
-          get("ProcessingConfiguration"),
-          get("Processors"),
+        pipe(
+          get(
+            "ExtendedS3DestinationConfiguration.ProcessingConfiguration.Processors"
+          ),
           pluck("Parameters"),
           flatten,
           filter(eq(get("ParameterName"), "LambdaArn")),
           pluck("ParameterValue"),
-          map(callProp("replace", ":$LATEST", "")),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+          map(callProp("replace", ":$LATEST", ""))
+        ),
     },
     cloudWatchLogStreams: {
       type: "LogStream",
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ExtendedS3DestinationDescription"),
           pluck("CloudWatchLoggingOptions"),
-          filter(not(isEmpty)),
+          filterOut(isEmpty),
           map(
-            pipe([
+            pipe(
               tap(({ LogGroupName, LogStreamName }) => {
                 assert(LogGroupName);
                 assert(LogStreamName);
@@ -320,10 +310,10 @@ exports.FirehoseDeliveryStream = ({}) => ({
                 type: "LogStream",
                 group: "CloudWatchLogs",
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     //TODO
     cloudWatchLogStreamLogError: {
@@ -337,14 +327,14 @@ exports.FirehoseDeliveryStream = ({}) => ({
       dependencyIds:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             () => [
               "HttpEndpointDestinationConfiguration.RoleARN",
               "S3DestinationDescription.RoleARN",
             ],
-            map((path) => get(path)(live)),
-            filter(not(isEmpty)),
-          ])(),
+            map((path) => pipe(live, get(path))),
+            filterOut(isEmpty)
+          )(),
     },
     // TODO Redshift
     // TODO  OpenSearch
@@ -361,13 +351,12 @@ exports.FirehoseDeliveryStream = ({}) => ({
   getList: {
     method: "listDeliveryStreams",
     getParam: "DeliveryStreamNames",
-    decorate: ({ getById }) =>
-      pipe([(name) => ({ DeliveryStreamName: name }), getById]),
+    decorate: ({ getById }) => pipe(objOf("DeliveryStreamName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#createDeliveryStream-property
   create: {
     method: "createDeliveryStream",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: eq(get("DeliveryStreamStatus"), "ACTIVE"),
     getErrorMessage: get("FailureDescription", "error"),
     shouldRetryOnExceptionMessages: [
@@ -377,8 +366,7 @@ exports.FirehoseDeliveryStream = ({}) => ({
   },
   update: {
     method: "updateDeliveryStream",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#deleteDeliveryStream-property
   destroy: {
@@ -387,11 +375,13 @@ exports.FirehoseDeliveryStream = ({}) => ({
     // AllowForceDelete ?
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([({ name }) => ({ DeliveryStreamName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ DeliveryStreamName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -399,7 +389,7 @@ exports.FirehoseDeliveryStream = ({}) => ({
     dependencies: { kinesisStream, s3BucketDestination, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -411,6 +401,6 @@ exports.FirehoseDeliveryStream = ({}) => ({
             KeyARN: getField(kmsKey, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

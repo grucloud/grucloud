@@ -1,45 +1,57 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, map } = require("rubico");
-const { defaultsDeep, when, append, identity, pluck } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  all,
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const pickId = pipe([
-  ({ Id, ApplicationId }) => ({ EnvironmentId: Id, ApplicationId }),
-]);
+const pickId = pipe(
+  all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Id, ApplicationId }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:application/${ApplicationId}/environment/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/${ApplicationId}/environment/${Id}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-exports.AppConfigEnvironment = () => ({
+export const AppConfigEnvironment = () => ({
   type: "Environment",
   package: "appconfig",
   client: "AppConfig",
@@ -51,7 +63,7 @@ exports.AppConfigEnvironment = () => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ApplicationId"),
         lives.getById({
@@ -60,9 +72,9 @@ exports.AppConfigEnvironment = () => ({
           providerName: config.providerName,
         }),
         get("name", live.ApplicationId),
-        append(`::${live.Name}`),
-      ])(),
-  findId: () => pipe([get("Id")]),
+        append(`::${live.Name}`)
+      )(),
+  findId: () => pipe(get("Id")),
   propertiesDefault: { Monitors: [] },
   omitProperties: ["Id", "ApplicationId", "State", "Arn"],
 
@@ -78,60 +90,60 @@ exports.AppConfigEnvironment = () => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Monitors"), pluck("AlarmRoleArn")]),
+        pipe(get("Monitors"), pluck("AlarmRoleArn")),
     },
     alarms: {
       type: "MetricAlarm",
       group: "CloudWatch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Monitors"), pluck("AlarmArn")]),
+        pipe(get("Monitors"), pluck("AlarmArn")),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        Monitors: pipe([
+        Monitors: pipe(
           get("Monitors"),
           map(
             assign({
-              AlarmArn: pipe([
+              AlarmArn: pipe(
                 get("AlarmArn"),
                 replaceWithName({
                   groupType: "CloudWatch::MetricAlarm",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
-              AlarmRoleArn: pipe([
+                })
+              ),
+              AlarmRoleArn: pipe(
                 get("AlarmRoleArn"),
                 replaceWithName({
                   groupType: "IAM::Role",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listEnvironments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Application", group: "AppConfig" },
-          pickKey: pipe([({ Id }) => ({ ApplicationId: Id })]),
-          method: "listEnvironments",
-          getParam: "Items",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Application", group: "AppConfig" },
+        pickKey: pipe(({ Id }) => ({ ApplicationId: Id })),
+        method: "listEnvironments",
+        getParam: "Items",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getEnvironment-property
   getById: {
     method: "getEnvironment",
@@ -140,24 +152,26 @@ exports.AppConfigEnvironment = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createEnvironment-property
   create: {
     method: "createEnvironment",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     isInstanceUp: eq(get("State"), "ReadyForDeployment"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateEnvironment-property
   update: {
     method: "updateEnvironment",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ EnvironmentId: live.Id })])(),
+      pipe(() => payload, defaultsDeep({ EnvironmentId: live.Id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteEnvironment-property
   destroy: {
     method: "deleteEnvironment",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -165,7 +179,7 @@ exports.AppConfigEnvironment = () => ({
     dependencies: { application, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ApplicationId: getField(application, "Id"),
@@ -174,6 +188,6 @@ exports.AppConfigEnvironment = () => ({
       when(
         () => iamRole,
         assign({ RetrievalRoleArn: getField(iamRole, "Arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

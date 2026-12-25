@@ -1,4 +1,4 @@
-exports.ApisIncludes = [
+export const ApisIncludes = [
   "cloudresourcemanager:v3",
   "compute:v1",
   "dns:v1",
@@ -7,7 +7,7 @@ exports.ApisIncludes = [
   "storage:v1",
 ];
 
-exports.ResourcesExcludes = [
+export const ResourcesExcludes = [
   "compute::licenseCodes",
   "compute::firewallPolicies",
   "compute::globalOperations",

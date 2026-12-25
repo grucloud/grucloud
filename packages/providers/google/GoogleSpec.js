@@ -1,39 +1,48 @@
-const assert = require("assert");
-const {
-  flatMap,
-  pipe,
-  tap,
-  map,
-  assign,
-  eq,
-  get,
-  filter,
+import assert from "node:assert";
+import {
+  all,
   and,
-  not,
-  fork,
+  append,
+  assign,
+  callProp,
+  eq,
+  filter,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
   omit,
+  pipe,
   switchCase,
-} = require("rubico");
-const { callProp, find, identity, values, last, append } = require("rubico/x");
+  tap,
+  values,
+} from "riocuru";
 
-const { compare, omitIfEmpty } = require("@grucloud/core/Common");
+import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { deepPick } = require("@grucloud/core/utils/deepPick");
-const { deepDefaults } = require("@grucloud/core/utils/deepDefault");
-const { deepOmit } = require("@grucloud/core/utils/deepOmit");
+import { deepPick } from "@grucloud/core/utils/deepPick.js";
+import { deepDefaults } from "@grucloud/core/utils/deepDefault.js";
+import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
-const GoogleClient = require("./GoogleClient");
+import GoogleClient from "./GoogleClient.js";
 
-const GcpCompute = require("./resources/compute");
-const GcpIam = require("./resources/iam");
-const GcpStorage = require("./resources/storage");
-const GcpDns = require("./resources/dns");
-const GcpRun = require("./resources/run");
+import GcpCompute from "./resources/compute/index.js";
+import GcpIam from "./resources/iam/index.js";
+import GcpStorage from "./resources/storage/index.js";
+import GcpDns from "./resources/dns/index.js";
+import GcpRun from "./resources/run/index.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 const Schema = require("./schema/GoogleSchema.json");
 
 const createSpecsOveride = (config) =>
-  pipe([
+  pipe(
     () => [
       //
       GcpStorage,
@@ -42,20 +51,20 @@ const createSpecsOveride = (config) =>
       GcpDns,
       GcpRun,
     ],
-    flatMap((spec) => spec({ config })),
-  ])();
+    flatMap((spec) => spec({ config }))
+  )();
 
-const buildDefaultSpec = fork({
-  ignoreResource: () => () => pipe([get("isDefault")]),
+const buildDefaultSpec = all({
+  ignoreResource: () => () => pipe(get("isDefault")),
   pathLiveFromParent:
     () =>
     ({ live, id }) =>
-      callProp("replace", new RegExp(`({.*})`), id),
+      callProp("replace", /({.*})/, id),
   findName:
     ({ methods, dependencies }) =>
     () =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
           //assert(dependencies);
@@ -64,13 +73,13 @@ const buildDefaultSpec = fork({
         get("name"),
         tap((name) => {
           assert(name, `missing name ${JSON.stringify(live)}`);
-        }),
-      ])(),
+        })
+      )(),
   inferName:
     ({ dependencies }) =>
     ({ dependenciesSpec }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(dependencies);
           assert(dependenciesSpec);
@@ -80,21 +89,18 @@ const buildDefaultSpec = fork({
         filter(get("parent")),
         values,
         last,
-        switchCase([
-          isEmpty,
-          () => "",
-          ({ varName }) =>
-            pipe([
-              () => dependenciesSpec,
-              get(varName),
-              tap((name) => {
-                assert(name);
-              }),
-              append("::"),
-            ])(),
-        ]),
-        append(name),
-      ])(),
+        switchCase(isEmpty, "", ({ varName }) =>
+          pipe(
+            () => dependenciesSpec,
+            get(varName),
+            tap((name) => {
+              assert(name);
+            }),
+            append("::")
+          )()
+        ),
+        append(name)
+      )(),
   Client:
     ({ dependencies }) =>
     ({ spec, config, lives }) =>
@@ -108,7 +114,7 @@ const buildDefaultSpec = fork({
     ({ pickPropertiesCreate = [], omitProperties = [], dependencies }) =>
     ({ providerConfig, lives }) =>
       //TODO
-      pipe([
+      pipe(
         tap((params) => {
           assert(lives);
           assert(pickPropertiesCreate);
@@ -116,122 +122,94 @@ const buildDefaultSpec = fork({
           assert(dependencies);
         }),
         deepOmit(omitProperties),
-        omit(["labelFingerprint", "fingerprint"]),
-        tap((params) => {
-          assert(true);
-        }),
+        omit(["labelFingerprint", "fingerprint"])
+
         //filterLiveDependencyArray({ dependencies, providerConfig, lives }),
-      ]),
+      ),
   compare: ({
     pickPropertiesCreate = [],
     omitProperties = [],
     omitPropertiesExtra = [],
     propertiesDefaultArray,
   }) =>
-    compare({
-      filterTarget: (input) =>
-        pipe([
+    pipe(
+      () => ({
+        filterTarget: (input) =>
           tap((params) => {
             assert(input);
           }),
-        ]),
-      filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
+        filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
           filterLiveExtra({ live, providerConfig: config }),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
-      filterAll: () =>
-        pipe([
-          tap((params) => {
-            assert(pickPropertiesCreate);
-          }),
-          deepPick(pickPropertiesCreate),
-          tap((params) => {
-            assert(true);
-          }),
-          deepDefaults(propertiesDefaultArray),
-          tap((params) => {
-            assert(true);
-          }),
-          omit(omitProperties),
-          omit(omitPropertiesExtra),
-          omit([
-            //TODO keep the name and add inferName
-            "name",
-          ]),
-          omitIfEmpty(["properties"]),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
-    }),
+        filterAll: () =>
+          pipe(
+            tap((params) => {
+              assert(pickPropertiesCreate);
+            }),
+            deepPick(pickPropertiesCreate),
+            deepDefaults(propertiesDefaultArray),
+            omit(omitProperties),
+            omit(omitPropertiesExtra),
+            omit([
+              //TODO keep the name and add inferName
+              "name",
+            ]),
+            omitIfEmpty(["properties"])
+          ),
+      }),
+      compare
+    )(),
   //isOurMinion: () => AzTag.isOurMinion,
 });
 
-const addDefaultSpecs = pipe([
-  map((spec) => ({ ...buildDefaultSpec(spec), ...spec })),
-  tap((params) => {
-    assert(true);
-  }),
-]);
+const addDefaultSpecs = pipe(
+  map((spec) => ({ ...buildDefaultSpec(spec), ...spec }))
+);
 
 const findByGroupAndType = ({ group, type }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(type);
       assert(group);
     }),
-    find(and([eq(get("group"), group), eq(get("type"), type)])),
-  ]);
+    find(and(eq(get("group"), group), eq(get("type"), type)))
+  );
 
 const mergeSpec = ({ specsGen, specsOveride }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(Array.isArray(specsGen));
       assert(Array.isArray(specsOveride));
     }),
     () => specsOveride,
     map((overideSpec) =>
-      pipe([
+      pipe(
         () => specsGen,
         findByGroupAndType(overideSpec),
-        (found) => ({ ...found, ...overideSpec }),
-      ])()
-    ),
-  ])();
+        (found) => ({ ...found, ...overideSpec })
+      )()
+    )
+  )();
 
-exports.fnSpecs = (config) =>
-  pipe([
+export const fnSpecs = (config) =>
+  pipe(
     assign({
       specsOveride: () => createSpecsOveride(config),
-      specsGen: pipe([() => Schema]),
+      specsGen: pipe(() => Schema),
     }),
     assign({
       specsOveride: mergeSpec,
     }),
     assign({
       specsGen: ({ specsGen, specsOveride }) =>
-        pipe([
+        pipe(
           () => specsGen,
-          filter(
-            not((spec) =>
-              pipe([() => specsOveride, findByGroupAndType(spec)])()
-            )
-          ),
-        ])(),
+          filterOut((spec) =>
+            pipe(() => specsOveride, findByGroupAndType(spec))()
+          )
+        )(),
     }),
     ({ specsGen, specsOveride }) => [...specsGen, ...specsOveride],
-    map(
-      assign({ groupType: pipe([({ group, type }) => `${group}::${type}`]) })
-    ),
+    map(assign({ groupType: pipe(({ group, type }) => `${group}::${type}`) })),
     callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-    addDefaultSpecs,
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    addDefaultSpecs
+  )();

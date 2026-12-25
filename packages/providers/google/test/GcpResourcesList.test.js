@@ -1,14 +1,14 @@
-const assert = require("assert");
-const path = require("path");
-const fs = require("fs").promises;
-const { pipe, tap } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { describe, it } from "node:test";
+import { callProp, pipe, tap } from "riocuru";
 
-const { GoogleProvider } = require("../GoogleProvider");
+import { GoogleProvider } from "../GoogleProvider.js";
 
-describe("GcpResourcesList", async function () {
-  it("resourcesList", async function () {
-    pipe([
+describe("GcpResourcesList", function () {
+  it("resourcesList", function () {
+    pipe(
       () => ({
         config: () => ({}),
       }),
@@ -17,11 +17,11 @@ describe("GcpResourcesList", async function () {
       (content) =>
         fs.writeFile(
           path.resolve(
-            __filename,
+            import.meta.filename,
             "../../../../../bausaurus/docs/Providers/Google/Resources/GcpResources.md"
           ),
           content
-        ),
-    ])();
+        )
+    )();
   });
 });

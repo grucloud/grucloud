@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { assign, defaultsDeep, eq, get, identity, pick, pipe } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./BackupCommon");
+import { Tagger, assignTags } from "./BackupCommon.js";
 
 const buildArn = () => get("FrameworkArn");
 //TODO
 
 const decorate = ({ endpoint, live }) =>
-  pipe([defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() }));
 
-const pickId = pipe([pick(["FrameworkName"])]);
+const pickId = pipe(pick(["FrameworkName"]));
 
-exports.BackupFramework = ({}) => ({
+export const BackupFramework = ({}) => ({
   type: "Framework",
   package: "backup",
   client: "Backup",
   inferName: () => get("FrameworkName"),
-  findName: () => pipe([get("FrameworkName")]),
-  findId: () => pipe([get("FrameworkArn")]),
+  findName: () => pipe(get("FrameworkName")),
+  findId: () => pipe(get("FrameworkArn")),
   propertiesDefault: {},
   omitProperties: [
     "FrameworkStatus",
@@ -35,7 +34,7 @@ exports.BackupFramework = ({}) => ({
     configurationRecorder: {
       type: "ConfigurationRecorder",
       group: "Config",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#describeFramework-property
@@ -48,31 +47,33 @@ exports.BackupFramework = ({}) => ({
   getList: {
     method: "listFrameworks",
     getParam: "Frameworks",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#createFramework-property
   create: {
     method: "createFramework",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     filterPayload: ({ Tags, ...other }) =>
-      pipe([() => ({ ...other, FrameworkTags: Tags })])(),
+      pipe(other, assign({ FrameworkTags: Tags }))(),
     isInstanceUp: eq(get("DeploymentStatus"), "COMPLETED"),
     isInstanceError: eq(get("DeploymentStatus"), "FAILED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateFramework-property
   update: {
     method: "updateFramework",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteFramework-property
   destroy: {
     method: "deleteFramework",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -80,7 +81,7 @@ exports.BackupFramework = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -89,6 +90,6 @@ exports.BackupFramework = ({}) => ({
           namespace,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

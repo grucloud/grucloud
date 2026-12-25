@@ -1,62 +1,61 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./TransferCommon");
+import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkflowId }) => {
     assert(WorkflowId);
   }),
-  pick(["WorkflowId"]),
-]);
+  pick(["WorkflowId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-exports.TransferWorkflow = () => ({
+export const TransferWorkflow = () => ({
   type: "Workflow",
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},
   omitProperties: ["WorkflowId", "Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Description"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Description"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkflowId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
@@ -76,12 +75,12 @@ exports.TransferWorkflow = () => ({
   getList: {
     method: "listWorkflows",
     getParam: "Workflows",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createWorkflow-property
   create: {
     method: "createWorkflow",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#deleteWorkflow-property
   destroy: {
@@ -90,10 +89,12 @@ exports.TransferWorkflow = () => ({
     shouldRetryOnExceptionMessages: ["Workflow is still in use by server"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -101,10 +102,10 @@ exports.TransferWorkflow = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, WorkflowTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, map, pick, pipe, tap } from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, managedByEFS } = require("./BackupCommon");
+import { Tagger, assignTags, managedByEFS } from "./BackupCommon.js";
 
 const buildArn = () => get("BackupPlanArn");
 
 //TODO
 const decorate = ({ endpoint, live }) =>
-  pipe([defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(defaultsDeep(live), assignTags({ endpoint, buildArn: buildArn() }));
 
 // EFS FileSystem
-const managedByOther = () => pipe([managedByEFS]);
+const managedByOther = () => pipe(managedByEFS);
 
-const pickId = pipe([pick(["BackupPlanId"])]);
+const pickId = pipe(pick(["BackupPlanId"]));
 
-exports.BackupBackupPlan = ({}) => ({
+export const BackupBackupPlan = ({}) => ({
   type: "BackupPlan",
   package: "backup",
   client: "Backup",
   inferName: () => get("BackupPlanName"),
-  findName: () => pipe([get("BackupPlanName")]),
-  findId: () => pipe([get("BackupPlanId")]),
+  findName: () => pipe(get("BackupPlanName")),
+  findId: () => pipe(get("BackupPlanId")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   getByName: getByNameCore,
@@ -44,20 +43,20 @@ exports.BackupBackupPlan = ({}) => ({
       list: true,
       excludeDefaultDependencies: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Rules"),
           map(
-            pipe([
+            pipe(
               get("TargetBackupVaultName"),
               lives.getByName({
                 type: "BackupVault",
                 group: "Backup",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupPlan-property
@@ -71,33 +70,35 @@ exports.BackupBackupPlan = ({}) => ({
   getList: {
     method: "listBackupPlans",
     getParam: "BackupPlansList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#createBackupPlan-property
   create: {
     method: "createBackupPlan",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     filterPayload: ({ Tags, ...other }) =>
-      pipe([() => ({ BackupPlan: other, BackupPlanTags: Tags })])(),
+      pipe(() => ({ BackupPlan: other, BackupPlanTags: Tags }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateBackupPlan-property
   update: {
     method: "updateBackupPlan",
     filterParams: ({ payload: { Tags, ...other }, live }) =>
-      pipe([
+      pipe(
         () => ({ BackupPlan: other, BackupPlanTags: Tags }),
-        defaultsDeep({ BackupPlanId: live.BackupPlanId }),
-      ])(),
+        defaultsDeep({ BackupPlanId: live.BackupPlanId })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupPlan-property
   destroy: {
     method: "deleteBackupPlan",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -105,7 +106,7 @@ exports.BackupBackupPlan = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -114,6 +115,6 @@ exports.BackupBackupPlan = ({}) => ({
           namespace,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

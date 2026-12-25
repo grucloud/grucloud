@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node test/iac.test.js",
     "graph-target": "gc graph",
-    "list": "gc list --graph -t SQS::Queue",
+    "list": "gc list",
+    "list-graph": "gc list --graph -t SQS::Queue",
     "gencode": "gc gencode",
     "plan": "gc plan",
     "apply": "gc apply -f",
@@ -18,7 +19,6 @@
   "dependencies": {
     "@aws-sdk/client-sqs": "3.332.0",
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "rubico": "1.9.6"
+    "@grucloud/provider-aws": "^13.2.5"
   }
 }

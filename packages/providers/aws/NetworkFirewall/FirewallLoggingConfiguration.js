@@ -1,8 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, reduce, map, assign } = require("rubico");
-const { defaultsDeep, callProp, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  reduce,
+  tap,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const update =
   ({ endpoint }) =>
@@ -12,7 +22,7 @@ const update =
       FirewallArn,
     },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpoint);
         assert(LogDestinationConfigs);
@@ -21,10 +31,10 @@ const update =
       () => LogDestinationConfigs,
       reduce(
         (acc, logDestinationConfig) =>
-          pipe([
+          pipe(
             () => [...acc, logDestinationConfig],
             (LogDestinationConfigsUpdated) =>
-              pipe([
+              pipe(
                 () => ({
                   FirewallArn,
                   LoggingConfiguration: {
@@ -32,47 +42,47 @@ const update =
                   },
                 }),
                 endpoint().updateLoggingConfiguration,
-                () => LogDestinationConfigsUpdated,
-              ])(),
-          ])(),
+                () => LogDestinationConfigsUpdated
+              )()
+          )(),
         []
-      ),
-    ])();
+      )
+    )();
 
-const pickId = pipe([pick(["FirewallArn"])]);
+const pickId = pipe(pick(["FirewallArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkLoggingConfiguration.html
-exports.FirewallLoggingConfiguration = ({ compare }) => ({
+export const FirewallLoggingConfiguration = ({ compare }) => ({
   type: "LoggingConfiguration",
   package: "network-firewall",
   client: "NetworkFirewall",
   findName: () => get("FirewallName"),
-  findId: () => pipe([get("FirewallArn")]),
+  findId: () => pipe(get("FirewallArn")),
 
   ignoreErrorCodes: ["ResourceNotFoundException"],
   inferName:
     ({ dependenciesSpec: { firewall } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(firewall);
         }),
-        () => firewall,
-      ])(),
+        () => firewall
+      )(),
   omitProperties: ["FirewallArn"],
   filterLive: ({ resource, programOptions }) =>
-    pipe([
+    pipe(
       assign({
-        LoggingConfiguration: pipe([
+        LoggingConfiguration: pipe(
           get("LoggingConfiguration"),
           assign({
-            LogDestinationConfigs: pipe([
+            LogDestinationConfigs: pipe(
               get("LogDestinationConfigs"),
               map(
-                pipe([
+                pipe(
                   assign({
-                    LogDestination: pipe([
-                      get("LogDestination"),
+                    LogDestination: pipe(
+                      get("LogDestination")
                       // when(
                       //   get("logGroup"),
                       //   assign({
@@ -84,51 +94,51 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
                       //     ]),
                       //   })
                       // ),
-                    ]),
-                  }),
-                ])
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+                    ),
+                  })
+                )
+              )
+            ),
+          })
+        ),
+      })
+    ),
   dependencies: {
     firewall: {
       type: "Firewall",
       group: "NetworkFirewall",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FirewallName"),
           lives.getByName({
             type: "Firewall",
             group: "NetworkFirewall",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     logGroups: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LoggingConfiguration.LogDestinationConfigs"),
           pluck("LogDestination"),
           pluck("logGroup"),
           map(
-            pipe([
+            pipe(
               lives.getByName({
                 type: "LogGroup",
                 group: "CloudWatchLogs",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     //TODO
     // buckets: {
@@ -144,26 +154,25 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
     pickId,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "Firewall", group: "NetworkFirewall" },
-          pickKey: pipe([pick(["FirewallArn"])]),
-          method: "describeLoggingConfiguration",
-          decorate: ({ lives, parent }) =>
-            pipe([defaultsDeep(pick(["FirewallName", "FirewallArn"])(parent))]),
-          config,
-        }),
-      tap((params) => {
-        assert(true);
+      () => ({
+        parent: { type: "Firewall", group: "NetworkFirewall" },
+        pickKey: pipe(pick(["FirewallArn"])),
+        method: "describeLoggingConfiguration",
+        decorate: ({ lives, parent }) =>
+          pipe(
+            defaultsDeep(pipe(parent, pick(["FirewallName", "FirewallArn"])))
+          ),
+        config,
       }),
-    ])(),
+      client.getListWithParent
+    )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -172,15 +181,15 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
     dependencies: { firewall },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(firewall);
       }),
       () => properties,
       defaultsDeep({
         FirewallArn: getField(firewall, "FirewallArn"),
-      }),
-    ])(),
+      })
+    )(),
   create: update,
   update,
   destroy:
@@ -191,7 +200,7 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
         FirewallArn,
       },
     }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(endpoint);
           assert(LogDestinationConfigs);
@@ -199,11 +208,11 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
         () => LogDestinationConfigs,
         reduce(
           (acc) =>
-            pipe([
+            pipe(
               () => acc,
               callProp("slice", 0, -1),
               (LogDestinationConfigsUpdated) =>
-                pipe([
+                pipe(
                   () => ({
                     FirewallArn,
                     LoggingConfiguration: {
@@ -211,10 +220,10 @@ exports.FirewallLoggingConfiguration = ({ compare }) => ({
                     },
                   }),
                   endpoint().updateLoggingConfiguration,
-                  () => LogDestinationConfigsUpdated,
-                ])(),
-            ])(),
+                  () => LogDestinationConfigsUpdated
+                )()
+            )(),
           LogDestinationConfigs
-        ),
-      ])(),
+        )
+      )(),
 });

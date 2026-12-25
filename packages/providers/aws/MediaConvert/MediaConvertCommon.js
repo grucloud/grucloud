@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, tryCatch } = require("rubico");
-const { first } = require("rubico/x");
+import assert from "node:assert";
+import { assign, first, get, objOf, pipe, tap, tryCatch } from "riocuru";
 
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "Arn",
@@ -13,12 +12,12 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.setup = ({ config }) =>
-  pipe([
+export const setup = ({ config }) =>
+  pipe(
     () => config,
-    createEndpoint("mediaconvert", "MediaConvert"),
+    createEndpoint({ packageName: "mediaconvert", entryPoint: "MediaConvert" }),
     (endpoint) =>
-      pipe([
+      pipe(
         () => ({
           Mode: "DEFAULT",
         }),
@@ -29,30 +28,30 @@ exports.setup = ({ config }) =>
         tap((url) => {
           assert(url);
         }),
-        (endpoint) => ({ endpoint }),
-      ])(),
-  ])();
+        objOf("endpoint")
+      )()
+  )();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#listTagsForResource-property
-exports.assignTags = ({ buildArn, endpoint, endpointConfig }) =>
-  pipe([
+export const assignTags = ({ buildArn, endpoint, endpointConfig }) =>
+  pipe(
     tap((params) => {
       assert(endpointConfig);
     }),
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
-          (Arn) => ({ Arn }),
+          objOf("Arn"),
           endpoint(endpointConfig).listTagsForResource,
-          get("ResourceTags.Tags"),
-        ]),
+          get("ResourceTags.Tags")
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(error);
             }),
-            () => [],
-          ])()
+            () => []
+          )()
       ),
-    }),
-  ]);
+    })
+  );

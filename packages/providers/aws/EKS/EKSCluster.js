@@ -1,50 +1,59 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
+import assert from "node:assert";
+import {
   assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  last,
   map,
   not,
+  objOf,
   omit,
+  pick,
+  pipe,
+  pluck,
   set,
-} = require("rubico");
-const { defaultsDeep, callProp, last, when, find } = require("rubico/x");
+  tap,
+  when,
+  all,
+  identity,
+} from "riocuru";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EKSCluster" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EKSCluster" });
+import { tos } from "@grucloud/core/tos.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   Tagger,
   kubeConfigUpdate,
   kubeConfigRemove,
   waitForUpdate,
-} = require("./EKSCommon");
+} from "./EKSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ name }) => {
     assert(name);
   }),
-  pick(["name"]),
-]);
+  pick(["name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -52,67 +61,60 @@ const decorate = ({ endpoint, config }) =>
       get("identity.oidc.issuer"),
       set(
         "identity.oidc.clientId",
-        pipe([get("identity.oidc.issuer"), callProp("split", "/id/"), last])
+        pipe(get("identity.oidc.issuer"), callProp("split", "/id/"), last)
       )
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-exports.EKSCluster = ({ compare }) => ({
+export const EKSCluster = ({ compare }) => ({
   type: "Cluster",
   package: "eks",
   client: "EKS",
-  inferName: () =>
-    pipe([
-      get("name"),
-      tap((Name) => {
-        assert(Name);
-      }),
-    ]),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("resourcesVpcConfig.subnetIds")]),
+        pipe(get("resourcesVpcConfig.subnetIds")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("resourcesVpcConfig.securityGroupIds")]),
+        pipe(get("resourcesVpcConfig.securityGroupIds")),
       filterDependency:
         ({ resource }) =>
         (dependency) =>
-          pipe([
+          pipe(
             () => dependency,
             get("live.Tags"),
-            not(find(eq(get("Key"), "aws:eks:cluster-name"))),
-          ])(),
+            not(find(eq(get("Key"), "aws:eks:cluster-name")))
+          )(),
     },
     role: {
       type: "Role",
@@ -124,7 +126,7 @@ exports.EKSCluster = ({ compare }) => ({
       group: "KMS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("encryptionConfig"), map(get("provider.keyArn"))]),
+        pipe(get("encryptionConfig"), pluck("provider.keyArn")),
     },
   },
   propertiesDefault: {
@@ -153,35 +155,35 @@ exports.EKSCluster = ({ compare }) => ({
   ],
   compare: compare({}),
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       pick(["name", "version", "encryptionConfig"]),
       when(
         get("encryptionConfig"),
         assign({
-          encryptionConfig: pipe([
+          encryptionConfig: pipe(
             get("encryptionConfig"),
             map(
               assign({
-                provider: pipe([
+                provider: pipe(
                   get("provider"),
                   assign({
-                    keyArn: pipe([
+                    keyArn: pipe(
                       get("keyArn"),
                       replaceWithName({
                         groupType: "KMS::Key",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
-                  }),
-                ]),
+                      })
+                    ),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#getCluster-property
   getById: {
     method: "describeCluster",
@@ -193,7 +195,7 @@ exports.EKSCluster = ({ compare }) => ({
   getList: {
     method: "listClusters",
     getParam: "clusters",
-    decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
+    decorate: ({ getById }) => pipe(objOf("name"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createCluster-property
   create: {
@@ -218,8 +220,8 @@ exports.EKSCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#updateCluster-property
   update:
     ({ endpoint, getById }) =>
-    async ({ name, payload, live, diff }) =>
-      pipe([
+    ({ name, payload, live, diff }) =>
+      pipe(
         tap(() => {
           logger.info(`updateClusterConfig: ${name}`);
           //logger.debug(tos({ payload, diff, live }));
@@ -236,12 +238,9 @@ exports.EKSCluster = ({ compare }) => ({
           logger.info(`updateClusterConfig: ${tos({ result })}`);
         }),
         get("id"),
-        (updateId) =>
-          waitForUpdate({ endpoint })({
-            name,
-            updateId: updateId,
-          }),
-      ])(),
+        all({ name, updateId: identity }),
+        waitForUpdate({ endpoint })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#deleteCluster-property
   destroy: {
     method: "deleteCluster",
@@ -251,10 +250,12 @@ exports.EKSCluster = ({ compare }) => ({
     postDestroy: kubeConfigRemove,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -262,7 +263,7 @@ exports.EKSCluster = ({ compare }) => ({
     dependencies: { subnets, securityGroups, role },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(subnets, "missing 'subnets' dependency");
         assert(name);
@@ -270,7 +271,10 @@ exports.EKSCluster = ({ compare }) => ({
       () => otherProps,
       defaultsDeep({
         resourcesVpcConfig: {
-          subnetIds: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+          subnetIds: pipe(
+            subnets,
+            map((subnet) => getField(subnet, "SubnetId"))
+          ),
         },
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       }),
@@ -278,12 +282,13 @@ exports.EKSCluster = ({ compare }) => ({
         () => securityGroups,
         defaultsDeep({
           resourcesVpcConfig: {
-            securityGroupIds: map((sg) => getField(sg, "GroupId"))(
-              securityGroups
+            securityGroupIds: pipe(
+              securityGroups,
+              map((sg) => getField(sg, "GroupId"))
             ),
           },
         })
       ),
-      when(() => role, defaultsDeep({ roleArn: getField(role, "Arn") })),
-    ])(),
+      when(() => role, defaultsDeep({ roleArn: getField(role, "Arn") }))
+    )(),
 });

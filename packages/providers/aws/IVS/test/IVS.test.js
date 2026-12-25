@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["IVS"] });
 
-describe("IVS", async function () {
-  it("Channel", () =>
-    pipe([
+describe("IVS", function () {
+  it(
+    "Channel",
+    pipe(
       () => ({
         config,
         groupType: "IVS::Channel",
@@ -19,10 +21,12 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it.skip("PlaybackKeyPair", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "PlaybackKeyPair",
+    pipe(
       () => ({
         config,
         groupType: "IVS::PlaybackKeyPair",
@@ -34,10 +38,12 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RecordingConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RecordingConfiguration",
+    pipe(
       () => ({
         config,
         groupType: "IVS::RecordingConfiguration",
@@ -49,6 +55,7 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

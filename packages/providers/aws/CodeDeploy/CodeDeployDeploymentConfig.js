@@ -1,57 +1,65 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, callProp, filterOut } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  filterOut,
+  get,
+  objOf,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ deploymentConfigName }) => {
     assert(deploymentConfigName);
   }),
-  pick(["deploymentConfigName"]),
-]);
+  pick(["deploymentConfigName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const managedByOther = () =>
-  pipe([
+  pipe(
     get("deploymentConfigName"),
-    callProp("startsWith", "CodeDeployDefault."),
-  ]);
+    callProp("startsWith", "CodeDeployDefault.")
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
-exports.CodeDeployDeploymentConfig = () => ({
+export const CodeDeployDeploymentConfig = () => ({
   type: "DeploymentConfig",
   package: "codedeploy",
   client: "CodeDeploy",
   propertiesDefault: {},
   omitProperties: ["deploymentConfigId", "createTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("deploymentConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("deploymentConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("deploymentConfigName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["DeploymentConfigDoesNotExistException"],
@@ -65,22 +73,21 @@ exports.CodeDeployDeploymentConfig = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentConfigs-property
   getList: {
     transformListPre: () =>
-      filterOut(pipe([callProp("startsWith", "CodeDeployDefault.")])),
+      filterOut(pipe(callProp("startsWith", "CodeDeployDefault."))),
     method: "listDeploymentConfigs",
     getParam: "deploymentConfigsList",
-    decorate: ({ getById }) =>
-      pipe([(deploymentConfigName) => ({ deploymentConfigName }), getById]),
+    decorate: ({ getById }) => pipe(objOf("deploymentConfigName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createDeploymentConfig-property
   create: {
     method: "createDeploymentConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#updateDeploymentConfig-property
   update: {
     method: "updateDeploymentConfig",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#deleteDeploymentConfig-property
   destroy: {
@@ -94,5 +101,5 @@ exports.CodeDeployDeploymentConfig = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

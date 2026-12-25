@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found - GruCloud</title>
+    <link rel="icon" href="/grucloud.svg" />
+    <script>
+      // The addresses of the previous website
+      (function () {
+        var folders = {
+          aws: "AWS",
+          azure: "Azure",
+          google: "Google",
+          k8s: "Kubernetes",
+        };
+        var path = location.pathname
+          .replace(/^\/docs\/(aws|azure|google|k8s)\//, function (_, name) {
+            return "/docs/Providers/" + folders[name] + "/";
+          })
+          .replace(/^\/docs\/comparison$/, "/docs/GruCloudComparison")
+          .replace(/^\/docs\/cli\//, "/docs/CLI/");
+        if (path !== location.pathname) {
+          location.replace(path + location.search + location.hash);
+        }
+      })();
+    </script>
+    <style>
+      body {
+        margin: 20vh auto 0;
+        max-width: 32rem;
+        padding: 0 1rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.6;
+        color: #1f2937;
+      }
+      a {
+        color: #264e9e;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p>This page does not exist, or it has moved.</p>
+    <p><a href="/">Home</a> · <a href="/docs/Introduction">Documentation</a></p>
+  </body>
+</html>

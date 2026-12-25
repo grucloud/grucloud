@@ -1,1 +1,1 @@
-module.exports = require("./EFSSpec");
+export { default } from "./EFSSpec.js";

@@ -1,271 +1,280 @@
-const assert = require("assert");
-const {
-  pipe,
-  get,
-  filter,
-  tap,
-  assign,
-  eq,
-  map,
-  tryCatch,
-  fork,
-} = require("rubico");
-const {
-  findIndex,
+import assert from "assert";
+import {
+  all,
   append,
-  when,
-  isEmpty,
-  identity,
-  includes,
+  assign,
   callProp,
-} = require("rubico/x");
-
-const { execCommandShell, myPrompts } = require("./createProjectCommon");
+  eq,
+  filter,
+  findIndex,
+  get,
+  gt,
+  includes,
+  isEmpty,
+  map,
+  pipe,
+  prepend,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 
 const gcloudExecCommand =
   ({} = {}) =>
   (command) =>
-    pipe([
+    pipe(
       () => `gcloud ${command}`,
-      execCommandShell({ transform: append(" --format=json") }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      execCommandShell({ transform: append(" --format=json --quiet") })
+    )();
 
-const isGcloudPresent = pipe([
+const isGcloudPresent = pipe(
   () => "version",
-  tryCatch(
-    pipe([
-      gcloudExecCommand(),
-      tap((params) => {
-        assert(true);
-      }),
-    ]),
-    (error) => {
-      console.error(
-        "The gcloud CLI is not installed.\nVisit https://cloud.google.com/sdk/docs/install to install gcloud\n"
-      );
-      process.exit(-1);
-    }
-  ),
-]);
+  tryCatch(pipe(gcloudExecCommand()), (error) => {
+    console.error(
+      "The gcloud CLI is not installed.\nVisit https://cloud.google.com/sdk/docs/install to install gcloud\n"
+    );
+    process.exit(-1);
+  })
+);
 
-const authLogin = pipe([
-  () => "auth login",
-  tryCatch(
-    pipe([
-      gcloudExecCommand(),
-      tap((account) => {
-        assert(true);
+const authLogin = pipe(
+  () => "gcloud auth login",
+  tryCatch(execCommandShell(), (error) =>
+    pipe(
+      tap(() => {
+        assert(error);
       }),
-    ]),
-    (error) =>
-      pipe([
-        tap((params) => {
-          assert(error);
-        }),
-        () => {
-          console.error("not authenticated");
-        },
-      ])()
-  ),
-]);
+      () => {
+        console.error("not authenticated");
+      }
+    )()
+  )
+);
 
-const isAuthenticated = pipe([
+const initialAccountIndex = pipe(
+  findIndex(eq(get("status"), "ACTIVE")),
+  when(eq(-1), 0)
+);
+
+const promptAccount = pipe(
+  get("accounts"),
+  switchCase(
+    gt(size, 1),
+    pipe(
+      all({
+        choices: map(
+          all({
+            title: get("account"),
+            description: get("status"),
+            value: get("account"),
+          })
+        ),
+        initial: initialAccountIndex,
+      }),
+      ({ choices, initial }) => ({
+        type: "select",
+        limit: 40,
+        message: "Select the Google account",
+        choices,
+        initial,
+      }),
+      promptOrExit
+    ),
+    undefined
+  )
+);
+
+const isAuthenticated = pipe(
   () => "auth list",
   tryCatch(
-    pipe([
+    pipe(
       gcloudExecCommand(),
-      tap((account) => {
-        assert(true);
-      }),
-      when(isEmpty, pipe([authLogin, () => isAuthenticated()])),
-    ]),
-    (error) =>
-      pipe([
-        () => {
-          throw error;
-        },
-      ])()
-  ),
-]);
+      when(
+        isEmpty,
+        pipe(authLogin, () => isAuthenticated())
+      )
+    ),
+    (error) => Promise.reject(error)
+  )
+);
 
 const initialProjectIndex = ({ projectCurrent, choices }) =>
-  pipe([
+  pipe(
     () => choices,
     findIndex(eq(get("value"), projectCurrent)),
-    when(eq(identity, -1), () => 0),
-  ])();
+    when(eq(-1), 0)
+  )();
 
-const promptGoogleProjectId = pipe([
+const execListProjects = pipe(() => `projects list`, gcloudExecCommand());
+
+const listProjects = tryCatch(
+  execListProjects,
+  pipe(authLogin, execListProjects)
+);
+
+const promptGoogleProjectId = pipe(
   () => `config get-value project`,
   gcloudExecCommand(),
   (projectCurrent) =>
-    pipe([
-      () => `projects list`,
-      gcloudExecCommand(),
+    pipe(
+      listProjects,
       filter(eq(get("lifecycleState"), "ACTIVE")),
-      map(({ name, projectId }) => ({
-        title: projectId,
-        description: name,
-        value: projectId,
-      })),
+      map(
+        all({
+          title: get("projectId"),
+          description: get("name"),
+          value: get("projectId"),
+        })
+      ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "projectId",
         message: "Select the project Id",
         choices,
         initial: initialProjectIndex({ projectCurrent, choices }),
       }),
-      myPrompts,
-      get("projectId"),
-    ])(),
-]);
+      promptOrExit
+    )()
+);
 
 const initialRegionIndex = ({ regionCurrent, regions }) =>
-  pipe([
+  pipe(
     () => regions,
     findIndex(eq(get("name"), regionCurrent)),
-    when(eq(identity, -1), () => 0),
-  ])();
+    when(eq(-1), 0)
+  )();
 
-const promptRegion = pipe([
-  fork({
-    regionCurrent: pipe([
+const promptRegion = pipe(
+  all({
+    regionCurrent: pipe(
       () => `config get-value compute/region`,
       gcloudExecCommand(),
-      when(isEmpty, () => undefined),
-    ]),
-    regions: pipe([() => `compute regions list`, gcloudExecCommand()]),
-  }),
-  tap((params) => {
-    assert(true);
+      when(isEmpty, undefined)
+    ),
+    regions: pipe(() => `compute regions list`, gcloudExecCommand()),
   }),
   ({ regionCurrent, regions }) =>
-    pipe([
+    pipe(
       () => regions,
-      map(({ name, description }) => ({
-        title: name,
-        description: description,
-        value: name,
-      })),
+      map(
+        all({
+          title: get("name"),
+          description: get("description"),
+          value: get("name"),
+        })
+      ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "region",
         message: "Select the region",
         choices,
         initial: initialRegionIndex({ regionCurrent, regions }),
       }),
-      myPrompts,
-      get("region"),
-    ])(),
-]);
+      promptOrExit
+    )()
+);
 
 const initialZoneIndex = ({ zoneCurrent, zones }) =>
-  pipe([
+  pipe(
     tap(() => {
       //assert(zoneCurrent);
       assert(zones);
     }),
     () => zones,
     findIndex(eq(get("name"), zoneCurrent)),
-    when(eq(identity, -1), () => 0),
-  ])();
+    when(eq(-1), 0)
+  )();
 
-const promptZone = pipe([
+const promptZone = pipe(
   assign({
-    zoneCurrent: pipe([
+    zoneCurrent: pipe(
       () => `config get-value compute/zone`,
       gcloudExecCommand(),
-      when(isEmpty, () => undefined),
-    ]),
+      when(isEmpty, undefined)
+    ),
   }),
   assign({
     zones: ({ region }) =>
-      pipe([
+      pipe(
         () => `compute zones list`,
         gcloudExecCommand(),
-        filter(pipe([get("region"), includes(region)])),
-        callProp("sort", (a, b) => a.name.localeCompare(b.name)),
-      ])(),
+        filter(pipe(get("region"), includes(region))),
+        callProp("sort", (a, b) => a.name.localeCompare(b.name))
+      )(),
   }),
   ({ zoneCurrent, zones }) =>
-    pipe([
+    pipe(
       () => zones,
-      map(({ name, description }) => ({
-        title: name,
-        description: description,
-        value: name,
-      })),
+      map(
+        all({
+          title: get("name"),
+          description: get("description"),
+          value: get("name"),
+        })
+      ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "zone",
         message: "Select the zone",
         choices,
         initial: initialZoneIndex({ zoneCurrent, zones }),
       }),
-      myPrompts,
-      get("zone"),
-    ])(),
-]);
+      promptOrExit
+    )()
+);
 
 const createConfig = ({ projectId, projectName }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(projectId);
     }),
     () => `module.exports = () => ({\n`,
     append(`  projectId: "${projectId}",\n`),
     append(`  projectName: "${projectName}",\n`),
-    append("});"),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    append("});")
+  )();
 
-exports.createProjectGoogle = ({}) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+export const createProjectGoogle = ({}) =>
+  pipe(
     tap(isGcloudPresent),
-    tap(isAuthenticated),
+    assign({ accounts: isAuthenticated }),
+    assign({ account: promptAccount }),
+    tap.if(
+      get("account"),
+      pipe(get("account"), prepend("config set account "), gcloudExecCommand())
+    ),
     assign({ projectId: promptGoogleProjectId }),
     tap(
-      pipe([
+      pipe(
         tap(({ projectId }) => {
           assert(projectId);
         }),
         ({ projectId }) => `config set project ${projectId}`,
-        gcloudExecCommand(),
-      ])
+        gcloudExecCommand()
+      )
     ),
     assign({ region: promptRegion }),
     tap(
-      pipe([
+      pipe(
         tap(({ region }) => {
           assert(region);
         }),
         ({ region }) => `config set compute/region ${region}`,
-        gcloudExecCommand(),
-      ])
+        gcloudExecCommand()
+      )
     ),
     assign({ zone: promptZone }),
     tap(
-      pipe([
+      pipe(
         tap(({ zone }) => {
           assert(zone);
         }),
         ({ zone }) => `config set compute/zone ${zone}`,
-        gcloudExecCommand(),
-      ])
+        gcloudExecCommand()
+      )
     ),
-    tap((params) => {
-      assert(true);
-    }),
-    assign({ config: createConfig }),
-  ]);
+    assign({ config: createConfig })
+  );

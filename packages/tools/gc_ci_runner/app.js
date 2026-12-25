@@ -1,19 +1,22 @@
 import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap, tryCatch, assign, get } = rubico;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isString,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import GcRunner from "./src/GcRunner.js";
-import defaultsDeep from "rubico/x/defaultsDeep.js";
-import when from "rubico/x/when.js";
-import isString from "rubico/x/isString.js";
 
-export const handler = async (event, _context) =>
+export const handler = (event) =>
   tryCatch(
-    pipe([
+    pipe(
       () => event,
-      tap((result) => {
-        assert(true);
-      }),
+
       defaultsDeep({ ...process.env }),
       tap((env) => {
         process.env = { ...process.env, ...event };
@@ -35,14 +38,11 @@ export const handler = async (event, _context) =>
       when(
         () => isString(process.env.GC_FLOW),
         assign({
-          GC_FLOW: pipe([() => process.env.GC_FLOW, JSON.parse]),
+          GC_FLOW: pipe(() => process.env.GC_FLOW, JSON.parse),
         })
       ),
-      GcRunner,
-      tap((result) => {
-        assert(true);
-      }),
-    ]),
+      GcRunner
+    ),
     (error) => {
       console.error(error);
       process.exit(1);

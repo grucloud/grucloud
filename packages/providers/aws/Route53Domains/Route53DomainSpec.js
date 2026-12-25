@@ -1,16 +1,19 @@
-const { pipe, assign, map, pick } = require("rubico");
-const { isOurMinion } = require("../AwsCommon");
-const { AwsDomain } = require("./AwsDomain");
+import { assign, map, pick, pipe } from "riocuru";
+import { isOurMinion } from "../AwsCommon.js";
+import { AwsDomain } from "./AwsDomain.js";
 
 const GROUP = "Route53Domains";
 
-module.exports = () =>
-  map(assign({ group: () => GROUP }))([
-    {
-      type: "Domain",
-      Client: AwsDomain,
-      listOnly: true,
-      isOurMinion,
-      filterLive: () => pick([]),
-    },
-  ]);
+export default () =>
+  pipe(
+    [
+      {
+        type: "Domain",
+        Client: AwsDomain,
+        listOnly: true,
+        isOurMinion,
+        filterLive: () => pick([]),
+      },
+    ],
+    map(assign({ group: () => GROUP }))
+  );

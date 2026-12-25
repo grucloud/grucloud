@@ -1,34 +1,28 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { get, pipe, tap } from "riocuru";
 
-const GoogleClient = require("../../GoogleClient");
+import GoogleClient from "../../GoogleClient.js";
+
+const findName = () => get("metadata.name");
 
 // https://cloud.google.com/run/docs/reference/rest/v1/namespaces.services
-exports.GcpRunService = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, region } = config;
-
-  const findName = () => get("metadata.name");
-  const findId = findName;
-  const findTargetId = () => get("metadata.name");
-
-  const configDefault = ({ name, properties }) => defaultsDeep({})(properties);
-
-  const isInstanceUp = get("status.url");
-
-  return GoogleClient({
+export const GcpRunService = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+  }),
+  ({ spec, config }) => ({
     spec,
-    baseURL: `https://${region}-run.googleapis.com`,
-    url: `apis/serving.knative.dev/v1/namespaces/${projectId}/services`,
+    baseURL: `https://${config.region}-run.googleapis.com`,
+    url: `apis/serving.knative.dev/v1/namespaces/${config.projectId}/services`,
     verbUpdate: "PUT",
-    findTargetId,
+    findTargetId: findName,
     config,
     findName,
-    findId,
-    isInstanceUp,
-    configDefault,
-  });
-};
+    findId: findName,
+    isInstanceUp: get("status.url"),
+    configDefault: get("properties", {}),
+  }),
+  GoogleClient
+);

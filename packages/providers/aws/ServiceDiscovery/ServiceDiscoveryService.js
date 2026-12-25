@@ -1,38 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ServiceDiscoveryCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags } from "./ServiceDiscoveryCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-exports.ServiceDiscoveryService = () => ({
+export const ServiceDiscoveryService = () => ({
   type: "Service",
   package: "servicediscovery",
   client: "ServiceDiscovery",
@@ -47,45 +46,45 @@ exports.ServiceDiscoveryService = () => ({
     "DnsConfig.NamespaceId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ServiceNotFound"],
   dependencies: {
     namespaceHttp: {
       type: "HttpNamespace",
       group: "ServiceDiscovery",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("NamespaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("NamespaceId")),
     },
     namespacePrivateDns: {
       type: "PrivateDnsNamespace",
       group: "ServiceDiscovery",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("NamespaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("NamespaceId")),
     },
     namespacePublicDns: {
       type: "PublicDnsNamespace",
       group: "ServiceDiscovery",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("NamespaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("NamespaceId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#getService-property
@@ -99,18 +98,18 @@ exports.ServiceDiscoveryService = () => ({
   getList: {
     method: "listServices",
     getParam: "Services",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#createService-property
   create: {
     method: "createService",
-    pickCreated: ({ payload }) => pipe([get("Service")]),
+    pickCreated: ({ payload }) => pipe(get("Service")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#updateService-property
   update: {
     method: "updateService",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#deleteService-property
   destroy: {
@@ -118,10 +117,12 @@ exports.ServiceDiscoveryService = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     Service,
@@ -129,12 +130,12 @@ exports.ServiceDiscoveryService = () => ({
     dependencies: { namespaceHttp, namespacePrivateDns, namespacePublicDns },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, Service, UserTags: Tags }),
       }),
-      switchCase([
+      switchCase(
         () => namespaceHttp,
         defaultsDeep({ NamespaceId: getField(namespaceHttp, "Id") }),
         () => namespacePrivateDns,
@@ -143,7 +144,7 @@ exports.ServiceDiscoveryService = () => ({
         defaultsDeep({ NamespaceId: getField(namespacePublicDns, "Id") }),
         () => {
           assert(false);
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

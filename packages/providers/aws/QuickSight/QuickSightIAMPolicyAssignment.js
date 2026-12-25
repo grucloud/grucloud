@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AssignmentName, AwsAccountId, Namespace }) => {
     assert(AssignmentName);
     assert(AwsAccountId);
     assert(Namespace);
   }),
-  pick(["AssignmentName", "AwsAccountId", "Namespace"]),
-]);
+  pick(["AssignmentName", "AwsAccountId", "Namespace"])
+);
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId(), Namespace: "default" }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId(), Namespace: "default" })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightIAMPolicyAssignment = () => ({
+export const QuickSightIAMPolicyAssignment = () => ({
   type: "IAMPolicyAssignment",
   package: "quicksight",
   client: "QuickSight",
@@ -35,51 +34,39 @@ exports.QuickSightIAMPolicyAssignment = () => ({
     "PolicyArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("AssignmentName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AssignmentName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AssignmentId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamPolicy: {
       type: "Policy",
       group: "IAM",
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          get("PolicyArn"),
-          tap((PolicyArn) => {
-            assert(true);
-          }),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("PolicyArn")),
     },
     namespace: {
       type: "Namespace",
       group: "QuickSight",
       parent: true,
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Namespace"),
-          tap((Namespace) => {
-            assert(true);
-          }),
-        ]),
+      dependencyId: ({ lives, config }) => pipe(get("Namespace")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeIAMPolicyAssignment-property
@@ -97,19 +84,19 @@ exports.QuickSightIAMPolicyAssignment = () => ({
       () => ({ AwsAccountId: config.accountId(), Namespace: "default" }),
     method: "listIAMPolicyAssignments",
     getParam: "IAMPolicyAssignments",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createIAMPolicyAssignment-property
   create: {
     method: "createIAMPolicyAssignment",
     pickCreated: ({ payload }) =>
-      pipe([get("IAMPolicyAssignment"), defaultsDeep(payload)]),
+      pipe(get("IAMPolicyAssignment"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateIAMPolicyAssignment-property
   update: {
     method: "updateIAMPolicyAssignment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteIAMPolicyAssignment-property
   destroy: {
@@ -123,7 +110,7 @@ exports.QuickSightIAMPolicyAssignment = () => ({
     dependencies: { iamPolicy, namespace },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
@@ -136,6 +123,6 @@ exports.QuickSightIAMPolicyAssignment = () => ({
       when(
         () => namespace,
         defaultsDeep({ Namespace: namespace.config.Namespace })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,13 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, filter, not, map, eq } = require("rubico");
-const { defaultsDeep, keys, isEmpty, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  eq,
+  filterOut,
+  get,
+  isEmpty,
+  keys,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["SettingId"]),
   tap(({ SettingId }) => {
     assert(SettingId);
-  }),
-]);
+  })
+);
 
 const SettingList = {
   "/ssm/automation/customer-script-log-destination": "None",
@@ -21,17 +31,17 @@ const SettingList = {
 };
 
 const managedByOther = () => (live) =>
-  pipe([() => live, eq(get("SettingValue"), SettingList[live.SettingId])])();
+  pipe(() => live, eq(get("SettingValue"), SettingList[live.SettingId]))();
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMServiceSetting = () => ({
+export const SSMServiceSetting = () => ({
   type: "ServiceSetting",
   package: "ssm",
   client: "SSM",
@@ -39,19 +49,19 @@ exports.SSMServiceSetting = () => ({
   cannotBeDeleted: managedByOther,
   findName: () => get("SettingId"),
   findId: () =>
-    pipe([
+    pipe(
       get("SettingId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () =>
-    pipe([
+    pipe(
       get("SettingId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["LastModifiedDate", "LastModifiedUser", "ARN", "Status"],
   ignoreErrorCodes: ["ValidationException"],
   getById: {
@@ -61,27 +71,25 @@ exports.SSMServiceSetting = () => ({
     decorate,
   },
   getList: ({ endpoint }) =>
-    pipe([
+    pipe(
       () => SettingList,
       keys,
       map((SettingId) =>
-        pipe([
+        pipe(
           () => ({
             SettingId,
           }),
           endpoint().getServiceSetting,
-          get("ServiceSetting"),
-          tap((params) => {
-            assert(true);
-          }),
+          get("ServiceSetting")
+
           // when(
           //   eq(get("SettingValue"), SettingList[SettingId]),
           //   () => undefined
           // ),
-        ])()
+        )()
       ),
-      filter(not(isEmpty)),
-    ]),
+      filterOut(isEmpty)
+    ),
   create: {
     method: "updateServiceSetting",
     pickCreated:
@@ -93,18 +101,18 @@ exports.SSMServiceSetting = () => ({
   update: {
     method: "updateServiceSetting",
     extraParam: { Overwrite: true },
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   destroy: { method: "resetServiceSetting", pickId },
   getByName:
     ({ getById }) =>
     ({ name, lives, config }) =>
-      pipe([() => ({ SettingId: name }), getById({ lives, config })])(),
+      pipe(() => ({ SettingId: name }), getById({ lives, config }))(),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

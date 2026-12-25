@@ -1,29 +1,28 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { PipesPipe } = require("./PipesPipe");
+import { compareAws } from "../AwsCommon.js";
+import { PipesPipe } from "./PipesPipe.js";
 
 const GROUP = "Pipes";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html
-module.exports = pipe([
+export default pipe(
   () => [
     //
     PipesPipe({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

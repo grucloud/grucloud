@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project iam-ecs
-skinparam monochrome true
-+ Infra
-++ aws
-+++ IAM
-++++ InstanceProfile (1)
-++++ Role (1)
-@endmindmap

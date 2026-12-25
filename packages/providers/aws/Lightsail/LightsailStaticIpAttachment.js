@@ -1,108 +1,103 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
+  filterOut,
   get,
-  pick,
+  isEmpty,
   map,
-  not,
-  filter,
+  pick,
+  pipe,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty } = require("rubico/x");
+  tap,
+} from "riocuru";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("staticIpName"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ staticIpName }) => {
     assert(staticIpName);
   }),
-  pick(["staticIpName"]),
-]);
+  pick(["staticIpName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ name }) => {
       assert(name);
     }),
-    switchCase([
+    switchCase(
       get("isAttached"),
-      ({ name, attachedTo }) => ({
-        staticIpName: name,
-        instanceName: attachedTo,
-      }),
-      () => undefined,
-    ]),
-  ]);
+      all({ staticIpName: get("name"), instanceName: get("attachedTo") }),
+      undefined
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailStaticIpAttachment = ({ compare }) => ({
+export const LightsailStaticIpAttachment = ({ compare }) => ({
   type: "StaticIpAttachment",
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
   omitProperties: ["staticIpName", "instanceName"],
   inferName: ({ dependenciesSpec: { staticIp } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(staticIp);
       }),
-      () => staticIp,
-    ]),
+      () => staticIp
+    ),
   dependencies: {
     staticIp: {
       type: "StaticIp",
       group: "Lightsail",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("staticIpName")]),
+      dependencyId: ({ lives, config }) => pipe(get("staticIpName")),
     },
     instance: {
       type: "Instance",
       group: "Lightsail",
-      dependencyId: ({ lives, config }) => pipe([get("instanceName")]),
+      dependencyId: ({ lives, config }) => pipe(get("instanceName")),
     },
   },
   findName,
   findId: findName,
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ staticIpName: name }), getById({})]),
+    pipe(({ name }) => ({ staticIpName: name }), getById({})),
   getList:
     ({ client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "StaticIp",
           group: "Lightsail",
         }),
         map(
-          pipe([
+          pipe(
             get("live"),
             ({ staticIpName, ...other }) => ({
               name: staticIpName,
               ...other,
             }),
-            decorate({}),
-          ])
+            decorate({})
+          )
         ),
-        filter(not(isEmpty)),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        filterOut(isEmpty)
+      )(),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: { staticIp, instance },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(staticIp);
         assert(staticIp.config.staticIpName);
@@ -113,8 +108,8 @@ exports.LightsailStaticIpAttachment = ({ compare }) => ({
       defaultsDeep({
         instanceName: instance.config.instanceName,
         staticIpName: staticIp.config.staticIpName,
-      }),
-    ])(),
+      })
+    )(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getMyResource-property
   getById: {
@@ -126,7 +121,7 @@ exports.LightsailStaticIpAttachment = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#attachStaticIp-property
   create: {
     method: "attachStaticIp",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#detachStaticIp-property
   destroy: {

@@ -1,28 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, isEmpty, unless, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AdminAccountId }) => {
     assert(AdminAccountId);
   }),
-  pick(["AdminAccountId"]),
-]);
+  pick(["AdminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ AccountId, ...other }) => ({ AdminAccountId: AccountId, ...other }),
-  ]);
+    ({ AccountId, ...other }) => ({ AdminAccountId: AccountId, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubOrganizationAdminAccount = () => ({
+export const SecurityHubOrganizationAdminAccount = () => ({
   type: "OrganizationAdminAccount",
   package: "securityhub",
   client: "SecurityHub",
@@ -31,14 +40,14 @@ exports.SecurityHubOrganizationAdminAccount = () => ({
   inferName:
     ({ dependenciesSpec: { accountDelegated } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountDelegated);
         }),
-        () => accountDelegated,
-      ])(),
+        () => accountDelegated
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
@@ -50,21 +59,21 @@ exports.SecurityHubOrganizationAdminAccount = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountDelegated: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("AdminAccountId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AdminAccountId")),
     },
   },
   ignoreErrorCodes,
@@ -73,11 +82,11 @@ exports.SecurityHubOrganizationAdminAccount = () => ({
     method: "listOrganizationAdminAccounts",
     pickId,
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         get("AdminAccounts"),
         find(eq(get("AccountId"), live.AdminAccountId)),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listOrganizationAdminAccounts-property
   getList: {
@@ -88,13 +97,13 @@ exports.SecurityHubOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createOrganizationAdminAccount-property
   create: {
     method: "enableOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // TODO
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([() => diff])(),
+    ({ payload, live, diff }) =>
+      pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteOrganizationAdminAccount-property
   destroy: {
     method: "disableOrganizationAdminAccount",
@@ -108,13 +117,13 @@ exports.SecurityHubOrganizationAdminAccount = () => ({
     dependencies: { accountDelegated },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountDelegated);
       }),
       () => otherProps,
       defaultsDeep({
         AdminAccountId: getField(accountDelegated, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

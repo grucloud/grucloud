@@ -1,29 +1,35 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Shield", async function () {
-  it("Protection", () =>
-    pipe([
+describe("Shield", function () {
+  it(
+    "Protection",
+    pipe(
       () => ({
         groupType: "Shield::Protection",
         livesNotFound: ({ config }) => [
           { ProtectionId: "p123456789p123456789p123456789p12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ProtectionGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ProtectionGroup",
+    pipe(
       () => ({
         groupType: "Shield::ProtectionGroup",
         livesNotFound: ({ config }) => [{ ProtectionGroupId: "pg123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ProtectionHealthCheckAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ProtectionHealthCheckAssociation",
+    pipe(
       () => ({
         groupType: "Shield::ProtectionHealthCheckAssociation",
         livesNotFound: ({ config }) => [
@@ -34,6 +40,7 @@ describe("Shield", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

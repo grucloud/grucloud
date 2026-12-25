@@ -1,1 +1,1 @@
-module.exports = require("./MediaConvertSpec");
+export { default } from "./MediaConvertSpec.js";

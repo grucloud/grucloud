@@ -1,46 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Id }) => {
           assert(Id);
         }),
         ({ Id }) =>
           `arn:${config.partition}:route53:${
             config.region
-          }:${config.accountId()}:queryloggingconfig/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:queryloggingconfig/${Id}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53QueryLog = () => ({
+export const Route53QueryLog = () => ({
   type: "QueryLog",
   package: "route-53",
   client: "Route53",
@@ -49,20 +57,20 @@ exports.Route53QueryLog = () => ({
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup, hostedZone } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(hostedZone);
           assert(cloudWatchLogGroup);
         }),
-        () => `${hostedZone}::${cloudWatchLogGroup}`,
-      ])(),
+        () => `${hostedZone}::${cloudWatchLogGroup}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          cloudWatchLogsLogGroup: pipe([
+        all({
+          cloudWatchLogsLogGroup: pipe(
             get("CloudWatchLogsLogGroupArn"),
             tap((CloudWatchLogsLogGroupArn) => {
               assert(CloudWatchLogsLogGroupArn);
@@ -73,9 +81,9 @@ exports.Route53QueryLog = () => ({
               group: "CloudWatchLogs",
               providerName: config.providerName,
             }),
-            get("name", live.CloudWatchLogsLogGroupArn),
-          ]),
-          hostedZone: pipe([
+            get("name", live.CloudWatchLogsLogGroupArn)
+          ),
+          hostedZone: pipe(
             get("HostedZoneId"),
             tap((HostedZoneId) => {
               assert(HostedZoneId);
@@ -85,49 +93,49 @@ exports.Route53QueryLog = () => ({
               group: "Route53",
               providerName: config.providerName,
             }),
-            get("name", live.HostedZoneId),
-          ]),
+            get("name", live.HostedZoneId)
+          ),
         }),
         tap(({ cloudWatchLogsLogGroup, hostedZone }) => {
           assert(cloudWatchLogsLogGroup);
           assert(hostedZone);
         }),
         ({ cloudWatchLogsLogGroup, hostedZone }) =>
-          `${hostedZone}::${cloudWatchLogsLogGroup}`,
-      ])(),
+          `${hostedZone}::${cloudWatchLogsLogGroup}`
+      )(),
   findId:
     () =>
     ({ CloudWatchLogsLogGroupArn, HostedZoneId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(CloudWatchLogsLogGroupArn);
           assert(HostedZoneId);
         }),
-        () => `${HostedZoneId}::${CloudWatchLogsLogGroupArn}`,
-      ])(),
+        () => `${HostedZoneId}::${CloudWatchLogsLogGroupArn}`
+      )(),
   ignoreErrorCodes: ["NoSuchQueryLoggingConfig"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        CloudWatchLogsLogGroupArn: pipe([
+        CloudWatchLogsLogGroupArn: pipe(
           get("CloudWatchLogsLogGroupArn"),
-          replaceAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   dependencies: {
     cloudWatchLogGroup: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CloudWatchLogsLogGroupArn"),
           callProp("replace", ":*", ""),
           tap((CloudWatchLogsLogGroupArn) => {
             assert(CloudWatchLogsLogGroupArn);
-          }),
-        ]),
+          })
+        ),
     },
     hostedZone: {
       type: "HostedZone",
@@ -135,12 +143,12 @@ exports.Route53QueryLog = () => ({
       parent: true,
       pathId: "HostedZoneId",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HostedZoneId"),
           tap((HostedZoneId) => {
             assert(HostedZoneId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getQueryLoggingConfig-property
@@ -154,12 +162,12 @@ exports.Route53QueryLog = () => ({
   getList: {
     method: "listQueryLoggingConfigs",
     getParam: "QueryLoggingConfigs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createQueryLoggingConfig-property
   create: {
     method: "createQueryLoggingConfig",
-    pickCreated: ({ payload }) => pipe([get("QueryLoggingConfig")]),
+    pickCreated: ({ payload }) => pipe(get("QueryLoggingConfig")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteQueryLoggingConfig-property
   destroy: {
@@ -174,13 +182,13 @@ exports.Route53QueryLog = () => ({
     dependencies: { cloudWatchLogGroup, hostedZone },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(hostedZone);
       }),
       () => otherProps,
       defaultsDeep({
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
-      }),
-    ])(),
+      })
+    )(),
 });

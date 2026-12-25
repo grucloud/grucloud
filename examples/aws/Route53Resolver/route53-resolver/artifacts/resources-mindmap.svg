@@ -1,25 +1,31 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="454px" preserveAspectRatio="none" style="width:558px;height:454px;background:#FFFFFF;" version="1.1" viewBox="0 0 558 454" width="558px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="292" x="106.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="282" x="111.5" y="33.5352">Resources for project route53-resolver</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="250.4883">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="250.4883">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="47" x="208" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="27" x="218" y="165.7559">EC2</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="68" x="305" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="48" x="315" y="81.0234">Vpc (1)</text><path d="M255,160.4648 L265,160.4648 C280,160.4648 280,75.7324 295,75.7324 L305,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="91" x="305" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="71" x="315" y="137.5117">Subnet (2)</text><path d="M255,160.4648 L265,160.4648 C280,160.4648 280,132.2207 295,132.2207 L305,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="140" x="305" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="120" x="315" y="194">SecurityGroup (1)</text><path d="M255,160.4648 L265,160.4648 C280,160.4648 280,188.709 295,188.709 L305,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="220" x="305" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="200" x="315" y="250.4883">SecurityGroupRuleIngress (1)</text><path d="M255,160.4648 L265,160.4648 C280,160.4648 280,245.1973 295,245.1973 L305,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,245.1973 L168,245.1973 C183,245.1973 183,160.4648 198,160.4648 L208,160.4648 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="136" x="208" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="116" x="218" y="363.4648">Route53Resolver</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="105" x="394" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="85" x="404" y="306.9766">Endpoint (1)</text><path d="M344,358.1738 L354,358.1738 C369,358.1738 369,301.6855 384,301.6855 L394,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="394" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="404" y="363.4648">Rule (1)</text><path d="M344,358.1738 L354,358.1738 C369,358.1738 369,358.1738 384,358.1738 L394,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="152" x="394" y="396.418"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="132" x="404" y="419.9531">RuleAssociation (1)</text><path d="M344,358.1738 L354,358.1738 C369,358.1738 369,414.6621 384,414.6621 L394,414.6621 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,245.1973 L168,245.1973 C183,245.1973 183,358.1738 198,358.1738 L208,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,245.1973 L72,245.1973 C87,245.1973 87,245.1973 102,245.1973 L112,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[a3117b6e352a2418bd35e8a883650699]
-@startmindmap
-title Resources for project route53-resolver
-skinparam monochrome true
-+ Infra
-++ aws
-+++ EC2
-++++ Vpc (1)
-++++ Subnet (2)
-++++ SecurityGroup (1)
-++++ SecurityGroupRuleIngress (1)
-+++ Route53Resolver
-++++ Endpoint (1)
-++++ Rule (1)
-++++ RuleAssociation (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="539" height="355" viewBox="0 0 539 355">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="269.4" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project route53-resolver</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,161.5 C90,161.5 90,161.5 110,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,161.5 C178,161.5 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,94 C264,94 264,26.5 284,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,94 C264,94 264,71.5 284,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,94 C264,94 264,116.5 284,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,94 C264,94 264,161.5 284,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,161.5 C178,161.5 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M333,251.5 C353,251.5 353,206.5 373,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M333,251.5 C353,251.5 353,251.5 373,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M333,251.5 C353,251.5 353,296.5 373,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="145" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="145" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="77.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="284" y="10" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="55" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="399.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleIngress (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="100" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (2)</text></g>
+      <g class="node depth-4"><rect x="284" y="145" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="135" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="265.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route53Resolver</text></g>
+      <g class="node depth-4"><rect x="373" y="190" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="426.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Endpoint (1)</text></g>
+      <g class="node depth-4"><rect x="373" y="235" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="411" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Rule (1)</text></g>
+      <g class="node depth-4"><rect x="373" y="280" width="156" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="451" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RuleAssociation (1)</text></g>
+    </g>
+  </g>
+</svg>

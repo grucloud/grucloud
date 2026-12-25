@@ -1,115 +1,99 @@
-const assert = require("assert");
-const {
-  pipe,
-  eq,
-  or,
-  get,
-  not,
+import assert from "node:assert";
+import {
   and,
-  tap,
-  flatMap,
-  filter,
-  reduce,
-} = require("rubico");
-const {
-  includes,
-  callProp,
   append,
-  unless,
-  isEmpty,
-  find,
+  callProp,
   defaultsDeep,
-} = require("rubico/x");
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  includes,
+  isEmpty,
+  not,
+  or,
+  pipe,
+  reduce,
+  tap,
+  unless,
+} from "riocuru";
 
-exports.isKeyExcluded = ({ key }) =>
-  pipe([
+export const isKeyExcluded = ({ key }) =>
+  pipe(
     tap(() => {
       assert(key);
     }),
     () => ["linkedPublicIPAddress", "servicePublicIPAddress"],
-    includes(key),
-  ]);
+    includes(key)
+  );
 
 const isSecret = (key) =>
-  or([() => key.match(new RegExp("password$", "gi")), get("x-ms-secret")]);
+  or(() => key.match(new RegExp("password$", "gi")), get("x-ms-secret"));
 
-exports.isSecret = isSecret;
+export { isSecret };
 
-exports.resolveSwaggerObject = ({ allOf = [], ...other }) =>
-  pipe([
+export const resolveSwaggerObject = ({ allOf = [], ...other }) =>
+  pipe(
     () => allOf,
-    tap((params) => {
-      assert(true);
-    }),
-    reduce((acc, value) => defaultsDeep(value)(acc), other),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
 
-exports.getAllProperties = ({ allOf = [], properties = {} }) =>
-  pipe([
+    reduce((acc, value) => pipe(acc, defaultsDeep(value)), other)
+  )();
+
+export const getAllProperties = ({ allOf = [], properties = {} }) =>
+  pipe(
     () => allOf,
     tap((params) => {
       assert(properties);
     }),
     reduce((acc, value) => ({ ...acc, ...value.properties }), {}),
-    defaultsDeep(properties),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    defaultsDeep(properties)
+  )();
 
-exports.isSwaggerObject = pipe([
-  tap((params) => {
-    assert(true);
-  }),
-  or([get("properties"), get("allOf"), get("additionalProperties")]),
-]);
+export const isSwaggerObject = pipe(
+  or(get("properties"), get("allOf"), get("additionalProperties"))
+);
 
-exports.isPreviousProperties = ({ parentPath, key }) =>
-  pipe([
-    tap((params) => {
-      //console.log("isPreviousProperties", key, parentPath);
-    }),
-    or([
-      and([
+export const isPreviousProperties = ({ parentPath, key }) =>
+  pipe(
+    or(
+      and(
         () => key != "properties",
-        pipe([() => parentPath, find(includes(key))]),
-      ]),
-    ]),
-  ]);
+        pipe(() => parentPath, find(includes(key)))
+      )
+    )
+  );
 
-exports.isOmit = ({ key, obj }) =>
-  pipe([
+export const isOmit = ({ key, obj }) =>
+  pipe(
     tap((params) => {
       assert(key);
     }),
-    or([
+    or(
       get("readOnly"),
-      and([
+      and(
         () => key.match(new RegExp("Id$", "gi")),
         not(
-          pipe([
+          pipe(
             () => obj,
             get("description", ""),
-            callProp("startsWith", "Name"),
-          ])
-        ),
-      ]),
+            callProp("startsWith", "Name")
+          )
+        )
+      ),
       () => key.match(new RegExp("status", "gi")),
       () => key.match(new RegExp("state", "gi")),
-      () => key === "keyUrl",
-      () => key === "secretUrl",
+      eq(() => key, "keyUrl"),
+      eq(() => key, "secretUrl"),
       //get("x-ms-mutability"),
-      isSecret(key),
-    ]),
-  ]);
+      isSecret(key)
+    )
+  );
 
-exports.findTypesByDiscriminator =
+export const findTypesByDiscriminator =
   ({ swagger }) =>
   (typedef) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(swagger);
         assert(typedef);
@@ -119,18 +103,13 @@ exports.findTypesByDiscriminator =
       get(typedef.discriminator),
       get("enum", []),
       flatMap((enumValue) =>
-        pipe([
+        pipe(
           () => swagger,
           get("definitions"),
-          filter(pipe([eq(get("x-ms-discriminator-value"), enumValue)])),
-        ])()
-      ),
-    ])();
+          filter(pipe(eq(get("x-ms-discriminator-value"), enumValue)))
+        )()
+      )
+    )();
 
-exports.buildParentPath = (key) =>
-  pipe([
-    unless(() => isEmpty(key), append(key)),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+export const buildParentPath = (key) =>
+  pipe(unless(() => isEmpty(key), append(key)));

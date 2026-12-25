@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("WAFv2", async function () {
-  it("IPSet", () =>
-    pipe([
+describe("WAFv2", function () {
+  it(
+    "IPSet",
+    pipe(
       () => ({
         groupType: "WAFv2::IPSet",
         livesNotFound: ({ config }) => [
@@ -17,10 +19,12 @@ describe("WAFv2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("LoggingConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "LoggingConfiguration",
+    pipe(
       () => ({
         groupType: "WAFv2::LoggingConfiguration",
         livesNotFound: ({ config }) => [
@@ -32,10 +36,12 @@ describe("WAFv2", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("RegexPatternSet", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RegexPatternSet",
+    pipe(
       () => ({
         groupType: "WAFv2::RegexPatternSet",
         livesNotFound: ({ config }) => [
@@ -47,10 +53,12 @@ describe("WAFv2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RuleGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RuleGroup",
+    pipe(
       () => ({
         groupType: "WAFv2::RuleGroup",
         livesNotFound: ({ config }) => [
@@ -63,10 +71,12 @@ describe("WAFv2", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
-  it("WebACL", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "WebACL",
+    pipe(
       () => ({
         groupType: "WAFv2::WebACL",
         livesNotFound: ({ config }) => [
@@ -78,10 +88,12 @@ describe("WAFv2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("WebACLCloudFront", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "WebACLCloudFront",
+    pipe(
       () => ({
         groupType: "WAFv2::WebACLCloudFront",
         livesNotFound: ({ config }) => [
@@ -93,10 +105,12 @@ describe("WAFv2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("WebACLAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "WebACLAssociation",
+    pipe(
       () => ({
         groupType: "WAFv2::WebACLAssociation",
         livesNotFound: ({ config }) => [
@@ -106,6 +120,7 @@ describe("WAFv2", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,1 +1,1 @@
-module.exports = require("./SecretsManagerSpec");
+export { default } from "./SecretsManagerSpec.js";

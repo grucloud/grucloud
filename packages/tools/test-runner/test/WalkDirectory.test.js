@@ -1,28 +1,20 @@
-const assert = require("assert");
-const path = require("path");
+import path from "node:path";
+import { describe, it } from "node:test";
 
-const { walkDirectory } = require("../WalkDirectory");
+import { walkDirectory } from "../WalkDirectory.js";
 
-const { map, pipe, tap, get, assign } = require("rubico");
+import { assign, get, map, pipe } from "riocuru";
 
 const defaultDirectory = "../../../examples/aws/APIGateway";
 const exampleDirectory = "../../../examples/aws";
 
 describe("walkDirectory", function () {
-  it("walkDirectory APIGateway ", () =>
-    pipe([
-      () => path.resolve(process.cwd(), defaultDirectory),
-      walkDirectory({}),
-      tap((arn) => {
-        assert(true);
-      }),
-    ])());
-  it("walkDirectory All", () =>
-    pipe([
-      () => path.resolve(process.cwd(), exampleDirectory),
-      walkDirectory({}),
-      tap((arn) => {
-        assert(true);
-      }),
-    ])());
+  it(
+    "walkDirectory APIGateway ",
+    pipe(() => path.resolve(process.cwd(), defaultDirectory), walkDirectory({}))
+  );
+  it(
+    "walkDirectory All",
+    pipe(() => path.resolve(process.cwd(), exampleDirectory), walkDirectory({}))
+  );
 });

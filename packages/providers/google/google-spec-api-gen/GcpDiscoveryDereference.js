@@ -1,61 +1,69 @@
-const assert = require("assert");
-const { pipe, tap, map, get, switchCase, assign, reduce } = require("rubico");
-const { isObject, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  eq,
+  get,
+  identity,
+  isObject,
+  map,
+  pipe,
+  reduce,
+  switchCase,
+  tap,
+} from "riocuru";
 
 const dereference = ({ schemas }) =>
-  pipe([
+  pipe(
     tap((obj) => {
       assert(schemas);
     }),
-    switchCase([
+    switchCase(
       Array.isArray,
       map((obj) => dereference({ schemas })(obj)),
       isObject,
-      pipe([
+      pipe(
         Object.entries,
         map(([key, value]) =>
-          pipe([
-            switchCase([
-              () => key === "$ref",
-              pipe([() => [dereference({ schemas })(schemas[value])]]),
-              pipe([() => [key, dereference({ schemas })(value)]]),
-            ]),
-          ])()
+          pipe(
+            switchCase(
+              eq(() => key, "$ref"),
+              pipe(() => [dereference({ schemas })(schemas[value])]),
+              pipe(() => [key, dereference({ schemas })(value)])
+            )
+          )()
         ),
         // Cannot use Object.fromEntries because key can be an object.
         reduce(
           (acc, [key, value]) =>
-            switchCase([
+            switchCase(
               () => isObject(key),
               () => ({ ...acc, ...key }),
-              () => ({ ...acc, [key]: value }),
-            ])(),
+              () => ({ ...acc, [key]: value })
+            )(),
           {}
-        ),
-      ]),
-      identity,
-    ]),
-  ]);
+        )
+      ),
+      identity
+    )
+  );
 
-exports.discoveryDereference = ({ schemas }) =>
-  pipe([
+export const discoveryDereference = ({ schemas }) =>
+  pipe(
     map(
       assign({
         methods: ({ methods }) =>
-          pipe([
+          pipe(
             () => methods,
             map(
               assign({
-                response: pipe([
+                response: pipe(
                   get("response"),
-                  tap((response) => {
-                    //assert(response);
-                  }),
-                  dereference({ schemas }),
-                ]),
+
+                  dereference({ schemas })
+                ),
               })
-            ),
-          ])(),
+            )
+          )(),
       })
-    ),
-  ]);
+    )
+  );

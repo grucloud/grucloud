@@ -1,38 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, omit } = require("rubico");
-const { defaultsDeep, isIn, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./KinesisAnalyticsV2Common");
+import { Tagger, assignTags } from "./KinesisAnalyticsV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ApplicationARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApplicationName }) => {
     assert(ApplicationName);
   }),
-  pick(["ApplicationName", "CreateTimestamp"]),
-]);
+  pick(["ApplicationName", "CreateTimestamp"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisAnalyticsV2.html
-exports.KinesisAnalyticsV2Application = () => ({
+export const KinesisAnalyticsV2Application = () => ({
   type: "Application",
   package: "kinesis-analytics-v2",
   client: "KinesisAnalyticsV2",
@@ -48,32 +58,32 @@ exports.KinesisAnalyticsV2Application = () => ({
     "ServiceExecutionRole",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ApplicationName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ApplicationName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ApplicationARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRoleServiceExecution: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceExecutionRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceExecutionRole")),
     },
     subnets: {
       type: "Subnet",
@@ -101,56 +111,58 @@ exports.KinesisAnalyticsV2Application = () => ({
   getList: {
     method: "listApplications",
     getParam: "ApplicationSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisAnalyticsV2.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([get("ApplicationDetail")]),
-    isInstanceUp: pipe([get("ApplicationStatus"), isIn(["READY"])]),
+    pickCreated: ({ payload }) => pipe(get("ApplicationDetail")),
+    isInstanceUp: pipe(get("ApplicationStatus"), isIn(["READY"])),
     shouldRetryOnExceptionMessages: [
       "Kinesis Analytics service doesn't have sufficient privileges to assume the role",
     ],
     // Tags are already registered for this resource ARN: arn:aws:kinesisanalytics:us-east-1:840541460064:application/my-app, please retry later. Or you can create without tags and then add tags using TagResource API after successful resource creation.
-    filterPayload: pipe([omit(["Tags"])]),
+    filterPayload: pipe(omit(["Tags"])),
     postCreate:
       ({ endpoint, payload: { Tags } }) =>
       ({ ApplicationARN }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(ApplicationARN);
           }),
           () => ({ ResourceARN: ApplicationARN, Tags }),
-          endpoint().tagResource,
-        ])(),
+          endpoint().tagResource
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisAnalyticsV2.html#updateApplication-property
   update: {
     method: "updateApplication",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisAnalyticsV2.html#deleteApplication-property
   destroy: {
     method: "deleteApplication",
-    pickId: pipe([
+    pickId: pipe(
       pickId,
       assign({
-        CreateTimestamp: pipe([
+        CreateTimestamp: pipe(
           tap(({ CreateTimestamp }) => {
             assert(CreateTimestamp);
           }),
-          ({ CreateTimestamp }) => new Date(CreateTimestamp),
-        ]),
-      }),
-    ]),
+          ({ CreateTimestamp }) => new Date(CreateTimestamp)
+        ),
+      })
+    ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -158,7 +170,7 @@ exports.KinesisAnalyticsV2Application = () => ({
     dependencies: { iamRoleServiceExecution, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -170,10 +182,10 @@ exports.KinesisAnalyticsV2Application = () => ({
           VpcConfigurationDescriptions: {
             //TODO
             //VpcId: getField(subnets[0], "VpcId"),
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -181,12 +193,12 @@ exports.KinesisAnalyticsV2Application = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfigurationDescriptions: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

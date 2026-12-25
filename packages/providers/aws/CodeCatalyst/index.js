@@ -1,1 +1,1 @@
-module.exports = require("./CodeCatalystSpec");
+export { default } from "./CodeCatalystSpec.js";

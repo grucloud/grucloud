@@ -1,44 +1,54 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ IndexId, Id }) => {
       assert(IndexId);
       assert(Id);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ IndexId, Id }) =>
           `arn:${config.partition}:kendra:${
             config.region
-          }:${config.accountId()}:index/${IndexId}/experience/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:index/${IndexId}/experience/${Id}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id, IndexId }) => {
     assert(Id);
     assert(IndexId);
   }),
-  pick(["Id", "IndexId"]),
-]);
+  pick(["Id", "IndexId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
-exports.KendraExperience = () => ({
+export const KendraExperience = () => ({
   type: "Experience",
   package: "kendra",
   client: "Kendra",
@@ -57,26 +67,26 @@ exports.KendraExperience = () => ({
     "Configuration.ContentSourceConfiguration.FaqIds",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     dataSources: {
@@ -84,37 +94,37 @@ exports.KendraExperience = () => ({
       group: "Kendra",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Configuration.ContentSourceConfiguration.DataSourceIds")]),
+        pipe(get("Configuration.ContentSourceConfiguration.DataSourceIds")),
     },
     faqs: {
       type: "Faq",
       group: "Kendra",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Configuration.ContentSourceConfiguration.FaqIds")]),
+        pipe(get("Configuration.ContentSourceConfiguration.FaqIds")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RoleArn"),
           tap((RoleArn) => {
             assert(RoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     index: {
       type: "Index",
       group: "Kendra",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("IndexId"),
           tap((IndexId) => {
             assert(IndexId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#getExperience-property
@@ -125,43 +135,43 @@ exports.KendraExperience = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#listExperiences-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Index", group: "Kendra" },
-          pickKey: pipe([
+    pipe(
+      {
+        parent: { type: "Index", group: "Kendra" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ IndexId: Id })
+        ),
+        method: "listExperiences",
+        getParam: "SummaryItems",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
             tap(({ Id }) => {
+              assert(parent.Id);
               assert(Id);
             }),
-            ({ Id }) => ({ IndexId: Id }),
-          ]),
-          method: "listExperiences",
-          getParam: "SummaryItems",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap(({ Id }) => {
-                assert(parent.Id);
-                assert(Id);
-              }),
-              defaultsDeep({ IndexId: parent.Id }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ IndexId: parent.Id }),
+            getById({})
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createExperience-property
   create: {
     method: "createExperience",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("ErrorMessage", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("ErrorMessage", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#updateExperience-property
   update: {
     method: "updateExperience",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#deleteExperience-property
   destroy: {
@@ -176,7 +186,7 @@ exports.KendraExperience = () => ({
     dependencies: { dataSources, faqs, iamRole, index },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(index);
         assert(iamRole);
@@ -191,10 +201,10 @@ exports.KendraExperience = () => ({
         defaultsDeep({
           Configuration: {
             ContentSourceConfiguration: {
-              DataSourceIds: pipe([
+              DataSourceIds: pipe(
                 () => dataSources,
-                map((dataSource) => getField(dataSource, "Id")),
-              ])(),
+                map((dataSource) => getField(dataSource, "Id"))
+              )(),
             },
           },
         })
@@ -204,10 +214,13 @@ exports.KendraExperience = () => ({
         defaultsDeep({
           Configuration: {
             ContentSourceConfiguration: {
-              FaqIds: pipe([() => faqs, map((faq) => getField(faq, "Id"))])(),
+              FaqIds: pipe(
+                () => faqs,
+                map((faq) => getField(faq, "Id"))
+              )(),
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

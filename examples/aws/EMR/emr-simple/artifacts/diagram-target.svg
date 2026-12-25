@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080.22" height="488.44" viewBox="-40 -72 1080.22 488.44" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1080.22" height="488.44" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="401.08" y="-40" font-size="22" font-weight="bold" fill="#383838">Project emr-simple</text>
+<text x="441.43" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1048.22" height="400.44" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="388.44" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1032.22" height="352.44" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="348.44" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>SecurityGroup::sg::vpc-default::default -&gt; Vpc::vpc-default</title>
+<path d="M606.39,94.44L665.49,94.44C682.49,94.44 682.49,131.44 699.49,131.44L793.73,131.44" fill="none" stroke="#707070"></path>
+<polygon points="803.73,131.44 793.73,127.94 793.73,134.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc-default::subnet-default-d -&gt; Vpc::vpc-default</title>
+<path d="M627.29,168.44L665.49,168.44C682.49,168.44 682.49,131.44 699.49,131.44L793.73,131.44" fill="none" stroke="#707070"></path>
+<polygon points="803.73,131.44 793.73,127.94 793.73,134.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::My cluster -&gt; SecurityGroup::sg::vpc-default::default</title>
+<path d="M221.82,131.44L318.32,131.44C335.32,131.44 335.32,94.44 352.32,94.44L411.42,94.44" fill="none" stroke="#707070"></path>
+<polygon points="421.42,94.44 411.42,90.94 411.42,97.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::My cluster -&gt; Subnet::vpc-default::subnet-default-d</title>
+<path d="M221.82,131.44L318.32,131.44C335.32,131.44 335.32,168.44 352.32,168.44L390.52,168.44" fill="none" stroke="#707070"></path>
+<polygon points="400.52,168.44 390.52,164.94 390.52,171.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>InstanceProfile::AmazonEMR-InstanceProfile-20230317T183519 -&gt; Role::AmazonEMR-InstanceProfile-20230317T183519</title>
+<path d="M309.88,242.44L318.32,242.44L352.32,242.44L353.18,242.44" fill="none" stroke="#707070"></path>
+<polygon points="363.18,242.44 353.18,238.94 353.18,245.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::AmazonEMR-InstanceProfile-20230317T183519 -&gt; Policy::AmazonEMR-InstanceProfile-Policy-20230317T183519</title>
+<path d="M664.62,242.44L665.49,242.44L699.49,242.44L699.49,242.44" fill="none" stroke="#707070"></path>
+<polygon points="709.49,242.44 699.49,238.94 699.49,245.94" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::AmazonEMR-ServiceRole-20230317T183530 -&gt; Policy::AmazonEMR-ServiceRole-Policy-20230317T183530</title>
+<path d="M318.32,316.44L318.32,316.44L352.32,316.44L352.32,316.44" fill="none" stroke="#707070"></path>
+<polygon points="362.32,316.44 352.32,312.94 352.32,319.94" fill="#707070"></polygon></g>
+<g class="box"><title>KeyPair::my-kp</title>
+<rect x="96.48" y="24" width="125.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="108.48" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::KeyPair</text>
+<text x="108.48" y="68" font-size="16" font-weight="normal" fill="#383838">my-kp</text></g>
+<g class="box"><title>SecurityGroup::sg::vpc-default::default</title>
+<rect x="421.42" y="66.44" width="184.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="433.42" y="88.44" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="433.42" y="110.44" font-size="16" font-weight="normal" fill="#383838">sg::vpc-default::default</text></g>
+<g class="box"><title>Subnet::vpc-default::subnet-default-d</title>
+<rect x="400.52" y="140.44" width="226.77" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="412.52" y="162.44" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="412.52" y="184.44" font-size="16" font-weight="normal" fill="#383838">vpc-default::subnet-default-d</text></g>
+<g class="box"><title>Vpc::vpc-default</title>
+<rect x="803.73" y="103.44" width="102.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="815.73" y="125.44" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="815.73" y="147.44" font-size="16" font-weight="normal" fill="#383838">vpc-default</text></g>
+<g class="box"><title>Cluster::My cluster</title>
+<rect x="96.5" y="103.44" width="125.33" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="108.5" y="125.44" font-size="16" font-weight="bold" fill="#707070">EMR::Cluster</text>
+<text x="108.5" y="147.44" font-size="16" font-weight="normal" fill="#383838">My cluster</text></g>
+<g class="box"><title>InstanceProfile::AmazonEMR-InstanceProfile-20230317T183519</title>
+<rect x="8.44" y="214.44" width="301.44" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="20.44" y="236.44" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="20.44" y="258.44" font-size="16" font-weight="normal" fill="#383838">AmazonEMR-InstanceProfile-202303...</text></g>
+<g class="box"><title>Policy::AmazonEMR-InstanceProfile-Policy-20230317T183519</title>
+<rect x="709.49" y="214.44" width="290.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="721.49" y="236.44" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="721.49" y="258.44" font-size="16" font-weight="normal" fill="#383838">AmazonEMR-InstanceProfile-Policy...</text></g>
+<g class="box"><title>Policy::AmazonEMR-ServiceRole-Policy-20230317T183530</title>
+<rect x="362.32" y="288.44" width="303.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="374.32" y="310.44" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="374.32" y="332.44" font-size="16" font-weight="normal" fill="#383838">AmazonEMR-ServiceRole-Policy-202...</text></g>
+<g class="box"><title>Role::AmazonEMR-InstanceProfile-20230317T183519</title>
+<rect x="363.18" y="214.44" width="301.44" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="375.18" y="236.44" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="375.18" y="258.44" font-size="16" font-weight="normal" fill="#383838">AmazonEMR-InstanceProfile-202303...</text></g>
+<g class="box"><title>Role::AmazonEMR-ServiceRole-20230317T183530</title>
+<rect x="0" y="288.44" width="318.32" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="310.44" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="12" y="332.44" font-size="16" font-weight="normal" fill="#383838">AmazonEMR-ServiceRole-20230317T1...</text></g></svg>

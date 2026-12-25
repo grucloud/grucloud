@@ -1,25 +1,30 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AccessAnalyzer", async function () {
-  it("Analyzer", () =>
-    pipe([
+describe("AccessAnalyzer", function () {
+  it(
+    "Analyzer",
+    pipe(
       () => ({
         groupType: "AccessAnalyzer::Analyzer",
         livesNotFound: ({ config }) => [{ analyzerName: "idonotexist" }],
       }),
-      awsResourceTest,
-    ])());
-  it("ArchiveRule", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ArchiveRule",
+    pipe(
       () => ({
         groupType: "AccessAnalyzer::ArchiveRule",
         livesNotFound: ({ config }) => [
           { analyzerName: "idonotexist", ruleName: "idonotexist" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("OAM", async function () {
-  it("Link", () =>
-    pipe([
+describe("OAM", function () {
+  it(
+    "Link",
+    pipe(
       () => ({
         groupType: "OAM::Link",
         livesNotFound: ({ config }) => [
@@ -16,10 +18,12 @@ describe("OAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Sink", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Sink",
+    pipe(
       () => ({
         groupType: "OAM::Sink",
         livesNotFound: ({ config }) => [
@@ -30,10 +34,12 @@ describe("OAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("SinkPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "SinkPolicy",
+    pipe(
       () => ({
         groupType: "OAM::SinkPolicy",
         livesNotFound: ({ config }) => [
@@ -45,6 +51,7 @@ describe("OAM", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

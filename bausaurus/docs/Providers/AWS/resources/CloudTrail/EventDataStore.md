@@ -19,7 +19,7 @@ exports.createResources = () => [];
 
 ## Full Examples
 
-- [simple example](https://github.com/grucloud/grucloud/tree/main/examples/aws/EventDataStore/cloudtrail-simple)
+- [simple example](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudTrail/cloudtrail-simple)
 
 ## List
 

@@ -1,51 +1,53 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  omit,
-  pick,
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
   eq,
-  switchCase,
+  get,
+  isEmpty,
+  map,
+  objOf,
+  omit,
   or,
-} = require("rubico");
-const { defaultsDeep, when, isEmpty } = require("rubico/x");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./Route53RecoveryControlConfigCommon");
+import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const findId = () => (live) =>
-  pipe([
+  pipe(
     () => live,
     get("AssertionRule.SafetyRuleArn"),
-    when(isEmpty, () => get("GatingRule.SafetyRuleArn")(live)),
-  ])();
+    when(isEmpty, () => pipe(live, get("GatingRule.SafetyRuleArn")))
+  )();
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SafetyRuleArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   findId(),
   tap((SafetyRuleArn) => {
     assert(SafetyRuleArn);
   }),
-  (SafetyRuleArn) => ({ SafetyRuleArn }),
-]);
+  objOf("SafetyRuleArn")
+);
 
 const filterLiveRule = ({ lives, providerConfig }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     assign({
-      AssertedControls: pipe([
+      AssertedControls: pipe(
         get("AssertedControls"),
         map(
           replaceWithName({
@@ -54,56 +56,56 @@ const filterLiveRule = ({ lives, providerConfig }) =>
             lives,
             path: "id",
           })
-        ),
-      ]),
-      ControlPanelArn: pipe([
+        )
+      ),
+      ControlPanelArn: pipe(
         get("ControlPanelArn"),
         replaceWithName({
           groupType: "Route53RecoveryControlConfig::ControlPanel",
           providerConfig,
           lives,
           path: "id",
-        }),
-      ]),
-    }),
-  ]);
+        })
+      ),
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, findId: findId() })]);
+  pipe(assignTags({ endpoint, findId: findId() }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
+export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
   type: "SafetyRule",
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",
   inferName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule.Name"),
         get("AssertionRule.Name"),
         get("GatingRule.Name"),
         get("GatingRule.Name"),
         (properties) => {
           assert(false, `no AssertionRule or GatingRule`);
-        },
-      ]),
-    ]),
+        }
+      )
+    ),
   findName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule.Name"),
         get("AssertionRule.Name"),
         get("GatingRule.Name"),
         get("GatingRule.Name"),
         (properties) => {
           assert(false, `no AssertionRule or GatingRule`);
-        },
-      ]),
+        }
+      ),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   dependencies: {
     controlPanel: {
@@ -111,11 +113,11 @@ exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
       group: "Route53RecoveryControlConfig",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           (live) =>
-            get("AssertionRule.ControlPanelArn")(live) ||
-            get("GatingRule.ControlPanelArn")(live),
-        ]),
+            pipe(live, get("AssertionRule.ControlPanelArn")) ??
+            pipe(live, get("GatingRule.ControlPanelArn"))
+        ),
     },
     routingControls: {
       type: "RoutingControl",
@@ -124,11 +126,13 @@ exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
       dependencyIds:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             () => live,
             get("AssertionRule.AssertedControls"),
-            when(isEmpty, () => get("GatingRule.AssertedControls", [])(live)),
-          ])(),
+            when(isEmpty, () =>
+              pipe(live, get("GatingRule.AssertedControls", []))
+            )
+          )(),
     },
   },
   omitProperties: [
@@ -138,64 +142,58 @@ exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
     "GatingRule.Status",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule"),
         assign({
-          AssertionRule: pipe([
+          AssertionRule: pipe(
             get("AssertionRule"),
-            filterLiveRule({ lives, providerConfig }),
-          ]),
+            filterLiveRule({ lives, providerConfig })
+          ),
         }),
         get("GatingRule"),
         assign({
-          GatingRule: pipe([
+          GatingRule: pipe(
             get("GatingRule"),
-            filterLiveRule({ lives, providerConfig }),
-          ]),
+            filterLiveRule({ lives, providerConfig })
+          ),
         }),
         (live) => {
           assert(false, "AssertionRule or GatingRule");
-        },
-      ]),
-    ]),
+        }
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listSafetyRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: {
-            type: "ControlPanel",
-            group: "Route53RecoveryControlConfig",
-          },
-          pickKey: pipe([
-            pick(["ControlPanelArn"]),
-            tap(({ ControlPanelArn }) => {
-              assert(ControlPanelArn);
-            }),
-          ]),
-          method: "listSafetyRules",
-          getParam: "SafetyRules",
-          decorate: ({ endpoint, lives, parent }) =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              ({ ASSERTION, GATING }) => ({
-                AssertionRule: ASSERTION,
-                GatingRule: GATING,
-              }),
-              assignTags({ endpoint, findId: findId() }),
-            ]),
-          config,
-        }),
-    ])(),
+      () => ({
+        parent: {
+          type: "ControlPanel",
+          group: "Route53RecoveryControlConfig",
+        },
+        pickKey: pipe(
+          pick(["ControlPanelArn"]),
+          tap(({ ControlPanelArn }) => {
+            assert(ControlPanelArn);
+          })
+        ),
+        method: "listSafetyRules",
+        getParam: "SafetyRules",
+        decorate: ({ endpoint, lives, parent }) =>
+          pipe(
+            all({ AssertionRule: get("ASSERTION"), GatingRule: get("GATING") }),
+            assignTags({ endpoint, findId: findId() })
+          ),
+        config,
+      }),
+      client.getListWithParent
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeSafetyRule-property
   getById: {
@@ -207,29 +205,30 @@ exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
   create: {
     method: "createSafetyRule",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
-    isInstanceUp: or([
+        })
+      ),
+    isInstanceUp: or(
       eq(get("AssertionRule.Status"), "DEPLOYED"),
-      eq(get("GatingRule.Status"), "DEPLOYED"),
-    ]),
+      eq(get("GatingRule.Status"), "DEPLOYED")
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#updateSafetyRule-property
   update: {
     method: "updateSafetyRule",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#deleteSafetyRule-property
   destroy: { method: "deleteSafetyRule", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -237,13 +236,13 @@ exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
     dependencies: { controlPanel },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(controlPanel);
       }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

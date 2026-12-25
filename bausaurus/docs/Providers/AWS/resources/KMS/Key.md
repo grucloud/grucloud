@@ -56,7 +56,7 @@ exports.createResources = () => [
 
 ## Code Examples
 
-- [simple symmetric key](https://github.com/grucloud/grucloud/blob/main/examples/aws/kms/symmetric/resources.js)
+- [simple symmetric key](https://github.com/grucloud/grucloud/blob/main/examples/aws/KMS/symmetric/resources.js)
 
 ## Properties
 

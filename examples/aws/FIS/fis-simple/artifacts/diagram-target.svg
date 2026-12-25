@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="921.15" height="298" viewBox="-40 -72 921.15 298" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="921.15" height="298" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="328.88" y="-40" font-size="22" font-weight="bold" fill="#383838">Project fis-simple</text>
+<text x="361.9" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="889.15" height="210" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="198" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="873.15" height="162" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="158" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>ExperimentTemplate::my fis -&gt; MetricAlarm::my-ec2-alarm</title>
+<path d="M215.15,89L215.15,89C232.15,89 232.15,52 249.15,52L272.76,52" fill="none" stroke="#707070"></path>
+<polygon points="282.76,52 272.76,48.5 272.76,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ExperimentTemplate::my fis -&gt; Role::AWSFISIAMRole-1683043319064</title>
+<path d="M215.15,89L215.15,89C232.15,89 232.15,126 249.15,126L249.15,126" fill="none" stroke="#707070"></path>
+<polygon points="259.15,126 249.15,122.5 249.15,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::AWSFISIAMRole-1683043319064 -&gt; Policy::FIS-Console-EC2-1683043319064</title>
+<path d="M526.82,126L526.82,126L560.82,126L560.82,126" fill="none" stroke="#707070"></path>
+<polygon points="570.82,126 560.82,122.5 560.82,129.5" fill="#707070"></polygon></g>
+<g class="box"><title>MetricAlarm::my-ec2-alarm</title>
+<rect x="282.76" y="24" width="220.45" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="294.76" y="46" font-size="16" font-weight="bold" fill="#707070">CloudWatch::MetricAlarm</text>
+<text x="294.76" y="68" font-size="16" font-weight="normal" fill="#383838">my-ec2-alarm</text></g>
+<g class="box"><title>ExperimentTemplate::my fis</title>
+<rect x="0" y="61" width="215.15" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="83" font-size="16" font-weight="bold" fill="#707070">Fis::ExperimentTemplate</text>
+<text x="12" y="105" font-size="16" font-weight="normal" fill="#383838">my fis</text></g>
+<g class="box"><title>Policy::FIS-Console-EC2-1683043319064</title>
+<rect x="570.82" y="98" width="270.34" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="582.82" y="120" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="582.82" y="142" font-size="16" font-weight="normal" fill="#383838">FIS-Console-EC2-1683043319064</text></g>
+<g class="box"><title>Role::AWSFISIAMRole-1683043319064</title>
+<rect x="259.15" y="98" width="267.66" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="271.15" y="120" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="271.15" y="142" font-size="16" font-weight="normal" fill="#383838">AWSFISIAMRole-1683043319064</text></g></svg>

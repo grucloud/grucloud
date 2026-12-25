@@ -1,41 +1,34 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "Cognito";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const {
-  CognitoIdentityIdentityPool,
-} = require("./CognitoIdentityIdentityPool");
+import { CognitoIdentityIdentityPool } from "./CognitoIdentityIdentityPool.js";
 
-const {
-  CognitoIdentityIdentityPoolProviderPrincipalTag,
-} = require("./CognitoIdentityIdentityPoolProviderPrincipalTag");
+import { CognitoIdentityIdentityPoolProviderPrincipalTag } from "./CognitoIdentityIdentityPoolProviderPrincipalTag.js";
 
-const {
-  CognitoIdentityIdentityPoolRolesAttachments,
-} = require("./CognitoIdentityIdentityPoolRolesAttachments");
+import { CognitoIdentityIdentityPoolRolesAttachments } from "./CognitoIdentityIdentityPoolRolesAttachments.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     CognitoIdentityIdentityPool({}),
     CognitoIdentityIdentityPoolProviderPrincipalTag({}),
     CognitoIdentityIdentityPoolRolesAttachments({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

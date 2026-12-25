@@ -1,1 +1,1 @@
-module.exports = require("./LakeFormationSpec");
+export { default } from "./LakeFormationSpec.js";

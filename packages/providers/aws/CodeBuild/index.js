@@ -1,1 +1,1 @@
-module.exports = require("./CodeBuildSpec");
+export { default } from "./CodeBuildSpec.js";

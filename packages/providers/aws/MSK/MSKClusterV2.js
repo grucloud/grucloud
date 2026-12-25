@@ -1,58 +1,59 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
+import assert from "node:assert";
+import {
+  all,
   assign,
+  defaultsDeep,
+  eq,
+  flatten,
+  get,
+  identity,
   map,
-  fork,
-  set,
   omit,
-} = require("rubico");
-const { defaultsDeep, identity, flatten, pluck, when } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+  pick,
+  pipe,
+  pluck,
+  set,
+  tap,
+  when,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MSKCommon");
+import { Tagger } from "./MSKCommon.js";
 
 const buildArn = () => get("ClusterArn");
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterArn }) => {
     assert(ClusterArn);
   }),
-  pick(["ClusterArn"]),
-]);
+  pick(["ClusterArn"])
+);
 
 const decorate = () =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     when(
       get("Provisioned.CurrentBrokerSoftwareInfo.KafkaVersion"),
-      pipe([
+      pipe(
         set(
           "Provisioned.KafkaVersion",
           get("Provisioned.CurrentBrokerSoftwareInfo.KafkaVersion")
         ),
-        omit(["Provisioned.CurrentBrokerSoftwareInfo"]),
-      ])
-    ),
-  ]);
+        omit(["Provisioned.CurrentBrokerSoftwareInfo"])
+      )
+    )
+  );
 
-exports.MSKClusterV2 = ({}) => ({
+export const MSKClusterV2 = ({}) => ({
   type: "ClusterV2",
   package: "kafka",
   client: "Kafka",
   inferName: () => get("ClusterName"),
-  findName: () => pipe([get("ClusterName")]),
-  findId: () => pipe([get("ClusterArn")]),
+  findName: () => pipe(get("ClusterName")),
+  findId: () => pipe(get("ClusterArn")),
   omitProperties: [
     "ClusterArn",
     "CreationTime",
@@ -72,70 +73,67 @@ exports.MSKClusterV2 = ({}) => ({
       group: "KMS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("Provisioned.EncryptionInfo.EncryptionAtRest.DataVolumeKMSKeyId"),
-        ]),
+        pipe(
+          get("Provisioned.EncryptionInfo.EncryptionAtRest.DataVolumeKMSKeyId")
+        ),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          fork({
-            provisioned: pipe([
-              get("Provisioned.BrokerNodeGroupInfo.ClientSubnets"),
-            ]),
-            serverless: pipe([
+        pipe(
+          all({
+            provisioned: pipe(
+              get("Provisioned.BrokerNodeGroupInfo.ClientSubnets")
+            ),
+            serverless: pipe(
               get("Serverless.VpcConfigs"),
               pluck("SubnetIds"),
-              flatten,
-            ]),
+              flatten
+            ),
           }),
           ({ serverless = [], provisioned = [] }) => [
             ...serverless,
             ...provisioned,
-          ],
-        ]),
+          ]
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          fork({
-            provisioned: pipe([
-              get("Provisioned.BrokerNodeGroupInfo.SecurityGroups"),
-            ]),
-            serverless: pipe([
+        pipe(
+          all({
+            provisioned: pipe(
+              get("Provisioned.BrokerNodeGroupInfo.SecurityGroups")
+            ),
+            serverless: pipe(
               get("Serverless.VpcConfigs"),
               pluck("SecurityGroupIds"),
-              flatten,
-            ]),
+              flatten
+            ),
           }),
           ({ serverless = [], provisioned = [] }) => [
             ...serverless,
             ...provisioned,
-          ],
-        ]),
+          ]
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       when(
         get("Provisioned"),
         assign({
-          Provisioned: pipe([
+          Provisioned: pipe(
             get("Provisioned"),
             assign({
-              BrokerNodeGroupInfo: pipe([
+              BrokerNodeGroupInfo: pipe(
                 get("BrokerNodeGroupInfo"),
                 assign({
-                  ClientSubnets: pipe([
+                  ClientSubnets: pipe(
                     get("ClientSubnets"),
                     map(
                       replaceWithName({
@@ -144,9 +142,9 @@ exports.MSKClusterV2 = ({}) => ({
                         providerConfig,
                         lives,
                       })
-                    ),
-                  ]),
-                  SecurityGroups: pipe([
+                    )
+                  ),
+                  SecurityGroups: pipe(
                     get("SecurityGroups"),
                     map(
                       replaceWithName({
@@ -155,25 +153,25 @@ exports.MSKClusterV2 = ({}) => ({
                         providerConfig,
                         lives,
                       })
-                    ),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                    )
+                  ),
+                })
+              ),
+            })
+          ),
         })
       ),
       when(
         get("Serverless"),
         assign({
-          Serverless: pipe([
+          Serverless: pipe(
             get("Serverless"),
             assign({
-              VpcConfigs: pipe([
+              VpcConfigs: pipe(
                 get("VpcConfigs"),
                 map(
                   assign({
-                    SubnetIds: pipe([
+                    SubnetIds: pipe(
                       get("SubnetIds"),
                       map(
                         replaceWithName({
@@ -182,9 +180,9 @@ exports.MSKClusterV2 = ({}) => ({
                           providerConfig,
                           lives,
                         })
-                      ),
-                    ]),
-                    SecurityGroupIds: pipe([
+                      )
+                    ),
+                    SecurityGroupIds: pipe(
                       get("SecurityGroupIds"),
                       map(
                         replaceWithName({
@@ -193,16 +191,16 @@ exports.MSKClusterV2 = ({}) => ({
                           providerConfig,
                           lives,
                         })
-                      ),
-                    ]),
+                      )
+                    ),
                   })
-                ),
-              ]),
-            }),
-          ]),
+                )
+              ),
+            })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#describeClusterV2-property
   getById: {
@@ -215,7 +213,7 @@ exports.MSKClusterV2 = ({}) => ({
   getList: {
     method: "listClustersV2",
     getParam: "ClusterInfoList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#createClusterV2-property
   create: {
@@ -231,7 +229,7 @@ exports.MSKClusterV2 = ({}) => ({
   update: {
     method: "updateClusterConfiguration",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ ClusterArn: live.ClusterArn })])(),
+      pipe(() => payload, defaultsDeep({ ClusterArn: live.ClusterArn }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#deleteCluster-property
   destroy: {
@@ -240,10 +238,12 @@ exports.MSKClusterV2 = ({}) => ({
     shouldRetryOnExceptionMessages: ["You can't delete cluster in"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -251,7 +251,7 @@ exports.MSKClusterV2 = ({}) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -265,6 +265,6 @@ exports.MSKClusterV2 = ({}) => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

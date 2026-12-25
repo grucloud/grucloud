@@ -1,18 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign } = require("rubico");
-const { defaultsDeep, find, pluck, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  pluck,
+  set,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { getNewCallerReference } = require("../AwsCommon");
+import { getNewCallerReference } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const toCollectionId = ({ Id }) => ({ CollectionId: Id });
 
@@ -20,92 +33,93 @@ const toCollectionId = ({ Id }) => ({ CollectionId: Id });
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => live,
       assign({
-        Locations: pipe([
+        Locations: pipe(
           toCollectionId,
           endpoint().listCidrLocations,
           get("CidrLocations"),
           map(({ LocationName }) =>
-            pipe([
+            pipe(
               () => ({ CollectionId: live.Id, LocationName }),
               endpoint().listCidrBlocks,
               get("CidrBlocks"),
               pluck("CidrBlock"),
-              (CidrList) => ({ CidrList, LocationName }),
-            ])()
-          ),
-        ]),
-      }),
-    ])();
+              (CidrList) => ({ CidrList, LocationName })
+            )()
+          )
+        ),
+      })
+    )();
 
 const putCidr = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(params);
     }),
-    assign({ Action: () => "PUT" }),
+    set("Action", "PUT"),
     (Change) => ({ Id: live.Id, Changes: [Change] }),
-    endpoint().changeCidrCollection,
-  ]);
+    endpoint().changeCidrCollection
+  );
 
 const updateCidr = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(params);
-    }),
-    // assign({ Action: () => "PUT" }),
+    })
+    // set("Action", "PUT"),
     // (Change) => ({ Id: live.Id, Changes: [Change] }),
     // endpoint().changeCidrCollection,
-  ]);
+  );
 
 //
 const deleteCidr = ({ endpoint, live }) =>
-  pipe([
-    assign({ Action: () => "DELETE_IF_EXISTS" }),
+  pipe(
+    set("Action", "DELETE_IF_EXISTS"),
     (Change) => ({ Id: live.Id, Changes: [Change] }),
-    endpoint().changeCidrCollection,
-  ]);
+    endpoint().changeCidrCollection
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53CidrCollection = () => ({
+export const Route53CidrCollection = () => ({
   type: "CidrCollection",
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
+  propertiesRemovable: ["Locations"],
   omitProperties: ["Id", "Arn", "Version", "CallerReference"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchCidrCollectionException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listCidrCollections-property
   getById: {
     method: "listCidrCollections",
     pickId,
     decorate: ({ live }) =>
-      pipe([get("CidrCollections"), find(eq(get("Id"), live.Id))]),
+      pipe(get("CidrCollections"), find(eq(get("Id"), live.Id))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listCidrCollections-property
   getList: {
@@ -116,56 +130,54 @@ exports.Route53CidrCollection = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createCidrCollection-property
   create: {
     method: "createCidrCollection",
-    pickCreated: ({ payload }) => pipe([get("Collection")]),
+    pickCreated: ({ payload }) => pipe(get("Collection")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(live.Id);
             assert(payload.Locations);
           }),
           () => payload,
           get("Locations"),
-          map(assign({ Action: () => "PUT" })),
+          map(set("Action", "PUT")),
           (Changes) => ({ Id: live.Id, Changes }),
-          endpoint().changeCidrCollection,
-        ])(),
+          endpoint().changeCidrCollection
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#changeCidrCollection-property
-  update: {
-    method: "changeCidrCollection",
-    filterParams: ({ payload, diff, live }) =>
-      pipe([
-        () => ({ payload, live, diff }),
+  update:
+    ({ endpoint }) =>
+    ({ payload, live, diff }) =>
+      pipe(
+        { payload, live, diff, endpoint },
         updateResourceObject({
-          endpoint,
-          arrayPath: "Locations",
+          path: "Locations",
           onAdded: putCidr,
           onUpdated: updateCidr,
           onDeleted: deleteCidr,
-        }),
-      ])(),
-  },
+        })
+      ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteCidrCollection-property
   destroy: {
     preDestroy: ({ endpoint, payload }) =>
       tap((live) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(live.Id);
           }),
           () => live,
           get("Locations"),
-          map(assign({ Action: () => "DELETE_IF_EXISTS" })),
+          map(set("Action", "DELETE_IF_EXISTS")),
           unless(
             isEmpty,
-            pipe([
+            pipe(
               (Changes) => ({ Id: live.Id, Changes }),
-              endpoint().changeCidrCollection,
-            ])
-          ),
-        ])()
+              endpoint().changeCidrCollection
+            )
+          )
+        )()
       ),
     method: "deleteCidrCollection",
     pickId,
@@ -178,8 +190,8 @@ exports.Route53CidrCollection = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      defaultsDeep({ CallerReference: getNewCallerReference() }),
-    ])(),
+      defaultsDeep({ CallerReference: getNewCallerReference() })
+    )(),
 });

@@ -1,28 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, filterLiveDefault } = require("./LightsailCommon");
+import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("diskName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ diskName }) => {
     assert(diskName);
   }),
-  pick(["diskName"]),
-]);
+  pick(["diskName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ name }) => {
       assert(name);
       assert(endpoint);
@@ -31,13 +30,13 @@ const decorate = ({ endpoint }) =>
       diskName: name,
       availabilityZone: location.availabilityZone,
       ...other,
-    }),
-  ]);
+    })
+  );
 
-const managedByOther = () => pipe([get("isSystemDisk")]);
+const managedByOther = () => pipe(get("isSystemDisk"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailDisk = ({ compare }) => ({
+export const LightsailDisk = ({ compare }) => ({
   type: "Disk",
   package: "lightsail",
   client: "Lightsail",
@@ -55,30 +54,32 @@ exports.LightsailDisk = ({ compare }) => ({
     "isSystemDisk",
   ],
   compare: compare({
-    filterAll: () => pipe([omit(["path"])]),
+    filterAll: () => pipe(omit(["path"])),
   }),
   inferName: () => get("diskName"),
   filterLive: filterLiveDefault,
   findName: () =>
-    pipe([
+    pipe(
       get("diskName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("diskName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ diskName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ diskName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -86,7 +87,7 @@ exports.LightsailDisk = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -97,8 +98,8 @@ exports.LightsailDisk = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["DoesNotExist"],
   managedByOther,
@@ -119,9 +120,9 @@ exports.LightsailDisk = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createDisk-property
   create: {
     method: "createDisk",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("state"), "available")]),
-    isInstanceError: pipe([eq(get("state"), "error")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("state"), "available")),
+    isInstanceError: pipe(eq(get("state"), "error")),
     // getErrorMessage: get("StatusMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteDisk-property

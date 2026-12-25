@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="492.91" height="372" viewBox="-40 -72 492.91 372" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="492.91" height="372" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="137.38" y="-40" font-size="22" font-weight="bold" fill="#383838">Project mock</text>
+<text x="147.78" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="460.91" height="284" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="272" font-size="20" font-weight="bold" fill="#707070">Provider mock</text></g>
+<g class="frame"><rect x="-16" y="8" width="444.91" height="236" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="232" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>Server::web-server -&gt; Volume::volume1</title>
+<path d="M153.79,126L153.79,126L187.79,126L214.46,126" fill="none" stroke="#707070"></path>
+<polygon points="224.46,126 214.46,122.5 214.46,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Server::web-server -&gt; SecurityGroup::sg</title>
+<path d="M153.79,126L153.79,126C170.79,126 170.79,200 187.79,200L187.79,200" fill="none" stroke="#707070"></path>
+<polygon points="197.79,200 187.79,196.5 187.79,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Server::web-server -&gt; Ip::myip</title>
+<path d="M153.79,126L153.79,126C170.79,126 170.79,52 187.79,52L236.25,52" fill="none" stroke="#707070"></path>
+<polygon points="246.25,52 236.25,48.5 236.25,55.5" fill="#707070"></polygon></g>
+<g class="box"><title>Ip::myip</title>
+<rect x="246.25" y="24" width="118.21" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="258.25" y="46" font-size="16" font-weight="bold" fill="#707070">Compute::Ip</text>
+<text x="258.25" y="68" font-size="16" font-weight="normal" fill="#383838">myip</text></g>
+<g class="box"><title>Volume::volume1</title>
+<rect x="224.46" y="98" width="161.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="236.46" y="120" font-size="16" font-weight="bold" fill="#707070">Compute::Volume</text>
+<text x="236.46" y="142" font-size="16" font-weight="normal" fill="#383838">volume1</text></g>
+<g class="box"><title>SecurityGroup::sg</title>
+<rect x="197.79" y="172" width="215.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="209.79" y="194" font-size="16" font-weight="bold" fill="#707070">Compute::SecurityGroup</text>
+<text x="209.79" y="216" font-size="16" font-weight="normal" fill="#383838">sg</text></g>
+<g class="box"><title>Server::web-server</title>
+<rect x="0" y="98" width="153.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="120" font-size="16" font-weight="bold" fill="#707070">Compute::Server</text>
+<text x="12" y="142" font-size="16" font-weight="normal" fill="#383838">web-server</text></g></svg>

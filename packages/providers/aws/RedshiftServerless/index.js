@@ -1,1 +1,1 @@
-module.exports = require("./RedshiftServerlessSpec");
+export { default } from "./RedshiftServerlessSpec.js";

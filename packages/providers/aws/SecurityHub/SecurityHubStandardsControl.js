@@ -1,36 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, eq } = require("rubico");
-const { defaultsDeep, first, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StandardsSubscriptionArn }) => {
     assert(StandardsSubscriptionArn);
   }),
-  pick(["StandardsSubscriptionArn"]),
-]);
+  pick(["StandardsSubscriptionArn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const managedByOther = () =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    eq(get("ControlStatus"), "ENABLED"),
-  ]);
+const managedByOther = () => pipe(eq(get("ControlStatus"), "ENABLED"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubStandardsControl = () => ({
+export const SecurityHubStandardsControl = () => ({
   type: "StandardsControl",
   package: "securityhub",
   client: "SecurityHub",
@@ -48,26 +51,26 @@ exports.SecurityHubStandardsControl = () => ({
   ],
   managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("StandardsControlArn"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StandardsControlArn"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StandardsControlArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted: () => () => true,
   dependencies: {
     standardsSubscription: {
@@ -75,86 +78,80 @@ exports.SecurityHubStandardsControl = () => ({
       group: "SecurityHub",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("StandardsSubscriptionArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        StandardsControlArn: pipe([
+        StandardsControlArn: pipe(
           get("StandardsControlArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#describeStandardsControls-property
   getById: {
     method: "describeStandardsControls",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
           assert(live.StandardsControlArn);
         }),
         get("Controls"),
-        find(eq(get("StandardsControlArn"), live.StandardsControlArn)),
-      ]),
+        find(eq(get("StandardsControlArn"), live.StandardsControlArn))
+      ),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "StandardsSubscription", group: "SecurityHub" },
-          pickKey: pipe([
-            pick(["StandardsSubscriptionArn"]),
-            tap(({ StandardsSubscriptionArn }) => {
-              assert(StandardsSubscriptionArn);
+    pipe(
+      {
+        parent: { type: "StandardsSubscription", group: "SecurityHub" },
+        pickKey: pipe(
+          pick(["StandardsSubscriptionArn"]),
+          tap(({ StandardsSubscriptionArn }) => {
+            assert(StandardsSubscriptionArn);
+          })
+        ),
+        method: "describeStandardsControls",
+        getParam: "Controls",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent);
             }),
-          ]),
-          method: "describeStandardsControls",
-          getParam: "Controls",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-              }),
-              defaultsDeep({
-                StandardsSubscriptionArn: parent.StandardsSubscriptionArn,
-              }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({
+              StandardsSubscriptionArn: parent.StandardsSubscriptionArn,
+            })
+          ),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateStandardsControl-property
   create: {
     method: "updateStandardsControl",
-    pickCreated: ({ payload }) =>
-      pipe([
-        () => payload,
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
-    isInstanceUp: pipe([() => true]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(() => true),
     shouldRetryOnExceptionCodes: ["ResourceNotFoundException"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateStandardsControls-property
   update: {
     method: "updateStandardsControl",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -164,7 +161,7 @@ exports.SecurityHubStandardsControl = () => ({
     dependencies: { standardsSubscription },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(standardsSubscription);
       }),
@@ -174,6 +171,6 @@ exports.SecurityHubStandardsControl = () => ({
           standardsSubscription,
           "StandardsSubscriptionArn"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,21 +1,29 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, not, fork, switchCase } = require("rubico");
-const { prepend } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  eq,
+  filterOut,
+  get,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const isInstanceDown = pipe([eq(get("State"), "deleted")]);
+const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
 const findNameInDependency =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => live,
-      fork({
-        tgwName: pipe([
+      all({
+        tgwName: pipe(
           get("TransitGatewayId"),
           tap((TransitGatewayId) => {
             assert(TransitGatewayId);
@@ -25,9 +33,9 @@ const findNameInDependency =
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name", live.TransitGatewayId),
-        ]),
-        vpnConnection: pipe([
+          get("name", live.TransitGatewayId)
+        ),
+        vpnConnection: pipe(
           get("ResourceId"),
           tap((ResourceId) => {
             assert(ResourceId);
@@ -38,23 +46,22 @@ const findNameInDependency =
             providerName: config.providerName,
           }),
           get("name", live.ResourceId),
-          prepend("vpn::"),
-        ]),
+          prepend("vpn::")
+        ),
       }),
-      ({ tgwName, vpnConnection }) =>
-        `tgw-attach::${tgwName}::${vpnConnection}`,
-    ])();
+      ({ tgwName, vpnConnection }) => `tgw-attach::${tgwName}::${vpnConnection}`
+    )();
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TransitGatewayAttachmentId"),
     tap((TransitGatewayAttachmentId) => {
       assert(TransitGatewayAttachmentId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayVpnAttachment = ({}) => ({
+export const EC2TransitGatewayVpnAttachment = ({}) => ({
   type: "TransitGatewayVpnAttachment",
   package: "ec2",
   client: "EC2",
@@ -81,12 +88,12 @@ exports.EC2TransitGatewayVpnAttachment = ({}) => ({
       type: "VpnConnection",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceId"),
           tap((ResourceId) => {
             assert(ResourceId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   cannotBeDeleted: () => () => true,
@@ -99,6 +106,6 @@ exports.EC2TransitGatewayVpnAttachment = ({}) => ({
     }),
     method: "describeTransitGatewayAttachments",
     getParam: "TransitGatewayAttachments",
-    transformListPre: () => pipe([filter(not(isInstanceDown))]),
+    transformListPre: () => pipe(filterOut(isInstanceDown)),
   },
 });

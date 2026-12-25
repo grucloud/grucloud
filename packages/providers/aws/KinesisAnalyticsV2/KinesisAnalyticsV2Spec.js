@@ -1,13 +1,10 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  KinesisAnalyticsV2Application,
-} = require("./KinesisAnalyticsV2Application");
+import { KinesisAnalyticsV2Application } from "./KinesisAnalyticsV2Application.js";
 
 // const {
 //   KinesisAnalyticsV2ApplicationSnapshot,
@@ -19,20 +16,20 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     KinesisAnalyticsV2Application({ compare }),
     // KinesisAnalyticsV2ApplicationSnapshot({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

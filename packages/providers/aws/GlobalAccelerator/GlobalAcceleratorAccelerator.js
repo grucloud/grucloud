@@ -1,28 +1,37 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, or, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./GlobalAcceleratorCommon");
+import { Tagger, assignTags } from "./GlobalAcceleratorCommon.js";
 
 const pickId = pick(["AcceleratorArn"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AcceleratorArn"),
     tap((AcceleratorArn) => {
       assert(AcceleratorArn);
-    }),
-  ]);
+    })
+  );
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.AcceleratorArn);
       }),
@@ -31,46 +40,46 @@ const decorate =
       endpoint().describeAcceleratorAttributes,
       pick(["AcceleratorAttributes"]),
       defaultsDeep(live),
-      assignTags({ buildArn: buildArn({ config }), endpoint }),
-    ])();
+      assignTags({ buildArn: buildArn({ config }), endpoint })
+    )();
 
 const updateAcceleratorAttributes = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.AcceleratorArn);
     }),
     get("AcceleratorAttributes"),
     defaultsDeep({ AcceleratorArn: live.AcceleratorArn }),
-    endpoint().updateAcceleratorAttributes,
-  ]);
+    endpoint().updateAcceleratorAttributes
+  );
 
-exports.GlobalAcceleratorAccelerator = () => ({
+export const GlobalAcceleratorAccelerator = () => ({
   type: "Accelerator",
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",
   ignoreErrorCodes: ["AcceleratorNotFoundException"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AcceleratorArn"),
       tap((AcceleratorArn) => {
         assert(AcceleratorArn);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { Enabled: true, IpAddressType: "IPV4" },
   omitProperties: [
     "AcceleratorArn",
@@ -106,18 +115,18 @@ exports.GlobalAcceleratorAccelerator = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#createAccelerator-property
   create: {
     method: "createAccelerator",
-    pickCreated: ({ payload }) => pipe([get("Accelerator")]),
-    isInstanceUp: pipe([eq(get("Status"), "DEPLOYED")]),
+    pickCreated: ({ payload }) => pipe(get("Accelerator")),
+    isInstanceUp: pipe(eq(get("Status"), "DEPLOYED")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("AcceleratorAttributes.FlowLogsS3Bucket"),
-            pipe([updateAcceleratorAttributes({ endpoint, live })])
-          ),
-        ])(),
+            pipe(updateAcceleratorAttributes({ endpoint, live }))
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteAccelerator-property
   destroy: {
@@ -125,49 +134,51 @@ exports.GlobalAcceleratorAccelerator = () => ({
     pickId,
     preDestroy: ({ endpoint, getById }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => ({
             AcceleratorArn: live.AcceleratorArn,
             Enabled: false,
           }),
           endpoint().updateAccelerator,
-          () =>
-            retryCall({
-              name: `describeAccelerator`,
-              fn: pipe([() => live, getById]),
-              isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            }),
-        ])()
+          () => ({
+            name: `describeAccelerator`,
+            fn: pipe(() => live, getById),
+            isExpectedResult: eq(get("Status"), "DEPLOYED"),
+          }),
+          retryCall
+        )()
       ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   // TODO
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAcceleratorAttributes-property
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe([
+    ({ pickId, payload, diff, live }) =>
+      pipe(
         () => diff,
         get("liveDiff.updated"),
         tap.if(
-          or([callProp("hasOwnProperty", "Enabled"), get("IpAddressType")]),
-          pipe([
+          or(callProp("hasOwnProperty", "Enabled"), get("IpAddressType")),
+          pipe(
             () => payload,
             pick(["Enabled", "IpAddressType"]),
             defaultsDeep({ AcceleratorArn: live.AcceleratorArn }),
-            endpoint().updateAccelerator,
-          ])
+            endpoint().updateAccelerator
+          )
         ),
         tap.if(
           get("AcceleratorAttributes"),
-          pipe([() => payload, updateAcceleratorAttributes({ endpoint, live })])
-        ),
-      ])(),
+          pipe(() => payload, updateAcceleratorAttributes({ endpoint, live }))
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -175,7 +186,7 @@ exports.GlobalAcceleratorAccelerator = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -184,6 +195,6 @@ exports.GlobalAcceleratorAccelerator = () => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

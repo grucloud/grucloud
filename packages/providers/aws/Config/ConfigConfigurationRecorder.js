@@ -1,30 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, switchCase } = require("rubico");
-const { defaultsDeep, when, includes } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
-const pickId = pipe([
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  includes,
+  objOf,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+const pickId = pipe(
   tap(({ name }) => {
     assert(name);
   }),
-  ({ name }) => ({ ConfigurationRecorderName: name }),
-]);
+  ({ name }) => ({ ConfigurationRecorderName: name })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-exports.ConfigConfigurationRecorder = ({}) => ({
+export const ConfigConfigurationRecorder = ({}) => ({
   type: "ConfigurationRecorder",
   package: "config-service",
   client: "ConfigService",
-  findName: () => pipe([get("name")]),
-  findId: () => pipe([get("name")]),
+  findName: () => pipe(get("name")),
+  findId: () => pipe(get("name")),
   ignoreErrorCodes: ["NoSuchConfigurationRecorderException"],
   propertiesDefault: {},
   omitProperties: [],
@@ -33,15 +42,15 @@ exports.ConfigConfigurationRecorder = ({}) => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("roleARN")]),
+      dependencyId: ({ lives, config }) => pipe(get("roleARN")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        roleARN: pipe([
+        roleARN: pipe(
           get("roleARN"),
-          switchCase([
+          switchCase(
             includes("AWSServiceRoleForConfig"),
             replaceAccountAndRegion({ lives, providerConfig }),
             replaceWithName({
@@ -49,22 +58,22 @@ exports.ConfigConfigurationRecorder = ({}) => ({
               path: "id",
               providerConfig,
               lives,
-            }),
-          ]),
-        ]),
-      }),
-    ]),
+            })
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeConfigurationRecorders-property
   getById: {
     method: "describeConfigurationRecorders",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ name }) => {
         assert(name);
       }),
       ({ name }) => ({
         ConfigurationRecorderNames: [name],
-      }),
-    ]),
+      })
+    ),
     getField: "ConfigurationRecorders",
     decorate,
   },
@@ -77,19 +86,14 @@ exports.ConfigConfigurationRecorder = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
   create: {
     method: "putConfigurationRecorder",
-    filterPayload: pipe([
-      (ConfigurationRecorder) => ({ ConfigurationRecorder }),
-    ]),
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    filterPayload: pipe(objOf("ConfigurationRecorder")),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
   update: {
     method: "putConfigurationRecorder",
     filterParams: ({ payload, live }) =>
-      pipe([
-        () => payload,
-        (ConfigurationRecorder) => ({ ConfigurationRecorder }),
-      ])(),
+      pipe(() => payload, objOf("ConfigurationRecorder"))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigurationRecorder-property
   destroy: {
@@ -104,8 +108,8 @@ exports.ConfigConfigurationRecorder = ({}) => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      when(() => iamRole, defaultsDeep({ roleARN: getField(iamRole, "Arn") })),
-    ])(),
+      when(() => iamRole, defaultsDeep({ roleARN: getField(iamRole, "Arn") }))
+    )(),
 });

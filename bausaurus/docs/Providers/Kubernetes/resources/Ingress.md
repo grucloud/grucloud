@@ -10,72 +10,69 @@ Provides a [Kubernetes Ingress](https://kubernetes.io/docs/concepts/services-net
 ### Create a Ingress for minikube
 
 ```js
-exports.createIngress = async ({
-  provider,
-  config: { restServer, ui },
-  resources: { namespace, serviceWebServer, serviceRestServer },
-}) => {
-  return provider.makeIngress({
-    dependencies: {
-      serviceWebServer,
-      serviceRestServer,
-    },
-    properties: () => ({
-      metadata: {
-        name: "ingress",
-        namespace: "myNamespace"
-        annotations: {
-          "nginx.ingress.kubernetes.io/use-regex": "true",
+exports.createResources = ({ provider }) => {
+  const { restServer, ui } = provider.config;
+
+  return [
+    {
+      type: "Ingress",
+      properties: () => ({
+        metadata: {
+          name: "ingress",
+          namespace: "myNamespace",
+          annotations: {
+            "nginx.ingress.kubernetes.io/use-regex": "true",
+          },
         },
-      },
-      spec: {
-        rules: [
-          {
-            http: {
-              paths: [
-                {
-                  path: "/api/.*",
-                  pathType: "Prefix",
-                  backend: {
-                    service: {
-                      name: restServer.serviceName,
-                      port: {
-                        number: restServer.port,
+        spec: {
+          rules: [
+            {
+              http: {
+                paths: [
+                  {
+                    path: "/api/.*",
+                    pathType: "Prefix",
+                    backend: {
+                      service: {
+                        name: restServer.serviceName,
+                        port: {
+                          number: restServer.port,
+                        },
                       },
                     },
                   },
-                },
-              ],
+                ],
+              },
             },
-          },
-          {
-            http: {
-              paths: [
-                {
-                  path: "/.*",
-                  pathType: "Prefix",
-                  backend: {
-                    service: {
-                      name: ui.serviceName,
-                      port: {
-                        number: ui.port,
+            {
+              http: {
+                paths: [
+                  {
+                    path: "/.*",
+                    pathType: "Prefix",
+                    backend: {
+                      service: {
+                        name: ui.serviceName,
+                        port: {
+                          number: ui.port,
+                        },
                       },
                     },
                   },
-                },
-              ],
+                ],
+              },
             },
-          },
-        ],
-      },
-    }),
-  });
+          ],
+        },
+      }),
+    },
+  ];
+};
 ```
 
 ## Source Code Examples
 
-- [ingress on minikube](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/minikube/ingress.js#L14)
-- [ingress on EKS](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/eks-lbc/eksIngress.js#L15)
+- [ingress on Azure](https://github.com/grucloud/grucloud/blob/main/examples/azure/ContainerService/aks-application-gateway/k8s-app/resources.js#L54)
 
 ## Listing
 

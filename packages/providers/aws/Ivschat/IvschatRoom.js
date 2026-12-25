@@ -1,39 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./IvschatCommon");
+import { Tagger } from "./IvschatCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const pickId = pipe(
   ({ arn }) => ({ identifier: arn }),
   tap(({ identifier }) => {
     assert(identifier);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html
-exports.IvschatRoom = ({ compare }) => ({
+export const IvschatRoom = ({ compare }) => ({
   type: "Room",
   package: "ivschat",
   client: "Ivschat",
@@ -54,38 +60,33 @@ exports.IvschatRoom = ({ compare }) => ({
     "updateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     loggingConfigurations: {
       type: "LoggingConfiguration",
       group: "Ivschat",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("loggingConfigurationIdentifiers"),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+        pipe(get("loggingConfigurationIdentifiers")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -99,18 +100,18 @@ exports.IvschatRoom = ({ compare }) => ({
   getList: {
     method: "listRooms",
     getParam: "rooms",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#createRoom-property
   create: {
     method: "createRoom",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#updateRoom-property
   update: {
     method: "updateRoom",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#deleteRoom-property
   destroy: {
@@ -118,10 +119,12 @@ exports.IvschatRoom = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -129,10 +132,7 @@ exports.IvschatRoom = ({ compare }) => ({
     dependencies: { loggingConfigurations },
     config,
   }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -140,13 +140,11 @@ exports.IvschatRoom = ({ compare }) => ({
       when(
         () => loggingConfigurations,
         defaultsDeep({
-          loggingConfigurationIdentifiers: pipe([
+          loggingConfigurationIdentifiers: pipe(
             () => loggingConfigurations,
-            map((loggingConfiguration) =>
-              getField(loggingConfiguration, "arn")
-            ),
-          ])(),
+            map((loggingConfiguration) => getField(loggingConfiguration, "arn"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,42 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const {
+import {
   getByNameCore,
   omitIfEmpty,
   buildTagsObject,
-} = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./RekognitionCommon");
+import { Tagger, assignTags } from "./RekognitionCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StreamProcessorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     omitIfEmpty(["RegionsOfInterest"]),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html
-exports.RekognitionStreamProcessor = () => ({
+export const RekognitionStreamProcessor = () => ({
   type: "StreamProcessor",
   package: "rekognition",
   client: "Rekognition",
@@ -52,31 +60,31 @@ exports.RekognitionStreamProcessor = () => ({
     "CreationTimestamp",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StreamProcessorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     kinesisStreamOutput: {
       type: "Stream",
@@ -98,7 +106,7 @@ exports.RekognitionStreamProcessor = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Output.S3Destination.Bucket")]),
+        pipe(get("Output.S3Destination.Bucket")),
     },
     snsTopic: {
       type: "Topic",
@@ -118,24 +126,18 @@ exports.RekognitionStreamProcessor = () => ({
   getList: {
     method: "listStreamProcessors",
     getParam: "StreamProcessors",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createStreamProcessor-property
   create: {
     method: "createStreamProcessor",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#updateStreamProcessor-property
   update: {
     method: "updateStreamProcessor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
-        () => payload,
-        defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#deleteStreamProcessor-property
   destroy: {
@@ -143,10 +145,12 @@ exports.RekognitionStreamProcessor = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -160,7 +164,7 @@ exports.RekognitionStreamProcessor = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(kinesisVideoStreamInput);
       }),
@@ -197,6 +201,6 @@ exports.RekognitionStreamProcessor = () => ({
             SNSTopicArn: getField(snsTopic, "Attributes.TopicArn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

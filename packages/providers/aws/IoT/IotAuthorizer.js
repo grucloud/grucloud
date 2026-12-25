@@ -1,64 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./IotCommon");
+import { Tagger, assignTags } from "./IotCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("authorizerArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ authorizerName }) => {
     assert(authorizerName);
   }),
-  pick(["authorizerName"]),
-]);
+  pick(["authorizerName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html
-exports.IotAuthorizer = () => ({
+export const IotAuthorizer = () => ({
   type: "Authorizer",
   package: "iot",
   client: "IoT",
   propertiesDefault: {},
   omitProperties: ["authorizerFunctionArn", "authorizerArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("authorizerName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("authorizerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("authorizerArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // TODO dependencies
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html#describeAuthorizer-property
@@ -72,17 +71,17 @@ exports.IotAuthorizer = () => ({
   getList: {
     method: "listAuthorizers",
     getParam: "authorizers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html#createAuthorizer-property
   create: {
     method: "createAuthorizer",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html#updateAuthorizer-property
   update: {
     method: "updateAuthorizer",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html#deleteAuthorizer-property
   destroy: {
@@ -90,10 +89,12 @@ exports.IotAuthorizer = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -101,10 +102,10 @@ exports.IotAuthorizer = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

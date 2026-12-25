@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { WAFV2IPSet } = require("./WAFV2IPSet");
-const { WAFV2LoggingConfiguration } = require("./WAFV2LoggingConfiguration");
+import { compareAws } from "../AwsCommon.js";
+import { WAFV2IPSet } from "./WAFV2IPSet.js";
+import { WAFV2LoggingConfiguration } from "./WAFV2LoggingConfiguration.js";
 
-const { WAFV2RegexPatternSet } = require("./WAFV2RegexPatternSet");
-const { WAFV2RuleGroup } = require("./WAFV2RuleGroup");
-const { WAFV2WebACL } = require("./WAFV2WebAcl");
-const { WAFV2WebACLCloudFront } = require("./WAFV2WebACLCloudFront");
+import { WAFV2RegexPatternSet } from "./WAFV2RegexPatternSet.js";
+import { WAFV2RuleGroup } from "./WAFV2RuleGroup.js";
+import { WAFV2WebACL } from "./WAFV2WebAcl.js";
+import { WAFV2WebACLCloudFront } from "./WAFV2WebACLCloudFront.js";
 
-const { WAFV2WebACLAssociation } = require("./WAFV2WebAclAssociation");
+import { WAFV2WebACLAssociation } from "./WAFV2WebAclAssociation.js";
 
 const GROUP = "WAFv2";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-module.exports = pipe([
+export default pipe(
   () => [
     WAFV2IPSet({ compare }),
     WAFV2LoggingConfiguration({ compare }),
@@ -31,13 +30,13 @@ module.exports = pipe([
     WAFV2WebACLAssociation({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,28 +1,19 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const {
-  Route53RecoveryControlConfigCluster,
-} = require("./Route53RecoveryControlConfigCluster");
+import { compareAws } from "../AwsCommon.js";
+import { Route53RecoveryControlConfigCluster } from "./Route53RecoveryControlConfigCluster.js";
 
-const {
-  Route53RecoveryControlConfigControlPanel,
-} = require("./Route53RecoveryControlConfigControlPanel");
+import { Route53RecoveryControlConfigControlPanel } from "./Route53RecoveryControlConfigControlPanel.js";
 
-const {
-  Route53RecoveryControlConfigRoutingControl,
-} = require("./Route53RecoveryControlConfigRoutingControl");
+import { Route53RecoveryControlConfigRoutingControl } from "./Route53RecoveryControlConfigRoutingControl.js";
 
-const {
-  Route53RecoveryControlConfigSafetyRule,
-} = require("./Route53RecoveryControlConfigSafetyRule");
+import { Route53RecoveryControlConfigSafetyRule } from "./Route53RecoveryControlConfigSafetyRule.js";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     Route53RecoveryControlConfigCluster({}),
     Route53RecoveryControlConfigControlPanel({}),
@@ -30,12 +21,12 @@ module.exports = pipe([
     Route53RecoveryControlConfigSafetyRule({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "Route53RecoveryControlConfig",
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

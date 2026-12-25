@@ -1,78 +1,86 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, and, not, omit } = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  isEmpty,
-  unless,
+import assert from "node:assert";
+import {
+  and,
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
   isIn,
-} = require("rubico/x");
+  not,
+  omit,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GlobalReplicationGroupId }) => {
     assert(GlobalReplicationGroupId);
   }),
-  pick(["GlobalReplicationGroupId"]),
-]);
+  pick(["GlobalReplicationGroupId"])
+);
 
 const managedByOther = ({ lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config.region);
     }),
-    not(get("PrimaryReplicationGroupId")),
-  ]);
+    not(get("PrimaryReplicationGroupId"))
+  );
 
 const decorate = ({ endpoint, config, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(config);
       assert(lives);
     }),
     assign({
-      GlobalReplicationGroupIdSuffix: pipe([
+      GlobalReplicationGroupIdSuffix: pipe(
         get("GlobalReplicationGroupId"),
         callProp("split", "-"),
         ([prefix, ...other]) => other,
-        callProp("join", "-"),
-      ]),
+        callProp("join", "-")
+      ),
     }),
     assign({
-      GlobalReplicationGroupDescription: pipe([
+      GlobalReplicationGroupDescription: pipe(
         get("GlobalReplicationGroupDescription"),
-        callProp("trim"),
-      ]),
+        callProp("trim")
+      ),
     }),
     omitIfEmpty(["GlobalReplicationGroupDescription"]),
     assign({
       PrimaryReplicationGroupId: ({ GlobalReplicationGroupId }) =>
-        pipe([
+        pipe(
           lives.getByType({
             type: "ReplicationGroup",
             group: "ElastiCache",
             providerName: config.providerName,
           }),
           find(
-            and([
+            and(
               eq(
                 get("live.GlobalReplicationGroupId"),
                 GlobalReplicationGroupId
               ),
-              eq(get("live.GlobalReplicationGroupMemberRole"), "PRIMARY"),
-            ])
+              eq(get("live.GlobalReplicationGroupMemberRole"), "PRIMARY")
+            )
           ),
-          get("id"),
-        ])(),
-    }),
-  ]);
+          get("id")
+        )(),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html
-exports.ElastiCacheGlobalReplicationGroup = () => ({
+export const ElastiCacheGlobalReplicationGroup = () => ({
   type: "GlobalReplicationGroup",
   package: "elasticache",
   client: "ElastiCache",
@@ -92,29 +100,26 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
     "ARN",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("GlobalReplicationGroupIdSuffix"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       get("GlobalReplicationGroupIdSuffix"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GlobalReplicationGroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   dependencies: {
@@ -123,7 +128,7 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
       group: "ElastiCache",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("PrimaryReplicationGroupId")]),
+        pipe(get("PrimaryReplicationGroupId")),
     },
   },
   ignoreErrorCodes: ["GlobalReplicationGroupNotFoundFault"],
@@ -143,8 +148,8 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createGlobalReplicationGroup-property
   create: {
     method: "createGlobalReplicationGroup",
-    pickCreated: ({ payload }) => pipe([get("GlobalReplicationGroup")]),
-    isInstanceUp: pipe([get("Status"), isIn(["primary-only", "available"])]),
+    pickCreated: ({ payload }) => pipe(get("GlobalReplicationGroup")),
+    isInstanceUp: pipe(get("Status"), isIn(["primary-only", "available"])),
     // isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
     shouldRetryOnExceptionMessages: [
       "Replication Group is not in a valid state",
@@ -154,34 +159,31 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
   update: {
     method: "updateGlobalReplicationGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteGlobalReplicationGroup-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           // TODO Members is not present
           () => live,
           get("Members"),
           find(eq(get("Role"), "SECONDARY")),
           unless(
             isEmpty,
-            pipe([
+            pipe(
               pick(["ReplicationGroupId", "ReplicationGroupRegion"]),
               defaultsDeep({
                 GlobalReplicationGroupId: live.GlobalReplicationGroupId,
               }),
-              endpoint().disassociateGlobalReplicationGroup,
-            ])
-          ),
-        ])()
+              endpoint().disassociateGlobalReplicationGroup
+            )
+          )
+        )()
       ),
     method: "deleteGlobalReplicationGroup",
-    pickId: pipe([
-      pickId,
-      defaultsDeep({ RetainPrimaryReplicationGroup: true }),
-    ]),
+    pickId: pipe(pickId, defaultsDeep({ RetainPrimaryReplicationGroup: true })),
     shouldRetryOnExceptionCodes: ["InvalidGlobalReplicationGroupStateFault"],
   },
   getByName: getByNameCore,
@@ -192,7 +194,7 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
     dependencies: { primaryReplicationGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(primaryReplicationGroup);
       }),
@@ -202,6 +204,6 @@ exports.ElastiCacheGlobalReplicationGroup = () => ({
           primaryReplicationGroup,
           "ReplicationGroupId"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

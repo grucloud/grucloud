@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1801.95" height="553" viewBox="-40 -72 1801.95 553" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1801.95" height="553" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="631.14" y="-40" font-size="22" font-weight="bold" fill="#383838">Project elasticache-global-replication-group</text>
+<text x="802.29" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="319.63" y="0" width="1277.83" height="210" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="331.63" y="198" font-size="20" font-weight="bold" fill="#707070">Provider aws-primary</text></g>
+<g class="frame"><rect x="327.63" y="8" width="1261.83" height="162" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="339.63" y="158" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="frame"><rect x="-24" y="218" width="1769.95" height="247" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="453" font-size="20" font-weight="bold" fill="#707070">Provider aws-secondary</text></g>
+<g class="frame"><rect x="-16" y="226" width="1753.95" height="199" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="413" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>Subnet::vpc-default::subnet-default-a -&gt; Vpc::vpc-default</title>
+<path d="M1575.69,270L1575.69,270C1592.69,270 1592.69,307 1609.69,307L1609.69,307" fill="none" stroke="#707070"></path>
+<polygon points="1619.69,307 1609.69,303.5 1609.69,310.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc-default::subnet-default-b -&gt; Vpc::vpc-default</title>
+<path d="M1575.69,344L1575.69,344C1592.69,344 1592.69,307 1609.69,307L1609.69,307" fill="none" stroke="#707070"></path>
+<polygon points="1619.69,307 1609.69,303.5 1609.69,310.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc-default::subnet-default-f -&gt; Vpc::vpc-default</title>
+<path d="M1573.47,52L1575.69,52C1592.69,52 1592.69,307 1609.69,307L1609.69,307" fill="none" stroke="#707070"></path>
+<polygon points="1619.69,307 1609.69,303.5 1609.69,310.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::my-subnet-group -&gt; Subnet::vpc-default::subnet-default-a</title>
+<path d="M1288.24,52L1300.26,52C1319.59,52 1319.59,270 1338.92,270L1338.92,270" fill="none" stroke="#707070"></path>
+<polygon points="1348.92,270 1338.92,266.5 1338.92,273.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::my-subnet-group -&gt; Subnet::vpc-default::subnet-default-b</title>
+<path d="M1288.24,52L1300.26,52C1319.59,52 1319.59,344 1338.92,344L1338.92,344" fill="none" stroke="#707070"></path>
+<polygon points="1348.92,344 1338.92,340.5 1338.92,347.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::my-subnet-group -&gt; Subnet::vpc-default::subnet-default-f</title>
+<path d="M1288.24,52L1300.26,52L1338.92,52L1341.15,52" fill="none" stroke="#707070"></path>
+<polygon points="1351.15,52 1341.15,48.5 1341.15,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>GlobalReplicationGroup::ha -&gt; ReplicationGroup::my-cluster</title>
+<path d="M653.02,89L653.02,89L687.02,89L687.02,89" fill="none" stroke="#707070"></path>
+<polygon points="697.02,89 687.02,85.5 687.02,92.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::my-cluster -&gt; CacheParameterGroup::global-datastore-my-clusterwcqy</title>
+<path d="M956.62,89L956.62,89C973.62,89 973.62,126 990.62,126L990.62,126" fill="none" stroke="#707070"></path>
+<polygon points="1000.62,126 990.62,122.5 990.62,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::my-cluster -&gt; CacheSubnetGroup::my-subnet-group</title>
+<path d="M956.62,89L956.62,89C973.62,89 973.62,52 990.62,52L1002.64,52" fill="none" stroke="#707070"></path>
+<polygon points="1012.64,52 1002.64,48.5 1002.64,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::my-subnet-group-regional -&gt; Subnet::vpc-default::subnet-default-a</title>
+<path d="M1288.24,307L1300.26,307C1319.59,307 1319.59,270 1338.92,270L1338.92,270" fill="none" stroke="#707070"></path>
+<polygon points="1348.92,270 1338.92,266.5 1338.92,273.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::my-subnet-group-regional -&gt; Subnet::vpc-default::subnet-default-b</title>
+<path d="M1288.24,307L1300.26,307C1319.59,307 1319.59,344 1338.92,344L1338.92,344" fill="none" stroke="#707070"></path>
+<polygon points="1348.92,344 1338.92,340.5 1338.92,347.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::my-regional-cluster -&gt; GlobalReplicationGroup::ha</title>
+<path d="M279.62,307L299.63,307C316.63,307 316.63,89 333.63,89L333.63,89" fill="none" stroke="#707070"></path>
+<polygon points="343.63,89 333.63,85.5 333.63,92.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::my-regional-cluster -&gt; CacheSubnetGroup::my-subnet-group-regional</title>
+<path d="M279.62,307L299.63,307L343.63,307L653.02,307L697.02,307L956.62,307L990.62,307L1002.64,307" fill="none" stroke="#707070"></path>
+<polygon points="1012.64,307 1002.64,303.5 1002.64,310.5" fill="#707070"></polygon></g>
+<g class="box"><title>Vpc::vpc-default</title>
+<rect x="1619.69" y="279" width="102.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1631.69" y="301" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1631.69" y="323" font-size="16" font-weight="normal" fill="#383838">vpc-default</text></g>
+<g class="box"><title>Subnet::vpc-default::subnet-default-a</title>
+<rect x="1348.92" y="242" width="226.77" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1360.92" y="264" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1360.92" y="286" font-size="16" font-weight="normal" fill="#383838">vpc-default::subnet-default-a</text></g>
+<g class="box"><title>Subnet::vpc-default::subnet-default-b</title>
+<rect x="1348.92" y="316" width="226.77" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1360.92" y="338" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1360.92" y="360" font-size="16" font-weight="normal" fill="#383838">vpc-default::subnet-default-b</text></g>
+<g class="box"><title>Subnet::vpc-default::subnet-default-f</title>
+<rect x="1351.15" y="24" width="222.32" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1363.15" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1363.15" y="68" font-size="16" font-weight="normal" fill="#383838">vpc-default::subnet-default-f</text></g>
+<g class="box"><title>CacheParameterGroup::global-datastore-my-clusterwcqy</title>
+<rect x="1000.62" y="98" width="299.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1012.62" y="120" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheParameterGroup</text>
+<text x="1012.62" y="142" font-size="16" font-weight="normal" fill="#383838">global-datastore-my-clusterwcqy</text></g>
+<g class="box"><title>CacheSubnetGroup::my-subnet-group</title>
+<rect x="1012.64" y="24" width="275.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1024.64" y="46" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheSubnetGroup</text>
+<text x="1024.64" y="68" font-size="16" font-weight="normal" fill="#383838">my-subnet-group</text></g>
+<g class="box"><title>GlobalReplicationGroup::ha</title>
+<rect x="343.63" y="61" width="309.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="355.63" y="83" font-size="16" font-weight="bold" fill="#707070">ElastiCache::GlobalReplicationGroup</text>
+<text x="355.63" y="105" font-size="16" font-weight="normal" fill="#383838">ha</text></g>
+<g class="box"><title>ReplicationGroup::my-cluster</title>
+<rect x="697.02" y="61" width="259.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="709.02" y="83" font-size="16" font-weight="bold" fill="#707070">ElastiCache::ReplicationGroup</text>
+<text x="709.02" y="105" font-size="16" font-weight="normal" fill="#383838">my-cluster</text></g>
+<g class="box"><title>CacheParameterGroup::global-datastore-my-regional-clusterpyyo</title>
+<rect x="0" y="353" width="299.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="375" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheParameterGroup</text>
+<text x="12" y="397" font-size="16" font-weight="normal" fill="#383838">global-datastore-my-regional-clu...</text></g>
+<g class="box"><title>CacheSubnetGroup::my-subnet-group-regional</title>
+<rect x="1012.64" y="279" width="275.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1024.64" y="301" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheSubnetGroup</text>
+<text x="1024.64" y="323" font-size="16" font-weight="normal" fill="#383838">my-subnet-group-regional</text></g>
+<g class="box"><title>ReplicationGroup::my-regional-cluster</title>
+<rect x="20.02" y="279" width="259.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="32.02" y="301" font-size="16" font-weight="bold" fill="#707070">ElastiCache::ReplicationGroup</text>
+<text x="32.02" y="323" font-size="16" font-weight="normal" fill="#383838">my-regional-cluster</text></g></svg>

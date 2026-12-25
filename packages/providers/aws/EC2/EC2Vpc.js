@@ -1,90 +1,86 @@
-const assert = require("assert");
-const {
-  get,
-  map,
-  tap,
-  pipe,
-  filter,
-  switchCase,
-  eq,
-  not,
-  tryCatch,
-  assign,
-  pick,
-  omit,
+import assert from "node:assert";
+import {
+  all,
   and,
-} = require("rubico");
-const {
-  isEmpty,
-  defaultsDeep,
-  size,
-  when,
-  prepend,
+  assign,
   callProp,
-  first,
+  defaultsDeep,
+  eq,
+  filter,
+  filterOut,
   find,
-} = require("rubico/x");
-const logger = require("@grucloud/core/logger")({ prefix: "Vpc" });
-const { tos } = require("@grucloud/core/tos");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+  first,
+  get,
+  isEmpty,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  set,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "Vpc" });
+import { tos } from "@grucloud/core/tos.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   getByNameCore,
   cidrToSubnetMaskLength,
-} = require("@grucloud/core/Common");
-const { buildTags, findNameInTagsOrId, arnFromId } = require("../AwsCommon");
+} from "@grucloud/core/Common.js";
+import { buildTags, findNameInTagsOrId, arnFromId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const isDefault = () => pipe([get("IsDefault")]);
+const isDefault = () => pipe(get("IsDefault"));
 const cannotBeDeleted = isDefault;
 const managedByOther = isDefault;
 
 const findId = () => get("VpcId");
 const findName = ({ lives, config }) =>
-  switchCase([
+  switchCase(
     get("IsDefault"),
-    () => "vpc-default",
-    findNameInTagsOrId({ findId })({ lives, config }),
-  ]);
+    "vpc-default",
+    findNameInTagsOrId({ findId })({ lives, config })
+  );
 
 const pickId = pick(["VpcId"]);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      DnsSupport: pipe([
-        ({ VpcId }) => ({
-          VpcId,
-          Attribute: "enableDnsSupport",
-        }),
+      DnsSupport: pipe(
+        all({ VpcId: get("VpcId"), Attribute: "enableDnsSupport" }),
         endpoint().describeVpcAttribute,
-        get("EnableDnsSupport.Value"),
-      ]),
-      DnsHostnames: pipe([
-        ({ VpcId }) => ({
-          VpcId,
-          Attribute: "enableDnsHostnames",
-        }),
+        get("EnableDnsSupport.Value")
+      ),
+      DnsHostnames: pipe(
+        all({ VpcId: get("VpcId"), Attribute: "enableDnsHostnames" }),
         endpoint().describeVpcAttribute,
-        get("EnableDnsHostnames.Value"),
-      ]),
-      VpcArn: pipe([
+        get("EnableDnsHostnames.Value")
+      ),
+      VpcArn: pipe(
         get("VpcId"),
         prepend("vpc/"),
-        arnFromId({ service: "ec2", config }),
-      ]),
-    }),
-  ]);
+        arnFromId({ service: "ec2", config })
+      ),
+    })
+  );
 
 const destroySubnets =
   ({ endpoint }) =>
   ({ VpcId }) =>
-    pipe([
+    pipe(
       // Get the subnets belonging to this Vpc
       () => ({
         Filters: [
@@ -97,33 +93,33 @@ const destroySubnets =
       endpoint().describeSubnets,
       get("Subnets"),
       // Loop through the subnets
-      filter(not(get("DefaultForAz"))),
+      filterOut(get("DefaultForAz")),
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap(({ SubnetId }) => {
               logger.debug(`destroy vpc, deleteSubnet SubnetId: ${SubnetId}`);
             }),
             pick(["SubnetId"]),
-            endpoint().deleteSubnet,
-          ]),
+            endpoint().deleteSubnet
+          ),
           (error, subnet) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(
                   `deleteSubnet: ${tos(subnet)}, error ${tos(error)}`
                 );
               }),
-              () => ({ error, subnet }),
-            ])()
+              () => ({ error, subnet })
+            )()
         )
-      ),
-    ])();
+      )
+    )();
 
 const destroySecurityGroup =
   ({ endpoint }) =>
   ({ VpcId }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`vpc destroySecurityGroup: VpcId: ${VpcId}`);
       }),
@@ -139,7 +135,7 @@ const destroySecurityGroup =
       endpoint().describeSecurityGroups,
       get("SecurityGroups"),
       // remove the default security groups
-      filter(not(eq(get("GroupName"), "default"))),
+      filterOut(eq(get("GroupName"), "default")),
       tap((securityGroups) => {
         logger.info(
           `vpc destroySecurityGroup: VpcId: ${VpcId} #securityGroups ${size(
@@ -149,15 +145,15 @@ const destroySecurityGroup =
       }),
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap(({ GroupId }) => {
               logger.debug(`destroySecurityGroup: GroupId: ${GroupId}`);
             }),
             pick(["GroupId"]),
-            endpoint().deleteSecurityGroup,
-          ]),
+            endpoint().deleteSecurityGroup
+          ),
           (error, securityGroup) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(
                   `deleteSecurityGroup: ${tos(securityGroup)}, error ${tos(
@@ -165,16 +161,16 @@ const destroySecurityGroup =
                   )}`
                 );
               }),
-              () => ({ error, securityGroup }),
-            ])()
+              () => ({ error, securityGroup })
+            )()
         )
-      ),
-    ])();
+      )
+    )();
 
 const destroyRouteTables =
   ({ endpoint }) =>
   ({ VpcId }) =>
-    pipe([
+    pipe(
       // Get the route tables belonging to this Vpc
       () => ({
         Filters: [
@@ -190,10 +186,10 @@ const destroyRouteTables =
       tap((RouteTables) => {
         logger.debug(`destroy vpc, RouteTables: ${tos(RouteTables)}`);
       }),
-      filter(pipe([get("Associations"), isEmpty])),
+      filter(pipe(get("Associations"), isEmpty)),
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap(({ RouteTableId }) => {
               logger.debug(
                 `destroy vpc, deleteRouteTable RouteTableId: ${tos(
@@ -202,25 +198,25 @@ const destroyRouteTables =
               );
             }),
             pick(["RouteTableId"]),
-            endpoint().deleteRouteTable,
-          ]),
+            endpoint().deleteRouteTable
+          ),
           (error, routeTable) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(
                   `deleteRouteTable: ${tos(routeTable)}, error ${tos(error)}`
                 );
               }),
-              () => ({ error, routeTable }),
-            ])()
+              () => ({ error, routeTable })
+            )()
         )
-      ),
-    ])();
+      )
+    )();
 
 const onUpdated =
   ({ path, propertyKey }) =>
   ({ endpoint, live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.VpcId);
       }),
@@ -231,8 +227,8 @@ const onUpdated =
         },
         VpcId: live.VpcId,
       }),
-      endpoint().modifyVpcAttribute,
-    ]);
+      endpoint().modifyVpcAttribute
+    );
 
 const updateVpcProperty = ({ path, propertyKey }) =>
   updateResourceObject({
@@ -242,7 +238,7 @@ const updateVpcProperty = ({ path, propertyKey }) =>
     onUpdated: onUpdated({ path, propertyKey }),
   });
 
-exports.EC2Vpc = ({ compare }) => ({
+export const EC2Vpc = ({ compare }) => ({
   type: "Vpc",
   package: "ec2",
   client: "EC2",
@@ -270,23 +266,23 @@ exports.EC2Vpc = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "IpamPool",
               group: "EC2",
               providerName: config.providerName,
             }),
             find(
-              and([
+              and(
                 eq(get("live.AddressFamily"), "ipv4"),
-                pipe([
+                pipe(
                   get("live.Allocations"),
-                  find(eq(get("ResourceId"), live.VpcId)),
-                ]),
-              ])
+                  find(eq(get("ResourceId"), live.VpcId))
+                )
+              )
             ),
-            get("live.IpamPoolId"),
-          ])(),
+            get("live.IpamPoolId")
+          )(),
     },
     // TODO ipamPoolIpv6
     // ipamPoolIpv6: {
@@ -304,70 +300,55 @@ exports.EC2Vpc = ({ compare }) => ({
   propertiesDefault: { DnsSupport: true, DnsHostnames: false },
   ignoreErrorCodes: ["InvalidVpcID.NotFound"],
   compare: compare({
-    filterAll: () =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        omit(["CidrBlock"]),
-      ]),
+    filterAll: () => pipe(omit(["CidrBlock"])),
     filterTarget: () =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
+      pipe(
         omit([
           "AmazonProvidedIpv6CidrBlock",
           "Ipv4NetmaskLength",
           // TODO
           "Ipv6NetmaskLength",
-        ]),
-      ]),
+        ])
+      ),
   }),
   filterLive: ({ resource }) =>
-    pipe([
-      tap((params) => {
-        assert(true);
-      }),
+    pipe(
       when(
-        pipe([
+        pipe(
           () => resource.dependencies,
           find(eq(get("groupType"), "EC2::IpamPool")),
           get("ids"),
-          not(isEmpty),
-        ]),
-        pipe([
+          not(isEmpty)
+        ),
+        pipe(
           when(
             get("CidrBlock"),
             assign({
-              Ipv4NetmaskLength: pipe([
-                get("CidrBlock"),
-                cidrToSubnetMaskLength,
-              ]),
+              Ipv4NetmaskLength: pipe(get("CidrBlock"), cidrToSubnetMaskLength),
             })
           ),
-          omit(["CidrBlock"]),
-        ])
+          omit(["CidrBlock"])
+        )
       ),
       // TODO ipv6
       when(
-        pipe([
+        pipe(
           get("Ipv6CidrBlockAssociationSet"),
           first,
-          eq(get("Ipv6Pool"), "Amazon"),
-        ]),
-        assign({ AmazonProvidedIpv6CidrBlock: () => true })
-      ),
-    ]),
+          eq(get("Ipv6Pool"), "Amazon")
+        ),
+        set("AmazonProvidedIpv6CidrBlock", true)
+      )
+    ),
   getById: {
     method: "describeVpcs",
     getField: "Vpcs",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VpcId }) => {
         assert(VpcId);
       }),
-      ({ VpcId }) => ({ VpcIds: [VpcId] }),
-    ]),
+      ({ VpcId }) => ({ VpcIds: [VpcId] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcs-property
@@ -388,7 +369,7 @@ exports.EC2Vpc = ({ compare }) => ({
     postCreate:
       ({ endpoint, payload }) =>
       ({ VpcId }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(payload);
             assert(VpcId);
@@ -396,7 +377,7 @@ exports.EC2Vpc = ({ compare }) => ({
           () => payload,
           tap.if(
             get("DnsSupport"),
-            pipe([
+            pipe(
               tap(() => {
                 logger.info(`create vpc modifyVpcAttribute DnsSupport`);
               }),
@@ -406,12 +387,12 @@ exports.EC2Vpc = ({ compare }) => ({
                 },
                 VpcId,
               }),
-              endpoint().modifyVpcAttribute,
-            ])
+              endpoint().modifyVpcAttribute
+            )
           ),
           tap.if(
             get("DnsHostnames"),
-            pipe([
+            pipe(
               tap(() => {
                 logger.info(`create vpc modifyVpcAttribute EnableDnsHostnames`);
               }),
@@ -421,15 +402,15 @@ exports.EC2Vpc = ({ compare }) => ({
                 },
                 VpcId,
               }),
-              endpoint().modifyVpcAttribute,
-            ])
-          ),
-        ])(),
+              endpoint().modifyVpcAttribute
+            )
+          )
+        )(),
   },
   update:
     ({ endpoint }) =>
-    async ({ diff, payload, live }) =>
-      pipe([
+    ({ diff, payload, live }) =>
+      pipe(
         tap((params) => {
           assert(live.VpcId);
         }),
@@ -442,16 +423,16 @@ exports.EC2Vpc = ({ compare }) => ({
         updateVpcProperty({
           path: "DnsHostnames",
           propertyKey: "EnableDnsHostnames",
-        }),
-      ])(),
+        })
+      )(),
   destroy: {
     pickId,
     preDestroy: ({ endpoint }) =>
-      pipe([
+      pipe(
         tap(destroySubnets({ endpoint })),
         tap(destroySecurityGroup({ endpoint })),
-        tap(destroyRouteTables({ endpoint })),
-      ]),
+        tap(destroyRouteTables({ endpoint }))
+      ),
     method: "deleteVpc",
   },
   getByName: getByNameCore,
@@ -466,7 +447,7 @@ exports.EC2Vpc = ({ compare }) => ({
     dependencies: { ipamPoolIpv4, ipamPoolIpv6 },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -478,7 +459,7 @@ exports.EC2Vpc = ({ compare }) => ({
       }),
       when(
         () => ipamPoolIpv4,
-        pipe([
+        pipe(
           tap((params) => {
             assert(otherProps.Ipv4NetmaskLength, "missing Ipv4NetmaskLength");
             assert(
@@ -488,19 +469,19 @@ exports.EC2Vpc = ({ compare }) => ({
           }),
           defaultsDeep({
             Ipv4IpamPoolId: getField(ipamPoolIpv4, "IpamPoolId"),
-          }),
-        ])
+          })
+        )
       ),
       when(
         () => ipamPoolIpv6,
-        pipe([
+        pipe(
           tap((params) => {
             assert(otherProps.Ipv6NetmaskLength, "missing Ipv6NetmaskLength");
           }),
           defaultsDeep({
             Ipv6IpamPoolId: getField(ipamPoolIpv6, "IpamPoolId"),
-          }),
-        ])
-      ),
-    ])(),
+          })
+        )
+      )
+    )(),
 });

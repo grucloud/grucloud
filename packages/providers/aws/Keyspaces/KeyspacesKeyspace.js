@@ -1,64 +1,63 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, callProp, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import { callProp, defaultsDeep, get, isEmpty, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./KeyspacesCommon");
+import { Tagger, assignTags } from "./KeyspacesCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe([get("keyspaceName"), callProp("startsWith", "system")]);
+  pipe(get("keyspaceName"), callProp("startsWith", "system"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("resourceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ keyspaceName }) => {
     assert(keyspaceName);
   }),
-  pick(["keyspaceName"]),
-]);
+  pick(["keyspaceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     //
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html
-exports.KeyspacesKeyspace = () => ({
+export const KeyspacesKeyspace = () => ({
   type: "Keyspace",
   package: "keyspaces",
   client: "Keyspaces",
   propertiesDefault: {},
   omitProperties: ["resourceArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("keyspaceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("keyspaceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("keyspaceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -72,12 +71,12 @@ exports.KeyspacesKeyspace = () => ({
   getList: {
     method: "listKeyspaces",
     getParam: "keyspaces",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#createKeyspace-property
   create: {
     method: "createKeyspace",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#deleteKeyspace-property
   destroy: {
@@ -85,10 +84,12 @@ exports.KeyspacesKeyspace = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -96,7 +97,7 @@ exports.KeyspacesKeyspace = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -107,6 +108,6 @@ exports.KeyspacesKeyspace = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

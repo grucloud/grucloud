@@ -1,46 +1,55 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when, first, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { Tagger } = require("./FSxCommon");
+import { Tagger } from "./FSxCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AssociationId }) => {
     assert(AssociationId);
   }),
-  pick(["AssociationId"]),
-]);
+  pick(["AssociationId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AssociationId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-exports.FSxDataRepositoryAssociation = () => ({
+export const FSxDataRepositoryAssociation = () => ({
   type: "DataRepositoryAssociation",
   package: "fsx",
   client: "FSx",
@@ -63,26 +72,23 @@ exports.FSxDataRepositoryAssociation = () => ({
       type: "FileSystem",
       group: "FSx",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FileSystemId"),
           tap((FileSystemId) => {
             assert(FileSystemId);
-          }),
-        ]),
+          })
+        ),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DataRepositoryPath"),
           callProp("replace", "s3://"),
           callProp("spit", "/"),
-          first,
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
+          first
+        ),
     },
   },
   ignoreErrorCodes: ["DataRepositoryAssociationNotFound"],
@@ -90,14 +96,14 @@ exports.FSxDataRepositoryAssociation = () => ({
   getById: {
     method: "describeDataRepositoryAssociations",
     getField: "DataRepositoryAssociations",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AssociationId }) => {
         assert(AssociationId);
       }),
       ({ AssociationId }) => ({
         AssociationIds: [AssociationId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeDataRepositoryAssociations-property
@@ -109,22 +115,22 @@ exports.FSxDataRepositoryAssociation = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createDataRepositoryAssociation-property
   create: {
     method: "createDataRepositoryAssociation",
-    pickCreated: ({ payload }) => pipe([get("Association")]),
+    pickCreated: ({ payload }) => pipe(get("Association")),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       tap(({ Lifecycle }) => {
         assert(Lifecycle);
       }),
-      eq(get("Lifecycle"), "AVAILABLE"),
-    ]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+      eq(get("Lifecycle"), "AVAILABLE")
+    ),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("FailureDetails.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateDataRepositoryAssociation-property
   update: {
     method: "updateDataRepositoryAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#deleteDataRepositoryAssociation-property
   destroy: {
@@ -134,10 +140,12 @@ exports.FSxDataRepositoryAssociation = () => ({
     shouldRetryOnExceptionMessages: [],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -145,7 +153,7 @@ exports.FSxDataRepositoryAssociation = () => ({
     dependencies: { fileSystem },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -155,6 +163,6 @@ exports.FSxDataRepositoryAssociation = () => ({
         defaultsDeep({
           FileSystemId: getField(fileSystem, "FileSystemId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

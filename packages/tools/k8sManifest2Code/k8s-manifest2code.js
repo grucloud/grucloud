@@ -1,167 +1,144 @@
-const assert = require("assert");
-const path = require("path");
-const {
-  pipe,
-  tap,
+import assert from "node:assert";
+import path from "node:path";
+import {
+  all,
+  callProp,
+  first,
   get,
+  groupBy,
   map,
   omit,
-  switchCase,
-  tryCatch,
-  not,
-  filter,
-} = require("rubico");
-const {
-  first,
-  forEach,
-  callProp,
-  isEmpty,
+  pipe,
   pluck,
-  groupBy,
+  switchCase,
+  tap,
+  tryCatch,
   values,
-} = require("rubico/x");
-const Axios = require("axios");
-const yaml = require("js-yaml");
-const prettier = require("prettier");
-const { camelCase } = require("change-case");
-const fs = require("fs").promises;
-const { getFiles } = require("./dumpster");
-const URL = require("url").URL;
+} from "riocuru";
+import { loadAll } from "@grucloud/yaml";
+import prettier from "prettier";
+import fs from "node:fs/promises";
+import { getFiles } from "./dumpster.js";
+import { URL } from "node:url";
 
 //const manifestUrl =
 // "https://raw.githubusercontent.com/kubernetes-sigs/aws-alb-ingress-controller/v1.1.8/docs/examples/rbac-role.yaml";
 //console.log(process.argv);
 //const manifestUrl =
 // "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/v2_1_3_full.yaml";
-const buildResourceVariableName = ({
-  metadata: { name, namespace = "" },
-  kind,
-}) => `${camelCase(namespace)}${camelCase(name)}${kind}`;
-
-const buildResourceName = ({ metadata: { name, namespace = "" } }) => name;
-
 const writeResources = map((manifest) =>
-  pipe([
+  pipe(
     tap(() => {
       //console.log(manifest);
       assert(manifest);
     }),
     () => manifest,
     get("items"),
-    switchCase([
+    switchCase(
       Array.isArray,
       writeResources, // Recursive
-      pipe([
-        tap(() => {
-          assert(manifest);
-        }),
-        () => manifest,
-        buildResourceName,
-        (name) => `const ${buildResourceVariableName(
-          manifest
-        )} = provider.make${manifest.kind}({
-    properties: () => (${JSON.stringify(omit(["kind"])(manifest), null, 4)})
-})
-`,
-        tap((code) => {
-          assert(true);
-        }),
-        (code) => ({ manifest, code }),
-      ]),
-    ]),
-  ])()
+      pipe(
+        () => `{
+    type: "${manifest.kind}",
+    properties: () => (${JSON.stringify(
+      pipe(manifest, omit(["kind"])),
+      null,
+      4
+    )})
+}`,
+        (code) => ({ manifest, code })
+      )
+    )
+  )()
 );
 
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
+const lstat = (fsClient) => (file) => fsClient.lstat(file);
+
 const processDirectory = ({ dir, fullYamlFile }) =>
-  pipe([
-    () => getFiles({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
-    tap((xxx) => {
-      assert(true);
-    }),
+  pipe(
+    () => ({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
+    getFiles,
+
     map((file) =>
-      pipe([
+      pipe(
         () => fs.readFile(path.resolve(dir, file), "utf-8"),
-        (content) => `${content}`,
-      ])()
+        (content) => `${content}`
+      )()
     ),
     callProp("join", "\n---\n"),
-    tap((xxx) => {
-      assert(true);
-    }),
-    tap((content) => fs.writeFile(fullYamlFile, content)),
-  ])();
+
+    tap(writeFileTo(fullYamlFile))
+  )();
 
 const isValidUrl = tryCatch(
-  pipe([(url) => new URL(url), () => true]),
+  pipe(
+    (url) => new URL(url),
+    () => true
+  ),
   () => false
 );
 
-const displayManifests = pipe([
-  tap((xxx) => {
-    assert(true);
-  }),
+const displayManifests = pipe(
   pluck("manifest"),
   groupBy("kind"),
   values,
-  map((manifests) =>
-    pipe([
-      tap((result) => {
-        assert(true);
+  map(
+    pipe(
+      all({
+        kind: pipe(first, get("kind")),
+        names: pipe(
+          map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
+          callProp("join", ", ")
+        ),
       }),
-      () => manifests,
-      map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
-      callProp("join", ", "),
-      (result) => `${first(manifests).kind}: ${result}`,
-    ])()
+      ({ kind, names }) => `${kind}: ${names}`
+    )
   ),
   callProp("join", "\n"),
   tap((result) => {
     console.log(result);
-  }),
-]);
+  })
+);
 
-exports.main = (options) =>
+export const main = (options) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         assert(options.input, "missing input");
       }),
       () => path.resolve(process.cwd(), options.input),
-      tap((xxx) => {
-        assert(true);
-      }),
+
       tryCatch(
-        pipe([
-          (file) => fs.lstat(file),
-          switchCase([
+        pipe(
+          lstat(fs),
+          switchCase(
             callProp("isFile"),
-            pipe([() => fs.readFile(options.input)]),
+            pipe(() => fs.readFile(options.input)),
             callProp("isDirectory"),
-            () =>
-              processDirectory({
+            pipe(
+              () => ({
                 dir: options.input,
                 fullYamlFile: options.fullYamlFile,
               }),
-            () => {
-              throw Error(`'${options.input}' is not a file or directory`);
-            },
-          ]),
-        ]),
-        switchCase([
+              processDirectory
+            ),
+            pipe(
+              () => `'${options.input}' is not a file or directory`,
+              Error,
+              (err) => Promise.reject(err)
+            )
+          )
+        ),
+        switchCase(
           () => isValidUrl(options.input),
-          pipe([() => Axios.get(options.input), get("data")]),
-          (error) => {
-            throw error;
-          },
-        ])
+          pipe(() => fetch(options.input), callProp("text")),
+          (error) => Promise.reject(error)
+        )
       ),
-      tap((content) => {
-        assert(true);
-      }),
-      yaml.loadAll,
-      tap((code) => {
-        assert(true);
-      }),
+
+      loadAll,
+
       writeResources,
       callProp("flat"),
       tap((result) => {
@@ -170,42 +147,21 @@ exports.main = (options) =>
       tap(displayManifests),
       (results) => `
   // Generated by k8s-manifest2code from ${options.input}
-  const assert = require("assert")
-  exports.createResources = ({ provider }) => {
-${map(get("code"))(results).join("\n")}
-
-return {
-    ${pipe([
-      () => results,
-      tap((xxx) => {
-        assert(true);
-      }),
-      pluck("manifest"),
-      tap((xxx) => {
-        assert(true);
-      }),
-      filter(not(isEmpty)),
-      tap((xxx) => {
-        assert(true);
-      }),
-      map(pipe([buildResourceVariableName, (name) => `${name},`])),
-      (results) => results.join("\n"),
-    ])()}
-}
-}
+  exports.createResources = () => [
+${pipe(results, pluck("code"), callProp("join", ",\n\n"))}
+]
 `,
       tap((formatted) => {
         assert(formatted);
       }),
       (output) => prettier.format(output, { parser: "babel" }),
-      tap((formatted) => {
-        assert(true);
+
+      (formatted) => fs.writeFile(options.output ?? "./resources.js", formatted)
+    ),
+    pipe(
+      tap((error) => {
+        console.error(error);
       }),
-      (formatted) =>
-        fs.writeFile(options.output || "./resources.js", formatted),
-    ]),
-    (error) => {
-      console.error(error);
-      return -1;
-    }
+      () => -1
+    )
   )();

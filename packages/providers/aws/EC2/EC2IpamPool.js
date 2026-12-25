@@ -1,17 +1,31 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit, assign, map, not } = require("rubico");
-const { defaultsDeep, find, when, isEmpty } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  applyTo,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTags, replaceRegion } = require("../AwsCommon");
-const { tagResource, untagResource, assignIpamRegion } = require("./EC2Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, findNameInTags, replaceRegion } from "../AwsCommon.js";
+import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const assignLocale = ({ providerConfig }) =>
   when(
     get("Locale"),
     assign({
-      Locale: pipe([get("Locale"), replaceRegion({ providerConfig })]),
+      Locale: pipe(get("Locale"), replaceRegion({ providerConfig })),
     })
   );
 const omitLocaleNone = when(eq(get("Locale"), "None"), omit(["Locale"]));
@@ -19,24 +33,23 @@ const omitLocaleNone = when(eq(get("Locale"), "None"), omit(["Locale"]));
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => [
         findNameInTags({}),
         get("Description"),
         // TODO add locale ?
-        pipe([({ live }) => "ipam-pool"]),
+        pipe(({ live }) => "ipam-pool"),
       ],
-      map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      map(applyTo(live)),
+      find(not(isEmpty))
+    )();
 
-const findId = () => pipe([get("IpamPoolId")]);
+const findId = () => pipe(get("IpamPoolId"));
+
+const pickId = pick(["IpamPoolId"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2IpamPool = ({ compare }) => ({
+export const EC2IpamPool = ({ compare }) => ({
   type: "IpamPool",
   package: "ec2",
   client: "EC2",
@@ -56,14 +69,14 @@ exports.EC2IpamPool = ({ compare }) => ({
     "Allocations",
   ],
   compare: compare({
-    filterLive: () => pipe([omitLocaleNone]),
+    filterLive: () => pipe(omitLocaleNone),
   }),
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       assignIpamRegion({ providerConfig }),
       omitLocaleNone,
-      assignLocale({ providerConfig }),
-    ]),
+      assignLocale({ providerConfig })
+    ),
   dependencies: {
     ipamPoolSource: {
       type: "IpamPool",
@@ -76,7 +89,7 @@ exports.EC2IpamPool = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(live.IpamScopeArn);
             }),
@@ -86,21 +99,17 @@ exports.EC2IpamPool = ({ compare }) => ({
               providerName: config.providerName,
             }),
             find(eq(get("live.IpamScopeArn"), live.IpamScopeArn)),
-            get("id"),
-            tap((id) => {
-              // Why it is sometimes hit ?
-              //  assert(id);
-            }),
-          ])(),
+            get("id")
+          )(),
     },
   },
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ IpamPoolId }) => {
         assert(IpamPoolId);
       }),
-      ({ IpamPoolId }) => ({ IpamPoolIds: [IpamPoolId] }),
-    ]),
+      ({ IpamPoolId }) => ({ IpamPoolIds: [IpamPoolId] })
+    ),
     method: "describeIpamPools",
     getField: "IpamPools",
   },
@@ -108,40 +117,40 @@ exports.EC2IpamPool = ({ compare }) => ({
     method: "describeIpamPools",
     getParam: "IpamPools",
     decorate: ({ endpoint, getById }) =>
-      pipe([
+      pipe(
         assign({
-          Allocations: pipe([
+          Allocations: pipe(
             pick(["IpamPoolId"]),
             endpoint().getIpamPoolAllocations,
-            get("IpamPoolAllocations"),
-          ]),
-        }),
-      ]),
+            get("IpamPoolAllocations")
+          ),
+        })
+      ),
   },
   create: {
     method: "createIpamPool",
-    pickCreated: ({ payload }) => pipe([get("IpamPool")]),
+    pickCreated: ({ payload }) => pipe(get("IpamPool")),
     isInstanceUp: eq(get("State"), "create-complete"),
   },
   //TODO
   update: {
     method: "modifyIpamPool",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         omit(["TagSpecifications"]),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
     isInstanceUp: eq(get("State"), "create-complete"),
   },
   destroy: {
     method: "deleteIpamPool",
-    pickId: pipe([
+    pickId: pipe(
       pick(["IpamPoolId"]),
       tap(({ IpamPoolId }) => {
         assert(IpamPoolId);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -152,7 +161,7 @@ exports.EC2IpamPool = ({ compare }) => ({
     dependencies: { ipamScope, ipamPoolSource },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(ipamScope);
       }),
@@ -171,6 +180,6 @@ exports.EC2IpamPool = ({ compare }) => ({
         defaultsDeep({
           SourceIpamPoolId: getField(ipamPoolSource, "IpamPoolId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

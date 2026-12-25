@@ -12,51 +12,53 @@ Provides a [Kubernetes Deployment](https://kubernetes.io/docs/concepts/workloads
 ```js
 const labelApp = "myApp";
 
-const deployment = provider.makeDeployment({
-  properties: ({}) => ({
-    metadata: {
-      name: "myDeployment",
-      namespace: "myNamespace"
-      labels: {
-        app: labelApp,
-      },
-    },
-    spec: {
-      replicas: 3,
-      selector: {
-        matchLabels: {
+exports.createResources = () => [
+  {
+    type: "Deployment",
+    properties: () => ({
+      metadata: {
+        name: "myDeployment",
+        namespace: "myNamespace",
+        labels: {
           app: labelApp,
         },
       },
-      template: {
-        metadata: {
-          labels: {
+      spec: {
+        replicas: 3,
+        selector: {
+          matchLabels: {
             app: labelApp,
           },
         },
-        spec: {
-          containers: [
-            {
-              name: "nginx",
-              image: "nginx:1.14.2",
-              ports: [
-                {
-                  containerPort: 80,
-                },
-              ],
+        template: {
+          metadata: {
+            labels: {
+              app: labelApp,
             },
-          ],
+          },
+          spec: {
+            containers: [
+              {
+                name: "nginx",
+                image: "nginx:1.14.2",
+                ports: [
+                  {
+                    containerPort: 80,
+                  },
+                ],
+              },
+            ],
+          },
         },
       },
-    },
-  }),
-});
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [web server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/web-server.js#L56)
-- [rest server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/rest-server.js#L111)
+- [web server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/resources.js#L48)
 
 ## Dependencies
 

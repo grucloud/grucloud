@@ -1,26 +1,25 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { first, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, first, get, identity, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const inferName = () => pipe([() => "default"]);
+const inferName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamUsageReportSubscription = () => ({
+export const AppStreamUsageReportSubscription = () => ({
   type: "UsageReportSubscription",
   package: "appstream",
   client: "AppStream",
@@ -31,11 +30,11 @@ exports.AppStreamUsageReportSubscription = () => ({
   omitProperties: [],
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUsageReportSubscriptions-property
   getById: {
     method: "describeUsageReportSubscriptions",
-    decorate: ({ live }) => pipe([get("UsageReportSubscriptions"), first]),
+    decorate: ({ live }) => pipe(get("UsageReportSubscriptions"), first),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUsageReportSubscriptions-property
   getList: {
@@ -46,12 +45,12 @@ exports.AppStreamUsageReportSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createUsageReportSubscription-property
   create: {
     method: "createUsageReportSubscription",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateUsageReportSubscription-property
   update: {
     method: "createUsageReportSubscription",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteUsageReportSubscription-property
   destroy: {
@@ -65,5 +64,5 @@ exports.AppStreamUsageReportSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

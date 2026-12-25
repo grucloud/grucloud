@@ -6,23 +6,25 @@ title: Service Iam Member
 Provides a [Cloud Run Service Iam Member](https://console.cloud.google.com/run):
 
 ```js
-provider.run.makeServiceIamMember({
-  properties: ({ config }) => ({
-    location: config.region,
-    policy: {
-      version: 1,
-      bindings: [
-        {
-          role: "roles/run.invoker",
-          members: ["allUsers"],
-        },
-      ],
-    },
-  }),
-  dependencies: ({}) => ({
-    service: "starhackit-server",
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ServiceIamMember",
+    group: "run",
+    properties: ({ config }) => ({
+      location: config.region,
+      policy: {
+        version: 1,
+        bindings: [
+          {
+            role: "roles/run.invoker",
+            members: ["allUsers"],
+          },
+        ],
+      },
+    }),
+    dependencies: () => ({ service: "starhackit-server" }),
+  },
+];
 ```
 
 ### Examples

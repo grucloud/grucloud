@@ -1,35 +1,32 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
+import assert from "node:assert";
+import {
+  all,
   and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  isIn,
-  first,
-  pluck,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = require("rubico/x");
+  isEmpty,
+  isIn,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 // const {
 //   Tagger,
@@ -44,48 +41,48 @@ const { replaceWithName } = require("@grucloud/core/Common");
 //     }),
 //   ]);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ name }) => {
     assert(name);
   }),
-  pick(["name"]),
-]);
+  pick(["name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html
-exports.CodeCatalystSpace = () => ({
+export const CodeCatalystSpace = () => ({
   type: "Space",
   package: "codecatalyst",
   client: "CodeCatalyst",
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html#getSpace-property
   getById: {
@@ -97,7 +94,7 @@ exports.CodeCatalystSpace = () => ({
   getList: {
     method: "listSpaces",
     getParam: "items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // TODO no create and destroy API yet
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html#createSpace-property
@@ -132,12 +129,5 @@ exports.CodeCatalystSpace = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe([
-      () => otherProps,
-      defaultsDeep({
-        // TODO
-        // Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+  }) => pipe(() => otherProps)(),
 });

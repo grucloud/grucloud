@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { KeyspacesKeyspace } = require("./KeyspacesKeyspace");
-const { KeyspacesTable } = require("./KeyspacesTable");
+import { KeyspacesKeyspace } from "./KeyspacesKeyspace.js";
+import { KeyspacesTable } from "./KeyspacesTable.js";
 
 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html
 const GROUP = "Keyspaces";
@@ -14,20 +13,20 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     KeyspacesKeyspace({}),
     KeyspacesTable({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

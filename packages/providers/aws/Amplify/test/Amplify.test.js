@@ -1,51 +1,62 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Amplify", async function () {
-  it("App", () =>
-    pipe([
+describe("Amplify", function () {
+  it(
+    "App",
+    pipe(
       () => ({
         groupType: "Amplify::App",
         livesNotFound: ({ config }) => [{ appId: "d123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("BackendEnvironment", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "BackendEnvironment",
+    pipe(
       () => ({
         groupType: "Amplify::BackendEnvironment",
         livesNotFound: ({ config }) => [
           { appId: "d123", environmentName: "e123" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Branch", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Branch",
+    pipe(
       () => ({
         groupType: "Amplify::Branch",
         livesNotFound: ({ config }) => [{ appId: "d123", branchName: "e123" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DomainAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DomainAssociation",
+    pipe(
       () => ({
         groupType: "Amplify::DomainAssociation",
         livesNotFound: ({ config }) => [
           { appId: "d123", domainName: "pets.com" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Webhook", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Webhook",
+    pipe(
       () => ({
         groupType: "Amplify::Webhook",
         livesNotFound: ({ config }) => [{ webhookId: "11111111111111111111" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

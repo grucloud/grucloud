@@ -1,33 +1,40 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Aps", async function () {
-  it("AlertManagerDefinition", () =>
-    pipe([
+describe("Aps", function () {
+  it(
+    "AlertManagerDefinition",
+    pipe(
       () => ({
         groupType: "Aps::AlertManagerDefinition",
         livesNotFound: ({ config }) => [{ workspaceId: "idonotexist" }],
       }),
-      awsResourceTest,
-    ])());
-  it("RuleGroupsNamespace", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RuleGroupsNamespace",
+    pipe(
       () => ({
         groupType: "Aps::RuleGroupsNamespace",
         livesNotFound: ({ config }) => [
           { name: "123", workspaceId: "idonotexist" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Workspace", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Workspace",
+    pipe(
       () => ({
         groupType: "Aps::Workspace",
         livesNotFound: ({ config }) => [{ workspaceId: "idonotexist" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

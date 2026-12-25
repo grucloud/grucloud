@@ -1,179 +1,103 @@
-const assert = require("assert");
-const { pipe, map, tap, filter, not, tryCatch, get } = require("rubico");
-const { callProp, isEmpty, groupBy, values } = require("rubico/x");
-const logger = require("./logger")({ prefix: "GraphTarget" });
-const { tos } = require("./tos");
-
-const {
-  formatNodeName,
+import assert from "assert";
+import {
+  all,
+  callProp,
+  filterOut,
+  flatMap,
+  get,
+  groupBy,
+  isIn,
+  map,
+  or,
+  pipe,
+  tap,
+} from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+import {
+  buildGraph,
+  buildProviderFrame,
   formatNamespace,
-  buildSubGraphClusterNamespace,
-  buildSubGraphClusterProvider,
-  buildGraphRootLabel,
-} = require("./GraphCommon");
+  formatNodeName,
+} from "./GraphCommon.js";
+const logger = createLogger({ prefix: "GraphTarget" });
 
-const buildNode =
-  ({ cluster }) =>
+const idOf = ({ type, name }) => `${type}::${name}`;
+
+const buildBox = all({
+  id: idOf,
+  type: ({ group, type }) => `${group}::${type}`,
+  name: pipe(get("name"), formatNodeName),
+});
+
+const buildNamespaceFrame = ([namespace, resources]) => ({
+  title: formatNamespace(namespace),
+  boxes: resources.map(buildBox),
+});
+
+const buildArrow = (resource) => (dependency) => ({
+  from: idOf(resource),
+  to: idOf(dependency),
+});
+
+const matchesAny = (list) =>
+  or(
+    pipe(get("group"), isIn(list)),
+    pipe(get("type"), isIn(list)),
+    pipe(get("groupType"), isIn(list))
+  );
+
+const excludeResources = (list = []) => filterOut(matchesAny(list));
+
+const buildFrameTarget = ({ typesExclude }) =>
+  pipe(
+    all({
+      providerName: get("name"),
+      frames: pipe(
+        callProp("getTargetResources"),
+        excludeResources(typesExclude),
+        groupBy("namespace"),
+        Array.from,
+        map(buildNamespaceFrame)
+      ),
+    }),
+    buildProviderFrame
+  );
+
+const buildResourceArrows =
+  ({ typesExclude }) =>
   (resource) =>
-    `"${resource.type}::${resource.name}" [label=<
-  <table color='${cluster.node.color}' border="0">
-     <tr><td align="text"><FONT color='${
-       cluster.node.type.fontColor
-     }' POINT-SIZE="${cluster.node.type.pointSize}"><B>${resource.group}::${
-      resource.type
-    }</B></FONT><br align="left" /></td></tr>
-     <tr><td align="text"><FONT color='${
-       cluster.node.name.fontColor
-     }' POINT-SIZE="${cluster.node.name.pointSize}">${formatNodeName({
-      name: resource.name,
-    })}</FONT><br align="left" /></td></tr>
-  </table>>];\n`;
-
-const buildNodes = ({ options }) =>
-  pipe([
-    tap((resources) => {
-      assert(true);
-    }),
-    map(buildNode(options)),
-    callProp("join", "\n"),
-    tap((nodes) => {
-      assert(true);
-    }),
-  ]);
-
-const buildEdge =
-  ({ options: { edge }, resource }) =>
-  (dependency) =>
-    `"${resource.type}::${resource.name}" -> "${dependency.type}::${dependency.name}" [color="${edge.color}"];\n`;
-
-const buildNamespaceGraph = ({ options, providerName, namespace, resources }) =>
-  pipe([
-    tap(() => {
-      assert(true);
-    }),
-    () => resources,
-    buildNodes({ options, namespace }),
-    buildSubGraphClusterNamespace({ namespace, providerName, options }),
-    tap((xxx) => {
-      assert(true);
-    }),
-  ])();
-
-const buildSubGraphTargetNode = ({ providerName, resources, options }) =>
-  pipe([
-    tap((xxx) => {
-      logger.debug(`buildSubGraphTargetNode`);
-    }),
-    () => resources,
-    groupBy("namespace"),
-    tap((xxx) => {
-      assert(true);
-    }),
-    map.entries(([namespace, resources]) => [
-      namespace,
-      buildNamespaceGraph({
-        providerName,
-        options,
-        namespace: formatNamespace(namespace),
-        resources,
+    pipe(
+      resource,
+      callProp("getDependencyList"),
+      tap((deps) => {
+        assert(Array.isArray(deps));
       }),
-    ]),
-    values,
-    tap((xxx) => {
-      assert(true);
-    }),
-    callProp("join", "\n"),
-    buildSubGraphClusterProvider({ options, providerName }),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+      excludeResources(typesExclude),
+      map(buildArrow(resource))
+    );
 
-const buildSubGraphTargetNodeAssociation = ({ resources, options }) =>
-  pipe([
-    tap(() => {
-      logger.debug(`buildSubGraphTargetNodeAssociation `);
-      assert(Array.isArray(resources));
-    }),
-    () => resources,
-    map((resource) =>
-      pipe([
-        resource.getDependencyList,
-        tap((deps) => {
-          assert(Array.isArray(deps));
-        }),
-        map(buildEdge({ options, resource })),
-        callProp("join", "\n"),
-      ])()
-    ),
-    filter(not(isEmpty)),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+const buildArrowsTarget = ({ typesExclude }) =>
+  pipe(
+    callProp("getTargetResources"),
+    excludeResources(typesExclude),
+    flatMap(buildResourceArrows({ typesExclude }))
+  );
 
-const buildGraphTargetNodes = ({ providers, options }) =>
-  pipe([
-    () => providers,
-    map(
-      tryCatch(
-        (provider) =>
-          buildSubGraphTargetNode({
-            providerName: provider.name,
-            resources: provider.getTargetResources(),
-            options,
-          }),
-        (error, provider) => {
-          return { error, provider: provider.toString() };
-        }
-      )
-    ),
-    tap.if(get("error"), (error) => {
-      throw error;
-    }),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
-
-const buildGraphTargetAssociation = ({ providers, options }) =>
-  pipe([
-    () => providers,
-    map(
-      tryCatch(
-        (provider) =>
-          buildSubGraphTargetNodeAssociation({
-            providerName: provider.name,
-            resources: provider.getTargetResources(),
-            options,
-          }),
-        (error, provider) => {
-          console.error(error);
-          return { error, provider: provider.toString() };
-        }
-      )
-    ),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
-
-exports.buildGraphTarget = ({ providers, options }) =>
-  pipe([
+export const buildGraphTarget = ({ providers, options }) =>
+  pipe(
     tap(() => {
       assert(providers);
       logger.info(`buildGraphTarget ${tos(options)}`);
     }),
-    () => `digraph graphname {
-  ${buildGraphRootLabel({ options })}
-  ${buildGraphTargetNodes({ providers, options })}
-
-${buildGraphTargetAssociation({ providers, options })}
-}`,
-    tap((result) => {
-      logger.info(`buildGraphTarget done`);
+    () => providers,
+    all({
+      options: () => options,
+      frames: map(buildFrameTarget(options)),
+      arrows: flatMap(buildArrowsTarget(options)),
     }),
-  ])();
+    buildGraph,
+    tap(() => {
+      logger.info(`buildGraphTarget done`);
+    })
+  )();

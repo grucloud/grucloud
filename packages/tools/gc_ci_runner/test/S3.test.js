@@ -1,65 +1,57 @@
 import assert from "assert";
 import { describe, it } from "node:test";
 import Stream from "node:stream";
-import rubico from "rubico";
-const { pipe, tap, tryCatch } = rubico;
+import { pipe, tap } from "riocuru";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
+const send = (s3Client) => (cmd) => s3Client.send(cmd);
+const S3_BUCKET = process.env.S3_BUCKET;
+const stream = new Stream.PassThrough();
+
 describe("S3", () => {
-  const S3_BUCKET = process.env.S3_BUCKET;
   assert(S3_BUCKET);
 
-  let stream = new Stream.PassThrough();
-
-  it("list s3 bucket", () =>
-    pipe([
+  it(
+    "list s3 bucket",
+    pipe(
       () => ({}),
       createS3Client(process.env),
       (s3Client) =>
-        pipe([
+        pipe(
           () =>
             new ListObjectsV2Command({
               Bucket: S3_BUCKET,
               MaxKeys: 1,
             }),
-          (cmd) => s3Client.send(cmd),
-          tap((params) => {
-            assert(true);
-          }),
-        ])(),
-    ])());
+          send(s3Client)
+        )()
+    )
+  );
 
-  it("stream to s3 bucket", () =>
-    tryCatch(
-      pipe([
-        () => ({}),
-        createS3Client(process.env),
-        (s3Client) =>
-          pipe([
-            () => ({
-              s3Client,
-              stream,
-              S3_BUCKET,
-              S3_BUCKET_KEY: "test/stream-to-S3-test.txt",
-            }),
-            createUploadStream,
-            (uploadStream) =>
-              pipe([
-                tap((params) => {
-                  assert(true);
-                  stream.write("toto");
-                  stream.end("toto");
-                }),
-                () => uploadStream.done(),
-              ])(),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
-      ]),
-      (error) => {
-        throw error;
-      }
-    )());
+  it(
+    "stream to s3 bucket",
+    pipe(
+      () => ({}),
+      createS3Client(process.env),
+      (s3Client) =>
+        pipe(
+          () => ({
+            s3Client,
+            stream,
+            S3_BUCKET,
+            S3_BUCKET_KEY: "test/stream-to-S3-test.txt",
+          }),
+          createUploadStream,
+          (uploadStream) =>
+            pipe(
+              tap((params) => {
+                stream.write("toto");
+                stream.end("toto");
+              }),
+              () => uploadStream.done()
+            )()
+        )()
+    )
+  );
 });

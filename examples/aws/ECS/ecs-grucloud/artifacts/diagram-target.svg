@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1392.73" height="1299.01" viewBox="-40 -72 1392.73 1299.01" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1392.73" height="1299.01" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="546.95" y="-40" font-size="22" font-weight="bold" fill="#383838">Project ecs-grucloud</text>
+<text x="597.69" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1360.73" height="1211.01" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="1199.01" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1344.73" height="1163.01" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="1159.01" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>EgressOnlyInternetGateway::egress-only-ig -&gt; Vpc::vpc</title>
+<path d="M949.6,428.75L949.6,428.75C968.77,428.75 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::console-demo -&gt; Subnet::vpc::subnet-public1-us-east-1a</title>
+<path d="M527.67,89L601.46,89C630.94,89 630.94,204.75 660.42,204.75L678.63,204.75" fill="none" stroke="#707070"></path>
+<polygon points="688.63,204.75 678.63,201.25 678.63,208.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::console-demo -&gt; KeyPair::kp-console-demo</title>
+<path d="M527.67,89L601.46,89C630.94,89 630.94,126 660.42,126L726.66,126" fill="none" stroke="#707070"></path>
+<polygon points="736.66,126 726.66,122.5 726.66,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::console-demo -&gt; InstanceProfile::role-ec2-s3</title>
+<path d="M527.67,89L601.46,89C630.94,89 630.94,52 660.42,52L710.66,52" fill="none" stroke="#707070"></path>
+<polygon points="720.66,52 710.66,48.5 710.66,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::console-demo -&gt; SecurityGroup::sg::vpc::launch-wizard-2</title>
+<path d="M527.67,89L601.46,89C630.94,89 630.94,502.75 660.42,502.75L701.76,502.75" fill="none" stroke="#707070"></path>
+<polygon points="711.76,502.75 701.76,499.25 701.76,506.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::igw::vpc -&gt; Vpc::vpc</title>
+<path d="M601.46,163L601.46,163C635.94,163 635.94,242.75 670.42,242.75L949.6,242.75C968.77,242.75 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::igw::vpc -&gt; InternetGateway::igw</title>
+<path d="M601.46,163L601.46,163C630.94,163 630.94,280.75 660.42,280.75L704.88,280.75" fill="none" stroke="#707070"></path>
+<polygon points="714.88,280.75 704.88,277.25 704.88,284.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-private::console-demo::0.0.0.0/0 -&gt; Instance::console-demo</title>
+<path d="M261.42,459.67L261.42,459.67C287.31,459.67 287.31,89 313.2,89L386.99,89" fill="none" stroke="#707070"></path>
+<polygon points="396.99,89 386.99,85.5 386.99,92.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-private::console-demo::0.0.0.0/0 -&gt; RouteTable::vpc::rtb-private</title>
+<path d="M261.42,459.67L261.42,459.67C292.31,459.67 292.31,645 323.2,645L601.46,645C630.94,645 630.94,579.54 660.42,579.54L723.56,579.54" fill="none" stroke="#707070"></path>
+<polygon points="733.56,579.54 723.56,576.04 723.56,583.04" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-public::eogw::::/0 -&gt; EgressOnlyInternetGateway::egress-only-ig</title>
+<path d="M563.26,385L601.46,385C630.94,385 630.94,428.75 660.42,428.75L660.42,428.75" fill="none" stroke="#707070"></path>
+<polygon points="670.42,428.75 660.42,425.25 660.42,432.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-public::eogw::::/0 -&gt; RouteTable::vpc::rtb-public</title>
+<path d="M563.26,385L601.46,385C630.94,385 630.94,354.75 660.42,354.75L723.56,354.75" fill="none" stroke="#707070"></path>
+<polygon points="733.56,354.75 723.56,351.25 723.56,358.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-public::igw::0.0.0.0/0 -&gt; InternetGateway::igw</title>
+<path d="M576.15,311L601.46,311C630.94,311 630.94,280.75 660.42,280.75L704.88,280.75" fill="none" stroke="#707070"></path>
+<polygon points="714.88,280.75 704.88,277.25 704.88,284.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc::rtb-public::igw::0.0.0.0/0 -&gt; RouteTable::vpc::rtb-public</title>
+<path d="M576.15,311L601.46,311C630.94,311 630.94,354.75 660.42,354.75L723.56,354.75" fill="none" stroke="#707070"></path>
+<polygon points="733.56,354.75 723.56,351.25 723.56,358.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::vpc::rtb-private -&gt; Vpc::vpc</title>
+<path d="M886.46,579.54L949.6,579.54C968.77,579.54 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::vpc::rtb-public -&gt; Vpc::vpc</title>
+<path d="M886.46,354.75L949.6,354.75C968.77,354.75 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc::rtb-private::vpc::subnet-private1-us-east-1a -&gt; RouteTable::vpc::rtb-private</title>
+<path d="M585.92,757L601.46,757C630.94,757 630.94,579.54 660.42,579.54L723.56,579.54" fill="none" stroke="#707070"></path>
+<polygon points="733.56,579.54 723.56,576.04 723.56,583.04" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc::rtb-private::vpc::subnet-private1-us-east-1a -&gt; Subnet::vpc::subnet-private1-us-east-1a</title>
+<path d="M585.92,757L601.46,757C630.94,757 630.94,727.54 660.42,727.54L675.52,727.54" fill="none" stroke="#707070"></path>
+<polygon points="685.52,727.54 675.52,724.04 675.52,731.04" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc::rtb-public::vpc::subnet-public1-us-east-1a -&gt; RouteTable::vpc::rtb-public</title>
+<path d="M585.03,237L601.46,237C630.94,237 630.94,354.75 660.42,354.75L723.56,354.75" fill="none" stroke="#707070"></path>
+<polygon points="733.56,354.75 723.56,351.25 723.56,358.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc::rtb-public::vpc::subnet-public1-us-east-1a -&gt; Subnet::vpc::subnet-public1-us-east-1a</title>
+<path d="M585.03,237L601.46,237C630.94,237 630.94,204.75 660.42,204.75L678.63,204.75" fill="none" stroke="#707070"></path>
+<polygon points="688.63,204.75 678.63,201.25 678.63,208.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::vpc::default -&gt; Vpc::vpc</title>
+<path d="M898.46,653.54L949.6,653.54C968.77,653.54 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::vpc::launch-wizard-2 -&gt; Vpc::vpc</title>
+<path d="M908.26,502.75L949.6,502.75C968.77,502.75 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-0-65535 -&gt; SecurityGroup::sg::vpc::launch-wizard-2</title>
+<path d="M596.58,683L601.46,683C630.94,683 630.94,502.75 660.42,502.75L701.76,502.75" fill="none" stroke="#707070"></path>
+<polygon points="711.76,502.75 701.76,499.25 701.76,506.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-0-65535 -&gt; SecurityGroup::sg::vpc::default</title>
+<path d="M596.58,683L601.46,683C630.94,683 630.94,653.54 660.42,653.54L711.55,653.54" fill="none" stroke="#707070"></path>
+<polygon points="721.55,653.54 711.55,650.04 711.55,657.04" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-22 -&gt; SecurityGroup::sg::vpc::launch-wizard-2</title>
+<path d="M596.58,459L601.46,459C630.94,459 630.94,502.75 660.42,502.75L701.76,502.75" fill="none" stroke="#707070"></path>
+<polygon points="711.76,502.75 701.76,499.25 701.76,506.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::vpc::launch-wizard-2</title>
+<path d="M596.58,533L601.46,533C630.94,533 630.94,502.75 660.42,502.75L701.76,502.75" fill="none" stroke="#707070"></path>
+<polygon points="711.76,502.75 701.76,499.25 701.76,506.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::vpc::launch-wizard-2</title>
+<path d="M596.58,607L601.46,607C630.94,607 630.94,502.75 660.42,502.75L701.76,502.75" fill="none" stroke="#707070"></path>
+<polygon points="711.76,502.75 701.76,499.25 701.76,506.25" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc::subnet-private1-us-east-1a -&gt; Vpc::vpc</title>
+<path d="M934.5,727.54L949.6,727.54C968.77,727.54 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc::subnet-public1-us-east-1a -&gt; Vpc::vpc</title>
+<path d="M931.38,204.75L949.6,204.75C968.77,204.75 968.77,437.46 987.95,437.46L1097.78,437.46" fill="none" stroke="#707070"></path>
+<polygon points="1107.78,437.46 1097.78,433.96 1097.78,440.96" fill="#707070"></polygon></g>
+<g class="arrow"><title>TaskDefinition::grucloud-cli -&gt; Role::ecsTaskS3</title>
+<path d="M219.61,942.01L261.42,942.01C287.31,942.01 287.31,979.01 313.2,979.01L400.76,979.01" fill="none" stroke="#707070"></path>
+<polygon points="410.76,979.01 400.76,975.51 400.76,982.51" fill="#707070"></polygon></g>
+<g class="arrow"><title>TaskDefinition::grucloud-cli -&gt; Role::ecsTaskExecutionRole</title>
+<path d="M219.61,942.01L261.42,942.01C287.31,942.01 287.31,905.01 313.2,905.01L358.97,905.01" fill="none" stroke="#707070"></path>
+<polygon points="368.97,905.01 358.97,901.51 358.97,908.51" fill="#707070"></polygon></g>
+<g class="arrow"><title>InstanceProfile::role-ec2-s3 -&gt; Role::role-ec2-s3</title>
+<path d="M899.35,52L949.6,52L987.95,52L1093.33,52" fill="none" stroke="#707070"></path>
+<polygon points="1103.33,52 1093.33,48.5 1093.33,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::grucloud-role-v9orp2hp -&gt; Policy::AWSLambdaBasicExecutionRole-40e7ded5-bfa1-4f57-977c-7988b9f40514</title>
+<path d="M904.7,831L949.6,831L987.95,831L987.95,831" fill="none" stroke="#707070"></path>
+<polygon points="997.95,831 987.95,827.5 987.95,834.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::role-grucloud -&gt; OpenIDConnectProvider::oidp::demo.grucloud.com</title>
+<path d="M189.39,1053.01L261.42,1053.01L313.2,1053.01L327.43,1053.01" fill="none" stroke="#707070"></path>
+<polygon points="337.43,1053.01 327.43,1049.51 327.43,1056.51" fill="#707070"></polygon></g>
+<g class="arrow"><title>Function::grucloud -&gt; Role::grucloud-role-v9orp2hp</title>
+<path d="M544.11,831L601.46,831L660.42,831L705.31,831" fill="none" stroke="#707070"></path>
+<polygon points="715.31,831 705.31,827.5 705.31,834.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Function::grucloud -&gt; Subnet::vpc::subnet-private1-us-east-1a</title>
+<path d="M544.11,831L601.46,831C630.94,831 630.94,727.54 660.42,727.54L675.52,727.54" fill="none" stroke="#707070"></path>
+<polygon points="685.52,727.54 675.52,724.04 675.52,731.04" fill="#707070"></polygon></g>
+<g class="arrow"><title>Function::grucloud -&gt; SecurityGroup::sg::vpc::default</title>
+<path d="M544.11,831L601.46,831C630.94,831 630.94,653.54 660.42,653.54L711.55,653.54" fill="none" stroke="#707070"></path>
+<polygon points="721.55,653.54 711.55,650.04 711.55,657.04" fill="#707070"></polygon></g>
+<g class="box"><title>EgressOnlyInternetGateway::egress-only-ig</title>
+<rect x="670.42" y="400.75" width="279.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="682.42" y="422.75" font-size="16" font-weight="bold" fill="#707070">EC2::EgressOnlyInternetGateway</text>
+<text x="682.42" y="444.75" font-size="16" font-weight="normal" fill="#383838">egress-only-ig</text></g>
+<g class="box"><title>Instance::console-demo</title>
+<rect x="396.99" y="61" width="130.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="408.99" y="83" font-size="16" font-weight="bold" fill="#707070">EC2::Instance</text>
+<text x="408.99" y="105" font-size="16" font-weight="normal" fill="#383838">console-demo</text></g>
+<g class="box"><title>InternetGateway::igw</title>
+<rect x="714.88" y="252.75" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.88" y="274.75" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="726.88" y="296.75" font-size="16" font-weight="normal" fill="#383838">igw</text></g>
+<g class="box"><title>InternetGatewayAttachment::ig-attach::igw::vpc</title>
+<rect x="323.2" y="135" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="335.2" y="157" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="335.2" y="179" font-size="16" font-weight="normal" fill="#383838">ig-attach::igw::vpc</text></g>
+<g class="box"><title>KeyPair::kp-console-demo</title>
+<rect x="736.66" y="98" width="146.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="748.66" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::KeyPair</text>
+<text x="748.66" y="142" font-size="16" font-weight="normal" fill="#383838">kp-console-demo</text></g>
+<g class="box"><title>Route::vpc::rtb-private::console-demo::0.0.0.0/0</title>
+<rect x="0" y="431.67" width="261.42" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="453.67" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="12" y="475.67" font-size="16" font-weight="normal" fill="#383838">vpc::rtb-private::console-demo::...</text></g>
+<g class="box"><title>Route::vpc::rtb-public::eogw::::/0</title>
+<rect x="361.4" y="357" width="201.86" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="373.4" y="379" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="373.4" y="401" font-size="16" font-weight="normal" fill="#383838">vpc::rtb-public::eogw::::/0</text></g>
+<g class="box"><title>Route::vpc::rtb-public::igw::0.0.0.0/0</title>
+<rect x="348.51" y="283" width="227.65" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="360.51" y="305" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="360.51" y="327" font-size="16" font-weight="normal" fill="#383838">vpc::rtb-public::igw::0.0.0.0/0</text></g>
+<g class="box"><title>RouteTable::vpc::rtb-private</title>
+<rect x="733.56" y="551.54" width="152.9" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="745.56" y="573.54" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="745.56" y="595.54" font-size="16" font-weight="normal" fill="#383838">vpc::rtb-private</text></g>
+<g class="box"><title>RouteTable::vpc::rtb-public</title>
+<rect x="733.56" y="326.75" width="152.9" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="745.56" y="348.75" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="745.56" y="370.75" font-size="16" font-weight="normal" fill="#383838">vpc::rtb-public</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::vpc::rtb-private::vpc::subnet-private1-us-east-1a</title>
+<rect x="338.74" y="729" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="350.74" y="751" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="350.74" y="773" font-size="16" font-weight="normal" fill="#383838">rt-assoc::vpc::rtb-private::vpc:...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::vpc::rtb-public::vpc::subnet-public1-us-east-1a</title>
+<rect x="339.63" y="209" width="245.41" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="351.63" y="231" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="351.63" y="253" font-size="16" font-weight="normal" fill="#383838">rt-assoc::vpc::rtb-public::vpc::...</text></g>
+<g class="box"><title>SecurityGroup::sg::vpc::default</title>
+<rect x="721.55" y="625.54" width="176.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="733.55" y="647.54" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="733.55" y="669.54" font-size="16" font-weight="normal" fill="#383838">sg::vpc::default</text></g>
+<g class="box"><title>SecurityGroup::sg::vpc::launch-wizard-2</title>
+<rect x="711.76" y="474.75" width="196.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="723.76" y="496.75" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="723.76" y="518.75" font-size="16" font-weight="normal" fill="#383838">sg::vpc::launch-wizard-2</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-0-65535</title>
+<rect x="328.08" y="655" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.08" y="677" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="340.08" y="699" font-size="16" font-weight="normal" fill="#383838">sg::vpc::launch-wizard-2-rule-in...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-22</title>
+<rect x="328.08" y="431" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.08" y="453" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="340.08" y="475" font-size="16" font-weight="normal" fill="#383838">sg::vpc::launch-wizard-2-rule-in...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-443</title>
+<rect x="328.08" y="505" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.08" y="527" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="340.08" y="549" font-size="16" font-weight="normal" fill="#383838">sg::vpc::launch-wizard-2-rule-in...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc::launch-wizard-2-rule-ingress-tcp-80</title>
+<rect x="328.08" y="579" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.08" y="601" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="340.08" y="623" font-size="16" font-weight="normal" fill="#383838">sg::vpc::launch-wizard-2-rule-in...</text></g>
+<g class="box"><title>Subnet::vpc::subnet-private1-us-east-1a</title>
+<rect x="685.52" y="699.54" width="248.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="697.52" y="721.54" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="697.52" y="743.54" font-size="16" font-weight="normal" fill="#383838">vpc::subnet-private1-us-east-1a</text></g>
+<g class="box"><title>Subnet::vpc::subnet-public1-us-east-1a</title>
+<rect x="688.63" y="176.75" width="242.75" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="700.63" y="198.75" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="700.63" y="220.75" font-size="16" font-weight="normal" fill="#383838">vpc::subnet-public1-us-east-1a</text></g>
+<g class="box"><title>Vpc::vpc</title>
+<rect x="1107.78" y="409.46" width="95.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1119.78" y="431.46" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1119.78" y="453.46" font-size="16" font-weight="normal" fill="#383838">vpc</text></g>
+<g class="box"><title>Cluster::cluster-console-demo</title>
+<rect x="42.25" y="505.67" width="176.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="54.25" y="527.67" font-size="16" font-weight="bold" fill="#707070">ECS::Cluster</text>
+<text x="54.25" y="549.67" font-size="16" font-weight="normal" fill="#383838">cluster-console-demo</text></g>
+<g class="box"><title>TaskDefinition::grucloud-cli</title>
+<rect x="41.82" y="914.01" width="177.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="53.82" y="936.01" font-size="16" font-weight="bold" fill="#707070">ECS::TaskDefinition</text>
+<text x="53.82" y="958.01" font-size="16" font-weight="normal" fill="#383838">grucloud-cli</text></g>
+<g class="box"><title>InstanceProfile::role-ec2-s3</title>
+<rect x="720.66" y="24" width="178.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="732.66" y="46" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="732.66" y="68" font-size="16" font-weight="normal" fill="#383838">role-ec2-s3</text></g>
+<g class="box"><title>OpenIDConnectProvider::oidp::demo.grucloud.com</title>
+<rect x="337.43" y="1025.01" width="249.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="349.43" y="1047.01" font-size="16" font-weight="bold" fill="#707070">IAM::OpenIDConnectProvider</text>
+<text x="349.43" y="1069.01" font-size="16" font-weight="normal" fill="#383838">oidp::demo.grucloud.com</text></g>
+<g class="box"><title>Policy::AWSLambdaBasicExecutionRole-40e7ded5-bfa1-4f57-977c-7988b9f40514</title>
+<rect x="997.95" y="803" width="314.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1009.95" y="825" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="1009.95" y="847" font-size="16" font-weight="normal" fill="#383838">AWSLambdaBasicExecutionRole-40e7...</text></g>
+<g class="box"><title>Role::ecsTaskExecutionRole</title>
+<rect x="368.97" y="877.01" width="186.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="380.97" y="899.01" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="380.97" y="921.01" font-size="16" font-weight="normal" fill="#383838">ecsTaskExecutionRole</text></g>
+<g class="box"><title>Role::ecsTaskS3</title>
+<rect x="410.76" y="951.01" width="103.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="422.76" y="973.01" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="422.76" y="995.01" font-size="16" font-weight="normal" fill="#383838">ecsTaskS3</text></g>
+<g class="box"><title>Role::grucloud-role-v9orp2hp</title>
+<rect x="715.31" y="803" width="189.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="727.31" y="825" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="727.31" y="847" font-size="16" font-weight="normal" fill="#383838">grucloud-role-v9orp2hp</text></g>
+<g class="box"><title>Role::role-ec2-s3</title>
+<rect x="1103.33" y="24" width="104.02" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1115.33" y="46" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="1115.33" y="68" font-size="16" font-weight="normal" fill="#383838">role-ec2-s3</text></g>
+<g class="box"><title>Role::role-grucloud</title>
+<rect x="72.03" y="1025.01" width="117.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="84.03" y="1047.01" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="84.03" y="1069.01" font-size="16" font-weight="normal" fill="#383838">role-grucloud</text></g>
+<g class="box"><title>Function::grucloud</title>
+<rect x="380.55" y="803" width="163.55" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="392.55" y="825" font-size="16" font-weight="bold" fill="#707070">Lambda::Function</text>
+<text x="392.55" y="847" font-size="16" font-weight="normal" fill="#383838">grucloud</text></g>
+<g class="box"><title>Bucket::grucloud-console-demo</title>
+<rect x="35.13" y="1099.01" width="191.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="47.13" y="1121.01" font-size="16" font-weight="bold" fill="#707070">S3::Bucket</text>
+<text x="47.13" y="1143.01" font-size="16" font-weight="normal" fill="#383838">grucloud-console-demo</text></g></svg>

@@ -5,7 +5,6 @@ node_modules/
 coverage
 *.log
 .vscode/
-.mocharc.json
 .travis.yml
 .circleci
 .github
@@ -13,5 +12,4 @@ coverage
 *.dot
 *.svg
 azure-rest-api-specs
-mochawesome-report
 az-spec-api-gen/

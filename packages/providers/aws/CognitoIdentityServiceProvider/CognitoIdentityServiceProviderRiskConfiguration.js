@@ -1,39 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserPoolId }) => {
     assert(UserPoolId);
   }),
-  pick(["UserPoolId"]),
-]);
+  pick(["UserPoolId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
-exports.CognitoIdentityServiceProviderRiskConfiguration = () => ({
+export const CognitoIdentityServiceProviderRiskConfiguration = () => ({
   type: "RiskConfiguration",
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",
   inferName: ({ dependenciesSpec: { userPool } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(userPool);
       }),
-      () => userPool,
-    ]),
+      () => userPool
+    ),
   findName:
     ({ lives, config }) =>
     ({ UserPoolId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(UserPoolId);
         }),
@@ -46,15 +45,15 @@ exports.CognitoIdentityServiceProviderRiskConfiguration = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("UserPoolId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["UserPoolId"],
   propertiesDefault: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -64,12 +63,12 @@ exports.CognitoIdentityServiceProviderRiskConfiguration = () => ({
       group: "CognitoIdentityServiceProvider",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("UserPoolId"),
           tap((UserPoolId) => {
             assert(UserPoolId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#describeRiskConfiguration-property
@@ -81,33 +80,33 @@ exports.CognitoIdentityServiceProviderRiskConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listRiskConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
-          pickKey: pipe([
-            ({ Id }) => ({ UserPoolId: Id }),
-            tap(({ UserPoolId }) => {
-              assert(UserPoolId);
-            }),
-          ]),
-          method: "describeRiskConfiguration",
-          getParam: "RiskConfiguration",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
+        pickKey: pipe(
+          ({ Id }) => ({ UserPoolId: Id }),
+          tap(({ UserPoolId }) => {
+            assert(UserPoolId);
+          })
+        ),
+        method: "describeRiskConfiguration",
+        getParam: "RiskConfiguration",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createRiskConfiguration-property
   create: {
     method: "setRiskConfiguration",
-    pickCreated: ({ payload }) => pipe([get("RiskConfiguration")]),
+    pickCreated: ({ payload }) => pipe(get("RiskConfiguration")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#updateRiskConfiguration-property
   update: {
     method: "setRiskConfiguration",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteRiskConfiguration-property
   destroy: {
@@ -121,5 +120,5 @@ exports.CognitoIdentityServiceProviderRiskConfiguration = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps)(),
 });

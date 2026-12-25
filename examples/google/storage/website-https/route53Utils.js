@@ -1,22 +1,22 @@
-const assert = require("assert");
-const shell = require("shelljs");
-const {
-  pipe,
-  get,
-  fork,
-  any,
-  tap,
-  switchCase,
-  eq,
-  assign,
+import assert from "node:assert";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import {
+  all,
   and,
-  not,
+  assign,
+  callProp,
+  eq,
   filter,
-  or,
-} = require("rubico");
-const { first, find, isEmpty, callProp } = require("rubico/x");
+  find,
+  get,
+  isEmpty,
+  not,
+  pipe,
+  tap,
+} from "riocuru";
 
-const buildChangeCreate = pipe([
+const buildChangeCreate = pipe(
   ({ bucketName, IPAddress, resourceRecord }) => ({
     Comment: "delete current, create new",
     Changes: filter(not(isEmpty))([
@@ -42,10 +42,10 @@ const buildChangeCreate = pipe([
   JSON.stringify,
   tap((command) => {
     assert(command);
-  }),
-]);
+  })
+);
 
-const buildChangeDelete = pipe([
+const buildChangeDelete = pipe(
   tap(({ resourceRecord }) => {
     //assert(resourceRecord);
   }),
@@ -62,107 +62,69 @@ const buildChangeDelete = pipe([
   JSON.stringify,
   tap((command) => {
     assert(command);
-  }),
-]);
+  })
+);
+
+const execute = promisify(execFile);
+
+const route53 = (args) =>
+  execute("aws", ["route53", ...args], { maxBuffer: 20 * 1024 * 1024 });
+
+const query = pipe(route53, get("stdout"), JSON.parse);
 
 const resourceRecordFind = ({ hostedZoneId, name, type }) =>
-  pipe([
-    () =>
-      `aws route53 list-resource-record-sets --hosted-zone-id ${hostedZoneId}`,
-    tap((command) => {
-      assert(command, name, type);
-    }),
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      //assert(result);
-    }),
-    JSON.parse,
-    tap((result) => {
-      assert(result);
-    }),
+  pipe(
+    ["list-resource-record-sets", "--hosted-zone-id", hostedZoneId],
+    query,
     get("ResourceRecordSets"),
-    find(and([eq(get("Name"), name), eq(get("Type"), type)])),
-    tap((result) => {
-      //assert(result);
-    }),
-  ])();
+    find(and(eq(get("Name"), name), eq(get("Type"), type)))
+  );
 
 const findHostedZoneId = ({ hostedZoneName }) =>
-  pipe([
-    tap((result) => {
-      assert(true);
-    }),
-    () => `aws route53 list-hosted-zones-by-name --dns-name ${hostedZoneName}`,
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      assert(result);
-    }),
-    JSON.parse,
-    tap((result) => {
-      assert(result);
-    }),
+  pipe(
+    ["list-hosted-zones-by-name", "--dns-name", hostedZoneName],
+    query,
     get("HostedZones[0].Id", ""),
-    callProp("replace", "/hostedzone/", ""),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    callProp("replace", "/hostedzone/", "")
+  );
 
 const awsRoute53ChangeResourceRecordSets = ({ hostedZoneId, changeBatch }) =>
-  pipe([
-    () =>
-      `aws route53 change-resource-record-sets --hosted-zone-id ${hostedZoneId} --change-batch '${changeBatch}'`,
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      //console.log(result);
-    }),
-    switchCase([
-      eq(get("code"), 0),
-      pipe([get("stdout"), (stdout) => {}]),
-      ({ stderr }) => {
-        throw Error(stderr);
-      },
-    ]),
-  ])();
+  route53([
+    "change-resource-record-sets",
+    "--hosted-zone-id",
+    hostedZoneId,
+    "--change-batch",
+    changeBatch,
+  ]);
 
-exports.dnsEntryAdd = ({ config, globalForwardingRule }) =>
-  pipe([
+export const dnsEntryAdd = ({ config, globalForwardingRule }) =>
+  pipe(
     tap((command) => {
       assert(true);
     }),
-    fork({
-      IPAddress: pipe([
+    all({
+      IPAddress: pipe(
         () => globalForwardingRule,
         get("IPAddress"),
         tap.if(isEmpty, () => {
           throw Error("cannot get load balancer IPAddress");
-        }),
-      ]),
-      hostedZoneId: pipe([
+        })
+      ),
+      hostedZoneId: pipe(
         () => findHostedZoneId(config),
         tap.if(isEmpty, () => {
           throw Error("cannot get hostedZoneId");
-        }),
-      ]),
+        })
+      ),
     }),
     assign({
-      resourceRecord: pipe([
-        ({ hostedZoneId }) =>
-          resourceRecordFind({
-            hostedZoneId,
-            type: "A",
-            name: `${config.bucketName}.`,
-          }),
-      ]),
+      resourceRecord: pipe(({ hostedZoneId }) =>
+        resourceRecordFind({
+          hostedZoneId,
+          type: "A",
+          name: `${config.bucketName}.`,
+        })
+      ),
     }),
     tap(({ IPAddress, hostedZoneId, resourceRecord }) =>
       awsRoute53ChangeResourceRecordSets({
@@ -173,31 +135,30 @@ exports.dnsEntryAdd = ({ config, globalForwardingRule }) =>
           resourceRecord,
         }),
       })
-    ),
-  ])();
+    )
+  )();
 
-exports.dnsEntryRemove = ({ config }) =>
-  pipe([
+export const dnsEntryRemove = ({ config }) =>
+  pipe(
     assign({
-      hostedZoneId: pipe([
+      hostedZoneId: pipe(
         () => findHostedZoneId(config),
         tap.if(isEmpty, () => {
           throw Error("cannot get hostedZoneId");
-        }),
-      ]),
+        })
+      ),
     }),
     assign({
-      resourceRecord: pipe([
-        ({ hostedZoneId }) =>
-          resourceRecordFind({
-            hostedZoneId,
-            type: "A",
-            name: `${config.bucketName}.`,
-          }),
-      ]),
+      resourceRecord: pipe(({ hostedZoneId }) =>
+        resourceRecordFind({
+          hostedZoneId,
+          type: "A",
+          name: `${config.bucketName}.`,
+        })
+      ),
     }),
     tap(({ hostedZoneId, resourceRecord }) =>
-      pipe([
+      pipe(
         () => resourceRecord,
         tap.if(not(isEmpty), () =>
           awsRoute53ChangeResourceRecordSets({
@@ -206,7 +167,7 @@ exports.dnsEntryRemove = ({ config }) =>
               resourceRecord,
             }),
           })
-        ),
-      ])
-    ),
-  ])({});
+        )
+      )
+    )
+  )({});

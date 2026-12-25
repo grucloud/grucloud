@@ -1,22 +1,7 @@
-const Axios = require("axios");
-const MockAdapter = require("axios-mock-adapter");
-const urljoin = require("url-join");
+import { ANY, mockConfig, timeout } from "./mockConfig.js";
 
-const { BASE_URL } = require("./config.common");
-
-const createAxios = ({ url }) => {
-  const axios = Axios.create({ baseURL: urljoin(BASE_URL, url) });
-  const mock = new MockAdapter(axios, { onNoMatch: "passthrough" });
-  mock
-    .onGet(/.*/)
-    .timeoutOnce()
-    .onPost(/.*/)
-    .timeoutOnce()
-    .onDelete(/.*/)
-    .timeoutOnce();
-  return axios;
-};
-
-module.exports = () => ({
-  createAxios,
-});
+export default mockConfig([
+  { method: "GET", id: ANY, once: true, answer: timeout },
+  { method: "POST", id: ANY, once: true, answer: timeout },
+  { method: "DELETE", id: ANY, once: true, answer: timeout },
+]);

@@ -1,0 +1,30 @@
+{
+  "name": "@grucloud/spinnies",
+  "version": "13.2.5",
+  "description": "Several spinners at once in the terminal",
+  "type": "module",
+  "main": "spinnies.js",
+  "files": [
+    "spinnies.js",
+    "render.js",
+    "keyboard.js",
+    "elapsed.js"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='*.js' --test-coverage-exclude='test/**'"
+  },
+  "author": "Frederic Heem",
+  "license": "ISC",
+  "dependencies": {
+    "riocuru": "0.10.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grucloud/grucloud"
+  },
+  "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/libs/spinnies#readme"
+}

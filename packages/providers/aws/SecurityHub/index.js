@@ -1,1 +1,1 @@
-module.exports = require("./SecurityHubSpec");
+export { default } from "./SecurityHubSpec.js";

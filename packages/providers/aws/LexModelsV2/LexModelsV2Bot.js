@@ -1,30 +1,39 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./LexModelsV2Common");
+import { Tagger, assignTags } from "./LexModelsV2Common.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ botId }) => {
           assert(botId);
         }),
         ({ botId }) =>
           `arn:${config.partition}:lex:${
             config.region
-          }:${config.accountId()}:bot/${botId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:bot/${botId}`
+      ),
+    })
+  );
 
 const tagsToPayload = ({ tags, ...other }) => ({
   ...other,
@@ -32,28 +41,28 @@ const tagsToPayload = ({ tags, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ botId }) => {
     assert(botId);
   }),
-  pick(["botId"]),
-]);
+  pick(["botId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html
-exports.LexModelsV2Bot = () => ({
+export const LexModelsV2Bot = () => ({
   type: "Bot",
   package: "lex-models-v2",
   client: "LexModelsV2",
@@ -67,32 +76,32 @@ exports.LexModelsV2Bot = () => ({
     "botId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("botName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("botName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("botId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("roleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("roleArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#describeBot-property
@@ -105,33 +114,35 @@ exports.LexModelsV2Bot = () => ({
   getList: {
     method: "listBots",
     getParam: "botSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createBot-property
   create: {
     filterPayload: tagsToPayload,
     method: "createBot",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("botStatus"), isIn(["Available"])]),
-    isInstanceError: pipe([get("botStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("failureReasons", "Failed")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("botStatus"), isIn(["Available"])),
+    isInstanceError: pipe(get("botStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("failureReasons", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#updateBot-property
   update: {
     method: "updateBot",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, tagsToPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, tagsToPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#deleteBot-property
   destroy: {
     method: "deleteBot",
-    pickId: pipe([pickId, defaultsDeep({ skipResourceInUseCheck: true })]),
+    pickId: pipe(pickId, defaultsDeep({ skipResourceInUseCheck: true })),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -139,11 +150,11 @@ exports.LexModelsV2Bot = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
       }),
-      when(() => iamRole, assign({ roleArn: () => getField(iamRole, "Arn") })),
-    ])(),
+      when(() => iamRole, assign({ roleArn: () => getField(iamRole, "Arn") }))
+    )(),
 });

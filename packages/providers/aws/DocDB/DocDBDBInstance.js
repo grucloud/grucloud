@@ -1,39 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DocDBCommon");
+import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBInstanceArn"),
     tap((DBInstanceArn) => {
       assert(DBInstanceArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBInstanceIdentifier }) => {
     assert(DBInstanceIdentifier);
   }),
-  pick(["DBInstanceIdentifier"]),
-]);
+  pick(["DBInstanceIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-exports.DocDBDBInstance = () => ({
+export const DocDBDBInstance = () => ({
   type: "DBInstance",
   package: "docdb",
   client: "DocDB",
@@ -54,26 +63,26 @@ exports.DocDBDBInstance = () => ({
     "DBInstanceArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DBInstanceIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBInstanceIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBInstanceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBInstanceNotFoundFault"],
   dependencies: {
     // TODO EnabledCloudwatchLogsExports
@@ -83,12 +92,12 @@ exports.DocDBDBInstance = () => ({
       required: true,
       pathId: "DBClusterIdentifier",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterIdentifier"),
           tap((DBClusterIdentifier) => {
             assert(DBClusterIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKeyPerformance: {
       type: "Key",
@@ -99,17 +108,17 @@ exports.DocDBDBInstance = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("AvailabilityZone"),
         assign({
-          AvailabilityZone: pipe([
+          AvailabilityZone: pipe(
             get("AvailabilityZone"),
-            replaceAccountAndRegion({ lives, providerConfig }),
-          ]),
+            replaceAccountAndRegion({ lives, providerConfig })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBInstances-property
   getById: {
     method: "describeDBInstances",
@@ -126,8 +135,8 @@ exports.DocDBDBInstance = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createDBInstance-property
   create: {
     method: "createDBInstance",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("DBInstanceStatus"), isIn(["available"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("DBInstanceStatus"), isIn(["available"])),
     // isInstanceError: pipe([get("DBInstanceStatus"), isIn(["FAILED"])]),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
     shouldRetryOnExceptionMessages: [
@@ -138,7 +147,7 @@ exports.DocDBDBInstance = () => ({
   update: {
     method: "modifyDBInstance",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBInstance-property
   destroy: {
@@ -152,10 +161,12 @@ exports.DocDBDBInstance = () => ({
     configIsDown: { retryCount: 45 * 12, retryDelay: 5e3 },
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -163,7 +174,7 @@ exports.DocDBDBInstance = () => ({
     dependencies: { dbCluster, kmsKeyPerformance },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(dbCluster);
       }),
@@ -177,6 +188,6 @@ exports.DocDBDBInstance = () => ({
         defaultsDeep({
           PerformanceInsightsKMSKeyId: getField(kmsKeyPerformance, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

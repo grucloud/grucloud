@@ -1,1 +1,1 @@
-module.exports = require("./ELBSpec");
+export { default } from "./ELBSpec.js";

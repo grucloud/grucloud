@@ -1,23 +1,32 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, map } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
-const { retryCall } = require("@grucloud/core/Retry");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./BatchCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./BatchCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("jobQueueArn");
 
-exports.BatchJobQueue = ({}) => ({
+export const BatchJobQueue = ({}) => ({
   type: "JobQueue",
   package: "batch",
   client: "Batch",
   inferName: () => get("jobQueueName"),
-  findName: () => pipe([get("jobQueueName")]),
-  findId: () => pipe([get("jobQueueArn")]),
+  findName: () => pipe(get("jobQueueName")),
+  findId: () => pipe(get("jobQueueArn")),
   propertiesDefault: {
     state: "ENABLED",
   },
@@ -34,45 +43,43 @@ exports.BatchJobQueue = ({}) => ({
       group: "Batch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("computeEnvironmentOrder"), pluck("computeEnvironment")]),
+        pipe(get("computeEnvironmentOrder"), pluck("computeEnvironment")),
     },
     schedulingPolicy: {
       type: "SchedulingPolicy",
       group: "Batch",
-      dependencyId: ({ lives, config }) => pipe([get("schedulingPolicyArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("schedulingPolicyArn")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        computeEnvironmentOrder: pipe([
+        computeEnvironmentOrder: pipe(
           get("computeEnvironmentOrder"),
           map(
             assign({
-              computeEnvironment: pipe([
+              computeEnvironment: pipe(
                 get("computeEnvironment"),
                 replaceWithName({
                   groupType: "Batch::ComputeEnvironment",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ClientException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeJobQueues-property
   getById: {
     method: "describeJobQueues",
-    pickId: pipe([
-      ({ jobQueueName }) => ({
-        jobQueues: [jobQueueName],
-      }),
-    ]),
+    pickId: pipe(({ jobQueueName }) => ({
+      jobQueues: [jobQueueName],
+    })),
     getField: "jobQueues",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeJobQueues-property
@@ -83,7 +90,7 @@ exports.BatchJobQueue = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#createJobQueue-property
   create: {
     method: "createJobQueue",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: eq(get("status"), "VALID"),
     isInstanceError: eq(get("status"), "INVALID"),
     getErrorMessage: get("statusReason", "failed"),
@@ -92,35 +99,37 @@ exports.BatchJobQueue = ({}) => ({
   update: {
     method: "updateJobQueue",
     filterParams: ({ payload: { jobQueueName, ...other }, live }) =>
-      pipe([() => ({ jobQueue: jobQueueName, ...other })])(),
+      pipe(() => ({ jobQueue: jobQueueName, ...other }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#deleteJobQueue-property
   destroy: {
     preDestroy: ({ endpoint, getById }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => ({
             jobQueue: live.jobQueueName,
             state: "DISABLED",
           }),
           endpoint().updateJobQueue,
-          () =>
-            retryCall({
-              name: `describeJobQueues`,
-              fn: pipe([() => live, getById]),
-              isExpectedResult: eq(get("status"), "VALID"),
-            }),
-        ])()
+          () => ({
+            name: `describeJobQueues`,
+            fn: pipe(() => live, getById),
+            isExpectedResult: eq(get("status"), "VALID"),
+          }),
+          retryCall
+        )()
       ),
     method: "deleteJobQueue",
     pickId: ({ jobQueueName }) => ({
       jobQueue: jobQueueName,
     }),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -128,7 +137,7 @@ exports.BatchJobQueue = ({}) => ({
     dependencies: { schedulingPolicy },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -136,8 +145,8 @@ exports.BatchJobQueue = ({}) => ({
       when(
         () => schedulingPolicy,
         assign({
-          schedulingPolicyArn: pipe([() => getField(schedulingPolicy, "arn")]),
+          schedulingPolicyArn: pipe(() => getField(schedulingPolicy, "arn")),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

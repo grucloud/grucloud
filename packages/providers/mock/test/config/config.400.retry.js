@@ -1,17 +1,9 @@
-const Axios = require("axios");
-const MockAdapter = require("axios-mock-adapter");
-const urljoin = require("url-join");
-const { BASE_URL } = require("./config.common");
+import { NO_ID, mockConfig, reply } from "./mockConfig.js";
 
-const createAxios = ({ url }) => {
-  const axios = Axios.create({ baseURL: urljoin(BASE_URL, url) });
-  const mock = new MockAdapter(axios, { onNoMatch: "passthrough" });
-  mock
-    .onPost("")
-    .reply(400, { error: { errors: [{ reason: "resourceNotReady" }] } });
-  return axios;
-};
-
-module.exports = () => ({
-  createAxios,
-});
+export default mockConfig([
+  {
+    method: "POST",
+    id: NO_ID,
+    answer: reply(400, { error: { errors: [{ reason: "resourceNotReady" }] } }),
+  },
+]);

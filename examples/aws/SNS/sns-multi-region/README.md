@@ -21,22 +21,24 @@ exports.createResources = () => [
 Next, Here is the sample [iac.js](./iac.js) to define the multi region providers:
 
 ```js
-const { map, pipe, tap } = require("rubico");
+import { createResources } from "./resources.js";
+import { AwsProvider } from "@grucloud/provider-aws";
+import { map, pipe } from "riocuru";
 
 const regions = ["us-east-1", "us-west-1", "eu-west-2"];
 
-exports.createStack = pipe([
+export const createStack = pipe(
   () => regions,
   map((region) => ({
     name: `aws-${region}`,
-    providerFactory: require("@grucloud/provider-aws").AwsProvider,
-    createResources: require("./resources").createResources,
+    providerFactory: AwsProvider,
+    createResources,
     config: () => ({ projectName: "sns-multi", region }),
   })),
   (stacks) => ({
     stacks,
-  }),
-]);
+  })
+);
 ```
 
 We loop through the region array to define stacks with the same `createResources` but on different regions.

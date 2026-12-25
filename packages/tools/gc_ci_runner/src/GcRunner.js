@@ -1,6 +1,5 @@
 import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, tryCatch, all } = rubico;
+import { all, get, map, pipe, tap, tryCatch } from "riocuru";
 import Stream from "node:stream";
 
 import { createS3Client, createUploadStream } from "./S3Client.js";
@@ -12,6 +11,8 @@ import { connectToWebSocketServer } from "./WebSocketClient.js";
 //const sql = createSql();
 
 //const sqlConnect = () => sql`SELECT 1;`;
+
+const wsSend = (ws) => (message) => ws.send(message);
 
 const stream = new Stream.PassThrough();
 
@@ -25,7 +26,7 @@ const GcRunner = ({
   S3_AWSAccessKeyId,
   S3_AWSSecretKey,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(GC_FLOW);
       assert(S3_BUCKET);
@@ -40,7 +41,7 @@ const GcRunner = ({
       //     assert(params.count);
       //   }),
       // ]),
-      uploadStream: pipe([
+      uploadStream: pipe(
         createS3Client({ S3_AWS_REGION, S3_AWSAccessKeyId, S3_AWSSecretKey }),
         (s3Client) => ({
           s3Client,
@@ -48,37 +49,34 @@ const GcRunner = ({
           S3_BUCKET,
           S3_BUCKET_KEY,
         }),
-        tap((params) => {
-          assert(true);
-        }),
-        createUploadStream,
-      ]),
-      ws: pipe([
+
+        createUploadStream
+      ),
+      ws: pipe(
         () => ({ wsUrl: WS_URL, wsRoom: WS_ROOM }),
-        connectToWebSocketServer,
-      ]),
+        connectToWebSocketServer
+      ),
     }),
     tap((params) => {
       console.log("connected");
     }),
     ({ uploadStream, ws }) =>
-      pipe([
+      pipe(
         () => GC_FLOW,
         get("steps"),
         tap((params) => {
           assert(uploadStream);
         }),
         tryCatch(
-          pipe([
+          pipe(
             map.series(createRunStep({ stream, ws })),
             () => ({ command: "end", data: {} }),
             JSON.stringify,
-            (x) => ws.send(x),
-          ]),
+            wsSend(ws)
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
-                assert(true);
                 console.error("GcRunner error", error);
                 console.error("message", error.message);
                 console.error("stack", error.stack);
@@ -91,20 +89,18 @@ const GcRunner = ({
                 },
               }),
               JSON.stringify,
-              (x) => ws.send(x),
-              () => ({ error: error.toString() }),
-            ])()
+              wsSend(ws),
+              all({ error: () => error.toString() })
+            )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         all({
           streamEnd: () => stream.end(),
           uploadStreamDone: () => uploadStream.done(),
           //sqlClose: () => sql.close(),
           wsClose: () => ws.close(),
-        }),
-      ])(),
-  ])();
+        })
+      )()
+  )();
 
 export default GcRunner;

@@ -1,46 +1,45 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  all,
+  and,
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filterOut,
+  first,
+  flatMap,
+  flatten,
+  forEach,
+  get,
+  includes,
+  isEmpty,
+  keys,
   map,
+  not,
+  objOf,
+  omit,
+  or,
+  pick,
   pipe,
+  pluck,
+  some,
   tap,
   tryCatch,
-  filter,
-  get,
-  fork,
-  not,
-  assign,
-  pick,
-  omit,
-  and,
-  flatMap,
-  any,
-  or,
-  eq,
-} = require("rubico");
-const {
-  callProp,
-  identity,
-  flatten,
-  defaultsDeep,
-  isEmpty,
-  forEach,
-  pluck,
-  includes,
-  keys,
-  first,
-  append,
   when,
-  filterOut,
-} = require("rubico/x");
-const querystring = require("querystring");
-const logger = require("@grucloud/core/logger")({ prefix: "IamRole" });
-const { buildTags, removeRoleFromInstanceProfile } = require("../AwsCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+  lt,
+} from "riocuru";
+import querystring from "node:querystring";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "IamRole" });
+import { buildTags, removeRoleFromInstanceProfile } from "../AwsCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { AwsClient } = require("../AwsClient");
-const {
+import { AwsClient } from "../AwsClient.js";
+import {
   createIAM,
   tagResourceIam,
   untagResourceIam,
@@ -49,30 +48,30 @@ const {
   ignoreErrorCodes,
   sortStatements,
   dependenciesFromPolicies,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("RoleName"),
     tap((RoleName) => {
       assert(RoleName);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["RoleName"]),
   tap(({ RoleName }) => {
     assert(RoleName);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagRole-property
 const tagResource = tagResourceIam({ field: "RoleName", method: "tagRole" });
@@ -84,53 +83,51 @@ const untagResource = untagResourceIam({
 });
 
 const cannotBeDeleted = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       // Do not mess with CloudFormation/CDK roles.
-      pipe([
+      pipe(
         get("RoleName"),
-        or([
+        or(
           includes("cdk-"),
           //callProp("startsWith", "AWS"),
           callProp("startsWith", "stacksets-exec-"),
-          eq(identity, "OrganizationAccountAccessRole"),
-        ]),
-      ]),
+          eq("OrganizationAccountAccessRole")
+        )
+      ),
       //Path
-      pipe([
+      pipe(
         get("Path"),
-        or([
+        or(
           //
           includes("/aws-service-role"),
-          includes("/aws-reserved/"),
-        ]),
-      ]),
-    ]),
-  ]);
+          includes("/aws-reserved/")
+        )
+      )
+    )
+  );
 
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      or([
+      or(
         cannotBeDeleted({ lives, config }),
-        pipe([
+        pipe(
           lives.getByType({
             type: "Stack",
             group: "CloudFormation",
             providerName: config.providerName,
           }),
-          any(
-            pipe([
-              get("name"),
-              append("-AWS"),
-              (stackName) => live.RoleName.includes(stackName),
-            ])
-          ),
-        ]),
-      ]),
-    ])();
+          some(
+            pipe(get("name"), append("-AWS"), (stackName) =>
+              live.RoleName.includes(stackName)
+            )
+          )
+        )
+      )
+    )();
 
 const findDependencyRole =
   () =>
@@ -139,108 +136,100 @@ const findDependencyRole =
     group,
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
-        fork({
-          statementInPolicies: pipe([
+      pipe(
+        all({
+          statementInPolicies: pipe(
             get("Policies"),
             pluck("PolicyDocument"),
             pluck("Statement"),
-            flatten,
-          ]),
-          statementInAssumeRolePolicyDocument: pipe([
-            get("AssumeRolePolicyDocument"),
-            get("Statement"),
-          ]),
+            flatten
+          ),
+          statementInAssumeRolePolicyDocument: pipe(
+            get("AssumeRolePolicyDocument.Statement")
+          ),
         }),
         ({
           statementInPolicies = [],
           statementInAssumeRolePolicyDocument = [],
         }) => [...statementInPolicies, ...statementInAssumeRolePolicyDocument],
         flatMap(findInStatement({ type, group, lives, config, pathLive })),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         tap.if(not(isEmpty), (id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
   });
 
-exports.findDependenciesRole = () =>
-  pipe([() => dependenciesFromPolicies, map(findDependencyRole())])();
+export const findDependenciesRole = pipe(
+  () => dependenciesFromPolicies,
+  map(findDependencyRole())
+);
 
 //TODO retry listAttachedRolePolicies NoSuchEntity
 const listAttachedRolePolicies = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ RoleName }) => {
       assert(RoleName);
       //logger.debug(`listAttachedRolePolicies: ${RoleName}`);
     }),
-    ({ RoleName }) => ({
-      RoleName,
-      MaxItems: 1e3,
-    }),
+    all({ RoleName: get("RoleName"), MaxItems: 1e3 }),
     endpoint().listAttachedRolePolicies,
     get("AttachedPolicies"),
-    sortPolicies,
-    tap((policies) => {
-      //logger.debug(`listAttachedRolePolicies: ${tos(policies)}`);
-    }),
-  ]);
+    sortPolicies
+  );
 
 const listInlinePolicies =
   ({ endpoint }) =>
   ({ RoleName }) =>
-    pipe([
+    pipe(
       () => ({ RoleName, MaxItems: 1e3 }),
       endpoint().listRolePolicies,
       get("PolicyNames", []),
       map(
-        pipe([
+        pipe(
           //TODO retry NoSuchEntity
           (PolicyName) => ({ RoleName, PolicyName }),
           endpoint().getRolePolicy,
           pick(["PolicyDocument", "PolicyName"]),
           assign({
-            PolicyDocument: pipe([
+            PolicyDocument: pipe(
               get("PolicyDocument"),
               querystring.decode,
               keys,
               first,
-              JSON.parse,
-            ]),
-          }),
-        ])
-      ),
-    ])();
+              JSON.parse
+            ),
+          })
+        )
+      )
+    )();
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      AssumeRolePolicyDocument: pipe([
+      AssumeRolePolicyDocument: pipe(
         get("AssumeRolePolicyDocument"),
         querystring.unescape,
         JSON.parse,
-        sortStatements,
-      ]),
+        sortStatements
+      ),
       Policies: listInlinePolicies({ endpoint }),
       AttachedPolicies: listAttachedRolePolicies({ endpoint }),
-      InstanceProfiles: pipe([
-        ({ RoleName }) => ({
-          RoleName,
-          MaxItems: 1e3,
-        }),
+      InstanceProfiles: pipe(
+        all({ RoleName: get("RoleName"), MaxItems: 1e3 }),
         endpoint().listInstanceProfilesForRole,
         get("InstanceProfiles"),
-        map(pick(["InstanceProfileName", "InstanceProfileId", "Arn", "Path"])),
-      ]),
-      Tags: pipe([pick(["RoleName"]), endpoint().listRoleTags, get("Tags")]),
+        map(pick(["InstanceProfileName", "InstanceProfileId", "Arn", "Path"]))
+      ),
+      Tags: pipe(pick(["RoleName"]), endpoint().listRoleTags, get("Tags")),
     }),
     omitIfEmpty([
       "Description",
       "Policies",
       "AttachedPolicies",
       "InstanceProfiles",
-    ]),
-  ]);
+    ])
+  );
 
 const attachRolePolicies = ({ endpoint, name }) =>
   map((policy) =>
@@ -259,7 +248,7 @@ const attachRoleAttachedPolicies = ({ endpoint, name }) =>
   );
 
 const updateAssumeRolePolicyDocument = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((payload) => {
       assert(payload);
       assert(endpoint);
@@ -270,13 +259,13 @@ const updateAssumeRolePolicyDocument = ({ endpoint, live }) =>
       assert(AssumeRolePolicyDocument);
     }),
     JSON.stringify,
-    (PolicyDocument) => ({ PolicyDocument }),
+    objOf("PolicyDocument"),
     defaultsDeep(pickId(live)),
-    endpoint().updateAssumeRolePolicy,
-  ]);
+    endpoint().updateAssumeRolePolicy
+  );
 
 const updateRole = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((payload) => {
       assert(payload);
       assert(endpoint);
@@ -284,126 +273,136 @@ const updateRole = ({ endpoint, live }) =>
     }),
     pick(["Description", "MaxSessionDuration"]),
     defaultsDeep(pickId(live)),
-    endpoint().updateRole,
-  ]);
+    endpoint().updateRole
+  );
 
 const addAttachedPolicies = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
     }),
     pick(["PolicyArn"]),
     defaultsDeep(pickId(live)),
-    endpoint().attachRolePolicy,
-  ]);
+    endpoint().attachRolePolicy
+  );
 
 const removeAttachedPolicies = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
     }),
     pick(["PolicyArn"]),
     defaultsDeep(pickId(live)),
-    endpoint().detachRolePolicy,
-  ]);
+    endpoint().detachRolePolicy
+  );
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMRole = ({ spec, config }) => {
-  const iam = createIAM(config);
-  const client = AwsClient({ spec, config })(iam);
+const iamRoleIam = pipe(get("config"), createIAM);
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listRoles-property
-  const getList = client.getList({
+const iamRoleClient = ({ spec, config, iam }) =>
+  AwsClient({ spec, config })(iam);
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listRoles-property
+const iamRoleGetList = ({ client }) =>
+  client.getList({
     method: "listRoles",
     getParam: "Roles",
-    filterResource: pipe([
-      and([
-        ({ CreateDate }) => new Date(CreateDate) > new Date("2021-09-11"),
-        pipe([
+    filterResource: pipe(
+      and(
+        pipe(
+          get("CreateDate"),
+          (createDate) => new Date(createDate),
+          lt(new Date("2021-09-11"))
+        ),
+        pipe(
           get("RoleName"),
-          or([
+          or(
             includes("AWSServiceRoleForLexV2Bots"),
-            not(includes("AWSServiceRole")),
-          ]),
-        ]),
-      ]),
-    ]),
+            not(includes("AWSServiceRole"))
+          )
+        )
+      )
+    ),
     ignoreErrorCodes: ["NoSuchEntityException"],
     decorate,
   });
 
-  const getByName = getByNameCore({ getList, findName });
+const iamRoleGetByName = ({ getList }) => getByNameCore({ getList, findName });
 
-  const getById = () =>
-    pipe([({ RoleName }) => ({ name: RoleName }), getByName]);
+const iamRoleGetById =
+  ({ getByName }) =>
+  () =>
+    pipe(({ RoleName }) => ({ name: RoleName }), getByName);
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createRole-property
-
-  //TODO getById
-  const create = client.create({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createRole-property
+//TODO getById
+const iamRoleCreate = ({ client, config }) =>
+  client.create({
     method: "createRole",
     pickCreated:
       ({ payload }) =>
       () =>
         payload,
-    filterPayload: pipe([
+    filterPayload: pipe(
       omit(["Policies", "AttachedPolicies"]),
       assign({
-        AssumeRolePolicyDocument: pipe([
+        AssumeRolePolicyDocument: pipe(
           get("AssumeRolePolicyDocument"),
-          JSON.stringify,
-        ]),
-      }),
-    ]),
+          JSON.stringify
+        ),
+      })
+    ),
     postCreate: ({
       endpoint,
       name,
       payload,
       resolvedDependencies: { policies },
     }) =>
-      pipe([
-        pipe([
+      pipe(
+        pipe(
           () => payload,
           get("Policies", []),
           map(
-            pipe([
+            pipe(
               pick(["PolicyName", "PolicyDocument"]),
               assign({
-                PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
+                PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
               }),
               defaultsDeep({ RoleName: name }),
-              endpoint().putRolePolicy,
-            ])
-          ),
-        ]),
-        pipe([() => policies, attachRolePolicies({ endpoint, name })]),
-        pipe([
+              endpoint().putRolePolicy
+            )
+          )
+        ),
+        pipe(() => policies, attachRolePolicies({ endpoint, name })),
+        pipe(
           () => payload,
           get("AttachedPolicies", []),
-          attachRoleAttachedPolicies({ endpoint, name }),
-        ]),
-      ]),
+          attachRoleAttachedPolicies({ endpoint, name })
+        )
+      ),
     config,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateAssumeRolePolicy-property
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateRole-property
-
-  const update = (params) =>
-    pipe([
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateAssumeRolePolicy-property
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateRole-property
+const iamRoleUpdate =
+  ({ iam }) =>
+  (params) =>
+    pipe(
       tap(() => {
         assert(params);
       }),
-      () => ({ ...params, endpoint: iam }),
+      () => params,
+      assign({ endpoint: () => iam }),
       updateResourceObject({
         path: "AssumeRolePolicyDocument",
         onDeleted: updateAssumeRolePolicyDocument,
         onAdded: updateAssumeRolePolicyDocument,
         onUpdated: updateAssumeRolePolicyDocument,
       }),
-      () => ({ ...params, endpoint: iam }),
+      () => params,
+      assign({ endpoint: () => iam }),
       updateResourceObject({
         path: "Description",
         onDeleted: updateRole,
@@ -416,39 +415,40 @@ exports.IAMRole = ({ spec, config }) => {
         arrayPath: "AttachedPolicies",
         onAdd: addAttachedPolicies,
         onRemove: removeAttachedPolicies,
-      }),
-    ])();
+      })
+    )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteRole-property
-  const destroy = client.destroy({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteRole-property
+const iamRoleDestroy = ({ client, getById, config }) =>
+  client.destroy({
     pickId,
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => live,
           ({ RoleName }) =>
-            pipe([
+            pipe(
               () => ({ RoleName, MaxItems: 1e3 }),
               endpoint().listInstanceProfilesForRole,
               get("InstanceProfiles"),
               forEach(
                 tryCatch(
-                  pipe([
-                    ({ InstanceProfileName }) => ({
-                      RoleName,
-                      InstanceProfileName,
+                  pipe(
+                    all({
+                      RoleName: () => RoleName,
+                      InstanceProfileName: get("InstanceProfileName"),
                     }),
-                    removeRoleFromInstanceProfile({ endpoint }),
-                  ]),
+                    removeRoleFromInstanceProfile({ endpoint })
+                  ),
                   (error, { InstanceProfileName }) =>
-                    pipe([
+                    pipe(
                       tap(() => {
                         logger.error(
                           `error removeRoleFromInstanceProfile ${RoleName}, ${error}`
                         );
                       }),
-                      () => ({ error, RoleName, InstanceProfileName }),
-                    ])()
+                      () => ({ error, RoleName, InstanceProfileName })
+                    )()
                 )
               ),
               () => ({ RoleName, MaxItems: 1e3 }),
@@ -468,9 +468,9 @@ exports.IAMRole = ({ spec, config }) => {
                   PolicyName,
                   RoleName,
                 });
-              }),
-            ])(),
-        ])()
+              })
+            )()
+        )()
       ),
     method: "deleteRole",
     ignoreErrorCodes,
@@ -479,58 +479,89 @@ exports.IAMRole = ({ spec, config }) => {
     config,
   });
 
-  const configDefault = ({
-    name,
-    properties: { Tags, ...otherProps },
-    namespace,
-    dependencies: { policies },
-    config,
-  }) =>
-    pipe([
-      tap(() => {
-        assert(name);
+const iamRoleConfigDefault = ({
+  name,
+  properties: { Tags, ...otherProps },
+  namespace,
+  dependencies: { policies },
+  config,
+}) =>
+  pipe(
+    tap(() => {
+      assert(name);
+    }),
+    () => otherProps,
+    defaultsDeep({
+      Tags: buildTags({
+        name,
+        config,
+        namespace,
+        UserTags: Tags,
       }),
-      () => otherProps,
-      defaultsDeep({
-        Tags: buildTags({
-          name,
-          config,
-          namespace,
-          UserTags: Tags,
-        }),
-      }),
-      when(
-        () => policies,
-        assign({
-          AttachedPolicies: ({ AttachedPolicies = [] }) =>
-            pipe([
-              () => policies,
-              pluck("live"),
-              filterOut(isEmpty),
-              map(({ Arn, PolicyName }) => ({ PolicyArn: Arn, PolicyName })),
-              (policies) => [...policies, ...AttachedPolicies],
-            ])(),
-        })
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+    }),
+    when(
+      () => policies,
+      assign({
+        AttachedPolicies: ({ AttachedPolicies = [] }) =>
+          pipe(
+            () => policies,
+            pluck("live"),
+            filterOut(isEmpty),
+            map(all({ PolicyArn: get("Arn"), PolicyName: get("PolicyName") })),
+            (policies) => [...policies, ...AttachedPolicies]
+          )(),
+      })
+    )
+  )();
 
-  return {
-    spec,
-    findId,
-    getByName,
-    getById,
-    cannotBeDeleted,
-    findName,
-    create,
-    destroy,
-    update,
-    getList,
-    configDefault,
-    managedByOther,
-    tagResource: tagResource({ endpoint: iam }),
-    untagResource: untagResource({ endpoint: iam }),
-  };
-};
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
+export const IAMRole = ({ spec, config }) =>
+  pipe(
+    { spec, config, configDefault: iamRoleConfigDefault },
+    assign({
+      iam: iamRoleIam,
+    }),
+    assign({
+      client: iamRoleClient,
+      update: iamRoleUpdate,
+    }),
+    assign({
+      getList: iamRoleGetList,
+      create: iamRoleCreate,
+    }),
+    assign({
+      getByName: iamRoleGetByName,
+    }),
+    assign({
+      getById: iamRoleGetById,
+    }),
+    assign({
+      destroy: iamRoleDestroy,
+    }),
+    ({
+      spec,
+      getByName,
+      getById,
+      create,
+      destroy,
+      update,
+      getList,
+      configDefault,
+      iam,
+    }) => ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      cannotBeDeleted,
+      findName,
+      create,
+      destroy,
+      update,
+      getList,
+      configDefault,
+      managedByOther,
+      tagResource: tagResource({ endpoint: iam }),
+      untagResource: untagResource({ endpoint: iam }),
+    })
+  );

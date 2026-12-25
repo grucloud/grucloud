@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMRServerless", async function () {
-  it("Application", () =>
-    pipe([
+describe("EMRServerless", function () {
+  it(
+    "Application",
+    pipe(
       () => ({
         groupType: "EMRServerless::Application",
         livesNotFound: ({ config }) => [
@@ -14,6 +16,7 @@ describe("EMRServerless", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

@@ -1,78 +1,77 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SESV2Common");
+import { Tagger } from "./SESV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ ContactListName }) => {
       assert(ContactListName);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ ContactListName }) =>
           `arn:${config.partition}:ses:${
             config.region
-          }:${config.accountId()}:contact-list:${ContactListName}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:contact-list:${ContactListName}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ContactListName }) => {
     assert(ContactListName);
   }),
-  pick(["ContactListName"]),
-]);
+  pick(["ContactListName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2ContactList = () => ({
+export const SESV2ContactList = () => ({
   type: "ContactList",
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
   omitProperties: ["Arn", "CreatedTimestamp", "LastUpdatedTimestamp"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ContactListName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ContactListName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ContactListName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     snsTopics: {
@@ -80,20 +79,20 @@ exports.SESV2ContactList = () => ({
       group: "SNS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Topics"),
           map(
-            pipe([
+            pipe(
               get("TopicName"),
               lives.getByName({
                 type: "Topic",
                 group: "SNS",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getContactList-property
@@ -106,17 +105,17 @@ exports.SESV2ContactList = () => ({
   getList: {
     method: "listContactLists",
     getParam: "ContactLists",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createContactList-property
   create: {
     method: "createContactList",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#updateContactList-property
   update: {
     method: "updateContactList",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteContactList-property
   destroy: {
@@ -124,10 +123,12 @@ exports.SESV2ContactList = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -135,10 +136,10 @@ exports.SESV2ContactList = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

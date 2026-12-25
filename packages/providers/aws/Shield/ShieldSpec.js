@@ -1,35 +1,32 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html
 
-const { ShieldProtection } = require("./ShieldProtection");
-const { ShieldProtectionGroup } = require("./ShieldProtectionGroup");
-const {
-  ShieldProtectionHealthCheckAssociation,
-} = require("./ShieldProtectionHealthCheckAssociation");
+import { ShieldProtection } from "./ShieldProtection.js";
+import { ShieldProtectionGroup } from "./ShieldProtectionGroup.js";
+import { ShieldProtectionHealthCheckAssociation } from "./ShieldProtectionHealthCheckAssociation.js";
 
 const GROUP = "Shield";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     ShieldProtection({}),
     ShieldProtectionGroup({}),
     ShieldProtectionHealthCheckAssociation({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -3,27 +3,20 @@
   "version": "13.2.5",
   "description": "The GruCloud Google Cloud Platform provider",
   "main": "GoogleProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/google",
   "scripts": {
-    "test": "mocha --exit './test/**/*.test.js' '../../../examples/google/**/iac.test.js'",
-    "coverage": "npx nyc npm run test"
+    "test": "node --test --test-force-exit --test-concurrency=1 --test-timeout=1000000 './test/**/*.test.js' '../../../examples/google/**/iac.test.js'",
+    "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",
+    "coverage": "node --test --experimental-test-coverage --test-force-exit --test-concurrency=1 --test-timeout=1000000 './test/**/*.test.js' '../../../examples/google/**/iac.test.js'"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
-    "chance": "1.1.11",
-    "change-case": "4.1.2",
-    "deep-object-diff": "1.1.9",
-    "jose": "4.15.4",
-    "lodash": "4.17.21",
-    "mime-types": "2.1.35",
-    "rubico": "1.9.7",
-    "shelljs": "0.8.5",
-    "url-join": "4.0.1"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
+    "@grucloud/jose": "^13.2.5",
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",

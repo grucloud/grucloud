@@ -1,71 +1,66 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
+import assert from "node:assert";
+import {
+  all,
+  append,
   assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
   map,
   or,
-  fork,
-  switchCase,
-  flatMap,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
+  pick,
+  pipe,
   pluck,
-  callProp,
-  when,
-  isEmpty,
-  unless,
-  append,
-  find,
   size,
-} = require("rubico/x");
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const { getByNameCore, differenceObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
-  buildTags,
-  findNameInTagsOrId,
-  replaceRegion,
-} = require("../AwsCommon");
-const {
+import { getByNameCore, differenceObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, findNameInTagsOrId, replaceRegion } from "../AwsCommon.js";
+import {
   findInStatement,
   assignPolicyDocumentAccountAndRegion,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
-} = require("./EC2Common");
+  destroyAfterNetworkUsers,
+} from "./EC2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VpcEndpointId }) => {
     assert(VpcEndpointId);
   }),
-  ({ VpcEndpointId }) => ({ VpcEndpointIds: [VpcEndpointId] }),
-]);
+  ({ VpcEndpointId }) => ({ VpcEndpointIds: [VpcEndpointId] })
+);
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("Tags"),
       find(eq(get("Key"), "Firewall")),
-      switchCase([
+      switchCase(
         isEmpty,
-        pipe([
+        pipe(
           () => live,
           findNameInTagsOrId({
             findId: () => get("ServiceName"),
           })({ lives, config }),
           (name) =>
-            pipe([
+            pipe(
               () => live.VpcId,
               tap(() => {
                 assert(live.VpcId);
@@ -80,81 +75,95 @@ const findName =
               tap((name) => {
                 assert(name, `no Vpc name for '${live.VpcId}'`);
               }),
-              append(`::${name}`),
-            ])(),
-        ]),
-        pipe([
-          get("Value"),
-          (id) =>
-            pipe([
-              fork({
-                firewall: pipe([
-                  () => id,
-                  lives.getById({
-                    type: "Firewall",
-                    group: "NetworkFirewall",
-                    providerName: config.providerName,
-                  }),
-                  get("name", id),
-                ]),
-                subnet: pipe([
-                  () => live,
-                  get("SubnetIds"),
-                  tap((SubnetIds) => {
-                    assert.equal(size(SubnetIds), 1);
-                  }),
-                  first,
-                  lives.getById({
-                    type: "Subnet",
-                    group: "EC2",
-                    providerName: config.providerName,
-                  }),
-                  get("name"),
-                ]),
-              }),
-              tap(({ firewall, subnet }) => {
-                assert(firewall);
-                assert(subnet);
-              }),
-              ({ firewall, subnet }) => `vpce::${firewall}::${subnet}`,
-            ])(),
-        ]),
-      ]),
-    ])();
+              append(`::${name}`)
+            )()
+        ),
+        pipe(get("Value"), (id) =>
+          pipe(
+            all({
+              firewall: pipe(
+                () => id,
+                lives.getById({
+                  type: "Firewall",
+                  group: "NetworkFirewall",
+                  providerName: config.providerName,
+                }),
+                get("name", id)
+              ),
+              subnet: pipe(
+                () => live,
+                get("SubnetIds"),
+                tap((SubnetIds) => {
+                  assert.equal(size(SubnetIds), 1);
+                }),
+                first,
+                lives.getById({
+                  type: "Subnet",
+                  group: "EC2",
+                  providerName: config.providerName,
+                }),
+                get("name")
+              ),
+            }),
+            tap(({ firewall, subnet }) => {
+              assert(firewall);
+              assert(subnet);
+            }),
+            ({ firewall, subnet }) => `vpce::${firewall}::${subnet}`
+          )()
+        )
+      )
+    )();
 
 const cannotBeDeleted = () =>
-  pipe([get("Tags"), find(eq(get("Key"), "Firewall"))]);
+  pipe(get("Tags"), find(eq(get("Key"), "Firewall")));
 
 const managedByOther = ({ lives, config }) =>
-  or([
+  or(
     cannotBeDeleted({ lives, config }),
-    pipe([get("ServiceName"), callProp("startsWith", "com.amazonaws.vpce")]),
-    get("RequesterManaged"),
-  ]);
+    pipe(get("ServiceName"), callProp("startsWith", "com.amazonaws.vpce")),
+    get("RequesterManaged")
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     when(
       get("PolicyDocument"),
-      assign({ PolicyDocument: pipe([get("PolicyDocument"), JSON.parse]) })
-    ),
-  ]);
+      assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.parse) })
+    )
+  );
+
+// What AWS sets when the user does not, which depends on the type of endpoint.
+const DEFAULTS_BY_TYPE = {
+  Gateway: {
+    IpAddressType: "ipv4",
+    DnsOptions: { DnsRecordIpType: "service-defined" },
+  },
+  Interface: {
+    IpAddressType: "ipv4",
+    DnsOptions: { DnsRecordIpType: "ipv4" },
+  },
+};
+
+const defaultsOfType = ({ VpcEndpointType }) =>
+  pipe(DEFAULTS_BY_TYPE, get([VpcEndpointType], {}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpcEndpoint = ({ compare }) => ({
+export const EC2VpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   cannotBeDeleted,
   managedByOther,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("VpcEndpointId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidVpcEndpointId.NotFound"],
   dependencies: {
     vpc: {
@@ -188,7 +197,7 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
       list: true,
       excludeDefaultDependencies: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Groups"), pluck("GroupId")]),
+        pipe(get("Groups"), pluck("GroupId")),
     },
     // NetworkInterfaceIds ?
     firewall: {
@@ -199,20 +208,20 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
       parentForName: true,
       ignoreOnDestroy: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("Tags"), find(eq(get("Key"), "Firewall")), get("Value")]),
+        pipe(get("Tags"), find(eq(get("Key"), "Firewall")), get("Value")),
     },
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("PolicyDocument.Statement", []),
           flatMap(
             findInStatement({ type: "Role", group: "IAM", lives, config })
           ),
-          pluck("id"),
-        ]),
+          pluck("id")
+        ),
     },
   },
   shortName: true,
@@ -220,26 +229,26 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
   inferName:
     ({ resourceName, dependenciesSpec }) =>
     (properties) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(dependenciesSpec.vpc);
         }),
         () => "",
-        switchCase([
+        switchCase(
           () => dependenciesSpec.firewall,
-          pipe([
+          pipe(
             append("vpce::"),
             append(dependenciesSpec.firewall),
             append("::"),
-            append(pipe([() => dependenciesSpec.subnets, first])()),
-          ]),
-          pipe([
+            append(pipe(() => dependenciesSpec.subnets, first)())
+          ),
+          pipe(
             append(dependenciesSpec.vpc),
             append("::"),
-            append(resourceName || properties.ServiceName),
-          ]),
-        ]),
-      ])(),
+            append(resourceName ?? properties.ServiceName)
+          )
+        )
+      )(),
   omitProperties: [
     "VpcEndpointId",
     "VpcId",
@@ -259,14 +268,8 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
   },
   compare: compare({
     filterAll: () =>
-      pipe([
-        when(
-          eq(get("VpcEndpointType"), "Interface"),
-          defaultsDeep({
-            IpAddressType: "ipv4",
-            DnsOptions: { DnsRecordIpType: "ipv4" },
-          })
-        ),
+      pipe(
+        (endpoint) => pipe(endpoint, defaultsDeep(defaultsOfType(endpoint))),
         differenceObject({
           PolicyDocument: {
             Version: "2008-10-17",
@@ -279,18 +282,12 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
               },
             ],
           },
-        }),
-      ]),
-  }),
-  filterLive: ({ providerConfig, lives }) =>
-    pipe([
-      when(
-        eq(get("VpcEndpointType"), "Interface"),
-        differenceObject({
-          IpAddressType: "ipv4",
-          DnsOptions: { DnsRecordIpType: "ipv4" },
         })
       ),
+  }),
+  filterLive: ({ providerConfig, lives }) =>
+    pipe(
+      (endpoint) => pipe(endpoint, differenceObject(defaultsOfType(endpoint))),
       differenceObject({
         PolicyDocument: {
           Version: "2008-10-17",
@@ -305,25 +302,25 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
         },
       }),
       assign({
-        ServiceName: pipe([
+        ServiceName: pipe(
           get("ServiceName"),
-          replaceRegion({ providerConfig }),
-        ]),
+          replaceRegion({ providerConfig })
+        ),
       }),
       when(
         get("PolicyDocument"),
         assignPolicyDocumentAccountAndRegion({ providerConfig, lives })
-      ),
-    ]),
+      )
+    ),
   addCode: ({ resource, lives }) =>
-    pipe([
+    pipe(
       () => resource,
       get("dependencies"),
       find(eq(get("type"), "Firewall")),
       get("ids"),
       first,
-      unless(isEmpty, () => `\n`),
-    ])(),
+      unless(isEmpty, `\n`)
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getVpcEndpoint-property
   getById: {
     pickId,
@@ -341,15 +338,15 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
   create: {
     method: "createVpcEndpoint",
     filterPayload: assign({
-      PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
+      PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
     }),
-    pickCreated: () => pipe([get("VpcEndpoint")]),
+    pickCreated: () => pipe(get("VpcEndpoint")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#modifyVpcEndpoint-property
   update: {
     method: "modifyVpcEndpoint",
     filterParams: ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => payload,
         pick([
           "DnsOptions",
@@ -360,12 +357,9 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
         ]),
         assign({
           VpcEndpointId: () => live.VpcEndpointId,
-          PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
-        }),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+          PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVpcEndpoints-property
   destroy: {
@@ -385,7 +379,7 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
     dependencies: { vpc, subnets, securityGroups, routeTables },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(vpc, "missing vpc dependency");
@@ -409,29 +403,29 @@ exports.EC2VpcEndpoint = ({ compare }) => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
       ),
       when(
         () => routeTables,
         defaultsDeep({
-          RouteTableIds: pipe([
+          RouteTableIds: pipe(
             () => routeTables,
-            map((routeTable) => getField(routeTable, "RouteTableId")),
-          ])(),
+            map((routeTable) => getField(routeTable, "RouteTableId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

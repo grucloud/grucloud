@@ -1,22 +1,21 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Xray.html
 
-const { XRayEncryptionConfig } = require("./XRayEncryptionConfig");
-const { XRayGroup } = require("./XRayGroup");
-const { XRayResourcePolicy } = require("./XRayResourcePolicy");
-const { XRaySamplingRule } = require("./XRaySamplingRule");
+import { XRayEncryptionConfig } from "./XRayEncryptionConfig.js";
+import { XRayGroup } from "./XRayGroup.js";
+import { XRayResourcePolicy } from "./XRayResourcePolicy.js";
+import { XRaySamplingRule } from "./XRaySamplingRule.js";
 
 const GROUP = "XRay";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     XRayEncryptionConfig({ compare }),
     XRayGroup({ compare }),
@@ -24,12 +23,12 @@ module.exports = pipe([
     XRaySamplingRule({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

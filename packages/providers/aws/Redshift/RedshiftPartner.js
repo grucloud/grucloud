@@ -1,30 +1,29 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append, isIn } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AccountId, ClusterIdentifier, DatabaseName, PartnerName }) => {
     assert(AccountId);
     assert(ClusterIdentifier);
     assert(DatabaseName);
     assert(PartnerName);
   }),
-  pick(["AccountId", "ClusterIdentifier", "DatabaseName", "PartnerName"]),
-]);
+  pick(["AccountId", "ClusterIdentifier", "DatabaseName", "PartnerName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    defaultsDeep({ AccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-exports.RedshiftPartner = () => ({
+export const RedshiftPartner = () => ({
   type: "Partner",
   package: "redshift",
   client: "Redshift",
@@ -39,17 +38,17 @@ exports.RedshiftPartner = () => ({
   inferName:
     ({ dependenciesSpec: { cluster } }) =>
     ({ PartnerName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(cluster);
           assert(PartnerName);
         }),
-        () => `${cluster}::${PartnerName}`,
-      ])(),
+        () => `${cluster}::${PartnerName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ PartnerName, ClusterIdentifier }) =>
-      pipe([
+      pipe(
         () => ClusterIdentifier,
         lives.getById({
           type: "Cluster",
@@ -60,17 +59,17 @@ exports.RedshiftPartner = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${PartnerName}`),
-      ])(),
+        append(`::${PartnerName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ ClusterIdentifier, PartnerName }) => {
         assert(ClusterIdentifier);
         assert(PartnerName);
       }),
       ({ ClusterIdentifier, PartnerName }) =>
-        `${ClusterIdentifier}::${PartnerName}`,
-    ]),
+        `${ClusterIdentifier}::${PartnerName}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ClusterNotFoundFault"],
   dependencies: {
     cluster: {
@@ -78,12 +77,12 @@ exports.RedshiftPartner = () => ({
       group: "Redshift",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("ClusterIdentifier"),
           tap((ClusterIdentifier) => {
             assert(ClusterIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describePartners-property
@@ -94,37 +93,32 @@ exports.RedshiftPartner = () => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describePartners-property
-  getList: {
-    method: "describePartners",
-    getParam: "PartnerIntegrationInfoList",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "Redshift" },
-          pickKey: pipe([
-            pick(["ClusterIdentifier"]),
-            defaultsDeep({ AccountId: config.accountId() }),
-          ]),
-          method: "describePartners",
-          getParam: "PartnerIntegrationInfoList",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Cluster", group: "Redshift" },
+        pickKey: pipe(
+          pick(["ClusterIdentifier"]),
+          defaultsDeep({ AccountId: config.accountId() })
+        ),
+        method: "describePartners",
+        getParam: "PartnerIntegrationInfoList",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#addPartner-property
   create: {
     method: "addPartner",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // isInstanceUp: pipe([get("Status"), isIn(["Active"])]),
-    isInstanceError: pipe([
+    isInstanceError: pipe(
       get("Status"),
-      isIn(["ConnectionFailure", "RuntimeFailure"]),
-    ]),
-    getErrorMessage: pipe([get("StatusMessage", "FAILED")]),
+      isIn(["ConnectionFailure", "RuntimeFailure"])
+    ),
+    getErrorMessage: pipe(get("StatusMessage", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deletePartner-property
   destroy: {
@@ -139,7 +133,7 @@ exports.RedshiftPartner = () => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(cluster);
       }),
@@ -147,6 +141,6 @@ exports.RedshiftPartner = () => ({
       defaultsDeep({
         ClusterIdentifier: getField(cluster, "ClusterIdentifier"),
         AccountId: config.accountId(),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,18 +1,22 @@
-const assert = require("assert");
-const {
+import assert from "node:assert";
+import {
+  eq,
+  filter,
+  find,
+  get,
+  isEmpty,
+  isIn,
   map,
   pipe,
-  tap,
-  eq,
-  get,
-  tryCatch,
+  size,
   switchCase,
-  filter,
-} = require("rubico");
-const { find, isEmpty, unless, size, isIn } = require("rubico/x");
-const { spawn } = require("child_process");
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
+import { spawn } from "node:child_process";
 
-const { createSpinnies } = require("./SpinniesUtils");
+import { createSpinnies } from "./SpinniesUtils.js";
 
 const environments = [
   //
@@ -35,51 +39,51 @@ const environments = [
   { awsAccount: "e2e-papa" },
 ];
 
-exports.environments = environments;
+export { environments };
+
+const attachChildListeners =
+  ({ directory, resolve, reject }) =>
+  (child) => {
+    child.stderr.on("data", (x) => {
+      console.error(x.toString());
+    });
+    child.stdout.on("data", (x) => undefined);
+    child.on("error", (code) => {
+      console.error(directory, "error", code);
+      reject(code);
+    });
+    child.on("exit", (code) => {
+      console.log(directory, "exit", code);
+      pipe(code, switchCase(eq(0), resolve, reject));
+    });
+  };
 
 const executeCommand = ({ command, environment }) =>
-  pipe([
+  pipe(
     tap((directory) => {
       assert(environment);
       assert(command);
       assert(directory);
     }),
     (directory) =>
-      new Promise((resolve, reject) => {
-        const child = spawn(command, {
-          //stdio: "inherit",
-          shell: true,
-          detached: true,
-          cwd: directory,
-          env: {
-            ...process.env,
-            AWS_PROFILE: environment.awsAccount,
-            CONTINUOUS_INTEGRATION: true,
-          },
-        });
-        child.stderr.on("data", (x) => {
-          console.error(x.toString());
-        });
-        child.stdout.on("data", (x) => {
-          //console.log(x.toString());
-        });
-        child.on("error", (code) => {
-          console.error(directory, "error", code);
-          reject(code);
-        });
-        child.on("exit", (code) => {
-          console.log(directory, "exit", code);
-          if (code !== 0) {
-            reject(code);
-          } else {
-            resolve(code);
-          }
-        });
-      }),
-    tap((directory) => {
-      assert(true);
-    }),
-  ]);
+      new Promise((resolve, reject) =>
+        pipe(
+          () =>
+            spawn(command, {
+              //stdio: "inherit",
+              shell: true,
+              detached: true,
+              cwd: directory,
+              env: {
+                ...process.env,
+                AWS_PROFILE: environment.awsAccount,
+                CONTINUOUS_INTEGRATION: true,
+              },
+            }),
+          tap(attachChildListeners({ directory, resolve, reject }))
+        )()
+      )
+  );
 
 const buildContextSummary = ({ total, completed }) => ({
   uri: "summary",
@@ -98,7 +102,7 @@ const runCommandWrapper = ({
   environment,
   onStateChange,
 }) =>
-  pipe([
+  pipe(
     tap(({ directory, name }) => {
       assert(environment);
       assert(command);
@@ -109,7 +113,7 @@ const runCommandWrapper = ({
     }),
     tryCatch(
       ({ directory, name }) =>
-        pipe([
+        pipe(
           tap(() => {
             resultMap.set(directory, { state: "running" });
             onStateChange({
@@ -136,10 +140,10 @@ const runCommandWrapper = ({
               }),
               nextState: "RUNNING",
             });
-          }),
-        ])(),
+          })
+        )(),
       (error, { directory, name }) =>
-        pipe([
+        pipe(
           tap(() => {
             resultMap.set(directory, { state: "error", error });
             onStateChange({
@@ -147,42 +151,42 @@ const runCommandWrapper = ({
               nextState: "ERROR",
               error,
             });
-          }),
-        ])()
+          })
+        )()
     ),
     () => ({ resultMap, environment }),
     findNextDirectory,
-    switchCase([
+    switchCase(
       isEmpty,
       () => ({ resultMap }),
-      pipe([
+      pipe(
         // Recursive
         (params) =>
           runCommandWrapper({ command, resultMap, environment, onStateChange })(
             params
-          ),
-      ]),
-    ]),
-  ]);
+          )
+      )
+    )
+  );
 
 const findNextDirectory = ({ resultMap, environment }) =>
-  pipe([
+  pipe(
     //
     () => [...resultMap.values()],
-    find(eq(get("state"), "init")),
-  ])();
+    find(eq(get("state"), "init"))
+  )();
 
 const findCompletedCount = ({ resultMap }) =>
-  pipe([
+  pipe(
     () => [...resultMap.values()],
-    filter(pipe([get("state"), isIn(["done", "error"])])),
-    size,
-  ])();
+    filter(pipe(get("state"), isIn(["done", "error"]))),
+    size
+  )();
 
 const testRunner =
   ({ command, environments }) =>
   (testSuite) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(environments);
         assert(command);
@@ -198,7 +202,7 @@ const testRunner =
         ...createSpinnies(),
       }),
       tap(({ resultMap, onStateChange }) =>
-        pipe([
+        pipe(
           tap((params) => {
             onStateChange({
               context: buildContextSummary({
@@ -210,7 +214,7 @@ const testRunner =
           }),
           () => environments,
           map((environment) =>
-            pipe([
+            pipe(
               () => ({ resultMap, environment }),
               findNextDirectory,
               unless(
@@ -221,14 +225,14 @@ const testRunner =
                   environment,
                   onStateChange,
                 })
-              ),
-            ])()
-          ),
-        ])()
+              )
+            )()
+          )
+        )()
       ),
       tap(({ spinnies, resultMap }) => {
         spinnies.stopAll();
-      }),
-    ])();
+      })
+    )();
 
-exports.testRunner = testRunner;
+export { testRunner };

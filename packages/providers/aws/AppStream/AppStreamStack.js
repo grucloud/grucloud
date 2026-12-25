@@ -1,38 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick } = require("rubico");
-const { defaultsDeep, first, pluck, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppStreamCommon");
+import { Tagger, assignTags } from "./AppStreamCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       JSON.stringify,
       JSON.parse,
       omitIfEmpty(["StackErrors", "AccessEndpoints"]),
       assignTags({ endpoint, buildArn: buildArn() }),
       assign({
-        FleetName: pipe([
+        FleetName: pipe(
           tap(({ Name }) => {
             assert(Name);
           }),
@@ -41,29 +51,26 @@ const decorate =
           }),
           endpoint().listAssociatedFleets,
           get("Names"),
-          first,
-        ]),
-      }),
-    ])();
+          first
+        ),
+      })
+    )();
 
 const disassociateFleet = ({ endpoint }) =>
   tap(
-    pipe([
+    pipe(
       when(
         get("FleetName"),
-        pipe([
-          ({ FleetName, Name }) => ({
-            FleetName: FleetName,
-            StackName: Name,
-          }),
-          endpoint().disassociateFleet,
-        ])
-      ),
-    ])
+        pipe(
+          all({ FleetName: get("FleetName"), StackName: get("Name") }),
+          endpoint().disassociateFleet
+        )
+      )
+    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamStack = () => ({
+export const AppStreamStack = () => ({
   type: "Stack",
   package: "appstream",
   client: "AppStream",
@@ -100,26 +107,26 @@ exports.AppStreamStack = () => ({
     ],
   },
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "Arn",
     "CreatedTime",
@@ -135,33 +142,33 @@ exports.AppStreamStack = () => ({
     fleet: {
       type: "Fleet",
       group: "AppStream",
-      dependencyId: ({ lives, config }) => pipe([get("FleetName")]),
+      dependencyId: ({ lives, config }) => pipe(get("FleetName")),
     },
     vpcEndpoints: {
       type: "VpcEndpoint",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AccessEndpoints"), pluck("VpceId")]),
+        pipe(get("AccessEndpoints"), pluck("VpceId")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeStacks-property
   getById: {
     method: "describeStacks",
     getField: "Stacks",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      ({ Name }) => ({ Names: [Name] }),
-    ]),
+      ({ Name }) => ({ Names: [Name] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeStacks-property
@@ -173,17 +180,17 @@ exports.AppStreamStack = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createStack-property
   create: {
     method: "createStack",
-    pickCreated: ({ payload }) => pipe([get("Stack")]),
+    pickCreated: ({ payload }) => pipe(get("Stack")),
     shouldRetryOnExceptionMessages: [
       "AppStream 2.0 encountered an error because your service role",
     ],
     postCreate:
       ({ endpoint, payload, resolvedDependencies: { fleet } }) =>
       (live) =>
-        pipe([
+        pipe(
           when(
             () => fleet,
-            pipe([
+            pipe(
               () => ({
                 FleetName: fleet.config.Name,
                 StackName: live.Name,
@@ -192,16 +199,16 @@ exports.AppStreamStack = () => ({
                 assert(FleetName);
                 assert(StackName);
               }),
-              endpoint().associateFleet,
-            ])
-          ),
-        ])(),
+              endpoint().associateFleet
+            )
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateStack-property
   update: {
     method: "updateStack",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteStack-property
   destroy: {
@@ -210,10 +217,12 @@ exports.AppStreamStack = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -221,10 +230,10 @@ exports.AppStreamStack = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,50 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import { append, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApiId, RouteId, RouteResponseId }) => {
     assert(ApiId);
     assert(RouteId);
     assert(RouteResponseId);
   }),
-  pick(["ApiId", "RouteId", "RouteResponseId"]),
-]);
+  pick(["ApiId", "RouteId", "RouteResponseId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.ApiId);
       assert(live.RouteId);
     }),
     defaultsDeep({ ApiId: live.ApiId, RouteId: live.RouteId }),
-    omitIfEmpty(["ResponseModels"]),
-  ]);
+    omitIfEmpty(["ResponseModels"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2RouteResponse = ({}) => ({
+export const ApiGatewayV2RouteResponse = ({}) => ({
   type: "RouteResponse",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
   inferName:
     ({ dependenciesSpec: { route } }) =>
     ({ RouteResponseKey }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(route);
           assert(RouteResponseKey);
         }),
-        () => `${route}::${RouteResponseKey}`,
-      ])(),
+        () => `${route}::${RouteResponseKey}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ RouteResponseKey, RouteId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(RouteId);
           assert(RouteResponseKey);
@@ -56,15 +55,15 @@ exports.ApiGatewayV2RouteResponse = ({}) => ({
           providerName: config.providerName,
         }),
         get("name", RouteId),
-        append(`::${RouteResponseKey}`),
-      ])(),
+        append(`::${RouteResponseKey}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("RouteResponseId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   propertiesDefault: {},
   omitProperties: ["ApiId", "RouteId", "RouteResponseId"],
@@ -74,15 +73,15 @@ exports.ApiGatewayV2RouteResponse = ({}) => ({
       group: "ApiGatewayV2",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           tap((RouteId) => {
             assert(RouteId);
           }),
           get("RouteId"),
           tap((RouteId) => {
             assert(RouteId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getRouteResponse-property
@@ -93,36 +92,36 @@ exports.ApiGatewayV2RouteResponse = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getRouteResponses-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Route", group: "ApiGatewayV2" },
-          pickKey: pipe([
-            pick(["ApiId", "RouteId"]),
-            tap(({ ApiId, RouteId }) => {
-              assert(ApiId);
-              assert(RouteId);
-            }),
-          ]),
-          method: "getRouteResponses",
-          getParam: "Items",
-          config,
-          decorate:
-            ({ parent }) =>
-            (live) =>
-              pipe([() => live, decorate({ endpoint, live: parent })])(),
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Route", group: "ApiGatewayV2" },
+        pickKey: pipe(
+          pick(["ApiId", "RouteId"]),
+          tap(({ ApiId, RouteId }) => {
+            assert(ApiId);
+            assert(RouteId);
+          })
+        ),
+        method: "getRouteResponses",
+        getParam: "Items",
+        config,
+        decorate:
+          ({ parent }) =>
+          (live) =>
+            pipe(() => live, decorate({ endpoint, live: parent }))(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createRouteResponse-property
   create: {
     method: "createRouteResponse",
-    pickCreated: ({ payload }) => pipe([defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateRouteResponse-property
   update: {
     method: "updateRouteResponse",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteRouteResponse-property
   destroy: {
@@ -137,7 +136,7 @@ exports.ApiGatewayV2RouteResponse = ({}) => ({
     dependencies: { route },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(route);
       }),
@@ -145,6 +144,6 @@ exports.ApiGatewayV2RouteResponse = ({}) => ({
       defaultsDeep({
         ApiId: getField(route, "ApiId"),
         RouteId: getField(route, "RouteId"),
-      }),
-    ])(),
+      })
+    )(),
 });

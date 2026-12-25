@@ -1,45 +1,52 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, flatMap, eq, map, omit } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  find,
-  unless,
-  isEmpty,
-  prepend,
+import assert from "node:assert";
+import {
   callProp,
+  defaultsDeep,
+  eq,
   filterOut,
-} = require("rubico/x");
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ bgpPeerId, virtualInterfaceId }) => {
     assert(bgpPeerId);
     assert(virtualInterfaceId);
   }),
-  pick(["bgpPeerId", "virtualInterfaceId"]),
-]);
+  pick(["bgpPeerId", "virtualInterfaceId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("asn"),
     callProp("toString"),
     prepend("asn::"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectBGPPeer = ({ compare }) => ({
+export const DirectConnectBGPPeer = ({ compare }) => ({
   type: "BGPPeer",
   package: "direct-connect",
   client: "DirectConnect",
@@ -55,18 +62,18 @@ exports.DirectConnectBGPPeer = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("bgpPeerId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     virtualInterface: {
       type: "VirtualInterface",
       group: "DirectConnect",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("virtualInterfaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("virtualInterfaceId")),
     },
   },
   ignoreErrorCodes: ["DirectConnectClientException"],
@@ -76,12 +83,12 @@ exports.DirectConnectBGPPeer = ({ compare }) => ({
       suffix: "AUTH_KEY",
     },
   ],
-  compare: compare({ filterAll: () => pipe([omit(["authKey"])]) }),
+  compare: compare({ filterAll: () => pipe(omit(["authKey"])) }),
   getById:
     ({ endpoint, config }) =>
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.bgpPeerId);
         }),
@@ -92,52 +99,52 @@ exports.DirectConnectBGPPeer = ({ compare }) => ({
         first,
         get("bgpPeers"),
         find(eq(get("bgpPeerId"), live.bgpPeerId)),
-        unless(isEmpty, decorate({ endpoint })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint }))
+      )(),
   getList:
     ({ endpoint, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "VirtualInterface",
           group: "DirectConnect",
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
+          pipe(
             get("live"),
             ({ bgpPeers, virtualInterfaceId, customerAddress }) =>
-              pipe([
+              pipe(
                 () => bgpPeers,
                 filterOut(eq(get("customerAddress"), customerAddress)),
-                map(defaultsDeep({ virtualInterfaceId })),
-              ])(),
-          ])
-        ),
-      ])(),
+                map(defaultsDeep({ virtualInterfaceId }))
+              )()
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createBGPPeer-property
   create: {
     filterPayload: ({ virtualInterfaceId, ...other }) =>
-      pipe([() => ({ virtualInterfaceId, newBGPPeer: other })])(),
+      pipe(() => ({ virtualInterfaceId, newBGPPeer: other }))(),
     method: "createBGPPeer",
-    pickCreated: ({ payload }) => pipe([get("virtualInterface")]),
+    pickCreated: ({ payload }) => pipe(get("virtualInterface")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateBGPPeer-property
   update: {
     method: "updateBGPPeer",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteBGPPeer-property
   destroy: {
     method: "deleteBGPPeer",
     pickId,
-    isInstanceDown: pipe([eq(get("bgpPeerState"), "deleted")]),
+    isInstanceDown: pipe(eq(get("bgpPeerState"), "deleted")),
   },
   getByName:
     ({ getList, endpoint }) =>
     ({ name, resolvedDependencies: { virtualInterface } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(virtualInterface);
         }),
@@ -152,21 +159,21 @@ exports.DirectConnectBGPPeer = ({ compare }) => ({
         first,
         get("bgpPeers"),
         find(eq(get("asn"), name)),
-        unless(isEmpty, decorate({ endpoint })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint }))
+      )(),
   configDefault: ({
     name,
     properties: { ...otherProps },
     dependencies: { virtualInterface },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(virtualInterface);
       }),
       () => otherProps,
       defaultsDeep({
         virtualInterfaceId: getField(virtualInterface, "virtualInterfaceId"),
-      }),
-    ])(),
+      })
+    )(),
 });

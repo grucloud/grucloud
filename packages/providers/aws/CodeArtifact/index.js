@@ -1,1 +1,1 @@
-module.exports = require("./CodeArtifactSpec");
+export { default } from "./CodeArtifactSpec.js";

@@ -1,94 +1,96 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  switchCase,
-  flatMap,
-  map,
-  fork,
+import assert from "node:assert";
+import {
+  all,
+  defaultsDeep,
   eq,
-} = require("rubico");
-const { defaultsDeep, filterOut, isEmpty, unless, find } = require("rubico/x");
+  filterOut,
+  find,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { resourceId } = require("./ServiceCatalogCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { resourceId } from "./ServiceCatalogCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ BudgetName, ResourceId }) => {
     assert(BudgetName);
     assert(ResourceId);
   }),
-  pick(["BudgetName", "ResourceId"]),
-]);
+  pick(["BudgetName", "ResourceId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listBudgetsForResource-property
 const listBudgetsForResource = ({ endpoint, lives, config, type, group }) =>
-  pipe([
+  pipe(
     lives.getByType({
       type,
       group,
       providerName: config.providerName,
     }),
     flatMap(
-      pipe([
-        get("live"),
-        ({ Id }) =>
-          pipe([
-            () => ({ ResourceId: Id }),
-            endpoint().listBudgetsForResource,
-            get("Budgets"),
-            map(pipe([defaultsDeep({ ResourceId: Id }), decorate({})])),
-          ])(),
-      ])
+      pipe(get("live"), ({ Id }) =>
+        pipe(
+          () => ({ ResourceId: Id }),
+          endpoint().listBudgetsForResource,
+          get("Budgets"),
+          map(pipe(defaultsDeep({ ResourceId: Id }), decorate({})))
+        )()
+      )
     ),
-    filterOut(isEmpty),
-  ]);
+    filterOut(isEmpty)
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogBudgetResourceAssociation = () => ({
+export const ServiceCatalogBudgetResourceAssociation = () => ({
   type: "BudgetResourceAssociation",
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},
   omitProperties: ["ResourceId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("BudgetName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("BudgetName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ BudgetName, ResourceId }) => {
         assert(BudgetName);
         assert(ResourceId);
       }),
-      ({ BudgetName, ResourceId }) => `${BudgetName}::${ResourceId}`,
-    ]),
+      ({ BudgetName, ResourceId }) => `${BudgetName}::${ResourceId}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getBudgetResourceAssociation-property
   getById: {
     method: "listBudgetsForResource",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ResourceId);
         }),
@@ -96,19 +98,19 @@ exports.ServiceCatalogBudgetResourceAssociation = () => ({
         find(eq(get("BudgetName"), live.BudgetName)),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ ResourceId: live.ResourceId }), //
-            decorate({}),
-          ])
-        ),
-      ]),
+            decorate({})
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listBudgetResourceAssociations-property
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
-        fork({
+      pipe(
+        all({
           portfolios: listBudgetsForResource({
             endpoint,
             lives,
@@ -125,12 +127,12 @@ exports.ServiceCatalogBudgetResourceAssociation = () => ({
           }),
         }),
         ({ portfolios = [], products = [] }) => [...portfolios, ...products],
-        filterOut(isEmpty),
-      ])(),
+        filterOut(isEmpty)
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associateBudgetWithResource-property
   create: {
     method: "associateBudgetWithResource",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deleteBudgetResourceAssociation-property
   destroy: {
@@ -145,8 +147,8 @@ exports.ServiceCatalogBudgetResourceAssociation = () => ({
     dependencies: { portfolio, product },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      defaultsDeep({ ResourceId: resourceId({ portfolio, product }) }),
-    ])(),
+      defaultsDeep({ ResourceId: resourceId({ portfolio, product }) })
+    )(),
 });

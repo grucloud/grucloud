@@ -1,31 +1,36 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { callProp, get, pipe, tap, tryCatch } from "riocuru";
 
-const Axios = require("axios");
-const { AzAuthorize } = require("../AzAuthorize");
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { AzAuthorize } from "../AzAuthorize.js";
 
 describe("AzAuth", function () {
-  before(async function () {});
   const { AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET } = process.env;
   assert(AZURE_TENANT_ID);
-  it("AzAuthorize ok", async function () {
-    try {
-      const bearerToken = await AzAuthorize({})({
+  it("AzAuthorize ok", () =>
+    pipe(
+      {
         tenantId: AZURE_TENANT_ID,
         appId: AZURE_CLIENT_ID,
         password: AZURE_CLIENT_SECRET,
-      });
-      assert(bearerToken);
-    } catch (error) {
-      //console.log(error.response);
-      assert(false);
-    }
-  });
+      },
+      tryCatch(
+        pipe(
+          AzAuthorize({}),
+          tap((bearerToken) => {
+            assert(bearerToken);
+          })
+        ),
+        () => {
+          assert(false);
+        }
+      )
+    ));
   it(
     "get objectId",
     tryCatch(
-      pipe([
+      pipe(
         () => ({
           tenantId: AZURE_TENANT_ID,
           appId: AZURE_CLIENT_ID,
@@ -39,12 +44,11 @@ describe("AzAuth", function () {
         }),
         (bearerToken) => ({
           baseURL: "https://graph.microsoft.com",
-          headers: {
-            "Content-Type": "application/json",
+          onHeaders: () => ({
             Authorization: `Bearer ${bearerToken}`,
-          },
+          }),
         }),
-        Axios.create,
+        HttpClient,
         //callProp("get", `v1.0/users/`),
         callProp("get", `v1.0/servicePrincipals(appId='${AZURE_CLIENT_ID}')`),
         tap((result) => {
@@ -53,8 +57,8 @@ describe("AzAuth", function () {
         get("data.id"),
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         assert(false);
       }

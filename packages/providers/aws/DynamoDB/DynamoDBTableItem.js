@@ -1,46 +1,49 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, map, omit, tryCatch } = require("rubico");
-const {
-  defaultsDeep,
+import assert from "node:assert";
+import {
+  all,
   callProp,
-  keys,
-  unless,
-  isEmpty,
+  defaultsDeep,
   filterOut,
-} = require("rubico/x");
+  get,
+  isEmpty,
+  keys,
+  map,
+  objOf,
+  omit,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Key, TableName }) => {
     assert(Key);
     assert(TableName);
   }),
-  pick(["Key", "TableName"]),
-]);
+  pick(["Key", "TableName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
       assert(live.TableName);
       assert(live.Key);
     }),
     omit(keys(live.Key)),
-    (Attributes) => ({ Attributes }),
-    defaultsDeep({ TableName: live.TableName, Key: live.Key }),
-  ]);
+    objOf("Attributes"),
+    defaultsDeep({ TableName: live.TableName, Key: live.Key })
+  );
 
 const filterPayload = ({ TableName, Key, Attributes }) =>
-  pipe([
-    () => ({ TableName, Item: { ...Key, ...Attributes } }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+  pipe(() => ({ TableName, Item: { ...Key, ...Attributes } }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-exports.DynamoDBTableItem = () => ({
+export const DynamoDBTableItem = () => ({
   type: "TableItem",
   package: "dynamodb",
   client: "DynamoDB",
@@ -49,33 +52,33 @@ exports.DynamoDBTableItem = () => ({
   inferName:
     ({ dependenciesSpec: { table } }) =>
     ({ Key }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(table);
           assert(Key);
         }),
-        () => `${table}::${JSON.stringify(Key)}`,
-      ])(),
+        () => `${table}::${JSON.stringify(Key)}`
+      )(),
   findName:
     () =>
     ({ TableName, Key }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(TableName);
           assert(Key);
         }),
-        () => `${TableName}::${JSON.stringify(Key)}`,
-      ])(),
+        () => `${TableName}::${JSON.stringify(Key)}`
+      )(),
   findId:
     () =>
     ({ TableName, Key }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(TableName);
           assert(Key);
         }),
-        () => `${TableName}::${JSON.stringify(Key)}`,
-      ])(),
+        () => `${TableName}::${JSON.stringify(Key)}`
+      )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     table: {
@@ -83,15 +86,15 @@ exports.DynamoDBTableItem = () => ({
       group: "DynamoDB",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TableName"),
           lives.getByName({
             type: "Table",
             group: "DynamoDB",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#getTableItem-property
@@ -105,49 +108,49 @@ exports.DynamoDBTableItem = () => ({
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives, resources = [] }) =>
-      pipe([
+      pipe(
         () => resources,
         map(
-          pipe([
-            fork({
-              TableName: pipe([
+          pipe(
+            all({
+              TableName: pipe(
                 callProp("resolveDependencies", {}),
-                get("table.config.TableName"),
-              ]),
-              Key: pipe([callProp("properties", {}), get("Key")]),
+                get("table.config.TableName")
+              ),
+              Key: pipe(callProp("properties", {}), get("Key")),
             }),
             tryCatch(
               ({ TableName, Key }) =>
-                pipe([
+                pipe(
                   () => ({ TableName, Key }),
                   endpoint().getItem,
                   get("Item"),
                   unless(
                     isEmpty,
-                    pipe([
+                    pipe(
                       omit(keys(Key)),
-                      (Attributes) => ({ Attributes }),
-                      defaultsDeep({ TableName, Key }),
-                    ])
-                  ),
-                ])(),
+                      objOf("Attributes"),
+                      defaultsDeep({ TableName, Key })
+                    )
+                  )
+                )(),
               (error) => undefined
-            ),
-          ])
+            )
+          )
         ),
-        filterOut(isEmpty),
-      ])(),
+        filterOut(isEmpty)
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#putItem-property
   create: {
     method: "putItem",
     filterPayload,
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#putItem-property
   update: {
     method: "putItem",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#deleteItem-property
   destroy: {
@@ -157,7 +160,7 @@ exports.DynamoDBTableItem = () => ({
   getByName:
     ({ getById }) =>
     ({ name, resolvedDependencies: { table }, properties }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(table);
           assert(properties);
@@ -169,27 +172,21 @@ exports.DynamoDBTableItem = () => ({
           assert(Key);
         }),
         defaultsDeep({ TableName: table.config.TableName }),
-        tap((params) => {
-          assert(true);
-        }),
 
-        getById({}),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
+        getById({})
+      )(),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { table },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(table);
       }),
       () => otherProps,
       defaultsDeep({
         TableName: getField(table, "TableName"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,6 +1,5 @@
 import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 import { describe, it } from "node:test";
 
 import GcRunner from "../src/GcRunner.js";
@@ -16,8 +15,8 @@ const flowSimple = {
 };
 
 describe("GcRunner", () => {
-  it("happy case", async () =>
-    pipe([
+  it("happy case", () =>
+    pipe(
       tap((result) => {
         assert(process.env.S3_BUCKET);
         assert(process.env.S3_BUCKET_KEY);
@@ -27,9 +26,6 @@ describe("GcRunner", () => {
         ...process.env,
         GC_FLOW: flowSimple,
       }),
-      GcRunner,
-      tap((result) => {
-        assert(true);
-      }),
-    ])());
+      GcRunner
+    )());
 });

@@ -1,26 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, first, get, map, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DirectoryId }) => {
     assert(DirectoryId);
   }),
-  pick(["DirectoryId"]),
-]);
+  pick(["DirectoryId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
+
+const getFieldByKey = (key) => (resource) => getField(resource, key);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-exports.DirectoryServiceRegion = () => ({
+export const DirectoryServiceRegion = () => ({
   type: "Region",
   package: "directory-service",
   client: "DirectoryService",
@@ -29,16 +30,16 @@ exports.DirectoryServiceRegion = () => ({
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     ({ RegionName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(directory);
         }),
-        () => `${directory}`,
-      ])(),
+        () => `${directory}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ RegionName, DirectoryId }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(RegionName);
           assert(DirectoryId);
@@ -52,28 +53,28 @@ exports.DirectoryServiceRegion = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
+        })
         //append(`::${RegionName}`),
-      ])(),
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("DirectoryId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     directory: {
       type: "Directory",
       group: "DirectoryService",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DirectoryId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     subnets: {
       type: "Subnet",
@@ -87,38 +88,34 @@ exports.DirectoryServiceRegion = () => ({
     "DirectoryDoesNotExistException",
     "ResourceNotFoundException",
   ],
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeRegions-property
   getById: {
     method: "describeRegions",
     getField: "RegionsDescription",
     pickId: pick(["DirectoryId", "RegionName"]),
     decorate,
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeRegions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Directory", group: "DirectoryService" },
-          pickKey: pipe([
-            pick(["DirectoryId"]),
-            tap(({ DirectoryId }) => {
-              assert(DirectoryId);
-            }),
-          ]),
-          method: "describeRegions",
-          getParam: "RegionsDescription",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "Directory", group: "DirectoryService" },
+        pickKey: pipe(
+          pick(["DirectoryId"]),
+          tap(({ DirectoryId }) => {
+            assert(DirectoryId);
+          })
+        ),
+        method: "describeRegions",
+        getParam: "RegionsDescription",
+        config,
+        decorate,
+      },
+      client.getListWithParent
+    ),
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#addRegion-property
   create: {
     method: "addRegion",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#removeRegion-property
   destroy: {
     method: "removeRegion",
     pickId,
@@ -131,7 +128,7 @@ exports.DirectoryServiceRegion = () => ({
     dependencies: { directory, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(directory);
         assert(subnets);
@@ -140,16 +137,9 @@ exports.DirectoryServiceRegion = () => ({
       defaultsDeep({
         DirectoryId: getField(directory, "DirectoryId"),
         VpcSettings: {
-          SubnetIds: pipe([
-            () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
-          VpcId: pipe([
-            () => subnets,
-            first,
-            (subnet) => getField(subnet, "VpcId"),
-          ])(),
+          SubnetIds: pipe(() => subnets, map(getFieldByKey("SubnetId")))(),
+          VpcId: pipe(() => subnets, first, getFieldByKey("VpcId"))(),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

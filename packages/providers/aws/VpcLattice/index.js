@@ -1,1 +1,1 @@
-module.exports = require("./VpcLatticeSpec");
+export { default } from "./VpcLatticeSpec.js";

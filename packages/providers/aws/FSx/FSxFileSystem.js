@@ -1,32 +1,43 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, omit, flatMap } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { Tagger } = require("./FSxCommon");
+import { Tagger } from "./FSxCommon.js";
 
 // TODO managedByOther OwnerId
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FileSystemId }) => {
     assert(FileSystemId);
   }),
-  pick(["FileSystemId"]),
-]);
+  pick(["FileSystemId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -37,20 +48,20 @@ const decorate = ({ endpoint, config }) =>
     when(
       eq(get("OpenZFSConfiguration.DiskIopsConfiguration.Mode"), "AUTOMATIC"),
       omit(["OpenZFSConfiguration.DiskIopsConfiguration.Iops"])
-    ),
-  ]);
+    )
+  );
 // ]);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("FileSystemId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-exports.FSxFileSystem = () => ({
+export const FSxFileSystem = () => ({
   type: "FileSystem",
   package: "fsx",
   client: "FSx",
@@ -85,7 +96,7 @@ exports.FSxFileSystem = () => ({
       type: "Directory",
       group: "DirectoryService",
       dependencyId: ({ lives, config }) =>
-        pipe([get("WindowsConfiguration.ActiveDirectoryId")]),
+        pipe(get("WindowsConfiguration.ActiveDirectoryId")),
     },
     kmsKey: {
       type: "Key",
@@ -97,7 +108,7 @@ exports.FSxFileSystem = () => ({
       type: "LogStream",
       group: "CloudWatchLogs",
       dependencyId: ({ lives, config }) =>
-        pipe([get("LustreConfiguration.LogConfiguration.Destination")]),
+        pipe(get("LustreConfiguration.LogConfiguration.Destination")),
     },
     routeTablesOnTap: {
       type: "RouteTable",
@@ -118,20 +129,20 @@ exports.FSxFileSystem = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("NetworkInterfaceIds"),
           flatMap(
-            pipe([
+            pipe(
               lives.getById({
                 type: "NetworkInterface",
                 group: "EC2",
                 providerName: config.providerName,
               }),
               get("live.Groups"),
-              pluck("GroupId"),
-            ])
-          ),
-        ]),
+              pluck("GroupId")
+            )
+          )
+        ),
     },
     // CloudWatchLogs::LogStream
   },
@@ -140,14 +151,14 @@ exports.FSxFileSystem = () => ({
   getById: {
     method: "describeFileSystems",
     getField: "FileSystems",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ FileSystemId }) => {
         assert(FileSystemId);
       }),
       ({ FileSystemId }) => ({
         FileSystemIds: [FileSystemId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeFileSystems-property
@@ -159,22 +170,22 @@ exports.FSxFileSystem = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createFileSystem-property
   create: {
     method: "createFileSystem",
-    pickCreated: ({ payload }) => pipe([get("FileSystem")]),
+    pickCreated: ({ payload }) => pipe(get("FileSystem")),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       tap(({ Lifecycle }) => {
         assert(Lifecycle);
       }),
-      eq(get("Lifecycle"), "AVAILABLE"),
-    ]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+      eq(get("Lifecycle"), "AVAILABLE")
+    ),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("FailureDetails.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateFileSystem-property
   update: {
     method: "updateFileSystem",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#deleteFileSystem-property
   destroy: {
@@ -187,10 +198,12 @@ exports.FSxFileSystem = () => ({
     configIsDown: { retryCount: 45 * 12, retryDelay: 5e3 },
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -204,7 +217,7 @@ exports.FSxFileSystem = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -227,30 +240,30 @@ exports.FSxFileSystem = () => ({
         () => routeTablesOnTap,
         defaultsDeep({
           OntapConfiguration: {
-            RouteTableIds: pipe([
+            RouteTableIds: pipe(
               () => routeTablesOnTap,
-              map((rt) => getField(rt, "RouteTableId")),
-            ])(),
+              map((rt) => getField(rt, "RouteTableId"))
+            )(),
           },
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

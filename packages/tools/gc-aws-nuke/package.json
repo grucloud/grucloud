@@ -5,6 +5,7 @@
   "public": true,
   "homepage": "https://www.grucloud.com",
   "main": "gc-aws-nuke.js",
+  "type": "module",
   "bin": {
     "gc-aws-nuke": "./gc-aws-nuke.js"
   },
@@ -13,7 +14,8 @@
     "url": "https://github.com/grucloud/grucloud"
   },
   "scripts": {
-    "test": "mocha test"
+    "test": "node --test --test-force-exit --test-timeout=300000 './test/**/*.test.js'",
+    "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'"
   },
   "author": "Frederic Heem",
   "license": "ISC",
@@ -62,7 +64,6 @@
     "@aws-sdk/client-codedeploy": "3.332.0",
     "@aws-sdk/client-codeguru-reviewer": "3.332.0",
     "@aws-sdk/client-codepipeline": "3.332.0",
-    "@aws-sdk/client-codestar": "3.332.0",
     "@aws-sdk/client-codestar-connections": "3.332.0",
     "@aws-sdk/client-codestar-notifications": "3.332.0",
     "@aws-sdk/client-cognito-identity": "3.332.0",
@@ -95,7 +96,6 @@
     "@aws-sdk/client-emr-containers": "3.332.0",
     "@aws-sdk/client-emr-serverless": "3.332.0",
     "@aws-sdk/client-eventbridge": "3.332.0",
-    "@aws-sdk/client-evidently": "3.332.0",
     "@aws-sdk/client-firehose": "3.332.0",
     "@aws-sdk/client-fis": "3.332.0",
     "@aws-sdk/client-fms": "3.332.0",
@@ -146,7 +146,6 @@
     "@aws-sdk/client-osis": "3.332.0",
     "@aws-sdk/client-pinpoint": "3.332.0",
     "@aws-sdk/client-pipes": "3.332.0",
-    "@aws-sdk/client-qldb": "3.332.0",
     "@aws-sdk/client-quicksight": "3.332.0",
     "@aws-sdk/client-ram": "3.332.0",
     "@aws-sdk/client-rbin": "3.332.0",
@@ -195,14 +194,9 @@
     "@aws-sdk/client-workspaces": "3.332.0",
     "@aws-sdk/client-workspaces-web": "3.332.0",
     "@aws-sdk/client-xray": "3.332.0",
+    "@grucloud/commander": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
-    "commander": "10.0.1",
-    "prompts": "2.4.2",
-    "rubico": "1.9.6",
-    "spinnies": "0.5.1"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
+    "riocuru": "0.10.4"
   }
 }

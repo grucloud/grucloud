@@ -1,73 +1,84 @@
-const assert = require("assert");
-const { pipe, tap, map, get, any, eq, filter, fork } = require("rubico");
-const {
-  size,
-  isEmpty,
-  find,
-  when,
+import assert from "assert";
+import {
+  all,
+  assign,
   callProp,
-  isString,
-  values,
-  groupBy,
-  flatten,
   defaultsDeep,
-} = require("rubico/x");
-
-const logger = require("./logger")({ prefix: "Lives" });
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  groupBy,
+  isEmpty,
+  isString,
+  map,
+  or,
+  pipe,
+  some,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
+import createLogger from "./logger.js";
+const logger = createLogger({ prefix: "Lives" });
 
 const toGroupType = ({ group, type }) => `${group}::${type}`;
 
-exports.createLives = () => {
-  const mapPerType = new Map();
+const getMapValue = (mapById) => (key) => mapById.get(key);
+const setMapValue = (mapById, resource) => (key) => mapById.set(key, resource);
 
-  const getMapByIdByGroupType = (groupType) =>
-    mapPerType.get(groupType) || new Map();
+const makeGetMapByIdByGroupType = (mapPerType) => (groupType) =>
+  mapPerType.get(groupType) ?? new Map();
 
-  const getResourcesAll = pipe([
+const makeGetResourcesAll = (mapPerType) =>
+  pipe(
     () => mapPerType,
-    map((mapById) => [...mapById.values()]),
     values,
-    flatten,
+    flatMap(values),
     callProp("sort", (a, b) =>
       `${a.providerName}${a.groupType}${a.name}`.localeCompare(
         `${b.providerName}${b.groupType}${b.name}`
       )
-    ),
-  ]);
+    )
+  );
 
-  const toJSON = () =>
-    pipe([
-      tap(() => {
-        logger.debug(`toJSON `);
-      }),
-      getResourcesAll,
-      groupBy("providerName"),
-      map.entries(([providerName, resourcesPerType]) => [
-        providerName,
-        pipe([
-          () => resourcesPerType,
-          fork({
-            error: any(get("error")),
-            results: pipe([
-              groupBy("groupType"),
-              map.entries(([groupType, resources]) => [
-                groupType,
-                { groupType, resources },
-              ]),
-              values,
+const makeToJSON = (getResourcesAll) => () =>
+  pipe(
+    tap(() => {
+      logger.debug(`toJSON `);
+    }),
+    getResourcesAll,
+    groupBy("providerName"),
+    map.entries(([providerName, resourcesPerType]) => [
+      providerName,
+      pipe(
+        () => resourcesPerType,
+        all({
+          error: some(get("error")),
+          results: pipe(
+            groupBy("groupType"),
+            map.entries(([groupType, resources]) => [
+              groupType,
+              { groupType, resources },
             ]),
-          }),
-          defaultsDeep({ providerName, kind: "livesPerType" }),
-        ])(),
-      ]),
-      values,
-      tap((params) => {
-        logger.debug(`toJSON done`);
-      }),
-    ])();
+            values
+          ),
+        }),
+        defaultsDeep({ providerName, kind: "livesPerType" })
+      )(),
+    ]),
+    values,
+    tap((params) => {
+      logger.debug(`toJSON done`);
+    })
+  )();
 
-  const getByType = ({ type, group, providerName }) =>
-    pipe([
+const makeGetByType =
+  (getMapByIdByGroupType) =>
+  ({ type, group, providerName }) =>
+    pipe(
       tap(() => {
         assert(type);
       }),
@@ -75,7 +86,7 @@ exports.createLives = () => {
       toGroupType,
       getMapByIdByGroupType,
       (mapById) => [...mapById.values()],
-      when(() => providerName, filter(eq(get("providerName"), providerName))),
+      when(() => providerName, filter(eq(get("providerName"), providerName)))
       // tap((resources) => {
       //   logger.debug(
       //     `getByType ${JSON.stringify({
@@ -85,38 +96,57 @@ exports.createLives = () => {
       //     })}`
       //   );
       // }),
-    ]);
+    );
 
-  const getById =
-    ({ providerName, type, group }) =>
-    (id = "") =>
-      pipe([
-        tap(() => {
-          if (!isString(id)) {
-            assert(isString(id));
-          }
-        }),
-        () => ({ group, type }),
-        toGroupType,
-        getMapByIdByGroupType,
-        (mapById) => mapById.get(id.toLowerCase()),
-        tap((params) => {
-          assert(true);
-        }),
-      ])();
+const makeGetById =
+  (getMapByIdByGroupType) =>
+  ({ providerName, type, group }) =>
+  (id = "") =>
+    pipe(
+      tap(() => {
+        assert(isString(id));
+      }),
+      () => ({ group, type }),
+      toGroupType,
+      getMapByIdByGroupType,
+      (mapById) => pipe(id, callProp("toLowerCase"), getMapValue(mapById))
+    )();
 
-  const getByName =
-    ({ providerName, type, group }) =>
-    (name) =>
-      pipe([
-        // tap(() => {
-        //   logger.debug(`getByName ${group}::${type}, name: ${name}`);
-        // }),
-        getByType({ providerName, type, group }),
-        find(eq(get("name"), name)),
-      ])();
+const makeGetByName =
+  (getByType) =>
+  ({ providerName, type, group }) =>
+  (name) =>
+    pipe(
+      // tap(() => {
+      //   logger.debug(`getByName ${group}::${type}, name: ${name}`);
+      // }),
+      getByType({ providerName, type, group }),
+      find(eq(get("name"), name))
+    )();
 
-  return {
+export const createLives = pipe(
+  () => ({ mapPerType: new Map() }),
+  assign({
+    getMapByIdByGroupType: pipe(get("mapPerType"), makeGetMapByIdByGroupType),
+    getResourcesAll: pipe(get("mapPerType"), makeGetResourcesAll),
+  }),
+  assign({
+    toJSON: pipe(get("getResourcesAll"), makeToJSON),
+    getByType: pipe(get("getMapByIdByGroupType"), makeGetByType),
+    getById: pipe(get("getMapByIdByGroupType"), makeGetById),
+  }),
+  assign({
+    getByName: pipe(get("getByType"), makeGetByName),
+  }),
+  ({
+    mapPerType,
+    getMapByIdByGroupType,
+    getResourcesAll,
+    toJSON,
+    getByType,
+    getById,
+    getByName,
+  }) => ({
     get error() {
       logger.info("get error");
       //TODO
@@ -124,7 +154,7 @@ exports.createLives = () => {
       //return any(get("error"))(toJSON());
     },
     addResource: ({ groupType, resource }) =>
-      pipe([
+      pipe(
         tap((params) => {
           logger.debug(
             `live addResource ${groupType}, ${JSON.stringify({
@@ -140,11 +170,14 @@ exports.createLives = () => {
               resource.id
             )}' is not a string, groupType: ${groupType}`
           );
-          if (isEmpty(resource.live)) {
+        }),
+        tap.if(
+          pipe(() => resource, get("live"), isEmpty),
+          () => {
             logger.error(`live addResource no live for ${groupType}`);
             assert(false);
           }
-        }),
+        ),
         () => groupType,
         getMapByIdByGroupType,
         // tap((mapById) => {
@@ -157,52 +190,67 @@ exports.createLives = () => {
         //     })}`
         //   );
         // }),
-        tap((mapById) => mapById.set(resource.id.toLowerCase(), resource)),
+        tap((mapById) =>
+          pipe(
+            resource,
+            get("id"),
+            callProp("toLowerCase"),
+            setMapValue(mapById, resource)
+          )
+        ),
         tap((mapById) => {
           mapPerType.set(groupType, mapById);
+        })
+      )(),
+    addResources: ({ groupType, resources = [], error: latestError }) =>
+      pipe(
+        tap(() => {
+          assert(groupType);
+          assert(
+            or(
+              () => Array.isArray(resources),
+              () => latestError
+            )()
+          );
         }),
-      ])(),
-    addResources: ({ groupType, resources = [], error: latestError }) => {
-      assert(groupType);
-      assert(Array.isArray(resources) || latestError);
-      // logger.info(
-      //   `live addResources ${JSON.stringify({
-      //     //providerName: resources[0].providerName,
-      //     groupType,
-      //     resourceCount: size(resources),
-      //   })}`
-      // );
-
-      if (isEmpty(resources)) {
-        return;
-      }
-      const mapById = getMapByIdByGroupType(groupType);
-
-      return pipe([
         () => resources,
-        map((resource) =>
-          pipe([
-            () => resource,
-            get("id"),
-            tap((id) => {
-              assert(id);
-            }),
-            callProp("toLowerCase"),
-            tap((id) => {
-              if (mapById.get(id)) {
-                logger.info(
-                  `live addResources ${groupType}, id: '${id}' already exists`
-                );
-              }
-              mapById.set(id, resource);
-            }),
-          ])()
-        ),
-        tap((params) => {
-          mapPerType.set(groupType, mapById);
-        }),
-      ])();
-    },
+        switchCase(
+          isEmpty,
+          undefined,
+          pipe(
+            () => groupType,
+            getMapByIdByGroupType,
+            (mapById) =>
+              pipe(
+                () => resources,
+                map((resource) =>
+                  pipe(
+                    () => resource,
+                    get("id"),
+                    tap((id) => {
+                      assert(id);
+                    }),
+                    callProp("toLowerCase"),
+                    tap.if(
+                      (id) => mapById.get(id),
+                      (id) => {
+                        logger.info(
+                          `live addResources ${groupType}, id: '${id}' already exists`
+                        );
+                      }
+                    ),
+                    tap((id) => {
+                      mapById.set(id, resource);
+                    })
+                  )()
+                ),
+                tap(() => {
+                  mapPerType.set(groupType, mapById);
+                })
+              )()
+          )
+        )
+      )(),
     get json() {
       logger.info(`toJSON`);
       return toJSON();
@@ -210,7 +258,7 @@ exports.createLives = () => {
     // remove
     toJSON,
     getByProvider: ({ providerName }) =>
-      pipe([
+      pipe(
         getResourcesAll,
         filter(eq(get("providerName"), providerName)),
         groupBy("groupType"),
@@ -218,10 +266,10 @@ exports.createLives = () => {
           groupType,
           { groupType, resources },
         ]),
-        values,
-      ])(),
+        values
+      )(),
     getByType,
     getById,
     getByName,
-  };
-};
+  })
+);

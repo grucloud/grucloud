@@ -1,199 +1,200 @@
-const assert = require("assert");
-const {
-  switchCase,
-  tryCatch,
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  omit,
-  eq,
-  not,
+import assert from "node:assert";
+import {
   and,
-} = require("rubico");
-const {
+  assign,
   defaultsDeep,
-  isEmpty,
-  when,
+  eq,
+  get,
+  identity,
   isDeepEqual,
-  size,
+  isEmpty,
+  not,
+  objOf,
+  omit,
+  pick,
+  pipe,
   prepend,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EcrRegistry" });
-const { throwIfNotAwsError } = require("../AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EcrRegistry" });
+import { throwIfNotAwsError } from "../AwsCommon.js";
 
 const managedByOther = () =>
-  pipe([not(and([get("policyText"), get("replicationConfiguration")]))]);
+  pipe(not(and(get("policyText"), get("replicationConfiguration"))));
 
 const pickId = () => ({});
 
 const findName = () => () => "default";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("registryId"),
     tap((registryId) => {
       assert(registryId);
     }),
-    prepend("arn::aws::"),
-  ]);
+    prepend("arn::aws::")
+  );
 
 const emptyReplication = { replicationConfiguration: { rules: [] } };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#getRegistryPolicy-property
 const getRegistryPolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     tryCatch(
-      pipe([
+      pipe(
         () => ({}),
         endpoint().getRegistryPolicy,
         get("policyText"),
-        JSON.parse,
-      ]),
+        JSON.parse
+      ),
       throwIfNotAwsError("RegistryPolicyNotFoundException")
-    ),
-  ]);
+    )
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     when(
-      pipe([get("replicationConfiguration.rules"), isEmpty]),
+      pipe(get("replicationConfiguration.rules"), isEmpty),
       omit(["replicationConfiguration"])
     ),
     assign({
       policyText: getRegistryPolicy({ endpoint }),
     }),
-    omitIfEmpty(["policyText"]),
-  ]);
+    omitIfEmpty(["policyText"])
+  );
 
 const deleteRegistryPolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     tryCatch(
-      pipe([
+      pipe(
         () => ({}),
         endpoint().deleteRegistryPolicy,
-        () =>
-          retryCall({
-            name: `deleteRegistryPolicy is down ?`,
-            fn: pipe([
-              getRegistryPolicy({ endpoint }),
-              isEmpty,
-              tap((isDown) => {
-                logger.debug(`deleteRegistryPolicy isDown: ${isDown}`);
-              }),
-            ]),
-            config: {
-              retryCount: 60,
-              retryDelay: 2e3,
-            },
-          }),
-      ]),
+        () => ({
+          name: `deleteRegistryPolicy is down ?`,
+          fn: pipe(
+            getRegistryPolicy({ endpoint }),
+            isEmpty,
+            tap((isDown) => {
+              logger.debug(`deleteRegistryPolicy isDown: ${isDown}`);
+            })
+          ),
+          config: {
+            retryCount: 60,
+            retryDelay: 2e3,
+          },
+        }),
+        retryCall
+      ),
       throwIfNotAwsError("RegistryPolicyNotFoundException")
     ),
     tap((params) => {
       logger.debug("deleteRegistryPolicy done");
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#putRegistryPolicy-property
 const putRegistryPolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       logger.debug("putRegistryPolicy");
     }),
     get("policyText"),
     (policyText) =>
-      pipe([
+      pipe(
         () => policyText,
         JSON.stringify,
-        (policyText) => ({ policyText }),
+        objOf("policyText"),
         endpoint().putRegistryPolicy,
-        () =>
-          retryCall({
-            name: `putRegistryPolicy is updated`,
-            fn: pipe([
-              getRegistryPolicy({ endpoint }),
-              (newPolicy) => isDeepEqual(newPolicy, policyText),
-            ]),
-            config: { retryCount: 60, retryDelay: 2e3 },
-          }),
-      ])(),
-  ]);
+        () => ({
+          name: `putRegistryPolicy is updated`,
+          fn: pipe(getRegistryPolicy({ endpoint }), (newPolicy) =>
+            isDeepEqual(newPolicy)(policyText)
+          ),
+          config: { retryCount: 60, retryDelay: 2e3 },
+        }),
+        retryCall
+      )()
+  );
 
 //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#putReplicationConfiguration-property
 const putReplicationConfiguration = ({ endpoint, compare }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(compare);
     }),
-    switchCase([
+    switchCase(
       get("replicationConfiguration"),
       pick(["replicationConfiguration"]),
-      () => emptyReplication,
-    ]),
+      () => emptyReplication
+    ),
     (live) =>
-      pipe([
+      pipe(
         () => live,
         endpoint().putReplicationConfiguration,
-        () =>
-          retryCall({
-            name: `putReplicationConfiguration is updated ?`,
-            fn: pipe([
-              endpoint().describeRegistry,
-              pick(["replicationConfiguration"]),
-              (liveNew) =>
-                compare({
-                  live: liveNew,
-                  target: defaultsDeep(emptyReplication)(live),
-                }),
-              eq(get("hasDiff"), false),
-              tap((equal) => {
-                logger.debug(`putReplicationConfiguration equal: ${equal}`);
-              }),
-            ]),
-            config: {
-              repeatCount: 1,
-              repeatDelay: 5e3,
-              retryCount: 60,
-              retryDelay: 2e3,
-            },
-          }),
-      ])(),
+        () => ({
+          name: `putReplicationConfiguration is updated ?`,
+          fn: pipe(
+            identity,
+            endpoint().describeRegistry,
+            pick(["replicationConfiguration"]),
+            (liveNew) => ({
+              live: liveNew,
+              target: pipe(live, defaultsDeep(emptyReplication)),
+            }),
+            compare,
+            eq(get("hasDiff"), false),
+            tap((equal) => {
+              logger.debug(`putReplicationConfiguration equal: ${equal}`);
+            })
+          ),
+          config: {
+            repeatCount: 1,
+            repeatDelay: 5e3,
+            retryCount: 60,
+            retryDelay: 2e3,
+          },
+        }),
+        retryCall
+      )(),
     tap((params) => {
       logger.debug(`putReplicationConfiguration done`);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#deleteRegistryPolicy-property
 const updateOrDeleteRegistryPolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    switchCase([
+    switchCase(
       get("policyText"),
       putRegistryPolicy({ endpoint }),
-      deleteRegistryPolicy({ endpoint }),
-    ]),
-  ]);
+      deleteRegistryPolicy({ endpoint })
+    )
+  );
 
-exports.ECRRegistry = ({ compare }) => ({
+export const ECRRegistry = ({ compare }) => ({
   type: "Registry",
   package: "ecr",
   client: "ECR",
@@ -205,7 +206,7 @@ exports.ECRRegistry = ({ compare }) => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   managedByOther,
   cannotBeDeleted: managedByOther,
-  filterLive: () => pipe([pick(["policyText", "replicationConfiguration"])]),
+  filterLive: () => pipe(pick(["policyText", "replicationConfiguration"])),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#describeRegistry-property
   getById: {
     method: "describeRegistry",
@@ -221,8 +222,8 @@ exports.ECRRegistry = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#updateRegistry-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff, compare }) =>
-      pipe([
+    ({ payload, live, diff, compare }) =>
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(compare);
@@ -232,21 +233,21 @@ exports.ECRRegistry = ({ compare }) => ({
         tap(putReplicationConfiguration({ endpoint, compare })),
         tap((params) => {
           logger.debug("registry updated");
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#deleteRegistry-property
   destroy:
     ({ endpoint, getById }) =>
     ({ live, lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(compare);
         }),
         () => ({}),
         tap(updateOrDeleteRegistryPolicy({ endpoint })),
-        tap(putReplicationConfiguration({ endpoint, compare: compare({}) })),
-      ])(),
+        tap(putReplicationConfiguration({ endpoint, compare: compare({}) }))
+      )(),
   getByName: getByNameCore,
   // tagger: ({ config }) =>
   //   Tagger({
@@ -258,12 +259,5 @@ exports.ECRRegistry = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe([
-      () => otherProps,
-      defaultsDeep({
-        //TODO
-        //Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+  }) => pipe(() => otherProps)(),
 });

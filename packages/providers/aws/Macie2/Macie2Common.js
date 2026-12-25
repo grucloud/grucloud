@@ -1,8 +1,8 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -10,7 +10,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.ignoreErrorCodes = [
+export const ignoreErrorCodes = [
   "AccessDeniedException",
   "ResourceNotFoundException",
 ];

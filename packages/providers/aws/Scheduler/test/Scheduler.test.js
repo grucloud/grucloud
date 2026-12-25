@@ -1,25 +1,30 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Scheduler", async function () {
-  it("Schedule", () =>
-    pipe([
+describe("Scheduler", function () {
+  it(
+    "Schedule",
+    pipe(
       () => ({
         groupType: "Scheduler::Schedule",
         livesNotFound: ({ config }) => [
           { Name: "c123", ClientToken: "9cd3d11e-6054-4c6b-86f3-f9ab016087fa" },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("ScheduleGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "ScheduleGroup",
+    pipe(
       () => ({
         groupType: "Scheduler::ScheduleGroup",
         livesNotFound: ({ config }) => [{ Name: "c123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

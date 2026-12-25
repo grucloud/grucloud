@@ -1,36 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, or } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, map, or, pick, pipe, tap } from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./LightsailCommon");
+import { Tagger } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("domainName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ domainName }) => {
     assert(domainName);
   }),
-  pick(["domainName"]),
-]);
+  pick(["domainName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ name, ...other }) => ({ domainName: name, ...other }),
-  ]);
+    ({ name, ...other }) => ({ domainName: name, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailDomain = ({ compare }) => ({
+export const LightsailDomain = ({ compare }) => ({
   type: "Domain",
   package: "lightsail",
   client: "Lightsail",
@@ -50,29 +49,31 @@ exports.LightsailDomain = ({ compare }) => ({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
   findName: () =>
-    pipe([
+    pipe(
       get("domainName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ domainName: name }), getById({})]),
-  tagger: ({ config }) =>
-    Tagger({
+    pipe(({ name }) => ({ domainName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([
+    ({ payload, live, diff }) =>
+      pipe(
         tap((params) => {
           assert(payload.domainName);
         }),
@@ -80,56 +81,46 @@ exports.LightsailDomain = ({ compare }) => ({
         //TODO updated
         get("liveDiff"),
         tap.if(
-          or([get("added.domainEntries")]),
-          pipe([
+          or(get("added.domainEntries")),
+          pipe(
             get("added.domainEntries"),
-            tap((params) => {
-              assert(true);
-            }),
+
             map(
-              pipe([
-                tap((params) => {
-                  assert(true);
-                }),
+              pipe(
                 (domainEntry) => ({
                   domainEntry,
                   domainName: payload.domainName,
                 }),
-                endpoint().createDomainEntry,
-              ])
-            ),
-          ])
+                endpoint().createDomainEntry
+              )
+            )
+          )
         ),
         tap.if(
-          or([get("deleted.domainEntries")]),
-          pipe([
+          or(get("deleted.domainEntries")),
+          pipe(
             get("deleted.domainEntries"),
-            tap((params) => {
-              assert(true);
-            }),
+
             map(
-              pipe([
-                tap((params) => {
-                  assert(true);
-                }),
+              pipe(
                 (domainEntry) => ({
                   domainEntry,
                   domainName: payload.domainName,
                 }),
-                endpoint().deleteDomainEntry,
-              ])
-            ),
-          ])
-        ),
-      ])(),
+                endpoint().deleteDomainEntry
+              )
+            )
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
-    properties: { Tags, ...otherProps },
+    properties: { tags, ...otherProps },
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -140,8 +131,8 @@ exports.LightsailDomain = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getDomain-property
@@ -160,29 +151,23 @@ exports.LightsailDomain = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createDomain-property
   create: {
     method: "createDomain",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createDomainEntry-property
     postCreate: ({ endpoint, payload, created }) =>
-      pipe([
+      pipe(
         () => payload,
         get("domainEntries"),
         map(
-          pipe([
-            tap((params) => {
-              assert(true);
-            }),
+          pipe(
             pick(["id", "isAlias", "name", "target", "type"]),
             (domainEntry) => ({
               domainEntry,
               domainName: payload.domainName,
             }),
-            endpoint().createDomainEntry,
-            tap((params) => {
-              assert(true);
-            }),
-          ])
-        ),
-      ]),
+            endpoint().createDomainEntry
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteDomain-property
   destroy: {

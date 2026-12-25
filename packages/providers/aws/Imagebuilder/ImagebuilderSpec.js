@@ -1,34 +1,27 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ImageBuilder.html
-const { ImagebuilderComponent } = require("./ImagebuilderComponent");
-const {
-  ImagebuilderContainerRecipe,
-} = require("./ImagebuilderContainerRecipe");
+import { ImagebuilderComponent } from "./ImagebuilderComponent.js";
+import { ImagebuilderContainerRecipe } from "./ImagebuilderContainerRecipe.js";
 
-const {
-  ImagebuilderDistributionConfiguration,
-} = require("./ImagebuilderDistributionConfiguration");
+import { ImagebuilderDistributionConfiguration } from "./ImagebuilderDistributionConfiguration.js";
 
-const { ImagebuilderImageRecipe } = require("./ImagebuilderImageRecipe");
-const { ImagebuilderImage } = require("./ImagebuilderImage");
+import { ImagebuilderImageRecipe } from "./ImagebuilderImageRecipe.js";
+import { ImagebuilderImage } from "./ImagebuilderImage.js";
 
-const { ImagebuilderImagePipeline } = require("./ImagebuilderImagePipeline");
+import { ImagebuilderImagePipeline } from "./ImagebuilderImagePipeline.js";
 
-const {
-  ImagebuilderInfrastructureConfiguration,
-} = require("./ImagebuilderInfrastructureConfiguration");
+import { ImagebuilderInfrastructureConfiguration } from "./ImagebuilderInfrastructureConfiguration.js";
 
 const GROUP = "Imagebuilder";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe(
   () => [
     ImagebuilderComponent({}),
     ImagebuilderContainerRecipe({}),
@@ -39,13 +32,13 @@ module.exports = pipe([
     ImagebuilderInfrastructureConfiguration({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

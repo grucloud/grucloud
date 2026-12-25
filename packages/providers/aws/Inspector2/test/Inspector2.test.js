@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Inspector2", async function () {
-  it("DelegatedAdminAccount", () =>
-    pipe([
+describe("Inspector2", function () {
+  it(
+    "DelegatedAdminAccount",
+    pipe(
       () => ({
         groupType: "Inspector2::DelegatedAdminAccount",
         livesNotFound: ({ config }) => [
@@ -14,34 +16,41 @@ describe("Inspector2", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("Enabler", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Enabler",
+    pipe(
       () => ({
         groupType: "Inspector2::Enabler",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it.skip("MemberAssociation", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it.skip(
+    "MemberAssociation",
+    pipe(
       () => ({
         groupType: "Inspector2::MemberAssociation",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
-  it("OrganizationConfiguration", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "OrganizationConfiguration",
+    pipe(
       () => ({
         groupType: "Inspector2::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

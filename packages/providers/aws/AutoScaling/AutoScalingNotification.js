@@ -1,66 +1,68 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const {
+import assert from "node:assert";
+import {
   defaultsDeep,
-  prepend,
-  groupBy,
-  values,
-  pluck,
   flatten,
-  when,
+  get,
+  groupBy,
+  identity,
   isEmpty,
-} = require("rubico/x");
+  map,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  tap,
+  values,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AutoScalingGroupName, TopicARN }) => {
     assert(AutoScalingGroupName);
     assert(TopicARN);
   }),
-  pick(["AutoScalingGroupName", "TopicARN"]),
-]);
+  pick(["AutoScalingGroupName", "TopicARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const formatNotificationConfigurations = pipe([
+const formatNotificationConfigurations = pipe(
   get("NotificationConfigurations"),
   groupBy("AutoScalingGroupName"),
   map.entries(([AutoScalingGroupName, resources]) => [
     AutoScalingGroupName,
-    pipe([
+    pipe(
       () => resources,
       groupBy("TopicARN"),
       map.entries(([TopicARN, resources]) => [
         TopicARN,
-        pipe([
+        pipe(
           () => resources,
           pluck("NotificationType"),
           (NotificationTypes) => ({
             AutoScalingGroupName,
             TopicARN,
             NotificationTypes,
-          }),
-        ])(),
+          })
+        )(),
       ]),
-      values,
-    ])(),
+      values
+    )(),
   ]),
   values,
-  flatten,
-  tap((params) => {
-    assert(true);
-  }),
-]);
+  flatten
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-exports.AutoScalingNotification = () => ({
+export const AutoScalingNotification = () => ({
   type: "Notification",
   package: "auto-scaling",
   client: "AutoScaling",
@@ -69,17 +71,17 @@ exports.AutoScalingNotification = () => ({
   inferName:
     ({ dependenciesSpec: { autoScalingGroup, snsTopic } }) =>
     () =>
-      pipe([
+      pipe(
         tap(() => {
           assert(autoScalingGroup);
           assert(snsTopic);
         }),
-        () => `${autoScalingGroup}::${snsTopic}`,
-      ])(),
+        () => `${autoScalingGroup}::${snsTopic}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ AutoScalingGroupName, TopicARN }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(AutoScalingGroupName);
           assert(TopicARN);
@@ -91,15 +93,15 @@ exports.AutoScalingNotification = () => ({
           providerName: config.providerName,
         }),
         get("name", TopicARN),
-        prepend(`${AutoScalingGroupName}::`),
-      ])(),
+        prepend(`${AutoScalingGroupName}::`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("AutoScalingGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationError"],
   dependencies: {
     autoScalingGroup: {
@@ -108,7 +110,7 @@ exports.AutoScalingNotification = () => ({
       pathId: "AutoScalingGroupName",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AutoScalingGroupName"),
           lives.getByName({
             providerName: config.providerName,
@@ -118,8 +120,8 @@ exports.AutoScalingNotification = () => ({
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     snsTopic: {
       type: "Topic",
@@ -127,43 +129,44 @@ exports.AutoScalingNotification = () => ({
       pathId: "TopicARN",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TopicARN"),
           tap((TopicARN) => {
             assert(TopicARN);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeNotificationConfigurations-property
   getById: {
     method: "describeNotificationConfigurations",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AutoScalingGroupName }) => {
         assert(AutoScalingGroupName);
       }),
       ({ AutoScalingGroupName }) => ({
         AutoScalingGroupNames: [AutoScalingGroupName],
-      }),
-    ]),
+      })
+    ),
     decorate: () =>
-      pipe([formatNotificationConfigurations, when(isEmpty, () => undefined)]),
+      pipe(formatNotificationConfigurations, when(isEmpty, undefined)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeNotificationConfigurations-property
   getList: ({ endpoint }) =>
-    pipe([
+    pipe(
+      identity,
       endpoint().describeNotificationConfigurations,
-      formatNotificationConfigurations,
-    ]),
+      formatNotificationConfigurations
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#putNotificationConfiguration-property
   create: {
     method: "putNotificationConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#updateNotification-property
   update: {
     method: "putNotificationConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#deleteNotificationConfiguration-property
   destroy: {
@@ -178,7 +181,7 @@ exports.AutoScalingNotification = () => ({
     dependencies: { autoScalingGroup, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(autoScalingGroup);
         assert(snsTopic);
@@ -187,6 +190,6 @@ exports.AutoScalingNotification = () => ({
       defaultsDeep({
         AutoScalingGroupName: autoScalingGroup.config.AutoScalingGroupName,
         TopicARN: getField(snsTopic, "Attributes.TopicArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

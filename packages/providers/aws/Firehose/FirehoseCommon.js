@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick } = require("rubico");
+import assert from "node:assert";
+import { assign, get, pick, pipe, tap } from "riocuru";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagDeliveryStream",
   methodUnTagResource: "untagDeliveryStream",
   ResourceArn: "DeliveryStreamName",
@@ -12,13 +12,13 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#listTagsForDeliveryStream-property
-exports.assignTags = ({ endpoint }) =>
-  pipe([
+export const assignTags = ({ endpoint }) =>
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         pick(["DeliveryStreamName"]),
         endpoint().listTagsForDeliveryStream,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

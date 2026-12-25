@@ -1,30 +1,29 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("PoolId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2PublicIpv4Pool = () => ({
+export const EC2PublicIpv4Pool = () => ({
   type: "PublicIpv4Pool",
   package: "ec2",
   client: "EC2",
@@ -49,14 +48,14 @@ exports.EC2PublicIpv4Pool = () => ({
   getById: {
     method: "describePublicIpv4Pools",
     getField: "PublicIpv4Pools",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
       ({ PoolId }) => ({
         PoolIds: [PoolId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describePublicIpv4Pools-property
@@ -68,18 +67,18 @@ exports.EC2PublicIpv4Pool = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createPublicIpv4Pool-property
   create: {
     method: "createPublicIpv4Pool",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deletePublicIpv4Pool-property
   destroy: {
     method: "deletePublicIpv4Pool",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
-      pick(["PoolId"]),
-    ]),
+      pick(["PoolId"])
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -90,7 +89,7 @@ exports.EC2PublicIpv4Pool = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -99,6 +98,6 @@ exports.EC2PublicIpv4Pool = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

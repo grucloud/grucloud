@@ -1,44 +1,53 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./RDSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./RDSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBProxyName, TargetGroupName }) => {
     assert(DBProxyName);
     assert(TargetGroupName);
   }),
-  pick(["DBProxyName", "TargetGroupName"]),
-]);
+  pick(["DBProxyName", "TargetGroupName"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("TargetGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ TargetGroupArn }) => ({
           ResourceName: TargetGroupArn,
         }),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );
 
-const managedByOther = () => pipe([get("IsDefault")]);
+const managedByOther = () => pipe(get("IsDefault"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBProxyTargetGroup = () => ({
+export const RDSDBProxyTargetGroup = () => ({
   type: "DBProxyTargetGroup",
   package: "rds",
   client: "RDS",
@@ -49,18 +58,17 @@ exports.RDSDBProxyTargetGroup = () => ({
   inferName:
     ({ dependenciesSpec: { dbProxy } }) =>
     ({ TargetGroupName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(dbProxy);
           assert(TargetGroupName);
         }),
-        () => `${dbProxy}::${TargetGroupName}`,
-      ]),
+        () => `${dbProxy}::${TargetGroupName}`
+      ),
   findName: () =>
-    pipe([
-      ({ DBProxyName, TargetGroupName }) =>
-        `${DBProxyName}::${TargetGroupName}`,
-    ]),
+    pipe(
+      ({ DBProxyName, TargetGroupName }) => `${DBProxyName}::${TargetGroupName}`
+    ),
   findId: () => get("TargetGroupArn"),
   dependencies: {
     dbProxy: {
@@ -68,15 +76,15 @@ exports.RDSDBProxyTargetGroup = () => ({
       group: "RDS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBProxyName"),
           lives.getByName({
             type: "DBProxy",
             group: "RDS",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     dbClusters: {
       type: "DBCluster",
@@ -92,17 +100,17 @@ exports.RDSDBProxyTargetGroup = () => ({
     },
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "DBProxy", group: "RDS" },
-          pickKey: pipe([pick(["DBProxyName"])]),
-          method: "describeDBProxyTargetGroups",
-          getParam: "TargetGroups",
-          decorate,
-          config,
-        }),
-    ])(),
+    pipe(
+      {
+        parent: { type: "DBProxy", group: "RDS" },
+        pickKey: pipe(pick(["DBProxyName"])),
+        method: "describeDBProxyTargetGroups",
+        getParam: "TargetGroups",
+        decorate,
+        config,
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#describeDBProxyTargetGroups-property
   getById: {
     method: "describeDBProxyTargetGroups",
@@ -120,16 +128,18 @@ exports.RDSDBProxyTargetGroup = () => ({
   update: { method: "modifyDBProxyTargetGroup" },
   destroy: { method: "deregisterDBProxyTargets", pickId },
   getByName: ({ getById }) =>
-    pipe([
+    pipe(
       get("name"),
       callProp("split", "::"),
       ([DBProxyName, TargetGroupName]) => ({ DBProxyName, TargetGroupName }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -137,7 +147,7 @@ exports.RDSDBProxyTargetGroup = () => ({
     dependencies: { dbProxy, dbClusters, dbInstances },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         DBProxyName: getField(dbProxy, "DBProxyName"),
@@ -146,20 +156,20 @@ exports.RDSDBProxyTargetGroup = () => ({
       when(
         () => dbClusters,
         defaultsDeep({
-          DBClusterIdentifiers: pipe([
-            () => clusters,
-            map((cluster) => getField(cluster, "DBClusterIdentifier")),
-          ])(),
+          DBClusterIdentifiers: pipe(
+            () => dbClusters,
+            map((cluster) => getField(cluster, "DBClusterIdentifier"))
+          )(),
         })
       ),
       when(
         () => dbInstances,
         defaultsDeep({
-          DBInstanceIdentifiers: pipe([
+          DBInstanceIdentifiers: pipe(
             () => dbInstances,
-            map((instance) => getField(instance, "DBInstanceIdentifier")),
-          ])(),
+            map((instance) => getField(instance, "DBInstanceIdentifier"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

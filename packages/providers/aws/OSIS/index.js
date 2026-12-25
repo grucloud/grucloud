@@ -1,1 +1,1 @@
-module.exports = require("./OSISSpec");
+export { default } from "./OSISSpec.js";

@@ -1,29 +1,26 @@
-const assert = require("assert");
-const { pipe, map, tap, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { ApiGatewayV2Api } = require("./Api");
-const { ApiGatewayV2ApiMapping } = require("./ApiMapping");
-const { ApiGatewayV2Authorizer } = require("./Authorizer");
-const { ApiGatewayV2Deployment } = require("./Deployment");
-const { ApiGatewayV2DomainName } = require("./DomainName");
-const { ApiGatewayV2Integration } = require("./Integration");
-const {
-  ApiGatewayV2IntegrationResponse,
-} = require("./ApiGatewayV2IntegrationResponse");
-const { ApiGatewayV2Route } = require("./Route");
-const { ApiGatewayV2RouteResponse } = require("./ApiGatewayV2RouteResponse");
-const { ApiGatewayV2Stage } = require("./Stage");
-const { ApiGatewayV2VpcLink } = require("./ApiGatewayV2VpcLink");
+import { ApiGatewayV2Api } from "./Api.js";
+import { ApiGatewayV2ApiMapping } from "./ApiMapping.js";
+import { ApiGatewayV2Authorizer } from "./Authorizer.js";
+import { ApiGatewayV2Deployment } from "./Deployment.js";
+import { ApiGatewayV2DomainName } from "./DomainName.js";
+import { ApiGatewayV2Integration } from "./Integration.js";
+import { ApiGatewayV2IntegrationResponse } from "./ApiGatewayV2IntegrationResponse.js";
+import { ApiGatewayV2Route } from "./Route.js";
+import { ApiGatewayV2RouteResponse } from "./ApiGatewayV2RouteResponse.js";
+import { ApiGatewayV2Stage } from "./Stage.js";
+import { ApiGatewayV2VpcLink } from "./ApiGatewayV2VpcLink.js";
 
 const GROUP = "ApiGatewayV2";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     ApiGatewayV2Api({ compare }),
     ApiGatewayV2ApiMapping({ compare }),
@@ -38,12 +35,12 @@ module.exports = pipe([
     ApiGatewayV2VpcLink({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

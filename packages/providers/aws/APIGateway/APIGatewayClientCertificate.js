@@ -1,65 +1,58 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { ignoreErrorCodes, Tagger } = require("./APIGatewayCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("description"),
     tap((description) => {
       assert(description);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("clientCertificateId"),
     tap((clientCertificateId) => {
       assert(clientCertificateId);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ clientCertificateId }) => {
     assert(clientCertificateId);
   }),
-  pick(["clientCertificateId"]),
-]);
+  pick(["clientCertificateId"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ clientCertificateId }) => {
           assert({ clientCertificateId });
         }),
         ({ clientCertificateId }) =>
-          `arn:${config.partition}:apigateway:${config.region}::/clientcertificates/${clientCertificateId}`,
-      ]),
-    }),
-  ]);
+          `arn:${config.partition}:apigateway:${config.region}::/clientcertificates/${clientCertificateId}`
+      ),
+    })
+  );
 
-const decorate = ({ config }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
-    assignArn({ config }),
-  ]);
+const decorate = ({ config }) => pipe(assignArn({ config }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.APIGatewayClientCertificate = ({}) => ({
+export const APIGatewayClientCertificate = ({}) => ({
   type: "ClientCertificate",
   package: "api-gateway",
   client: "APIGateway",
@@ -93,17 +86,19 @@ exports.APIGatewayClientCertificate = ({}) => ({
     pickId,
     method: "updateClientCertificate",
     filterParams: ({ payload, live, diff }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   destroy: {
     pickId,
     method: "deleteClientCertificate",
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -111,10 +106,10 @@ exports.APIGatewayClientCertificate = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

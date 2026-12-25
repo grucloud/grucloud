@@ -1,54 +1,53 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, or } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, get, or, pick, pipe, tap, when } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./FSxCommon");
+import { Tagger, assignTags } from "./FSxCommon.js";
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       eq(get("Name"), "fsx_root"),
-      eq(get("OpenZFSConfiguration.VolumePath"), "/fsx"),
-    ]),
-  ]);
+      eq(get("OpenZFSConfiguration.VolumePath"), "/fsx")
+    )
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VolumeId }) => {
     assert(VolumeId);
   }),
-  pick(["VolumeId"]),
-]);
+  pick(["VolumeId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VolumeId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-exports.FSxVolume = () => ({
+export const FSxVolume = () => ({
   type: "Volume",
   package: "fsx",
   client: "FSx",
@@ -88,14 +87,14 @@ exports.FSxVolume = () => ({
   getById: {
     method: "describeVolumes",
     getField: "Volumes",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VolumeId }) => {
         assert(VolumeId);
       }),
       ({ VolumeId }) => ({
         VolumeIds: [VolumeId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeVolumes-property
@@ -107,16 +106,16 @@ exports.FSxVolume = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createVolume-property
   create: {
     method: "createVolume",
-    pickCreated: ({ payload }) => pipe([get("Volume")]),
-    isInstanceUp: pipe([eq(get("Lifecycle"), "CREATED")]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("Volume")),
+    isInstanceUp: pipe(eq(get("Lifecycle"), "CREATED")),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("LifecycleTransitionReason.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateVolume-property
   update: {
     method: "updateVolume",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#deleteVolume-property
   destroy: {
@@ -128,10 +127,12 @@ exports.FSxVolume = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -139,7 +140,7 @@ exports.FSxVolume = () => ({
     dependencies: { fileSystem, storageVirtualMachine },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(fileSystem);
       }),
@@ -158,6 +159,6 @@ exports.FSxVolume = () => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

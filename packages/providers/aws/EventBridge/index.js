@@ -1,1 +1,1 @@
-module.exports = require("./EventBridgeSpec");
+export { default } from "./EventBridgeSpec.js";

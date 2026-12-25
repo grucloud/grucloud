@@ -1,111 +1,108 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
+import assert from "node:assert";
+import {
+  all,
   eq,
-  or,
-  get,
+  filterOut,
   flatMap,
-  not,
-  fork,
+  flatten,
+  get,
+  isEmpty,
+  map,
+  or,
+  pipe,
   switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values } = require("rubico/x");
+  tap,
+  values,
+} from "riocuru";
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
   findTypesByDiscriminator,
   buildParentPath,
   getAllProperties,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const buildPickPropertiesEnum = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
-    fork({
-      fromBase: pipe([
-        pipe([
+  pipe(
+    all({
+      fromBase: pipe(
+        pipe(
           getAllProperties,
           buildPickProperties({
             swagger,
             parentPath: buildParentPath(key)(parentPath),
             accumulator,
-          }),
-        ]),
-      ]),
-      fromEnums: pipe([
+          })
+        )
+      ),
+      fromEnums: pipe(
         findTypesByDiscriminator({ swagger }),
         flatMap(
-          pipe([
+          pipe(
             getAllProperties,
             buildPickProperties({
               swagger,
               parentPath: buildParentPath(key)(parentPath),
               accumulator,
-            }),
-          ])
-        ),
-      ]),
+            })
+          )
+        )
+      ),
     }),
-    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums],
-  ]);
+    ({ fromBase, fromEnums }) => [...fromBase, ...fromEnums]
+  );
 
 const buildPickPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
-    fork({
-      fromAllOf: pipe([
+  pipe(
+    all({
+      fromAllOf: pipe(
         get("allOf", []),
         map(
-          pipe([
+          pipe(
             get("properties"),
             buildPickProperties({
               swagger,
               parentPath: buildParentPath(key)(parentPath),
               accumulator,
-            }),
-          ])
+            })
+          )
         ),
-        flatten,
-      ]),
-      fromProperties: pipe([
+        flatten
+      ),
+      fromProperties: pipe(
         get("properties"),
         buildPickProperties({
           swagger,
           parentPath: buildParentPath(key)(parentPath),
           accumulator,
-        }),
-      ]),
-      fromAditionalProperties: switchCase([
+        })
+      ),
+      fromAditionalProperties: switchCase(
         get("additionalProperties"),
-        pipe([
-          get("additionalProperties"),
-          () => [buildParentPath(key)(parentPath)],
+        pipe(get("additionalProperties"), () => [
+          buildParentPath(key)(parentPath),
         ]),
-        () => [],
-      ]),
+        () => []
+      ),
     }),
     ({ fromAllOf = [], fromProperties = [], fromAditionalProperties = [] }) => [
       ...fromAllOf,
       ...fromProperties,
       ...fromAditionalProperties,
-    ],
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    ]
+  );
 
-exports.buildPickPropertiesObject = buildPickPropertiesObject;
+export { buildPickPropertiesObject };
 
 const buildPickPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
-  pipe([
+  pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
-    switchCase([
+    switchCase(
       isSwaggerObject,
       // array of objects
       buildPickPropertiesObject({
@@ -115,39 +112,34 @@ const buildPickPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
         accumulator,
       }),
       // array of simple types
-      pipe([() => [buildParentPath(key)(parentPath)]]),
-    ]),
-  ]);
+      pipe(() => [buildParentPath(key)(parentPath)])
+    )
+  );
 
 const buildPickProperties =
   ({ swagger, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(swagger);
       }),
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // omit ?
-            or([isOmit({ key, obj }) /*, get("x-ms-mutability")*/]),
-            () => undefined,
+            or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
+            undefined,
             // is Array ?
-            pipe([get("items")]),
+            pipe(get("items")),
             buildPickPropertiesArray({ key, swagger, parentPath, accumulator }),
             //discriminator
-            pipe([get("discriminator")]),
+            pipe(get("discriminator")),
             buildPickPropertiesEnum({ key, swagger, parentPath, accumulator }),
             // is Object
             isSwaggerObject,
@@ -157,19 +149,14 @@ const buildPickProperties =
               parentPath,
               accumulator,
             }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [buildParentPath(key)(parentPath)],
-            ]),
-          ]),
-        ])(),
+            pipe(() => [buildParentPath(key)(parentPath)])
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
-exports.buildPickProperties = buildPickProperties;
+export { buildPickProperties };

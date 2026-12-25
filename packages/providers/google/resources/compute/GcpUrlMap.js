@@ -1,54 +1,60 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, eq, find, get, pipe, tap } from "riocuru";
 
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+
+const configDefault =
+  ({ config }) =>
+  ({ name, properties, dependencies: { service } }) =>
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: config.managedByDescription,
+        defaultService: getField(service, "selfLink"),
+      })
+    );
+
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "BackendBucket",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("defaultService"),
+          (defaultService) => [
+            pipe(
+              lives.getByType({
+                type: "BackendBucket",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.selfLink"), defaultService)),
+              get("id")
+            )(),
+          ]
+        )(),
+      },
+    ];
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/urlMaps
-exports.GcpUrlMap = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-
-  const { projectId, managedByDescription, providerName } = config;
-
-  const configDefault = ({ name, properties, dependencies }) => {
-    const { service } = dependencies;
-    return defaultsDeep({
-      name,
-      description: managedByDescription,
-      defaultService: getField(service, "selfLink"),
-    })(properties);
-  };
-
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "BackendBucket",
-      group: "compute",
-      ids: pipe([
-        () => live,
-        get("defaultService"),
-        (defaultService) => [
-          pipe([
-            lives.getByType({
-              type: "BackendBucket",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.selfLink"), defaultService)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
-    },
-  ];
-  return GoogleClient({
+export const GcpUrlMap = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  ({ spec, config }) => ({
     spec,
     baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/global/urlMaps`,
+    url: `/projects/${config.projectId}/global/urlMaps`,
     config,
-    configDefault,
-    findDependencies,
-  });
-};
+    configDefault: configDefault({ config }),
+    findDependencies: findDependencies({ config }),
+  }),
+  GoogleClient
+);

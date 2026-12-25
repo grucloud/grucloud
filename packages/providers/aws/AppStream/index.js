@@ -1,1 +1,1 @@
-module.exports = require("./AppStreamSpec");
+export { default } from "./AppStreamSpec.js";

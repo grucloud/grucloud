@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeArtifact", async function () {
-  it("Domain", () =>
-    pipe([
+describe("CodeArtifact", function () {
+  it(
+    "Domain",
+    pipe(
       () => ({
         groupType: "CodeArtifact::Domain",
         livesNotFound: ({ config }) => [
@@ -14,10 +16,12 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("DomainPermissionsPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DomainPermissionsPolicy",
+    pipe(
       () => ({
         groupType: "CodeArtifact::DomainPermissionsPolicy",
         livesNotFound: ({ config }) => [
@@ -26,10 +30,12 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("Repository", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "Repository",
+    pipe(
       () => ({
         groupType: "CodeArtifact::Repository",
         livesNotFound: ({ config }) => [
@@ -39,10 +45,12 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
-  it("RepositoryPermissionsPolicy", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "RepositoryPermissionsPolicy",
+    pipe(
       () => ({
         groupType: "CodeArtifact::RepositoryPermissionsPolicy",
         livesNotFound: ({ config }) => [
@@ -52,6 +60,7 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

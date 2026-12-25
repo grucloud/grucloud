@@ -1,13 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap, get, eq, assign, pick, omit } = require("rubico");
-const { defaultsDeep, filterOut } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filterOut,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   omitProperties,
@@ -24,17 +34,17 @@ const {
   putKeyPolicy,
   assignTags,
   ignoreErrorCodes,
-} = require("./KMSCommon");
+} from "./KMSCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createAlias-property
 const createAlias = ({ endpoint, name }) =>
-  pipe([
+  pipe(
     pickId,
     ({ KeyId }) => ({ AliasName: `alias/${name}`, TargetKeyId: KeyId }),
-    endpoint().createAlias,
-  ]);
+    endpoint().createAlias
+  );
 
-exports.KmsKey = () => ({
+export const KmsKey = () => ({
   type: "Key",
   package: "kms",
   client: "KMS",
@@ -54,16 +64,16 @@ exports.KmsKey = () => ({
     EncryptionAlgorithms: ["SYMMETRIC_DEFAULT"],
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       //TODO no pick
       pick(["Enabled", "Description", "Policy", "MultiRegion"]),
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   findName,
   findId,
   ignoreErrorCodes,
@@ -73,23 +83,23 @@ exports.KmsKey = () => ({
   getList: {
     ...getList,
     transformListPost: () =>
-      pipe([
+      pipe(
         filterOut(
           eq(get("MultiRegionConfiguration.MultiRegionKeyType"), "REPLICA")
-        ),
-      ]),
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createKey-property
   create: {
     isInstanceUp,
     method: "createKey",
-    filterPayload: pipe([omit(["Policy"]), assignTags]),
-    pickCreated: () => pipe([get("KeyMetadata")]),
+    filterPayload: pipe(omit(["Policy"]), assignTags),
+    pickCreated: () => pipe(get("KeyMetadata")),
     postCreate: ({ endpoint, name, payload }) =>
-      pipe([
+      pipe(
         tap(createAlias({ endpoint, name })),
-        tap(putKeyPolicy({ endpoint, payload })),
-      ]),
+        tap(putKeyPolicy({ endpoint, payload }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateMyResource-property
   update,
@@ -106,7 +116,7 @@ exports.KmsKey = () => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -115,6 +125,6 @@ exports.KmsKey = () => ({
           name,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

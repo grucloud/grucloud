@@ -1,43 +1,46 @@
-const assert = require("assert");
-const Axios = require("axios");
-const Path = require("path");
-const { pipe, tap, get, switchCase, or } = require("rubico");
-const { getWebIdentityToken } = require("@grucloud/core/getJwt");
+import assert from "node:assert";
+import { httpRequest } from "@grucloud/core/HttpClient.js";
+import Path from "node:path";
+import { all, get, pipe, switchCase, tap } from "riocuru";
+import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
 const AZ_AUTHORIZATION_URL = "https://login.microsoftonline.com/";
 
 const AzAuthorizeServicePrincipal =
   ({ resource = "https://management.azure.com/", scope }) =>
   ({ tenantId, appId, password }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(tenantId, "missing tenantId");
         assert(appId, "missing appId");
         assert(password, "missing password");
       }),
-      () => ({
+      all({
         method: "POST",
-        url: Path.join(AZ_AUTHORIZATION_URL, tenantId, "oauth2/token"),
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        data: new URLSearchParams({
-          grant_type: "client_credentials",
-          client_id: appId,
-          client_secret: password,
-          resource,
-          scope,
+        url: () => Path.join(AZ_AUTHORIZATION_URL, tenantId, "oauth2/token"),
+        headers: () => ({
+          "content-type": "application/x-www-form-urlencoded",
         }),
+        data: () =>
+          new URLSearchParams({
+            grant_type: "client_credentials",
+            client_id: appId,
+            client_secret: password,
+            resource,
+            scope,
+          }),
       }),
-      Axios.request,
+      httpRequest,
       get("data.access_token"),
       tap((bearerToken) => {
         assert(bearerToken);
-      }),
-    ])();
+      })
+    )();
 
 const AzAuthorizeFederated =
   ({ resource }) =>
   ({ tenantId, appId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(tenantId, "missing tenantId");
         assert(appId, "missing appId");
@@ -60,17 +63,17 @@ const AzAuthorizeFederated =
           scope: `${resource}/.default`,
         }),
       }),
-      Axios.request,
+      httpRequest,
       get("data.access_token"),
       tap((access_token) => {
         assert(access_token);
-      }),
-    ])();
+      })
+    )();
 
-exports.AzAuthorize = pipe([
-  switchCase([
-    pipe([() => process.env.AZURE_USE_OAUTH]),
+export const AzAuthorize = pipe(
+  switchCase(
+    pipe(() => process.env.AZURE_USE_OAUTH),
     AzAuthorizeFederated,
-    AzAuthorizeServicePrincipal,
-  ]),
-]);
+    AzAuthorizeServicePrincipal
+  )
+);

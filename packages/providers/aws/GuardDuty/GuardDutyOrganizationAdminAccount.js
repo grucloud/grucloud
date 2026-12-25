@@ -1,10 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, isEmpty, unless, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./GuardDutyCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const ignoreErrorMessages = [
   "The request failed because a delegated administrator account has not been enabled",
@@ -12,23 +20,23 @@ const ignoreErrorMessages = [
   "The request failed because the 'accountId' was formatted incorrectly",
 ];
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AdminAccountId }) => {
     assert(AdminAccountId);
   }),
-  pick(["AdminAccountId"]),
-]);
+  pick(["AdminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ AdminStatus, ...other }) => ({ AdminEnable: AdminStatus, ...other }),
-  ]);
+    ({ AdminStatus, ...other }) => ({ AdminEnable: AdminStatus, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyOrganizationAdminAccount = () => ({
+export const GuardDutyOrganizationAdminAccount = () => ({
   type: "OrganizationAdminAccount",
   package: "guardduty",
   client: "GuardDuty",
@@ -37,14 +45,14 @@ exports.GuardDutyOrganizationAdminAccount = () => ({
   inferName:
     ({ dependenciesSpec: { accountDelegated } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountDelegated);
         }),
-        () => accountDelegated,
-      ])(),
+        () => accountDelegated
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
@@ -57,45 +65,39 @@ exports.GuardDutyOrganizationAdminAccount = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountDelegated: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("AdminAccountId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AdminAccountId")),
     },
   },
-  ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationAdminAccounts-property
   getById: {
     method: "listOrganizationAdminAccounts",
     pickId,
     ignoreErrorMessages,
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.AdminAccountId);
         }),
         get("AdminAccounts"),
-        tap((params) => {
-          assert(true);
-        }),
 
         find(eq(get("AdminAccountId"), live.AdminAccountId)),
-        tap((params) => {
-          assert(true);
-        }),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationAdminAccounts-property
   getList: {
@@ -106,14 +108,14 @@ exports.GuardDutyOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createOrganizationAdminAccount-property
   create: {
     method: "enableOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // TODO
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
-      pipe([() => diff])(),
+    ({ payload, live, diff }) =>
+      pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#disableOrganizationAdminAccount-property
   destroy: {
     method: "disableOrganizationAdminAccount",
@@ -128,13 +130,13 @@ exports.GuardDutyOrganizationAdminAccount = () => ({
     dependencies: { accountDelegated },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountDelegated);
       }),
       () => otherProps,
       defaultsDeep({
         AdminAccountId: getField(accountDelegated, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

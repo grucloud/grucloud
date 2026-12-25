@@ -1,42 +1,41 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   associate,
   disassociate,
-} = require("./WorkSpacesWebCommon");
+} from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("userSettingsArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ userSettingsArn }) => {
     assert(userSettingsArn);
   }),
-  pick(["userSettingsArn"]),
-]);
+  pick(["userSettingsArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
-exports.WorkSpacesWebUserSettings = () => ({
+export const WorkSpacesWebUserSettings = () => ({
   type: "UserSettings",
   package: "workspaces-web",
   client: "WorkSpacesWeb",
@@ -46,36 +45,26 @@ exports.WorkSpacesWebUserSettings = () => ({
   inferName:
     ({}) =>
     ({}) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   // TODO
   findName:
     ({ lives, config }) =>
     ({}) =>
-      pipe([
-        tap(() => {
-          assert(true);
-        }),
-        () => "default",
-      ])(),
+      pipe(() => "default")(),
   findId: () =>
-    pipe([
+    pipe(
       get("userSettingsArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     portals: {
       type: "Portal",
       group: "WorkSpacesWeb",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("associatedPortalArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("associatedPortalArns")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getUserSettings-property
@@ -89,27 +78,27 @@ exports.WorkSpacesWebUserSettings = () => ({
   getList: {
     method: "listUserSettings",
     getParam: "userSettings",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createUserSettings-property
   create: {
     method: "createUserSettings",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate: ({ endpoint, resolvedDependencies: { portals } }) =>
-      pipe([
+      pipe(
         associate({
           endpoint,
           portals,
           method: "associateUserSettings",
           arnKey: "userSettingsArn",
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updateUserSettings-property
   update: {
     method: "updateUserSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deleteUserSettings-property
   destroy: {
@@ -119,10 +108,12 @@ exports.WorkSpacesWebUserSettings = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -130,10 +121,10 @@ exports.WorkSpacesWebUserSettings = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

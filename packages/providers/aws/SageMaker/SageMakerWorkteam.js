@@ -1,38 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./SageMakerCommon");
+import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("WorkteamArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkteamName }) => {
     assert(WorkteamName);
   }),
-  pick(["WorkteamName"]),
-]);
+  pick(["WorkteamName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerWorkteam = () => ({
+export const SageMakerWorkteam = () => ({
   type: "Workteam",
   package: "sagemaker",
   client: "SageMaker",
@@ -48,26 +58,26 @@ exports.SageMakerWorkteam = () => ({
     "WorkforceName",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("WorkteamName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("WorkteamName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkteamArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     cognitoUserPoolClients: {
@@ -75,61 +85,61 @@ exports.SageMakerWorkteam = () => ({
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberDefinitions"),
-          pluck("CognitoMemberDefinition.ClientId"),
-        ]),
+          pluck("CognitoMemberDefinition.ClientId")
+        ),
     },
     cognitoUserGroups: {
       type: "Group",
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberDefinitions"),
-          pluck("CognitoMemberDefinition.UserGroup"),
-        ]),
+          pluck("CognitoMemberDefinition.UserGroup")
+        ),
     },
     cognitoUserPoolDomains: {
       type: "UserPoolDomain",
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberDefinitions"),
-          pluck("CognitoMemberDefinition.UserPool"),
-        ]),
+          pluck("CognitoMemberDefinition.UserPool")
+        ),
     },
     snsTopic: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("NotificationConfiguration.NotificationTopicArn")]),
+        pipe(get("NotificationConfiguration.NotificationTopicArn")),
     },
     workforce: {
       type: "Workforce",
       group: "SageMaker",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("WorkforceName"),
           tap((WorkforceName) => {
             assert(WorkforceName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        MemberDefinitions: pipe([
+        MemberDefinitions: pipe(
           get("MemberDefinitions"),
           map(
             assign({
-              CognitoMemberDefinition: pipe([
+              CognitoMemberDefinition: pipe(
                 get("CognitoMemberDefinition"),
                 assign({
-                  ClientId: pipe([
+                  ClientId: pipe(
                     get("ClientId"),
                     replaceWithName({
                       groupType:
@@ -137,9 +147,9 @@ exports.SageMakerWorkteam = () => ({
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                  UserPool: pipe([
+                    })
+                  ),
+                  UserPool: pipe(
                     get("UserPool"),
                     replaceWithName({
                       groupType:
@@ -147,15 +157,15 @@ exports.SageMakerWorkteam = () => ({
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ]),
+                    })
+                  ),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeWorkteam-property
   getById: {
     method: "describeWorkteam",
@@ -166,17 +176,17 @@ exports.SageMakerWorkteam = () => ({
   getList: {
     method: "listWorkteams",
     getParam: "Workteams",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createWorkteam-property
   create: {
     method: "createWorkteam",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateWorkteam-property
   update: {
     method: "updateWorkteam",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteWorkteam-property
   destroy: {
@@ -184,10 +194,12 @@ exports.SageMakerWorkteam = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -195,7 +207,7 @@ exports.SageMakerWorkteam = () => ({
     dependencies: { snsTopic, workforce },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(workforce);
       }),
@@ -211,6 +223,6 @@ exports.SageMakerWorkteam = () => ({
             NotificationTopicArn: getField(snsTopic, "Attributes.TopicArn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,1 +1,1 @@
-module.exports = require("./EKSSpec");
+export { default } from "./EKSSpec.js";

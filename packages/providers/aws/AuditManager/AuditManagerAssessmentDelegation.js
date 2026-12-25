@@ -1,36 +1,42 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep, first, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
-const toAssessmentDelegationId = pipe([
+const toAssessmentDelegationId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
   ({ id, ...other }) => ({
     delegationId: id,
     ...other,
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toAssessmentDelegationId,
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    toAssessmentDelegationId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerAssessmentDelegation = () => ({
+export const AuditManagerAssessmentDelegation = () => ({
   type: "AssessmentDelegation",
   package: "auditmanager",
   client: "AuditManager",
@@ -47,70 +53,70 @@ exports.AuditManagerAssessmentDelegation = () => ({
   inferName:
     ({ dependenciesSpec: { assessment, control } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(assessment);
           assert(control);
         }),
-        () => `${assessment}::${control}`,
-      ])(),
+        () => `${assessment}::${control}`
+      )(),
   findName:
     () =>
     ({ assessmentName, controlSetName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(assessmentName);
           assert(controlSetName);
         }),
-        () => `${assessmentName}::${controlSetName}`,
-      ]),
+        () => `${assessmentName}::${controlSetName}`
+      ),
   findId: () =>
-    pipe([
+    pipe(
       get("delegationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     assessment: {
       type: "Assessment",
       group: "AuditManager",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("assessmentId"),
           tap((assessmentId) => {
             assert(assessmentId);
-          }),
-        ]),
+          })
+        ),
     },
     control: {
       type: "Control",
       group: "AuditManager",
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("controlSetName"),
           tap((controlSetName) => {
             assert(controlSetName);
-          }),
-        ]),
+          })
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("roleArn"),
           tap((roleArn) => {
             assert(roleArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getAssessmentDelegation-property
@@ -118,14 +124,14 @@ exports.AuditManagerAssessmentDelegation = () => ({
     method: "getDelegations",
     pickId: () => ({}),
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.requestId);
         }),
         get("delegations"),
         find(eq(get("id"), live.requestId)),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#listAssessmentDelegations-property
   getList: {
@@ -135,20 +141,18 @@ exports.AuditManagerAssessmentDelegation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createAssessment-property
   create: {
-    filterPayload: pipe([
-      ({ assessmentId, ...payload }) => ({
-        createDelegationRequests: [payload],
-      }),
-    ]),
+    filterPayload: pipe(({ assessmentId, ...payload }) => ({
+      createDelegationRequests: [payload],
+    })),
     method: "batchCreateDelegationByAssessment",
-    pickCreated: ({ payload }) => pipe([get("delegations"), first]),
+    pickCreated: ({ payload }) => pipe(get("delegations"), first),
     // status COMPLETE  FAILED
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#batchDeleteDelegationByAssessment-property
   destroy: {
     method: "batchDeleteDelegationByAssessment",
     pickId: ({ assessmentId, delegationId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(assessmentId);
           assert(delegationId);
@@ -156,8 +160,8 @@ exports.AuditManagerAssessmentDelegation = () => ({
         () => ({
           assessmentId,
           delegationIds: [delegationId],
-        }),
-      ])(),
+        })
+      )(),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -165,7 +169,7 @@ exports.AuditManagerAssessmentDelegation = () => ({
     dependencies: { assessment, control, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(assessment);
         assert(control);
@@ -176,6 +180,6 @@ exports.AuditManagerAssessmentDelegation = () => ({
         assessmentId: getField(assessment, "assessmentId"),
         controlSetId: getField(control, "Id"),
         roleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

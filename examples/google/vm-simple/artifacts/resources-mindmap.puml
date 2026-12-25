@@ -1,8 +1,0 @@
-@startmindmap
-title Resources for project vm-simple
-skinparam monochrome true
-+ Infra
-++ google
-+++ compute
-++++ Instance (1)
-@endmindmap

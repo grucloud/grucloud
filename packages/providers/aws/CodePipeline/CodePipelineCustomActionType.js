@@ -1,36 +1,47 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, and } = require("rubico");
-const { defaultsDeep, find, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CodePipelineCommon");
+import { Tagger, assignTags } from "./CodePipelineCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ category, provider, version }) => {
     assert(category);
     assert(provider);
     assert(version);
   }),
-  pick(["category", "provider", "version"]),
-]);
+  pick(["category", "provider", "version"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ category, provider, version }) => {
           assert(category);
           assert(provider);
@@ -39,35 +50,35 @@ const assignArn = ({ config }) =>
         ({ category, provider, version }) =>
           `arn:${config.partition}:codepipeline:${
             config.region
-          }:${config.accountId()}:actiontype:Custom/${category}/${provider}/${version}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:actiontype:Custom/${category}/${provider}/${version}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ id }) => {
       assert(id);
     }),
     ({ id, ...other }) => ({ ...id, ...other }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findName =
   () =>
   ({ category, provider, version }) =>
-    pipe([
+    pipe(
       tap(({ category, provider, version }) => {
         assert(category);
         assert(provider);
         assert(version);
       }),
-      () => `${category}::${provider}::${version}`,
-    ])();
+      () => `${category}::${provider}::${version}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-exports.CodePipelineCustomActionType = () => ({
+export const CodePipelineCustomActionType = () => ({
   type: "CustomActionType",
   package: "codepipeline",
   client: "CodePipeline",
@@ -76,29 +87,29 @@ exports.CodePipelineCustomActionType = () => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#listActionTypes-property
   getById: {
     method: "listActionTypes",
     pickId,
     decorate: ({ live, endpoint, config }) =>
-      pipe([
+      pipe(
         get("actionTypes"),
         find(
-          and([
+          and(
             eq(get("id.category"), live.category),
             eq(get("id.provider"), live.provider),
-            eq(get("id.version"), live.version),
-          ])
+            eq(get("id.version"), live.version)
+          )
         ),
-        unless(isEmpty, pipe([decorate({ endpoint, config })])),
-      ]),
+        unless(isEmpty, pipe(decorate({ endpoint, config })))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#listActionTypes-property
   getList: {
@@ -110,12 +121,12 @@ exports.CodePipelineCustomActionType = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#createCustomActionType-property
   create: {
     method: "createCustomActionType",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#updateActionType-property
   update: {
     method: "updateActionType",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#deleteCustomActionType-property
   destroy: {
@@ -123,10 +134,12 @@ exports.CodePipelineCustomActionType = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -134,7 +147,7 @@ exports.CodePipelineCustomActionType = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -145,6 +158,6 @@ exports.CodePipelineCustomActionType = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

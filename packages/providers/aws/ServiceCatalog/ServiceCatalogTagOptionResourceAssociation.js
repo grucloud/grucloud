@@ -1,32 +1,45 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, eq, switchCase } = require("rubico");
-const { defaultsDeep, callProp, unless, isEmpty, find } = require("rubico/x");
+import assert from "node:assert";
+import {
+  all,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  or,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { resourceId } = require("./ServiceCatalogCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { resourceId } from "./ServiceCatalogCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceId, TagOptionId }) => {
     assert(ResourceId);
     assert(TagOptionId);
   }),
-  pick(["ResourceId", "TagOptionId"]),
-]);
+  pick(["ResourceId", "TagOptionId"])
+);
 
 const toResourceId = ({ Id, ...other }) => ({ ResourceId: Id, ...other });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ Id, TagOptionId }) => {
       assert(Id);
       assert(TagOptionId);
     }),
-    toResourceId,
-  ]);
+    toResourceId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogTagOptionResourceAssociation = () => ({
+export const ServiceCatalogTagOptionResourceAssociation = () => ({
   type: "TagOptionResourceAssociation",
   package: "service-catalog",
   client: "ServiceCatalog",
@@ -40,24 +53,24 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
     "ARN",
   ],
   inferName: ({ dependenciesSpec: { portfolio, product, tagOption } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(tagOption);
-        assert(portfolio || product);
+        assert(or(portfolio, product)());
       }),
-      () => `${tagOption}::${portfolio || product}`,
-    ]),
+      () => `${tagOption}::${portfolio ?? product}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          resourceName: pipe([
-            switchCase([
+        all({
+          resourceName: pipe(
+            switchCase(
               // Portfolio
-              pipe([get("ResourceId"), callProp("startsWith", "port-")]),
-              pipe([
+              pipe(get("ResourceId"), callProp("startsWith", "port-")),
+              pipe(
                 get("ResourceId"),
                 tap((id) => {
                   assert(id);
@@ -67,11 +80,11 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
                   group: "ServiceCatalog",
                   providerName: config.providerName,
                 }),
-                get("name", live.ResourceId),
-              ]),
+                get("name", live.ResourceId)
+              ),
               // Product
-              pipe([get("ResourceId"), callProp("startsWith", "prod-")]),
-              pipe([
+              pipe(get("ResourceId"), callProp("startsWith", "prod-")),
+              pipe(
                 get("ResourceId"),
                 tap((id) => {
                   assert(id);
@@ -81,13 +94,13 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
                   group: "ServiceCatalog",
                   providerName: config.providerName,
                 }),
-                get("name", live.ResourceId),
-              ]),
+                get("name", live.ResourceId)
+              ),
               // Default
-              () => live.ResourceId,
-            ]),
-          ]),
-          tagOption: pipe([
+              () => live.ResourceId
+            )
+          ),
+          tagOption: pipe(
             get("TagOptionId"),
             tap((id) => {
               assert(id);
@@ -97,42 +110,42 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.TagOptionId),
-          ]),
+            get("name", live.TagOptionId)
+          ),
         }),
         tap(({ tagOption, resourceName }) => {
           assert(tagOption);
           assert(resourceName);
         }),
-        ({ tagOption, resourceName }) => `${tagOption}::${resourceName}`,
-      ])(),
+        ({ tagOption, resourceName }) => `${tagOption}::${resourceName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ TagOptionId, ResourceId }) => {
         assert(TagOptionId);
         assert(ResourceId);
       }),
-      ({ TagOptionId, ResourceId }) => `${TagOptionId}::${ResourceId}`,
-    ]),
+      ({ TagOptionId, ResourceId }) => `${TagOptionId}::${ResourceId}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     portfolio: {
       type: "Portfolio",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ResourceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ResourceId")),
     },
     product: {
       type: "Product",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ResourceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ResourceId")),
     },
     tagOption: {
       type: "TagOption",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("TagOptionId")]),
+      dependencyId: ({ lives, config }) => pipe(get("TagOptionId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getTagOptionResourceAssociation-property
@@ -140,7 +153,7 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
     method: "listResourcesForTagOption",
     pickId,
     decorate: ({ endpoint, config, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ResourceId);
         }),
@@ -148,43 +161,43 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
         find(eq(get("Id"), live.ResourceId)),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ TagOptionId: live.TagOptionId }),
-            decorate({ endpoint, config }),
-          ])
-        ),
-      ]),
+            decorate({ endpoint, config })
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listTagOptionResourceAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "TagOption", group: "ServiceCatalog" },
-          pickKey: pipe([
+    pipe(
+      {
+        parent: { type: "TagOption", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ TagOptionId: Id })
+        ),
+        method: "listResourcesForTagOption",
+        getParam: "ResourceDetails",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
             tap(({ Id }) => {
               assert(Id);
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ TagOptionId: Id }),
-          ]),
-          method: "listResourcesForTagOption",
-          getParam: "ResourceDetails",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap(({ Id }) => {
-                assert(Id);
-                assert(parent.Id);
-              }),
-              defaultsDeep({ TagOptionId: parent.Id }),
-              ({ Id, ...other }) => ({ ResourceId: Id, ...other }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ TagOptionId: parent.Id }),
+            ({ Id, ...other }) => ({ ResourceId: Id, ...other })
+          ),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associateTagOptionWithResource-property
   create: {
     method: "associateTagOptionWithResource",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#disassociateTagOptionFromResource-property
   destroy: {
@@ -199,7 +212,7 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
     dependencies: { tagOption, portfolio, product },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(tagOption);
       }),
@@ -207,6 +220,6 @@ exports.ServiceCatalogTagOptionResourceAssociation = () => ({
       defaultsDeep({
         TagOptionId: getField(tagOption, "Id"),
         ResourceId: resourceId({ portfolio, product }),
-      }),
-    ])(),
+      })
+    )(),
 });

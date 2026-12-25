@@ -1,1 +1,1 @@
-module.exports = require("./FMSSpec");
+export { default } from "./FMSSpec.js";

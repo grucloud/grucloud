@@ -1,35 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign, or, omit } = require("rubico");
-const { defaultsDeep, when, pluck, callProp } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DAXCommon");
+import { Tagger, assignTags } from "./DAXCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterName }) => {
     assert(ClusterName);
   }),
-  pick(["ClusterName"]),
-]);
+  pick(["ClusterName"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const SSEDescriptionToSpecification = pipe([
+const SSEDescriptionToSpecification = pipe(
   get("Status"),
-  callProp("startsWith", "ENA"),
-]);
+  callProp("startsWith", "ENA")
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     ({
       SubnetGroup,
       NotificationConfiguration = {},
@@ -42,35 +55,35 @@ const decorate = ({ endpoint, config }) =>
       ParameterGroupName: ParameterGroup.ParameterGroupName,
       SubnetGroupName: SubnetGroup,
       NotificationTopicArn: NotificationConfiguration.TopicArn,
-      SecurityGroupIds: pluck("SecurityGroupIdentifier")(SecurityGroups),
+      SecurityGroupIds: pipe(SecurityGroups, pluck("SecurityGroupIdentifier")),
       SSESpecification: {
         Enabled: SSEDescriptionToSpecification(SSEDescription),
       },
       ReplicationFactor: TotalNodes,
       ...other,
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-exports.DAXCluster = ({ compare }) => ({
+export const DAXCluster = ({ compare }) => ({
   type: "Cluster",
   package: "dax",
   client: "DAX",
   ignoreErrorCodes: ["ClusterNotFound", "ClusterNotFoundFault"],
   findName: () =>
-    pipe([
+    pipe(
       get("ClusterName"),
       tap((ClusterName) => {
         assert(ClusterName);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ClusterArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: {},
   omitProperties: [
     "ClusterArn",
@@ -100,12 +113,12 @@ exports.DAXCluster = ({ compare }) => ({
       type: "ParameterGroup",
       group: "DAX",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) => pipe([get("ParameterGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("ParameterGroupName")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
     snsTopic: {
       type: "Topic",
@@ -116,21 +129,21 @@ exports.DAXCluster = ({ compare }) => ({
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SecurityGroupIds")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeClusters-property
   getById: {
     method: "describeClusters",
     getField: "Clusters",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ClusterName }) => {
         assert(ClusterName);
       }),
       ({ ClusterName }) => ({
         ClusterName: [ClusterName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeClusters-property
@@ -142,16 +155,16 @@ exports.DAXCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#createCluster-property
   create: {
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     // TODO check
-    isInstanceError: pipe([eq(get("Status"), "failed")]),
+    isInstanceError: pipe(eq(get("Status"), "failed")),
     shouldRetryOnExceptionMessages: ["No permission to assume role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#updateCluster-property
   update: {
     method: "updateCluster",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#deleteCluster-property
   destroy: {
@@ -159,16 +172,18 @@ exports.DAXCluster = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ClusterName: name,
       }),
-      getById({}),
-    ]),
-  tagger: ({ config }) =>
-    Tagger({
+      getById({})
+    ),
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -182,7 +197,7 @@ exports.DAXCluster = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -205,10 +220,10 @@ exports.DAXCluster = ({ compare }) => ({
       when(
         () => securityGroups,
         assign({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
       ),
       when(
@@ -222,6 +237,6 @@ exports.DAXCluster = ({ compare }) => ({
         assign({
           SubnetGroupName: () => subnetGroup.config.SubnetGroupName,
         })
-      ),
-    ])(),
+      )
+    )(),
 });

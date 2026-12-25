@@ -1,33 +1,40 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { describe, it } from "node:test";
+import { pipe, tap } from "riocuru";
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeDeploy", async function () {
-  it("Application", () =>
-    pipe([
+describe("CodeDeploy", function () {
+  it(
+    "Application",
+    pipe(
       () => ({
         groupType: "CodeDeploy::Application",
         livesNotFound: ({ config }) => [{ applicationName: "my-project" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DeploymentConfig", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DeploymentConfig",
+    pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentConfig",
         livesNotFound: ({ config }) => [{ deploymentConfigName: "aaaa" }],
       }),
-      awsResourceTest,
-    ])());
-  it("DeploymentGroup", () =>
-    pipe([
+      awsResourceTest
+    )
+  );
+  it(
+    "DeploymentGroup",
+    pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentGroup",
         livesNotFound: ({ config }) => [
           { applicationName: "my-app", deploymentGroupName: "aaaa" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )
+  );
 });

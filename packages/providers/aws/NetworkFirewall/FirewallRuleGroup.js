@@ -1,27 +1,35 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   omitEncryptionConfiguration,
-} = require("./NetworkFirewallCommon");
+} from "./NetworkFirewallCommon.js";
 
-const pickId = pipe([pick(["RuleGroupArn"])]);
+const pickId = pipe(pick(["RuleGroupArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkRuleGroup.html
-exports.FirewallRuleGroup = ({ compare }) => ({
+export const FirewallRuleGroup = ({ compare }) => ({
   type: "RuleGroup",
   package: "network-firewall",
   client: "NetworkFirewall",
-  inferName: () => pipe([get("RuleGroupName")]),
-  findName: () => pipe([get("RuleGroupName")]),
-  findId: () => pipe([get("RuleGroupArn")]),
+  inferName: () => pipe(get("RuleGroupName")),
+  findName: () => pipe(get("RuleGroupName")),
+  findId: () => pipe(get("RuleGroupArn")),
   omitProperties: [
     "ConsumedCapacity",
     "LastModifiedTime",
@@ -32,9 +40,9 @@ exports.FirewallRuleGroup = ({ compare }) => ({
     "UpdateToken",
   ],
   compare: compare({
-    filterLive: () => pipe([omitEncryptionConfiguration]),
+    filterLive: () => pipe(omitEncryptionConfiguration),
   }),
-  filterLive: () => pipe([omitEncryptionConfiguration]),
+  filterLive: () => pipe(omitEncryptionConfiguration),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -53,7 +61,7 @@ exports.FirewallRuleGroup = ({ compare }) => ({
     decorate:
       ({ endpoint, live }) =>
       ({ RuleGroup, RuleGroupResponse, UpdateToken }) =>
-        pipe([() => ({ RuleGroup, ...RuleGroupResponse, UpdateToken })])(),
+        pipe(() => ({ RuleGroup, ...RuleGroupResponse, UpdateToken }))(),
   },
   getList: {
     method: "listRuleGroups",
@@ -61,25 +69,25 @@ exports.FirewallRuleGroup = ({ compare }) => ({
     decorate:
       ({ endpoint, getById }) =>
       ({ Name, Arn }) =>
-        pipe([
+        pipe(
           () => ({ RuleGroupArn: Arn }),
           getById,
-          defaultsDeep({ RuleGroupArn: Arn, RuleGroupName: Name }),
-        ])(),
+          defaultsDeep({ RuleGroupArn: Arn, RuleGroupName: Name })
+        )(),
   },
   create: {
     method: "createRuleGroup",
-    pickCreated: ({ payload }) => pipe([get("RuleGroupResponse")]),
+    pickCreated: ({ payload }) => pipe(get("RuleGroupResponse")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#updateRuleGroup-property
   update: {
     method: "updateRuleGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         defaultsDeep({ UpdateToken: live.UpdateToken }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   destroy: {
     method: "deleteRuleGroup",
@@ -98,7 +106,7 @@ exports.FirewallRuleGroup = ({ compare }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
@@ -110,6 +118,6 @@ exports.FirewallRuleGroup = ({ compare }) => ({
             KeyId: getField(kmsKey, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

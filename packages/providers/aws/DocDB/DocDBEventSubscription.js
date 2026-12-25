@@ -1,41 +1,50 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, isIn, callProp, last } = require("rubico/x");
+import assert from "node:assert";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isIn,
+  last,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DocDBCommon");
+import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EventSubscriptionArn"),
     tap((EventSubscriptionArn) => {
       assert(EventSubscriptionArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SubscriptionName }) => {
     assert(SubscriptionName);
   }),
-  pick(["SubscriptionName"]),
-]);
+  pick(["SubscriptionName"])
+);
 
 const assignSubscriptionName = assign({
-  SubscriptionName: pipe([
+  SubscriptionName: pipe(
     get("EventSubscriptionArn"),
     tap((EventSubscriptionArn) => {
       assert(EventSubscriptionArn);
     }),
     callProp("split", ":es:"),
-    last,
-  ]),
+    last
+  ),
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -44,11 +53,11 @@ const decorate = ({ endpoint, config }) =>
     ({ EventCategoriesList, ...other }) => ({
       EventCategories: EventCategoriesList,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-exports.DocDBEventSubscription = () => ({
+export const DocDBEventSubscription = () => ({
   type: "EventSubscription",
   package: "docdb",
   client: "DocDB",
@@ -61,26 +70,26 @@ exports.DocDBEventSubscription = () => ({
     "EventSubscriptionArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EventSubscriptionArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["SubscriptionNotFoundFault"],
   dependencies: {
     snsTopic: {
@@ -89,12 +98,12 @@ exports.DocDBEventSubscription = () => ({
       pathId: "SnsTopicArn",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SnsTopicArn"),
           tap((SnsTopicArn) => {
             assert(SnsTopicArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeEventSubscriptions-property
@@ -114,18 +123,18 @@ exports.DocDBEventSubscription = () => ({
   create: {
     method: "createEventSubscription",
     pickCreated: ({ payload }) =>
-      pipe([get("EventSubscription"), assignSubscriptionName]),
-    isInstanceUp: pipe([get("Status"), isIn(["active"])]),
-    isInstanceError: pipe([
+      pipe(get("EventSubscription"), assignSubscriptionName),
+    isInstanceUp: pipe(get("Status"), isIn(["active"])),
+    isInstanceError: pipe(
       get("Status"),
-      isIn(["no-permission", "topic-not-exist"]),
-    ]),
+      isIn(["no-permission", "topic-not-exist"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#modifyEventSubscription-property
   update: {
     method: "modifyEventSubscription",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteEventSubscription-property
   destroy: {
@@ -133,10 +142,12 @@ exports.DocDBEventSubscription = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
     }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -144,7 +155,7 @@ exports.DocDBEventSubscription = () => ({
     dependencies: { snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(snsTopic);
       }),
@@ -152,6 +163,6 @@ exports.DocDBEventSubscription = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         SnsTopicArn: getField(snsTopic, "Attributes.TopicArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

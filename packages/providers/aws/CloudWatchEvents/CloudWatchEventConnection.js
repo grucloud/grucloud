@@ -1,17 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { defaultsDeep, get, not, omit, pick, pipe } from "riocuru";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
-exports.CloudWatchEventConnection = ({ compare }) => ({
+export const CloudWatchEventConnection = ({ compare }) => ({
   type: "Connection",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("ConnectionArn"),
   dependencies: {
     secret: {
@@ -34,23 +32,23 @@ exports.CloudWatchEventConnection = ({ compare }) => ({
       path: "AuthParameters.ApiKeyAuthParameters.ApiKeyValue",
       suffix: "API_KEY_VALUE",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("AuthParameters.ApiKeyAuthParameters"))]),
+        pipe(not(get("AuthParameters.ApiKeyAuthParameters"))),
     },
     {
       path: "AuthParameters.BasicAuthParameters.Password",
       suffix: "PASSWORD",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("AuthParameters.BasicAuthParameters"))]),
+        pipe(not(get("AuthParameters.BasicAuthParameters"))),
     },
   ],
   compare: compare({
     filterAll: () =>
-      pipe([
+      pipe(
         omit([
           "AuthParameters.ApiKeyAuthParameters.ApiKeyValue",
           "AuthParameters.BasicAuthParameters.Password",
-        ]),
-      ]),
+        ])
+      ),
   }),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {
@@ -60,7 +58,7 @@ exports.CloudWatchEventConnection = ({ compare }) => ({
   getList: {
     method: "listConnections",
     getParam: "Connections",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   create: {
     method: "createConnection",
@@ -71,21 +69,15 @@ exports.CloudWatchEventConnection = ({ compare }) => ({
   },
   update: {
     method: "updateConnection",
-    filterParams: ({ payload }) =>
-      pipe([
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload,
-      ]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: { method: "deleteConnection", pickId },
   getByName: getByNameCore,
   configDefault: ({ name, namespace, properties: { ...otherProps }, config }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,20 +1,19 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { SNSPlatformApplication } = require("./SNSPlatformApplication");
-const { SNSTopic } = require("./SNSTopic");
-const { SNSSubscription } = require("./SNSSubscription");
+import { SNSPlatformApplication } from "./SNSPlatformApplication.js";
+import { SNSTopic } from "./SNSTopic.js";
+import { SNSSubscription } from "./SNSSubscription.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 const GROUP = "SNS";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe(
   () => [
     //
     SNSPlatformApplication({}),
@@ -22,12 +21,12 @@ module.exports = pipe([
     SNSSubscription({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

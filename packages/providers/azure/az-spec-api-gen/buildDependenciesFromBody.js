@@ -1,28 +1,25 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  not,
-  fork,
-  switchCase,
+import assert from "node:assert";
+import {
+  all,
   assign,
-} = require("rubico");
-const {
-  isEmpty,
-  flatten,
-  values,
   callProp,
+  eq,
+  filterOut,
+  flatten,
+  get,
+  isEmpty,
   isObject,
   last,
+  map,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  values,
   when,
-} = require("rubico/x");
+} from "riocuru";
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -30,7 +27,7 @@ const {
   isKeyExcluded,
   getAllProperties,
   resolveSwaggerObject,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const PreDefinedDependenciesMap = {
   virtualNetworkSubnetResourceId: {
@@ -65,7 +62,7 @@ const PreDefinedDependenciesMap = {
   },
 };
 
-exports.PreDefinedDependenciesMap = PreDefinedDependenciesMap;
+export { PreDefinedDependenciesMap };
 
 const buildDependenciesFromBodyObject = ({
   key,
@@ -73,7 +70,7 @@ const buildDependenciesFromBodyObject = ({
   parentPath,
   accumulator,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(params);
     }),
@@ -82,13 +79,10 @@ const buildDependenciesFromBodyObject = ({
       swagger,
       parentPath: buildParentPath(key)(parentPath),
       accumulator,
-    }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    })
+  );
 
-exports.buildDependenciesFromBodyObject = buildDependenciesFromBodyObject;
+export { buildDependenciesFromBodyObject };
 
 const buildDependenciesFromBodyArray = ({
   key,
@@ -96,12 +90,12 @@ const buildDependenciesFromBodyArray = ({
   parentPath,
   accumulator,
 }) =>
-  pipe([
+  pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
-    switchCase([
+    switchCase(
       isSwaggerObject,
       // array of objects
       buildDependenciesFromBodyObject({
@@ -111,68 +105,52 @@ const buildDependenciesFromBodyArray = ({
         accumulator,
       }),
       // array of simple types
-      pipe([() => []]),
-    ]),
-  ]);
+      pipe(() => [])
+    )
+  );
 
 const preDefinedDependenciesPathId = ({ parentPath, key }) =>
-  pipe([
-    fork({
-      pathId: pipe([
+  pipe(
+    all({
+      pathId: pipe(
         () => PreDefinedDependenciesMap,
         get(`${key}.keyId`, key),
-        tap((params) => {
-          assert(true);
-        }),
 
         (keyId) => [...parentPath, keyId],
-        callProp("join", "."),
-      ]),
-      depId: pipe([() => key]),
-    }),
-  ]);
+        callProp("join", ".")
+      ),
+      depId: pipe(() => key),
+    })
+  );
 
 const buildDependenciesFromBody =
   ({ swagger, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
           resolveSwaggerObject,
-          switchCase([
+          switchCase(
             isKeyExcluded({ key }),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(() => undefined),
             // readOnly
-            pipe([get("readOnly")]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined,
-            ]),
+            pipe(get("readOnly")),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe([() => undefined]),
+            pipe(() => undefined),
             // Pre defined dependencies
-            pipe([() => PreDefinedDependenciesMap[key]]),
-            pipe([
+            pipe(() => PreDefinedDependenciesMap[key]),
+            pipe(
               preDefinedDependenciesPathId({ parentPath, key }),
-              (result) => [result],
-            ]),
+              (result) => [result]
+            ),
 
-            pipe([get("x-ms-azure-resource")]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
+            pipe(get("x-ms-azure-resource")),
+            pipe(
               () => [...parentPath, key, "id"],
               callProp("join", "."),
               (pathId) => [
@@ -180,13 +158,10 @@ const buildDependenciesFromBody =
                   pathId,
                   depId: key,
                 },
-              ],
-            ]),
-            pipe([get("x-ms-arm-id-details")]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
+              ]
+            ),
+            pipe(get("x-ms-arm-id-details")),
+            pipe(
               () => [...parentPath, key],
               callProp("join", "."),
               (pathId) => [
@@ -195,11 +170,11 @@ const buildDependenciesFromBody =
                   depId: key,
                   allowedResources: obj["x-ms-arm-id-details"].allowedResources,
                 },
-              ],
-            ]),
+              ]
+            ),
             // Find properties.id
-            pipe([get("properties.id")]),
-            pipe([
+            pipe(get("properties.id")),
+            pipe(
               () => [...parentPath, key, "id"],
               callProp("join", "."),
               (pathId) => [
@@ -207,46 +182,33 @@ const buildDependenciesFromBody =
                   pathId,
                   depId: key,
                 },
-              ],
-            ]),
+              ]
+            ),
             // Find id
-            pipe([() => key === "id"]),
-            pipe([
-              fork({
-                pathId: pipe([
-                  () => [...parentPath, key],
-                  callProp("join", "."),
-                ]),
-                depId: pipe([
-                  () => parentPath,
-                  last,
-                  when(isEmpty, () => "id"),
-                ]),
+            pipe(eq(() => key, "id")),
+            pipe(
+              all({
+                pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
+                depId: pipe(() => parentPath, last, when(isEmpty, "id")),
               }),
-              (result) => [result],
-            ]),
-            pipe([eq(get("type"), "boolean")]),
-            pipe([() => []]),
+              (result) => [result]
+            ),
+            pipe(eq(get("type"), "boolean")),
+            pipe(() => []),
             // Find MyPropId
-            pipe([() => key, callProp("match", new RegExp("Id$", "gi"))]),
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              fork({
-                pathId: pipe([
-                  () => [...parentPath, key],
-                  callProp("join", "."),
-                ]),
+            pipe(() => key, callProp("match", /Id$/gi)),
+            pipe(
+              all({
+                pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
                 depId: () => key,
               }),
-              (result) => [result],
-            ]),
+              (result) => [result]
+            ),
             // Omit ?
-            or([isOmit({ key, obj }) /*, get("x-ms-mutability")*/]),
-            () => undefined,
+            or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
+            undefined,
             // is Array ?
-            pipe([get("items")]),
+            pipe(get("items")),
             buildDependenciesFromBodyArray({
               key,
               swagger,
@@ -262,19 +224,14 @@ const buildDependenciesFromBody =
               accumulator,
             }),
             // None of the above
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => [],
-            ]),
-          ]),
-        ])(),
+            pipe(() => [])
+          )
+        )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
-exports.buildDependenciesFromBody = buildDependenciesFromBody;
+export { buildDependenciesFromBody };
