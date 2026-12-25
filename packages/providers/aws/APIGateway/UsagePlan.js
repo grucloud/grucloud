@@ -1,14 +1,18 @@
 import assert from "node:assert";
 import {
+  all,
+  applyTo,
   assign,
   callProp,
   defaultsDeep,
   get,
   isEmpty,
+  isFunction,
   map,
   pipe,
   tap,
   unless,
+  when,
 } from "riocuru";
 
 import { Tagger } from "./APIGatewayCommon.js";
@@ -21,9 +25,12 @@ const buildArn =
   ({ id }) =>
     `arn:${config.partition}:apigateway:${config.region}::/usageplans/${id}`;
 
-// AWS returns them in any order.
-const toKey = ({ apiId, stage }) => `${apiId}:${stage}`;
+// For gencode, apiId is a function which returns the code to write: getId with the name of the API.
+const toApi = pipe(get("apiId"), when(isFunction, applyTo()));
 
+const toKey = pipe(all([toApi, get("stage")]), callProp("join", ":"));
+
+// AWS returns them in any order.
 const sortByApi = callProp("sort", (a, b) => toKey(a).localeCompare(toKey(b)));
 
 const pickId = pipe(({ id }) => ({ usagePlanId: id }));
