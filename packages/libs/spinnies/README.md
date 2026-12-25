@@ -30,4 +30,8 @@ The animation ends with the last spinner that spins. The spinners are then forgo
 
 The spinners are written to `process.stderr`, or to the stream given to `createSpinnies({ stream })`. When it isn't a terminal, or when `CI` is set, each change writes the text of every spinner instead.
 
+When there are more lines than the screen can show, the animation keeps the spinners being updated first, then the failed ones, those not updated yet, and the ones that succeeded. Their order doesn't change. A last line, such as `… 13 more: 4 waiting, 9 done`, tells what is missing. All of them are written once the animation ends.
+
+The ↑, ↓, Page Up and Page Down keys scroll the lines, and Esc goes back to the most useful ones. The keys are read from `process.stdin`, or from the stream given to `createSpinnies({ input })`, only once there are too many lines and when it is a terminal. Ctrl+C and Ctrl+Z still work.
+
 During the animation, the cursor is hidden. It is shown again when the process exits, also with Ctrl+C.

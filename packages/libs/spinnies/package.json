@@ -6,7 +6,8 @@
   "main": "spinnies.js",
   "files": [
     "spinnies.js",
-    "render.js"
+    "render.js",
+    "keyboard.js"
   ],
   "scripts": {
     "test": "node --test",

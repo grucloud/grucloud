@@ -3,12 +3,15 @@ import { constants } from "node:os";
 import {
   all,
   and,
-  isEmpty,
-  set,
+  assign,
   eq,
+  isEmpty,
+  isIn,
+  set,
   forEach,
   get,
   map,
+  not,
   pipe,
   some,
   switchCase,
@@ -16,7 +19,14 @@ import {
   unless,
   when,
 } from "riocuru";
-import { HIDE_CURSOR, renderEnd, renderFrame, renderPlain } from "./render.js";
+import { listenKeys } from "./keyboard.js";
+import {
+  HIDE_CURSOR,
+  measure,
+  renderEnd,
+  renderFrame,
+  renderPlain,
+} from "./render.js";
 
 const INTERVAL = 300;
 const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -28,12 +38,14 @@ function* cycle(items) {
   }
 }
 
-// The state shared by the operations: { stream, spinners, frames, timer }
-// The timer is only set while the terminal is animated.
+// The state shared by the operations: { stream, input, spinners, frames, timer, stopKeys, offset }
+// The timer is only set while the terminal is animated, stopKeys while the keys are read,
+// and offset, the first line to show, while the user scrolls.
 
 const allSpinners = ({ spinners }) => Array.from(spinners.values());
 
-const isSpinning = eq(get("status"), "spinning");
+// A spinner waits until its first update.
+const isSpinning = pipe(get("status"), isIn(["waiting", "spinning"]));
 
 const isAnimated = and(get("stream.isTTY"), () => isEmpty(process.env.CI));
 
@@ -42,13 +54,63 @@ const write =
   (text) =>
     stream.write(text);
 
-const draw = (state) =>
+const drawFrame = (state) =>
   pipe(
     state,
     allSpinners,
-    renderFrame({ stream: state.stream, frame: state.frames.next().value }),
+    renderFrame({
+      stream: state.stream,
+      frame: state.frames.next().value,
+      offset: state.offset,
+      canScroll: Boolean(state.stopKeys),
+    }),
     write(state)
   );
+
+const measureSpinners = (state) => pipe(state, allSpinners, measure(state));
+
+// The first key goes to the first or the last page.
+const MOVES = {
+  up: ({ offset, lastOffset }) => (offset ?? lastOffset + 1) - 1,
+  down: ({ offset }) => (offset ?? -1) + 1,
+  pageUp: ({ offset, lastOffset, page }) =>
+    (offset ?? lastOffset + page) - page,
+  pageDown: ({ offset, page }) => (offset ?? -page) + page,
+};
+
+const scroll = ({ key, lastOffset, ...position }) =>
+  pipe(
+    { lastOffset, ...position },
+    MOVES[key],
+    (offset) => Math.max(offset, 0),
+    (offset) => Math.min(offset, lastOffset)
+  );
+
+const onKey = (state) => (key) => {
+  state.offset = pipe(
+    state,
+    measureSpinners,
+    assign({ key: () => key, offset: () => state.offset }),
+    switchCase(eq(get("key"), "escape"), undefined, scroll)
+  );
+  drawFrame(state);
+};
+
+const inputOf = ({ input }) => input ?? process.stdin;
+
+// Reads the keys as soon as there is something to scroll.
+const startKeys = tap.if(
+  and(
+    not(get("stopKeys")),
+    pipe(measureSpinners, get("lastOffset"), Boolean),
+    pipe(inputOf, get("isTTY"))
+  ),
+  (state) => {
+    state.stopKeys = listenKeys({ input: inputOf(state), onKey: onKey(state) });
+  }
+);
+
+const draw = pipe(startKeys, drawFrame);
 
 // The exit code of a process killed by the signal
 const exitOnSignal = (signal) => process.exit(128 + constants.signals[signal]);
@@ -67,6 +129,9 @@ const start = (state) => {
 const stop = (state) => {
   clearInterval(state.timer);
   state.timer = undefined;
+  state.stopKeys?.();
+  state.stopKeys = undefined;
+  state.offset = undefined;
   process.removeListener("exit", state.stop);
   pipe(
     SIGNALS,
@@ -100,7 +165,7 @@ const refresh = switchCase(
 const add =
   (state) =>
   ({ name, ...spinner }) => {
-    state.spinners.set(name, { ...spinner, status: "spinning" });
+    state.spinners.set(name, { ...spinner, status: "waiting" });
     refresh(state);
   };
 
@@ -119,10 +184,15 @@ const update =
 
 // createSpinnies() => { add, update, succeed, fail, get, remove, stopAll }
 // A spinner is { name, text, color, indent }.
-export const createSpinnies = ({ stream = process.stderr } = {}) =>
+export const createSpinnies = ({ stream = process.stderr, input } = {}) =>
   pipe(
-    stream,
-    (stream) => ({ stream, spinners: new Map(), frames: cycle(FRAMES) }),
+    { stream, input },
+    ({ stream, input }) => ({
+      stream,
+      input,
+      spinners: new Map(),
+      frames: cycle(FRAMES),
+    }),
     all({
       add,
       update: update({ status: "spinning" }),

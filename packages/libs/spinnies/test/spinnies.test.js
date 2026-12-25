@@ -1,17 +1,23 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { before, beforeEach, describe, it } from "node:test";
 import { promisify } from "node:util";
 import {
   all,
   append,
+  assign,
   callProp,
   forEach,
+  get,
   identity,
   map,
+  noop,
   objOf,
   pipe,
+  pluck,
+  tap,
 } from "riocuru";
 import { createSpinnies } from "../spinnies.js";
 
@@ -30,10 +36,11 @@ const last = (...lines) =>
   pipe([CLEAR, ...lines.map(append("\n")), SHOW], callProp("join", ""));
 
 // A stream that keeps what is written to it
-const createTerminal = ({ colorDepth = 1, isTTY = true, columns = 20 }) =>
+const createTerminal = ({ colorDepth = 1, isTTY = true, columns = 20, rows }) =>
   Object.create(new PassThrough({ encoding: "utf8" }), {
     isTTY: { value: isTTY },
     columns: { value: columns },
+    rows: { value: rows },
     getColorDepth: { value: () => colorDepth },
   });
 
@@ -160,6 +167,43 @@ describe("createSpinnies", () => {
       ],
     },
     {
+      name: "keeps the most useful lines, in their order, when the screen is too small",
+      columns: 30,
+      rows: 5,
+      steps: [
+        {
+          run: ({ add, tick }) => {
+            pipe(
+              ["a", "b", "c", "d"],
+              forEach((name) => add({ name, text: name }))
+            );
+            tick(300);
+          },
+          expected: `${HIDE}${frame("⠋ a", "⠋ b", "⠋ c", "⠋ d")}`,
+        },
+        {
+          run: ({ add, tick }) => {
+            add({ name: "e", text: "e" });
+            tick(300);
+          },
+          expected: frame("⠙ a", "⠙ b", "⠙ c", "… 2 more: 2 waiting"),
+        },
+        {
+          run: ({ update, succeed, fail, tick }) => {
+            succeed({ name: "a" });
+            fail({ name: "c" });
+            update({ name: "e", text: "e" });
+            tick(300);
+          },
+          expected: frame("⠹ b", "✖ c", "⠹ e", "… 2 more: 1 waiting, 1 done"),
+        },
+        {
+          run: ({ stopAll }) => stopAll(),
+          expected: last("✓ a", "b", "✖ c", "d", "e"),
+        },
+      ],
+    },
+    {
       name: "a terminal without a known width",
       columns: 0,
       steps: [
@@ -280,6 +324,157 @@ describe("createSpinnies", () => {
       ],
     },
   ]);
+});
+
+// A keyboard which remembers its modes
+const createKeyboard = ({ modes }) =>
+  Object.create(new EventEmitter(), {
+    isTTY: { value: true },
+    setRawMode: { value: (mode) => modes.push(mode) },
+    resume: { value: noop },
+    pause: { value: noop },
+  });
+
+const KEY = {
+  up: "\x1b[A",
+  down: "\x1b[B",
+  pageUp: "\x1b[5~",
+  pageDown: "\x1b[6~",
+  escape: "\x1b",
+};
+
+const addSpinners = ({ names, spinnies }) =>
+  pipe(
+    names,
+    forEach((name) => spinnies.add({ name, text: name }))
+  );
+
+// Draws the spinners once, on 5 rows: up to 3 of them and the status line, or 4.
+const createKeyboardTest = ({ mock, names }) =>
+  pipe(
+    { names, tick: () => mock.timers.tick(300) },
+    assign({
+      stream: pipe(() => ({ columns: 60, rows: 5 }), createTerminal),
+      modes: () => [],
+    }),
+    assign({ input: createKeyboard }),
+    assign({ spinnies: createSpinnies }),
+    tap(() => mock.timers.enable({ apis: ["setInterval"] })),
+    tap(addSpinners),
+    tap(callProp("tick")),
+    tap(({ stream }) => stream.read())
+  );
+
+const names = ["a", "b", "c", "d", "e", "f"];
+
+const position = append(" of 6 (↑↓, esc to stop scrolling)");
+
+const firstPage = ["* a", "* b", "* c", position("1-3")];
+const bestLines = ["* a", "* b", "* c", "… 3 more: 3 waiting (↑↓ to scroll)"];
+const lastPage = ["* d", "* e", "* f", position("4-6")];
+
+const readFrame = pipe(
+  callProp("read"),
+  String,
+  callProp("replace", /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, "*")
+);
+
+const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
+
+const press =
+  ({ input, stream }) =>
+  ({ keys, expected }) =>
+    pipe(
+      stream,
+      tap(() => input.emit("data", keys)),
+      readFrame,
+      assertEqual(expected)
+    );
+
+const keyboardSteps = [
+  { keys: KEY.down, expected: frame(...firstPage) },
+  { keys: KEY.down, expected: frame("* b", "* c", "* d", position("2-4")) },
+  { keys: KEY.pageDown, expected: frame(...lastPage) },
+  { keys: KEY.down, expected: frame(...lastPage) },
+  { keys: KEY.pageUp, expected: frame(...firstPage) },
+  { keys: KEY.up, expected: frame(...firstPage) },
+  {
+    keys: KEY.escape,
+    expected: frame(...bestLines),
+  },
+  { keys: KEY.up, expected: frame(...lastPage) },
+  { keys: "x", expected: "null" },
+];
+
+const sendContinue = () => process.emit("SIGCONT");
+
+const firstKeySteps = [
+  { keys: KEY.pageDown, expected: frame(...firstPage) },
+  { keys: KEY.escape, expected: frame(...bestLines) },
+  { keys: KEY.pageUp, expected: frame(...lastPage) },
+];
+
+describe("scrolling", () => {
+  before(() => {
+    delete process.env.CI;
+  });
+
+  it("moves with the keys", ({ mock }) =>
+    pipe(
+      { mock, names },
+      createKeyboardTest,
+      tap((context) => pipe(keyboardSteps, forEach(press(context)))),
+      tap(({ spinnies }) => spinnies.stopAll()),
+      ({ stream }) => assert.equal(stream.read(), last(...names))
+    ));
+
+  it("the first page keys go to the first and the last page", ({ mock }) =>
+    pipe(
+      { mock, names },
+      createKeyboardTest,
+      tap((context) => pipe(firstKeySteps, forEach(press(context)))),
+      ({ spinnies }) => spinnies.stopAll()
+    ));
+
+  it("restores the keyboard at the end", ({ mock }) =>
+    pipe(
+      { mock, names },
+      createKeyboardTest,
+      tap(sendContinue),
+      tap(({ spinnies }) => spinnies.stopAll()),
+      ({ input, modes }) => [
+        modes,
+        input.listenerCount("data"),
+        process.listenerCount("SIGCONT"),
+      ],
+      (actual) => assert.deepEqual(actual, [[true, false, true, false], 0, 0])
+    ));
+
+  it("sends the signals of Ctrl+C and Ctrl+Z", ({ mock }) =>
+    pipe(
+      { mock, names },
+      createKeyboardTest,
+      assign({ kill: () => mock.method(process, "kill", () => true) }),
+      tap(({ input }) => input.emit("data", "\x1a\x03")),
+      tap(({ spinnies }) => spinnies.stopAll()),
+      get("kill.mock.calls"),
+      pluck("arguments"),
+      (actual) =>
+        assert.deepEqual(actual, [
+          [0, "SIGTSTP"],
+          [0, "SIGINT"],
+        ])
+    ));
+
+  it("does not read the keys when all the lines fit on the screen", ({
+    mock,
+  }) =>
+    pipe(
+      { mock, names: ["a", "b", "c", "d"] },
+      createKeyboardTest,
+      tap(({ spinnies }) => spinnies.stopAll()),
+      ({ modes }) => assert.deepEqual(modes, [])
+    ));
 });
 
 // Adds a spinner in another process, then runs the code.
