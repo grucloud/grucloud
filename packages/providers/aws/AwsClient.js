@@ -480,7 +480,8 @@ const clientCreate =
         ),
       }),
       retryCall,
-
+      // Nothing is returned after an expected exception: the resource already exists.
+      unless(Boolean, () => payload),
       (created) =>
         pipe(
           () => created,
