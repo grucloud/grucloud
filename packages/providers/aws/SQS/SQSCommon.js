@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  callProp,
   defaultsDeep,
   filter,
   get,
@@ -13,6 +14,15 @@ import {
 import { throwIfNotAwsError } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
+
+// The host is not always the same: "sqs.us-east-1.amazonaws.com" on AWS, "127.0.0.1:9297" on
+// the AWS Emulator.
+// "https://sqs.us-east-1.amazonaws.com/123456789012/my-queue" => "123456789012/my-queue"
+export const toQueuePath = pipe(
+  callProp("split", "/"),
+  callProp("slice", -2),
+  callProp("join", "/")
+);
 
 export const Tagger = createTagger({
   methodTagResource: "tagQueue",

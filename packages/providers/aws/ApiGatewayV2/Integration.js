@@ -32,6 +32,7 @@ import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
+import { toQueuePath } from "../SQS/SQSCommon.js";
 import {
   dependencyIdApi,
   ignoreErrorCodes,
@@ -301,11 +302,9 @@ export const ApiGatewayV2Integration = ({}) => ({
               providerName: config.providerName,
             }),
             find(
-              pipe(
-                eq(
-                  get("live.QueueUrl"),
-                  pipe(live, get("RequestParameters.QueueUrl"))
-                )
+              eq(
+                pipe(get("live.QueueUrl"), toQueuePath),
+                pipe(live, get("RequestParameters.QueueUrl", ""), toQueuePath)
               )
             )
           )(),

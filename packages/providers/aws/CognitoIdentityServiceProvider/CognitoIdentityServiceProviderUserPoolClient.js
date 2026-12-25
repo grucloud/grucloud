@@ -1,8 +1,20 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isDeepEqual,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { compareAws } from "../AwsCommon.js";
 
 const pickId = pipe(
   tap(({ ClientId, UserPoolId }) => {
@@ -10,6 +22,30 @@ const pickId = pipe(
     assert(UserPoolId);
   }),
   pick(["ClientId", "UserPoolId"])
+);
+
+// The client gets them when none is specified. AWS does not return them, the AWS Emulator does.
+// This is not in propertiesDefault, which would add them to a shorter list.
+const AUTH_FLOWS_DEFAULT = [
+  "ALLOW_CUSTOM_AUTH",
+  "ALLOW_REFRESH_TOKEN_AUTH",
+  "ALLOW_USER_SRP_AUTH",
+];
+
+const sortAuthFlows = when(
+  get("ExplicitAuthFlows"),
+  assign({
+    ExplicitAuthFlows: pipe(get("ExplicitAuthFlows"), callProp("toSorted")),
+  })
+);
+
+const assignAuthFlowsDefault = assign({
+  ExplicitAuthFlows: get("ExplicitAuthFlows", AUTH_FLOWS_DEFAULT),
+});
+
+const omitAuthFlowsDefault = when(
+  pipe(get("ExplicitAuthFlows"), isDeepEqual(AUTH_FLOWS_DEFAULT)),
+  omit(["ExplicitAuthFlows"])
 );
 
 const decorate = ({ endpoint }) =>
@@ -61,6 +97,11 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
     EnablePropagateAdditionalUserContextData: false,
     AuthSessionValidity: 3,
   },
+  compare: compareAws({})({
+    filterTarget: () => sortAuthFlows,
+    filterLive: () => pipe(assignAuthFlowsDefault, sortAuthFlows),
+  }),
+  filterLive: () => pipe(sortAuthFlows, omitAuthFlowsDefault),
   dependencies: {
     pinpointIamRole: {
       type: "Role",

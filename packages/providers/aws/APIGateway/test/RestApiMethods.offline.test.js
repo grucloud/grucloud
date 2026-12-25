@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { get, pipe, tap } from "riocuru";
+import { get, keys, pipe, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { RestApi } from "../RestApi.js";
 
@@ -26,6 +26,20 @@ const toMethod = (httpMethod) => ({
   },
 });
 
+const INTEGRATION = "x-amazon-apigateway-integration";
+
+const UNSORTED_METHOD = {
+  httpMethod: "GET",
+  authorizationType: "NONE",
+  methodIntegration: {
+    uri: "my-uri",
+    type: "AWS",
+    integrationResponses: { 200: { statusCode: "200" } },
+    httpMethod: "POST",
+    credentials: "my-role",
+  },
+};
+
 const RESOURCES = {
   items: [
     {
@@ -38,6 +52,11 @@ const RESOURCES = {
       },
     },
     { id: "root", path: "/" },
+    {
+      id: "sorted",
+      path: "/sorted",
+      resourceMethods: { GET: UNSORTED_METHOD },
+    },
   ],
 };
 
@@ -77,10 +96,39 @@ describe("RestApi methods", () => {
       ]);
     }));
 
+  // In the order of AWS: the AWS Emulator returns them in another one
+  it("sorts the keys of the integration", () =>
+    pipe(
+      { calls: [] },
+      fetchApi,
+      get(["schema", "paths", "/sorted", "get", INTEGRATION]),
+      keys,
+      (actual) => {
+        assert.deepEqual(actual, [
+          "credentials",
+          "httpMethod",
+          "type",
+          "uri",
+          "responses",
+        ]);
+      }
+    ));
+
   it("builds the paths of the schema", () =>
     pipe({ calls: [] }, fetchApi, get("schema.paths"), (paths) => {
       assert.deepEqual(paths, {
         "/": {},
+        "/sorted": {
+          get: {
+            [INTEGRATION]: {
+              type: "AWS",
+              uri: "my-uri",
+              httpMethod: "POST",
+              credentials: "my-role",
+              responses: { default: { statusCode: "200" } },
+            },
+          },
+        },
         "/pets": {
           "x-amazon-apigateway-any-method": toOpenApi("ANY-operation"),
           head: toOpenApi("HEAD-operation"),

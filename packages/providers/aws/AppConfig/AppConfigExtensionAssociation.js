@@ -13,7 +13,7 @@ import {
   tap,
 } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./AppConfigCommon.js";
@@ -102,6 +102,8 @@ export const AppConfigExtensionAssociation = () => ({
   package: "appconfig",
   client: "AppConfig",
   propertiesDefault: {},
+  // The AWS Emulator returns empty parameters
+  filterLive: () => pipe(omitIfEmpty(["Parameters"])),
   managedByOther,
   cannotBeDeleted: managedByOther,
   omitProperties: [

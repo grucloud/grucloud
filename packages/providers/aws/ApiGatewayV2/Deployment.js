@@ -1,13 +1,18 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   eq,
+  filter,
+  filterOut,
   find,
+  flatten,
   get,
   isEmpty,
-  omit,
+  isIn,
   pick,
   pipe,
+  pluck,
   tap,
 } from "riocuru";
 
@@ -31,8 +36,34 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+const isUsedByStage = ({ lives, config }) =>
+  pipe(
+    get("DeploymentId"),
+    isIn(
+      pipe(
+        lives.getByType({
+          providerName: config.providerName,
+          type: "Stage",
+          group: "ApiGatewayV2",
+        }),
+        pluck("live.DeploymentId")
+      )()
+    )
+  );
+
+const sortUsedFirst = (isUsed) =>
+  pipe(all([filter(isUsed), filterOut(isUsed)]), flatten);
+
+// The deployments of an API have the same name: the one of the stage goes first
+const getByName = ({ getList, findName }) =>
+  getByNameCore({
+    findName,
+    getList: (params) =>
+      pipe(params, getList, sortUsedFirst(isUsedByStage(params))),
+  });
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-export const ApiGatewayV2Deployment = ({ compare }) => ({
+export const ApiGatewayV2Deployment = () => ({
   type: "Deployment",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
@@ -68,10 +99,10 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     "DeploymentStatus",
     "DeploymentStatusMessage",
     "ApiName",
+    "AutoDeployed",
   ],
-  compare: compare({ filterAll: () => omit(["AutoDeployed"]) }),
-  propertiesDefault: { AutoDeployed: false, Description: "" },
-  filterLive: () => pick(["Description", "AutoDeployed"]),
+  propertiesDefault: { Description: "" },
+  filterLive: () => pick(["Description"]),
   dependencies: {
     api: {
       type: "Api",
@@ -146,7 +177,7 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     method: "deleteDeployment",
     pickId,
   },
-  getByName: getByNameCore,
+  getByName,
   configDefault: ({
     name,
     namespace,

@@ -21,13 +21,14 @@ import {
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { buildTags, replaceEnv } from "../AwsCommon.js";
+import { buildTags, replaceEnv, sortObject } from "../AwsCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
 import { flattenObject } from "@grucloud/core/Common.js";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
+import { toQueuePath } from "../SQS/SQSCommon.js";
 import { Tagger, assignTags } from "./StepFunctionsCommon.js";
 
 const pickId = pick(["stateMachineArn"]);
@@ -210,7 +211,12 @@ export const StepFunctionsStateMachine = () => ({
                 group: "SQS",
                 providerName: config.providerName,
               }),
-              find(eq(get("live.QueueUrl"), QueueUrl)),
+              find(
+                eq(
+                  pipe(get("live.QueueUrl"), toQueuePath),
+                  toQueuePath(QueueUrl)
+                )
+              ),
               get("id")
             )()
           ),
@@ -261,30 +267,34 @@ export const StepFunctionsStateMachine = () => ({
           get("loggingConfiguration"),
           when(
             get("destinations"),
-            assign({
-              destinations: pipe(
-                get("destinations"),
-                map(
-                  assign({
-                    cloudWatchLogsLogGroup: pipe(
-                      get("cloudWatchLogsLogGroup"),
-                      assign({
-                        logGroupArn: pipe(
-                          get("logGroupArn"),
-                          replaceWithName({
-                            groupType: "CloudWatchLogs::LogGroup",
-                            path: "id",
-                            providerConfig,
-                            lives,
-                            withSuffix: true,
-                          })
-                        ),
-                      })
-                    ),
-                  })
-                )
-              ),
-            })
+            pipe(
+              assign({
+                destinations: pipe(
+                  get("destinations"),
+                  map(
+                    assign({
+                      cloudWatchLogsLogGroup: pipe(
+                        get("cloudWatchLogsLogGroup"),
+                        assign({
+                          logGroupArn: pipe(
+                            get("logGroupArn"),
+                            replaceWithName({
+                              groupType: "CloudWatchLogs::LogGroup",
+                              path: "id",
+                              providerConfig,
+                              lives,
+                              withSuffix: true,
+                            })
+                          ),
+                        })
+                      ),
+                    })
+                  )
+                ),
+              }),
+              // AWS and the AWS Emulator do not return the keys in the same order
+              sortObject
+            )
           )
         ),
       })

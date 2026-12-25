@@ -17,6 +17,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { sortObject } from "../AwsCommon.js";
 
 const pickId = pipe(
   tap(({ IdentityPoolId }) => {
@@ -43,6 +44,8 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
   client: "CognitoIdentity",
   propertiesDefault: {},
   omitProperties: ["IdentityPoolId", "IdentityProviderName"],
+  // AWS and the AWS Emulator do not return the keys in the same order
+  filterLive: () => sortObject,
   inferName: ({ dependenciesSpec: { identityPool } }) =>
     pipe(
       tap((params) => {

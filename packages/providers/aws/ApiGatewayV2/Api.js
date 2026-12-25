@@ -2,9 +2,11 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  eq,
   first,
   get,
   identity,
+  omit,
   pick,
   pipe,
   switchCase,
@@ -102,6 +104,9 @@ const decorate = ({ endpoint, config }) =>
       )()
   );
 
+// Not in propertiesDefault, which is sent to AWS: "CorsConfiguration" would be added to all the APIs
+const omitFalse = (path) => when(eq(get(path), false), omit([path]));
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 export const ApiGatewayV2Api = () => ({
   type: "Api",
@@ -142,6 +147,8 @@ export const ApiGatewayV2Api = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
+      omitFalse("CorsConfiguration.AllowCredentials"),
+      omitFalse("DisableSchemaValidation"),
       when(
         get("Target"),
         assign({

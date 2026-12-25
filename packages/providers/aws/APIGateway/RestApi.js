@@ -48,8 +48,9 @@ import {
 } from "@grucloud/core/Common.js";
 
 import { flattenObject } from "@grucloud/core/Common.js";
-import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceAccountAndRegion, sortObject } from "../AwsCommon.js";
 
+import { omitUnusedDefaultModels } from "./restApiDefaultModels.js";
 import { updateRestApiSchema } from "./updateRestApiSchema.js";
 import {
   diffToPatch,
@@ -226,8 +227,9 @@ const assignMethodIntegration = ({ method }) =>
             "cacheKeyParameters",
             "connectionType",
           ]),
+          // AWS sorts the keys, the AWS Emulator does not
           ({ integrationResponses, ...otherProps }) => ({
-            ...otherProps,
+            ...sortObject(otherProps),
             ...(integrationResponses && {
               responses: {
                 default: pipe(() => integrationResponses, values, first)(),
@@ -260,9 +262,15 @@ const updatePaths = (transform) =>
 // AWS adds the default value, "STREAM" being the other one.
 const omitDefaultTransferMode = updatePaths(map(map(omitTransferMode)));
 
+const omitDefaultModels = when(
+  get("schema"),
+  assign({ schema: pipe(get("schema"), omitUnusedDefaultModels) })
+);
+
 // AWS also adds the paths without any method: "/pets" for "/pets/{petId}"
 const normalizeSchema = pipe(
   omitDefaultTransferMode,
+  omitDefaultModels,
   updatePaths(filterOut(isEmpty))
 );
 
@@ -878,6 +886,7 @@ export const RestApi = ({ compare }) => ({
         }),
         () => live,
         omitDefaultTransferMode,
+        omitDefaultModels,
         assign({
           schema: pipe(
             get("schema"),
