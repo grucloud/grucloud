@@ -33,7 +33,11 @@ import {
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
-import { assignTagsSort, createEndpointOption } from "./AwsCommon.js";
+import {
+  assignTagsSort,
+  createEndpointOption,
+  emulatorOptions,
+} from "./AwsCommon.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
@@ -126,6 +130,7 @@ const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
     (command) =>
       new STSClient({
         region: "us-east-1",
+        ...emulatorOptions(),
       }).send(command),
     get("Credentials"),
     all({

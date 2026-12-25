@@ -474,6 +474,24 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
     )(),
 });
 
+// The options to call an emulator of AWS instead of AWS, if any.
+// AWS_ENDPOINT_URL is the variable of the AWS CLI and SDKs, this version of the SDK ignores it.
+// A bucket or a prefix in the host, "sync-127.0.0.1" for instance, would not resolve.
+const emulatorOptions = () =>
+  switchCase(
+    () => process.env.AWS_ENDPOINT_URL,
+    () => ({
+      endpoint: process.env.AWS_ENDPOINT_URL,
+      forcePathStyle: true,
+      disableHostPrefix: true,
+    }),
+    () => process.env.LOCALSTACK,
+    () => ({ endpoint: "http://localhost:4566", forcePathStyle: true }),
+    () => ({})
+  )();
+
+export { emulatorOptions };
+
 const createEndpointOption = (config) =>
   pipe(
     tap((params) => {
@@ -509,13 +527,7 @@ const createEndpointOption = (config) =>
       defaultsDeep({ credentials: fromIni(config.credentials) }),
       identity
     ),
-    when(
-      () => process.env.LOCALSTACK,
-      defaultsDeep({
-        endpoint: "http://localhost:4566",
-        forcePathStyle: true,
-      })
-    ),
+    defaultsDeep(emulatorOptions()),
     defaultsDeep(pipe(config, pick(["endpoint", "forcePathStyle"])))
   );
 

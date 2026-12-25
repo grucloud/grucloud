@@ -3,11 +3,13 @@ import {
   all,
   and,
   assign,
+  defaultsDeep,
   eq,
   get,
   isEmpty,
   map,
   not,
+  objOf,
   pipe,
   switchCase,
   tap,
@@ -37,7 +39,9 @@ const TEST_ENV = {
   GRUCLOUD_ROLE_WEB_IDENTITY_ARN: "",
 };
 
-const runIn = ({ command, timeout, children }) =>
+const toProfileEnv = objOf("AWS_PROFILE");
+
+const runIn = ({ command, timeout, children, toEnv }) =>
   pipe(
     all({
       command: () => command,
@@ -45,7 +49,7 @@ const runIn = ({ command, timeout, children }) =>
       children: () => children,
       directory: get("directory"),
       log: get("log"),
-      env: ({ profile }) => ({ ...TEST_ENV, AWS_PROFILE: profile }),
+      env: ({ profile }) => ({ ...TEST_ENV, ...toEnv(profile) }),
     }),
     runCommand
   );
@@ -108,6 +112,7 @@ const runCleanup = ({ state, ...input }) =>
         command: state.cleanup,
         timeout: state.timeout,
         children: state.cleanups,
+        toEnv: state.toEnv,
       }),
     }),
     all({
@@ -228,11 +233,13 @@ const stop = switchCase(
   waitForExamples
 );
 
-// createTestRunner({ examples, profiles, command, cleanup, timeout, logs, checkProfile, display }) => { run, stop }
+// createTestRunner({ examples, profiles, command, cleanup, timeout, logs, checkProfile, toEnv, display }) => { run, stop }
+// toEnv(profile) returns the environment variables which select the profile, AWS_PROFILE by default.
 // cleanup is the command to run after a failure, if any.
 // checkProfile(profile) returns why the profile does not work, or undefined.
 // run() => { results: [{ name, status, reason, profile, seconds, log, cleanup: { status, reason, log } }], dropped: [{ profile, reason, example }] }
 export const createTestRunner = pipe(
+  defaultsDeep({ toEnv: toProfileEnv }),
   assign({
     queue: ({ examples }) => [...examples],
     profiles: ({ profiles }) => new Set(profiles),

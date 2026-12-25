@@ -35,6 +35,7 @@ import {
 } from "@grucloud/core/cli/providers/awsProfiles.js";
 import { readConfigProfiles, selectInput } from "./config.js";
 import { createDisplay } from "./display.js";
+import { checkEmulator, selectEmulators, toEmulatorEnv } from "./emulator.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -146,6 +147,20 @@ const setExitCode = pipe(
   })
 );
 
+const onAccounts = assign({
+  profiles: selectProfiles,
+  checkProfile: () => checkProfile,
+  target: "AWS accounts",
+});
+
+// An emulator is used as a profile: it runs one example at a time.
+const onEmulators = assign({
+  profiles: pipe(get("emulator"), selectEmulators),
+  checkProfile: () => checkEmulator,
+  toEnv: () => toEmulatorEnv,
+  target: "AWS emulators",
+});
+
 const main = pipe(
   (options) =>
     pipe(options, selectInput, (input) => ({ ...options, ...input })),
@@ -158,17 +173,20 @@ const main = pipe(
     condition: pipe(get("examples"), isEmpty),
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
   }),
-  assign({ profiles: selectProfiles }),
-  tap(({ command, examples, profiles }) =>
+  failWhen({
+    condition: and(get("emulator"), get("profiles")),
+    message: () => "use either --emulator or --profiles",
+  }),
+  switchCase(get("emulator"), onEmulators, onAccounts),
+  tap(({ command, examples, profiles, target }) =>
     console.log(
       `Running "${command}" in ${size(examples)} examples, on ${size(
         profiles
-      )} AWS accounts`
+      )} ${target}`
     )
   ),
   assign({ logs: createLogs }),
   assign({
-    checkProfile: () => checkProfile,
     display: pipe(get("examples"), size, createDisplay),
   }),
   assign({ runner: createTestRunner }),
@@ -202,6 +220,11 @@ const program = {
     {
       flags: "-p, --profiles <string...>",
       description: `the AWS profiles, one example at a time runs in each (default: the ones of the config file, or the ones starting with ${TEST_PROFILES})`,
+    },
+    {
+      flags: "--emulator <ports...>",
+      description:
+        "run on the AWS Emulators which listen on these ports of this computer, 9297 for instance, instead of AWS",
     },
     {
       flags: "--config <file>",

@@ -23,6 +23,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`            |
 | `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                 |
 | `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                               |
+| `--emulator <ports...>`      | run on the AWS Emulators of these ports, instead of AWS |                                                           |
 | `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js`                 |
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                           |
 | `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                       |
@@ -65,6 +66,20 @@ The profiles are checked first, the ones which don't work are not used. When two
 A profile is checked again when an example fails. When it no longer works, another profile takes the example. The report lists these profiles, since the example may have left resources in their account.
 
 To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts [gc-aws-nuke](../gc-aws-nuke/README.md) for all of them. It lists the resources of all the accounts, and asks once to confirm.
+
+## AWS Emulator
+
+`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. Start it first, see [its installation with Docker](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.html), then give its port:
+
+```sh
+node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
+```
+
+No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not answer.
+
+An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `--emulator 9297 9298`.
+
+The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
 
