@@ -59,6 +59,12 @@ const awsExecCommand =
       })
     )();
 
+const AWS_NOT_INSTALLED =
+  "The aws CLI is not installed.\nVisit https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html to install the aws CLI\n";
+
+// The commands reject with { displayed, message }, where message is what the command wrote on stderr.
+const errorMessage = pipe(get("message"), String);
+
 const isAwsPresent = tap(
   pipe(
     () => "--version",
@@ -71,12 +77,14 @@ const isAwsPresent = tap(
           ),
         })
       ),
-      (error) => {
-        console.error(
-          "The aws CLI is not installed.\nVisit https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html to install the aws CLI\n"
-        );
-        process.exit(-1);
-      }
+      pipe(
+        errorMessage,
+        when(includes("not found"), AWS_NOT_INSTALLED),
+        (message) => {
+          console.error(message);
+          process.exit(-1);
+        }
+      )
     )
   )
 );
@@ -257,8 +265,8 @@ const isAuthenticated = ({ profile = "", regionMain = "us-east-1" }) =>
       ),
       pipe(
         switchCase(
-          includes("could not be found"),
-          objOf("error"),
+          pipe(errorMessage, includes("could not be found")),
+          pipe(errorMessage, objOf("error")),
           pipe(
             execAwsConfigure({ profile }),
             () => ({ profile }),

@@ -6,7 +6,6 @@ import {
   identity,
   isFunction,
   pipe,
-  switchCase,
   tap,
   tryCatch,
   when,
@@ -24,7 +23,7 @@ const exitOnCancel = () => {
 export const promptOrExit = pipe(prompt, when(eq(undefined), exitOnCancel));
 
 const execCommand =
-  ({ textStart, textEnd, textError }) =>
+  ({ textStart, textEnd = get("textStart"), textError }) =>
   (asyncCommand) =>
     pipe(createSpinnies, (spinnies) =>
       pipe(
@@ -44,14 +43,7 @@ const execCommand =
             tap((result) => {
               spinnies.succeed({
                 name: textStart,
-                text: pipe(
-                  textEnd,
-                  switchCase(
-                    identity,
-                    pipe(() => ({ textStart, result }), textEnd),
-                    () => textStart
-                  )
-                ),
+                text: pipe({ textStart, result }, textEnd),
               });
             })
           ),
