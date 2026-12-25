@@ -33,11 +33,8 @@ import {
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
-import {
-  assignTagsSort,
-  createEndpointOption,
-  emulatorOptions,
-} from "./AwsCommon.js";
+import { createEndpointOption, emulatorOptions } from "./AwsCommon.js";
+import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
@@ -209,33 +206,7 @@ const createAwsProvider = ({
                 }),
                 createProjectAws({})
               )(),
-          getListHof:
-            () =>
-            ({ getList, spec }) =>
-              tryCatch(
-                pipe(
-                  tap(() => {
-                    logger.debug(`getList ${spec.groupType}`);
-                  }),
-                  getList,
-                  tap((items) => {
-                    Array.isArray(items);
-                  }),
-                  map(assignTagsSort),
-                  filterOut(isEmpty),
-                  all({ items: identity, total: size }),
-                  tap(({ total, items }) => {
-                    logger.debug(`getList ${spec.groupType} total: ${total}`);
-                  })
-                ),
-                (error) =>
-                  pipe(
-                    tap((params) => {
-                      logger.error(`getList #${spec.groupType}, ${error}`);
-                    }),
-                    () => Promise.reject(error)
-                  )()
-              ),
+          getListHof: () => getListHof,
         }),
         assign({
           start: ({ makeConfig, information }) =>
