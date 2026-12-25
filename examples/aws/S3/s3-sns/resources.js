@@ -5,7 +5,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "grucloud-s3-sns-test",
+      Name: `grucloud-s3-sns-test-${config.accountId()}`,
       NotificationConfiguration: {
         TopicConfigurations: [
           {
@@ -44,7 +44,7 @@ export const createResources = () => [
                   "aws:SourceAccount": `${config.accountId()}`,
                 },
                 ArnEquals: {
-                  "aws:SourceArn": "arn:aws:s3:::grucloud-s3-sns-test",
+                  "aws:SourceArn": `arn:aws:s3:::grucloud-s3-sns-test-${config.accountId()}`,
                 },
               },
             },

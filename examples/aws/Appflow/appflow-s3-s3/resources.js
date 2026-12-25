@@ -4,13 +4,13 @@ export const createResources = () => [
   {
     type: "Flow",
     group: "Appflow",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       destinationFlowConfigList: [
         {
           connectorType: "S3",
           destinationConnectorProperties: {
             S3: {
-              bucketName: "gc-appflow-destination",
+              bucketName: `gc-appflow-destination-${config.accountId()}`,
               bucketPrefix: "out",
               s3OutputFormatConfig: {
                 aggregationConfig: {
@@ -31,7 +31,7 @@ export const createResources = () => [
         connectorType: "S3",
         sourceConnectorProperties: {
           S3: {
-            bucketName: "gc-appflow-source",
+            bucketName: `gc-appflow-source-${config.accountId()}`,
             bucketPrefix: "in",
             s3InputFormatConfig: {
               s3InputFileType: "CSV",
@@ -65,16 +65,16 @@ export const createResources = () => [
         triggerType: "OnDemand",
       },
     }),
-    dependencies: ({}) => ({
-      s3BucketSource: "gc-appflow-source",
-      s3BucketDestinations: ["gc-appflow-destination"],
+    dependencies: ({ config }) => ({
+      s3BucketSource: `gc-appflow-source-${config.accountId()}`,
+      s3BucketDestinations: [`gc-appflow-destination-${config.accountId()}`],
     }),
   },
   {
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-appflow-destination",
+      Name: `gc-appflow-destination-${config.accountId()}`,
       Policy: {
         Version: "2008-10-17",
         Statement: [
@@ -93,8 +93,8 @@ export const createResources = () => [
               "s3:PutObjectAcl",
             ],
             Resource: [
-              "arn:aws:s3:::gc-appflow-destination",
-              "arn:aws:s3:::gc-appflow-destination/*",
+              `arn:aws:s3:::gc-appflow-destination-${config.accountId()}`,
+              `arn:aws:s3:::gc-appflow-destination-${config.accountId()}/*`,
             ],
             Condition: {
               StringEquals: {
@@ -110,7 +110,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-appflow-source",
+      Name: `gc-appflow-source-${config.accountId()}`,
       Policy: {
         Version: "2008-10-17",
         Statement: [
@@ -122,8 +122,8 @@ export const createResources = () => [
             },
             Action: ["s3:ListBucket", "s3:GetObject"],
             Resource: [
-              "arn:aws:s3:::gc-appflow-source",
-              "arn:aws:s3:::gc-appflow-source/*",
+              `arn:aws:s3:::gc-appflow-source-${config.accountId()}`,
+              `arn:aws:s3:::gc-appflow-source-${config.accountId()}/*`,
             ],
             Condition: {
               StringEquals: {

@@ -27,7 +27,9 @@ export const createResources = () => [
         Compress: true,
         FieldLevelEncryptionId: "",
         SmoothStreaming: false,
-        TargetOriginId: `cloudfront-demo-waf.grucloud.org.s3-website-${config.region}.amazonaws.com`,
+        TargetOriginId: `cloudfront-demo-waf.grucloud.org-${config.accountId()}.s3-website-${
+          config.region
+        }.amazonaws.com`,
         TrustedKeyGroups: {
           Enabled: false,
         },
@@ -56,8 +58,12 @@ export const createResources = () => [
                 Quantity: 1,
               },
             },
-            DomainName: `cloudfront-demo-waf.grucloud.org.s3-website-${config.region}.amazonaws.com`,
-            Id: `cloudfront-demo-waf.grucloud.org.s3-website-${config.region}.amazonaws.com`,
+            DomainName: `cloudfront-demo-waf.grucloud.org-${config.accountId()}.s3-website-${
+              config.region
+            }.amazonaws.com`,
+            Id: `cloudfront-demo-waf.grucloud.org-${config.accountId()}.s3-website-${
+              config.region
+            }.amazonaws.com`,
             OriginAccessControlId: "",
             OriginPath: "",
             OriginShield: {
@@ -74,8 +80,8 @@ export const createResources = () => [
         SSLSupportMethod: "sni-only",
       },
     }),
-    dependencies: ({}) => ({
-      buckets: ["cloudfront-demo-waf.grucloud.org"],
+    dependencies: ({ config }) => ({
+      buckets: [`cloudfront-demo-waf.grucloud.org-${config.accountId()}`],
       certificate: "grucloud.org",
       webAcl: "cloudfront-acl",
     }),
@@ -83,8 +89,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "cloudfront-demo-waf.grucloud.org",
+    properties: ({ config }) => ({
+      Name: `cloudfront-demo-waf.grucloud.org-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

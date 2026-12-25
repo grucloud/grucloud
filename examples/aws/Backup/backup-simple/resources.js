@@ -249,10 +249,10 @@ export const createResources = () => [
   {
     type: "ReportPlan",
     group: "Backup",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       ReportDeliveryChannel: {
         Formats: ["CSV", "JSON"],
-        S3BucketName: "gc-backup-reportplan-jobs",
+        S3BucketName: `gc-backup-reportplan-jobs-${config.accountId()}`,
         S3KeyPrefix: "jobs-report",
       },
       ReportPlanDescription: "",
@@ -265,8 +265,8 @@ export const createResources = () => [
         mykey: "myvalue",
       },
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-backup-reportplan-jobs",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-backup-reportplan-jobs-${config.accountId()}`,
     }),
   },
   {
@@ -304,9 +304,9 @@ export const createResources = () => [
     properties: ({}) => ({
       name: "default",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       configurationRecorder: "default",
-      s3Bucket: "gc-config-test",
+      s3Bucket: `gc-config-test-${config.accountId()}`,
     }),
   },
   {
@@ -402,7 +402,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-backup-reportplan-jobs",
+      Name: `gc-backup-reportplan-jobs-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -412,7 +412,7 @@ export const createResources = () => [
               AWS: `arn:aws:iam::${config.accountId()}:role/aws-service-role/reports.backup.amazonaws.com/AWSServiceRoleForBackupReports`,
             },
             Action: "s3:PutObject",
-            Resource: "arn:aws:s3:::gc-backup-reportplan-jobs/*",
+            Resource: `arn:aws:s3:::gc-backup-reportplan-jobs-${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "s3:x-amz-acl": "bucket-owner-full-control",
@@ -427,7 +427,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-config-test",
+      Name: `gc-config-test-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -438,7 +438,7 @@ export const createResources = () => [
               Service: "config.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::gc-config-test",
+            Resource: `arn:aws:s3:::gc-config-test-${config.accountId()}`,
             Condition: {
               StringEquals: {
                 "AWS:SourceAccount": `${config.accountId()}`,
@@ -452,7 +452,7 @@ export const createResources = () => [
               Service: "config.amazonaws.com",
             },
             Action: "s3:ListBucket",
-            Resource: "arn:aws:s3:::gc-config-test",
+            Resource: `arn:aws:s3:::gc-config-test-${config.accountId()}`,
             Condition: {
               StringEquals: {
                 "AWS:SourceAccount": `${config.accountId()}`,
@@ -466,7 +466,7 @@ export const createResources = () => [
               Service: "config.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::gc-config-test/AWSLogs/${config.accountId()}/Config/*`,
+            Resource: `arn:aws:s3:::gc-config-test-${config.accountId()}/AWSLogs/${config.accountId()}/Config/*`,
             Condition: {
               StringEquals: {
                 "AWS:SourceAccount": `${config.accountId()}`,

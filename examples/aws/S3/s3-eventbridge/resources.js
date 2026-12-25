@@ -10,7 +10,7 @@ export const createResources = () => [
           DataResources: [
             {
               Type: "AWS::S3::Object",
-              Values: ["arn:aws:s3:::gc-s3-eventbridge/"],
+              Values: [`arn:aws:s3:::gc-s3-eventbridge-${config.accountId()}/`],
             },
           ],
           ExcludeManagementEventSources: [],
@@ -24,14 +24,14 @@ export const createResources = () => [
       IsOrganizationTrail: false,
       Name: "CloudTrailForS3ImagePushEvents",
     }),
-    dependencies: ({}) => ({
-      bucket: "gc-s3-eventbridge-cloudtrail",
+    dependencies: ({ config }) => ({
+      bucket: `gc-s3-eventbridge-cloudtrail-${config.accountId()}`,
     }),
   },
   {
     type: "Rule",
     group: "CloudWatchEvents",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Description:
         "This rule will trigger lambda when an image is uploaded into S3",
       EventPattern: {
@@ -39,7 +39,7 @@ export const createResources = () => [
           eventName: ["PutObject", "CopyObject", "CompleteMultipartUpload"],
           eventSource: ["s3.amazonaws.com"],
           requestParameters: {
-            bucketName: ["gc-s3-eventbridge"],
+            bucketName: [`gc-s3-eventbridge-${config.accountId()}`],
           },
         },
         "detail-type": ["AWS API Call via CloudTrail"],
@@ -62,8 +62,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-s3-eventbridge",
+    properties: ({ config }) => ({
+      Name: `gc-s3-eventbridge-${config.accountId()}`,
       Policy: {
         Version: "2008-10-17",
         Statement: [
@@ -72,8 +72,8 @@ export const createResources = () => [
             Principal: "*",
             Action: "s3:*",
             Resource: [
-              "arn:aws:s3:::gc-s3-eventbridge/*",
-              "arn:aws:s3:::gc-s3-eventbridge",
+              `arn:aws:s3:::gc-s3-eventbridge-${config.accountId()}/*`,
+              `arn:aws:s3:::gc-s3-eventbridge-${config.accountId()}`,
             ],
             Condition: {
               Bool: {
@@ -89,7 +89,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-s3-eventbridge-cloudtrail",
+      Name: `gc-s3-eventbridge-cloudtrail-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -99,8 +99,8 @@ export const createResources = () => [
             Principal: "*",
             Action: "s3:*",
             Resource: [
-              "arn:aws:s3:::gc-s3-eventbridge-cloudtrail/*",
-              "arn:aws:s3:::gc-s3-eventbridge-cloudtrail",
+              `arn:aws:s3:::gc-s3-eventbridge-cloudtrail-${config.accountId()}/*`,
+              `arn:aws:s3:::gc-s3-eventbridge-cloudtrail-${config.accountId()}`,
             ],
             Condition: {
               Bool: {
@@ -115,7 +115,7 @@ export const createResources = () => [
               Service: "cloudtrail.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::gc-s3-eventbridge-cloudtrail",
+            Resource: `arn:aws:s3:::gc-s3-eventbridge-cloudtrail-${config.accountId()}`,
           },
           {
             Sid: "AllowCloudTrailToWriteToBucket",
@@ -124,7 +124,7 @@ export const createResources = () => [
               Service: "cloudtrail.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::gc-s3-eventbridge-cloudtrail/AWSLogs/${config.accountId()}/*`,
+            Resource: `arn:aws:s3:::gc-s3-eventbridge-cloudtrail-${config.accountId()}/AWSLogs/${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "s3:x-amz-acl": "bucket-owner-full-control",

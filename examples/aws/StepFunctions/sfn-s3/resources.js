@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-WorkflowExecutionRole-7I137IX4DEEI",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -25,7 +25,7 @@ export const createResources = () => [
             Statement: [
               {
                 Action: ["s3:PutObject"],
-                Resource: "arn:aws:s3:::gc-my-sfn-bucket-destination/*",
+                Resource: `arn:aws:s3:::gc-my-sfn-bucket-destination-${config.accountId()}/*`,
                 Effect: "Allow",
               },
             ],
@@ -38,14 +38,14 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-my-sfn-bucket-destination",
+    properties: ({ config }) => ({
+      Name: `gc-my-sfn-bucket-destination-${config.accountId()}`,
     }),
   },
   {
     type: "StateMachine",
     group: "StepFunctions",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       definition: {
         StartAt: "SendCustomEvent",
         States: {
@@ -53,7 +53,7 @@ export const createResources = () => [
             End: true,
             Parameters: {
               Body: "Hello World",
-              Bucket: "gc-my-sfn-bucket-destination",
+              Bucket: `gc-my-sfn-bucket-destination-${config.accountId()}`,
               Key: "filename.txt",
             },
             Resource: "arn:aws:states:::aws-sdk:s3:putObject",

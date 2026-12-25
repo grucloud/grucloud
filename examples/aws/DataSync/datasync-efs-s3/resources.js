@@ -26,9 +26,9 @@ export const createResources = () => [
     properties: ({}) => ({
       S3StorageClass: "STANDARD",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AWSDataSyncS3BucketAccess-gc-datasync-destination",
-      s3Bucket: "gc-datasync-destination",
+      s3Bucket: `gc-datasync-destination-${config.accountId()}`,
     }),
   },
   {
@@ -44,9 +44,9 @@ export const createResources = () => [
         Uid: "INT_VALUE",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       logGroup: "/aws/datasync",
-      destinationS3: "gc-datasync-destination",
+      destinationS3: `gc-datasync-destination-${config.accountId()}`,
       sourceEfs: "my-fs",
     }),
   },
@@ -92,7 +92,7 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AWSDataSyncS3BucketAccess-gc-datasync-destination",
       PolicyDocument: {
         Version: "2012-10-17",
@@ -104,7 +104,7 @@ export const createResources = () => [
               "s3:ListBucketMultipartUploads",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-destination",
+            Resource: `arn:aws:s3:::gc-datasync-destination-${config.accountId()}`,
           },
           {
             Action: [
@@ -117,7 +117,7 @@ export const createResources = () => [
               "s3:PutObject",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-destination/*",
+            Resource: `arn:aws:s3:::gc-datasync-destination-${config.accountId()}/*`,
           },
         ],
       },
@@ -160,8 +160,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-datasync-destination",
+    properties: ({ config }) => ({
+      Name: `gc-datasync-destination-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

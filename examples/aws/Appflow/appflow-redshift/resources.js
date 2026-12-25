@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Flow",
     group: "Appflow",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       destinationFlowConfigList: [
         {
           connectorProfileName: "connection-redshift",
@@ -14,7 +14,7 @@ export const createResources = () => [
               errorHandlingConfig: {
                 failOnFirstDestinationError: true,
               },
-              intermediateBucketName: "gc-appflow-redshift",
+              intermediateBucketName: `gc-appflow-redshift-${config.accountId()}`,
               object: "information_schema.triggers",
             },
           },
@@ -26,7 +26,7 @@ export const createResources = () => [
         connectorType: "S3",
         sourceConnectorProperties: {
           S3: {
-            bucketName: "gc-appflow-redshift",
+            bucketName: `gc-appflow-redshift-${config.accountId()}`,
             bucketPrefix: "in",
             s3InputFormatConfig: {
               s3InputFileType: "CSV",
@@ -60,22 +60,22 @@ export const createResources = () => [
         triggerType: "OnDemand",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       connectorProfileDestinations: ["connection-redshift"],
-      s3BucketSource: "gc-appflow-redshift",
+      s3BucketSource: `gc-appflow-redshift-${config.accountId()}`,
     }),
   },
   {
     type: "ConnectorProfile",
     group: "Appflow",
-    properties: ({ getId }) => ({
+    properties: ({ config, getId }) => ({
       connectionMode: "Public",
       connectorProfileName: "connection-redshift",
       connectorType: "Redshift",
       connectorProfileConfig: {
         connectorProfileProperties: {
           Redshift: {
-            bucketName: "gc-appflow-redshift",
+            bucketName: `gc-appflow-redshift-${config.accountId()}`,
             roleArn: `${getId({
               type: "Role",
               group: "IAM",
@@ -91,9 +91,9 @@ export const createResources = () => [
         },
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRoleRedshift: "role-redshift-read-s3",
-      s3BucketRedshift: "gc-appflow-redshift",
+      s3BucketRedshift: `gc-appflow-redshift-${config.accountId()}`,
     }),
   },
   { type: "Vpc", group: "EC2", name: "vpc-default", isDefault: true },
@@ -244,7 +244,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-appflow-redshift",
+      Name: `gc-appflow-redshift-${config.accountId()}`,
       Policy: {
         Version: "2008-10-17",
         Statement: [
@@ -256,8 +256,8 @@ export const createResources = () => [
             },
             Action: ["s3:ListBucket", "s3:GetObject"],
             Resource: [
-              "arn:aws:s3:::gc-appflow-redshift",
-              "arn:aws:s3:::gc-appflow-redshift/*",
+              `arn:aws:s3:::gc-appflow-redshift-${config.accountId()}`,
+              `arn:aws:s3:::gc-appflow-redshift-${config.accountId()}/*`,
             ],
             Condition: {
               StringEquals: {
@@ -280,8 +280,8 @@ export const createResources = () => [
               "s3:PutObjectAcl",
             ],
             Resource: [
-              "arn:aws:s3:::gc-appflow-redshift",
-              "arn:aws:s3:::gc-appflow-redshift/*",
+              `arn:aws:s3:::gc-appflow-redshift-${config.accountId()}`,
+              `arn:aws:s3:::gc-appflow-redshift-${config.accountId()}/*`,
             ],
             Condition: {
               StringEquals: {

@@ -26,9 +26,9 @@ export const createResources = () => [
     properties: ({}) => ({
       S3StorageClass: "STANDARD",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AWSDataSyncS3BucketAccess-gc-datasync-fsx-windows",
-      s3Bucket: "gc-datasync-fsx-windows",
+      s3Bucket: `gc-datasync-fsx-windows-${config.accountId()}`,
     }),
   },
   {
@@ -41,9 +41,9 @@ export const createResources = () => [
         PreserveNfsAcls: "NONE",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       logGroup: "/aws/datasync",
-      destinationS3: "gc-datasync-fsx-windows",
+      destinationS3: `gc-datasync-fsx-windows-${config.accountId()}`,
       sourceFsxWindows: "fsx-windows",
     }),
   },
@@ -125,7 +125,7 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AWSDataSyncS3BucketAccess-gc-datasync-fsx-windows",
       PolicyDocument: {
         Version: "2012-10-17",
@@ -137,7 +137,7 @@ export const createResources = () => [
               "s3:ListBucketMultipartUploads",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-windows",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-windows-${config.accountId()}`,
           },
           {
             Action: [
@@ -150,7 +150,7 @@ export const createResources = () => [
               "s3:PutObject",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-windows/*",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-windows-${config.accountId()}/*`,
           },
         ],
       },
@@ -193,8 +193,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-datasync-fsx-windows",
+    properties: ({ config }) => ({
+      Name: `gc-datasync-fsx-windows-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

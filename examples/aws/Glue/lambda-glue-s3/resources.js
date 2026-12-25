@@ -4,11 +4,11 @@ export const createResources = () => [
   {
     type: "Job",
     group: "Glue",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Command: {
         Name: "glueetl",
         PythonVersion: "2",
-        ScriptLocation: "s3://gc-glue-job-bucket/glue-python-assets/script.py",
+        ScriptLocation: `s3://gc-glue-job-bucket-${config.accountId()}/glue-python-assets/script.py`,
       },
       ExecutionProperty: {
         MaxConcurrentRuns: 1,
@@ -71,8 +71,8 @@ export const createResources = () => [
                   "s3:Abort*",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-glue-job-bucket",
-                  "arn:aws:s3:::gc-glue-job-bucket/*",
+                  `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}`,
+                  `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -165,7 +165,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "CdkLambdaGlueS3Stack-GlueJobRoleD29FD79E-1KWHI77IFZMTG",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -198,8 +198,8 @@ export const createResources = () => [
                   "s3:Abort*",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-glue-job-bucket",
-                  "arn:aws:s3:::gc-glue-job-bucket/*",
+                  `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}`,
+                  `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -235,10 +235,9 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
-        Description:
-          "Lambda function for auto-deleting objects in gc-glue-job-bucket S3 bucket.",
+        Description: `Lambda function for auto-deleting objects in gc-glue-job-bucket-${config.accountId()} S3 bucket.`,
         FunctionName:
           "CdkLambdaGlueS3Stack-CustomS3AutoDeleteObjectsCust-wGB7tRJC8sgA",
         Handler: "index.handler",
@@ -273,7 +272,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-glue-job-bucket",
+      Name: `gc-glue-job-bucket-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -284,8 +283,8 @@ export const createResources = () => [
             },
             Action: ["s3:GetBucket*", "s3:List*", "s3:DeleteObject*"],
             Resource: [
-              "arn:aws:s3:::gc-glue-job-bucket",
-              "arn:aws:s3:::gc-glue-job-bucket/*",
+              `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}`,
+              `arn:aws:s3:::gc-glue-job-bucket-${config.accountId()}/*`,
             ],
           },
         ],

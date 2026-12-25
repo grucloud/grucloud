@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-AddFooterFunctionRole-YKMHNXXZVM2U",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -31,8 +31,8 @@ export const createResources = () => [
                   "s3:GetLifecycleConfiguration",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads",
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads/*",
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}`,
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -53,7 +53,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-ProcessFileFunctionRole-5JRBG4SP3NP",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -84,8 +84,8 @@ export const createResources = () => [
                   "s3:DeleteObject",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads",
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads/*",
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}`,
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -187,8 +187,8 @@ export const createResources = () => [
                   "s3:DeleteObject",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads",
-                  "arn:aws:s3:::gc-lambda-s3-sfn-uploads/*",
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}`,
+                  `arn:aws:s3:::gc-lambda-s3-sfn-uploads-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -223,11 +223,11 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
         Environment: {
           Variables: {
-            UPLOADS_BUCKET: "gc-lambda-s3-sfn-uploads",
+            UPLOADS_BUCKET: `gc-lambda-s3-sfn-uploads-${config.accountId()}`,
           },
         },
         FunctionName: "sam-app-AddFooterFunction-Sj4FdUksNsgI",
@@ -243,11 +243,11 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
         Environment: {
           Variables: {
-            UPLOADS_BUCKET: "gc-lambda-s3-sfn-uploads",
+            UPLOADS_BUCKET: `gc-lambda-s3-sfn-uploads-${config.accountId()}`,
           },
         },
         FunctionName: "sam-app-ProcessFileFunction-BW0cLGmLpTil",
@@ -270,7 +270,7 @@ export const createResources = () => [
             PROCESS_FILE_STATE_MACHINE_ARN: `arn:aws:states:${
               config.region
             }:${config.accountId()}:stateMachine:ProcessFileStateMachine-qIpsVlrcaKko`,
-            UPLOADS_BUCKET: "gc-lambda-s3-sfn-uploads",
+            UPLOADS_BUCKET: `gc-lambda-s3-sfn-uploads-${config.accountId()}`,
           },
         },
         FunctionName:
@@ -287,8 +287,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-lambda-s3-sfn-uploads",
+    properties: ({ config }) => ({
+      Name: `gc-lambda-s3-sfn-uploads-${config.accountId()}`,
     }),
   },
   {

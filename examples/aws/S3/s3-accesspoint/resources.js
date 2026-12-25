@@ -4,8 +4,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-buclet-accesspoint-test",
+    properties: ({ config }) => ({
+      Name: `gc-buclet-accesspoint-test-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
@@ -22,7 +22,7 @@ export const createResources = () => [
     type: "AccessPoint",
     group: "S3Control",
     properties: ({ config }) => ({
-      Bucket: "gc-buclet-accesspoint-test",
+      Bucket: `gc-buclet-accesspoint-test-${config.accountId()}`,
       Name: "my-accesspoint",
       NetworkOrigin: "Internet",
       Policy: {
@@ -47,8 +47,8 @@ export const createResources = () => [
         RestrictPublicBuckets: true,
       },
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-buclet-accesspoint-test",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-buclet-accesspoint-test-${config.accountId()}`,
     }),
   },
 ];

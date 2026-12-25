@@ -14,21 +14,21 @@ export const createResources = () => [
   {
     type: "Crawler",
     group: "Glue",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Name: "my-crawler",
       Targets: {
         S3Targets: [
           {
             Exclusions: [],
-            Path: "s3://gc-glue-database",
+            Path: `s3://gc-glue-database-${config.accountId()}`,
           },
         ],
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       database: "my-database",
       iamRole: "AWSGlueServiceRole-my",
-      s3Buckets: ["gc-glue-database"],
+      s3Buckets: [`gc-glue-database-${config.accountId()}`],
     }),
   },
   {
@@ -49,7 +49,7 @@ export const createResources = () => [
         Columns: [],
         Compressed: false,
         InputFormat: "org.apache.hadoop.mapred.TextInputFormat",
-        Location: "s3://gc-glue-database",
+        Location: `s3://gc-glue-database-${config.accountId()}`,
         NumberOfBuckets: 0,
         OutputFormat:
           "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
@@ -60,22 +60,22 @@ export const createResources = () => [
         StoredAsSubDirectories: false,
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       database: "my-database",
-      s3Bucket: "gc-glue-database",
+      s3Bucket: `gc-glue-database-${config.accountId()}`,
     }),
   },
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AWSGlueServiceRole-my-EZCRC-s3Policy",
       PolicyDocument: {
         Statement: [
           {
             Action: ["s3:GetObject", "s3:PutObject"],
             Effect: "Allow",
-            Resource: ["arn:aws:s3:::gc-glue-database*"],
+            Resource: [`arn:aws:s3:::gc-glue-database-${config.accountId()}*`],
           },
         ],
         Version: "2012-10-17",
@@ -117,8 +117,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-glue-database",
+    properties: ({ config }) => ({
+      Name: `gc-glue-database-${config.accountId()}`,
     }),
   },
 ];

@@ -69,8 +69,8 @@ applications:
   {
     type: "BackendEnvironment",
     group: "Amplify",
-    properties: ({}) => ({
-      deploymentArtifacts: "amplify-authenticator-main-180120-deployment",
+    properties: ({ config }) => ({
+      deploymentArtifacts: `amplify-authenticator-main-180120-deployment-${config.accountId()}`,
       environmentName: "main",
       stackName: "amplify-authenticator-main-180120",
     }),
@@ -168,8 +168,8 @@ applications:
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "amplify-authenticator-main-180120-deployment",
+    properties: ({ config }) => ({
+      Name: `amplify-authenticator-main-180120-deployment-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

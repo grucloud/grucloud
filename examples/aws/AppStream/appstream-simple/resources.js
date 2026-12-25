@@ -4,32 +4,32 @@ export const createResources = () => [
   {
     type: "AppBlock",
     group: "AppStream",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Name: "myappblock",
       SetupScriptDetails: {
         ExecutablePath: "/home/ops/setup.sh",
         ScriptS3Location: {
-          S3Bucket: "gc-appstream-bucket",
+          S3Bucket: `gc-appstream-bucket-${config.accountId()}`,
           S3Key: "hd.disk",
         },
         TimeoutInSeconds: 60,
       },
       SourceS3Location: {
-        S3Bucket: "gc-appstream-bucket",
+        S3Bucket: `gc-appstream-bucket-${config.accountId()}`,
         S3Key: "hd.disk",
       },
     }),
-    dependencies: ({}) => ({
-      s3BucketScript: "gc-appstream-bucket",
-      s3BucketSource: "gc-appstream-bucket",
+    dependencies: ({ config }) => ({
+      s3BucketScript: `gc-appstream-bucket-${config.accountId()}`,
+      s3BucketSource: `gc-appstream-bucket-${config.accountId()}`,
     }),
   },
   {
     type: "Application",
     group: "AppStream",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       IconS3Location: {
-        S3Bucket: "gc-appstream-bucket",
+        S3Bucket: `gc-appstream-bucket-${config.accountId()}`,
         S3Key: "hd.disk",
       },
       InstanceFamilies: ["GENERAL_PURPOSE"],
@@ -41,9 +41,9 @@ export const createResources = () => [
       Platforms: ["AMAZON_LINUX2"],
       WorkingDirectory: "/mount/",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       appBlock: "myappblock",
-      s3BucketIcon: "gc-appstream-bucket",
+      s3BucketIcon: `gc-appstream-bucket-${config.accountId()}`,
     }),
   },
   {
@@ -166,8 +166,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-appstream-bucket",
+    properties: ({ config }) => ({
+      Name: `gc-appstream-bucket-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
@@ -188,7 +188,7 @@ export const createResources = () => [
               Service: "appstream.amazonaws.com",
             },
             Action: "s3:GetObject",
-            Resource: "arn:aws:s3:::gc-appstream-bucket/*",
+            Resource: `arn:aws:s3:::gc-appstream-bucket-${config.accountId()}/*`,
           },
         ],
       },

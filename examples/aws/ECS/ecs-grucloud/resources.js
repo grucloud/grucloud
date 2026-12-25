@@ -525,7 +525,7 @@ export const createResources = () => [
             CONTINUOUS_INTEGRATION: "1",
             HOME: "/tmp",
             S3_AWS_REGION: `${config.region}`,
-            S3_BUCKET: "grucloud-console-demo",
+            S3_BUCKET: `grucloud-console-demo-${config.accountId()}`,
             WS_URL: "ws://10.0.0.11:9000",
           },
         },
@@ -544,8 +544,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "grucloud-console-demo",
+    properties: ({ config }) => ({
+      Name: `grucloud-console-demo-${config.accountId()}`,
       CORSConfiguration: {
         CORSRules: [
           {

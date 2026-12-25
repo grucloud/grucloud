@@ -102,22 +102,22 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-transfer-ftps-directory",
+    properties: ({ config }) => ({
+      Name: `gc-transfer-ftps-directory-${config.accountId()}`,
     }),
   },
   {
     type: "Access",
     group: "Transfer",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       ExternalId: "S-1-1-12-1234567890-1234567890-1234567890-1234",
-      HomeDirectory: "/gc-transfer-ftps-directory/${transfer:Username}",
+      HomeDirectory: `/gc-transfer-ftps-directory-${config.accountId()}/\${transfer:Username}`,
       HomeDirectoryType: "PATH",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "role-transfer-s3",
       server: "S3::VPC",
-      s3Bucket: "gc-transfer-ftps-directory",
+      s3Bucket: `gc-transfer-ftps-directory-${config.accountId()}`,
     }),
   },
   {

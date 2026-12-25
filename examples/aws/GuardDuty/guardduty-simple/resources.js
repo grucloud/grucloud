@@ -96,15 +96,15 @@ export const createResources = () => [
   {
     type: "PublishingDestination",
     group: "GuardDuty",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       DestinationProperties: {
-        DestinationArn: "arn:aws:s3:::gc-guardduty-test",
+        DestinationArn: `arn:aws:s3:::gc-guardduty-test-${config.accountId()}`,
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       detector: "detector",
       kmsKey: "alias/guardduty",
-      s3Bucket: "gc-guardduty-test",
+      s3Bucket: `gc-guardduty-test-${config.accountId()}`,
     }),
   },
   {
@@ -204,8 +204,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-guardduty-test",
+    properties: ({ config }) => ({
+      Name: `gc-guardduty-test-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -216,7 +216,7 @@ export const createResources = () => [
               Service: "guardduty.amazonaws.com",
             },
             Action: "s3:*",
-            Resource: "arn:aws:s3:::gc-guardduty-test/*",
+            Resource: `arn:aws:s3:::gc-guardduty-test-${config.accountId()}/*`,
             Condition: {
               Bool: {
                 "aws:SecureTransport": "false",
@@ -230,7 +230,7 @@ export const createResources = () => [
               Service: "guardduty.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: "arn:aws:s3:::gc-guardduty-test/*",
+            Resource: `arn:aws:s3:::gc-guardduty-test-${config.accountId()}/*`,
             Condition: {
               StringNotEquals: {
                 "s3:x-amz-server-side-encryption": "aws:kms",
@@ -244,7 +244,7 @@ export const createResources = () => [
               Service: "guardduty.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: "arn:aws:s3:::gc-guardduty-test/*",
+            Resource: `arn:aws:s3:::gc-guardduty-test-${config.accountId()}/*`,
           },
           {
             Sid: "Allow GetBucketLocation",
@@ -253,7 +253,7 @@ export const createResources = () => [
               Service: "guardduty.amazonaws.com",
             },
             Action: "s3:GetBucketLocation",
-            Resource: "arn:aws:s3:::gc-guardduty-test",
+            Resource: `arn:aws:s3:::gc-guardduty-test-${config.accountId()}`,
           },
         ],
       },

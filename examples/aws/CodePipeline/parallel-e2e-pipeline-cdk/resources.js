@@ -143,8 +143,7 @@ export const createResources = () => [
     properties: ({ config }) => ({
       pipeline: {
         artifactStore: {
-          location:
-            "parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
+          location: `parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
           type: "S3",
         },
         name: "ParallelE2EPipelineCDK",
@@ -233,7 +232,7 @@ export const createResources = () => [
         version: 1,
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       role: "ParallelE2EPipelineCDK-PipelineRole1E536F97-IZIWS0O1DTXY",
       codeBuildProjects: [
         "E2ETestsGroupOne5C705D7F-AlarL1qzSAzx",
@@ -241,8 +240,7 @@ export const createResources = () => [
       ],
       kmsKey:
         "alias/codepipeline-parallele2epipelinecdkserverlesslandpipelineedfc43a9",
-      s3Bucket:
-        "parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
+      s3Bucket: `parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
     }),
   },
   {
@@ -340,8 +338,8 @@ export const createResources = () => [
                   "s3:Abort*",
                 ],
                 Resource: [
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20/*",
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -450,8 +448,8 @@ export const createResources = () => [
                   "s3:Abort*",
                 ],
                 Resource: [
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20/*",
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -648,8 +646,8 @@ export const createResources = () => [
                   "s3:Abort*",
                 ],
                 Resource: [
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
-                  "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20/*",
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
+                  `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -710,8 +708,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
+    properties: ({ config }) => ({
+      Name: `parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -722,8 +720,8 @@ export const createResources = () => [
             },
             Action: "s3:*",
             Resource: [
-              "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20",
-              "arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-ndaqlnfwca20/*",
+              `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}`,
+              `arn:aws:s3:::parallele2epipelinecdk-serverlesslandpipelinearti-${config.accountId()}/*`,
             ],
             Condition: {
               Bool: {

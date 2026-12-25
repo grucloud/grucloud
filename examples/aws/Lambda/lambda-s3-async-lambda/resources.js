@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-AsynchronousFunctionRole-4JYGEMGOVCR2",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -32,8 +32,8 @@ export const createResources = () => [
                 ],
                 Effect: "Allow",
                 Resource: [
-                  "arn:aws:s3:::gc-lambda-s3-async-lambda",
-                  "arn:aws:s3:::gc-lambda-s3-async-lambda/*",
+                  `arn:aws:s3:::gc-lambda-s3-async-lambda-${config.accountId()}`,
+                  `arn:aws:s3:::gc-lambda-s3-async-lambda-${config.accountId()}/*`,
                 ],
               },
             ],
@@ -93,8 +93,8 @@ export const createResources = () => [
                 ],
                 Effect: "Allow",
                 Resource: [
-                  "arn:aws:s3:::gc-lambda-s3-async-lambda",
-                  "arn:aws:s3:::gc-lambda-s3-async-lambda/*",
+                  `arn:aws:s3:::gc-lambda-s3-async-lambda-${config.accountId()}`,
+                  `arn:aws:s3:::gc-lambda-s3-async-lambda-${config.accountId()}/*`,
                 ],
               },
             ],
@@ -128,12 +128,12 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
         Environment: {
           Variables: {
             AsyncLambdaFunctionName: "MyAsynchronousFunction",
-            PayloadBucketName: "gc-lambda-s3-async-lambda",
+            PayloadBucketName: `gc-lambda-s3-async-lambda-${config.accountId()}`,
             PayloadPrefix: "MyPayload_",
           },
         },
@@ -168,7 +168,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-lambda-s3-async-lambda",
+      Name: `gc-lambda-s3-async-lambda-${config.accountId()}`,
       NotificationConfiguration: {
         LambdaFunctionConfigurations: [
           {

@@ -223,8 +223,8 @@ export const createResources = () => [
               {
                 Action: ["s3:GetBucket*", "s3:GetObject*", "s3:List*"],
                 Resource: [
-                  "arn:aws:s3:::s3toeventbridgeautomaticclai-claimsbucket658066ed-3i3cbs1ekbkq",
-                  "arn:aws:s3:::s3toeventbridgeautomaticclai-claimsbucket658066ed-3i3cbs1ekbkq/*",
+                  `arn:aws:s3:::s3toeventbridgeautomaticclai-claimsbucket658066ed-${config.accountId()}`,
+                  `arn:aws:s3:::s3toeventbridgeautomaticclai-claimsbucket658066ed-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -399,8 +399,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "s3toeventbridgeautomaticclai-claimsbucket658066ed-3i3cbs1ekbkq",
+    properties: ({ config }) => ({
+      Name: `s3toeventbridgeautomaticclai-claimsbucket658066ed-${config.accountId()}`,
       NotificationConfiguration: {
         EventBridgeConfiguration: {},
       },

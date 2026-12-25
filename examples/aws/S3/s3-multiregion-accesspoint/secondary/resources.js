@@ -5,7 +5,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: `gc-mutliaregionaccess-${config.region}`,
+      Name: `gc-mutliaregionaccess-${config.region}-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
@@ -31,19 +31,24 @@ export const createResources = () => [
       },
       Regions: [
         {
-          Bucket: "gc-mutliaregionaccess",
+          Bucket: `gc-mutliaregionaccess-${config.accountId()}`,
           BucketAccountId: `${config.accountId()}`,
         },
         {
-          Bucket: `gc-mutliaregionaccess-${config.region}`,
+          Bucket: `gc-mutliaregionaccess-${
+            config.region
+          }-${config.accountId()}`,
           BucketAccountId: `${config.accountId()}`,
         },
       ],
     }),
     dependencies: ({ config }) => ({
       s3Bucket: [
-        { name: "gc-mutliaregionaccess", provider: "aws-primary" },
-        `gc-mutliaregionaccess-${config.region}`,
+        {
+          name: `gc-mutliaregionaccess-${config.accountId()}`,
+          provider: "aws-primary",
+        },
+        `gc-mutliaregionaccess-${config.region}-${config.accountId()}`,
       ],
     }),
   },

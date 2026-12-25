@@ -4,8 +4,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-mutliaregionaccess",
+    properties: ({ config }) => ({
+      Name: `gc-mutliaregionaccess-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

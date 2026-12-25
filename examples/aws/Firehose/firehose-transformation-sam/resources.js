@@ -4,11 +4,11 @@ export const createResources = () => [
   {
     type: "DeliveryStream",
     group: "Firehose",
-    properties: ({ getId }) => ({
+    properties: ({ config, getId }) => ({
       DeliveryStreamName: "sam-app-DeliveryStream-MWI7LZiHIxjA",
       DeliveryStreamType: "DirectPut",
       ExtendedS3DestinationConfiguration: {
-        BucketARN: "arn:aws:s3:::gc-firehose-transformation-sam",
+        BucketARN: `arn:aws:s3:::gc-firehose-transformation-sam-${config.accountId()}`,
         BufferingHints: {
           IntervalInSeconds: 60,
           SizeInMBs: 1,
@@ -68,8 +68,8 @@ export const createResources = () => [
         S3BackupMode: "Disabled",
       },
     }),
-    dependencies: ({}) => ({
-      s3BucketDestination: "gc-firehose-transformation-sam",
+    dependencies: ({ config }) => ({
+      s3BucketDestination: `gc-firehose-transformation-sam-${config.accountId()}`,
       lambdaFunctions: ["TransformationFunction"],
       roles: ["sam-app-DeliveryStreamRole-D5I7Y6QOSJ7W"],
     }),
@@ -107,8 +107,8 @@ export const createResources = () => [
                   "s3:PutObject",
                 ],
                 Resource: [
-                  "arn:aws:s3:::gc-firehose-transformation-sam",
-                  "arn:aws:s3:::gc-firehose-transformation-sam/*",
+                  `arn:aws:s3:::gc-firehose-transformation-sam-${config.accountId()}`,
+                  `arn:aws:s3:::gc-firehose-transformation-sam-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -220,8 +220,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-firehose-transformation-sam",
+    properties: ({ config }) => ({
+      Name: `gc-firehose-transformation-sam-${config.accountId()}`,
     }),
   },
 ];

@@ -4,11 +4,13 @@ export const createResources = () => [
   {
     type: "Rule",
     group: "CloudWatchEvents",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       EventPattern: {
         detail: {
           bucket: {
-            name: ["sam-app-ingestionbucket-bs6srdysvd8l"],
+            name: [
+              `sam-app-ingestionbucket-bs6srdysvd8l-${config.accountId()}`,
+            ],
           },
         },
         "detail-type": ["Object Created"],
@@ -32,7 +34,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-CatDetectorStateMachineRole-1I6Y1XJA9AVCC",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -76,8 +78,8 @@ export const createResources = () => [
                   "s3:GetLifecycleConfiguration",
                 ],
                 Resource: [
-                  "arn:aws:s3:::sam-app-ingestionbucket-bs6srdysvd8l",
-                  "arn:aws:s3:::sam-app-ingestionbucket-bs6srdysvd8l/*",
+                  `arn:aws:s3:::sam-app-ingestionbucket-bs6srdysvd8l-${config.accountId()}`,
+                  `arn:aws:s3:::sam-app-ingestionbucket-bs6srdysvd8l-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -127,8 +129,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "sam-app-ingestionbucket-bs6srdysvd8l",
+    properties: ({ config }) => ({
+      Name: `sam-app-ingestionbucket-bs6srdysvd8l-${config.accountId()}`,
       NotificationConfiguration: {
         EventBridgeConfiguration: {},
       },

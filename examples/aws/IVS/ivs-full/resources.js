@@ -14,23 +14,23 @@ export const createResources = () => [
   {
     type: "RecordingConfiguration",
     group: "IVS",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       destinationConfiguration: {
         s3: {
-          bucketName: "gc-ivs-stream-backup",
+          bucketName: `gc-ivs-stream-backup-${config.accountId()}`,
         },
       },
       name: "my-record-configuration",
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-ivs-stream-backup",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-ivs-stream-backup-${config.accountId()}`,
     }),
   },
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-ivs-stream-backup",
+    properties: ({ config }) => ({
+      Name: `gc-ivs-stream-backup-${config.accountId()}`,
     }),
   },
 ];

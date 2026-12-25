@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-PutObjectFunctionRole-TFR4FTCB12K2",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -36,8 +36,8 @@ export const createResources = () => [
                 ],
                 Effect: "Allow",
                 Resource: [
-                  "arn:aws:s3:::gc-destination-example",
-                  "arn:aws:s3:::gc-destination-example/*",
+                  `arn:aws:s3:::gc-destination-example-${config.accountId()}`,
+                  `arn:aws:s3:::gc-destination-example-${config.accountId()}/*`,
                 ],
               },
             ],
@@ -57,11 +57,11 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
         Environment: {
           Variables: {
-            DestinationBucketName: "gc-destination-example",
+            DestinationBucketName: `gc-destination-example-${config.accountId()}`,
           },
         },
         FunctionName: "sam-app-PutObjectFunction-UHg0AjQBqco2",
@@ -76,8 +76,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-destination-example",
+    properties: ({ config }) => ({
+      Name: `gc-destination-example-${config.accountId()}`,
     }),
   },
 ];

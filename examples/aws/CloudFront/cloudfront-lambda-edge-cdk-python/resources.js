@@ -10,7 +10,7 @@ export const createResources = () => [
         Items: [
           {
             Id: "CloudfrontLambdaEdgeCdkPythonStackMyDistributionOrigin14A5ED72A",
-            DomainName: `cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-x148i0ljl82b.s3.${config.region}.amazonaws.com`,
+            DomainName: `cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-${config.accountId()}.s3.${config.region}.amazonaws.com`,
             OriginPath: "",
             CustomHeaders: {
               Quantity: 0,
@@ -74,9 +74,9 @@ export const createResources = () => [
         CertificateSource: "cloudfront",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       buckets: [
-        "cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-x148i0ljl82b",
+        `cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-${config.accountId()}`,
       ],
       lambdaFunctions: [
         "CloudfrontLambdaEdgeCdkPythonSt-LambdaEdge6A7A1843-wys4Xq7Szfxn",
@@ -143,8 +143,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({ getId }) => ({
-      Name: "cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-x148i0ljl82b",
+    properties: ({ config, getId }) => ({
+      Name: `cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -161,7 +161,7 @@ export const createResources = () => [
             },
             Action: "s3:GetObject",
             Resource:
-              "arn:aws:s3:::cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-x148i0ljl82b/*",
+              `arn:aws:s3:::cloudfrontlambdaedgecdkpy-myhostingbucket134f0bf0-${config.accountId()}/*`,
           },
         ],
       },

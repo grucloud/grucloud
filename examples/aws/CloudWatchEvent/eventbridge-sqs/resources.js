@@ -87,8 +87,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "staticsitestack-staticbucket49ce0992-13kb3z9m9fklx",
+    properties: ({ config }) => ({
+      Name: `staticsitestack-staticbucket49ce0992-13kb3z9m9fklx-${config.accountId()}`,
       LifecycleConfiguration: {
         Rules: [
           {
@@ -118,8 +118,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "staticsitestack-staticbucket49ce0992-1u7h0phacigqf",
+    properties: ({ config }) => ({
+      Name: `staticsitestack-staticbucket49ce0992-1u7h0phacigqf-${config.accountId()}`,
       LifecycleConfiguration: {
         Rules: [
           {

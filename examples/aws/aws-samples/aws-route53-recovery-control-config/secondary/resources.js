@@ -606,7 +606,7 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "terraform-20220708211446252500000004",
       PolicyDocument: {
         Statement: [
@@ -623,8 +623,8 @@ export const createResources = () => [
             Action: ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject"],
             Effect: "Allow",
             Resource: [
-              `arn:aws:s3:::terraform-20220708211444290400000002/*`,
-              `arn:aws:s3:::terraform-20220708211444290400000002`,
+              `arn:aws:s3:::terraform-20220708211444290400000002-${config.accountId()}/*`,
+              `arn:aws:s3:::terraform-20220708211444290400000002-${config.accountId()}`,
             ],
           },
         ],

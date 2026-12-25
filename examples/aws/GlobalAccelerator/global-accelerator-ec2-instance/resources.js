@@ -78,16 +78,16 @@ export const createResources = () => [
   {
     type: "Accelerator",
     group: "GlobalAccelerator",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       AcceleratorAttributes: {
         FlowLogsEnabled: true,
-        FlowLogsS3Bucket: "grucloud-global-accelarator",
+        FlowLogsS3Bucket: `grucloud-global-accelarator-${config.accountId()}`,
         FlowLogsS3Prefix: "test",
       },
       Name: "my-accelerator",
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "grucloud-global-accelarator",
+    dependencies: ({ config }) => ({
+      s3Bucket: `grucloud-global-accelarator-${config.accountId()}`,
     }),
   },
   {
@@ -136,7 +136,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "grucloud-global-accelarator",
+      Name: `grucloud-global-accelarator-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Id: "AWSLogDeliveryWrite20150319",
@@ -148,7 +148,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::grucloud-global-accelarator/test/AWSLogs/${config.accountId()}/*`,
+            Resource: `arn:aws:s3:::grucloud-global-accelarator-${config.accountId()}/test/AWSLogs/${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,
@@ -166,7 +166,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::grucloud-global-accelarator",
+            Resource: `arn:aws:s3:::grucloud-global-accelarator-${config.accountId()}`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,

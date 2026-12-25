@@ -30,13 +30,12 @@ export const createResources = () => [
   {
     type: "DeliveryStream",
     group: "Firehose",
-    properties: ({ getId }) => ({
+    properties: ({ config, getId }) => ({
       DeliveryStreamName:
         "CloudwatchLogsSubscriptionFirehoseCdkStack-Firehose-Xn729ljrtKfj",
       DeliveryStreamType: "DirectPut",
       ExtendedS3DestinationConfiguration: {
-        BucketARN:
-          "arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-5m0kw1cg40sd",
+        BucketARN: `arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-${config.accountId()}`,
         BufferingHints: {
           IntervalInSeconds: 60,
           SizeInMBs: 1,
@@ -53,9 +52,8 @@ export const createResources = () => [
         S3BackupMode: "Disabled",
       },
     }),
-    dependencies: ({}) => ({
-      s3BucketDestination:
-        "cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-5m0kw1cg40sd",
+    dependencies: ({ config }) => ({
+      s3BucketDestination: `cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-${config.accountId()}`,
       roles: [
         "CloudwatchLogsSubscription-DestinationRole715116B2-BPSLVTF4PWUW",
       ],
@@ -101,7 +99,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName:
         "CloudwatchLogsSubscription-DestinationRole715116B2-BPSLVTF4PWUW",
       AssumeRolePolicyDocument: {
@@ -131,8 +129,8 @@ export const createResources = () => [
                   "s3:PutObject",
                 ],
                 Resource: [
-                  "arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-5m0kw1cg40sd",
-                  "arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-5m0kw1cg40sd/*",
+                  `arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-${config.accountId()}`,
+                  `arn:aws:s3:::cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -146,8 +144,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-5m0kw1cg40sd",
+    properties: ({ config }) => ({
+      Name: `cloudwatchlogssubscriptionfi-mylogsbucket57652dd1-${config.accountId()}`,
     }),
   },
 ];

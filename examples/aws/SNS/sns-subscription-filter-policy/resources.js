@@ -42,7 +42,7 @@ export const createResources = () => [
         })}`,
         S3BackupMode: "FailedDataOnly",
         S3Configuration: {
-          BucketARN: "arn:aws:s3:::gc-deliverystream-sns",
+          BucketARN: `arn:aws:s3:::gc-deliverystream-sns-${config.accountId()}`,
           BufferingHints: {
             IntervalInSeconds: 300,
             SizeInMBs: 5,
@@ -156,8 +156,8 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: [
-              "arn:aws:s3:::gc-deliverystream-sns",
-              "arn:aws:s3:::gc-deliverystream-sns/*",
+              `arn:aws:s3:::gc-deliverystream-sns-${config.accountId()}`,
+              `arn:aws:s3:::gc-deliverystream-sns-${config.accountId()}/*`,
             ],
             Sid: "",
           },
@@ -310,8 +310,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-deliverystream-sns",
+    properties: ({ config }) => ({
+      Name: `gc-deliverystream-sns-${config.accountId()}`,
     }),
   },
   { type: "Topic", group: "SNS", name: "my-topic" },

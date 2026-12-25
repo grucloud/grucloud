@@ -10,7 +10,9 @@ export const createResources = ({ riocuru: { map, pipe } }) =>
     map((Name) => ({
       type: "Bucket",
       group: "S3",
-      properties: () => ({ Name }),
+      properties: ({ config }) => ({
+        Name: `${Name}-${config.accountId()}`,
+      }),
     }))
   );
 

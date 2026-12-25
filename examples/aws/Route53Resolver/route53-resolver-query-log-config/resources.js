@@ -22,12 +22,12 @@ export const createResources = () => [
   {
     type: "QueryLogConfig",
     group: "Route53Resolver",
-    properties: ({}) => ({
-      DestinationArn: "arn:aws:s3:::gc-dns-query-config/my-prefix",
+    properties: ({ config }) => ({
+      DestinationArn: `arn:aws:s3:::gc-dns-query-config-${config.accountId()}/my-prefix`,
       Name: "my-dns-query-config-s3",
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-dns-query-config",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-dns-query-config-${config.accountId()}`,
     }),
   },
   {
@@ -50,7 +50,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-dns-query-config",
+      Name: `gc-dns-query-config-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Id: "AWSLogDeliveryWrite20150319",
@@ -62,7 +62,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::gc-dns-query-config/my-prefix/AWSLogs/${config.accountId()}/*`,
+            Resource: `arn:aws:s3:::gc-dns-query-config-${config.accountId()}/my-prefix/AWSLogs/${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,
@@ -82,7 +82,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::gc-dns-query-config",
+            Resource: `arn:aws:s3:::gc-dns-query-config-${config.accountId()}`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,

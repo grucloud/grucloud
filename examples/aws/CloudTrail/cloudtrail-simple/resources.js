@@ -11,15 +11,15 @@ export const createResources = () => [
       IsOrganizationTrail: false,
       Name: "CloudTrailForS3ImagePushEvents",
     }),
-    dependencies: ({}) => ({
-      bucket: "grucloud-s3-event-bridge-logs",
+    dependencies: ({ config }) => ({
+      bucket: `grucloud-s3-event-bridge-logs-${config.accountId()}`,
     }),
   },
   {
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "grucloud-s3-event-bridge-logs",
+      Name: `grucloud-s3-event-bridge-logs-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -29,8 +29,8 @@ export const createResources = () => [
             Principal: "*",
             Action: "s3:*",
             Resource: [
-              "arn:aws:s3:::grucloud-s3-event-bridge-logs/*",
-              "arn:aws:s3:::grucloud-s3-event-bridge-logs",
+              `arn:aws:s3:::grucloud-s3-event-bridge-logs-${config.accountId()}/*`,
+              `arn:aws:s3:::grucloud-s3-event-bridge-logs-${config.accountId()}`,
             ],
             Condition: {
               Bool: {
@@ -45,7 +45,7 @@ export const createResources = () => [
               Service: "cloudtrail.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::grucloud-s3-event-bridge-logs",
+            Resource: `arn:aws:s3:::grucloud-s3-event-bridge-logs-${config.accountId()}`,
           },
           {
             Sid: "AllowCloudTrailToWriteToBucket",
@@ -54,7 +54,7 @@ export const createResources = () => [
               Service: "cloudtrail.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::grucloud-s3-event-bridge-logs/AWSLogs/${config.accountId()}/*`,
+            Resource: `arn:aws:s3:::grucloud-s3-event-bridge-logs-${config.accountId()}/AWSLogs/${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "s3:x-amz-acl": "bucket-owner-full-control",

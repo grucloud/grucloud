@@ -11,14 +11,14 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AmazonKendra-block",
       PolicyDocument: {
         Version: "2012-10-17",
         Statement: [
           {
             Action: ["s3:GetObject"],
-            Resource: ["arn:aws:s3:::gc-kendra-test/*"],
+            Resource: [`arn:aws:s3:::gc-kendra-test-${config.accountId()}/*`],
             Effect: "Allow",
           },
         ],
@@ -89,14 +89,14 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AmazonKendra-faq",
       PolicyDocument: {
         Version: "2012-10-17",
         Statement: [
           {
             Action: ["s3:GetObject"],
-            Resource: ["arn:aws:s3:::gc-kendra-test/*"],
+            Resource: [`arn:aws:s3:::gc-kendra-test-${config.accountId()}/*`],
             Effect: "Allow",
           },
         ],
@@ -357,19 +357,19 @@ export const createResources = () => [
   {
     type: "Faq",
     group: "Kendra",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       FileFormat: "JSON",
       LanguageCode: "en",
       Name: "my-faq",
       S3Path: {
-        Bucket: "gc-kendra-test",
+        Bucket: `gc-kendra-test-${config.accountId()}`,
         Key: "data.json",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       index: "my-index",
       iamRole: "AmazonKendra-faq",
-      s3Bucket: "gc-kendra-test",
+      s3Bucket: `gc-kendra-test-${config.accountId()}`,
     }),
   },
   {
@@ -394,24 +394,24 @@ export const createResources = () => [
   {
     type: "QuerySuggestionsBlockList",
     group: "Kendra",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Name: "my-block-list",
       SourceS3Path: {
-        Bucket: "gc-kendra-test",
+        Bucket: `gc-kendra-test-${config.accountId()}`,
         Key: "blockList.txt",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       index: "my-index",
       iamRole: "AmazonKendra-block",
-      s3Bucket: "gc-kendra-test",
+      s3Bucket: `gc-kendra-test-${config.accountId()}`,
     }),
   },
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-kendra-test",
+    properties: ({ config }) => ({
+      Name: `gc-kendra-test-${config.accountId()}`,
     }),
   },
 ];

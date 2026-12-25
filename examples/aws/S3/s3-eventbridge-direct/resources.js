@@ -25,7 +25,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-MyFunctionRole-Y342C99LHAR4",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -52,8 +52,8 @@ export const createResources = () => [
                   "s3:GetLifecycleConfiguration",
                 ],
                 Resource: [
-                  "arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7",
-                  "arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7/*",
+                  `arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7-${config.accountId()}`,
+                  `arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -108,8 +108,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "sam-app-sourcebucket-16jz3ieh0d3d7",
+    properties: ({ config }) => ({
+      Name: `sam-app-sourcebucket-16jz3ieh0d3d7-${config.accountId()}`,
       NotificationConfiguration: {
         EventBridgeConfiguration: {},
       },
@@ -121,8 +121,8 @@ export const createResources = () => [
             Principal: "*",
             Action: "s3:*",
             Resource: [
-              "arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7/*",
-              "arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7",
+              `arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7-${config.accountId()}/*`,
+              `arn:aws:s3:::sam-app-sourcebucket-16jz3ieh0d3d7-${config.accountId()}`,
             ],
             Condition: {
               Bool: {

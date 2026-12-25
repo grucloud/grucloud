@@ -15,15 +15,15 @@ export const createResources = () => [
     properties: ({ config }) => ({
       RoleArn: `arn:aws:iam::${config.accountId()}:role/aws-service-role/lakeformation.amazonaws.com/AWSServiceRoleForLakeFormationDataAccess`,
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-lakeformation",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-lakeformation-${config.accountId()}`,
     }),
   },
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-lakeformation",
+    properties: ({ config }) => ({
+      Name: `gc-lakeformation-${config.accountId()}`,
     }),
   },
 ];

@@ -51,7 +51,7 @@ export const createResources = () => [
   {
     type: "Project",
     group: "CodeBuild",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       artifacts: {
         type: "NO_ARTIFACTS",
       },
@@ -61,8 +61,7 @@ export const createResources = () => [
           {
             name: "S3_ARTIFACTS_BUCKET",
             type: "PLAINTEXT",
-            value:
-              "eventbridgecodebuildsnsst-artifactsbucket49dac999-9ofsd695oa0y",
+            value: `eventbridgecodebuildsnsst-artifactsbucket49dac999-${config.accountId()}`,
           },
           {
             name: "S3_ARTIFACTS_OBJECT",
@@ -156,8 +155,8 @@ export const createResources = () => [
               {
                 Action: ["s3:GetObject*", "s3:GetBucket*", "s3:List*"],
                 Resource: [
-                  "arn:aws:s3:::eventbridgecodebuildsnsst-artifactsbucket49dac999-9ofsd695oa0y",
-                  "arn:aws:s3:::eventbridgecodebuildsnsst-artifactsbucket49dac999-9ofsd695oa0y/*",
+                  `arn:aws:s3:::eventbridgecodebuildsnsst-artifactsbucket49dac999-${config.accountId()}`,
+                  `arn:aws:s3:::eventbridgecodebuildsnsst-artifactsbucket49dac999-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -209,8 +208,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "eventbridgecodebuildsnsst-artifactsbucket49dac999-9ofsd695oa0y",
+    properties: ({ config }) => ({
+      Name: `eventbridgecodebuildsnsst-artifactsbucket49dac999-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

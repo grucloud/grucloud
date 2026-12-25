@@ -141,12 +141,11 @@ export const createResources = () => [
   {
     type: "Function",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Configuration: {
         Environment: {
           Variables: {
-            bucket:
-              "s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-1halzsydjpaor",
+            bucket: `s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-${config.accountId()}`,
             key: "object.csv",
             table: "object",
           },
@@ -164,15 +163,14 @@ export const createResources = () => [
   {
     type: "Permission",
     group: "Lambda",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       Permissions: [
         {
           Action: "lambda:InvokeFunction",
           FunctionName:
             "S3LambdaDynamodbCdkStack-dataloadD006E5C2-gtXcpb19cPHr",
           Principal: "s3.amazonaws.com",
-          SourceArn:
-            "arn:aws:s3:::s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-1halzsydjpaor",
+          SourceArn: `arn:aws:s3:::s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-${config.accountId()}`,
           StatementId:
             "S3LambdaDynamodbCdkStack-dataloadInvokeServicePrincipals3amazonawscom645984A8-1BGJA5IHT4DDC",
         },
@@ -181,8 +179,7 @@ export const createResources = () => [
           FunctionName:
             "S3LambdaDynamodbCdkStack-dataloadD006E5C2-gtXcpb19cPHr",
           Principal: "s3.amazonaws.com",
-          SourceArn:
-            "arn:aws:s3:::s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-1halzsydjpaor",
+          SourceArn: `arn:aws:s3:::s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-${config.accountId()}`,
           StatementId:
             "S3LambdaDynamodbCdkStack-s3lambdaddbcdkAllowBucketNotificationsToS3LambdaDynamodbCdkSt-17WSJ80917ZAK",
         },
@@ -196,7 +193,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-1halzsydjpaor",
+      Name: `s3lambdadynamodbcdkstack-s3lambdaddbcdkc208e71f-${config.accountId()}`,
       NotificationConfiguration: {
         LambdaFunctionConfigurations: [
           {

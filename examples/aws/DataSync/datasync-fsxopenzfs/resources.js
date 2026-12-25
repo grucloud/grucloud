@@ -31,9 +31,9 @@ export const createResources = () => [
     properties: ({}) => ({
       S3StorageClass: "STANDARD",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AWSDataSyncS3BucketAccess-gc-datasync-fsx-openzfs",
-      s3Bucket: "gc-datasync-fsx-openzfs",
+      s3Bucket: `gc-datasync-fsx-openzfs-${config.accountId()}`,
     }),
   },
   {
@@ -49,9 +49,9 @@ export const createResources = () => [
         Uid: "INT_VALUE",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       logGroup: "/aws/datasync",
-      destinationS3: "gc-datasync-fsx-openzfs",
+      destinationS3: `gc-datasync-fsx-openzfs-${config.accountId()}`,
       sourceFsxOpenZfs: "my-openzfs",
     }),
   },
@@ -148,7 +148,7 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AWSDataSyncS3BucketAccess-gc-datasync-fsx-openzfs",
       PolicyDocument: {
         Version: "2012-10-17",
@@ -160,7 +160,7 @@ export const createResources = () => [
               "s3:ListBucketMultipartUploads",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-openzfs",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-openzfs-${config.accountId()}`,
           },
           {
             Action: [
@@ -173,7 +173,7 @@ export const createResources = () => [
               "s3:PutObject",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-openzfs/*",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-openzfs-${config.accountId()}/*`,
           },
         ],
       },
@@ -216,8 +216,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-datasync-fsx-openzfs",
+    properties: ({ config }) => ({
+      Name: `gc-datasync-fsx-openzfs-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

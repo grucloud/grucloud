@@ -49,7 +49,7 @@ export const createResources = () => [
         })}`,
         S3BackupMode: "FailedDataOnly",
         S3Configuration: {
-          BucketARN: "arn:aws:s3:::gc-firehose-destination",
+          BucketARN: `arn:aws:s3:::gc-firehose-destination-${config.accountId()}`,
           BufferingHints: {
             IntervalInSeconds: 300,
             SizeInMBs: 5,
@@ -115,8 +115,8 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: [
-              "arn:aws:s3:::gc-firehose-destination",
-              "arn:aws:s3:::gc-firehose-destination/*",
+              `arn:aws:s3:::gc-firehose-destination-${config.accountId()}`,
+              `arn:aws:s3:::gc-firehose-destination-${config.accountId()}/*`,
             ],
             Sid: "",
           },
@@ -238,8 +238,8 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: [
-              "arn:aws:s3:::gc-firehose-destination",
-              "arn:aws:s3:::gc-firehose-destination/*",
+              `arn:aws:s3:::gc-firehose-destination-${config.accountId()}`,
+              `arn:aws:s3:::gc-firehose-destination-${config.accountId()}/*`,
             ],
             Sid: "",
           },
@@ -378,15 +378,15 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-delivery-stream-backup",
+    properties: ({ config }) => ({
+      Name: `gc-delivery-stream-backup-${config.accountId()}`,
     }),
   },
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-firehose-destination",
+    properties: ({ config }) => ({
+      Name: `gc-firehose-destination-${config.accountId()}`,
     }),
   },
 ];

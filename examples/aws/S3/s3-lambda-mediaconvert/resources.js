@@ -88,7 +88,7 @@ export const createResources = () => [
       Configuration: {
         Environment: {
           Variables: {
-            DestinationBucket: "sam-app-videooutput-1de7ubqosy7ld",
+            DestinationBucket: `sam-app-videooutput-1de7ubqosy7ld-${config.accountId()}`,
             MediaConvertRole: `arn:aws:iam::${config.accountId()}:role/sam-app-MediaConvertRole-1GZUZLY1QYHQ9`,
           },
         },
@@ -123,7 +123,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "sam-app-videoinput-1m6aten2xp1ko",
+      Name: `sam-app-videoinput-1m6aten2xp1ko-${config.accountId()}`,
       NotificationConfiguration: {
         LambdaFunctionConfigurations: [
           {
@@ -139,8 +139,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "sam-app-videooutput-1de7ubqosy7ld",
+    properties: ({ config }) => ({
+      Name: `sam-app-videooutput-1de7ubqosy7ld-${config.accountId()}`,
     }),
   },
 ];

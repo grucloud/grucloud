@@ -51,7 +51,7 @@ phases:
       exportConfig: {
         exportConfigType: "S3",
         s3Destination: {
-          bucket: "gc-codebuild-report-group",
+          bucket: `gc-codebuild-report-group-${config.accountId()}`,
           bucketOwner: config.accountId(),
           encryptionDisabled: false,
           packaging: "NONE",
@@ -60,8 +60,8 @@ phases:
       name: "my-report-group",
       type: "TEST",
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-codebuild-report-group",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-codebuild-report-group-${config.accountId()}`,
     }),
   },
   {
@@ -146,8 +146,8 @@ phases:
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-codebuild-report-group",
+    properties: ({ config }) => ({
+      Name: `gc-codebuild-report-group-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

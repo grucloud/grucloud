@@ -58,8 +58,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-transfer-s3",
+    properties: ({ config }) => ({
+      Name: `gc-transfer-s3-${config.accountId()}`,
     }),
   },
   {
@@ -95,15 +95,15 @@ export const createResources = () => [
   {
     type: "User",
     group: "Transfer",
-    properties: ({}) => ({
-      HomeDirectory: "/gc-transfer-s3/my-user",
+    properties: ({ config }) => ({
+      HomeDirectory: `/gc-transfer-s3-${config.accountId()}/my-user`,
       HomeDirectoryType: "PATH",
       UserName: "my-user",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "role-transfer",
       server: "S3::PUBLIC",
-      s3Bucket: "gc-transfer-s3",
+      s3Bucket: `gc-transfer-s3-${config.accountId()}`,
     }),
   },
   {

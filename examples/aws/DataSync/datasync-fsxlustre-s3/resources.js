@@ -29,9 +29,9 @@ export const createResources = () => [
     properties: ({}) => ({
       S3StorageClass: "STANDARD",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AWSDataSyncS3BucketAccess-gc-datasync-fsx-lustre-destination",
-      s3Bucket: "gc-datasync-fsx-lustre-destination",
+      s3Bucket: `gc-datasync-fsx-lustre-destination-${config.accountId()}`,
     }),
   },
   {
@@ -47,9 +47,9 @@ export const createResources = () => [
         Uid: "INT_VALUE",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       logGroup: "/aws/datasync",
-      destinationS3: "gc-datasync-fsx-lustre-destination",
+      destinationS3: `gc-datasync-fsx-lustre-destination-${config.accountId()}`,
       sourceFsxLustre: "my-fsx-lustre",
     }),
   },
@@ -121,7 +121,7 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName:
         "AWSDataSyncS3BucketAccess-gc-datasync-fsx-lustre-destination",
       PolicyDocument: {
@@ -134,7 +134,7 @@ export const createResources = () => [
               "s3:ListBucketMultipartUploads",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-lustre-destination",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-lustre-destination-${config.accountId()}`,
           },
           {
             Action: [
@@ -147,7 +147,7 @@ export const createResources = () => [
               "s3:PutObject",
             ],
             Effect: "Allow",
-            Resource: "arn:aws:s3:::gc-datasync-fsx-lustre-destination/*",
+            Resource: `arn:aws:s3:::gc-datasync-fsx-lustre-destination-${config.accountId()}/*`,
           },
         ],
       },
@@ -192,8 +192,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-datasync-fsx-lustre-destination",
+    properties: ({ config }) => ({
+      Name: `gc-datasync-fsx-lustre-destination-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

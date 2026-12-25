@@ -270,16 +270,16 @@ export const createResources = () => [
             Effect: "Deny",
             Action: "s3:ListAllMyBuckets",
             Resource: [
-              "arn:aws:s3:::gc-mwaa-test",
-              "arn:aws:s3:::gc-mwaa-test/*",
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}`,
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}/*`,
             ],
           },
           {
             Effect: "Allow",
             Action: ["s3:GetObject*", "s3:GetBucket*", "s3:List*"],
             Resource: [
-              "arn:aws:s3:::gc-mwaa-test",
-              "arn:aws:s3:::gc-mwaa-test/*",
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}`,
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}/*`,
             ],
           },
           {
@@ -360,16 +360,16 @@ export const createResources = () => [
             Effect: "Deny",
             Action: "s3:ListAllMyBuckets",
             Resource: [
-              "arn:aws:s3:::gc-mwaa-test",
-              "arn:aws:s3:::gc-mwaa-test/*",
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}`,
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}/*`,
             ],
           },
           {
             Effect: "Allow",
             Action: ["s3:GetObject*", "s3:GetBucket*", "s3:List*"],
             Resource: [
-              "arn:aws:s3:::gc-mwaa-test",
-              "arn:aws:s3:::gc-mwaa-test/*",
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}`,
+              `arn:aws:s3:::gc-mwaa-test-${config.accountId()}/*`,
             ],
           },
           {
@@ -480,8 +480,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-mwaa-test",
+    properties: ({ config }) => ({
+      Name: `gc-mwaa-test-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
@@ -497,8 +497,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-mwaa-test-1",
+    properties: ({ config }) => ({
+      Name: `gc-mwaa-test-1-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {

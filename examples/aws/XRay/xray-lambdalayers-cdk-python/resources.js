@@ -47,7 +47,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "LambdaLayerXRayStackStack-Lambdarole1548FC71-15YPKGUKW0B06",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -68,13 +68,13 @@ export const createResources = () => [
             Statement: [
               {
                 Action: "s3:GetObject",
-                Resource: "arn:aws:s3:::paperino-thumbnail-upload-372/*",
+                Resource: `arn:aws:s3:::paperino-thumbnail-upload-372-${config.accountId()}/*`,
                 Effect: "Allow",
               },
               {
                 Action: "s3:PutObject",
                 Resource:
-                  "arn:aws:s3:::paperino-thumbnail-upload-372-resized/*",
+                  `arn:aws:s3:::paperino-thumbnail-upload-372-${config.accountId()}-resized/*`,
                 Effect: "Allow",
               },
               {
@@ -157,7 +157,7 @@ export const createResources = () => [
                 "AWS:SourceAccount": `${config.accountId()}`,
               },
               ArnLike: {
-                "AWS:SourceArn": "arn:aws:s3:::paperino-thumbnail-upload-372",
+                "AWS:SourceArn": `arn:aws:s3:::paperino-thumbnail-upload-372-${config.accountId()}`,
               },
             },
           },
@@ -173,7 +173,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "paperino-thumbnail-upload-372",
+      Name: `paperino-thumbnail-upload-372-${config.accountId()}`,
       NotificationConfiguration: {
         LambdaFunctionConfigurations: [
           {
@@ -193,7 +193,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "paperino-thumbnail-upload-372-resized",
+      Name: `paperino-thumbnail-upload-372-${config.accountId()}-resized`,
     }),
   },
 ];

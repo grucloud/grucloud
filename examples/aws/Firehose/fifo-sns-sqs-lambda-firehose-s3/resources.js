@@ -4,12 +4,11 @@ export const createResources = () => [
   {
     type: "DeliveryStream",
     group: "Firehose",
-    properties: ({ getId }) => ({
+    properties: ({ config, getId }) => ({
       DeliveryStreamName: "fifo-sns-sqs-lambda-firehose-s3-stream-5d62e6b5",
       DeliveryStreamType: "DirectPut",
       ExtendedS3DestinationConfiguration: {
-        BucketARN:
-          "arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5",
+        BucketARN: `arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}`,
         BufferingHints: {
           IntervalInSeconds: 60,
           SizeInMBs: 1,
@@ -30,15 +29,15 @@ export const createResources = () => [
         S3BackupMode: "Disabled",
       },
     }),
-    dependencies: ({}) => ({
-      s3BucketDestination: "fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5",
+    dependencies: ({ config }) => ({
+      s3BucketDestination: `fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}`,
       roles: ["fifo-sns-sqs-lambda-firehose-s3-firehose-role-5d62e6b5"],
     }),
   },
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "fifo-sns-sqs-lambda-firehose-s3-firehose-policy-5d62e6b5",
       PolicyDocument: {
         Statement: [
@@ -53,8 +52,8 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: [
-              "arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5/*",
-              "arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5",
+              `arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}/*`,
+              `arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}`,
             ],
             Sid: "",
           },
@@ -186,8 +185,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5",
+    properties: ({ config }) => ({
+      Name: `fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}`,
     }),
   },
   {

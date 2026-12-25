@@ -4,7 +4,7 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       RoleName: "sam-app-ResizeFunctionRole-172M6F9I46D0S",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
@@ -35,8 +35,8 @@ export const createResources = () => [
                   "s3:DeleteObject",
                 ],
                 Resource: [
-                  "arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd",
-                  "arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd/*",
+                  `arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd-${config.accountId()}`,
+                  `arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd-${config.accountId()}/*`,
                 ],
                 Effect: "Allow",
               },
@@ -85,7 +85,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "sam-app-s3bucket-uoktptsszrdd",
+      Name: `sam-app-s3bucket-uoktptsszrdd-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Statement: [
@@ -96,8 +96,8 @@ export const createResources = () => [
             },
             Action: "*",
             Resource: [
-              "arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd",
-              "arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd/*",
+              `arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd-${config.accountId()}`,
+              `arn:aws:s3:::sam-app-s3bucket-uoktptsszrdd-${config.accountId()}/*`,
             ],
             Condition: {
               StringEquals: {
@@ -112,8 +112,8 @@ export const createResources = () => [
   {
     type: "AccessPoint",
     group: "S3Control",
-    properties: ({}) => ({
-      Bucket: "sam-app-s3bucket-uoktptsszrdd",
+    properties: ({ config }) => ({
+      Bucket: `sam-app-s3bucket-uoktptsszrdd-${config.accountId()}`,
       Name: "resize-ap",
       NetworkOrigin: "Internet",
       PublicAccessBlockConfiguration: {
@@ -123,8 +123,8 @@ export const createResources = () => [
         RestrictPublicBuckets: true,
       },
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "sam-app-s3bucket-uoktptsszrdd",
+    dependencies: ({ config }) => ({
+      s3Bucket: `sam-app-s3bucket-uoktptsszrdd-${config.accountId()}`,
     }),
   },
   {

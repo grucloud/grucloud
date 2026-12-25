@@ -104,12 +104,12 @@ export const createResources = () => [
   {
     type: "Studio",
     group: "EMR",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       AuthMode: "IAM",
-      DefaultS3Location: "s3://gc-emr-studio",
+      DefaultS3Location: `s3://gc-emr-studio-${config.accountId()}`,
       Name: "my-studio",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       serviceRole: "role-emr-studio",
       subnets: [
         "vpc-default::subnet-default-a",
@@ -119,7 +119,7 @@ export const createResources = () => [
       engineSecurityGroup: "sg::vpc-default::DefaultEngineSecurityGroup",
       workspaceSecurityGroup:
         "sg::vpc-default::DefaultWorkspaceSecurityGroupGit",
-      s3Bucket: "gc-emr-studio",
+      s3Bucket: `gc-emr-studio-${config.accountId()}`,
     }),
   },
   {
@@ -157,8 +157,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-emr-studio",
+    properties: ({ config }) => ({
+      Name: `gc-emr-studio-${config.accountId()}`,
     }),
   },
 ];

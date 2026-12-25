@@ -160,8 +160,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-maintenance-window-run-command",
+    properties: ({ config }) => ({
+      Name: `gc-maintenance-window-run-command-${config.accountId()}`,
     }),
   },
   { type: "Topic", group: "SNS", name: "Default_CloudWatch_Alarms_Topic" },
@@ -197,7 +197,7 @@ export const createResources = () => [
   {
     type: "MaintenanceWindowTask",
     group: "SSM",
-    properties: ({ getId }) => ({
+    properties: ({ config, getId }) => ({
       AlarmConfiguration: {
         Alarms: [
           {
@@ -233,7 +233,7 @@ export const createResources = () => [
             NotificationEvents: ["All"],
             NotificationType: "Invocation",
           },
-          OutputS3BucketName: "gc-maintenance-window-run-command",
+          OutputS3BucketName: `gc-maintenance-window-run-command-${config.accountId()}`,
           Parameters: {
             commands: ['echo "hello grucloud"'],
           },
@@ -242,14 +242,14 @@ export const createResources = () => [
       TaskParameters: {},
       TaskType: "RUN_COMMAND",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       alarms: ["maintenance-window-alarm"],
       iamRoleService: "my-maintenance-window-role",
       iamRoleSnsTopic: "my-sns-role",
       maintenanceWindow: "my-maintenance-window",
       maintenanceWindowTargets: ["my-target"],
       snsTopic: "maintenance-window-topic",
-      s3Bucket: "gc-maintenance-window-run-command",
+      s3Bucket: `gc-maintenance-window-run-command-${config.accountId()}`,
     }),
   },
 ];

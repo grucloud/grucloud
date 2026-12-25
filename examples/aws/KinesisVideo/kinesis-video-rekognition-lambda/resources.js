@@ -71,8 +71,7 @@ export const createResources = () => [
               },
               {
                 Action: "s3:PutObject",
-                Resource:
-                  "arn:aws:s3:::kvsrekognitionstack-eventstoragebucket14454e38-o5telhg78x4s",
+                Resource: `arn:aws:s3:::kvsrekognitionstack-eventstoragebucket14454e38-${config.accountId()}`,
                 Effect: "Allow",
               },
             ],
@@ -131,14 +130,14 @@ export const createResources = () => [
   {
     type: "StreamProcessor",
     group: "Rekognition",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       DataSharingPreference: {
         OptIn: true,
       },
       Name: "input-video-stream-stream-processor",
       Output: {
         S3Destination: {
-          Bucket: "kvsrekognitionstack-eventstoragebucket14454e38-o5telhg78x4s",
+          Bucket: `kvsrekognitionstack-eventstoragebucket14454e38-${config.accountId()}`,
         },
       },
       Settings: {
@@ -148,19 +147,18 @@ export const createResources = () => [
         },
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "KVSRekognitionStack-streamprocessorrole2E4EF627-FA0NHR04JNA1",
       kinesisVideoStreamInput: "input-video-stream",
-      s3BucketOutput:
-        "kvsrekognitionstack-eventstoragebucket14454e38-o5telhg78x4s",
+      s3BucketOutput: `kvsrekognitionstack-eventstoragebucket14454e38-${config.accountId()}`,
       snsTopic: "connected-home-topic",
     }),
   },
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "kvsrekognitionstack-eventstoragebucket14454e38-o5telhg78x4s",
+    properties: ({ config }) => ({
+      Name: `kvsrekognitionstack-eventstoragebucket14454e38-${config.accountId()}`,
     }),
   },
   {

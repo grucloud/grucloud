@@ -4,8 +4,8 @@ export const createResources = () => [
   {
     type: "AccessPoint",
     group: "S3Control",
-    properties: ({}) => ({
-      Bucket: "gc-buclet-accesspoint-test",
+    properties: ({ config }) => ({
+      Bucket: `gc-buclet-accesspoint-test-${config.accountId()}`,
       Name: "my-accesspoint",
       NetworkOrigin: "Internet",
       PublicAccessBlockConfiguration: {
@@ -15,8 +15,8 @@ export const createResources = () => [
         RestrictPublicBuckets: true,
       },
     }),
-    dependencies: ({}) => ({
-      s3Bucket: "gc-buclet-accesspoint-test",
+    dependencies: ({ config }) => ({
+      s3Bucket: `gc-buclet-accesspoint-test-${config.accountId()}`,
     }),
   },
 ];

@@ -4,33 +4,33 @@ export const createResources = () => [
   {
     type: "DocumentClassifier",
     group: "Comprehend",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       DocumentClassifierName: "my-model",
       InputDataConfig: {
         DataFormat: "COMPREHEND_CSV",
-        S3Uri: "s3://gc-comprehend-dataset",
+        S3Uri: `s3://gc-comprehend-dataset-${config.accountId()}`,
       },
       LanguageCode: "en",
       Mode: "MULTI_CLASS",
       OutputDataConfig: {},
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AmazonComprehendServiceRole-comprehend",
-      s3BucketInput: "gc-comprehend-dataset",
+      s3BucketInput: `gc-comprehend-dataset-${config.accountId()}`,
     }),
   },
   {
     type: "EntityRecognizer",
     group: "Comprehend",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       InputDataConfig: {
         Annotations: {
-          S3Uri: "s3://gc-comprehend-annotation",
+          S3Uri: `s3://gc-comprehend-annotation-${config.accountId()}`,
         },
         DataFormat: "COMPREHEND_CSV",
         Documents: {
           InputFormat: "ONE_DOC_PER_LINE",
-          S3Uri: "s3://gc-comprehend-dataset",
+          S3Uri: `s3://gc-comprehend-dataset-${config.accountId()}`,
         },
         EntityTypes: [
           {
@@ -41,28 +41,32 @@ export const createResources = () => [
       LanguageCode: "en",
       RecognizerName: "my-entity-recognizer",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       iamRole: "AmazonComprehendServiceRole-entity-recognizer",
-      s3BucketAnnotation: "gc-comprehend-annotation",
-      s3BucketDocument: "gc-comprehend-dataset",
+      s3BucketAnnotation: `gc-comprehend-annotation-${config.accountId()}`,
+      s3BucketDocument: `gc-comprehend-dataset-${config.accountId()}`,
     }),
   },
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AmazonComprehendServicePolicy-comprehend",
       PolicyDocument: {
         Statement: [
           {
             Action: "s3:GetObject",
             Effect: "Allow",
-            Resource: ["arn:aws:s3:::gc-comprehend-dataset/*"],
+            Resource: [
+              `arn:aws:s3:::gc-comprehend-dataset-${config.accountId()}/*`,
+            ],
           },
           {
             Action: "s3:ListBucket",
             Effect: "Allow",
-            Resource: ["arn:aws:s3:::gc-comprehend-dataset"],
+            Resource: [
+              `arn:aws:s3:::gc-comprehend-dataset-${config.accountId()}`,
+            ],
           },
         ],
         Version: "2012-10-17",
@@ -73,19 +77,23 @@ export const createResources = () => [
   {
     type: "Policy",
     group: "IAM",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       PolicyName: "AmazonComprehendServicePolicy-entity-recognizer",
       PolicyDocument: {
         Statement: [
           {
             Action: "s3:GetObject",
             Effect: "Allow",
-            Resource: ["arn:aws:s3:::gc-comprehend-dataset/*"],
+            Resource: [
+              `arn:aws:s3:::gc-comprehend-dataset-${config.accountId()}/*`,
+            ],
           },
           {
             Action: "s3:ListBucket",
             Effect: "Allow",
-            Resource: ["arn:aws:s3:::gc-comprehend-dataset"],
+            Resource: [
+              `arn:aws:s3:::gc-comprehend-dataset-${config.accountId()}`,
+            ],
           },
         ],
         Version: "2012-10-17",
@@ -146,8 +154,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-comprehend-annotation",
+    properties: ({ config }) => ({
+      Name: `gc-comprehend-annotation-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
@@ -163,8 +171,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-comprehend-dataset",
+    properties: ({ config }) => ({
+      Name: `gc-comprehend-dataset-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
