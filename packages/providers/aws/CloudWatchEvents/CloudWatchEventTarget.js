@@ -34,12 +34,26 @@ const ignoreArns = [
   "arn:aws:codeguru-reviewer",
 ];
 
-const managedByOther = () =>
-  pipe(get("Arn"), (arn) =>
-    pipe(
-      () => ignoreArns,
-      some((ignoreArn) => arn.startsWith(ignoreArn))
-    )()
+const findRule = ({ lives, config }) =>
+  pipe(
+    get("Rule"),
+    lives.getByName({
+      type: "Rule",
+      group: "CloudWatchEvents",
+      providerName: config.providerName,
+    })
+  );
+
+// The targets of a rule managed by AWS are managed by AWS too.
+const managedByOther = ({ lives, config }) =>
+  or(
+    pipe(get("Arn"), (arn) =>
+      pipe(
+        ignoreArns,
+        some((ignoreArn) => arn.startsWith(ignoreArn))
+      )
+    ),
+    pipe(findRule({ lives, config }), get("managedByOther", false))
   );
 
 //TODO
@@ -287,15 +301,7 @@ export const CloudWatchEventTarget = () => ({
       group: "CloudWatchEvents",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Rule"),
-          lives.getByName({
-            type: "Rule",
-            group: "CloudWatchEvents",
-            providerName: config.providerName,
-          }),
-          get("id")
-        ),
+        pipe(findRule({ lives, config }), get("id")),
     },
     role: {
       type: "Role",
