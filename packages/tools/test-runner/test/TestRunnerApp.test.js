@@ -68,11 +68,16 @@ const writeExample = pipe(
 
 const makeExecutable = (file) => chmod(file, 0o755);
 
-// { names } => the directory with the examples and the aws command
-const createRoot = ({ names }) =>
+const ALL_PROFILES = ["e2e-a", "e2e-b", "e2e-same-as-a", "e2e-old"];
+
+const toConfig = (profiles) => JSON.stringify({ profiles });
+
+// { names } => the directory with the examples, the aws command and the config file
+const createRoot = ({ names, configText = toConfig(ALL_PROFILES) }) =>
   pipe(
     () => mkdtemp(PREFIX),
     tap(writeTo("aws")(AWS)),
+    tap(writeTo("config.json")(configText)),
     tap((root) => pipe("aws", joinTo(root), makeExecutable)),
     tap((root) => pipe("examples", joinTo(root), createDirectory)),
     tap((root) =>
@@ -85,7 +90,14 @@ const createRoot = ({ names }) =>
     )
   )();
 
-const spawnApp = ({ root, command, input = "examples", args = [] }) =>
+// Never the config.json of the developer
+const spawnApp = ({
+  root,
+  command,
+  input = "examples",
+  config = "config.json",
+  args = [],
+}) =>
   spawn(
     process.execPath,
     [
@@ -93,6 +105,7 @@ const spawnApp = ({ root, command, input = "examples", args = [] }) =>
       ...["--input", `${root}/${input}`],
       ...["--command", command],
       ...["--logs", `${root}/logs`],
+      ...["--config", `${root}/${config}`],
       ...args,
     ],
     {
@@ -372,5 +385,47 @@ describe("gc-test", () => {
       runApp,
       assertCode(1),
       assertOutput(/--timeout must be a number of minutes/)
+    ));
+
+  it("uses the profiles of the config file", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command: 'test "$AWS_PROFILE" = e2e-b',
+        configText: '{ "profiles": ["e2e-b"] }',
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ a: "passed", b: "passed" })
+    ));
+
+  it("prefers --profiles to the config file", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: 'test "$AWS_PROFILE" = e2e-a',
+        configText: '{ "profiles": ["e2e-b"] }',
+        args: ["--profiles", "e2e-a"],
+      },
+      runApp,
+      assertCode(0)
+    ));
+
+  it("fails when the config file does not exist", () =>
+    pipe(
+      { names: ["a"], command: "true", config: "missing.json" },
+      runApp,
+      assertCode(1),
+      assertOutput(/cannot read the config file .*missing\.json: ENOENT/)
+    ));
+
+  it("fails when the config file has no list of profiles", () =>
+    pipe(
+      { names: ["a"], command: "true", configText: '{ "profiles": "e2e-a" }' },
+      runApp,
+      assertCode(1),
+      assertOutput(
+        /config\.json: "profiles" must be a list of AWS profile names/
+      )
     ));
 });

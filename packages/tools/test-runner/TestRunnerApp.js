@@ -33,6 +33,7 @@ import {
   isWorking,
   listProfiles,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
+import { readConfigProfiles } from "./config.js";
 import { createDisplay } from "./display.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
@@ -77,7 +78,7 @@ const listTestProfiles = pipe(
   failWhen({
     condition: isEmpty,
     message: () =>
-      `no AWS profile starts with ${TEST_PROFILES}, use --profiles to choose them`,
+      `no AWS profile starts with ${TEST_PROFILES}, choose them with --profiles or in config.json`,
   })
 );
 
@@ -99,7 +100,8 @@ const onePerAccount = pipe(
 );
 
 const selectProfiles = pipe(
-  switchCase(get("profiles"), get("profiles"), listTestProfiles),
+  switchCase(get("profiles"), get("profiles"), readConfigProfiles),
+  unless(Boolean, listTestProfiles),
   checkWithSpinner,
   tap.if(not(every(isWorking)), displayTable),
   filter(isWorking),
@@ -181,7 +183,12 @@ const program = {
     },
     {
       flags: "-p, --profiles <string...>",
-      description: `the AWS profiles, one example at a time runs in each (default: the ones starting with ${TEST_PROFILES})`,
+      description: `the AWS profiles, one example at a time runs in each (default: the ones of the config file, or the ones starting with ${TEST_PROFILES})`,
+    },
+    {
+      flags: "--config <file>",
+      description:
+        'a JSON file with { "profiles": ["my-profile"] } (default: config.json next to TestRunnerApp.js)',
     },
     {
       flags: "--expensive",

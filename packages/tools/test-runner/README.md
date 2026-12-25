@@ -17,18 +17,27 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 
 ## Options
 
-| Option                       | Description                                             | Default                            |
-| ---------------------------- | ------------------------------------------------------- | ---------------------------------- |
-| `-i, --input <directory>`    | the directory of the examples, or of one example        | the current directory              |
-| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                          |
-| `-p, --profiles <string...>` | the AWS profiles                                        | the ones which start with `e2e-`   |
-| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                    |
-| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                |
-| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js` |
+| Option                       | Description                                             | Default                                   |
+| ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
+| `-i, --input <directory>`    | the directory of the examples, or of one example        | the current directory                     |
+| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                 |
+| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file               |
+| `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js` |
+| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                           |
+| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                       |
+| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`        |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
 
 ## Profiles
+
+Store your profiles in `config.json`, next to `TestRunnerApp.js`. This file is not in git:
+
+```json
+{ "profiles": ["e2e-alpha", "e2e-bravo"] }
+```
+
+`--profiles` takes precedence over this file. Without either, the profiles which start with `e2e-` are used.
 
 The profiles are checked first, the ones which don't work are not used. When two profiles have the same account, only the first one is used.
 

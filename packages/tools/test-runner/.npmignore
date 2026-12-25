@@ -8,3 +8,4 @@ coverage
 .github
 **/test/*
 logs/
+config.json
