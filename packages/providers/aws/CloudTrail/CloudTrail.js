@@ -76,6 +76,7 @@ export const CloudTrail = ({ compare }) => ({
   inferName: () => pipe(get("Name")),
   findName: () => get("Name"),
   findId: () => pipe(get("TrailARN")),
+  propertiesDefault: { RecursiveLogging: true },
   omitProperties: [
     "S3BucketName",
     "SnsTopicARN",
