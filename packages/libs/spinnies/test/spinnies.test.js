@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import {
   all,
   append,
+  applyTo,
   assign,
   callProp,
   forEach,
@@ -44,6 +45,8 @@ const createTerminal = ({ colorDepth = 1, isTTY = true, columns = 20, rows }) =>
     getColorDepth: { value: () => colorDepth },
   });
 
+const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
+
 const runStep =
   ({ stream, tick, spinnies }) =>
   ({ run, expected }) => {
@@ -68,6 +71,64 @@ const testCases = forEach(({ name, ...options }) =>
     runSteps({ ...options, tick: (ms) => mock.timers.tick(ms) })
   )
 );
+
+const startSpinners = ({ spinnies }) =>
+  pipe(
+    [
+      () => spinnies.add({ name: "waiting", text: "waiting" }),
+      () => spinnies.add({ name: "a", text: "A 0/1" }),
+      () => spinnies.update({ name: "a", text: "A 0/1" }),
+      () => spinnies.add({ name: "done", text: "done" }),
+      () => spinnies.succeed({ name: "done" }),
+    ],
+    forEach(applyTo())
+  );
+
+const assertElapsed = ({ mock, seconds, expected }) =>
+  pipe(
+    { columns: 40 },
+    createTerminal,
+    all({
+      stream: identity,
+      spinnies: pipe(objOf("stream"), createSpinnies),
+      now: () => mock.method(Date, "now", () => 0).mock,
+    }),
+    tap(() => mock.timers.enable({ apis: ["setInterval"] })),
+    tap(startSpinners),
+    tap(({ now }) => now.mockImplementation(() => seconds * 1000)),
+    // The time does not start again with another update.
+    tap(({ spinnies }) => spinnies.update({ name: "a", text: "A 1/2" })),
+    tap(() => mock.timers.tick(300)),
+    tap(
+      pipe(
+        get("stream"),
+        callProp("read"),
+        assertEqual(`${HIDE}${frame("⠋ waiting", `⠋ ${expected}`, "✓ done")}`)
+      )
+    ),
+    tap(({ spinnies }) => spinnies.stopAll()),
+    ({ stream }) =>
+      assert.equal(stream.read(), last("waiting", "A 1/2", "✓ done"))
+  );
+
+describe("elapsed time", () => {
+  before(() => {
+    delete process.env.CI;
+  });
+
+  pipe(
+    [
+      { seconds: 29, expected: "A 1/2" },
+      { seconds: 30, expected: "A 1/2 (30s)" },
+      { seconds: 100, expected: "A 1/2 (1m 40s)" },
+      { seconds: 3900, expected: "A 1/2 (1h 5m)" },
+    ],
+    forEach(({ seconds, expected }) =>
+      it(`${seconds} seconds: ${expected}`, ({ mock }) =>
+        assertElapsed({ mock, seconds, expected }))
+    )
+  );
+});
 
 const listenerCounts = () =>
   pipe(
@@ -378,8 +439,6 @@ const readFrame = pipe(
   String,
   callProp("replace", /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, "*")
 );
-
-const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
 
 const press =
   ({ input, stream }) =>

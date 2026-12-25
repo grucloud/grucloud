@@ -19,6 +19,7 @@ import {
   unless,
   when,
 } from "riocuru";
+import { appendElapsed } from "./elapsed.js";
 import { listenKeys } from "./keyboard.js";
 import {
   HIDE_CURSOR,
@@ -54,10 +55,12 @@ const write =
   (text) =>
     stream.write(text);
 
+const animatedSpinners = pipe(allSpinners, map(appendElapsed));
+
 const drawFrame = (state) =>
   pipe(
     state,
-    allSpinners,
+    animatedSpinners,
     renderFrame({
       stream: state.stream,
       frame: state.frames.next().value,
@@ -67,7 +70,8 @@ const drawFrame = (state) =>
     write(state)
   );
 
-const measureSpinners = (state) => pipe(state, allSpinners, measure(state));
+const measureSpinners = (state) =>
+  pipe(state, animatedSpinners, measure(state));
 
 // The first key goes to the first or the last page.
 const MOVES = {
@@ -175,6 +179,8 @@ const update =
   ({ name, ...changes }) => {
     assert(state.spinners.has(name), `no spinner with name ${name}`);
     state.spinners.set(name, {
+      // Since the first update, when the spinner is no longer waiting
+      startedAt: Date.now(),
       ...state.spinners.get(name),
       ...changes,
       status,
