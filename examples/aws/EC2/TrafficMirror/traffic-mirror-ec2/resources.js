@@ -12,10 +12,6 @@ export const createResources = () => [
           "Amazon Linux 2023 AMI 2023.12.20261219.0 x86_64 HVM kernel-6.1",
       },
       InstanceType: "c4.large",
-      MetadataOptions: {
-        HttpPutResponseHopLimit: 2,
-        HttpTokens: "required",
-      },
       NetworkInterfaces: [
         {
           DeviceIndex: 0,
@@ -220,7 +216,6 @@ export const createResources = () => [
     group: "EC2",
     name: "my-session",
     properties: ({}) => ({
-      OwnerId: "840541460064",
       SessionNumber: 8,
       VirtualNetworkId: 14524656,
     }),
