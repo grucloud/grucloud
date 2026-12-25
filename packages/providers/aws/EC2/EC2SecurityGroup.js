@@ -417,20 +417,20 @@ export const EC2SecurityGroup = ({ compare }) => ({
           }),
           (name) => `
                 filterLives: ({ resources }) =>
-                  pipe([
+                  pipe(
                     () => resources,
                     find(
-                      pipe([
+                      pipe(
                         get("live.Tags"),
                         find(
-                          and([
+                          and(
                             eq(get("Key"), "aws:eks:cluster-name"),
-                            eq(get("Value"), "${name}"),
-                          ])
-                        ),
-                      ])
-                    ),
-                  ])(),`
+                            eq(get("Value"), "${name}")
+                          )
+                        )
+                      )
+                    )
+                  )(),`
         )()
       )
     )(),
