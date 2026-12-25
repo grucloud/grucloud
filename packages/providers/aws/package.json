@@ -11,7 +11,7 @@
   "scripts": {
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-isolation=none --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
-    "test:offline": "node --test --test-force-exit test/AwsOffline.test.js",
+    "test:offline": "node --test --test-force-exit test/AwsOffline.test.js EC2/test/EC2Subnet.test.js EC2/test/EC2VpcIpv4CidrBlockAssociation.test.js",
     "test-p": "node --env-file-if-exists=../../../secrets/default.env --test --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
     "test-examples": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1200000 '../../../examples/aws/**/iac.test.js'",
     "test-a": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1200000 '../../../examples/aws/A*/**/iac.test.js'",

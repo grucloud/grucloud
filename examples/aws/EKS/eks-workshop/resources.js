@@ -220,9 +220,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "Subnet",
     group: "EC2",
-    name: ({ config }) => `eks-workshop-private-${config.region}a`,
+    name: ({ config }) => `eks-workshop-private-${config.region}a-100.64.10.0`,
     properties: ({ config }) => ({
       AvailabilityZone: `${config.region}a`,
+      CidrBlock: "100.64.10.0/24",
       Tags: [
         {
           Key: "karpenter.sh/discovery",
@@ -237,11 +238,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
           Value: "1",
         },
       ],
-      NewBits: 8,
-      NetworkNumber: 10,
     }),
     dependencies: ({}) => ({
       vpc: "eks-workshop",
+      vpcIpv4CidrBlockAssociation: "100.64.0.0/16",
     }),
   },
   {
@@ -274,9 +274,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "Subnet",
     group: "EC2",
-    name: ({ config }) => `eks-workshop-private-${config.region}b`,
+    name: ({ config }) => `eks-workshop-private-${config.region}b-100.64.11.0`,
     properties: ({ config }) => ({
       AvailabilityZone: `${config.region}b`,
+      CidrBlock: "100.64.11.0/24",
       Tags: [
         {
           Key: "karpenter.sh/discovery",
@@ -291,11 +292,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
           Value: "1",
         },
       ],
-      NewBits: 8,
-      NetworkNumber: 11,
     }),
     dependencies: ({}) => ({
       vpc: "eks-workshop",
+      vpcIpv4CidrBlockAssociation: "100.64.0.0/16",
     }),
   },
   {
@@ -328,9 +328,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "Subnet",
     group: "EC2",
-    name: ({ config }) => `eks-workshop-private-${config.region}c`,
+    name: ({ config }) => `eks-workshop-private-${config.region}c-100.64.12.0`,
     properties: ({ config }) => ({
       AvailabilityZone: `${config.region}c`,
+      CidrBlock: "100.64.12.0/24",
       Tags: [
         {
           Key: "karpenter.sh/discovery",
@@ -345,11 +346,10 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
           Value: "1",
         },
       ],
-      NewBits: 8,
-      NetworkNumber: 12,
     }),
     dependencies: ({}) => ({
       vpc: "eks-workshop",
+      vpcIpv4CidrBlockAssociation: "100.64.0.0/16",
     }),
   },
   {
@@ -453,7 +453,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     group: "EC2",
     dependencies: ({ config }) => ({
       routeTable: "eks-workshop::eks-workshop-private",
-      subnet: `eks-workshop::eks-workshop-private-${config.region}a`,
+      subnet: `eks-workshop::eks-workshop-private-${config.region}a-100.64.10.0`,
     }),
   },
   {
@@ -469,7 +469,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     group: "EC2",
     dependencies: ({ config }) => ({
       routeTable: "eks-workshop::eks-workshop-private",
-      subnet: `eks-workshop::eks-workshop-private-${config.region}b`,
+      subnet: `eks-workshop::eks-workshop-private-${config.region}b-100.64.11.0`,
     }),
   },
   {
@@ -485,7 +485,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     group: "EC2",
     dependencies: ({ config }) => ({
       routeTable: "eks-workshop::eks-workshop-private",
-      subnet: `eks-workshop::eks-workshop-private-${config.region}c`,
+      subnet: `eks-workshop::eks-workshop-private-${config.region}c-100.64.12.0`,
     }),
   },
   {

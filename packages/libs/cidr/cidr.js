@@ -64,6 +64,16 @@ const parseBoth = all({
   subnet: pipe(get("subnetCidr"), parseV4),
 });
 
+// Whether a subnet is inside this range: a VPC may have several ones
+export const cidrContains = pipe(
+  parseBoth,
+  and(
+    gte(get("subnet.prefixLength"), get("vpc.prefixLength")),
+    gte(get("subnet.start"), get("vpc.start")),
+    lt(get("subnet.start"), ({ vpc }) => vpc.start + sizeOf(vpc.prefixLength))
+  )
+);
+
 // How many bits a subnet adds to the prefix of its VPC
 export const cidrsToNewBits = pipe(
   parseBoth,

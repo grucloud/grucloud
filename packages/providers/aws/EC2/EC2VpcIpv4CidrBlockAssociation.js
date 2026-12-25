@@ -8,11 +8,13 @@ import {
   first,
   flatMap,
   get,
+  isEmpty,
   map,
   not,
   pick,
   pipe,
   tap,
+  when,
 } from "riocuru";
 import assert from "node:assert";
 
@@ -33,6 +35,8 @@ const pickId = pipe(
   })
 );
 
+const isDisassociated = eq(get("CidrBlockState.State"), "disassociated");
+
 const decorate = ({ endpoint, lives, config, live }) =>
   pipe(
     tap((params) => {
@@ -41,7 +45,14 @@ const decorate = ({ endpoint, lives, config, live }) =>
       assert(live.CidrBlock);
     }),
     get("CidrBlockAssociationSet"),
-    find(eq(get("CidrBlock"), live.CidrBlock))
+    filter(eq(get("CidrBlock"), live.CidrBlock)),
+    // A range which was removed and added again is there twice
+    (associations) =>
+      pipe(
+        associations,
+        find(not(isDisassociated)),
+        when(isEmpty, () => first(associations))
+      )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
@@ -101,10 +112,7 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
               }),
               () => CidrBlockAssociationSet,
               filter(
-                and(
-                  not(eq(get("CidrBlock"), CidrBlock)),
-                  not(eq(get("CidrBlockState.State"), "disassociated"))
-                )
+                and(not(eq(get("CidrBlock"), CidrBlock)), not(isDisassociated))
               ),
               map(pipe(defaultsDeep({ VpcId })))
             )()
@@ -114,12 +122,13 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
   create: {
     method: "associateVpcCidrBlock",
     pickCreated: ({ payload }) => pipe(() => payload),
-    // isInstanceUp: pipe([eq(get("State"), "available")]),
+    // The subnets of this range cannot be created before
+    isInstanceUp: eq(get("CidrBlockState.State"), "associated"),
   },
   destroy: {
     method: "disassociateVpcCidrBlock",
     pickId,
-    isInstanceDown: pipe(eq(get("CidrBlockState.State"), "disassociated")),
+    isInstanceDown: isDisassociated,
     shouldRetryOnExceptionCodes: ["InvalidCidrBlock.InUse"],
   },
   getByName:
@@ -133,7 +142,7 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
         get("Vpcs"),
         first,
         get("CidrBlockAssociationSet"),
-        filterOut(eq(get("CidrBlockState.State"), "disassociated")),
+        filterOut(isDisassociated),
         find(eq(get("CidrBlock"), name))
       )(),
   configDefault: ({

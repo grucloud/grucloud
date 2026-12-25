@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { forEach, pipe } from "riocuru";
 import {
+  cidrContains,
   cidrSubnetV4,
   cidrSubnetV6,
   cidrToSubnetPrefixV6,
@@ -63,6 +64,27 @@ describe("IPv4 subnets", () => {
       "10.0.1.0/24"
     );
   });
+});
+
+const contained = [
+  ["10.42.0.0/16", "10.42.0.0/24", true],
+  ["10.42.0.0/16", "10.42.255.0/24", true],
+  ["10.42.0.0/16", "10.42.0.0/16", true],
+  ["10.42.0.0/16", "10.0.0.0/8", false],
+  ["10.42.0.0/16", "10.41.255.0/24", false],
+  ["10.42.0.0/16", "10.43.0.0/24", false],
+  ["10.42.0.0/16", "100.64.10.0/24", false],
+];
+
+describe("IPv4 ranges", () => {
+  pipe(
+    contained,
+    forEach(([vpcCidr, subnetCidr, expected]) =>
+      it(`${subnetCidr} in ${vpcCidr}: ${expected}`, () => {
+        assert.equal(cidrContains({ vpcCidr, subnetCidr }), expected);
+      })
+    )
+  );
 });
 
 const wrongSubnets = [

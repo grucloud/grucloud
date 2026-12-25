@@ -1,964 +1,1024 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2167.81" height="3516.98" viewBox="-40 -72 2167.81 3516.98" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="2167.81" height="3516.98" fill="#fafafa" stroke="#fafafa"></rect>
-<text x="929.59" y="-40" font-size="22" font-weight="bold" fill="#383838">Project eks-workshop</text>
-<text x="985.22" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
-<g class="frame"><rect x="-24" y="0" width="2135.81" height="3428.98" fill="#f5f5f5" stroke="#f5f5f5"></rect>
-<text x="-12" y="3416.98" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
-<g class="frame"><rect x="-16" y="8" width="2119.81" height="3380.98" fill="#eeeeee" stroke="#eeeeee"></rect>
-<text x="-4" y="3376.98" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="2141.97" height="4014.96" viewBox="-40 -72 2141.97 4014.96" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="2141.97" height="4014.96" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="916.67" y="-40" font-size="22" font-weight="bold" fill="#383838">Project eks-workshop</text>
+<text x="972.3" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="2109.97" height="3926.96" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="3914.96" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="2093.97" height="3878.96" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="3874.96" font-size="20" font-weight="bold" fill="#707070"></text></g>
 <g class="arrow"><title>Target::target::NTHInstanceStateChangeRule-eks-workshop::terraform-20230225035219204600000035 -&gt; Rule::NTHInstanceStateChangeRule-eks-workshop</title>
-<path d="M296.57,450.75L298.78,450.75C342.86,450.75 342.86,413.75 386.94,413.75L396.76,413.75" fill="none" stroke="#707070"></path>
-<polygon points="406.76,413.75 396.76,410.25 396.76,417.25" fill="#707070"></polygon></g>
+<path d="M296.57,126L298.78,126C340.03,126 340.03,90.13 381.28,90.13L391.11,90.13" fill="none" stroke="#707070"></path>
+<polygon points="401.11,90.13 391.11,86.63 391.11,93.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHInstanceStateChangeRule-eks-workshop::terraform-20230225035219204600000035 -&gt; Queue::aws_node_termination_handler2023022503515098070000002b</title>
-<path d="M296.57,450.75L298.78,450.75C342.86,450.75 342.86,561.75 386.94,561.75L400.74,561.75" fill="none" stroke="#707070"></path>
-<polygon points="410.74,561.75 400.74,558.25 400.74,565.25" fill="#707070"></polygon></g>
+<path d="M296.57,126L298.78,126C340.03,126 340.03,238.13 381.28,238.13L395.08,238.13" fill="none" stroke="#707070"></path>
+<polygon points="405.08,238.13 395.08,234.63 395.08,241.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHRebalanceRule-eks-workshop::terraform-20230225035218011600000032 -&gt; Rule::NTHRebalanceRule-eks-workshop</title>
-<path d="M294.76,524.75L298.78,524.75C342.86,524.75 342.86,487.75 386.94,487.75L413.67,487.75" fill="none" stroke="#707070"></path>
-<polygon points="423.67,487.75 413.67,484.25 413.67,491.25" fill="#707070"></polygon></g>
+<path d="M294.76,200L298.78,200C340.03,200 340.03,164.13 381.28,164.13L408.02,164.13" fill="none" stroke="#707070"></path>
+<polygon points="418.02,164.13 408.02,160.63 408.02,167.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHRebalanceRule-eks-workshop::terraform-20230225035218011600000032 -&gt; Queue::aws_node_termination_handler2023022503515098070000002b</title>
-<path d="M294.76,524.75L298.78,524.75C342.86,524.75 342.86,561.75 386.94,561.75L400.74,561.75" fill="none" stroke="#707070"></path>
-<polygon points="410.74,561.75 400.74,558.25 400.74,565.25" fill="#707070"></polygon></g>
+<path d="M294.76,200L298.78,200C340.03,200 340.03,238.13 381.28,238.13L395.08,238.13" fill="none" stroke="#707070"></path>
+<polygon points="405.08,238.13 395.08,234.63 395.08,241.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHScheduledChangeRule-eks-workshop::terraform-20230225035218658700000033 -&gt; Rule::NTHScheduledChangeRule-eks-workshop</title>
-<path d="M298.78,598.75L298.78,598.75C342.86,598.75 342.86,635.75 386.94,635.75L392.77,635.75" fill="none" stroke="#707070"></path>
-<polygon points="402.77,635.75 392.77,632.25 392.77,639.25" fill="#707070"></polygon></g>
+<path d="M298.78,274L298.78,274C340.03,274 340.03,312.13 381.28,312.13L387.12,312.13" fill="none" stroke="#707070"></path>
+<polygon points="397.12,312.13 387.12,308.63 387.12,315.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHScheduledChangeRule-eks-workshop::terraform-20230225035218658700000033 -&gt; Queue::aws_node_termination_handler2023022503515098070000002b</title>
-<path d="M298.78,598.75L298.78,598.75C342.86,598.75 342.86,561.75 386.94,561.75L400.74,561.75" fill="none" stroke="#707070"></path>
-<polygon points="410.74,561.75 400.74,558.25 400.74,565.25" fill="#707070"></polygon></g>
+<path d="M298.78,274L298.78,274C340.03,274 340.03,238.13 381.28,238.13L395.08,238.13" fill="none" stroke="#707070"></path>
+<polygon points="405.08,238.13 395.08,234.63 395.08,241.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHSpotTermRule-eks-workshop::terraform-20230225035218897800000034 -&gt; Rule::NTHSpotTermRule-eks-workshop</title>
-<path d="M295.64,672.75L298.78,672.75C342.86,672.75 342.86,709.75 386.94,709.75L416.79,709.75" fill="none" stroke="#707070"></path>
-<polygon points="426.79,709.75 416.79,706.25 416.79,713.25" fill="#707070"></polygon></g>
+<path d="M295.64,348L298.78,348C340.03,348 340.03,386.13 381.28,386.13L411.14,386.13" fill="none" stroke="#707070"></path>
+<polygon points="421.14,386.13 411.14,382.63 411.14,389.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>Target::target::NTHSpotTermRule-eks-workshop::terraform-20230225035218897800000034 -&gt; Queue::aws_node_termination_handler2023022503515098070000002b</title>
-<path d="M295.64,672.75L298.78,672.75C342.86,672.75 342.86,561.75 386.94,561.75L400.74,561.75" fill="none" stroke="#707070"></path>
-<polygon points="410.74,561.75 400.74,558.25 400.74,565.25" fill="#707070"></polygon></g>
+<path d="M295.64,348L298.78,348C340.03,348 340.03,238.13 381.28,238.13L395.08,238.13" fill="none" stroke="#707070"></path>
+<polygon points="405.08,238.13 395.08,234.63 395.08,241.63" fill="#707070"></polygon></g>
 <g class="arrow"><title>LogGroup::/eks-workshop/worker-fluentbit-logs-4jWKlf -&gt; Key::14587e27-94b3-454e-9a33-71c854d7a087</title>
-<path d="M280.98,820.75L298.78,820.75L386.94,820.75L395.38,820.75" fill="none" stroke="#707070"></path>
-<polygon points="405.38,820.75 395.38,817.25 395.38,824.25" fill="#707070"></polygon></g>
+<path d="M280.98,496L298.78,496C340.03,496 340.03,486.85 381.28,486.85L389.73,486.85" fill="none" stroke="#707070"></path>
+<polygon points="399.73,486.85 389.73,483.35 389.73,490.35" fill="#707070"></polygon></g>
 <g class="arrow"><title>InternetGatewayAttachment::ig-attach::eks-workshop::eks-workshop -&gt; Vpc::eks-workshop</title>
-<path d="M1623.58,420.98L1631.65,420.98C1706.65,420.98 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1167.99,114.14L1182.69,114.14C1247.05,114.14 1247.05,379.46 1311.41,379.46L1605.81,379.46C1680.81,379.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>InternetGatewayAttachment::ig-attach::eks-workshop::eks-workshop -&gt; InternetGateway::eks-workshop</title>
-<path d="M1623.58,420.98L1631.65,420.98C1706.65,420.98 1706.65,226.26 1781.65,226.26L1834.6,226.26" fill="none" stroke="#707070"></path>
-<polygon points="1844.6,226.26 1834.6,222.76 1834.6,229.76" fill="#707070"></polygon></g>
+<path d="M1167.99,114.14L1182.69,114.14C1242.05,114.14 1242.05,417.46 1301.41,417.46L1353.48,417.46" fill="none" stroke="#707070"></path>
+<polygon points="1363.48,417.46 1353.48,413.96 1353.48,420.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>NatGateway::eks-workshop-us-east-1a -&gt; Subnet::eks-workshop::eks-workshop-public-us-east-1a</title>
-<path d="M1136.31,126L1188.34,126C1257.8,126 1257.8,494.98 1327.25,494.98L1333.08,494.98" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,494.98 1333.08,491.48 1333.08,498.48" fill="#707070"></polygon></g>
+<path d="M1130.66,484.14L1182.69,484.14C1242.05,484.14 1242.05,639.46 1301.41,639.46L1307.24,639.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,639.46 1307.24,635.96 1307.24,642.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>NatGateway::eks-workshop-us-east-1a -&gt; ElasticIpAddress::eks-workshop-us-east-1a</title>
-<path d="M1136.31,126L1188.34,126C1257.8,126 1257.8,166.91 1327.25,166.91L1372.65,166.91" fill="none" stroke="#707070"></path>
-<polygon points="1382.65,166.91 1372.65,163.41 1372.65,170.41" fill="#707070"></polygon></g>
+<path d="M1130.66,484.14L1182.69,484.14C1242.05,484.14 1242.05,787.46 1301.41,787.46L1346.81,787.46" fill="none" stroke="#707070"></path>
+<polygon points="1356.81,787.46 1346.81,783.96 1346.81,790.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1a -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,2009.92L1631.65,2009.92C1706.65,2009.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1600.42,2337.84L1605.81,2337.84C1680.81,2337.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0 -&gt; Vpc::eks-workshop</title>
+<path d="M1170.67,558.14L1182.69,558.14C1247.05,558.14 1247.05,825.46 1311.41,825.46L1605.81,825.46C1680.81,825.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0 -&gt; VpcIpv4CidrBlockAssociation::100.64.0.0/16</title>
+<path d="M1170.67,558.14L1182.69,558.14C1242.05,558.14 1242.05,873.46 1301.41,873.46L1301.91,873.46" fill="none" stroke="#707070"></path>
+<polygon points="1311.91,873.46 1301.91,869.96 1301.91,876.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1b -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,1861.92L1631.65,1861.92C1706.65,1861.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1600.42,2189.84L1605.81,2189.84C1680.81,2189.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0 -&gt; Vpc::eks-workshop</title>
+<path d="M1170.67,632.14L1182.69,632.14C1247.05,632.14 1247.05,835.46 1311.41,835.46L1605.81,835.46C1680.81,835.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0 -&gt; VpcIpv4CidrBlockAssociation::100.64.0.0/16</title>
+<path d="M1170.67,632.14L1182.69,632.14C1242.05,632.14 1242.05,873.46 1301.41,873.46L1301.91,873.46" fill="none" stroke="#707070"></path>
+<polygon points="1311.91,873.46 1301.91,869.96 1301.91,876.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1c -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,1935.92L1631.65,1935.92C1706.65,1935.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1600.42,2263.84L1605.81,2263.84C1680.81,2263.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0 -&gt; Vpc::eks-workshop</title>
+<path d="M1170.67,782.14L1182.69,782.14C1247.05,782.14 1247.05,977.18 1311.41,977.18L1605.81,977.18C1680.81,977.18 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0 -&gt; VpcIpv4CidrBlockAssociation::100.64.0.0/16</title>
+<path d="M1170.67,782.14L1182.69,782.14C1242.05,782.14 1242.05,873.46 1301.41,873.46L1301.91,873.46" fill="none" stroke="#707070"></path>
+<polygon points="1311.91,873.46 1301.91,869.96 1301.91,876.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1a -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,494.98L1631.65,494.98C1706.65,494.98 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,639.46L1605.81,639.46C1680.81,639.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1b -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,1414.04L1631.65,1414.04C1706.65,1414.04 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,491.46L1605.81,491.46C1680.81,491.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1c -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,1488.04L1631.65,1488.04C1706.65,1488.04 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,713.46L1605.81,713.46C1680.81,713.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTable::eks-workshop::eks-workshop-private -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,2083.92L1631.65,2083.92C1706.65,2083.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1170.67,708.14L1182.69,708.14C1247.05,708.14 1247.05,967.18 1311.41,967.18L1605.81,967.18C1680.81,967.18 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTable::eks-workshop::eks-workshop-public -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,945.42L1631.65,945.42C1706.65,945.42 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,565.46L1605.81,565.46C1680.81,565.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
-<path d="M1171.87,2344L1188.34,2344C1257.8,2344 1257.8,2083.92 1327.25,2083.92L1332.64,2083.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2083.92 1332.64,2080.42 1332.64,2087.42" fill="#707070"></polygon></g>
+<path d="M690.52,1831.03L715.03,1831.03C790.03,1831.03 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M1171.87,2344L1188.34,2344C1257.8,2344 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M690.52,1831.03L715.03,1831.03C795.03,1831.03 795.03,2362.14 875.03,2362.14L1182.69,2362.14C1242.05,2362.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0 -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
+<path d="M690.52,634.85L715.03,634.85C790.03,634.85 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0</title>
+<path d="M690.52,634.85L715.03,634.85C790.03,634.85 790.03,558.14 865.03,558.14L877.05,558.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,558.14 877.05,554.64 877.05,561.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
-<path d="M1171.87,2196L1188.34,2196C1257.8,2196 1257.8,2083.92 1327.25,2083.92L1332.64,2083.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2083.92 1332.64,2080.42 1332.64,2087.42" fill="#707070"></polygon></g>
+<path d="M690.52,1683.03L715.03,1683.03C790.03,1683.03 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M1171.87,2196L1188.34,2196C1257.8,2196 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M690.52,1683.03L715.03,1683.03C795.03,1683.03 795.03,2226.14 875.03,2226.14L1182.69,2226.14C1242.05,2226.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0 -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
+<path d="M690.52,708.85L715.03,708.85C790.03,708.85 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0</title>
+<path d="M690.52,708.85L715.03,708.85C790.03,708.85 790.03,632.14 865.03,632.14L877.05,632.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,632.14 877.05,628.64 877.05,635.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
-<path d="M1171.87,2270L1188.34,2270C1257.8,2270 1257.8,2083.92 1327.25,2083.92L1332.64,2083.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2083.92 1332.64,2080.42 1332.64,2087.42" fill="#707070"></polygon></g>
+<path d="M690.52,1757.03L715.03,1757.03C790.03,1757.03 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M1171.87,2270L1188.34,2270C1257.8,2270 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M690.52,1757.03L715.03,1757.03C795.03,1757.03 795.03,2256.14 875.03,2256.14L1182.69,2256.14C1242.05,2256.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0 -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
+<path d="M690.52,1128.51L715.03,1128.51C790.03,1128.51 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0</title>
+<path d="M690.52,1128.51L715.03,1128.51C790.03,1128.51 790.03,782.14 865.03,782.14L877.05,782.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,782.14 877.05,778.64 877.05,785.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1a -&gt; RouteTable::eks-workshop::eks-workshop-public</title>
-<path d="M1171.87,276L1188.34,276C1257.8,276 1257.8,945.42 1327.25,945.42L1333.08,945.42" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,945.42 1333.08,941.92 1333.08,948.92" fill="#707070"></polygon></g>
+<path d="M1166.22,336.14L1182.69,336.14C1242.05,336.14 1242.05,565.46 1301.41,565.46L1307.24,565.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,565.46 1307.24,561.96 1307.24,568.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1a -&gt; Subnet::eks-workshop::eks-workshop-public-us-east-1a</title>
-<path d="M1171.87,276L1188.34,276C1257.8,276 1257.8,494.98 1327.25,494.98L1333.08,494.98" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,494.98 1333.08,491.48 1333.08,498.48" fill="#707070"></polygon></g>
+<path d="M1166.22,336.14L1182.69,336.14C1242.05,336.14 1242.05,639.46 1301.41,639.46L1307.24,639.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,639.46 1307.24,635.96 1307.24,642.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1b -&gt; RouteTable::eks-workshop::eks-workshop-public</title>
-<path d="M1171.87,1460L1188.34,1460C1257.8,1460 1257.8,945.42 1327.25,945.42L1333.08,945.42" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,945.42 1333.08,941.92 1333.08,948.92" fill="#707070"></polygon></g>
+<path d="M1166.22,262.14L1182.69,262.14C1242.05,262.14 1242.05,565.46 1301.41,565.46L1307.24,565.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,565.46 1307.24,561.96 1307.24,568.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1b -&gt; Subnet::eks-workshop::eks-workshop-public-us-east-1b</title>
-<path d="M1171.87,1460L1188.34,1460C1257.8,1460 1257.8,1414.04 1327.25,1414.04L1333.08,1414.04" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1414.04 1333.08,1410.54 1333.08,1417.54" fill="#707070"></polygon></g>
+<path d="M1166.22,262.14L1182.69,262.14C1242.05,262.14 1242.05,491.46 1301.41,491.46L1307.24,491.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,491.46 1307.24,487.96 1307.24,494.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1c -&gt; RouteTable::eks-workshop::eks-workshop-public</title>
-<path d="M1171.87,1534L1188.34,1534C1257.8,1534 1257.8,945.42 1327.25,945.42L1333.08,945.42" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,945.42 1333.08,941.92 1333.08,948.92" fill="#707070"></polygon></g>
+<path d="M1166.22,410.14L1182.69,410.14C1242.05,410.14 1242.05,565.46 1301.41,565.46L1307.24,565.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,565.46 1307.24,561.96 1307.24,568.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1c -&gt; Subnet::eks-workshop::eks-workshop-public-us-east-1c</title>
-<path d="M1171.87,1534L1188.34,1534C1257.8,1534 1257.8,1488.04 1327.25,1488.04L1333.08,1488.04" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1488.04 1333.08,1484.54 1333.08,1491.54" fill="#707070"></polygon></g>
+<path d="M1166.22,410.14L1182.69,410.14C1242.05,410.14 1242.05,713.46 1301.41,713.46L1307.24,713.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,713.46 1307.24,709.96 1307.24,716.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::eks-workshop::eks-workshop-private::nat-gateway::0.0.0.0/0 -&gt; NatGateway::eks-workshop-us-east-1a</title>
-<path d="M700.62,940L720.68,940C795.68,940 795.68,126 870.68,126L922.71,126" fill="none" stroke="#707070"></path>
-<polygon points="932.71,126 922.71,122.5 922.71,129.5" fill="#707070"></polygon></g>
+<path d="M694.96,560.85L715.03,560.85C790.03,560.85 790.03,484.14 865.03,484.14L917.06,484.14" fill="none" stroke="#707070"></path>
+<polygon points="927.06,484.14 917.06,480.64 917.06,487.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::eks-workshop::eks-workshop-private::nat-gateway::0.0.0.0/0 -&gt; RouteTable::eks-workshop::eks-workshop-private</title>
-<path d="M700.62,940L720.68,940C800.68,940 800.68,2382 880.68,2382L1188.34,2382C1257.8,2382 1257.8,2083.92 1327.25,2083.92L1332.64,2083.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2083.92 1332.64,2080.42 1332.64,2087.42" fill="#707070"></polygon></g>
+<path d="M694.96,560.85L715.03,560.85C790.03,560.85 790.03,708.14 865.03,708.14L877.05,708.14" fill="none" stroke="#707070"></path>
+<polygon points="887.05,708.14 877.05,704.64 877.05,711.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::eks-workshop::eks-workshop-public::igw::0.0.0.0/0 -&gt; InternetGateway::eks-workshop</title>
-<path d="M1175.88,52L1188.34,52C1262.8,52 1262.8,128.91 1337.25,128.91L1631.65,128.91C1706.65,128.91 1706.65,226.26 1781.65,226.26L1834.6,226.26" fill="none" stroke="#707070"></path>
-<polygon points="1844.6,226.26 1834.6,222.76 1834.6,229.76" fill="#707070"></polygon></g>
+<path d="M1170.23,188.14L1182.69,188.14C1242.05,188.14 1242.05,417.46 1301.41,417.46L1353.48,417.46" fill="none" stroke="#707070"></path>
+<polygon points="1363.48,417.46 1353.48,413.96 1353.48,420.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::eks-workshop::eks-workshop-public::igw::0.0.0.0/0 -&gt; RouteTable::eks-workshop::eks-workshop-public</title>
-<path d="M1175.88,52L1188.34,52C1257.8,52 1257.8,945.42 1327.25,945.42L1333.08,945.42" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,945.42 1333.08,941.92 1333.08,948.92" fill="#707070"></polygon></g>
+<path d="M1170.23,188.14L1182.69,188.14C1242.05,188.14 1242.05,565.46 1301.41,565.46L1307.24,565.46" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,565.46 1307.24,561.96 1307.24,568.96" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::aws-cloud9-eks-workshop-3366c0da99f74f078c0500a5243a5c10-InstanceSecurityGroup-1BN9AXHL4TAHH -&gt; Vpc::eks-workshop</title>
-<path d="M1625.38,2231.92L1631.65,2231.92C1706.65,2231.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.54,1089.18L1605.81,1089.18C1680.81,1089.18 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399 -&gt; Vpc::eks-workshop</title>
-<path d="M693.95,1014L720.68,1014C800.68,1014 800.68,164 880.68,164L1188.34,164C1262.8,164 1262.8,606.98 1337.25,606.98L1631.65,606.98C1706.65,606.98 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M688.3,1054.51L715.03,1054.51C795.03,1054.51 795.03,670.14 875.03,670.14L1182.69,670.14C1247.05,670.14 1247.05,911.46 1311.41,911.46L1605.81,911.46C1680.81,911.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399 -&gt; Cluster::eks-workshop</title>
-<path d="M693.95,1014L720.68,1014C795.68,1014 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M688.3,1054.51L715.03,1054.51C790.03,1054.51 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-workshop-catalog -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,2157.92L1631.65,2157.92C1706.65,2157.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,2633.84L1605.81,2633.84C1680.81,2633.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004 -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,1787.92L1631.65,1787.92C1706.65,1787.92 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,2559.84L1605.81,2559.84C1680.81,2559.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006 -&gt; Vpc::eks-workshop</title>
-<path d="M1625.82,1216.76L1631.65,1216.76C1706.65,1216.76 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1599.98,1865.16L1605.81,1865.16C1680.81,1865.16 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-workshop-efs -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,2598.38L1631.65,2598.38C1706.65,2598.38 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1600.42,2707.84L1605.81,2707.84C1680.81,2707.84 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005 -&gt; Vpc::eks-workshop</title>
-<path d="M1626.26,860.42L1631.65,860.42C1706.65,860.42 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1600.42,1540.37L1605.81,1540.37C1680.81,1540.37 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::aws-cloud9-eks-workshop-3366c0da99f74f078c0500a5243a5c10-InstanceSecurityGroup-1BN9AXHL4TAHH-rule-ingress-tcp-22 -&gt; SecurityGroup::sg::eks-workshop::aws-cloud9-eks-workshop-3366c0da99f74f078c0500a5243a5c10-InstanceSecurityGroup-1BN9AXHL4TAHH</title>
-<path d="M1175.44,2568L1188.34,2568C1257.8,2568 1257.8,2231.92 1327.25,2231.92L1333.52,2231.92" fill="none" stroke="#707070"></path>
-<polygon points="1343.52,2231.92 1333.52,2228.42 1333.52,2235.42" fill="#707070"></polygon></g>
+<path d="M1169.79,930.14L1182.69,930.14C1242.05,930.14 1242.05,1089.18 1301.41,1089.18L1307.68,1089.18" fill="none" stroke="#707070"></path>
+<polygon points="1317.68,1089.18 1307.68,1085.68 1307.68,1092.68" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399-rule-ingress-tcp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399</title>
-<path d="M284.54,977L298.78,977C342.86,977 342.86,1014 386.94,1014L413.66,1014" fill="none" stroke="#707070"></path>
-<polygon points="423.66,1014 413.66,1010.5 413.66,1017.5" fill="#707070"></polygon></g>
+<path d="M284.54,1017.51L298.78,1017.51C340.03,1017.51 340.03,1054.51 381.28,1054.51L408.01,1054.51" fill="none" stroke="#707070"></path>
+<polygon points="418.01,1054.51 408.01,1051.01 408.01,1058.01" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399-rule-ingress-udp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399</title>
-<path d="M284.54,1051L298.78,1051C342.86,1051 342.86,1014 386.94,1014L413.66,1014" fill="none" stroke="#707070"></path>
-<polygon points="423.66,1014 413.66,1010.5 413.66,1017.5" fill="#707070"></polygon></g>
+<path d="M284.54,1091.51L298.78,1091.51C340.03,1091.51 340.03,1054.51 381.28,1054.51L408.01,1054.51" fill="none" stroke="#707070"></path>
+<polygon points="418.01,1054.51 408.01,1051.01 408.01,1058.01" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004</title>
-<path d="M1175.88,2122L1188.34,2122C1257.8,2122 1257.8,1787.92 1327.25,1787.92L1333.08,1787.92" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1787.92 1333.08,1784.42 1333.08,1791.42" fill="#707070"></polygon></g>
+<path d="M1170.23,2740.14L1182.69,2740.14C1242.05,2740.14 1242.05,2559.84 1301.41,2559.84L1307.24,2559.84" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,2559.84 1307.24,2556.34 1307.24,2563.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-catalog</title>
-<path d="M1175.88,2122L1188.34,2122C1257.8,2122 1257.8,2157.92 1327.25,2157.92L1333.08,2157.92" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,2157.92 1333.08,2154.42 1333.08,2161.42" fill="#707070"></polygon></g>
+<path d="M1170.23,2740.14L1182.69,2740.14C1242.05,2740.14 1242.05,2633.84 1301.41,2633.84L1307.24,2633.84" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,2633.84 1307.24,2630.34 1307.24,2637.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-catalog-rule-ingress-tcp-8080 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-catalog</title>
-<path d="M1175.88,2494L1188.34,2494C1257.8,2494 1257.8,2157.92 1327.25,2157.92L1333.08,2157.92" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,2157.92 1333.08,2154.42 1333.08,2161.42" fill="#707070"></polygon></g>
+<path d="M1170.23,2814.14L1182.69,2814.14C1242.05,2814.14 1242.05,2633.84 1301.41,2633.84L1307.24,2633.84" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,2633.84 1307.24,2630.34 1307.24,2637.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-ingress-all -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1175.88,1608L1188.34,1608C1257.8,1608 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.23,2188.14L1182.69,2188.14C1242.05,2188.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1175.88,1164L1188.34,1164C1257.8,1164 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.23,1892.14L1182.69,1892.14C1242.05,1892.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1175.88,1164L1188.34,1164C1257.8,1164 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.23,1892.14L1182.69,1892.14C1242.05,1892.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-efs-rule-ingress-tcp-2049 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-efs</title>
-<path d="M1176.33,2864L1188.34,2864C1257.8,2864 1257.8,2598.38 1327.25,2598.38L1332.63,2598.38" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,2598.38 1332.63,2594.88 1332.63,2601.88" fill="#707070"></polygon></g>
+<path d="M1170.68,2888.14L1182.69,2888.14C1242.05,2888.14 1242.05,2707.84 1301.41,2707.84L1306.79,2707.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,2707.84 1306.79,2704.34 1306.79,2711.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-all -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,720L1188.34,720C1257.8,720 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1300.14L1182.69,1300.14C1242.05,1300.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-10250 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,1090L1188.34,1090C1257.8,1090 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1818.14L1182.69,1818.14C1242.05,1818.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-10250 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,1090L1188.34,1090C1257.8,1090 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1818.14L1182.69,1818.14C1242.05,1818.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,794L1188.34,794C1257.8,794 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1744.14L1182.69,1744.14C1242.05,1744.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,794L1188.34,794C1257.8,794 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1744.14L1182.69,1744.14C1242.05,1744.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-4443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,868L1188.34,868C1257.8,868 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1670.14L1182.69,1670.14C1242.05,1670.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-4443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,868L1188.34,868C1257.8,868 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1670.14L1182.69,1670.14C1242.05,1670.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,646L1188.34,646C1257.8,646 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1226.14L1182.69,1226.14C1242.05,1226.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-8443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,942L1188.34,942C1257.8,942 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1596.14L1182.69,1596.14C1242.05,1596.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-8443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,942L1188.34,942C1257.8,942 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1596.14L1182.69,1596.14C1242.05,1596.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-9443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,1016L1188.34,1016C1257.8,1016 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1522.14L1182.69,1522.14C1242.05,1522.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-9443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,1016L1188.34,1016C1257.8,1016 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1522.14L1182.69,1522.14C1242.05,1522.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-udp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,572L1188.34,572C1257.8,572 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1152.14L1182.69,1152.14C1242.05,1152.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-10250 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1175.88,1386L1188.34,1386C1257.8,1386 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.23,2114.14L1182.69,2114.14C1242.05,2114.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-10250 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1175.88,1386L1188.34,1386C1257.8,1386 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.23,2114.14L1182.69,2114.14C1242.05,2114.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1175.88,1312L1188.34,1312C1257.8,1312 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.23,2040.14L1182.69,2040.14C1242.05,2040.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1175.88,1312L1188.34,1312C1257.8,1312 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.23,2040.14L1182.69,2040.14C1242.05,2040.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-123 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,498L1188.34,498C1257.8,498 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1078.14L1182.69,1078.14C1242.05,1078.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,1238L1188.34,1238C1257.8,1238 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1966.14L1182.69,1966.14C1242.05,1966.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-443 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1176.33,1238L1188.34,1238C1257.8,1238 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1170.68,1966.14L1182.69,1966.14C1242.05,1966.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,424L1188.34,424C1257.8,424 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1004.14L1182.69,1004.14C1242.05,1004.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-udp-123 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,350L1188.34,350C1257.8,350 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1374.14L1182.69,1374.14C1242.05,1374.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-udp-53 -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<path d="M1176.33,202L1188.34,202C1257.8,202 1257.8,860.42 1327.25,860.42L1332.63,860.42" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,860.42 1332.63,856.92 1332.63,863.92" fill="#707070"></polygon></g>
+<path d="M1170.68,1448.14L1182.69,1448.14C1242.05,1448.14 1242.05,1540.37 1301.41,1540.37L1306.79,1540.37" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,1540.37 1306.79,1536.87 1306.79,1543.87" fill="#707070"></polygon></g>
 <g class="arrow"><title>VpcIpv4CidrBlockAssociation::100.64.0.0/16 -&gt; Vpc::eks-workshop</title>
-<path d="M1631.14,568.98L1631.65,568.98C1706.65,568.98 1706.65,1405.07 1781.65,1405.07L1868.38,1405.07" fill="none" stroke="#707070"></path>
-<polygon points="1878.38,1405.07 1868.38,1401.57 1868.38,1408.57" fill="#707070"></polygon></g>
+<path d="M1605.3,873.46L1605.81,873.46C1680.81,873.46 1680.81,1240.88 1755.81,1240.88L1842.54,1240.88" fill="none" stroke="#707070"></path>
+<polygon points="1852.54,1240.88 1842.54,1237.38 1842.54,1244.38" fill="#707070"></polygon></g>
 <g class="arrow"><title>FileSystem::eks-workshop-efs-assets -&gt; Key::57c22e89-0d6f-452e-9cdf-385c11ae6872</title>
-<path d="M1584.91,2524.38L1631.65,2524.38L1781.65,2524.38L1781.65,2524.38" fill="none" stroke="#707070"></path>
-<polygon points="1791.65,2524.38 1781.65,2520.88 1781.65,2527.88" fill="#707070"></polygon></g>
+<path d="M1559.07,3036.09L1605.81,3036.09C1680.81,3036.09 1680.81,3036.07 1755.81,3036.07L1755.81,3036.07" fill="none" stroke="#707070"></path>
+<polygon points="1765.81,3036.07 1755.81,3032.57 1755.81,3039.57" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::a -&gt; FileSystem::eks-workshop-efs-assets</title>
-<path d="M1172.78,2790L1188.34,2790C1257.8,2790 1257.8,2524.38 1327.25,2524.38L1373.98,2524.38" fill="none" stroke="#707070"></path>
-<polygon points="1383.98,2524.38 1373.98,2520.88 1373.98,2527.88" fill="#707070"></polygon></g>
+<path d="M1167.12,3110.14L1182.69,3110.14C1242.05,3110.14 1242.05,3036.09 1301.41,3036.09L1348.14,3036.09" fill="none" stroke="#707070"></path>
+<polygon points="1358.14,3036.09 1348.14,3032.59 1348.14,3039.59" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::a -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M1172.78,2790L1188.34,2790C1257.8,2790 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M1167.12,3110.14L1182.69,3110.14C1242.05,3110.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::a -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-efs</title>
-<path d="M1172.78,2790L1188.34,2790C1257.8,2790 1257.8,2598.38 1327.25,2598.38L1332.63,2598.38" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,2598.38 1332.63,2594.88 1332.63,2601.88" fill="#707070"></polygon></g>
+<path d="M1167.12,3110.14L1182.69,3110.14C1242.05,3110.14 1242.05,2707.84 1301.41,2707.84L1306.79,2707.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,2707.84 1306.79,2704.34 1306.79,2711.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::b -&gt; FileSystem::eks-workshop-efs-assets</title>
-<path d="M1172.78,2642L1188.34,2642C1257.8,2642 1257.8,2524.38 1327.25,2524.38L1373.98,2524.38" fill="none" stroke="#707070"></path>
-<polygon points="1383.98,2524.38 1373.98,2520.88 1373.98,2527.88" fill="#707070"></polygon></g>
+<path d="M1167.12,2962.14L1182.69,2962.14C1242.05,2962.14 1242.05,3036.09 1301.41,3036.09L1348.14,3036.09" fill="none" stroke="#707070"></path>
+<polygon points="1358.14,3036.09 1348.14,3032.59 1348.14,3039.59" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::b -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M1172.78,2642L1188.34,2642C1257.8,2642 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M1167.12,2962.14L1182.69,2962.14C1242.05,2962.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::b -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-efs</title>
-<path d="M1172.78,2642L1188.34,2642C1257.8,2642 1257.8,2598.38 1327.25,2598.38L1332.63,2598.38" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,2598.38 1332.63,2594.88 1332.63,2601.88" fill="#707070"></polygon></g>
+<path d="M1167.12,2962.14L1182.69,2962.14C1242.05,2962.14 1242.05,2707.84 1301.41,2707.84L1306.79,2707.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,2707.84 1306.79,2704.34 1306.79,2711.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::c -&gt; FileSystem::eks-workshop-efs-assets</title>
-<path d="M1172.78,2716L1188.34,2716C1257.8,2716 1257.8,2524.38 1327.25,2524.38L1373.98,2524.38" fill="none" stroke="#707070"></path>
-<polygon points="1383.98,2524.38 1373.98,2520.88 1373.98,2527.88" fill="#707070"></polygon></g>
+<path d="M1167.12,3036.14L1182.69,3036.14C1242.05,3036.14 1242.05,3036.09 1301.41,3036.09L1348.14,3036.09" fill="none" stroke="#707070"></path>
+<polygon points="1358.14,3036.09 1348.14,3032.59 1348.14,3039.59" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::c -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M1172.78,2716L1188.34,2716C1257.8,2716 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M1167.12,3036.14L1182.69,3036.14C1242.05,3036.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>MountTarget::mount-target::eks-workshop-efs-assets::c -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-efs</title>
-<path d="M1172.78,2716L1188.34,2716C1257.8,2716 1257.8,2598.38 1327.25,2598.38L1332.63,2598.38" fill="none" stroke="#707070"></path>
-<polygon points="1342.63,2598.38 1332.63,2594.88 1332.63,2601.88" fill="#707070"></polygon></g>
+<path d="M1167.12,3036.14L1182.69,3036.14C1242.05,3036.14 1242.05,2707.84 1301.41,2707.84L1306.79,2707.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.79,2707.84 1306.79,2704.34 1306.79,2711.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>Addon::eks-workshop::adot -&gt; Cluster::eks-workshop</title>
-<path d="M640.17,1828L720.68,1828C795.68,1828 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M634.52,2806.96L715.03,2806.96C790.03,2806.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>Addon::eks-workshop::vpc-cni -&gt; Cluster::eks-workshop</title>
-<path d="M649.94,1754L720.68,1754C795.68,1754 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M644.28,2954.96L715.03,2954.96C790.03,2954.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,1216.76 1327.25,1216.76L1333.08,1216.76" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1216.76 1333.08,1213.26 1333.08,1220.26" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,1865.16 1301.41,1865.16L1307.24,1865.16" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,1865.16 1307.24,1861.66 1307.24,1868.66" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; Role::eks-workshop-cluster-role</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,1713.92 1327.25,1713.92L1370.88,1713.92" fill="none" stroke="#707070"></path>
-<polygon points="1380.88,1713.92 1370.88,1710.42 1370.88,1717.42" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,2485.84 1301.41,2485.84L1345.04,2485.84" fill="none" stroke="#707070"></path>
+<polygon points="1355.04,2485.84 1345.04,2482.34 1345.04,2489.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>Cluster::eks-workshop -&gt; Key::2d94f1a9-f8bb-4a3e-92a6-11f5a4a1f18a</title>
-<path d="M1095.86,1778L1188.34,1778C1257.8,1778 1257.8,1639.92 1327.25,1639.92L1327.25,1639.92" fill="none" stroke="#707070"></path>
-<polygon points="1337.25,1639.92 1327.25,1636.42 1327.25,1643.42" fill="#707070"></polygon></g>
+<path d="M1090.2,2590.14L1182.69,2590.14C1242.05,2590.14 1242.05,2411.84 1301.41,2411.84L1301.41,2411.84" fill="none" stroke="#707070"></path>
+<polygon points="1311.41,2411.84 1301.41,2408.34 1301.41,2415.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>FargateProfile::eks-workshop::checkout-profile -&gt; Role::eks-workshop-checkout-profile</title>
-<path d="M681.06,1680L720.68,1680C795.68,1680 795.68,1682 870.68,1682L904.04,1682" fill="none" stroke="#707070"></path>
-<polygon points="914.04,1682 904.04,1678.5 904.04,1685.5" fill="#707070"></polygon></g>
+<path d="M675.41,2066.96L715.03,2066.96C790.03,2066.96 790.03,856.14 865.03,856.14L898.39,856.14" fill="none" stroke="#707070"></path>
+<polygon points="908.39,856.14 898.39,852.64 898.39,859.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>FargateProfile::eks-workshop::checkout-profile -&gt; Cluster::eks-workshop</title>
-<path d="M681.06,1680L720.68,1680C795.68,1680 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M675.41,2066.96L715.03,2066.96C790.03,2066.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>FargateProfile::eks-workshop::checkout-profile -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M681.06,1680L720.68,1680C800.68,1680 800.68,1902 880.68,1902L1188.34,1902C1257.8,1902 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M675.41,2066.96L715.03,2066.96C795.03,2066.96 795.03,2372.14 875.03,2372.14L1182.69,2372.14C1242.05,2372.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>FargateProfile::eks-workshop::checkout-profile -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M681.06,1680L720.68,1680C800.68,1680 800.68,1730 880.68,1730L1188.34,1730C1257.8,1730 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M675.41,2066.96L715.03,2066.96C795.03,2066.96 795.03,2236.14 875.03,2236.14L1182.69,2236.14C1242.05,2236.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>FargateProfile::eks-workshop::checkout-profile -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M681.06,1680L720.68,1680C800.68,1680 800.68,1740 880.68,1740L1188.34,1740C1257.8,1740 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M675.41,2066.96L715.03,2066.96C795.03,2066.96 795.03,2266.14 875.03,2266.14L1182.69,2266.14C1242.05,2266.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-20230225035143174400000024 -&gt; Cluster::eks-workshop</title>
-<path d="M720.68,1976L720.68,1976C795.68,1976 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M715.03,2288.96L715.03,2288.96C790.03,2288.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-20230225035143174400000024 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M720.68,1976L720.68,1976C800.68,1976 800.68,1998 880.68,1998L1188.34,1998C1257.8,1998 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M715.03,2288.96L715.03,2288.96C795.03,2288.96 795.03,2468.14 875.03,2468.14L1182.69,2468.14C1242.05,2468.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-20230225035143174400000024 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M720.68,1976L720.68,1976C800.68,1976 800.68,1816 880.68,1816L1188.34,1816C1257.8,1816 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M715.03,2288.96L715.03,2288.96C795.03,2288.96 795.03,2246.14 875.03,2246.14L1182.69,2246.14C1242.05,2246.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-20230225035143174400000024 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M720.68,1976L720.68,1976C800.68,1976 800.68,1912 880.68,1912L1188.34,1912C1257.8,1912 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M715.03,2288.96L715.03,2288.96C795.03,2288.96 795.03,2352.14 875.03,2352.14L1182.69,2352.14C1242.05,2352.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-20230225035143174400000024 -&gt; Role::eks-workshop-managed-ondemand</title>
-<path d="M720.68,1976L720.68,1976C795.68,1976 795.68,1950 870.68,1950L886.69,1950" fill="none" stroke="#707070"></path>
-<polygon points="896.69,1950 886.69,1946.5 886.69,1953.5" fill="#707070"></polygon></g>
+<path d="M715.03,2288.96L715.03,2288.96C790.03,2288.96 790.03,2420.14 865.03,2420.14L881.04,2420.14" fill="none" stroke="#707070"></path>
+<polygon points="891.04,2420.14 881.04,2416.64 881.04,2423.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028 -&gt; Cluster::eks-workshop</title>
-<path d="M711.78,2050L720.68,2050C795.68,2050 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M706.12,2436.96L715.03,2436.96C790.03,2436.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M711.78,2050L720.68,2050C800.68,2050 800.68,2074 880.68,2074L1188.34,2074C1257.8,2074 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M706.12,2436.96L715.03,2436.96C795.03,2436.96 795.03,2478.14 875.03,2478.14L1182.69,2478.14C1242.05,2478.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M711.78,2050L720.68,2050C800.68,2050 800.68,1826 880.68,1826L1188.34,1826C1257.8,1826 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M706.12,2436.96L715.03,2436.96C795.03,2436.96 795.03,2276.14 875.03,2276.14L1182.69,2276.14C1242.05,2276.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M711.78,2050L720.68,2050C800.68,2050 800.68,1988 880.68,1988L1188.34,1988C1257.8,1988 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M706.12,2436.96L715.03,2436.96C795.03,2436.96 795.03,2458.14 875.03,2458.14L1182.69,2458.14C1242.05,2458.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028 -&gt; Role::eks-workshop-managed-ondemand-tainted</title>
-<path d="M711.78,2050L720.68,2050C795.68,2050 795.68,2036 870.68,2036L870.68,2036" fill="none" stroke="#707070"></path>
-<polygon points="880.68,2036 870.68,2032.5 870.68,2039.5" fill="#707070"></polygon></g>
+<path d="M706.12,2436.96L715.03,2436.96C790.03,2436.96 790.03,2516.14 865.03,2516.14L865.03,2516.14" fill="none" stroke="#707070"></path>
+<polygon points="875.03,2516.14 865.03,2512.64 865.03,2519.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-system-20230225035143111900000022 -&gt; Cluster::eks-workshop</title>
-<path d="M717.11,2346L720.68,2346C795.68,2346 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M711.46,3028.96L715.03,3028.96C790.03,3028.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-system-20230225035143111900000022 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M717.11,2346L720.68,2346C800.68,2346 800.68,2084 880.68,2084L1188.34,2084C1257.8,2084 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M711.46,3028.96L715.03,3028.96C795.03,3028.96 795.03,2628.14 875.03,2628.14L1182.69,2628.14C1242.05,2628.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>NodeGroup::managed-system-20230225035143111900000022 -&gt; Role::eks-workshop-managed-system</title>
-<path d="M717.11,2346L720.68,2346C795.68,2346 795.68,2420 870.68,2420L899.15,2420" fill="none" stroke="#707070"></path>
-<polygon points="909.15,2420 899.15,2416.5 899.15,2423.5" fill="#707070"></polygon></g>
+<path d="M711.46,3028.96L715.03,3028.96C790.03,3028.96 790.03,2666.14 865.03,2666.14L893.5,2666.14" fill="none" stroke="#707070"></path>
+<polygon points="903.5,2666.14 893.5,2662.64 893.5,2669.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>OpenIDConnectProvider::oidp::eks-cluster::eks-workshop -&gt; Cluster::eks-workshop</title>
-<path d="M683.7,1902L720.68,1902C795.68,1902 795.68,1778 870.68,1778L963.17,1778" fill="none" stroke="#707070"></path>
-<polygon points="973.17,1778 963.17,1774.5 963.17,1781.5" fill="#707070"></polygon></g>
+<path d="M678.05,2584.96L715.03,2584.96C790.03,2584.96 790.03,2590.14 865.03,2590.14L957.52,2590.14" fill="none" stroke="#707070"></path>
+<polygon points="967.52,2590.14 957.52,2586.64 957.52,2593.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-ack-ec2-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M256.96,2053.08L298.78,2053.08C342.86,2053.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M256.96,2621.96L298.78,2621.96C340.03,2621.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-ack-rds-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M255.18,1979.08L298.78,1979.08C342.86,1979.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M255.18,2547.96L298.78,2547.96C340.03,2547.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-adot-collector -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M261.42,1905.08L298.78,1905.08C342.86,1905.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M261.42,2473.96L298.78,2473.96C340.03,2473.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-adot-collector-ci -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M269.86,1831.08L298.78,1831.08C342.86,1831.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M269.86,2399.96L298.78,2399.96C340.03,2399.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-for-fluent-bit-sa-irsa -&gt; Policy::eks-workshop-fluentbit</title>
-<path d="M282.3,1313.08L298.78,1313.08C342.86,1313.08 342.86,1088 386.94,1088L456.78,1088" fill="none" stroke="#707070"></path>
-<polygon points="466.78,1088 456.78,1084.5 456.78,1091.5" fill="#707070"></polygon></g>
+<path d="M282.3,2177.96L298.78,2177.96C340.03,2177.96 340.03,2214.96 381.28,2214.96L451.13,2214.96" fill="none" stroke="#707070"></path>
+<polygon points="461.13,2214.96 451.13,2211.46 451.13,2218.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-for-fluent-bit-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M282.3,1313.08L298.78,1313.08C342.86,1313.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M282.3,2177.96L298.78,2177.96C340.03,2177.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-load-balancer-controller-sa-irsa -&gt; Policy::eks-workshop-lb-irsa</title>
-<path d="M292.09,1387.08L298.78,1387.08C342.86,1387.08 342.86,1162 386.94,1162L463.02,1162" fill="none" stroke="#707070"></path>
-<polygon points="473.02,1162 463.02,1158.5 463.02,1165.5" fill="#707070"></polygon></g>
+<path d="M292.09,2251.96L298.78,2251.96C340.03,2251.96 340.03,2362.96 381.28,2362.96L457.37,2362.96" fill="none" stroke="#707070"></path>
+<polygon points="467.37,2362.96 457.37,2359.46 457.37,2366.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-load-balancer-controller-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M292.09,1387.08L298.78,1387.08C342.86,1387.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M292.09,2251.96L298.78,2251.96C340.03,2251.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-node-termination-handler-sa-irsa -&gt; Policy::eks-workshop-aws-nth-irsa</title>
-<path d="M292.54,1461.08L298.78,1461.08C342.86,1461.08 342.86,1236 386.94,1236L441.24,1236" fill="none" stroke="#707070"></path>
-<polygon points="451.24,1236 441.24,1232.5 441.24,1239.5" fill="#707070"></polygon></g>
+<path d="M292.54,2325.96L298.78,2325.96C340.03,2325.96 340.03,2510.96 381.28,2510.96L435.59,2510.96" fill="none" stroke="#707070"></path>
+<polygon points="445.59,2510.96 435.59,2507.46 435.59,2514.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-node-termination-handler-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M292.54,1461.08L298.78,1461.08C342.86,1461.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M292.54,2325.96L298.78,2325.96C340.03,2325.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-provider-irsa -&gt; Policy::eks-workshop-aws-provider-irsa</title>
-<path d="M274.74,1535.08L298.78,1535.08C342.86,1535.08 342.86,1310 386.94,1310L423.46,1310" fill="none" stroke="#707070"></path>
-<polygon points="433.46,1310 423.46,1306.5 423.46,1313.5" fill="#707070"></polygon></g>
+<path d="M274.74,2695.96L298.78,2695.96C340.03,2695.96 340.03,2658.96 381.28,2658.96L417.81,2658.96" fill="none" stroke="#707070"></path>
+<polygon points="427.81,2658.96 417.81,2655.46 417.81,2662.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-aws-provider-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M274.74,1535.08L298.78,1535.08C342.86,1535.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M274.74,2695.96L298.78,2695.96C340.03,2695.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-carts-dynamo -&gt; Policy::eks-workshop-carts-dynamo</title>
-<path d="M261.86,1609.08L298.78,1609.08C342.86,1609.08 342.86,1384 386.94,1384L436.34,1384" fill="none" stroke="#707070"></path>
-<polygon points="446.34,1384 436.34,1380.5 436.34,1387.5" fill="#707070"></polygon></g>
+<path d="M261.86,2769.96L298.78,2769.96C340.03,2769.96 340.03,2732.96 381.28,2732.96L430.69,2732.96" fill="none" stroke="#707070"></path>
+<polygon points="440.69,2732.96 430.69,2729.46 430.69,2736.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-carts-dynamo -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M261.86,1609.08L298.78,1609.08C342.86,1609.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M261.86,2769.96L298.78,2769.96C340.03,2769.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cert-manager-irsa -&gt; Policy::eks-workshop-cert-manager-irsa</title>
-<path d="M276.52,1683.08L298.78,1683.08C342.86,1683.08 342.86,1458 386.94,1458L421.68,1458" fill="none" stroke="#707070"></path>
-<polygon points="431.68,1458 421.68,1454.5 421.68,1461.5" fill="#707070"></polygon></g>
+<path d="M276.52,2843.96L298.78,2843.96C340.03,2843.96 340.03,2880.96 381.28,2880.96L416.03,2880.96" fill="none" stroke="#707070"></path>
+<polygon points="426.03,2880.96 416.03,2877.46 416.03,2884.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cert-manager-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M276.52,1683.08L298.78,1683.08C342.86,1683.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M276.52,2843.96L298.78,2843.96C340.03,2843.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-checkout-profile -&gt; Policy::eks-workshop-checkout-profile-cwlogs</title>
-<path d="M1154.98,1682L1188.34,1682C1257.8,1682 1257.8,1565.92 1327.25,1565.92L1334.86,1565.92" fill="none" stroke="#707070"></path>
-<polygon points="1344.86,1565.92 1334.86,1562.42 1334.86,1569.42" fill="#707070"></polygon></g>
+<path d="M1149.33,856.14L1182.69,856.14C1242.05,856.14 1242.05,1015.18 1301.41,1015.18L1309.02,1015.18" fill="none" stroke="#707070"></path>
+<polygon points="1319.02,1015.18 1309.02,1011.68 1309.02,1018.68" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cloud9 -&gt; Policy::eks-workshop-policy-0</title>
-<path d="M236.97,2420.17L298.78,2420.17L386.94,2420.17L457.24,2420.17" fill="none" stroke="#707070"></path>
-<polygon points="467.24,2420.17 457.24,2416.67 457.24,2423.67" fill="#707070"></polygon></g>
+<path d="M236.97,3398.96L298.78,3398.96L381.28,3398.96L451.59,3398.96" fill="none" stroke="#707070"></path>
+<polygon points="461.59,3398.96 451.59,3395.46 451.59,3402.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cloud9-bootstrap -&gt; Policy::eks-workshop-cloud9-bootstrap</title>
-<path d="M682.4,2974.98L720.68,2974.98C795.68,2974.98 795.68,2938 870.68,2938L900.92,2938" fill="none" stroke="#707070"></path>
-<polygon points="910.92,2938 900.92,2934.5 900.92,2941.5" fill="#707070"></polygon></g>
+<path d="M676.75,3472.96L715.03,3472.96C790.03,3472.96 790.03,3435.92 865.03,3435.92L895.27,3435.92" fill="none" stroke="#707070"></path>
+<polygon points="905.27,3435.92 895.27,3432.42 895.27,3439.42" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cloud9-bootstrap -&gt; Policy::eks-workshop-cloud9-bootstrap-logs</title>
-<path d="M682.4,2974.98L720.68,2974.98C795.68,2974.98 795.68,3012 870.68,3012L885.36,3012" fill="none" stroke="#707070"></path>
-<polygon points="895.36,3012 885.36,3008.5 885.36,3015.5" fill="#707070"></polygon></g>
+<path d="M676.75,3472.96L715.03,3472.96C790.03,3472.96 790.03,3509.92 865.03,3509.92L879.71,3509.92" fill="none" stroke="#707070"></path>
+<polygon points="889.71,3509.92 879.71,3506.42 879.71,3513.42" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cluster-autoscaler-sa-irsa -&gt; Policy::eks-workshop-cluster-autoscaler-irsa</title>
-<path d="M285.86,1757.08L298.78,1757.08C342.86,1757.08 342.86,1606 386.94,1606L412.34,1606" fill="none" stroke="#707070"></path>
-<polygon points="422.34,1606 412.34,1602.5 412.34,1609.5" fill="#707070"></polygon></g>
+<path d="M285.86,2917.96L298.78,2917.96C340.03,2917.96 340.03,3102.96 381.28,3102.96L406.68,3102.96" fill="none" stroke="#707070"></path>
+<polygon points="416.68,3102.96 406.68,3099.46 406.68,3106.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-cluster-autoscaler-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M285.86,1757.08L298.78,1757.08C342.86,1757.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M285.86,2917.96L298.78,2917.96C340.03,2917.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-ebs-csi-controller-sa-irsa -&gt; Policy::eks-workshop-aws-ebs-csi-driver-irsa</title>
-<path d="M283.63,2127.08L298.78,2127.08C342.86,2127.08 342.86,2124 386.94,2124L410.58,2124" fill="none" stroke="#707070"></path>
-<polygon points="420.58,2124 410.58,2120.5 410.58,2127.5" fill="#707070"></polygon></g>
+<path d="M283.63,2991.96L298.78,2991.96C340.03,2991.96 340.03,3176.96 381.28,3176.96L404.92,3176.96" fill="none" stroke="#707070"></path>
+<polygon points="414.92,3176.96 404.92,3173.46 404.92,3180.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-ebs-csi-controller-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M283.63,2127.08L298.78,2127.08C342.86,2127.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M283.63,2991.96L298.78,2991.96C340.03,2991.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-efs-csi-sa-irsa -&gt; Policy::eks-workshop-efs-csi-policy</title>
-<path d="M263.18,2201.08L298.78,2201.08C342.86,2201.08 342.86,2198 386.94,2198L438.58,2198" fill="none" stroke="#707070"></path>
-<polygon points="448.58,2198 438.58,2194.5 438.58,2201.5" fill="#707070"></polygon></g>
+<path d="M263.18,3065.96L298.78,3065.96C340.03,3065.96 340.03,3250.96 381.28,3250.96L432.92,3250.96" fill="none" stroke="#707070"></path>
+<polygon points="442.92,3250.96 432.92,3247.46 432.92,3254.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-efs-csi-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M263.18,2201.08L298.78,2201.08C342.86,2201.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M263.18,3065.96L298.78,3065.96C340.03,3065.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-karpenter-irsa -&gt; Policy::eks-workshop-karpenter</title>
-<path d="M262.74,2275.08L298.78,2275.08C342.86,2275.08 342.86,2272 386.94,2272L451.01,2272" fill="none" stroke="#707070"></path>
-<polygon points="461.01,2272 451.01,2268.5 451.01,2275.5" fill="#707070"></polygon></g>
+<path d="M262.74,3139.96L298.78,3139.96C340.03,3139.96 340.03,3324.96 381.28,3324.96L445.36,3324.96" fill="none" stroke="#707070"></path>
+<polygon points="455.36,3324.96 445.36,3321.46 445.36,3328.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-karpenter-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<path d="M262.74,2275.08L298.78,2275.08C342.86,2275.08 342.86,1902 386.94,1902L423.91,1902" fill="none" stroke="#707070"></path>
-<polygon points="433.91,1902 423.91,1898.5 423.91,1905.5" fill="#707070"></polygon></g>
+<path d="M262.74,3139.96L298.78,3139.96C340.03,3139.96 340.03,2584.96 381.28,2584.96L418.26,2584.96" fill="none" stroke="#707070"></path>
+<polygon points="428.26,2584.96 418.26,2581.46 418.26,2588.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::eks-workshop-shell-role -&gt; Policy::eks-workshop-shell-role</title>
-<path d="M245.85,3048.98L298.78,3048.98L386.94,3048.98L452.35,3048.98" fill="none" stroke="#707070"></path>
-<polygon points="462.35,3048.98 452.35,3045.48 452.35,3052.48" fill="#707070"></polygon></g>
+<path d="M245.85,3546.96L298.78,3546.96L381.28,3546.96L446.7,3546.96" fill="none" stroke="#707070"></path>
+<polygon points="456.7,3546.96 446.7,3543.46 446.7,3550.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>User::eks-workshop-gitops -&gt; Policy::eks-workshop-gitops</title>
-<path d="M234.74,3122.98L298.78,3122.98L386.94,3122.98L463.46,3122.98" fill="none" stroke="#707070"></path>
-<polygon points="473.46,3122.98 463.46,3119.48 463.46,3126.48" fill="#707070"></polygon></g>
+<path d="M234.74,3620.96L298.78,3620.96L381.28,3620.96L457.8,3620.96" fill="none" stroke="#707070"></path>
+<polygon points="467.8,3620.96 457.8,3617.46 457.8,3624.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>Function::eks-workshop-cloud9-bootstrap -&gt; Role::eks-workshop-cloud9-bootstrap</title>
-<path d="M272.98,2974.98L298.78,2974.98L386.94,2974.98L425.22,2974.98" fill="none" stroke="#707070"></path>
-<polygon points="435.22,2974.98 425.22,2971.48 425.22,2978.48" fill="#707070"></polygon></g>
+<path d="M272.98,3472.96L298.78,3472.96L381.28,3472.96L419.56,3472.96" fill="none" stroke="#707070"></path>
+<polygon points="429.56,3472.96 419.56,3469.46 419.56,3476.46" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBInstance::eks-workshop-catalog -&gt; DBSubnetGroup::eks-workshop-catalog-20230225033722157900000007</title>
-<path d="M648.61,1532L720.68,1532C795.68,1532 795.68,1864 870.68,1864L876.45,1864" fill="none" stroke="#707070"></path>
-<polygon points="886.45,1864 876.45,1860.5 876.45,1867.5" fill="#707070"></polygon></g>
+<path d="M642.96,2140.96L715.03,2140.96C790.03,2140.96 790.03,2314.14 865.03,2314.14L870.8,2314.14" fill="none" stroke="#707070"></path>
+<polygon points="880.8,2314.14 870.8,2310.64 870.8,2317.64" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBInstance::eks-workshop-catalog -&gt; SecurityGroup::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004</title>
-<path d="M648.61,1532L720.68,1532C800.68,1532 800.68,1720 880.68,1720L1188.34,1720C1257.8,1720 1257.8,1787.92 1327.25,1787.92L1333.08,1787.92" fill="none" stroke="#707070"></path>
-<polygon points="1343.08,1787.92 1333.08,1784.42 1333.08,1791.42" fill="#707070"></polygon></g>
+<path d="M642.96,2140.96L715.03,2140.96C795.03,2140.96 795.03,2382.14 875.03,2382.14L1182.69,2382.14C1242.05,2382.14 1242.05,2559.84 1301.41,2559.84L1307.24,2559.84" fill="none" stroke="#707070"></path>
+<polygon points="1317.24,2559.84 1307.24,2556.34 1307.24,2563.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBSubnetGroup::eks-workshop-catalog-20230225033722157900000007 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<path d="M1182.58,1864L1188.34,1864C1257.8,1864 1257.8,2009.92 1327.25,2009.92L1332.64,2009.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,2009.92 1332.64,2006.42 1332.64,2013.42" fill="#707070"></polygon></g>
+<path d="M1176.92,2314.14L1182.69,2314.14C1242.05,2314.14 1242.05,2337.84 1301.41,2337.84L1306.8,2337.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2337.84 1306.8,2334.34 1306.8,2341.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBSubnetGroup::eks-workshop-catalog-20230225033722157900000007 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<path d="M1182.58,1864L1188.34,1864C1257.8,1864 1257.8,1861.92 1327.25,1861.92L1332.64,1861.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1861.92 1332.64,1858.42 1332.64,1865.42" fill="#707070"></polygon></g>
+<path d="M1176.92,2314.14L1182.69,2314.14C1242.05,2314.14 1242.05,2189.84 1301.41,2189.84L1306.8,2189.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2189.84 1306.8,2186.34 1306.8,2193.34" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBSubnetGroup::eks-workshop-catalog-20230225033722157900000007 -&gt; Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<path d="M1182.58,1864L1188.34,1864C1257.8,1864 1257.8,1935.92 1327.25,1935.92L1332.64,1935.92" fill="none" stroke="#707070"></path>
-<polygon points="1342.64,1935.92 1332.64,1932.42 1332.64,1939.42" fill="#707070"></polygon></g>
+<path d="M1176.92,2314.14L1182.69,2314.14C1242.05,2314.14 1242.05,2263.84 1301.41,2263.84L1306.8,2263.84" fill="none" stroke="#707070"></path>
+<polygon points="1316.8,2263.84 1306.8,2260.34 1306.8,2267.34" fill="#707070"></polygon></g>
 <g class="box"><title>Workspace::eks-workshop</title>
-<rect x="74.27" y="348.75" width="150.24" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="86.27" y="370.75" font-size="16" font-weight="bold" fill="#707070">Aps::Workspace</text>
-<text x="86.27" y="392.75" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
+<rect x="74.27" y="24" width="150.24" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="86.27" y="46" font-size="16" font-weight="bold" fill="#707070">Aps::Workspace</text>
+<text x="86.27" y="68" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
 <g class="box"><title>Rule::NTHInstanceStateChangeRule-eks-workshop</title>
-<rect x="406.76" y="385.75" width="304.1" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="418.76" y="407.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
-<text x="418.76" y="429.75" font-size="16" font-weight="normal" fill="#383838">NTHInstanceStateChangeRule-eks-w...</text></g>
+<rect x="401.11" y="62.13" width="304.1" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="413.11" y="84.13" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
+<text x="413.11" y="106.13" font-size="16" font-weight="normal" fill="#383838">NTHInstanceStateChangeRule-eks-w...</text></g>
 <g class="box"><title>Rule::NTHRebalanceRule-eks-workshop</title>
-<rect x="423.67" y="459.75" width="270.27" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="435.67" y="481.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
-<text x="435.67" y="503.75" font-size="16" font-weight="normal" fill="#383838">NTHRebalanceRule-eks-workshop</text></g>
+<rect x="418.02" y="136.13" width="270.27" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="430.02" y="158.13" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
+<text x="430.02" y="180.13" font-size="16" font-weight="normal" fill="#383838">NTHRebalanceRule-eks-workshop</text></g>
 <g class="box"><title>Rule::NTHScheduledChangeRule-eks-workshop</title>
-<rect x="402.77" y="607.75" width="312.08" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="414.77" y="629.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
-<text x="414.77" y="651.75" font-size="16" font-weight="normal" fill="#383838">NTHScheduledChangeRule-eks-works...</text></g>
+<rect x="397.12" y="284.13" width="312.08" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="409.12" y="306.13" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
+<text x="409.12" y="328.13" font-size="16" font-weight="normal" fill="#383838">NTHScheduledChangeRule-eks-works...</text></g>
 <g class="box"><title>Rule::NTHSpotTermRule-eks-workshop</title>
-<rect x="426.79" y="681.75" width="264.03" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="438.79" y="703.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
-<text x="438.79" y="725.75" font-size="16" font-weight="normal" fill="#383838">NTHSpotTermRule-eks-workshop</text></g>
+<rect x="421.14" y="358.13" width="264.03" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="433.14" y="380.13" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Rule</text>
+<text x="433.14" y="402.13" font-size="16" font-weight="normal" fill="#383838">NTHSpotTermRule-eks-workshop</text></g>
 <g class="box"><title>Target::target::NTHInstanceStateChangeRule-eks-workshop::terraform-20230225035219204600000035</title>
-<rect x="2.22" y="422.75" width="294.35" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="14.22" y="444.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
-<text x="14.22" y="466.75" font-size="16" font-weight="normal" fill="#383838">target::NTHInstanceStateChangeRu...</text></g>
+<rect x="2.22" y="98" width="294.35" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="14.22" y="120" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
+<text x="14.22" y="142" font-size="16" font-weight="normal" fill="#383838">target::NTHInstanceStateChangeRu...</text></g>
 <g class="box"><title>Target::target::NTHRebalanceRule-eks-workshop::terraform-20230225035218011600000032</title>
-<rect x="4.02" y="496.75" width="290.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="16.02" y="518.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
-<text x="16.02" y="540.75" font-size="16" font-weight="normal" fill="#383838">target::NTHRebalanceRule-eks-wor...</text></g>
+<rect x="4.02" y="172" width="290.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="16.02" y="194" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
+<text x="16.02" y="216" font-size="16" font-weight="normal" fill="#383838">target::NTHRebalanceRule-eks-wor...</text></g>
 <g class="box"><title>Target::target::NTHScheduledChangeRule-eks-workshop::terraform-20230225035218658700000033</title>
-<rect x="0" y="570.75" width="298.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="12" y="592.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
-<text x="12" y="614.75" font-size="16" font-weight="normal" fill="#383838">target::NTHScheduledChangeRule-e...</text></g>
+<rect x="0" y="246" width="298.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="268" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
+<text x="12" y="290" font-size="16" font-weight="normal" fill="#383838">target::NTHScheduledChangeRule-e...</text></g>
 <g class="box"><title>Target::target::NTHSpotTermRule-eks-workshop::terraform-20230225035218897800000034</title>
-<rect x="3.14" y="644.75" width="292.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="15.14" y="666.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
-<text x="15.14" y="688.75" font-size="16" font-weight="normal" fill="#383838">target::NTHSpotTermRule-eks-work...</text></g>
+<rect x="3.14" y="320" width="292.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="15.14" y="342" font-size="16" font-weight="bold" fill="#707070">CloudWatchEvents::Target</text>
+<text x="15.14" y="364" font-size="16" font-weight="normal" fill="#383838">target::NTHSpotTermRule-eks-work...</text></g>
 <g class="box"><title>LogGroup::/aws/eks/eks-workshop/cluster</title>
-<rect x="27.62" y="718.75" width="243.54" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="39.62" y="740.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
-<text x="39.62" y="762.75" font-size="16" font-weight="normal" fill="#383838">/aws/eks/eks-workshop/cluster</text></g>
+<rect x="27.62" y="394" width="243.54" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="39.62" y="416" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
+<text x="39.62" y="438" font-size="16" font-weight="normal" fill="#383838">/aws/eks/eks-workshop/cluster</text></g>
 <g class="box"><title>LogGroup::/eks-workshop/worker-fluentbit-logs-4jWKlf</title>
-<rect x="17.81" y="792.75" width="263.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="29.81" y="814.75" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
-<text x="29.81" y="836.75" font-size="16" font-weight="normal" fill="#383838">/eks-workshop/worker-fluentbit-l...</text></g>
+<rect x="17.81" y="468" width="263.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="29.81" y="490" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
+<text x="29.81" y="512" font-size="16" font-weight="normal" fill="#383838">/eks-workshop/worker-fluentbit-l...</text></g>
 <g class="box"><title>Table::eks-workshop-carts</title>
-<rect x="68.05" y="866.75" width="162.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="80.05" y="888.75" font-size="16" font-weight="bold" fill="#707070">DynamoDB::Table</text>
-<text x="80.05" y="910.75" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts</text></g>
+<rect x="68.05" y="913.51" width="162.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="80.05" y="935.51" font-size="16" font-weight="bold" fill="#707070">DynamoDB::Table</text>
+<text x="80.05" y="957.51" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts</text></g>
 <g class="box"><title>Vpc::eks-workshop</title>
-<rect x="1878.38" y="1377.07" width="122.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1890.38" y="1399.07" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
-<text x="1890.38" y="1421.07" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
+<rect x="1852.54" y="1212.88" width="122.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1864.54" y="1234.88" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1864.54" y="1256.88" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
 <g class="box"><title>InternetGateway::eks-workshop</title>
-<rect x="1844.6" y="198.26" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1856.6" y="220.26" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
-<text x="1856.6" y="242.26" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
+<rect x="1363.48" y="389.46" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1375.48" y="411.46" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="1375.48" y="433.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
 <g class="box"><title>InternetGatewayAttachment::ig-attach::eks-workshop::eks-workshop</title>
-<rect x="1345.32" y="392.98" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1357.32" y="414.98" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
-<text x="1357.32" y="436.98" font-size="16" font-weight="normal" fill="#383838">ig-attach::eks-workshop::eks-wor...</text></g>
+<rect x="889.73" y="86.14" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="901.73" y="108.14" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="901.73" y="130.14" font-size="16" font-weight="normal" fill="#383838">ig-attach::eks-workshop::eks-wor...</text></g>
 <g class="box"><title>NatGateway::eks-workshop-us-east-1a</title>
-<rect x="932.71" y="98" width="203.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="944.71" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::NatGateway</text>
-<text x="944.71" y="142" font-size="16" font-weight="normal" fill="#383838">eks-workshop-us-east-1a</text></g>
+<rect x="927.06" y="456.14" width="203.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="939.06" y="478.14" font-size="16" font-weight="bold" fill="#707070">EC2::NatGateway</text>
+<text x="939.06" y="500.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-us-east-1a</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1a</title>
-<rect x="1342.64" y="1981.92" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.64" y="2003.92" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1354.64" y="2025.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<rect x="1316.8" y="2309.84" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1328.8" y="2331.84" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1328.8" y="2353.84" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0</title>
+<rect x="887.05" y="530.14" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.05" y="552.14" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="899.05" y="574.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1b</title>
-<rect x="1342.64" y="1833.92" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.64" y="1855.92" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1354.64" y="1877.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<rect x="1316.8" y="2161.84" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1328.8" y="2183.84" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1328.8" y="2205.84" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0</title>
+<rect x="887.05" y="604.14" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.05" y="626.14" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="899.05" y="648.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1c</title>
-<rect x="1342.64" y="1907.92" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.64" y="1929.92" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1354.64" y="1951.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<rect x="1316.8" y="2235.84" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1328.8" y="2257.84" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1328.8" y="2279.84" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<g class="box"><title>Subnet::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0</title>
+<rect x="887.05" y="754.14" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.05" y="776.14" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="899.05" y="798.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1a</title>
-<rect x="1343.08" y="466.98" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="488.98" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1355.08" y="510.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
+<rect x="1317.24" y="611.46" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="633.46" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1329.24" y="655.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1b</title>
-<rect x="1343.08" y="1386.04" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="1408.04" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1355.08" y="1430.04" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
+<rect x="1317.24" y="463.46" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="485.46" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1329.24" y="507.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
 <g class="box"><title>Subnet::eks-workshop::eks-workshop-public-us-east-1c</title>
-<rect x="1343.08" y="1460.04" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="1482.04" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1355.08" y="1504.04" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
+<rect x="1317.24" y="685.46" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="707.46" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1329.24" y="729.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
 <g class="box"><title>RouteTable::eks-workshop::eks-workshop-private</title>
-<rect x="1342.64" y="2055.92" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.64" y="2077.92" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
-<text x="1354.64" y="2099.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<rect x="887.05" y="680.14" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.05" y="702.14" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="899.05" y="724.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
 <g class="box"><title>RouteTable::eks-workshop::eks-workshop-public</title>
-<rect x="1343.08" y="917.42" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="939.42" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
-<text x="1355.08" y="961.42" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
+<rect x="1317.24" y="537.46" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="559.46" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="1329.24" y="581.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a</title>
-<rect x="897.15" y="2316" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="2338" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="2360" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="415.8" y="1803.03" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="1825.03" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="1847.03" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1a-100.64.10.0</title>
+<rect x="415.8" y="606.85" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="628.85" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="650.85" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b</title>
-<rect x="897.15" y="2168" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="2190" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="2212" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="415.8" y="1655.03" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="1677.03" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="1699.03" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1b-100.64.11.0</title>
+<rect x="415.8" y="680.85" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="702.85" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="724.85" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c</title>
-<rect x="897.15" y="2242" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="2264" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="2286" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="415.8" y="1729.03" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="1751.03" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="1773.03" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-private::eks-workshop::eks-workshop-private-us-east-1c-100.64.12.0</title>
+<rect x="415.8" y="1100.51" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="427.8" y="1122.51" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="427.8" y="1144.51" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1a</title>
-<rect x="897.15" y="248" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="270" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="292" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="891.5" y="308.14" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="903.5" y="330.14" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="903.5" y="352.14" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1b</title>
-<rect x="897.15" y="1432" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="1454" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="1476" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="891.5" y="234.14" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="903.5" y="256.14" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="903.5" y="278.14" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::eks-workshop::eks-workshop-public::eks-workshop::eks-workshop-public-us-east-1c</title>
-<rect x="897.15" y="1506" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="909.15" y="1528" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="909.15" y="1550" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
+<rect x="891.5" y="382.14" width="274.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="903.5" y="404.14" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="903.5" y="426.14" font-size="16" font-weight="normal" fill="#383838">rt-assoc::eks-workshop::eks-work...</text></g>
 <g class="box"><title>Route::eks-workshop::eks-workshop-private::nat-gateway::0.0.0.0/0</title>
-<rect x="417" y="912" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="429" y="934" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
-<text x="429" y="956" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
+<rect x="411.35" y="532.85" width="283.62" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="423.35" y="554.85" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="423.35" y="576.85" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-priva...</text></g>
 <g class="box"><title>Route::eks-workshop::eks-workshop-public::igw::0.0.0.0/0</title>
-<rect x="893.14" y="24" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
-<text x="905.14" y="68" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
+<rect x="887.49" y="160.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="182.14" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="899.49" y="204.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop::eks-workshop-publi...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::aws-cloud9-eks-workshop-3366c0da99f74f078c0500a5243a5c10-InstanceSecurityGroup-1BN9AXHL4TAHH</title>
-<rect x="1343.52" y="2203.92" width="281.86" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.52" y="2225.92" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1355.52" y="2247.92" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::aws-cloud9-eks...</text></g>
+<rect x="1317.68" y="1061.18" width="281.86" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.68" y="1083.18" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1329.68" y="1105.18" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::aws-cloud9-eks...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399</title>
-<rect x="423.66" y="986" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="435.66" y="1008" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="435.66" y="1030" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
+<rect x="418.01" y="1026.51" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="430.01" y="1048.51" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="430.01" y="1070.51" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-workshop-catalog</title>
-<rect x="1343.08" y="2129.92" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="2151.92" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1355.08" y="2173.92" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="1317.24" y="2605.84" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="2627.84" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1329.24" y="2649.84" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004</title>
-<rect x="1343.08" y="1759.92" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="1781.92" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1355.08" y="1803.92" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="1317.24" y="2531.84" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="2553.84" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1329.24" y="2575.84" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006</title>
-<rect x="1343.08" y="1188.76" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1355.08" y="1210.76" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1355.08" y="1232.76" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="1317.24" y="1837.16" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1329.24" y="1859.16" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1329.24" y="1881.16" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-workshop-efs</title>
-<rect x="1342.63" y="2570.38" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.63" y="2592.38" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1354.63" y="2614.38" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-e...</text></g>
+<rect x="1316.79" y="2679.84" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1328.79" y="2701.84" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1328.79" y="2723.84" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-e...</text></g>
 <g class="box"><title>SecurityGroup::sg::eks-workshop::eks-workshop-node-20230225033707815800000005</title>
-<rect x="1342.63" y="832.42" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1354.63" y="854.42" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1354.63" y="876.42" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="1316.79" y="1512.37" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1328.79" y="1534.37" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1328.79" y="1556.37" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::aws-cloud9-eks-workshop-3366c0da99f74f078c0500a5243a5c10-InstanceSecurityGroup-1BN9AXHL4TAHH-rule-ingress-tcp-22</title>
-<rect x="893.58" y="2540" width="281.86" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.58" y="2562" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="905.58" y="2584" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::aws-cloud9-eks...</text></g>
+<rect x="887.93" y="902.14" width="281.86" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.93" y="924.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.93" y="946.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::aws-cloud9-eks...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399-rule-ingress-tcp-53</title>
-<rect x="14.25" y="949" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="26.25" y="971" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="26.25" y="993" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
+<rect x="14.25" y="989.51" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="26.25" y="1011.51" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="26.25" y="1033.51" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399-rule-ingress-udp-53</title>
-<rect x="14.25" y="1023" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="26.25" y="1045" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="26.25" y="1067" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
+<rect x="14.25" y="1063.51" width="270.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="26.25" y="1085.51" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="26.25" y="1107.51" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-cluster-sg...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-catalog-rds-20230225033707815000000004-rule-ingress-tcp-3306</title>
-<rect x="893.14" y="2094" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="2116" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="905.14" y="2138" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="2712.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="2734.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.49" y="2756.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-catalog-rule-ingress-tcp-8080</title>
-<rect x="893.14" y="2466" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="2488" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="905.14" y="2510" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="2786.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="2808.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.49" y="2830.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-ingress-all</title>
-<rect x="893.14" y="1580" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="1602" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="905.14" y="1624" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="2160.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="2182.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.49" y="2204.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-ingress-tcp-443</title>
-<rect x="893.14" y="1136" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="1158" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="905.14" y="1180" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="1864.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="1886.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.49" y="1908.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-efs-rule-ingress-tcp-2049</title>
-<rect x="892.7" y="2836" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="2858" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="2880" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-e...</text></g>
+<rect x="887.04" y="2860.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="2882.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="2904.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-e...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-all</title>
-<rect x="892.7" y="692" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="714" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="736" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1272.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1294.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1316.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-10250</title>
-<rect x="892.7" y="1062" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="1084" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="1106" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1790.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1812.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1834.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-443</title>
-<rect x="892.7" y="766" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="788" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="810" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1716.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1738.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1760.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-4443</title>
-<rect x="892.7" y="840" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="862" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="884" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1642.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1664.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1686.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-53</title>
-<rect x="892.7" y="618" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="640" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="662" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1198.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1220.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1242.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-8443</title>
-<rect x="892.7" y="914" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="936" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="958" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1568.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1590.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1612.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-tcp-9443</title>
-<rect x="892.7" y="988" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="1010" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="1032" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1494.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1516.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1538.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-ingress-udp-53</title>
-<rect x="892.7" y="544" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="566" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="904.7" y="588" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1124.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1146.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="899.04" y="1168.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-10250</title>
-<rect x="893.14" y="1358" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="1380" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="905.14" y="1402" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="2086.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="2108.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.49" y="2130.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-cluster-20230225033707815900000006-rule-egress-tcp-443</title>
-<rect x="893.14" y="1284" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="905.14" y="1306" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="905.14" y="1328" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
+<rect x="887.49" y="2012.14" width="282.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.49" y="2034.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.49" y="2056.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-c...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-123</title>
-<rect x="892.7" y="470" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="492" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="904.7" y="514" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1050.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1072.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.04" y="1094.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-443</title>
-<rect x="892.7" y="1210" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="1232" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="904.7" y="1254" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1938.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1960.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.04" y="1982.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-tcp-53</title>
-<rect x="892.7" y="396" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="418" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="904.7" y="440" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="976.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="998.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.04" y="1020.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-udp-123</title>
-<rect x="892.7" y="322" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="344" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="904.7" y="366" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1346.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1368.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.04" y="1390.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>SecurityGroupRuleEgress::sg::eks-workshop::eks-workshop-node-20230225033707815800000005-rule-egress-udp-53</title>
-<rect x="892.7" y="174" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="904.7" y="196" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text x="904.7" y="218" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
+<rect x="887.04" y="1420.14" width="283.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="899.04" y="1442.14" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="899.04" y="1464.14" font-size="16" font-weight="normal" fill="#383838">sg::eks-workshop::eks-workshop-n...</text></g>
 <g class="box"><title>ElasticIpAddress::eks-workshop-us-east-1a</title>
-<rect x="1382.65" y="138.91" width="203.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1394.65" y="160.91" font-size="16" font-weight="bold" fill="#707070">EC2::ElasticIpAddress</text>
-<text x="1394.65" y="182.91" font-size="16" font-weight="normal" fill="#383838">eks-workshop-us-east-1a</text></g>
+<rect x="1356.81" y="759.46" width="203.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1368.81" y="781.46" font-size="16" font-weight="bold" fill="#707070">EC2::ElasticIpAddress</text>
+<text x="1368.81" y="803.46" font-size="16" font-weight="normal" fill="#383838">eks-workshop-us-east-1a</text></g>
 <g class="box"><title>VpcIpv4CidrBlockAssociation::100.64.0.0/16</title>
-<rect x="1337.75" y="540.98" width="293.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1349.75" y="562.98" font-size="16" font-weight="bold" fill="#707070">EC2::VpcIpv4CidrBlockAssociation</text>
-<text x="1349.75" y="584.98" font-size="16" font-weight="normal" fill="#383838">100.64.0.0/16</text></g>
+<rect x="1311.91" y="845.46" width="293.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1323.91" y="867.46" font-size="16" font-weight="bold" fill="#707070">EC2::VpcIpv4CidrBlockAssociation</text>
+<text x="1323.91" y="889.46" font-size="16" font-weight="normal" fill="#383838">100.64.0.0/16</text></g>
 <g class="box"><title>FileSystem::eks-workshop-efs-assets</title>
-<rect x="1383.98" y="2496.38" width="200.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1395.98" y="2518.38" font-size="16" font-weight="bold" fill="#707070">EFS::FileSystem</text>
-<text x="1395.98" y="2540.38" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-assets</text></g>
+<rect x="1358.14" y="3008.09" width="200.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1370.14" y="3030.09" font-size="16" font-weight="bold" fill="#707070">EFS::FileSystem</text>
+<text x="1370.14" y="3052.09" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-assets</text></g>
 <g class="box"><title>MountTarget::mount-target::eks-workshop-efs-assets::a</title>
-<rect x="896.25" y="2762" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="908.25" y="2784" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
-<text x="908.25" y="2806" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
+<rect x="890.6" y="3082.14" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="902.6" y="3104.14" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
+<text x="902.6" y="3126.14" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
 <g class="box"><title>MountTarget::mount-target::eks-workshop-efs-assets::b</title>
-<rect x="896.25" y="2614" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="908.25" y="2636" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
-<text x="908.25" y="2658" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
+<rect x="890.6" y="2934.14" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="902.6" y="2956.14" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
+<text x="902.6" y="2978.14" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
 <g class="box"><title>MountTarget::mount-target::eks-workshop-efs-assets::c</title>
-<rect x="896.25" y="2688" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="908.25" y="2710" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
-<text x="908.25" y="2732" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
+<rect x="890.6" y="3008.14" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="902.6" y="3030.14" font-size="16" font-weight="bold" fill="#707070">EFS::MountTarget</text>
+<text x="902.6" y="3052.14" font-size="16" font-weight="normal" fill="#383838">mount-target::eks-workshop-efs-a...</text></g>
 <g class="box"><title>Addon::eks-workshop::adot</title>
-<rect x="477.45" y="1800" width="162.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="489.45" y="1822" font-size="16" font-weight="bold" fill="#707070">EKS::Addon</text>
-<text x="489.45" y="1844" font-size="16" font-weight="normal" fill="#383838">eks-workshop::adot</text></g>
+<rect x="471.8" y="2778.96" width="162.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="483.8" y="2800.96" font-size="16" font-weight="bold" fill="#707070">EKS::Addon</text>
+<text x="483.8" y="2822.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop::adot</text></g>
 <g class="box"><title>Addon::eks-workshop::vpc-cni</title>
-<rect x="467.68" y="1726" width="182.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="479.68" y="1748" font-size="16" font-weight="bold" fill="#707070">EKS::Addon</text>
-<text x="479.68" y="1770" font-size="16" font-weight="normal" fill="#383838">eks-workshop::vpc-cni</text></g>
+<rect x="462.03" y="2926.96" width="182.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="474.03" y="2948.96" font-size="16" font-weight="bold" fill="#707070">EKS::Addon</text>
+<text x="474.03" y="2970.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop::vpc-cni</text></g>
 <g class="box"><title>Cluster::eks-workshop</title>
-<rect x="973.17" y="1750" width="122.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="985.17" y="1772" font-size="16" font-weight="bold" fill="#707070">EKS::Cluster</text>
-<text x="985.17" y="1794" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
+<rect x="967.52" y="2562.14" width="122.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="979.52" y="2584.14" font-size="16" font-weight="bold" fill="#707070">EKS::Cluster</text>
+<text x="979.52" y="2606.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop</text></g>
 <g class="box"><title>FargateProfile::eks-workshop::checkout-profile</title>
-<rect x="436.55" y="1652" width="244.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="448.55" y="1674" font-size="16" font-weight="bold" fill="#707070">EKS::FargateProfile</text>
-<text x="448.55" y="1696" font-size="16" font-weight="normal" fill="#383838">eks-workshop::checkout-profile</text></g>
+<rect x="430.9" y="2038.96" width="244.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="442.9" y="2060.96" font-size="16" font-weight="bold" fill="#707070">EKS::FargateProfile</text>
+<text x="442.9" y="2082.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop::checkout-profile</text></g>
 <g class="box"><title>NodeGroup::managed-ondemand-20230225035143174400000024</title>
-<rect x="396.94" y="1948" width="323.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="408.94" y="1970" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
-<text x="408.94" y="1992" font-size="16" font-weight="normal" fill="#383838">managed-ondemand-202302250351431...</text></g>
+<rect x="391.28" y="2260.96" width="323.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="403.28" y="2282.96" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="403.28" y="2304.96" font-size="16" font-weight="normal" fill="#383838">managed-ondemand-202302250351431...</text></g>
 <g class="box"><title>NodeGroup::managed-ondemand-tainted-20230225035143458100000028</title>
-<rect x="405.84" y="2022" width="305.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="417.84" y="2044" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
-<text x="417.84" y="2066" font-size="16" font-weight="normal" fill="#383838">managed-ondemand-tainted-2023022...</text></g>
+<rect x="400.19" y="2408.96" width="305.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="412.19" y="2430.96" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="412.19" y="2452.96" font-size="16" font-weight="normal" fill="#383838">managed-ondemand-tainted-2023022...</text></g>
 <g class="box"><title>NodeGroup::managed-system-20230225035143111900000022</title>
-<rect x="400.5" y="2318" width="316.61" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="412.5" y="2340" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
-<text x="412.5" y="2362" font-size="16" font-weight="normal" fill="#383838">managed-system-20230225035143111...</text></g>
+<rect x="394.85" y="3000.96" width="316.61" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="406.85" y="3022.96" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="406.85" y="3044.96" font-size="16" font-weight="normal" fill="#383838">managed-system-20230225035143111...</text></g>
 <g class="box"><title>OpenIDConnectProvider::oidp::eks-cluster::eks-workshop</title>
-<rect x="433.91" y="1874" width="249.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="445.91" y="1896" font-size="16" font-weight="bold" fill="#707070">IAM::OpenIDConnectProvider</text>
-<text x="445.91" y="1918" font-size="16" font-weight="normal" fill="#383838">oidp::eks-cluster::eks-workshop</text></g>
+<rect x="428.26" y="2556.96" width="249.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="440.26" y="2578.96" font-size="16" font-weight="bold" fill="#707070">IAM::OpenIDConnectProvider</text>
+<text x="440.26" y="2600.96" font-size="16" font-weight="normal" fill="#383838">oidp::eks-cluster::eks-workshop</text></g>
 <g class="box"><title>Role::eks-workshop-ack-ec2-irsa</title>
-<rect x="41.82" y="2025.08" width="215.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="53.82" y="2047.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="53.82" y="2069.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ack-ec2-irsa</text></g>
+<rect x="41.82" y="2593.96" width="215.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="53.82" y="2615.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="53.82" y="2637.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ack-ec2-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-ack-rds-irsa</title>
-<rect x="43.61" y="1951.08" width="211.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="55.61" y="1973.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="55.61" y="1995.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ack-rds-irsa</text></g>
+<rect x="43.61" y="2519.96" width="211.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="55.61" y="2541.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="55.61" y="2563.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ack-rds-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-adot-collector</title>
-<rect x="37.37" y="1877.08" width="224.05" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="49.37" y="1899.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="49.37" y="1921.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-adot-collector</text></g>
+<rect x="37.37" y="2445.96" width="224.05" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="49.37" y="2467.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="49.37" y="2489.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-adot-collector</text></g>
 <g class="box"><title>Role::eks-workshop-adot-collector-ci</title>
-<rect x="28.93" y="1803.08" width="240.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="40.93" y="1825.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="40.93" y="1847.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-adot-collector-ci</text></g>
+<rect x="28.93" y="2371.96" width="240.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="40.93" y="2393.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="40.93" y="2415.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-adot-collector-ci</text></g>
 <g class="box"><title>Role::eks-workshop-aws-for-fluent-bit-sa-irsa</title>
-<rect x="16.48" y="1285.08" width="265.82" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="28.48" y="1307.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="28.48" y="1329.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-for-fluent-bit-...</text></g>
+<rect x="16.48" y="2149.96" width="265.82" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="28.48" y="2171.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="28.48" y="2193.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-for-fluent-bit-...</text></g>
 <g class="box"><title>Role::eks-workshop-aws-load-balancer-controller-sa-irsa</title>
-<rect x="6.7" y="1359.08" width="285.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="18.7" y="1381.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="18.7" y="1403.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-load-balancer-c...</text></g>
+<rect x="6.7" y="2223.96" width="285.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="18.7" y="2245.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="18.7" y="2267.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-load-balancer-c...</text></g>
 <g class="box"><title>Role::eks-workshop-aws-node-termination-handler-sa-irsa</title>
-<rect x="6.25" y="1433.08" width="286.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="18.25" y="1455.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="18.25" y="1477.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-node-terminatio...</text></g>
+<rect x="6.25" y="2297.96" width="286.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="18.25" y="2319.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="18.25" y="2341.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-node-terminatio...</text></g>
 <g class="box"><title>Role::eks-workshop-aws-provider-irsa</title>
-<rect x="24.05" y="1507.08" width="250.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="36.05" y="1529.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="36.05" y="1551.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-provider-irsa</text></g>
+<rect x="24.05" y="2667.96" width="250.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="36.05" y="2689.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="36.05" y="2711.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-provider-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-carts-dynamo</title>
-<rect x="36.93" y="1581.08" width="224.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="48.93" y="1603.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="48.93" y="1625.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts-dynamo</text></g>
+<rect x="36.93" y="2741.96" width="224.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="48.93" y="2763.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="48.93" y="2785.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts-dynamo</text></g>
 <g class="box"><title>Role::eks-workshop-cert-manager-irsa</title>
-<rect x="22.26" y="1655.08" width="254.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="34.26" y="1677.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="34.26" y="1699.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cert-manager-irsa</text></g>
+<rect x="22.26" y="2815.96" width="254.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="34.26" y="2837.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="34.26" y="2859.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cert-manager-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-checkout-profile</title>
-<rect x="914.04" y="1654" width="240.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="926.04" y="1676" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="926.04" y="1698" font-size="16" font-weight="normal" fill="#383838">eks-workshop-checkout-profile</text></g>
+<rect x="908.39" y="828.14" width="240.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="920.39" y="850.14" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="920.39" y="872.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-checkout-profile</text></g>
 <g class="box"><title>Role::eks-workshop-cloud9</title>
-<rect x="61.82" y="2392.17" width="175.15" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="73.82" y="2414.17" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="73.82" y="2436.17" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9</text></g>
+<rect x="61.82" y="3370.96" width="175.15" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="73.82" y="3392.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="73.82" y="3414.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9</text></g>
 <g class="box"><title>Role::eks-workshop-cloud9-bootstrap</title>
-<rect x="435.22" y="2946.98" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="447.22" y="2968.98" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="447.22" y="2990.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
+<rect x="429.56" y="3444.96" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="441.56" y="3466.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="441.56" y="3488.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
 <g class="box"><title>Role::eks-workshop-cluster-autoscaler-sa-irsa</title>
-<rect x="12.92" y="1729.08" width="272.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="24.92" y="1751.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="24.92" y="1773.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-autoscaler-...</text></g>
+<rect x="12.92" y="2889.96" width="272.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="24.92" y="2911.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="24.92" y="2933.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-autoscaler-...</text></g>
 <g class="box"><title>Role::eks-workshop-cluster-role</title>
-<rect x="1380.88" y="1685.92" width="207.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1392.88" y="1707.92" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="1392.88" y="1729.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-role</text></g>
+<rect x="1355.04" y="2457.84" width="207.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1367.04" y="2479.84" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="1367.04" y="2501.84" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-role</text></g>
 <g class="box"><title>Role::eks-workshop-ebs-csi-controller-sa-irsa</title>
-<rect x="15.15" y="2099.08" width="268.48" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="27.15" y="2121.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="27.15" y="2143.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ebs-csi-controller-...</text></g>
+<rect x="15.15" y="2963.96" width="268.48" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="27.15" y="2985.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="27.15" y="3007.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-ebs-csi-controller-...</text></g>
 <g class="box"><title>Role::eks-workshop-efs-csi-sa-irsa</title>
-<rect x="35.61" y="2173.08" width="227.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="47.61" y="2195.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="47.61" y="2217.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-csi-sa-irsa</text></g>
+<rect x="35.61" y="3037.96" width="227.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="47.61" y="3059.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="47.61" y="3081.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-csi-sa-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-karpenter-irsa</title>
-<rect x="36.04" y="2247.08" width="226.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="48.04" y="2269.08" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="48.04" y="2291.08" font-size="16" font-weight="normal" fill="#383838">eks-workshop-karpenter-irsa</text></g>
+<rect x="36.04" y="3111.96" width="226.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="48.04" y="3133.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="48.04" y="3155.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-karpenter-irsa</text></g>
 <g class="box"><title>Role::eks-workshop-managed-ondemand</title>
-<rect x="896.69" y="1922" width="275.65" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="908.69" y="1944" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="908.69" y="1966" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-ondemand</text></g>
+<rect x="891.04" y="2392.14" width="275.65" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="903.04" y="2414.14" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="903.04" y="2436.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-ondemand</text></g>
 <g class="box"><title>Role::eks-workshop-managed-ondemand-tainted</title>
-<rect x="880.68" y="2008" width="307.66" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="892.68" y="2030" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="892.68" y="2052" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-ondemand-ta...</text></g>
+<rect x="875.03" y="2488.14" width="307.66" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="887.03" y="2510.14" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="887.03" y="2532.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-ondemand-ta...</text></g>
 <g class="box"><title>Role::eks-workshop-managed-system</title>
-<rect x="909.15" y="2392" width="250.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="921.15" y="2414" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="921.15" y="2436" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-system</text></g>
+<rect x="903.5" y="2638.14" width="250.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="915.5" y="2660.14" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="915.5" y="2682.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-managed-system</text></g>
 <g class="box"><title>Role::eks-workshop-shell-role</title>
-<rect x="52.94" y="3020.98" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="64.94" y="3042.98" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="64.94" y="3064.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-shell-role</text></g>
+<rect x="52.94" y="3518.96" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="64.94" y="3540.96" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="64.94" y="3562.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-shell-role</text></g>
 <g class="box"><title>Policy::eks-workshop-aws-ebs-csi-driver-irsa</title>
-<rect x="420.58" y="2096" width="276.46" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="432.58" y="2118" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="432.58" y="2140" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-ebs-csi-driver-...</text></g>
+<rect x="414.92" y="3148.96" width="276.46" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="426.92" y="3170.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="426.92" y="3192.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-ebs-csi-driver-...</text></g>
 <g class="box"><title>Policy::eks-workshop-aws-nth-irsa</title>
-<rect x="451.24" y="1208" width="215.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="463.24" y="1230" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="463.24" y="1252" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-nth-irsa</text></g>
+<rect x="445.59" y="2482.96" width="215.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="457.59" y="2504.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="457.59" y="2526.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-nth-irsa</text></g>
 <g class="box"><title>Policy::eks-workshop-aws-provider-irsa</title>
-<rect x="433.46" y="1282" width="250.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="445.46" y="1304" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="445.46" y="1326" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-provider-irsa</text></g>
+<rect x="427.81" y="2630.96" width="250.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="439.81" y="2652.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="439.81" y="2674.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-aws-provider-irsa</text></g>
 <g class="box"><title>Policy::eks-workshop-carts-dynamo</title>
-<rect x="446.34" y="1356" width="224.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="458.34" y="1378" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="458.34" y="1400" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts-dynamo</text></g>
+<rect x="440.69" y="2704.96" width="224.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="452.69" y="2726.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="452.69" y="2748.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-carts-dynamo</text></g>
 <g class="box"><title>Policy::eks-workshop-cert-manager-irsa</title>
-<rect x="431.68" y="1430" width="254.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="443.68" y="1452" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="443.68" y="1474" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cert-manager-irsa</text></g>
+<rect x="426.03" y="2852.96" width="254.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="438.03" y="2874.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="438.03" y="2896.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cert-manager-irsa</text></g>
 <g class="box"><title>Policy::eks-workshop-checkout-profile-cwlogs</title>
-<rect x="1344.86" y="1537.92" width="279.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1356.86" y="1559.92" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="1356.86" y="1581.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop-checkout-profile-cw...</text></g>
+<rect x="1319.02" y="987.18" width="279.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1331.02" y="1009.18" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="1331.02" y="1031.18" font-size="16" font-weight="normal" fill="#383838">eks-workshop-checkout-profile-cw...</text></g>
 <g class="box"><title>Policy::eks-workshop-cloud9-bootstrap</title>
-<rect x="910.92" y="2910" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="922.92" y="2932" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="922.92" y="2954" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
+<rect x="905.27" y="3407.92" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="917.27" y="3429.92" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="917.27" y="3451.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
 <g class="box"><title>Policy::eks-workshop-cloud9-bootstrap-logs</title>
-<rect x="895.36" y="2984" width="278.3" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="907.36" y="3006" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="907.36" y="3028" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap-lo...</text></g>
+<rect x="889.71" y="3481.92" width="278.3" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="901.71" y="3503.92" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="901.71" y="3525.92" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap-lo...</text></g>
 <g class="box"><title>Policy::eks-workshop-cluster-autoscaler-irsa</title>
-<rect x="422.34" y="1578" width="272.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="434.34" y="1600" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="434.34" y="1622" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-autoscaler-...</text></g>
+<rect x="416.68" y="3074.96" width="272.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="428.68" y="3096.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="428.68" y="3118.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cluster-autoscaler-...</text></g>
 <g class="box"><title>Policy::eks-workshop-efs-csi-policy</title>
-<rect x="448.58" y="2170" width="220.46" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="460.58" y="2192" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="460.58" y="2214" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-csi-policy</text></g>
+<rect x="442.92" y="3222.96" width="220.46" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="454.92" y="3244.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="454.92" y="3266.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-efs-csi-policy</text></g>
 <g class="box"><title>Policy::eks-workshop-fluentbit</title>
-<rect x="466.78" y="1060" width="184.05" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="478.78" y="1082" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="478.78" y="1104" font-size="16" font-weight="normal" fill="#383838">eks-workshop-fluentbit</text></g>
+<rect x="461.13" y="2186.96" width="184.05" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="473.13" y="2208.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="473.13" y="2230.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-fluentbit</text></g>
 <g class="box"><title>Policy::eks-workshop-gitops</title>
-<rect x="473.46" y="3094.98" width="170.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="485.46" y="3116.98" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="485.46" y="3138.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops</text></g>
+<rect x="467.8" y="3592.96" width="170.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="479.8" y="3614.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="479.8" y="3636.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops</text></g>
 <g class="box"><title>Policy::eks-workshop-grafana-other</title>
-<rect x="37.36" y="3168.98" width="224.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="49.36" y="3190.98" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="49.36" y="3212.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-grafana-other</text></g>
+<rect x="37.36" y="3666.96" width="224.06" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="49.36" y="3688.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="49.36" y="3710.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-grafana-other</text></g>
 <g class="box"><title>Policy::eks-workshop-karpenter</title>
-<rect x="461.01" y="2244" width="195.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="473.01" y="2266" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="473.01" y="2288" font-size="16" font-weight="normal" fill="#383838">eks-workshop-karpenter</text></g>
+<rect x="455.36" y="3296.96" width="195.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="467.36" y="3318.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="467.36" y="3340.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-karpenter</text></g>
 <g class="box"><title>Policy::eks-workshop-lb-irsa</title>
-<rect x="473.02" y="1134" width="171.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="485.02" y="1156" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="485.02" y="1178" font-size="16" font-weight="normal" fill="#383838">eks-workshop-lb-irsa</text></g>
+<rect x="467.37" y="2334.96" width="171.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="479.37" y="2356.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="479.37" y="2378.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-lb-irsa</text></g>
 <g class="box"><title>Policy::eks-workshop-policy-0</title>
-<rect x="467.24" y="2392.17" width="183.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="479.24" y="2414.17" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="479.24" y="2436.17" font-size="16" font-weight="normal" fill="#383838">eks-workshop-policy-0</text></g>
+<rect x="461.59" y="3370.96" width="183.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="473.59" y="3392.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="473.59" y="3414.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-policy-0</text></g>
 <g class="box"><title>Policy::eks-workshop-shell-role</title>
-<rect x="462.35" y="3020.98" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="474.35" y="3042.98" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
-<text x="474.35" y="3064.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-shell-role</text></g>
+<rect x="456.7" y="3518.96" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="468.7" y="3540.96" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="468.7" y="3562.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-shell-role</text></g>
 <g class="box"><title>User::eks-workshop-gitops</title>
-<rect x="64.04" y="3094.98" width="170.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="76.04" y="3116.98" font-size="16" font-weight="bold" fill="#707070">IAM::User</text>
-<text x="76.04" y="3138.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops</text></g>
+<rect x="64.04" y="3592.96" width="170.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="76.04" y="3614.96" font-size="16" font-weight="bold" fill="#707070">IAM::User</text>
+<text x="76.04" y="3636.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops</text></g>
 <g class="box"><title>Key::14587e27-94b3-454e-9a33-71c854d7a087</title>
-<rect x="405.38" y="792.75" width="306.85" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="417.38" y="814.75" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
-<text x="417.38" y="836.75" font-size="16" font-weight="normal" fill="#383838">14587e27-94b3-454e-9a33-71c854d7...</text></g>
+<rect x="399.73" y="458.85" width="306.85" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="411.73" y="480.85" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
+<text x="411.73" y="502.85" font-size="16" font-weight="normal" fill="#383838">14587e27-94b3-454e-9a33-71c854d7...</text></g>
 <g class="box"><title>Key::2d94f1a9-f8bb-4a3e-92a6-11f5a4a1f18a</title>
-<rect x="1337.25" y="1611.92" width="294.4" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1349.25" y="1633.92" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
-<text x="1349.25" y="1655.92" font-size="16" font-weight="normal" fill="#383838">2d94f1a9-f8bb-4a3e-92a6-11f5a4a1...</text></g>
+<rect x="1311.41" y="2383.84" width="294.4" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1323.41" y="2405.84" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
+<text x="1323.41" y="2427.84" font-size="16" font-weight="normal" fill="#383838">2d94f1a9-f8bb-4a3e-92a6-11f5a4a1...</text></g>
 <g class="box"><title>Key::57c22e89-0d6f-452e-9cdf-385c11ae6872</title>
-<rect x="1791.65" y="2496.38" width="296.16" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1803.65" y="2518.38" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
-<text x="1803.65" y="2540.38" font-size="16" font-weight="normal" fill="#383838">57c22e89-0d6f-452e-9cdf-385c11ae...</text></g>
+<rect x="1765.81" y="3008.07" width="296.16" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1777.81" y="3030.07" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
+<text x="1777.81" y="3052.07" font-size="16" font-weight="normal" fill="#383838">57c22e89-0d6f-452e-9cdf-385c11ae...</text></g>
 <g class="box"><title>Function::eks-workshop-cloud9-bootstrap</title>
-<rect x="25.8" y="2946.98" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="37.8" y="2968.98" font-size="16" font-weight="bold" fill="#707070">Lambda::Function</text>
-<text x="37.8" y="2990.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
+<rect x="25.8" y="3444.96" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="37.8" y="3466.96" font-size="16" font-weight="bold" fill="#707070">Lambda::Function</text>
+<text x="37.8" y="3488.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
 <g class="box"><title>DBInstance::eks-workshop-catalog</title>
-<rect x="469.01" y="1504" width="179.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="481.01" y="1526" font-size="16" font-weight="bold" fill="#707070">RDS::DBInstance</text>
-<text x="481.01" y="1548" font-size="16" font-weight="normal" fill="#383838">eks-workshop-catalog</text></g>
+<rect x="463.36" y="2112.96" width="179.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="475.36" y="2134.96" font-size="16" font-weight="bold" fill="#707070">RDS::DBInstance</text>
+<text x="475.36" y="2156.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-catalog</text></g>
 <g class="box"><title>DBSubnetGroup::eks-workshop-catalog-20230225033722157900000007</title>
-<rect x="886.45" y="1836" width="296.13" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="898.45" y="1858" font-size="16" font-weight="bold" fill="#707070">RDS::DBSubnetGroup</text>
-<text x="898.45" y="1880" font-size="16" font-weight="normal" fill="#383838">eks-workshop-catalog-20230225033...</text></g>
+<rect x="880.8" y="2286.14" width="296.13" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="892.8" y="2308.14" font-size="16" font-weight="bold" fill="#707070">RDS::DBSubnetGroup</text>
+<text x="892.8" y="2330.14" font-size="16" font-weight="normal" fill="#383838">eks-workshop-catalog-20230225033...</text></g>
 <g class="box"><title>Queue::aws_node_termination_handler2023022503515098070000002b</title>
-<rect x="410.74" y="533.75" width="296.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="422.74" y="555.75" font-size="16" font-weight="bold" fill="#707070">SQS::Queue</text>
-<text x="422.74" y="577.75" font-size="16" font-weight="normal" fill="#383838">aws_node_termination_handler2023...</text></g>
+<rect x="405.08" y="210.13" width="296.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="417.08" y="232.13" font-size="16" font-weight="bold" fill="#707070">SQS::Queue</text>
+<text x="417.08" y="254.13" font-size="16" font-weight="normal" fill="#383838">aws_node_termination_handler2023...</text></g>
 <g class="box"><title>Document::eks-workshop-cloud9-bootstrap</title>
-<rect x="25.8" y="3242.98" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="37.8" y="3264.98" font-size="16" font-weight="bold" fill="#707070">SSM::Document</text>
-<text x="37.8" y="3286.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
+<rect x="25.8" y="3740.96" width="247.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="37.8" y="3762.96" font-size="16" font-weight="bold" fill="#707070">SSM::Document</text>
+<text x="37.8" y="3784.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-cloud9-bootstrap</text></g>
 <g class="box"><title>Parameter::eks-workshop-gitops-ssh</title>
-<rect x="48.93" y="3316.98" width="200.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="60.93" y="3338.98" font-size="16" font-weight="bold" fill="#707070">SSM::Parameter</text>
-<text x="60.93" y="3360.98" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops-ssh</text></g></svg>
+<rect x="48.93" y="3814.96" width="200.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="60.93" y="3836.96" font-size="16" font-weight="bold" fill="#707070">SSM::Parameter</text>
+<text x="60.93" y="3858.96" font-size="16" font-weight="normal" fill="#383838">eks-workshop-gitops-ssh</text></g></svg>

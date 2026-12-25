@@ -11,8 +11,10 @@ import {
   first,
   get,
   identity,
+  includes,
   isEmpty,
   last,
+  lt,
   map,
   omit,
   pick,
@@ -36,12 +38,15 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import {
   cidrSubnetV6,
   cidrSubnetV4,
+  cidrContains,
   cidrsToNewBits,
   cidrsToNetworkNumber,
   cidrToSubnetPrefixV6,
+  ipToInt32,
 } from "@grucloud/cidr";
 
 import {
+  findNameInTags,
   findNameInTagsOrId,
   buildTags,
   destroyNetworkInterfaces,
@@ -71,6 +76,59 @@ const managedByOther = isDefault;
 const findId = () => get("SubnetId");
 const pickId = pick(["SubnetId"]);
 
+const findCidr = switchCase(
+  get("CidrBlock"),
+  get("CidrBlock"),
+  pipe(get("Ipv6CidrBlockAssociationSet"), first, get("Ipv6CidrBlock"))
+);
+
+// "100.64.10.0/24" => "100.64.10.0", "2600:1f18:26dd:fe00::/64" => "2600:1f18:26dd:fe00"
+const cidrToSuffix = callProp("replace", /(::)?\/\d+$/, "");
+
+// The order of the addresses, the IPv4 ones first
+const cidrToSortKey = switchCase(
+  includes(":"),
+  identity,
+  pipe(
+    cidrToSuffix,
+    ipToInt32,
+    (start) => `${start}`,
+    callProp("padStart", 10, "0")
+  )
+);
+
+const hasSameName = (subnet) =>
+  and(
+    eq(get("VpcId"), subnet.VpcId),
+    eq(findNameInTags(), findNameInTags()(subnet))
+  );
+
+const isBefore = (subnet) =>
+  lt(pipe(findCidr, cidrToSortKey), cidrToSortKey(findCidr(subnet)));
+
+// Some subnets of a VPC may have the same tag "Name", for instance the ones of a secondary range.
+// The first one keeps this name, the others get their address too.
+const assignDistinctNames = (subnets) =>
+  pipe(
+    subnets,
+    map(
+      when(
+        and(findNameInTags(), (subnet) =>
+          pipe(subnets, some(and(hasSameName(subnet), isBefore(subnet))))
+        ),
+        assign({
+          DistinctName: pipe(
+            all({
+              name: findNameInTags(),
+              suffix: pipe(findCidr, cidrToSuffix),
+            }),
+            ({ name, suffix }) => `${name}-${suffix}`
+          ),
+        })
+      )
+    )
+  );
+
 const findName = ({ lives, config }) =>
   pipe(
     all({
@@ -91,6 +149,8 @@ const findName = ({ lives, config }) =>
       subnetName: switchCase(
         get("DefaultForAz"),
         pipe(get("AvailabilityZone", ""), last, prepend("subnet-default-")),
+        get("DistinctName"),
+        get("DistinctName"),
         findNameInTagsOrId({ findId })({ lives, config })
       ),
     }),
@@ -135,21 +195,21 @@ const filterLiveSubnetV4 = ({ lives, providerConfig }) =>
         () => lives,
         find(eq(get("id"), live.VpcId)),
         get("live.CidrBlock"),
-        (vpcCidr) =>
-          pipe(
-            () => live,
-            assign({
-              NewBits: pipe(
-                () => ({ vpcCidr, subnetCidr: live.CidrBlock }),
-                cidrsToNewBits
-              ),
-              NetworkNumber: pipe(
-                () => ({ vpcCidr, subnetCidr: live.CidrBlock }),
-                cidrsToNetworkNumber
-              ),
-            }),
-            omit(["CidrBlock"])
-          )()
+        (vpcCidr) => ({ vpcCidr, subnetCidr: live.CidrBlock }),
+        switchCase(
+          cidrContains,
+          (cidrs) =>
+            pipe(
+              live,
+              assign({
+                NewBits: () => cidrsToNewBits(cidrs),
+                NetworkNumber: () => cidrsToNetworkNumber(cidrs),
+              }),
+              omit(["CidrBlock"])
+            ),
+          // In a secondary range of the VPC: the address range is kept as it is
+          () => live
+        )
       )()
     )
   );
@@ -160,6 +220,30 @@ const filterLiveSubnetV6 = when(
     Ipv6SubnetPrefix: pipe(getFirstIpv6CidrBlock, cidrToSubnetPrefixV6),
   })
 );
+
+// The secondary range of the VPC which has this subnet, if any
+const findCidrBlockAssociationId =
+  ({ lives, config }) =>
+  ({ VpcId, CidrBlock }) =>
+    pipe(
+      lives.getByType({
+        type: "VpcIpv4CidrBlockAssociation",
+        group: "EC2",
+        providerName: config.providerName,
+      }),
+      find(
+        and(
+          () => CidrBlock,
+          eq(get("live.VpcId"), VpcId),
+          pipe(
+            get("live.CidrBlock"),
+            (vpcCidr) => ({ vpcCidr, subnetCidr: CidrBlock }),
+            cidrContains
+          )
+        )
+      ),
+      get("id")
+    )();
 
 const extractSubnetName = pipe(callProp("split", "::"), last);
 
@@ -215,6 +299,8 @@ export const EC2Subnet = ({ compare }) => ({
       switchCase(
         get("DefaultForAz"),
         pipe(get("AvailabilityZone", ""), last, prepend("subnet-default-")),
+        get("DistinctName"),
+        get("DistinctName"),
         get("Tags"),
         getResourceNameFromTag(),
         get("SubnetId")
@@ -247,9 +333,11 @@ export const EC2Subnet = ({ compare }) => ({
     "OutpostArn",
     //TODO
     "PrivateDnsNameOptionsOnLaunch",
-    "CidrBlock",
+    "DistinctName",
     "Arn",
   ],
+  // An address range cannot be changed
+  omitPropertiesDiff: ["CidrBlock"],
   propertiesDefault: {
     MapPublicIpOnLaunch: false,
     MapCustomerOwnedIpOnLaunch: false,
@@ -308,6 +396,11 @@ export const EC2Subnet = ({ compare }) => ({
       parentForName: true,
       dependencyId: ({ lives, config }) => get("VpcId"),
     },
+    vpcIpv4CidrBlockAssociation: {
+      type: "VpcIpv4CidrBlockAssociation",
+      group: "EC2",
+      dependencyId: findCidrBlockAssociationId,
+    },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeSubnets-property
   getById: {
@@ -328,6 +421,7 @@ export const EC2Subnet = ({ compare }) => ({
     method: "describeSubnets",
     getParam: "Subnets",
     decorate,
+    transformListPost: () => assignDistinctNames,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createSubnet-property
   create: {

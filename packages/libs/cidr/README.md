@@ -4,6 +4,7 @@ Computes the addresses of the subnets in a network. GruCloud keeps the place of 
 
 ```js
 import {
+  cidrContains,
   cidrSubnetV4,
   cidrsToNetworkNumber,
   cidrsToNewBits,
@@ -11,6 +12,7 @@ import {
 
 const cidrs = { vpcCidr: "10.1.0.0/16", subnetCidr: "10.1.2.0/24" };
 
+cidrContains(cidrs); // true: a VPC may have other address ranges
 cidrsToNewBits(cidrs); // 8, from /16 to /24
 cidrsToNetworkNumber(cidrs); // 2, after 10.1.0.0/24 and 10.1.1.0/24
 
