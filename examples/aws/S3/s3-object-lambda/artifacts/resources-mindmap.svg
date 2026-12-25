@@ -1,25 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="469" height="175" viewBox="0 0 469 175">
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="265" viewBox="0 0 568 265">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
-  <g class="title"><text x="234.32" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project s3-object-lambda</text></g>
+  <g class="title"><text x="283.82" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project s3-object-lambda</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,71.5 C90,71.5 90,71.5 110,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,71.5 C178,71.5 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,116.5 C90,116.5 90,116.5 110,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M249,26.5 C269,26.5 269,26.5 289,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,71.5 C178,71.5 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M270,71.5 C290,71.5 290,71.5 310,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,71.5 C178,71.5 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M287,116.5 C307,116.5 307,116.5 327,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M235,116.5 C255,116.5 255,116.5 275,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,184 198,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M287,184 C307,184 307,161.5 327,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M287,184 C307,184 307,206.5 327,206.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="55" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="55" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-1"><rect x="10" y="100" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="100" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
       <g class="node depth-3"><rect x="198" y="10" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
       <g class="node depth-4"><rect x="289" y="10" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
       <g class="node depth-3"><rect x="198" y="55" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
       <g class="node depth-4"><rect x="310" y="55" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="363.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Function (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="100" width="89" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="242.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3Control</text></g>
-      <g class="node depth-4"><rect x="327" y="100" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="393" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">AccessPoint (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
+      <g class="node depth-4"><rect x="275" y="100" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="167.5" width="89" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="242.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3Control</text></g>
+      <g class="node depth-4"><rect x="327" y="145" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="393" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">AccessPoint (1)</text></g>
+      <g class="node depth-4"><rect x="327" y="190" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="442.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ObjectLambdaAccessPoint (1)</text></g>
     </g>
   </g>
 </svg>

@@ -1,33 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="583" height="400" viewBox="0 0 583 400">
+<svg xmlns="http://www.w3.org/2000/svg" width="583" height="445" viewBox="0 0 583 445">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="291.15" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project securityhub-simple</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,184 C90,184 90,184 110,184" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,184 C178,184 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,206.5 C90,206.5 90,206.5 110,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M313,26.5 C333,26.5 333,26.5 353,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,184 C178,184 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,71.5 342,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,116.5 342,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,161.5 342,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,206.5 342,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,251.5 342,251.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,296.5 342,296.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M302,206.5 C322,206.5 322,341.5 342,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,229 198,229" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,71.5 342,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,116.5 342,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,161.5 342,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,206.5 342,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,251.5 342,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,296.5 342,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,341.5 342,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M302,229 C322,229 322,386.5 342,386.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="167.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="167.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-1"><rect x="10" y="190" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="190" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
       <g class="node depth-3"><rect x="198" y="10" width="115" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="255.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Organisations</text></g>
       <g class="node depth-4"><rect x="353" y="10" width="103" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="404.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Account (2)</text></g>
-      <g class="node depth-3"><rect x="198" y="190" width="104" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="250" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityHub</text></g>
+      <g class="node depth-3"><rect x="198" y="212.5" width="104" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="250" y="229" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityHub</text></g>
       <g class="node depth-4"><rect x="342" y="55" width="103" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="393.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Account (1)</text></g>
       <g class="node depth-4"><rect x="342" y="100" width="174" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="429" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">FindingAggregator (1)</text></g>
       <g class="node depth-4"><rect x="342" y="145" width="102" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="393" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Member (1)</text></g>
       <g class="node depth-4"><rect x="342" y="190" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="457.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">OrganizationAdminAccount (1)</text></g>
       <g class="node depth-4"><rect x="342" y="235" width="229" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="456.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">OrganizationConfiguration (1)</text></g>
       <g class="node depth-4"><rect x="342" y="280" width="190" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="437" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ProductSubscription (9)</text></g>
-      <g class="node depth-4"><rect x="342" y="325" width="205" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="444.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StandardsSubscription (2)</text></g>
+      <g class="node depth-4"><rect x="342" y="325" width="170" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="427" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StandardsControl (1)</text></g>
+      <g class="node depth-4"><rect x="342" y="370" width="205" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="444.5" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StandardsSubscription (2)</text></g>
     </g>
   </g>
 </svg>

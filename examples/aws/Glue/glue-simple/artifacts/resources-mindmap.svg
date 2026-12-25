@@ -1,31 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="413" height="310" viewBox="0 0 413 310">
+<svg xmlns="http://www.w3.org/2000/svg" width="413" height="355" viewBox="0 0 413 355">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="206.23" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project glue-simple</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M247,71.5 C267,71.5 267,26.5 287,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M247,71.5 C267,71.5 267,71.5 287,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M247,71.5 C267,71.5 267,116.5 287,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,184 198,184" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M249,184 C269,184 269,161.5 289,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M249,184 C269,184 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M235,251.5 C255,251.5 255,251.5 275,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,161.5 C90,161.5 90,161.5 110,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,161.5 C178,161.5 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M247,94 C267,94 267,26.5 287,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M247,94 C267,94 267,71.5 287,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M247,94 C267,94 267,116.5 287,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M247,94 C267,94 267,161.5 287,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,161.5 C178,161.5 178,229 198,229" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,229 C269,229 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,229 C269,229 269,251.5 289,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,161.5 C178,161.5 178,296.5 198,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M235,296.5 C255,296.5 255,296.5 275,296.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="122.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="55" width="49" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Glue</text></g>
+      <g class="node depth-1"><rect x="10" y="145" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="145" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="77.5" width="49" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222.5" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Glue</text></g>
       <g class="node depth-4"><rect x="287" y="10" width="116" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="345" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Classifier (1)</text></g>
       <g class="node depth-4"><rect x="287" y="55" width="104" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="339" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Crawler (1)</text></g>
       <g class="node depth-4"><rect x="287" y="100" width="111" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="342.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Database (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="167.5" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
-      <g class="node depth-4"><rect x="289" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="333" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Policy (1)</text></g>
-      <g class="node depth-4"><rect x="289" y="190" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="235" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
-      <g class="node depth-4"><rect x="275" y="235" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
+      <g class="node depth-4"><rect x="287" y="145" width="84" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="329" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Table (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="212.5" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="229" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="190" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="333" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Policy (1)</text></g>
+      <g class="node depth-4"><rect x="289" y="235" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="280" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
+      <g class="node depth-4"><rect x="275" y="280" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
     </g>
   </g>
 </svg>

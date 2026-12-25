@@ -1,69 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="648" height="985" viewBox="0 0 648 985">
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="1030" viewBox="0 0 648 1030">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="323.53" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project cognito-restapi-vpclink</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,476.5 C90,476.5 90,476.5 110,476.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,49 C325,49 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,49 C325,49 325,71.5 345,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M441,161.5 C461,161.5 461,116.5 481,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M441,161.5 C461,161.5 461,161.5 481,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M441,161.5 C461,161.5 461,206.5 481,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,409 198,409" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,251.5 284,251.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,296.5 284,296.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,341.5 284,341.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,386.5 284,386.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,431.5 284,431.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,476.5 284,476.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,521.5 284,521.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M244,409 C264,409 264,566.5 284,566.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,656.5 198,656.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,656.5 C266,656.5 266,611.5 286,611.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,656.5 C266,656.5 266,656.5 286,656.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,656.5 C266,656.5 266,701.5 286,701.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,791.5 198,791.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M380,791.5 C400,791.5 400,746.5 420,746.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M380,791.5 C400,791.5 400,791.5 420,791.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M380,791.5 C400,791.5 400,836.5 420,836.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,881.5 198,881.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M249,881.5 C269,881.5 269,881.5 289,881.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,476.5 C178,476.5 178,926.5 198,926.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M270,926.5 C290,926.5 290,926.5 310,926.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,499 C90,499 90,499 110,499" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,71.5 C325,71.5 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,71.5 C325,71.5 325,71.5 345,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,71.5 C325,71.5 325,116.5 345,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M441,206.5 C461,206.5 461,161.5 481,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M441,206.5 C461,206.5 461,206.5 481,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M441,206.5 C461,206.5 461,251.5 481,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,454 198,454" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,296.5 284,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,341.5 284,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,386.5 284,386.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,431.5 284,431.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,476.5 284,476.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,521.5 284,521.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,566.5 284,566.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,454 C264,454 264,611.5 284,611.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,701.5 198,701.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,701.5 C266,701.5 266,656.5 286,656.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,701.5 C266,701.5 266,701.5 286,701.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,701.5 C266,701.5 266,746.5 286,746.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,836.5 198,836.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M380,836.5 C400,836.5 400,791.5 420,791.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M380,836.5 C400,836.5 400,836.5 420,836.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M380,836.5 C400,836.5 400,881.5 420,881.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,926.5 198,926.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,926.5 C269,926.5 269,926.5 289,926.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,499 C178,499 178,971.5 198,971.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,971.5 C290,971.5 290,971.5 310,971.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="460" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="476.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="460" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="476.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="32.5" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
+      <g class="node depth-1"><rect x="10" y="482.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="499" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="482.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="499" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="55" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
       <g class="node depth-4"><rect x="345" y="10" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="395.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RestApi (1)</text></g>
-      <g class="node depth-4"><rect x="345" y="55" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="145" width="243" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="319.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CognitoIdentityServiceProvider</text></g>
-      <g class="node depth-4"><rect x="481" y="100" width="109" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="535.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPool (1)</text></g>
-      <g class="node depth-4"><rect x="481" y="145" width="149" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="555.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPoolClient (1)</text></g>
-      <g class="node depth-4"><rect x="481" y="190" width="157" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="559.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPoolDomain (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="392.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="409" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
-      <g class="node depth-4"><rect x="284" y="235" width="124" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="346" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTable (2)</text></g>
-      <g class="node depth-4"><rect x="284" y="280" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="385.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTableAssociation (2)</text></g>
-      <g class="node depth-4"><rect x="284" y="325" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (4)</text></g>
-      <g class="node depth-4"><rect x="284" y="370" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="399.5" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleIngress (3)</text></g>
-      <g class="node depth-4"><rect x="284" y="415" width="224" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="396" y="431.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleEgress (1)</text></g>
-      <g class="node depth-4"><rect x="284" y="460" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="476.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (2)</text></g>
-      <g class="node depth-4"><rect x="284" y="505" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="521.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
-      <g class="node depth-4"><rect x="284" y="550" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="350" y="566.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">VpcEndpoint (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="640" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="656.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ECS</text></g>
-      <g class="node depth-4"><rect x="286" y="595" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="336" y="611.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Cluster (1)</text></g>
-      <g class="node depth-4"><rect x="286" y="640" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="336" y="656.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Service (1)</text></g>
-      <g class="node depth-4"><rect x="286" y="685" width="148" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="360" y="701.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TaskDefinition (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="775" width="182" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="289" y="791.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElasticLoadBalancingV2</text></g>
-      <g class="node depth-4"><rect x="420" y="730" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="473.5" y="746.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Listener (1)</text></g>
-      <g class="node depth-4"><rect x="420" y="775" width="139" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="489.5" y="791.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">LoadBalancer (2)</text></g>
-      <g class="node depth-4"><rect x="420" y="820" width="135" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="487.5" y="836.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TargetGroup (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="865" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="881.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
-      <g class="node depth-4"><rect x="289" y="865" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="881.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (4)</text></g>
-      <g class="node depth-3"><rect x="198" y="910" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="926.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
-      <g class="node depth-4"><rect x="310" y="910" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="363.5" y="926.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Function (2)</text></g>
+      <g class="node depth-4"><rect x="345" y="55" width="142" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="416" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RestApiPolicy (1)</text></g>
+      <g class="node depth-4"><rect x="345" y="100" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="190" width="243" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="319.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CognitoIdentityServiceProvider</text></g>
+      <g class="node depth-4"><rect x="481" y="145" width="109" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="535.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPool (1)</text></g>
+      <g class="node depth-4"><rect x="481" y="190" width="149" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="555.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPoolClient (1)</text></g>
+      <g class="node depth-4"><rect x="481" y="235" width="157" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="559.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">UserPoolDomain (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="437.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="454" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="284" y="280" width="124" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="346" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTable (2)</text></g>
+      <g class="node depth-4"><rect x="284" y="325" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="385.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTableAssociation (2)</text></g>
+      <g class="node depth-4"><rect x="284" y="370" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (4)</text></g>
+      <g class="node depth-4"><rect x="284" y="415" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="399.5" y="431.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleIngress (3)</text></g>
+      <g class="node depth-4"><rect x="284" y="460" width="224" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="396" y="476.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleEgress (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="505" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="521.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (2)</text></g>
+      <g class="node depth-4"><rect x="284" y="550" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="566.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="595" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="350" y="611.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">VpcEndpoint (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="685" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="701.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ECS</text></g>
+      <g class="node depth-4"><rect x="286" y="640" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="336" y="656.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Cluster (1)</text></g>
+      <g class="node depth-4"><rect x="286" y="685" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="336" y="701.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Service (1)</text></g>
+      <g class="node depth-4"><rect x="286" y="730" width="148" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="360" y="746.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TaskDefinition (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="820" width="182" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="289" y="836.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElasticLoadBalancingV2</text></g>
+      <g class="node depth-4"><rect x="420" y="775" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="473.5" y="791.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Listener (1)</text></g>
+      <g class="node depth-4"><rect x="420" y="820" width="139" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="489.5" y="836.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">LoadBalancer (2)</text></g>
+      <g class="node depth-4"><rect x="420" y="865" width="135" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="487.5" y="881.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TargetGroup (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="910" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="926.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="910" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="926.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (4)</text></g>
+      <g class="node depth-3"><rect x="198" y="955" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="971.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
+      <g class="node depth-4"><rect x="310" y="955" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="363.5" y="971.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Function (2)</text></g>
     </g>
   </g>
 </svg>

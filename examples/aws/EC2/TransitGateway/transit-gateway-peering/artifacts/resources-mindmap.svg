@@ -1,23 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="965" height="85" viewBox="0 0 965 85">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="130" viewBox="0 0 1100 130">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
-  <g class="title"><text x="482.31" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project transit-gateway-peering</text></g>
+  <g class="title"><text x="549.81" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project transit-gateway-peering</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M520,26.5 C540,26.5 540,26.5 560,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M670,26.5 C690,26.5 690,26.5 710,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M756,26.5 C776,26.5 776,26.5 796,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M460,26.5 C440,26.5 440,26.5 420,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M295,26.5 C275,26.5 275,26.5 255,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M209,26.5 C189,26.5 189,26.5 169,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M520,49 C540,49 540,49 560,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M670,49 C690,49 690,49 710,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M756,49 C776,49 776,26.5 796,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M756,49 C776,49 776,71.5 796,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M460,49 C440,49 440,49 420,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M295,49 C275,49 275,49 255,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M209,49 C189,49 189,49 169,49" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="460" y="10" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="490" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="560" y="10" width="110" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="615" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-primary</text></g>
-      <g class="node depth-3"><rect x="710" y="10" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="733" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-1"><rect x="460" y="32.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="490" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="560" y="32.5" width="110" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="615" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-primary</text></g>
+      <g class="node depth-3"><rect x="710" y="32.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="733" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
       <g class="node depth-4"><rect x="796" y="10" width="159" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="875.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGateway (1)</text></g>
-      <g class="node depth-2"><rect x="295" y="10" width="125" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-secondary</text></g>
-      <g class="node depth-3"><rect x="209" y="10" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="232" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
-      <g class="node depth-4"><rect x="10" y="10" width="159" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="89.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGateway (1)</text></g>
+      <g class="node depth-4"><rect x="796" y="55" width="294" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="943" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGatewayPeeringAttachment (1)</text></g>
+      <g class="node depth-2"><rect x="295" y="32.5" width="125" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-secondary</text></g>
+      <g class="node depth-3"><rect x="209" y="32.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="232" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="10" y="32.5" width="159" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="89.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TransitGateway (1)</text></g>
     </g>
   </g>
 </svg>

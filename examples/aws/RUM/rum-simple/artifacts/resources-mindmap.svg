@@ -1,13 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="352" height="85" viewBox="0 0 352 85">
+<svg xmlns="http://www.w3.org/2000/svg" width="583" height="265" viewBox="0 0 583 265">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
-  <g class="title"><text x="175.73" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project rum-simple</text></g>
-  <g class="diagram" transform="translate(92,32)">
+  <g class="title"><text x="291.23" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project rum-simple</text></g>
+  <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,26.5 C90,26.5 90,26.5 110,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,116.5 C90,116.5 90,116.5 110,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,49 C290,49 290,26.5 310,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,49 C290,49 290,71.5 310,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,139 198,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,139 C269,139 269,116.5 289,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,139 C269,139 269,161.5 289,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,206.5 C269,206.5 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="10" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="10" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-1"><rect x="10" y="100" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="100" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Cognito</text></g>
+      <g class="node depth-4"><rect x="310" y="10" width="136" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="378" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IdentityPool (1)</text></g>
+      <g class="node depth-4"><rect x="310" y="55" width="263" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="441.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IdentityPoolRolesAttachments (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="122.5" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="100" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="333" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Policy (1)</text></g>
+      <g class="node depth-4"><rect x="289" y="145" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="190" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RUM</text></g>
+      <g class="node depth-4"><rect x="289" y="190" width="127" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="352.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">AppMonitor (1)</text></g>
     </g>
   </g>
 </svg>

@@ -1,21 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="524" height="130" viewBox="0 0 524 130">
+<svg xmlns="http://www.w3.org/2000/svg" width="524" height="220" viewBox="0 0 524 220">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="261.75" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project cloudwatch-composite-alarm</text></g>
-  <g class="diagram" transform="translate(16,32)">
+  <g class="diagram" transform="translate(8,32)">
     <g class="edges">
-      <path d="M70,49 C90,49 90,49 110,49" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,49 C178,49 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M330,26.5 C350,26.5 350,26.5 370,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,49 C178,49 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,71.5 C266,71.5 266,71.5 286,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,94 C90,94 90,94 110,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M298,49 C318,49 318,26.5 338,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M298,49 C318,49 318,71.5 338,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M330,116.5 C350,116.5 350,116.5 370,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,161.5 C266,161.5 266,161.5 286,161.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="32.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="32.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="10" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="264" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CloudWatchLogs</text></g>
-      <g class="node depth-4"><rect x="370" y="10" width="112" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="426" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">LogGroup (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="55" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SNS</text></g>
-      <g class="node depth-4"><rect x="286" y="55" width="84" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="328" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Topic (1)</text></g>
+      <g class="node depth-1"><rect x="10" y="77.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="77.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="248" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CloudWatch</text></g>
+      <g class="node depth-4"><rect x="338" y="10" width="160" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="418" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CompositeAlarm (1)</text></g>
+      <g class="node depth-4"><rect x="338" y="55" width="135" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="405.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">MetricAlarm (2)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="264" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CloudWatchLogs</text></g>
+      <g class="node depth-4"><rect x="370" y="100" width="112" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="426" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">LogGroup (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="145" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SNS</text></g>
+      <g class="node depth-4"><rect x="286" y="145" width="84" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="328" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Topic (1)</text></g>
     </g>
   </g>
 </svg>

@@ -1,31 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="550" height="310" viewBox="0 0 550 310">
+<svg xmlns="http://www.w3.org/2000/svg" width="550" height="445" viewBox="0 0 550 445">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="274.87" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project apigw-http-api-sqs-lambda-cdk</text></g>
   <g class="diagram" transform="translate(20,32)">
     <g class="edges">
-      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M316,94 C336,94 336,26.5 356,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M316,94 C336,94 336,71.5 356,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M316,94 C336,94 336,116.5 356,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M316,94 C336,94 336,161.5 356,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M270,206.5 C290,206.5 290,206.5 310,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,139 C178,139 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,251.5 C266,251.5 266,251.5 286,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,206.5 C90,206.5 90,206.5 110,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,26.5 356,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,71.5 356,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,116.5 356,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,161.5 356,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,206.5 356,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,251.5 C269,251.5 269,251.5 289,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,319 198,319" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,319 C290,319 290,296.5 310,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,319 C290,319 290,341.5 310,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,206.5 C178,206.5 178,386.5 198,386.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,386.5 C266,386.5 266,386.5 286,386.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="122.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="77.5" width="118" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="257" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ApiGatewayV2</text></g>
+      <g class="node depth-1"><rect x="10" y="190" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="190" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="118" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="257" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ApiGatewayV2</text></g>
       <g class="node depth-4"><rect x="356" y="10" width="69" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="390.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Api (1)</text></g>
       <g class="node depth-4"><rect x="356" y="55" width="127" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Deployment (1)</text></g>
-      <g class="node depth-4"><rect x="356" y="100" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route (1)</text></g>
-      <g class="node depth-4"><rect x="356" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="190" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
-      <g class="node depth-4"><rect x="310" y="190" width="190" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="405" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EventSourceMapping (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="235" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SQS</text></g>
-      <g class="node depth-4"><rect x="286" y="235" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="330" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Queue (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="100" width="130" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="421" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Integration (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="190" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="235" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (2)</text></g>
+      <g class="node depth-3"><rect x="198" y="302.5" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="319" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
+      <g class="node depth-4"><rect x="310" y="280" width="190" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="405" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EventSourceMapping (1)</text></g>
+      <g class="node depth-4"><rect x="310" y="325" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="363.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Function (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="370" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SQS</text></g>
+      <g class="node depth-4"><rect x="286" y="370" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="330" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Queue (1)</text></g>
     </g>
   </g>
 </svg>
