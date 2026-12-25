@@ -6,7 +6,6 @@ const path = require("path");
 const config = require("../config.js");
 
 describe("EC2 Instance", async function () {
-  before(async function () {});
   it(
     "run",
     {

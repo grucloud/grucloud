@@ -5,7 +5,6 @@ const { createStack } = require("../iac");
 const path = require("path");
 
 describe.skip("Kops", async function () {
-  before(async function () {});
   it(
     "run",
     {

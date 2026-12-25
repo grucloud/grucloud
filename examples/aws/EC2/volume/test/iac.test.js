@@ -6,7 +6,6 @@ const { createStack } = require("../iac");
 const config = require("../config.js");
 
 describe("EC2 Volume", async function () {
-  before(async function () {});
   it("run", async function () {
     await testEnd2End({
       programOptions: { workingDirectory: path.resolve(__dirname, "../") },
