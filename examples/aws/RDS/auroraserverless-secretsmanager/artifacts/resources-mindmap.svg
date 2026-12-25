@@ -1,33 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="576" height="355" viewBox="0 0 576 355">
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="400" viewBox="0 0 576 400">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="287.51" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project auroraserverless-secretsmanager</text></g>
   <g class="diagram" transform="translate(39.5,32)">
     <g class="edges">
-      <path d="M70,161.5 C90,161.5 90,161.5 110,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,161.5 C178,161.5 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,184 C90,184 90,184 110,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M244,94 C264,94 264,26.5 284,26.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M244,94 C264,94 264,71.5 284,71.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M244,94 C264,94 264,116.5 284,116.5" fill="none" stroke="#181818" stroke-width="1"/>
       <path d="M244,94 C264,94 264,161.5 284,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,161.5 C178,161.5 178,229 198,229" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,229 C266,229 266,206.5 286,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M246,229 C266,229 266,251.5 286,251.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,161.5 C178,161.5 178,296.5 198,296.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M332,296.5 C352,296.5 352,296.5 372,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,251.5 C266,251.5 266,206.5 286,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,251.5 C266,251.5 266,251.5 286,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M246,251.5 C266,251.5 266,296.5 286,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,341.5 198,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M332,341.5 C352,341.5 352,341.5 372,341.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="145" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="145" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-1"><rect x="10" y="167.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="167.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
       <g class="node depth-3"><rect x="198" y="77.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
       <g class="node depth-4"><rect x="284" y="10" width="124" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="346" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTable (2)</text></g>
       <g class="node depth-4"><rect x="284" y="55" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="385.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTableAssociation (2)</text></g>
       <g class="node depth-4"><rect x="284" y="100" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (2)</text></g>
       <g class="node depth-4"><rect x="284" y="145" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="212.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="229" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RDS</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="222" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RDS</text></g>
       <g class="node depth-4"><rect x="286" y="190" width="118" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="345" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DBCluster (1)</text></g>
-      <g class="node depth-4"><rect x="286" y="235" width="153" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="362.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DBSubnetGroup (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="280" width="134" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="265" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecretsManager</text></g>
-      <g class="node depth-4"><rect x="372" y="280" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Secret (1)</text></g>
+      <g class="node depth-4"><rect x="286" y="235" width="129" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="350.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DBInstance (1)</text></g>
+      <g class="node depth-4"><rect x="286" y="280" width="153" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="362.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DBSubnetGroup (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="325" width="134" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="265" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecretsManager</text></g>
+      <g class="node depth-4"><rect x="372" y="325" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Secret (1)</text></g>
     </g>
   </g>
 </svg>

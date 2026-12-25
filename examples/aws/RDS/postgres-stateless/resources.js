@@ -294,20 +294,16 @@ export const createResources = () => [
       DBClusterIdentifier: "cluster-postgres-stateless",
       DeletionProtection: false,
       Engine: "aurora-postgresql",
-      EngineMode: "serverless",
-      EngineVersion: "10.21",
+      EngineMode: "provisioned",
+      EngineVersion: "17.7",
       HttpEndpointEnabled: false,
       IAMDatabaseAuthenticationEnabled: false,
       MasterUsername: process.env.CLUSTER_POSTGRES_STATELESS_MASTER_USERNAME,
       PreferredBackupWindow: "01:39-02:09",
       PreferredMaintenanceWindow: "sun:00:47-sun:01:17",
-      ScalingConfiguration: {
-        AutoPause: true,
-        MaxCapacity: 4,
-        MinCapacity: 2,
-        SecondsBeforeTimeout: 300,
-        SecondsUntilAutoPause: 300,
-        TimeoutAction: "RollbackCapacityChange",
+      ServerlessV2ScalingConfiguration: {
+        MaxCapacity: 1,
+        MinCapacity: 0,
       },
       Tags: [
         {
@@ -321,6 +317,26 @@ export const createResources = () => [
     dependencies: ({}) => ({
       dbSubnetGroup: "subnet-group-postgres-stateless",
       securityGroups: ["sg::vpc::security-group-postgres"],
+    }),
+  },
+  {
+    type: "DBInstance",
+    group: "RDS",
+    properties: ({}) => ({
+      DBClusterIdentifier: "cluster-postgres-stateless",
+      DBInstanceClass: "db.serverless",
+      DBInstanceIdentifier: "cluster-postgres-stateless-instance-1",
+      Engine: "aurora-postgresql",
+      EngineVersion: "17.7",
+      PreferredMaintenanceWindow: "sun:01:47-sun:02:17",
+      PubliclyAccessible: false,
+      StorageEncrypted: true,
+      StorageType: "aurora",
+    }),
+    dependencies: ({}) => ({
+      dbSubnetGroup: "subnet-group-postgres-stateless",
+      securityGroups: ["sg::vpc::security-group-postgres"],
+      dbCluster: "cluster-postgres-stateless",
     }),
   },
   {

@@ -6,18 +6,14 @@ exports.createResources = () => [
       DatabaseName: "dev",
       DBClusterIdentifier: "cluster-postgres-stateless",
       Engine: "aurora-postgresql",
-      EngineVersion: "10.21",
-      EngineMode: "serverless",
+      EngineVersion: "17.7",
+      EngineMode: "provisioned",
       Port: 5432,
       PreferredBackupWindow: "01:39-02:09",
       PreferredMaintenanceWindow: "sun:00:47-sun:01:17",
-      ScalingConfiguration: {
-        MinCapacity: 2,
-        MaxCapacity: 4,
-        AutoPause: true,
-        SecondsUntilAutoPause: 300,
-        TimeoutAction: "RollbackCapacityChange",
-        SecondsBeforeTimeout: 300,
+      ServerlessV2ScalingConfiguration: {
+        MaxCapacity: 1,
+        MinCapacity: 0,
       },
       MasterUsername: process.env.CLUSTER_POSTGRES_STATELESS_MASTER_USERNAME,
       MasterUserPassword:

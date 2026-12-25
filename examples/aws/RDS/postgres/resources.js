@@ -147,7 +147,7 @@ export const createResources = () => [
       DBInstanceIdentifier: "db-instance",
       DeletionProtection: false,
       Engine: "postgres",
-      EngineVersion: "14.2",
+      EngineVersion: "17.12",
       MasterUsername: process.env.DB_INSTANCE_MASTER_USERNAME,
       MaxAllocatedStorage: 50,
       PreferredBackupWindow: "22:10-22:40",

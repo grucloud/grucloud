@@ -1,42 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1168.69" height="261.73" viewBox="-40 -72 1168.69 261.73" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1168.69" height="261.73" fill="#fafafa" stroke="#fafafa"></rect>
+<svg xmlns="http://www.w3.org/2000/svg" width="1168.69" height="310" viewBox="-40 -72 1168.69 310" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1168.69" height="310" fill="#fafafa" stroke="#fafafa"></rect>
 <text x="369.5" y="-40" font-size="22" font-weight="bold" fill="#383838">Project lambda-aurora-serverless</text>
 <text x="485.66" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
-<g class="frame"><rect x="-24" y="0" width="1136.69" height="173.73" fill="#f5f5f5" stroke="#f5f5f5"></rect>
-<text x="-12" y="161.73" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
-<g class="frame"><rect x="-16" y="8" width="1120.69" height="125.73" fill="#eeeeee" stroke="#eeeeee"></rect>
-<text x="-4" y="121.73" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="frame"><rect x="-24" y="0" width="1136.69" height="222" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="210" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1120.69" height="174" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="170" font-size="20" font-weight="bold" fill="#707070"></text></g>
 <g class="arrow"><title>Role::sam-app-LambdaFunctionRole-1H8HS58WE9MGP -&gt; DBCluster::aurora-test-cluster</title>
-<path d="M573.04,52L573.04,52C590.04,52 590.04,74.96 607.04,74.96L607.04,74.96" fill="none" stroke="#707070"></path>
-<polygon points="617.04,74.96 607.04,71.46 607.04,78.46" fill="#707070"></polygon></g>
+<path d="M573.04,128L573.04,128C590.04,128 590.04,97.51 607.04,97.51L607.04,97.51" fill="none" stroke="#707070"></path>
+<polygon points="617.04,97.51 607.04,94.01 607.04,101.01" fill="#707070"></polygon></g>
 <g class="arrow"><title>Role::sam-app-LambdaFunctionRole-1H8HS58WE9MGP -&gt; Secret::aurora-test-cluster-AuroraUserSecret</title>
-<path d="M573.04,52L573.04,52C595.04,52 595.04,36.96 617.04,36.96L770.85,36.96C787.85,36.96 787.85,74.96 804.85,74.96L804.85,74.96" fill="none" stroke="#707070"></path>
-<polygon points="814.85,74.96 804.85,71.46 804.85,78.46" fill="#707070"></polygon></g>
+<path d="M573.04,128L573.04,128C595.04,128 595.04,135.51 617.04,135.51L770.85,135.51C787.85,135.51 787.85,137.85 804.85,137.85L804.85,137.85" fill="none" stroke="#707070"></path>
+<polygon points="814.85,137.85 804.85,134.35 804.85,141.35" fill="#707070"></polygon></g>
 <g class="arrow"><title>Function::aurora-test-cluster-function -&gt; Role::sam-app-LambdaFunctionRole-1H8HS58WE9MGP</title>
-<path d="M215.17,89.73L215.17,89.73C232.17,89.73 232.17,52 249.17,52L249.17,52" fill="none" stroke="#707070"></path>
-<polygon points="259.17,52 249.17,48.5 249.17,55.5" fill="#707070"></polygon></g>
+<path d="M215.17,128L215.17,128L249.17,128L249.17,128" fill="none" stroke="#707070"></path>
+<polygon points="259.17,128 249.17,124.5 249.17,131.5" fill="#707070"></polygon></g>
 <g class="arrow"><title>Function::aurora-test-cluster-function -&gt; DBCluster::aurora-test-cluster</title>
-<path d="M215.17,89.73L215.17,89.73C237.17,89.73 237.17,90 259.17,90L573.04,90C590.04,90 590.04,74.96 607.04,74.96L607.04,74.96" fill="none" stroke="#707070"></path>
-<polygon points="617.04,74.96 607.04,71.46 607.04,78.46" fill="#707070"></polygon></g>
+<path d="M215.17,128L215.17,128C237.17,128 237.17,90 259.17,90L573.04,90C590.04,90 590.04,97.51 607.04,97.51L607.04,97.51" fill="none" stroke="#707070"></path>
+<polygon points="617.04,97.51 607.04,94.01 607.04,101.01" fill="#707070"></polygon></g>
 <g class="arrow"><title>Function::aurora-test-cluster-function -&gt; Secret::aurora-test-cluster-AuroraUserSecret</title>
-<path d="M215.17,89.73L215.17,89.73C237.17,89.73 237.17,108.32 259.17,108.32L573.04,108.32C595.04,108.32 595.04,112.96 617.04,112.96L770.85,112.96C787.85,112.96 787.85,74.96 804.85,74.96L804.85,74.96" fill="none" stroke="#707070"></path>
-<polygon points="814.85,74.96 804.85,71.46 804.85,78.46" fill="#707070"></polygon></g>
+<path d="M215.17,128L215.17,128C237.17,128 237.17,166 259.17,166L573.04,166C595.04,166 595.04,160.37 617.04,160.37L770.85,160.37C787.85,160.37 787.85,137.85 804.85,137.85L804.85,137.85" fill="none" stroke="#707070"></path>
+<polygon points="814.85,137.85 804.85,134.35 804.85,141.35" fill="#707070"></polygon></g>
 <g class="arrow"><title>DBCluster::aurora-test-cluster -&gt; Secret::aurora-test-cluster-AuroraUserSecret</title>
-<path d="M770.85,74.96L770.85,74.96L804.85,74.96L804.85,74.96" fill="none" stroke="#707070"></path>
-<polygon points="814.85,74.96 804.85,71.46 804.85,78.46" fill="#707070"></polygon></g>
+<path d="M770.85,97.51L770.85,97.51C787.85,97.51 787.85,137.85 804.85,137.85L804.85,137.85" fill="none" stroke="#707070"></path>
+<polygon points="814.85,137.85 804.85,134.35 804.85,141.35" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::aurora-test-cluster-instance-1 -&gt; DBCluster::aurora-test-cluster</title>
+<path d="M532.58,52L573.04,52C590.04,52 590.04,97.51 607.04,97.51L607.04,97.51" fill="none" stroke="#707070"></path>
+<polygon points="617.04,97.51 607.04,94.01 607.04,101.01" fill="#707070"></polygon></g>
 <g class="box"><title>Role::sam-app-LambdaFunctionRole-1H8HS58WE9MGP</title>
-<rect x="259.17" y="24" width="313.87" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="271.17" y="46" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="271.17" y="68" font-size="16" font-weight="normal" fill="#383838">sam-app-LambdaFunctionRole-1H8HS...</text></g>
+<rect x="259.17" y="100" width="313.87" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="271.17" y="122" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="271.17" y="144" font-size="16" font-weight="normal" fill="#383838">sam-app-LambdaFunctionRole-1H8HS...</text></g>
 <g class="box"><title>Function::aurora-test-cluster-function</title>
-<rect x="0" y="61.73" width="215.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="12" y="83.73" font-size="16" font-weight="bold" fill="#707070">Lambda::Function</text>
-<text x="12" y="105.73" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster-function</text></g>
+<rect x="0" y="100" width="215.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="122" font-size="16" font-weight="bold" fill="#707070">Lambda::Function</text>
+<text x="12" y="144" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster-function</text></g>
 <g class="box"><title>DBCluster::aurora-test-cluster</title>
-<rect x="617.04" y="46.96" width="153.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="629.04" y="68.96" font-size="16" font-weight="bold" fill="#707070">RDS::DBCluster</text>
-<text x="629.04" y="90.96" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster</text></g>
+<rect x="617.04" y="69.51" width="153.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="629.04" y="91.51" font-size="16" font-weight="bold" fill="#707070">RDS::DBCluster</text>
+<text x="629.04" y="113.51" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster</text></g>
+<g class="box"><title>DBInstance::aurora-test-cluster-instance-1</title>
+<rect x="299.63" y="24" width="232.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="311.63" y="46" font-size="16" font-weight="bold" fill="#707070">RDS::DBInstance</text>
+<text x="311.63" y="68" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster-instance-1</text></g>
 <g class="box"><title>Secret::aurora-test-cluster-AuroraUserSecret</title>
-<rect x="814.85" y="46.96" width="273.84" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="826.85" y="68.96" font-size="16" font-weight="bold" fill="#707070">SecretsManager::Secret</text>
-<text x="826.85" y="90.96" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster-AuroraUserSe...</text></g></svg>
+<rect x="814.85" y="109.85" width="273.84" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="826.85" y="131.85" font-size="16" font-weight="bold" fill="#707070">SecretsManager::Secret</text>
+<text x="826.85" y="153.85" font-size="16" font-weight="normal" fill="#383838">aurora-test-cluster-AuroraUserSe...</text></g></svg>

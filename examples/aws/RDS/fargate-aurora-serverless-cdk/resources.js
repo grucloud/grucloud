@@ -625,9 +625,9 @@ export const createResources = () => [
       DBClusterIdentifier:
         "cdkstack-auroraserverlessclusterb4a18ef1-apxidhewyaz0",
       DeletionProtection: false,
-      Engine: "aurora",
-      EngineMode: "serverless",
-      EngineVersion: "5.6.mysql_aurora.1.22.3",
+      Engine: "aurora-mysql",
+      EngineMode: "provisioned",
+      EngineVersion: "8.0.mysql_aurora.3.10.6",
       HttpEndpointEnabled: false,
       IAMDatabaseAuthenticationEnabled: false,
       MasterUsername:
@@ -636,13 +636,9 @@ export const createResources = () => [
       Port: 3306,
       PreferredBackupWindow: "07:52-08:22",
       PreferredMaintenanceWindow: "fri:09:30-fri:10:00",
-      ScalingConfiguration: {
-        AutoPause: true,
-        MaxCapacity: 2,
-        MinCapacity: 1,
-        SecondsBeforeTimeout: 300,
-        SecondsUntilAutoPause: 600,
-        TimeoutAction: "RollbackCapacityChange",
+      ServerlessV2ScalingConfiguration: {
+        MaxCapacity: 1,
+        MinCapacity: 0,
       },
       MasterUserPassword:
         process.env
@@ -655,6 +651,30 @@ export const createResources = () => [
         "sg::CdkStack/Vpc::CdkStack-AuroraServerlessClusterSecurityGroup5A67466E-X9V6DZN5GHP3",
       ],
       secret: "aurora-user-secret",
+    }),
+  },
+  {
+    type: "DBInstance",
+    group: "RDS",
+    properties: ({}) => ({
+      DBClusterIdentifier:
+        "cdkstack-auroraserverlessclusterb4a18ef1-apxidhewyaz0",
+      DBInstanceClass: "db.serverless",
+      DBInstanceIdentifier: "cdkstack-auroraserverless-instance-1",
+      Engine: "aurora-mysql",
+      EngineVersion: "8.0.mysql_aurora.3.10.6",
+      PreferredMaintenanceWindow: "fri:10:30-fri:11:00",
+      PubliclyAccessible: false,
+      StorageEncrypted: true,
+      StorageType: "aurora",
+    }),
+    dependencies: ({}) => ({
+      dbSubnetGroup:
+        "cdkstack-auroraserverlessclustersubnets734af39a-c9biv9kwphqk",
+      securityGroups: [
+        "sg::CdkStack/Vpc::CdkStack-AuroraServerlessClusterSecurityGroup5A67466E-X9V6DZN5GHP3",
+      ],
+      dbCluster: "cdkstack-auroraserverlessclusterb4a18ef1-apxidhewyaz0",
     }),
   },
   {

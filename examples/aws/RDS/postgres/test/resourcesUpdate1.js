@@ -25,7 +25,7 @@ export const createResources = () => [
       DBInstanceIdentifier: "db-instance",
       DBInstanceClass: "db.t3.micro",
       Engine: "postgres",
-      EngineVersion: "14.2",
+      EngineVersion: "17.12",
       AllocatedStorage: 20,
       MaxAllocatedStorage: 1000,
       PubliclyAccessible: true,
