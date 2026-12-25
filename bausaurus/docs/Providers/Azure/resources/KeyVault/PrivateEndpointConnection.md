@@ -6,27 +6,27 @@ Provides a **PrivateEndpointConnection** from the **KeyVault** group
 ## Examples
 ### KeyVaultPutPrivateEndpointConnection
 ```js
-provider.KeyVault.makePrivateEndpointConnection({
-  name: "myPrivateEndpointConnection",
-  properties: () => ({
-    etag: "",
-    properties: {
-      privateLinkServiceConnectionState: {
-        status: "Approved",
-        description: "My name is Joe and I'm approving this.",
+exports.createResources = () => [
+  {
+    type: "PrivateEndpointConnection",
+    group: "KeyVault",
+    properties: () => ({
+      name: "myPrivateEndpointConnection",
+      etag: "",
+      properties: {
+        privateLinkServiceConnectionState: {
+          status: "Approved",
+          description: "My name is Joe and I'm approving this.",
+        },
       },
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    mhsmPrivateEndpointConnection:
-      resources.KeyVault.MHSMPrivateEndpointConnection[
-        "myMHSMPrivateEndpointConnection"
-      ],
-    vault: resources.KeyVault.Vault["myVault"],
-  }),
-});
-
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      mhsmPrivateEndpointConnection: "myMHSMPrivateEndpointConnection",
+      vault: "myVault",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

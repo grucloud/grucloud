@@ -6,20 +6,23 @@ Provides a **ServerKey** from the **DBforPostgreSQL** group
 ## Examples
 ### Creates or updates a PostgreSQL Server key
 ```js
-provider.DBforPostgreSQL.makeServerKey({
-  name: "myServerKey",
-  properties: () => ({
-    properties: {
-      serverKeyType: "AzureKeyVault",
-      uri: "https://someVault.vault.azure.net/keys/someKey/01234567890123456789012345678901",
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "ServerKey",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myServerKey",
+      properties: {
+        serverKeyType: "AzureKeyVault",
+        uri: "https://someVault.vault.azure.net/keys/someKey/01234567890123456789012345678901",
+      },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      server: "myServer",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

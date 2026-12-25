@@ -10,20 +10,22 @@ Provides a [Kubernetes ConfigMap](https://kubernetes.io/docs/concepts/configurat
 ### Create a config map
 
 ```js
-const configMap = provider.makeConfigMap({
-  name: "myConfigMap",
-  properties: () => ({
-    metadata: {
-      name: "myConfigMap",
-      namespace: "myNamespace",
-    },
-    data: {
-      POSTGRES_USER: "dbuser",
-      POSTGRES_PASSWORD: "peggy went to the market",
-      POSTGRES_DB: "main",
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ConfigMap",
+    properties: () => ({
+      metadata: {
+        name: "myConfigMap",
+        namespace: "myNamespace",
+      },
+      data: {
+        POSTGRES_USER: "dbuser",
+        POSTGRES_PASSWORD: "peggy went to the market",
+        POSTGRES_DB: "main",
+      },
+    }),
+  },
+];
 ```
 
 ## Source Code Examples

@@ -10,22 +10,27 @@ Provides a [Kubernetes Service Account](https://kubernetes.io/docs/tasks/configu
 ### Create a Service Account
 
 ```js
-const serviceAccount = provider.makeServiceAccount({
-  dependencies: { role: resources.roleLoadBalancer },
-  properties: ({ dependencies: { role } }) => ({
-    metadata: {
-      name: "aws-load-balancer-controller",
-      annotations: {
-        "eks.amazonaws.com/role-arn": role?.live?.Arn,
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
+    properties: ({ dependencies }) => ({
+      metadata: {
+        name: "aws-load-balancer-controller",
+        annotations: {
+          "eks.amazonaws.com/role-arn": dependencies?.role?.live?.Arn,
+        },
+        labels: {
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/name": "aws-load-balancer-controller",
+        },
+        namespace: "kube-system",
       },
-      labels: {
-        "app.kubernetes.io/component": "controller",
-        "app.kubernetes.io/name": "aws-load-balancer-controller",
-      },
-      namespace: "kube-system",
-    },
-  }),
-});
+    }),
+    dependencies: () => ({
+      role: { name: "role-load-balancer", provider: "aws" },
+    }),
+  },
+];
 ```
 
 ## Listing

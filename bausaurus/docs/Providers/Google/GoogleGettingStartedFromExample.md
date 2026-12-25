@@ -227,16 +227,19 @@ Now it is time to create the infrastructure **iac.js** file that describes the a
 // iac.js
 const { GoogleProvider } = require("@grucloud/provider-google");
 
-const createResources = async ({ provider }) => {
+const createResources = ({ provider }) => {
   const { config } = provider;
-  const server = provider.compute.makeVmInstance({
-    name: config.vm.name,
-    properties: () => config.vm.properties,
-  });
 
-  return {
-    server,
-  };
+  return [
+    {
+      type: "Instance",
+      group: "compute",
+      properties: () => ({
+        name: config.vm.name,
+        ...config.vm.properties,
+      }),
+    },
+  ];
 };
 
 exports.createStack = async ({ createProvider }) => {

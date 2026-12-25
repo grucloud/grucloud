@@ -10,18 +10,21 @@ Provides a [Kubernetes Namespace](https://kubernetes.io/docs/concepts/overview/w
 ### Create a namespace
 
 ```js
-const namespace = provider.makeNamespace({
-  properties: () => ({
-    metadata: {
-      name: "myNamespace",
-    },
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Namespace",
+    properties: () => ({
+      metadata: {
+        name: "myNamespace",
+      },
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [namespace](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/resources.js#L4)
+- [namespace](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/resources.js#L6)
 
 ## Listing
 

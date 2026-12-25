@@ -23,17 +23,14 @@ The _CertManager_ exposes these functions:
 > _loadManifest_ will tell the K8s provider about the Cert Manager CRDs.
 
 ```js
-const createStack = async ({ stackAws }) => {
-  const provider = K8sProvider({
+const createStack = async ({ createProvider }) => {
+  const provider = createProvider(K8sProvider, {
+    createResources: CertManager.createResources,
     configs: [require("./configK8s"), CertManager.config],
     manifests: await CertManager.loadManifest(),
   });
 
-  const certManagerResources = await CertManager.createResources({
-    provider,
-  });
-
-  return { provider, resources: certManagerResources };
+  return { provider };
 };
 ```
 
@@ -57,7 +54,7 @@ npm run download-manifest
 
 ### Generate resources.js
 
-The _gen-code_ script is a wrapper around [k8s-manifest2code](https://www.npmjs.com/package/@grucloud/k8s-manifest2code). The manifest _cert-manager.yaml_ previously downloaded is transformed into _resource.js_ which exports the _createResource_ function.
+The _gen-code_ script is a wrapper around [k8s-manifest2code](https://www.npmjs.com/package/@grucloud/k8s-manifest2code). The manifest _cert-manager.yaml_ previously downloaded is transformed into _resource.js_ which exports the _createResources_ function.
 
 ```
 npm run gen-code

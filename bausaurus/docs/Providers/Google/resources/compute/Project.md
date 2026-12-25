@@ -6,7 +6,13 @@ title: Project
 Manages a [Project](https://cloud.google.com/resource-manager/reference/rest/v1/projects)
 
 ```js
-provider.makeProject({ name: "myproject" });
+exports.createResources = () => [
+  {
+    type: "Project",
+    group: "compute",
+    properties: () => ({ name: "myproject" }),
+  },
+];
 ```
 
 ### Examples

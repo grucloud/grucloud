@@ -10,20 +10,27 @@ Provides an Object storage.
 ### Simple Object
 
 ```js
-provider.storage.makeBucket({
-  name: "myuniquebucketname",
-  properties: () => ({ storageClass: "STANDARD" }),
-});
-
-provider.storage.makeObject({
-  name: "myname",
-  dependencies: { bucket: "myuniquebucketname" },
-  properties: () => ({
-    path: "/",
-    contentType: "text/plain",
-    source: path.join(process.cwd(), "testFile.txt"),
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({
+      name: "myuniquebucketname",
+      storageClass: "STANDARD",
+    }),
+  },
+  {
+    type: "Object",
+    group: "storage",
+    properties: () => ({
+      name: "myname",
+      path: "/",
+      contentType: "text/plain",
+      source: path.join(process.cwd(), "testFile.txt"),
+    }),
+    dependencies: () => ({ bucket: "myuniquebucketname" }),
+  },
+];
 ```
 
 ### Properties

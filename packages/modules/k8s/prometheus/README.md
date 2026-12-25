@@ -11,14 +11,17 @@ npm i @grucloud/module-k8s-prometheus
 In your _iac.js_ file, import the package:
 
 ```js
-const PostgresOperator = require("@grucloud/module-k8s-prometheus");
+const Prometheus = require("@grucloud/module-k8s-prometheus");
 ```
 
-Invoke the _createResources_ function with a K8sProvider instance
+Give the _createResources_ function to the K8sProvider
 
 ```js
-const prometheusResources = await Prometheus.createResources({
-  provider,
+exports.createStack = async ({ createProvider }) => ({
+  provider: createProvider(K8sProvider, {
+    createResources: Prometheus.createResources,
+    manifests: await Prometheus.loadManifest(),
+  }),
 });
 ```
 

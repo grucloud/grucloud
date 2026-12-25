@@ -6,23 +6,26 @@ Provides a **PrivateEndpointConnection** from the **DBforPostgreSQL** group
 ## Examples
 ### Approve or reject a private endpoint connection with a given name.
 ```js
-provider.DBforPostgreSQL.makePrivateEndpointConnection({
-  name: "myPrivateEndpointConnection",
-  properties: () => ({
-    properties: {
-      privateLinkServiceConnectionState: {
-        status: "Approved",
-        description: "Approved by johndoe@contoso.com",
+exports.createResources = () => [
+  {
+    type: "PrivateEndpointConnection",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myPrivateEndpointConnection",
+      properties: {
+        privateLinkServiceConnectionState: {
+          status: "Approved",
+          description: "Approved by johndoe@contoso.com",
+        },
       },
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    privateEndpoint: resources.Network.PrivateEndpoint["myPrivateEndpoint"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      privateEndpoint: "myPrivateEndpoint",
+      server: "myServer",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

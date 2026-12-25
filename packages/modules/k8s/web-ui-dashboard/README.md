@@ -16,10 +16,14 @@ In your _iac.js_ file, import the package:
 const Dashboard = require("@grucloud/module-k8s-web-ui-dashboard");
 ```
 
-Invoke the _createResources_ function with a K8sProvider instance
+Give the _createResources_ function to the K8sProvider
 
 ```js
-const dashboardResources = await Dashboard.createResources({ provider });
+exports.createStack = ({ createProvider }) => ({
+  provider: createProvider(K8sProvider, {
+    createResources: Dashboard.createResources,
+  }),
+});
 ```
 
 ## Examples

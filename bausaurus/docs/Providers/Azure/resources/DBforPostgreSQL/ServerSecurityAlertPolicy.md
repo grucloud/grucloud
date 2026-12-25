@@ -6,41 +6,47 @@ Provides a **ServerSecurityAlertPolicy** from the **DBforPostgreSQL** group
 ## Examples
 ### Update a server's threat detection policy with all parameters
 ```js
-provider.DBforPostgreSQL.makeServerSecurityAlertPolicy({
-  name: "myServerSecurityAlertPolicy",
-  properties: () => ({
-    properties: {
-      state: "Enabled",
-      emailAccountAdmins: true,
-      emailAddresses: ["testSecurityAlert@microsoft.com"],
-      disabledAlerts: ["Access_Anomaly", "Usage_Anomaly"],
-      retentionDays: 5,
-      storageAccountAccessKey:
-        "sdlfkjabc+sdlfkjsdlkfsjdfLDKFTERLKFDFKLjsdfksjdflsdkfD2342309432849328476458/3RSD==",
-      storageEndpoint: "https://mystorage.blob.core.windows.net",
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "ServerSecurityAlertPolicy",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myServerSecurityAlertPolicy",
+      properties: {
+        state: "Enabled",
+        emailAccountAdmins: true,
+        emailAddresses: ["testSecurityAlert@microsoft.com"],
+        disabledAlerts: ["Access_Anomaly", "Usage_Anomaly"],
+        retentionDays: 5,
+        storageAccountAccessKey:
+          "sdlfkjabc+sdlfkjsdlkfsjdfLDKFTERLKFDFKLjsdfksjdflsdkfD2342309432849328476458/3RSD==",
+        storageEndpoint: "https://mystorage.blob.core.windows.net",
+      },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      server: "myServer",
+    }),
+  },
+];
 ```
 
 ### Update a server's threat detection policy with minimal parameters
 ```js
-provider.DBforPostgreSQL.makeServerSecurityAlertPolicy({
-  name: "myServerSecurityAlertPolicy",
-  properties: () => ({
-    properties: { state: "Disabled", emailAccountAdmins: true },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "ServerSecurityAlertPolicy",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myServerSecurityAlertPolicy",
+      properties: { state: "Disabled", emailAccountAdmins: true },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      server: "myServer",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

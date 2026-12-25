@@ -6,22 +6,25 @@ Provides a **ServerAdministrator** from the **DBforPostgreSQL** group
 ## Examples
 ### ServerAdministratorCreate
 ```js
-provider.DBforPostgreSQL.makeServerAdministrator({
-  name: "myServerAdministrator",
-  properties: () => ({
-    properties: {
-      administratorType: "ActiveDirectory",
-      login: "bob@contoso.com",
-      sid: "c6b82b90-a647-49cb-8a62-0d2d3cb7ac7c",
-      tenantId: "c6b82b90-a647-49cb-8a62-0d2d3cb7ac7c",
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "ServerAdministrator",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myServerAdministrator",
+      properties: {
+        administratorType: "ActiveDirectory",
+        login: "bob@contoso.com",
+        sid: "c6b82b90-a647-49cb-8a62-0d2d3cb7ac7c",
+        tenantId: "c6b82b90-a647-49cb-8a62-0d2d3cb7ac7c",
+      },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      server: "myServer",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

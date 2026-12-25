@@ -6,19 +6,20 @@ Provides a **NetworkSecurityPerimeter** from the **Network** group
 ## Examples
 ### Put Network Security Perimeter
 ```js
-provider.Network.makeNetworkSecurityPerimeter({
-  name: "myNetworkSecurityPerimeter",
-  properties: () => ({
-    properties: {
-      displayName: "TestNetworkSecurityPerimeter",
-      description: "Description of TestNetworkSecurityPerimeter",
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    adminRule: resources.Network.AdminRule["myAdminRule"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "NetworkSecurityPerimeter",
+    group: "Network",
+    properties: () => ({
+      name: "myNetworkSecurityPerimeter",
+      properties: {
+        displayName: "TestNetworkSecurityPerimeter",
+        description: "Description of TestNetworkSecurityPerimeter",
+      },
+    }),
+    dependencies: () => ({ adminRule: "myAdminRule" }),
+  },
+];
 ```
 ## Dependencies
 - [AdminRule](../Network/AdminRule.md)

@@ -6,22 +6,25 @@ Provides a **VirtualNetworkRule** from the **DBforPostgreSQL** group
 ## Examples
 ### Create or update a virtual network rule
 ```js
-provider.DBforPostgreSQL.makeVirtualNetworkRule({
-  name: "myVirtualNetworkRule",
-  properties: () => ({
-    properties: {
-      ignoreMissingVnetServiceEndpoint: false,
-      virtualNetworkSubnetId:
-        "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/TestGroup/providers/Microsoft.Network/virtualNetworks/testvnet/subnets/testsubnet",
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    subnet: resources.Network.Subnet["mySubnet"],
-    server: resources.DBforPostgreSQL.Server["myServer"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "VirtualNetworkRule",
+    group: "DBforPostgreSQL",
+    properties: () => ({
+      name: "myVirtualNetworkRule",
+      properties: {
+        ignoreMissingVnetServiceEndpoint: false,
+        virtualNetworkSubnetId:
+          "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/TestGroup/providers/Microsoft.Network/virtualNetworks/testvnet/subnets/testsubnet",
+      },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      subnet: "mySubnet",
+      server: "myServer",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

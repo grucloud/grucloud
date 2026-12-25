@@ -6,32 +6,35 @@ Provides a **ConnectedRegistry** from the **ContainerRegistry** group
 ## Examples
 ### ConnectedRegistryCreate
 ```js
-provider.ContainerRegistry.makeConnectedRegistry({
-  name: "myConnectedRegistry",
-  properties: () => ({
-    properties: {
-      mode: "ReadWrite",
-      parent: {
-        syncProperties: {
-          tokenId:
-            "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ContainerRegistry/registries/myRegistry/tokens/syncToken",
-          schedule: "0 9 * * *",
-          messageTtl: "P2D",
-          syncWindow: "PT3H",
+exports.createResources = () => [
+  {
+    type: "ConnectedRegistry",
+    group: "ContainerRegistry",
+    properties: () => ({
+      name: "myConnectedRegistry",
+      properties: {
+        mode: "ReadWrite",
+        parent: {
+          syncProperties: {
+            tokenId:
+              "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ContainerRegistry/registries/myRegistry/tokens/syncToken",
+            schedule: "0 9 * * *",
+            messageTtl: "P2D",
+            syncWindow: "PT3H",
+          },
         },
+        clientTokenIds: [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ContainerRegistry/registries/myRegistry/tokens/client1Token",
+        ],
+        notificationsList: ["hello-world:*:*", "sample/repo/*:1.0:*"],
       },
-      clientTokenIds: [
-        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ContainerRegistry/registries/myRegistry/tokens/client1Token",
-      ],
-      notificationsList: ["hello-world:*:*", "sample/repo/*:1.0:*"],
-    },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    registry: resources.ContainerRegistry.Registry["myRegistry"],
-  }),
-});
-
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      registry: "myRegistry",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

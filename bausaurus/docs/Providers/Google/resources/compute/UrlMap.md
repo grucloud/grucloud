@@ -10,21 +10,24 @@ Provides a [URL Map](https://console.cloud.google.com/net-services/loadbalancing
 ```js
 const bucketName = "mybucketname";
 
-provider.storage.makeBucket({
-  name: bucketName,
-});
-
-provider.compute.makeBackendBucket({
-  name: "backend-bucket",
-  properties: () => ({
-    bucketName,
-  }),
-});
-
-const urlMap = provider.compute.makeUrlMap({
-  name: "url-map",
-  dependencies: { service: "backend-bucket" },
-});
+exports.createResources = () => [
+  {
+    type: "Bucket",
+    group: "storage",
+    properties: () => ({ name: bucketName }),
+  },
+  {
+    type: "BackendBucket",
+    group: "compute",
+    properties: () => ({ name: "backend-bucket", bucketName }),
+  },
+  {
+    type: "UrlMap",
+    group: "compute",
+    properties: () => ({ name: "url-map" }),
+    dependencies: () => ({ backendBucket: "backend-bucket" }),
+  },
+];
 ```
 
 ### Examples

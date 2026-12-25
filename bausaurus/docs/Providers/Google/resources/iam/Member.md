@@ -6,21 +6,24 @@ title: Member
 Provides a IAM Member for a project.
 
 ```js
-const serviceAccount = provider.iam.makeServiceAccount({
-  name: "sa",
-  propertie: () => ({
-    accountId: "sa-dev",
-    displayName: "SA dev",
-  }),
-});
-
-const iamMember = provider.makeProjectIamMember({
-  name: "iam-member",
-  dependencies: () => ({ serviceAccount: "sa" }),
-  properties: () => ({
-    roles: ["roles/storage.objectViewer", "roles/logging.logWriter"],
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
+    group: "iam",
+    properties: () => ({
+      accountId: "sa-dev",
+      displayName: "SA dev",
+    }),
+  },
+  {
+    type: "ProjectIamMember",
+    properties: () => ({
+      metadata: { name: "iam-member" },
+      roles: ["roles/storage.objectViewer", "roles/logging.logWriter"],
+    }),
+    dependencies: () => ({ serviceAccount: "sa-dev" }),
+  },
+];
 ```
 
 ### Examples

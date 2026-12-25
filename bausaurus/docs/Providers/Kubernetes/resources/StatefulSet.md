@@ -13,93 +13,94 @@ Provides a [Kubernetes StatefulSet](https://kubernetes.io/docs/concepts/workload
 const label = "myLabel";
 const pvName = "pv-db";
 
-const persistentVolume = provider.makePersistentVolume({
-  properties: () => ({
-    metadata: {
-      name: pvName,
-      namespace: "pg",
-    },
-    spec: {
-      accessModes: ["ReadWriteOnce"],
-      capacity: {
-        storage: "2Gi",
+exports.createResources = () => [
+  {
+    type: "PersistentVolume",
+    properties: () => ({
+      metadata: {
+        name: pvName,
+        namespace: "pg",
       },
-      hostPath: {
-        path: "/data/pv0001/",
+      spec: {
+        accessModes: ["ReadWriteOnce"],
+        capacity: {
+          storage: "2Gi",
+        },
+        hostPath: {
+          path: "/data/pv0001/",
+        },
       },
-    },
-  }),
-});
-
-const statefulSetPostgres = provider.makeStatefulSet({
-  name: "myStatefulSet",
-  dependencies: { persistentVolume },
-  properties: () => ({
-    metadata: {
-      name: pvName,
-      namespace: "pg",
-      labels: {
-        app: label,
-      },
-    },
-    spec: {
-      serviceName: "postgres",
-      replicas: 1,
-      selector: {
-        matchLabels: {
+    }),
+  },
+  {
+    type: "StatefulSet",
+    properties: () => ({
+      metadata: {
+        name: pvName,
+        namespace: "pg",
+        labels: {
           app: label,
         },
       },
-      template: {
-        metadata: {
-          labels: {
+      spec: {
+        serviceName: "postgres",
+        replicas: 1,
+        selector: {
+          matchLabels: {
             app: label,
           },
         },
-        spec: {
-          containers: [
-            {
-              name: "postgres",
-              image: "postgres:10-alpine",
-              ports: [
-                {
-                  containerPort: 5432,
-                  name: "postgres",
-                },
-              ],
-              volumeMounts: [
-                {
-                  name: pvName,
-                  mountPath: "/var/lib/postgresql",
-                },
-              ],
-            },
-          ],
-        },
-      },
-      volumeClaimTemplates: [
-        {
+        template: {
           metadata: {
-            name: pvName,
+            labels: {
+              app: label,
+            },
           },
           spec: {
-            accessModes: ["ReadWriteOnce"],
-            resources: {
-              requests: {
-                storage: "2Gi",
+            containers: [
+              {
+                name: "postgres",
+                image: "postgres:10-alpine",
+                ports: [
+                  {
+                    containerPort: 5432,
+                    name: "postgres",
+                  },
+                ],
+                volumeMounts: [
+                  {
+                    name: pvName,
+                    mountPath: "/var/lib/postgresql",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        volumeClaimTemplates: [
+          {
+            metadata: {
+              name: pvName,
+            },
+            spec: {
+              accessModes: ["ReadWriteOnce"],
+              resources: {
+                requests: {
+                  storage: "2Gi",
+                },
               },
             },
           },
-        },
-      ],
-    },
-  }),
-});
+        ],
+      },
+    }),
+  },
+];
 ```
 
 ## Source Code Examples
 
-- [postgres statefulset](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L28)
+- [postgres statefulset](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L29)
 
 - [redis statefulset](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/redis/iac.js#L20)
 

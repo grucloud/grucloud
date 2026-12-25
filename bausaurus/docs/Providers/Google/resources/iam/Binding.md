@@ -10,28 +10,36 @@ Provides a IAM Binding for a project.
 ### Bind a user to a role
 
 ```js
-const iamBinding = provider.iam.makeBinding({
-  name: "roles/editor",
-  properties: () => ({
-    members: ["user:jane@example.com"],
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Binding",
+    group: "iam",
+    properties: () => ({
+      role: "roles/editor",
+      members: ["user:jane@example.com"],
+    }),
+  },
+];
 ```
 
 ### Bind a service account to a role
 
 ```js
-const serviceAccount = provider.iam.makeServiceAccount({
-  name: "sa",
-  properties: () => ({
-    accountId: "sa",
-  }),
-});
-
-const iamBinding = provider.iam.makeBinding({
-  name: "roles/editor",
-  dependencies: () => ({ serviceAccounts: ["sa"] }),
-});
+exports.createResources = () => [
+  {
+    type: "ServiceAccount",
+    group: "iam",
+    properties: () => ({
+      accountId: "sa",
+    }),
+  },
+  {
+    type: "Binding",
+    group: "iam",
+    properties: () => ({ role: "roles/editor" }),
+    dependencies: () => ({ serviceAccounts: ["sa"] }),
+  },
+];
 ```
 
 ### Example Code

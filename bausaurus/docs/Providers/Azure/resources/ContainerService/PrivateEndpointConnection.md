@@ -6,18 +6,21 @@ Provides a **PrivateEndpointConnection** from the **ContainerService** group
 ## Examples
 ### Update Private Endpoint Connection
 ```js
-provider.ContainerService.makePrivateEndpointConnection({
-  name: "myPrivateEndpointConnection",
-  properties: () => ({
-    properties: { privateLinkServiceConnectionState: { status: "Approved" } },
-  }),
-  dependencies: ({ resources }) => ({
-    resourceGroup: resources.Resources.ResourceGroup["myResourceGroup"],
-    privateEndpoint: resources.Network.PrivateEndpoint["myPrivateEndpoint"],
-    resource: resources.ContainerService.ManagedCluster["myManagedCluster"],
-  }),
-});
-
+exports.createResources = () => [
+  {
+    type: "PrivateEndpointConnection",
+    group: "ContainerService",
+    properties: () => ({
+      name: "myPrivateEndpointConnection",
+      properties: { privateLinkServiceConnectionState: { status: "Approved" } },
+    }),
+    dependencies: () => ({
+      resourceGroup: "myResourceGroup",
+      privateEndpoint: "myPrivateEndpoint",
+      resource: "myManagedCluster",
+    }),
+  },
+];
 ```
 ## Dependencies
 - [ResourceGroup](../Resources/ResourceGroup.md)

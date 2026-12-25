@@ -8,33 +8,36 @@ Manages a [Peristent Disk](https://cloud.google.com/compute/docs/disks#pdspecs)
 Create a disk and attach it to a virtual machine:
 
 ```js
-provider.compute.makeDisk({
-  name: `my-disk`,
-  properties: () => ({
-    sizeGb: "50",
-  }),
-});
-
-provider.compute.makeVmInstance({
-  name: `webserver`,
-  dependencies: {
-    disks: ["my-disk"),
+exports.createResources = () => [
+  {
+    type: "Disk",
+    group: "compute",
+    properties: () => ({
+      name: "my-disk",
+      sizeGb: "50",
+    }),
   },
-  properties: () => ({
-    diskSizeGb: "20",
-    machineType: "e2-micro",
-    sourceImage:
-      "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
-    metadata: {
-      items: [
-        {
-          key: "enable-oslogin",
-          value: "True",
-        },
-      ],
-    },
-  }),
-});
+  {
+    type: "Instance",
+    group: "compute",
+    properties: () => ({
+      name: "webserver",
+      diskSizeGb: "20",
+      machineType: "e2-micro",
+      sourceImage:
+        "projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts",
+      metadata: {
+        items: [
+          {
+            key: "enable-oslogin",
+            value: "True",
+          },
+        ],
+      },
+    }),
+    dependencies: () => ({ disks: ["my-disk"] }),
+  },
+];
 ```
 
 ### Examples

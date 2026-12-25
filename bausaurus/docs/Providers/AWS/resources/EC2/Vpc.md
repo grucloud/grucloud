@@ -58,14 +58,18 @@ exports.createResources = () => [
   },
 ];
 
-const vpc = provider.EC2.makeVpc({
-  name: "vpc",
-  properties: () => ({
-    DnsHostnames: true,
-    DnsSupport: true,
-    CidrBlock: "10.1.0.0/16",
-  }),
-});
+exports.createResources = () => [
+  {
+    type: "Vpc",
+    group: "EC2",
+    name: "vpc",
+    properties: () => ({
+      DnsHostnames: true,
+      DnsSupport: true,
+      CidrBlock: "10.1.0.0/16",
+    }),
+  },
+];
 ```
 
 ## Code Examples
