@@ -68,6 +68,8 @@ const ec2LaunchTemplateManagedByOther = () =>
   pipe(
     or(
       pipe(get("CreatedBy"), includes("AWSServiceRoleForAmazonEKSNodegroup")),
+      // The session of the role that AWS Batch assumes
+      pipe(get("CreatedBy", ""), callProp("endsWith", "/aws-batch")),
       pipe(get("LaunchTemplateName"), callProp("startsWith", "AWSEB"))
     )
   );

@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { applyTo, eq, find, get, keys, pipe } from "riocuru";
+import { applyTo, eq, find, get, keys, objOf, pipe } from "riocuru";
 import { EC2LaunchTemplate } from "../EC2LaunchTemplate.js";
 import EC2Spec from "../EC2Spec.js";
 
@@ -62,6 +62,18 @@ const generate = (NetworkInterface) =>
     get("LaunchTemplateData.NetworkInterfaces[0]")
   );
 
+const BATCH_NAME = "Batch-lt-6977d62e-e277-31b4-a884-d7ebfdfb4ea3";
+
+const isManagedByOther = pipe(
+  objOf("live"),
+  ({ live }) =>
+    EC2LaunchTemplate({
+      spec: { type: "LaunchTemplate" },
+      config,
+    }).managedByOther({ lives: [], config })(live),
+  Boolean
+);
+
 const assertDeepEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
 
@@ -91,5 +103,26 @@ describe("EC2LaunchTemplate", () => {
       generate,
       keys,
       assertDeepEqual(["AssociatePublicIpAddress", "DeviceIndex", "Groups"])
+    ));
+
+  it("the template that AWS Batch creates is not ours", () =>
+    pipe(
+      {
+        LaunchTemplateName: BATCH_NAME,
+        CreatedBy:
+          "arn:aws:sts::123456789012:assumed-role/BatchServiceRole/aws-batch",
+      },
+      isManagedByOther,
+      assertDeepEqual(true)
+    ));
+
+  it("a copy of the template of AWS Batch is ours", () =>
+    pipe(
+      {
+        LaunchTemplateName: BATCH_NAME,
+        CreatedBy: "arn:aws:iam::123456789012:user/aws-batch-admin",
+      },
+      isManagedByOther,
+      assertDeepEqual(false)
     ));
 });
