@@ -941,6 +941,34 @@ const promptConfirmDestroy = (result) =>
 
 const displayDestroyErrors = identity;
 
+const hasPlansToDestroy = pipe(get("plans"), not(isEmpty));
+
+// With the option onlyProvidersWithPlans, the providers without anything to destroy are left out:
+// they are not started again, their onDestroyed hooks do not run, and they are not listed at the end.
+const selectPlans = ({ onlyProvidersWithPlans }) =>
+  when(
+    () => onlyProvidersWithPlans,
+    assign({ results: pipe(get("results"), filter(hasPlansToDestroy)) })
+  );
+
+const selectStacks = ({ commandOptions = {}, resultQueryDestroy }) =>
+  when(
+    () => commandOptions.onlyProvidersWithPlans,
+    assign({
+      stacks: pipe(
+        get("stacks"),
+        filter(({ provider }) =>
+          pipe(
+            resultQueryDestroy,
+            get("results"),
+            filter(hasPlansToDestroy),
+            some(eq(get("providerName"), provider.name))
+          )
+        )
+      ),
+    })
+  );
+
 const doPlansDestroy = ({
   commandOptions,
   programOptions,
@@ -956,8 +984,8 @@ const doPlansDestroy = ({
     }),
     all({
       text: pipe(
-        () => providerGru,
-        callProp("getProviders"),
+        () => resultQueryDestroy.results,
+        map(({ providerName }) => providerGru.getProvider({ providerName })),
         all({ providers: identity, verb: "Destroying" }),
         displayCommandHeader
       ),
@@ -1021,6 +1049,12 @@ const processDestroyPlans = ({
           programOptions,
           providerGru,
           resultQueryDestroy,
+        }),
+        assign({
+          resultQueryDestroy: pipe(
+            get("resultQueryDestroy"),
+            selectPlans(commandOptions)
+          ),
         }),
         doPlansDestroy
       ),
@@ -1137,7 +1171,11 @@ const planDestroy = ({
               pipe(get("resultDestroy"), isEmpty),
               pipe(get("lives"), when(get("results"), filterShow)),
               pipe(
-                () => infra,
+                ({ resultQueryDestroy }) =>
+                  pipe(
+                    infra,
+                    selectStacks({ commandOptions, resultQueryDestroy })
+                  ),
                 listDoOk({
                   ws,
                   mapGloblalNameToResource,

@@ -88,6 +88,25 @@ export const listProfiles = pipe(
   toLines
 );
 
+// The region configured for this profile, or undefined
+const readRegion = tryCatch(
+  pipe(
+    (profile) => ["configure", "get", "region", "--profile", profile],
+    execAws,
+    toLines,
+    first
+  ),
+  () => undefined
+);
+
+const DEFAULT_PROFILE = "default";
+
+// The region which gc uses for this profile: its own one, or the one of the default profile
+export const findRegion = pipe(
+  readRegion,
+  when(isEmpty, () => readRegion(DEFAULT_PROFILE))
+);
+
 const ERRORS = [
   {
     pattern:

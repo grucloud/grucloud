@@ -60,7 +60,7 @@ Without `--profile`, `gc-aws-nuke` shows the AWS profiles and asks for one of th
 
 ### Several AWS profiles
 
-`--config` destroys the resources of all the profiles of a JSON file, one after the other:
+`--config` destroys the resources of all the profiles of a JSON file:
 
 ```json
 { "profiles": ["e2e-alpha", "e2e-bravo"] }
@@ -70,9 +70,11 @@ Without `--profile`, `gc-aws-nuke` shows the AWS profiles and asks for one of th
 gc-aws-nuke --config config.json
 ```
 
-The keys are checked first: the profiles which do not work are reported, and the others are still done. When two profiles have the same account, only the first one is used. Without `--regions`, each profile uses the region of its configuration.
+The keys are checked first: the profiles which do not work are skipped and reported, and the others are still done. When two profiles have the same account, only the first one is used. Without `--regions`, each profile uses the region of its configuration, or the one of the `default` profile, as `gc` does.
 
-The resources to destroy are shown for each profile, with a question to confirm. Canceling it, with Ctrl+C, stops there; answering no goes to the next profile.
+The resources of all the accounts are listed first, and shown for each profile and region. There is a single question for all of them: answering no, or Ctrl+C, destroys nothing. Then the resources which were listed are destroyed, in all the accounts at the same time. The accounts with nothing to destroy are left alone after the listing.
+
+When a resource cannot be destroyed, the other accounts are still done, and the command fails.
 
 ### Without confirmation
 
@@ -298,7 +300,7 @@ gc-aws-nuke --help
 Options:
   -V, --version                output the version number
   -p, --profile <string>       the AWS profile, asked when there are several (without a terminal: default)
-  --config <file>              destroy the resources of all the AWS profiles of this JSON file, one after the other
+  --config <file>              destroy the resources of all the AWS profiles of this JSON file, listed together first
   -f, --force                  do not ask to confirm before destroying
   -r, --regions <string...>    regions, for instance us-east-1
   -a, --includeAllResources    Destroy all known services

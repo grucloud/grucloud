@@ -12,7 +12,7 @@ export const createProgram = ({ version = "1.0.test", commands }) => ({
     {
       flags: "--config <file>",
       description:
-        "destroy the resources of all the AWS profiles of this JSON file, one after the other",
+        "destroy the resources of all the AWS profiles of this JSON file, listed together first",
     },
     {
       flags: "-f, --force",

@@ -1,10 +1,7 @@
-import assert from "node:assert";
 import {
-  all,
   assign,
   callProp,
   get,
-  map,
   objOf,
   pipe,
   switchCase,
@@ -12,7 +9,6 @@ import {
   tryCatch,
   when,
 } from "riocuru";
-import { Cli } from "@grucloud/core/cli/cliCommands.js";
 import { AwsProvider } from "@grucloud/provider-aws";
 import {
   isAwsPresent,
@@ -29,38 +25,10 @@ import { createProgram } from "./GcAwsNukeProgram.js";
 import { selectRegions } from "./GcAwsNukePromptRegion.js";
 import { displayProfiles, selectProfile } from "./awsProfiles.js";
 import { nukeProfiles } from "./nukeProfiles.js";
+import { nukeTargets, toTargets } from "./nukeTargets.js";
 import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 
-const createStack = ({
-  regions,
-  includeGroups,
-  profile = "default",
-  includeAllResources,
-}) =>
-  pipe(
-    tap(() => {
-      assert(regions);
-    }),
-    () => regions,
-    map((region) =>
-      pipe(() => ({
-        providerFactory: AwsProvider,
-        name: `aws-${region}`,
-        directory: `aws-${region}`,
-        createResources: () => [],
-        config: () => ({
-          projectName: "aws-nuke",
-          region,
-          includeGroups,
-          includeAllResources,
-          credentials: { profile },
-        }),
-      }))()
-    ),
-    objOf("stacks")
-  );
-
-const nukeProfile = ({ programOptions, commandOptions }) =>
+const nukeProfile = ({ programOptions }) =>
   pipe(
     () => ({ options: programOptions }),
     assign({
@@ -77,15 +45,9 @@ const nukeProfile = ({ programOptions, commandOptions }) =>
       account: pipe(get("options"), getContactInformation),
     }),
     assign({ options: pipe(get("options"), selectRegions) }),
-    all({
-      commandOptions,
-      programOptions: get("options"),
-      createStack: pipe(get("options"), createStack),
-    }),
-    Cli,
-    callProp("planDestroy", {
-      commandOptions: { all: true, force: programOptions.force },
-    })
+    get("options"),
+    assign({ targets: toTargets }),
+    nukeTargets
   )();
 
 const commands = {

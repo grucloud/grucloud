@@ -1,143 +1,92 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import path from "node:path";
 import {
   all,
-  append,
+  and,
   assign,
-  eq,
-  every,
   filter,
   filterOut,
+  flatMap,
   flatten,
   forEach,
   get,
   identity,
   isEmpty,
   map,
-  or,
+  not,
   pipe,
+  set,
   size,
   switchCase,
   tap,
-  unless,
 } from "riocuru";
 import {
   checkWithSpinner,
   displayTable,
+  findRegion,
   isWorking,
   onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
 import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
-import { getCurrentRegion } from "./GcAwsNukePromptRegion.js";
-
-const APP = path.join(import.meta.dirname, "gc-aws-nuke.js");
-
-const DONE = "done";
-const CANCELED = "canceled";
-const NOT_RUN = "not run";
-
-// The exit code when a question is canceled, see promptOrExit
-const EXIT_CANCELED = 254;
+import { nukeTargets, toTargets } from "./nukeTargets.js";
 
 const failWith = pipe(Error, (error) => Promise.reject(error));
 
-// The command line for one profile
-const toArguments = pipe(
-  all([
-    ({ profile }) => ["--profile", profile],
-    ({ regions }) => ["--regions", ...regions],
-    switchCase(pipe(get("includeGroups"), isEmpty), [], ({ includeGroups }) => [
-      "--includeGroups",
-      ...includeGroups,
-    ]),
-    switchCase(get("includeAllResources"), ["--includeAllResources"], []),
-    switchCase(get("force"), ["--force"], []),
-  ]),
-  flatten
-);
+// Each search starts a process of the aws CLI.
+const CONCURRENCY = 8;
 
-// Each profile has its own process: nothing is shared between the accounts.
-const waitForClose = (child) => once(child, "close");
-
-const startNuke = pipe(
-  (args) => spawn(process.execPath, [APP, ...args], { stdio: "inherit" }),
-  waitForClose,
-  ([code, signal]) => ({ code, signal })
-);
-
-const toStatus = switchCase(
-  eq(get("code"), 0),
-  DONE,
-  or(get("signal"), eq(get("code"), EXIT_CANCELED)),
-  CANCELED,
-  ({ code }) => `failed with the exit code ${code}`
-);
-
-// The regions of the command line, or the one configured for the profile
-const findRegions = switchCase(
-  pipe(get("regions"), isEmpty),
-  pipe(getCurrentRegion, (region) => [region], filterOut(isEmpty)),
-  get("regions")
-);
-
-const nukeProfile = (run) =>
-  pipe(
-    assign({ regions: findRegions }),
-    switchCase(
-      pipe(get("regions"), isEmpty),
-      "no region is configured, use --regions",
-      pipe(
-        tap(({ profile, regions }) => {
-          console.log(`\nProfile ${profile}, ${regions.join(" ")}`);
-        }),
-        toArguments,
-        run,
-        toStatus
-      )
-    )
+// The regions of the command line, or the one of the profile
+const findRegions = ({ regions }) =>
+  switchCase(
+    () => isEmpty(regions),
+    pipe(get("profile"), findRegion, (region) => [region], filterOut(isEmpty)),
+    () => regions
   );
 
-// One after the other, until one is canceled
-const nukeAll = ({ profiles, options, run }) =>
-  pipe({ isCanceled: false }, (state) =>
-    pipe(
-      profiles,
-      map.series(({ profile }) =>
-        pipe(
-          { ...options, profile },
-          switchCase(() => state.isCanceled, NOT_RUN, nukeProfile(run)),
-          tap.if(eq(CANCELED), () => {
-            state.isCanceled = true;
-          }),
-          (status) => ({ profile, status })
-        )
-      )
-    )
-  );
+const hasNoRegion = pipe(get("regions"), isEmpty);
 
-const displayResults = pipe(
-  tap(() => console.log("")),
-  forEach(({ profile, status }) => console.log(`${profile}: ${status}`))
-);
+const NO_REGION = "no region is configured, use --regions";
 
-const isDone = eq(get("status"), DONE);
-
-const failUnlessDone = unless(
-  every(isDone),
-  pipe(
-    filterOut(isDone),
-    size,
-    String,
-    append(" AWS profiles are not done"),
-    failWith
+const assignNoRegion = map(
+  switchCase(
+    and(isWorking, hasNoRegion),
+    all({ profile: get("profile"), status: NO_REGION }),
+    identity
   )
 );
 
-// Destroys the resources of all the profiles of the config file.
+const createTargets = flatMap(pipe(set("withProfile", true), toTargets));
+
+const displaySkipped = forEach(({ profile, status }) =>
+  console.log(`Skipping ${profile}: ${status}`)
+);
+
+const failWhenSkipped = tap.if(not(isEmpty), (skipped) =>
+  failWith(`${size(skipped)} AWS profiles are not done`)
+);
+
+// => { targets, skipped: [{ profile, status }] }
+const selectTargets = (options) =>
+  pipe(
+    all([
+      filterOut(isWorking),
+      pipe(
+        filter(isWorking),
+        onePerAccount,
+        map.pool(CONCURRENCY, assign({ regions: findRegions(options) }))
+      ),
+    ]),
+    flatten,
+    assignNoRegion,
+    all({
+      skipped: filterOut(isWorking),
+      targets: pipe(filter(isWorking), createTargets),
+    })
+  );
+
+// Destroys the resources of all the profiles of the config file:
+// they are all listed first, and there is a single question.
 // The profiles which do not work are reported, the others are still done.
-// run(args) starts gc-aws-nuke with these arguments => { code, signal }
-export const nukeProfiles = ({ run = startNuke, ...options }) =>
+// run({ targets, ...options }) lists and destroys the resources
+export const nukeProfiles = ({ run = nukeTargets, ...options }) =>
   pipe(
     options,
     tap.if(get("profile"), () =>
@@ -147,16 +96,11 @@ export const nukeProfiles = ({ run = startNuke, ...options }) =>
     readProfilesFile,
     checkWithSpinner,
     displayTable,
-    all([
-      filterOut(isWorking),
-      pipe(
-        filter(isWorking),
-        onePerAccount,
-        all({ profiles: identity, options: () => options, run: () => run }),
-        nukeAll
-      ),
-    ]),
-    flatten,
-    tap(displayResults),
-    failUnlessDone
+    selectTargets(options),
+    tap(pipe(get("skipped"), displaySkipped)),
+    tap.if(pipe(get("targets"), not(isEmpty)), ({ targets }) =>
+      run({ ...options, targets })
+    ),
+    get("skipped"),
+    failWhenSkipped
   );
