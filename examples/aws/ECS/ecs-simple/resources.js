@@ -193,7 +193,6 @@ echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
     properties: ({}) => ({
       name: "cp",
       autoScalingGroupProvider: {
-        managedDraining: "ENABLED",
         managedScaling: {
           instanceWarmupPeriod: 300,
           maximumScalingStepSize: 10000,
@@ -248,24 +247,16 @@ echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
           enable: true,
           rollback: false,
         },
-        bakeTimeInMinutes: 0,
         deploymentCircuitBreaker: {
           enable: false,
-          resetOnHealthyTask: true,
           rollback: false,
-          thresholdConfiguration: {
-            type: "BOUNDED_PERCENT",
-            value: 50,
-          },
         },
         maximumPercent: 200,
         minimumHealthyPercent: 100,
-        strategy: "ROLLING",
       },
       desiredCount: 1,
       enableECSManagedTags: true,
       enableExecuteCommand: false,
-      healthCheckGracePeriodSeconds: 0,
       launchType: "EC2",
       placementStrategy: [
         {

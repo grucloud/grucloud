@@ -351,7 +351,6 @@ export const createResources = () => [
       desiredCount: 1,
       enableECSManagedTags: true,
       enableExecuteCommand: false,
-      healthCheckGracePeriodSeconds: 0,
       launchType: "FARGATE",
       loadBalancers: [
         {

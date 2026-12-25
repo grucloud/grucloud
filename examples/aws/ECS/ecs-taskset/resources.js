@@ -878,7 +878,6 @@ nohup ./startup.sh &
       desiredCount: 3,
       enableECSManagedTags: false,
       enableExecuteCommand: false,
-      healthCheckGracePeriodSeconds: 0,
       launchType: "FARGATE",
       loadBalancers: [
         {
