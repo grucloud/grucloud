@@ -215,6 +215,10 @@ export const ECSCluster = ({ compare }) => ({
       ({ payload }) =>
       () =>
         payload,
+    // PROVISIONING while the capacity providers are being attached
+    isInstanceUp: eq(get("status"), "ACTIVE"),
+    isInstanceError: eq(get("status"), "FAILED"),
+    getErrorMessage: get("attachmentsStatus", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateCluster-property
   update: {
