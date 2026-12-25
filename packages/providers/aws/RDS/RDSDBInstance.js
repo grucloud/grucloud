@@ -408,8 +408,8 @@ export const RDSDBInstance = ({ compare }) => ({
       ),
       when(
         () => dbSubnetGroup,
-        defaultsDeep({
-          DBSubnetGroupName: dbSubnetGroup.config.DBSubnetGroupName,
+        assign({
+          DBSubnetGroupName: () => dbSubnetGroup.config.DBSubnetGroupName,
         })
       ),
       when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") })),
@@ -418,12 +418,16 @@ export const RDSDBInstance = ({ compare }) => ({
         // Remove DBName, security group and password when cluster is set
         pipe(omit("DBName")),
         pipe(
-          defaultsDeep({
-            VpcSecurityGroupIds: pipe(
-              securityGroups,
-              map((sg) => getField(sg, "GroupId"))
-            ),
-          }),
+          when(
+            () => securityGroups,
+            assign({
+              VpcSecurityGroupIds: () =>
+                pipe(
+                  securityGroups,
+                  map((sg) => getField(sg, "GroupId"))
+                ),
+            })
+          ),
           when(
             () => secret,
             defaultsDeep({

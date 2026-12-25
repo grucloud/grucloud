@@ -203,6 +203,7 @@ export const RDSDBCluster = ({ compare }) => ({
         "MultiAZ",
         "IAMDatabaseAuthenticationEnabled",
         "HttpEndpointEnabled",
+        "EnableHttpEndpoint",
         "DeletionProtection",
         "BackupRetentionPeriod",
         "MasterUsername",
@@ -316,6 +317,12 @@ export const RDSDBCluster = ({ compare }) => ({
         DBClusterIdentifier: name,
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
       }),
+      // HttpEndpointEnabled is returned by listing but
+      // EnableHttpEndpoint is used for creating.
+      when(
+        get("HttpEndpointEnabled"),
+        defaultsDeep({ EnableHttpEndpoint: true })
+      ),
       when(
         () => directory,
         assign({
