@@ -35,27 +35,27 @@ When using the _AWS Load Balancer Controller_ to create the load balancer & asso
 ```js
 const clusterName = "cluster";
 
-exports.createResources = () => [
+exports.createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "LoadBalancer",
     group: "ElasticLoadBalancingV2",
     name: "load-balancer",
     readOnly: true,
     filterLives: ({ resources }) =>
-      pipe([
+      pipe(
         () => resources,
         find(
-          pipe([
+          pipe(
             get("live.Tags"),
             find(
-              and([
+              and(
                 eq(get("Key"), "elbv2.k8s.aws/cluster"),
-                eq(get("Value"), clusterName),
-              ])
-            ),
-          ])
-        ),
-      ])(),
+                eq(get("Value"), clusterName)
+              )
+            )
+          )
+        )
+      )(),
   },
 ];
 ```
