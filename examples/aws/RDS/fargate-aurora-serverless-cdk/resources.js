@@ -671,10 +671,6 @@ export const createResources = () => [
     dependencies: ({}) => ({
       dbSubnetGroup:
         "cdkstack-auroraserverlessclustersubnets734af39a-c9biv9kwphqk",
-      securityGroups: [
-        "sg::CdkStack/Vpc::CdkStack-AuroraServerlessClusterSecurityGroup5A67466E-X9V6DZN5GHP3",
-      ],
-      secret: "aurora-user-secret",
       dbCluster: "cdkstack-auroraserverlessclusterb4a18ef1-apxidhewyaz0",
     }),
   },

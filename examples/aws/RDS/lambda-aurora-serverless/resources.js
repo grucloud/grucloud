@@ -2,16 +2,6 @@
 
 export const createResources = () => [
   {
-    type: "SecurityGroup",
-    group: "EC2",
-    name: "sg::vpc-default::default",
-    isDefault: true,
-    dependencies: ({}) => ({
-      vpc: "vpc-default",
-    }),
-  },
-  { type: "Vpc", group: "EC2", name: "vpc-default", isDefault: true },
-  {
     type: "Role",
     group: "IAM",
     properties: ({ getId }) => ({
@@ -153,8 +143,6 @@ export const createResources = () => [
       StorageType: "aurora",
     }),
     dependencies: ({}) => ({
-      securityGroups: ["sg::vpc-default::default"],
-      secret: "aurora-test-cluster-AuroraUserSecret",
       dbCluster: "aurora-test-cluster",
     }),
   },

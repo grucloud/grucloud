@@ -279,7 +279,6 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       dbSubnetGroup: "default-vpc-07c0392e5e3359f2e",
-      securityGroups: ["sg::pg-vpc::pg"],
       dbCluster: "database-1",
       monitoringRole: "rds-monitoring-role",
     }),

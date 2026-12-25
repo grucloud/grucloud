@@ -240,8 +240,6 @@ export const createResources = () => [
     }),
     dependencies: ({ config }) => ({
       dbSubnetGroup: "sam-app-db-subnet-group",
-      securityGroups: ["sg::sam-app-vpc::sam-app-database-sg"],
-      secret: "sam-app-cluster-secret",
       dbCluster: "sam-app-mysql-cluster",
       monitoringRole: `sam-app-monitor-${config.region}`,
     }),

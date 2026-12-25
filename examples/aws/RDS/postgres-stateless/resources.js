@@ -335,7 +335,6 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       dbSubnetGroup: "subnet-group-postgres-stateless",
-      securityGroups: ["sg::vpc::security-group-postgres"],
       dbCluster: "cluster-postgres-stateless",
     }),
   },

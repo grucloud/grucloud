@@ -34,15 +34,6 @@ export const createResources = () => [
     }),
   },
   {
-    type: "SecurityGroup",
-    group: "EC2",
-    name: "sg::Vpc8378EB38::default",
-    isDefault: true,
-    dependencies: ({}) => ({
-      vpc: "Vpc8378EB38",
-    }),
-  },
-  {
     type: "Subnet",
     group: "EC2",
     name: "VpcauroraisolatedSubnet1Subnet5370B90B",
@@ -121,8 +112,6 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       dbSubnetGroup: "aurora-serverless-subnet-group",
-      securityGroups: ["sg::Vpc8378EB38::default"],
-      secret: "demordsservice-demostage-credentials",
       dbCluster: "aurora-serverless",
     }),
   },
