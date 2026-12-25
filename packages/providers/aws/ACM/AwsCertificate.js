@@ -6,11 +6,13 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  filterOut,
   find,
   first,
   get,
   identity,
   isEmpty,
+  isIn,
   isString,
   last,
   map,
@@ -99,6 +101,16 @@ const assignCertificate = ({ endpoint }) =>
     ]),
     ([live, certificate]) => ({ ...live, ...certificate })
   );
+
+// Such a certificate can no longer be used, but keeps its name.
+// It is not listed, for a new one to be created, unless something still uses it.
+const isUnusable = and(
+  pipe(
+    get("Status"),
+    isIn(["EXPIRED", "FAILED", "REVOKED", "VALIDATION_TIMED_OUT"])
+  ),
+  pipe(get("InUseBy"), isEmpty)
+);
 
 const decorate = ({ endpoint }) =>
   pipe(
@@ -219,6 +231,7 @@ export const AwsCertificate = ({ compare }) => ({
     method: "listCertificates",
     getParam: "CertificateSummaryList",
     decorate: get("getById"),
+    transformListPost: () => filterOut(isUnusable),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#deleteCertificate-property
   destroy: { method: "deleteCertificate", pickId },
