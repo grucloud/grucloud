@@ -261,7 +261,7 @@ export const EC2Volume = () => ({
       defaultsDeep({
         Size: 10,
         Device: "/dev/sdf",
-        AvailabilityZone: config.zone(),
+        AvailabilityZone: `${config.region}a`,
         VolumeType: "standard",
         TagSpecifications: [
           {
