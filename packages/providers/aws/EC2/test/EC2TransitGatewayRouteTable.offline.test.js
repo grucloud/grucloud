@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { all, assign, get, identity, pipe } from "riocuru";
+import { all, assign, get, identity, map, pipe } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { EC2TransitGatewayRouteTableAssociation } from "../EC2TransitGatewayRouteTableAssociation.js";
 import { EC2TransitGatewayRouteTablePropagation } from "../EC2TransitGatewayRouteTablePropagation.js";
@@ -51,6 +51,33 @@ const propagation = EC2TransitGatewayRouteTablePropagation({
 
 const assertCreated = (actual) => assert.deepEqual(actual, payload);
 
+// Only the first attachment is known: the other one is still being created.
+const KNOWN = {
+  "TransitGatewayVpcAttachment::tgw-attach-1": { name: "attachment-1" },
+  "TransitGatewayRouteTable::tgw-rtb-1": { name: "table" },
+};
+
+const lives = {
+  getById:
+    ({ type }) =>
+    (id) =>
+      KNOWN[`${type}::${id}`],
+};
+
+const findNames = ({ findName }) =>
+  pipe(
+    ["tgw-attach-2", "tgw-attach-1"],
+    map(
+      pipe(
+        (TransitGatewayAttachmentId) => ({
+          TransitGatewayAttachmentId,
+          TransitGatewayRouteTableId: "tgw-rtb-1",
+        }),
+        findName({ lives, config: { providerName: "aws" } })
+      )
+    )
+  );
+
 describe("EC2 transit gateway route table", () => {
   it("an attachment which AWS already associated is created", () =>
     pipe(
@@ -71,6 +98,19 @@ describe("EC2 transit gateway route table", () => {
       createWith,
       assertCreated
     ));
+
+  // AWS links each new attachment to the default route table by itself.
+  it("names the association of an attachment which is not known yet by its id", () =>
+    assert.deepEqual(findNames(association), [
+      "tgw-rtb-assoc::tgw-attach-2::table",
+      "tgw-rtb-assoc::attachment-1::table",
+    ]));
+
+  it("names the propagation of an attachment which is not known yet by its id", () =>
+    assert.deepEqual(findNames(propagation), [
+      "tgw-rtb-propagation::tgw-attach-2::table",
+      "tgw-rtb-propagation::attachment-1::table",
+    ]));
 
   it("the other errors are not ignored", () =>
     assert.rejects(

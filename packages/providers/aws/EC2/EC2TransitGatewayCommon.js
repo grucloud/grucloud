@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   append,
+  callProp,
   find,
   get,
   isEmpty,
@@ -13,6 +14,7 @@ import {
   switchCase,
   tap,
   unless,
+  when,
 } from "riocuru";
 
 export const findDependenciesTransitGateway = ({ live }) => ({
@@ -47,95 +49,48 @@ export const findDependenciesTgwAttachment = ({ live, lives, config }) =>
     find(not(isEmpty))
   )();
 
+const findNameById =
+  ({ lives, config }) =>
+  ({ type, id }) =>
+    pipe(
+      id,
+      lives.getById({
+        type,
+        group: "EC2",
+        providerName: config.providerName,
+      }),
+      get("name")
+    );
+
+// AWS links each new attachment to the default route table by itself. The attachment is not known
+// while it is being created, or when gc does not support its type: its id is used instead.
+const findNameAttachment = (context) => (id) =>
+  pipe(
+    TgwAttachmentDependencies,
+    map((type) => ({ type, id })),
+    map(findNameById(context)),
+    find(not(isEmpty)),
+    when(isEmpty, () => id)
+  );
+
+const findNameRouteTable = (context) => (id) =>
+  pipe(
+    { type: "TransitGatewayRouteTable", id },
+    findNameById(context),
+    when(isEmpty, () => id)
+  );
+
 export const findNameRouteTableArm =
   ({ prefix }) =>
-  ({ lives, config }) =>
-  (live) =>
+  (context) =>
     pipe(
-      () => live,
-      all({
-        transitGatewayPeeringAttachment: pipe(
-          get("TransitGatewayAttachmentId"),
-          lives.getById({
-            type: "TransitGatewayPeeringAttachment",
-            group: "EC2",
-            providerName: config.providerName,
-          }),
-          get("name")
-        ),
-        transitGatewayVpcAttachment: pipe(
-          get("TransitGatewayAttachmentId"),
-          lives.getById({
-            type: "TransitGatewayVpcAttachment",
-            group: "EC2",
-            providerName: config.providerName,
-          }),
-          get("name")
-        ),
-        transitGatewayVpnAttachment: pipe(
-          get("TransitGatewayAttachmentId"),
-          lives.getById({
-            type: "TransitGatewayVpnAttachment",
-            group: "EC2",
-            providerName: config.providerName,
-          }),
-          get("name")
-        ),
-        transitGatewayAttachment: pipe(
-          get("TransitGatewayAttachmentId"),
-          lives.getById({
-            type: "TransitGatewayAttachment",
-            group: "EC2",
-            providerName: config.providerName,
-          }),
-          get("name")
-        ),
-        transitGatewayRouteTable: pipe(
-          get("TransitGatewayRouteTableId"),
-          lives.getById({
-            type: "TransitGatewayRouteTable",
-            group: "EC2",
-            providerName: config.providerName,
-          }),
-          get("name")
-        ),
-      }),
-      ({
-        transitGatewayVpcAttachment,
-        transitGatewayVpnAttachment,
-        transitGatewayPeeringAttachment,
-        transitGatewayAttachment,
-        transitGatewayRouteTable,
-      }) =>
-        pipe(
-          tap((params) => {
-            assert(
-              or(
-                transitGatewayVpcAttachment,
-                transitGatewayVpnAttachment,
-                transitGatewayPeeringAttachment,
-                transitGatewayAttachment
-              )()
-            );
-            assert(transitGatewayRouteTable);
-          }),
-          switchCase(
-            () => transitGatewayVpcAttachment,
-            () => transitGatewayVpcAttachment,
-            () => transitGatewayVpnAttachment,
-            () => transitGatewayVpnAttachment,
-            () => transitGatewayPeeringAttachment,
-            () => transitGatewayPeeringAttachment,
-            () => transitGatewayAttachment,
-            () => transitGatewayAttachment,
-            () => {
-              assert(false, "findNameRouteTableArm");
-            }
-          ),
-          append(`::${transitGatewayRouteTable}`),
-          prepend(`${prefix}::`)
-        )()
-    )();
+      all([
+        () => prefix,
+        pipe(get("TransitGatewayAttachmentId"), findNameAttachment(context)),
+        pipe(get("TransitGatewayRouteTableId"), findNameRouteTable(context)),
+      ]),
+      callProp("join", "::")
+    );
 
 export const inferNameRouteTableArm =
   ({ prefix }) =>
