@@ -51,6 +51,7 @@ import {
   when,
   applyTo,
 } from "riocuru";
+import { addTaggedProject, omitOtherProjects } from "./otherProjects.js";
 import { diffHunks } from "@grucloud/diff";
 import { resourcesTpl } from "./resourcesTpl.js";
 import { removeUnusedParameters } from "./removeUnusedParameters.js";
@@ -1128,6 +1129,8 @@ const readModel = ({
     get("lives.results"),
     flatMap(get("results")),
     flatMap(get("resources")),
+    // Before filterModel, which removes our tags
+    addTaggedProject,
     filterModel,
     removeDefaultDependencies({ writersSpec }),
     addUsedBy({ writersSpec })
@@ -1521,12 +1524,24 @@ export const generatorMain = ({
         assert(providerName);
       }),
       all({
-        lives: readModel({
-          commandOptions,
-          programOptions,
-          writersSpec: createWritersSpec(providersToSpecs(providers)),
-          filterModel,
-        }),
+        lives: pipe(
+          readModel({
+            commandOptions,
+            programOptions,
+            writersSpec: createWritersSpec(providersToSpecs(providers)),
+            filterModel,
+          }),
+          when(
+            and(
+              eq(() => commandOptions.otherProjects, false),
+              not(() => isEmpty(providerConfig.projectName))
+            ),
+            omitOtherProjects({
+              projectName: providerConfig.projectName,
+              providerName,
+            })
+          )
+        ),
         mapping: readMapping({ commandOptions, programOptions }),
         providerConfig: pipe(
           () => providerConfig,

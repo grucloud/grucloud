@@ -420,6 +420,10 @@ export const runProgram = run({
           default: "mapping.json",
         },
         { flags: "--no-prompt", description: "no prompt for saving" },
+        {
+          flags: "--no-other-projects",
+          description: "skip the resources of the other GruCloud projects",
+        },
         optionFilteredByProvider,
       ],
       run: runCommand("genCode"),
