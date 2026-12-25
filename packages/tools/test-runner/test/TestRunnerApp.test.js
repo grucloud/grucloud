@@ -260,6 +260,16 @@ describe("gc-test", () => {
       forEach(assertLog)
     ));
 
+  it("uses the profile instead of a web identity", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: 'test "${GRUCLOUD_ROLE_WEB_IDENTITY_ARN-unset}" = ""',
+      },
+      runApp,
+      assertCode(0)
+    ));
+
   it("exits with 1 and shows the failures", () =>
     pipe(
       {

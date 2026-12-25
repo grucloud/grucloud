@@ -29,7 +29,12 @@ const takeNext = ({ state, profile }) =>
     when(Boolean, assign({ profile: () => profile }))
   );
 
-const TEST_ENV = { CONTINUOUS_INTEGRATION: "true" };
+// An empty GRUCLOUD_ROLE_WEB_IDENTITY_ARN takes precedence over the env files of
+// the example: gc would use this role instead of the profile.
+const TEST_ENV = {
+  CONTINUOUS_INTEGRATION: "true",
+  GRUCLOUD_ROLE_WEB_IDENTITY_ARN: "",
+};
 
 const runIn = ({ command, timeout, children }) =>
   pipe(

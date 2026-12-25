@@ -40,6 +40,8 @@ Store your profiles in `config.json`, next to `TestRunnerApp.js`. This file is n
 
 `--profiles` takes precedence over this file. Without either, the profiles which start with `e2e-` are used.
 
+The runner sets `AWS_PROFILE`, which gc uses unless `config.js` names a profile in `credentials`. `GRUCLOUD_ROLE_WEB_IDENTITY_ARN` is ignored, also when it is in the `default.env` of the example: gc would use this role instead of the profile.
+
 The profiles are checked first, the ones which don't work are not used. When two profiles have the same account, only the first one is used.
 
 A profile is checked again when an example fails. When it no longer works, another profile takes the example. The report lists these profiles, since the example may have left resources in their account.
