@@ -37,3 +37,5 @@ When there are more lines than the screen can show, the animation keeps the spin
 The ↑, ↓, Page Up and Page Down keys scroll the lines, and Esc goes back to the most useful ones. The keys are read from `process.stdin`, or from the stream given to `createSpinnies({ input })`, only once there are too many lines and when it is a terminal. Ctrl+C and Ctrl+Z still work.
 
 During the animation, the cursor is hidden. It is shown again when the process exits, also with Ctrl+C.
+
+The animation exits the process on `SIGINT`, `SIGTERM` and `SIGHUP`. A program that handles them itself, for instance to finish its work first, uses `createSpinnies({ signals: [] })`.

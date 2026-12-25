@@ -39,7 +39,7 @@ function* cycle(items) {
   }
 }
 
-// The state shared by the operations: { stream, input, spinners, frames, timer, stopKeys, offset }
+// The state shared by the operations: { stream, input, signals, spinners, frames, timer, stopKeys, offset }
 // The timer is only set while the terminal is animated, stopKeys while the keys are read,
 // and offset, the first line to show, while the user scrolls.
 
@@ -125,7 +125,8 @@ const start = (state) => {
   state.stop = () => stop(state);
   process.once("exit", state.stop);
   pipe(
-    SIGNALS,
+    state,
+    get("signals"),
     forEach((signal) => process.once(signal, exitOnSignal))
   );
 };
@@ -138,7 +139,8 @@ const stop = (state) => {
   state.offset = undefined;
   process.removeListener("exit", state.stop);
   pipe(
-    SIGNALS,
+    state,
+    get("signals"),
     forEach((signal) => process.removeListener(signal, exitOnSignal))
   );
   pipe(
@@ -190,12 +192,18 @@ const update =
 
 // createSpinnies() => { add, update, succeed, fail, get, remove, stopAll }
 // A spinner is { name, text, color, indent }.
-export const createSpinnies = ({ stream = process.stderr, input } = {}) =>
+// signals are the ones which exit the process during the animation.
+export const createSpinnies = ({
+  stream = process.stderr,
+  input,
+  signals = SIGNALS,
+} = {}) =>
   pipe(
-    { stream, input },
-    ({ stream, input }) => ({
+    { stream, input, signals },
+    ({ stream, input, signals }) => ({
       stream,
       input,
+      signals,
       spinners: new Map(),
       frames: cycle(FRAMES),
     }),

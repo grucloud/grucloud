@@ -537,7 +537,7 @@ describe("scrolling", () => {
 });
 
 // Adds a spinner in another process, then runs the code.
-const spin = (code) =>
+const spinWith = (options) => (code) =>
   promisify(execFile)(
     process.execPath,
     [
@@ -548,11 +548,13 @@ const spin = (code) =>
         import.meta.url
       )}";
       process.stderr.isTTY = true;
-      createSpinnies().add({ name: "a", text: "A" });
+      createSpinnies(${options}).add({ name: "a", text: "A" });
       ${code}`,
     ],
     { env: {} }
   );
+
+const spin = spinWith("{}");
 
 const stopped = `${HIDE}${last("\x1b[90mA\x1b[39m")}`;
 
@@ -562,6 +564,14 @@ describe("the cursor is shown again", () => {
       code: 130,
       stderr: stopped,
     }));
+
+  it("does not exit after a signal which is not in signals", () =>
+    pipe(
+      `process.once("SIGINT", () => process.exit());
+      process.kill(process.pid, "SIGINT");`,
+      spinWith("{ signals: [] }"),
+      ({ stderr }) => assert.equal(stderr, stopped)
+    ));
 
   it("after process.exit", () =>
     assert.rejects(spin("process.exit(3)"), { code: 3, stderr: stopped }));
