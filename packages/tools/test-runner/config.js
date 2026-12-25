@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   and,
+  callProp,
   every,
   get,
   isEmpty,
@@ -14,23 +15,48 @@ import {
   switchCase,
   tryCatch,
   unless,
+  when,
 } from "riocuru";
 import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
 import { exists } from "./exists.js";
 
 // { "profiles": ["e2e-alpha", "e2e-bravo"], "services": ["EC2", "S3"] }
 // Not in git: each user has its own.
-const CONFIG_FILE = path.join(import.meta.dirname, "config.json");
+const CONFIG_FILE = "config.json";
+
+// { "services": ["IAM", "SQS"] }, for --emulator: it has no profile
+const EMULATOR_CONFIG_FILE = "config.emulator.json";
 
 const SERVICES_ROOT = path.join(import.meta.dirname, "../../../examples/aws");
 
-// Reads the file given with --config, which must exist, or config.json, if any.
-const readConfigWith = (read) =>
-  switchCase(
-    get("config"),
-    pipe(get("config"), read),
-    pipe(() => CONFIG_FILE, switchCase(exists, read, undefined))
+const findFile =
+  (name) =>
+  ({ directory = import.meta.dirname }) =>
+    pipe(
+      [directory, name],
+      callProp("join", path.sep),
+      unless(exists, undefined)
+    );
+
+const findDefaultFile = findFile(CONFIG_FILE);
+
+const findEmulatorFile = (options) =>
+  pipe(
+    options,
+    findFile(EMULATOR_CONFIG_FILE),
+    unless(Boolean, () => findDefaultFile(options))
   );
+
+// The file given with --config, config.emulator.json with --emulator, or config.json, if any
+export const findConfigFile = switchCase(
+  get("config"),
+  get("config"),
+  get("emulator"),
+  findEmulatorFile,
+  findDefaultFile
+);
+
+const readConfigWith = (read) => pipe(findConfigFile, when(Boolean, read));
 
 // The profiles of the config file, or undefined
 export const readConfigProfiles = readConfigWith(readProfilesFile);

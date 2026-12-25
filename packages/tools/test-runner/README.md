@@ -17,18 +17,18 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 
 ## Options
 
-| Option                       | Description                                             | Default                                                   |
-| ---------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or the current directory |
-| `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`            |
-| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                 |
-| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                               |
-| `--emulator <ports...>`      | run on the AWS Emulators of these ports, instead of AWS |                                                           |
-| `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js`                 |
-| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                           |
-| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                       |
-| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                                           |
-| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`                        |
+| Option                       | Description                                             | Default                                                    |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
+| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or the current directory  |
+| `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`             |
+| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                  |
+| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                                |
+| `--emulator <ports...>`      | run on the AWS Emulators of these ports, instead of AWS |                                                            |
+| `--config <file>`            | the config file                                         | `config.json`, or `config.emulator.json` with `--emulator` |
+| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                            |
+| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                        |
+| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                                            |
+| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`                         |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
 
@@ -78,6 +78,18 @@ node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
 # The resources are lost
 ../../providers/aws/scripts/emulator/emulator.sh stop
 ```
+
+Without `--services`, the services are the ones of `config.emulator.json`, next to `TestRunnerApp.js`. It has no profiles, and is in git, unlike `config.json`:
+
+```json
+{ "services": ["IAM", "SQS", "StepFunctions"] }
+```
+
+```sh
+node TestRunnerApp.js -c "npm t" --emulator 9297
+```
+
+Without this file, the services of `config.json` are used.
 
 No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not answer.
 

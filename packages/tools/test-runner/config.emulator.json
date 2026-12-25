@@ -1,0 +1,30 @@
+{
+  "services": [
+    "IAM",
+    "SQS",
+    "DynamoDb",
+    "CloudWatchEvent",
+    "StepFunctions",
+    "CloudWatchLogs",
+    "ACM",
+    "AccessAnalyzer",
+    "AppConfig",
+    "AppSync",
+    "Batch",
+    "CloudTrail",
+    "CodeArtifact",
+    "CodeBuild",
+    "CognitoIdentity",
+    "ECR",
+    "FIS",
+    "Firehose",
+    "Glue",
+    "MediaConvert",
+    "RUM",
+    "Rbin",
+    "ResourceGroups",
+    "Scheduler",
+    "Schema",
+    "XRay"
+  ]
+}

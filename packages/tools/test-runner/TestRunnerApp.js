@@ -229,7 +229,7 @@ const program = {
     {
       flags: "--config <file>",
       description:
-        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"] } (default: config.json next to TestRunnerApp.js)',
+        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
     },
     {
       flags: "--expensive",
