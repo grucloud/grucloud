@@ -208,11 +208,13 @@ const ec2LaunchTemplateConfigDefaultLaunchTemplateData =
               KeyName: () => keyPair.resource.name,
             })
           ),
-          // Security Groups
+          // Security Groups: they are in the network interfaces if any,
+          // AWS rejects the instances with both.
           when(
             and(
               () => securityGroups,
-              not(() => subnets)
+              not(() => subnets),
+              pipe(get("NetworkInterfaces"), isEmpty)
             ),
             assign({
               SecurityGroupIds: pipe(

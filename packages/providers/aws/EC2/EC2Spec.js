@@ -179,11 +179,12 @@ export default pipe(
                     get("NetworkInterfaces"),
                     map(
                       pipe(
-                        assign({
-                          Groups: pipe(
-                            get("Groups"),
-                            map(
-                              pipe(
+                        when(
+                          get("Groups"),
+                          assign({
+                            Groups: pipe(
+                              get("Groups"),
+                              map(
                                 replaceWithName({
                                   groupType: "EC2::SecurityGroup",
                                   path: "id",
@@ -191,18 +192,23 @@ export default pipe(
                                   lives,
                                 })
                               )
-                            )
-                          ),
-                          SubnetId: pipe(
-                            get("SubnetId"),
-                            replaceWithName({
-                              groupType: "EC2::Subnet",
-                              path: "id",
-                              providerConfig,
-                              lives,
-                            })
-                          ),
-                        })
+                            ),
+                          })
+                        ),
+                        when(
+                          get("SubnetId"),
+                          assign({
+                            SubnetId: pipe(
+                              get("SubnetId"),
+                              replaceWithName({
+                                groupType: "EC2::Subnet",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
+                            ),
+                          })
+                        )
                       )
                     )
                   ),

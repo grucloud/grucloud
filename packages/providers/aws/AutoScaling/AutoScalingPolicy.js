@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  callProp,
   defaultsDeep,
   eq,
   find,
@@ -22,6 +23,13 @@ const pickId = pipe(
   pick(["AutoScalingGroupName", "PolicyName"])
 );
 
+// Created by ECS for the capacity providers with managed scaling
+const managedByOther = () =>
+  pipe(
+    get("PolicyName"),
+    callProp("startsWith", "ECSManagedAutoScalingPolicy-")
+  );
+
 const decorate = ({ endpoint, config }) =>
   pipe(omitIfEmpty(["StepAdjustments"]));
 
@@ -32,6 +40,7 @@ export const AutoScalingPolicy = () => ({
   client: "AutoScaling",
   propertiesDefault: {},
   omitProperties: ["Alarms", "PolicyARN"],
+  managedByOther,
   inferName: () =>
     pipe(
       get("PolicyName"),
