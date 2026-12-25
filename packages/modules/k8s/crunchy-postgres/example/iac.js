@@ -4,15 +4,16 @@ const CrunchyPostgres = require("../iac");
 exports.createStack = ({ createProvider }) => ({
   provider: createProvider(K8sProvider, {
     createResources: [
-      ({ provider }) => {
-        provider.makeNamespace({
+      () => [
+        {
+          type: "Namespace",
           properties: ({}) => ({
             metadata: {
               name: "pgo",
             },
           }),
-        });
-      },
+        },
+      ],
       CrunchyPostgres.createResources,
     ],
     //config: require("./config"),

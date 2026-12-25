@@ -11232,9 +11232,6 @@ importers:
 
   packages/tools/k8sManifest2Code:
     dependencies:
-      '@grucloud/change-case':
-        specifier: ^13.2.5
-        version: link:../../libs/change-case
       '@grucloud/commander':
         specifier: ^13.2.5
         version: link:../../libs/commander

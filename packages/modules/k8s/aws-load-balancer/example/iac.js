@@ -43,7 +43,15 @@ const createStackAws = async ({ createProvider }) => {
 };
 
 const createStackK8s = async ({ createProvider, stackAws }) => {
-  const provider = createProvider(K8sProvider, {
+  const provider = await createProvider(K8sProvider, {
+    createResources: [
+      ModuleCertManager.createResources,
+      ({ provider }) =>
+        ModuleK8sLoadBalancerController.createResources({
+          provider,
+          resources: stackAws.resources,
+        }),
+    ],
     configs: [
       require("./configK8s"),
       ModuleK8sLoadBalancerController.config,
@@ -56,14 +64,7 @@ const createStackK8s = async ({ createProvider, stackAws }) => {
     dependencies: { aws: stackAws.provider },
   });
 
-  const certResources = await ModuleCertManager.createResources({ provider });
-
-  const lbcResources = await ModuleK8sLoadBalancerController.createResources({
-    provider,
-    resources: stackAws.resources,
-  });
-
-  return { provider, resources: { certResources, lbcResources } };
+  return { provider };
 };
 
 exports.createStack = async ({ createProvider }) => {

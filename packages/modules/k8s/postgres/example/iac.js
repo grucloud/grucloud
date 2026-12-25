@@ -1,18 +1,19 @@
-const assert = require("assert");
 const { K8sProvider } = require("@grucloud/provider-k8s");
 const PostgresStack = require("@grucloud/module-k8s-postgres");
 
-// TODO use PostgresStack.hook
-const createResources = async ({ provider }) => {
-  const namespace = provider.makeNamespace({
-    properties: ({}) => ({
-      metadata: {
-        name: "test-postgres",
-      },
-    }),
-  });
+const namespace = { name: "test-postgres" };
 
-  provider.makePersistentVolume({
+// TODO use PostgresStack.hook
+const createResources = ({ provider }) => [
+  {
+    type: "Namespace",
+    properties: ({}) => ({
+      metadata: namespace,
+    }),
+  },
+
+  {
+    type: "PersistentVolume",
     properties: () => ({
       metadata: {
         name: provider.config.postgres.pvName,
@@ -28,13 +29,10 @@ const createResources = async ({ provider }) => {
         },
       },
     }),
-  });
+  },
 
-  await PostgresStack.createResources({
-    provider,
-    resources: { namespace },
-  });
-};
+  ...PostgresStack.createResources({ provider, resources: { namespace } }),
+];
 
 exports.createStack = async ({ createProvider }) => {
   const provider = await createProvider(K8sProvider, {

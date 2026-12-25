@@ -15,7 +15,6 @@
     "url": "git+https://github.com/grucloud/grucloud.git"
   },
   "dependencies": {
-    "@grucloud/change-case": "^13.2.5",
     "@grucloud/commander": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
     "prettier": "2.8.8",

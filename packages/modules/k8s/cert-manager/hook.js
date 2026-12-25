@@ -1,14 +1,10 @@
 const assert = require("assert");
 
-module.exports = ({
-  resources: { certificaterequestsCertManagerIoCustomResourceDefinition },
-  provider,
-}) => {
+module.exports = ({ provider }) => {
   assert(provider);
   return {
     onDeployed: {
       init: async () => {
-        const certRequestCrd = await certificaterequestsCertManagerIoCustomResourceDefinition.getLive();
         return {};
       },
       actions: [

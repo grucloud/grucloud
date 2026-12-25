@@ -14,5 +14,7 @@ export const loadManifest = pipe(
   loadAll
 );
 
-export const isProviderUp = ({ resources }) =>
-  resources.certificaterequestsCertManagerIoCustomResourceDefinition.getLive();
+export const isProviderUp = ({ provider }) =>
+  provider
+    .resources()
+    .CustomResourceDefinition["certificaterequests.cert-manager.io"].getLive();
