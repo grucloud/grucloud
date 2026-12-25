@@ -73,6 +73,7 @@ export const TransferUser = () => ({
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},
+  propertiesRemovable: ["SshPublicKeys"],
   omitProperties: [
     "Arn",
     "Role",

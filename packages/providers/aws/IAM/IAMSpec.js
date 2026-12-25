@@ -97,6 +97,7 @@ export default pipe(
       Client: IAMRole,
       inferName: () => get("RoleName"),
       propertiesDefault: { Path: "/", MaxSessionDuration: 3600 },
+      propertiesRemovable: ["AttachedPolicies", "Description"],
       compare: compare({
         filterAll: () =>
           pipe(

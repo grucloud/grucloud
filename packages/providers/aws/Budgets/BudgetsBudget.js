@@ -151,6 +151,7 @@ export const BudgetsBudget = ({ compare }) => ({
   findName: () => pipe(get("BudgetName")),
   findId: () => pipe(get("BudgetName")),
   propertiesDefault: {},
+  propertiesRemovable: ["Actions", "Notifications"],
   omitProperties: [
     "AccountId",
     "LastUpdatedTime",

@@ -365,6 +365,25 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     })
   );
 
+// Written by the user, AWS does not add anything to them
+const userKeys = [
+  "Content",
+  "DashboardBody",
+  "EventPattern",
+  "FilterPolicy",
+  "Manifest",
+  "Pattern",
+  "SchemaDefinition",
+  "SecretString",
+  "StageVariables",
+  "TableMappings",
+  "Variables",
+  "approvalRuleTemplateContent",
+  "definition",
+  "schema",
+  "variables",
+];
+
 export const compareAws =
   ({
     getTargetTags,
@@ -378,6 +397,7 @@ export const compareAws =
       all({
         tags: compareAwsTags({ getTargetTags, getLiveTags, tagsKey, key }),
         payloadDiff: compare({
+          userKeys,
           filterAll,
           filterTarget,
           filterTargetDefault: omit([omitTargetKey, tagsKey]),

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { eq, get, isDeepEqual, pipe } from "riocuru";
+import { eq, get, isDeepEqual, map, pipe } from "riocuru";
 import { compare, differenceObject, flattenObject } from "../../Common.js";
 describe("Common", function () {
   it("flattenObject", function () {
@@ -69,5 +69,36 @@ describe("Common", function () {
       compare(),
       get("hasDiff"),
       (hasDiff) => assert.equal(Boolean(hasDiff), false)
+    ));
+  it("compare ignores what the provider has added", () =>
+    pipe(
+      { live: { a: 1, added: { b: 1 } }, target: { a: 1 } },
+      compare(),
+      get("hasDiff"),
+      (hasDiff) => assert.equal(Boolean(hasDiff), false)
+    ));
+  it("compare does not show what the provider has added in an update", () =>
+    pipe(
+      { live: { a: 1, added: 1 }, target: { a: 2 } },
+      compare(),
+      ({ hasDiff, liveDiff, targetDiff }) =>
+        assert.deepEqual(
+          { hasDiff, liveDiff, targetDiff },
+          {
+            hasDiff: true,
+            liveDiff: { updated: { a: 2 } },
+            targetDiff: { updated: { a: 1 } },
+          }
+        )
+    ));
+  it("compare detects a removed array item, label and removable property", () =>
+    pipe(
+      [
+        { live: { a: [1, 2] }, target: { a: [1] } },
+        { live: { labels: { a: "1" } }, target: { labels: {} } },
+        { live: { b: 1 }, target: {}, propertiesRemovable: ["b"] },
+      ],
+      map(pipe(compare(), get("hasDiff"))),
+      (hasDiffs) => assert.deepEqual(hasDiffs, [true, true, true])
     ));
 });

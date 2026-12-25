@@ -98,6 +98,7 @@ export const RDSOptionGroup = () => ({
   package: "rds",
   client: "RDS",
   propertiesDefault: {},
+  propertiesRemovable: ["Options"],
   omitProperties: [
     "VpcId",
     "AllowsVpcAndNonVpcInstanceMemberships",

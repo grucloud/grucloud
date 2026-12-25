@@ -69,6 +69,7 @@ export const S3ControlAccessPoint = () => ({
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
+  propertiesRemovable: ["Policy"],
   omitProperties: [
     "Alias",
     "AccountId",

@@ -154,6 +154,7 @@ export const CloudWatchLogsLogGroup = ({ compare }) => ({
     },
   },
   ignoreErrorCodes,
+  propertiesRemovable: ["dataProtectionPolicy", "retentionInDays"],
   omitProperties: [],
   managedByOther,
   findName,

@@ -47,6 +47,8 @@ const SpecDefault = ({ providerName }) => ({
   propertiesDefaultArray: [],
   omitProperties: [],
   omitPropertiesExtra: [],
+  // Removing them from the resource is an update, see omitLiveOnly
+  propertiesRemovable: [],
   dependencies: {},
   resourceKey: resourceKeyDefault,
   getAll: {},

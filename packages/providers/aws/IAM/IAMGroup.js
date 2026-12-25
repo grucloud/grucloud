@@ -104,6 +104,7 @@ export const IAMGroup = ({}) => ({
   type: "Group",
   package: "iam",
   client: "IAM",
+  propertiesRemovable: ["AttachedPolicies"],
   omitProperties: ["GroupId", "Arn", "CreateDate", "Policies"],
   inferName: findName,
   findName,

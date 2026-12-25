@@ -90,6 +90,7 @@ export const Route53CidrCollection = () => ({
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
+  propertiesRemovable: ["Locations"],
   omitProperties: ["Id", "Arn", "Version", "CallerReference"],
   inferName: () =>
     pipe(

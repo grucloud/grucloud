@@ -115,6 +115,7 @@ export const AmpWorkspace = () => ({
   package: "amp",
   client: "Amp",
   propertiesDefault: {},
+  propertiesRemovable: ["logGroupArn"],
   omitProperties: [
     "arn",
     "createdAt",

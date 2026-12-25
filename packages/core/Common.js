@@ -49,6 +49,7 @@ import { deepDiff } from "@grucloud/deep-object-diff";
 import { diffJson } from "@grucloud/diff";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepPick } from "./utils/deepPick.js";
+import { omitLiveOnly } from "./utils/omitLiveOnly.js";
 import { deepDefaults } from "./utils/deepDefault.js";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
@@ -520,7 +521,12 @@ const assignHasDiff = pipe(
   })
 );
 
+// Only the user writes them: removing one of their keys is an update
+const userKeysDefault = ["Tags", "tags", "labels"];
+
+// The properties that live only has are ignored, see omitLiveOnly
 export const compare = ({
+  userKeys = [],
   filterAll = () => identity,
   filterTarget = () => identity,
   filterTargetDefault = identity,
@@ -559,6 +565,9 @@ export const compare = ({
           deepOmit(input.omitPropertiesExtra),
           deepOmit(input.omitPropertiesDiff)
         )(),
+    }),
+    assign({
+      live: omitLiveOnly({ userKeys: [...userKeysDefault, ...userKeys] }),
     }),
     assign({
       targetDiff: pipe(

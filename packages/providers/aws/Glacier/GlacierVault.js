@@ -116,6 +116,7 @@ export const GlacierVault = () => ({
   package: "glacier",
   client: "Glacier",
   propertiesDefault: { accountId: "-" },
+  propertiesRemovable: ["policy", "vaultNotificationConfig"],
   omitProperties: [
     "CreationDate",
     "SizeInBytes",

@@ -134,6 +134,7 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},
+  propertiesRemovable: ["EventTopics", "RadiusSettings"],
   omitProperties: [
     "Alias",
     //"Type",

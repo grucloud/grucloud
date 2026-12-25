@@ -57,6 +57,7 @@ export const EC2VerifiedAccessInstance = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
+  propertiesRemovable: ["VerifiedAccessTrustProviders"],
   omitProperties: [
     "VerifiedAccessInstanceId",
     "VerifiedAccessTrustProviders",

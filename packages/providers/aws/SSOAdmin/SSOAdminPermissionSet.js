@@ -145,6 +145,11 @@ export const SSOAdminPermissionSet = ({}) => ({
   client: "SSOAdmin",
   type: "PermissionSet",
   propertiesDefault: {},
+  propertiesRemovable: [
+    "CustomerManagedPolicies",
+    "InlinePolicy",
+    "ManagedPolicies",
+  ],
   omitProperties: [
     "PermissionSetArn",
     "CreatedDate",
