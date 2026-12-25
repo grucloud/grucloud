@@ -12,6 +12,7 @@ import {
   tap,
   unless,
 } from "riocuru";
+import { isPartOf } from "@grucloud/core/Common.js";
 import { fetchImageIdFromDescription } from "../EC2Common.js";
 
 const pinned = "Amazon Linux 2 LTS Arm64 AMI 2.0.20220606.1 arm64 HVM gp2";
@@ -51,7 +52,7 @@ const lookalike = {
 
 // '*' is the wildcard of the EC2 filters
 const matches = (pattern) => (value) =>
-  pattern.split("*").every((part) => value.includes(part));
+  pattern.split("*").every(isPartOf(value));
 
 const describeImages =
   (images) =>

@@ -6,6 +6,7 @@ import {
   filterOut,
   get,
   isEmpty,
+  isIn,
   keys,
   map,
   not,
@@ -84,10 +85,7 @@ export const serviceEnable = ({
         }),
         pluck("config.name"),
         (servicesEnabled = []) =>
-          pipe(
-            servicesApis,
-            filterOut((service) => servicesEnabled.includes(service))
-          ),
+          pipe(servicesApis, filterOut(isIn(servicesEnabled))),
         switchCase(
           not(isEmpty),
           pipe(
@@ -161,10 +159,7 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
         }),
         pluck("config.name"),
         (servicesEnabled = []) =>
-          pipe(
-            servicesApis,
-            filter((service) => servicesEnabled.includes(service))
-          ),
+          pipe(servicesApis, filter(isIn(servicesEnabled))),
         switchCase(
           not((serviceIds) => isEmpty(serviceIds)),
           pipe(

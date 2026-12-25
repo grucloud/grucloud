@@ -11,6 +11,7 @@ import {
   get,
   includes,
   isEmpty,
+  isIn,
   lt,
   map,
   not,
@@ -237,10 +238,7 @@ export const select = createList({
 
 // The answer has the values in the order of the choices.
 const selectedChoices = ({ choices, selected }) =>
-  pipe(
-    choices,
-    filter((choice) => selected.includes(choice))
-  );
+  pipe(choices, filter(isIn(selected)));
 
 export const multiselect = createList({
   hint: "Type to filter. Space to select. Return to submit.",

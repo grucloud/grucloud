@@ -15,7 +15,7 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, isPartOf } from "@grucloud/core/Common.js";
 
 import { LogGroupNameManagedByOther } from "./CloudWatchLogsCommon.js";
 
@@ -46,13 +46,13 @@ const managedByOther = () =>
       ({ logStreamName }) =>
         pipe(
           () => LogStreamNameManagedByOther,
-          some((prefix) => logStreamName.includes(prefix))
+          some(isPartOf(logStreamName))
         )(),
       ({ arn }) =>
         pipe(
           () => LogGroupNameManagedByOther,
           map(prepend("log-group:")),
-          some((prefix) => arn.includes(prefix))
+          some(isPartOf(arn))
         )()
     )
   );

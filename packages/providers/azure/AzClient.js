@@ -32,7 +32,7 @@ import {
 } from "riocuru";
 
 import CoreClient from "@grucloud/core/CoreClient.js";
-import { findIdsByPath } from "@grucloud/core/Common.js";
+import { findIdsByPath, isPartOf } from "@grucloud/core/Common.js";
 
 import {
   isInstanceUp as isInstanceUpDefault,
@@ -563,10 +563,7 @@ export const AzClient = ({
           pipe(() => listExpectedExceptionCodes, includes(status))()
         ),
         pipe(get("response.data.message", ""), (message) =>
-          pipe(
-            () => listExpectedExceptionMessages,
-            some((expectedMessage) => message.includes(expectedMessage))
-          )()
+          pipe(() => listExpectedExceptionMessages, some(isPartOf(message)))()
         ),
         pipe(get("response.data", ""), (message) =>
           pipe(

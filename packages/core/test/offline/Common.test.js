@@ -1,7 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "assert";
 import { eq, get, isDeepEqual, map, pipe } from "riocuru";
-import { compare, differenceObject, flattenObject } from "../../Common.js";
+import {
+  compare,
+  differenceObject,
+  flattenObject,
+  isPartOf,
+} from "../../Common.js";
+import { hasTag } from "../../TagName.js";
 describe("Common", function () {
   it("flattenObject", function () {
     const result = flattenObject({
@@ -100,5 +106,15 @@ describe("Common", function () {
       ],
       map(pipe(compare(), get("hasDiff"))),
       (hasDiffs) => assert.deepEqual(hasDiffs, [true, true, true])
+    ));
+  it("isPartOf looks for a substring", () =>
+    pipe(["s3", "ec2"], map(isPartOf("arn:aws:s3")), (found) =>
+      assert.deepEqual(found, [true, false])
+    ));
+  it("hasTag, with and without a name", () =>
+    pipe(
+      [{ name: "a-tag", tag: "-tag" }, { tag: "-tag" }],
+      map(hasTag),
+      (has) => assert.deepEqual(has, [true, false])
     ));
 });

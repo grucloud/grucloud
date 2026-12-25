@@ -587,6 +587,9 @@ export const compare = ({
     })
   );
 
+// some(isPartOf("arn:aws:s3"))(["s3", "ec2"]) => true
+export const isPartOf = (text) => (part) => text.includes(part);
+
 const startPattern = (id) => new RegExp(`^${id}`, "i");
 
 const replaceId = pipe(startPattern, (pattern) =>
