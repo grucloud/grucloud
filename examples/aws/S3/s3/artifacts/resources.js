@@ -4,8 +4,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-s3-simple",
+    properties: ({ config }) => ({
+      Name: `gc-s3-simple-${config.accountId()}`,
       ServerSideEncryptionConfiguration: {
         Rules: [
           {
