@@ -398,7 +398,7 @@ const getByName =
           })
         )
       ),
-      find(eq(ruleDefaultToName({ kind, lives, config }), name)())
+      find(eq(ruleDefaultToName({ kind, lives, config }), name))
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupIngress-property
