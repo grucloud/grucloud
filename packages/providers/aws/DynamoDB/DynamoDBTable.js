@@ -18,6 +18,7 @@ import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./DynamoDBCommon.js";
+import { updateTable } from "./DynamoDBTableUpdate.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const isInstanceUp = eq(get("TableStatus"), "ACTIVE");
@@ -155,11 +156,7 @@ export const DynamoDBTable = () => ({
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#updateTable-property
-  update: {
-    method: "updateTable",
-    isInstanceUp,
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateTable({ isInstanceUp }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#deleteTable-property
   destroy: {
     method: "deleteTable",
