@@ -9,6 +9,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
+    "emulator:start": "scripts/emulator/emulator.sh start",
+    "emulator:stop": "scripts/emulator/emulator.sh stop",
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-isolation=none --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
     "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",

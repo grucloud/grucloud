@@ -69,15 +69,19 @@ To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts
 
 ## AWS Emulator
 
-`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. Start it first, see [its installation with Docker](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-docker.html), then give its port:
+`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. [emulator.sh](../../providers/aws/scripts/emulator/emulator.sh) starts it with Docker, on port 9297 by default:
 
 ```sh
+../../providers/aws/scripts/emulator/emulator.sh start
 node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
+
+# The resources are lost
+../../providers/aws/scripts/emulator/emulator.sh stop
 ```
 
 No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not answer.
 
-An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `--emulator 9297 9298`.
+An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `emulator.sh start 9298`, then `--emulator 9297 9298`. Each one may use 2 GB of memory.
 
 The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
