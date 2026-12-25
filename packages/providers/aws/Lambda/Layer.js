@@ -118,7 +118,7 @@ export const LambdaLayer = () => ({
   type: "Layer",
   package: "lambda",
   client: "Lambda",
-  propertiesDefault: {},
+  propertiesDefault: { Description: "" },
   omitProperties: [],
   managedByOther,
   inferName: () =>
