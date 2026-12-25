@@ -8,12 +8,14 @@ import {
   filterOut,
   get,
   isEmpty,
+  isIn,
   map,
   omit,
   pick,
   pipe,
   set,
   tap,
+  tryCatch,
   unless,
   when,
 } from "riocuru";
@@ -42,10 +44,9 @@ import {
   ignoreErrorCodes,
 } from "./KMSCommon.js";
 
-const isDefaultAlias = and(
-  get("isDefault"),
-  pipe(get("name"), callProp("startsWith", "alias/aws/"))
-);
+const isServiceKey = pipe(get("name"), callProp("startsWith", "alias/aws/"));
+
+const isDefaultAlias = and(get("isDefault"), isServiceKey);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createAlias-property
 const createAlias = ({ endpoint, name }) =>
@@ -68,6 +69,22 @@ const getByNameOrCreateDefault = (client) => (params) =>
         () => ({ KeyId: params.name }),
         client.getById(params),
         unless(isEmpty, set("Alias", params.name))
+      )
+    )
+  );
+
+// Before waiting for a key which is readOnly
+const createReadOnly = ({ endpoint }) =>
+  tap.if(
+    isServiceKey,
+    tryCatch(
+      pipe(
+        ({ name }) => ({ KeyId: name }),
+        (params) => endpoint().describeKey(params)
+      ),
+      // The service may create the key later
+      unless(pipe(get("name"), isIn(ignoreErrorCodes)), (error) =>
+        Promise.reject(error)
       )
     )
   );
@@ -134,6 +151,7 @@ export const KmsKey = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#deleteMyResource-property
   destroy,
   getByName: getByNameOrCreateDefault,
+  createReadOnly,
   tagger: ({ config }) => ({
     tagResource,
     untagResource,

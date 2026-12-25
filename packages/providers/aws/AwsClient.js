@@ -897,6 +897,7 @@ export const createAwsResource = ({
   create,
   update,
   destroy,
+  createReadOnly,
   getContext = () => ({}),
   getEndpointConfig = () => ({}),
 }) =>
@@ -930,6 +931,13 @@ export const createAwsResource = ({
               pickId,
               configDefault,
             }),
+            // Creates a read only resource that nothing else creates
+            when(
+              () => createReadOnly,
+              assign({
+                createReadOnly: () => pipe({ endpoint }, createReadOnly),
+              })
+            ),
             when(
               () => tagResource,
               assign({
