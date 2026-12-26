@@ -95,7 +95,7 @@ No profile and no AWS account is used: the examples only get the credentials of 
 
 An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `emulator.sh start 9298`, then `--emulator 9297 9298`. Each one may use 2 GB of memory.
 
-The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
+The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](../../providers/aws/scripts/emulator/README.md). The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
 
