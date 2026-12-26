@@ -628,8 +628,8 @@ const clientUpdate =
           retryCall,
           tap.if(
             () => isFunction(getById),
-            () =>
-              retryCall({
+            pipe(
+              () => ({
                 name: `isUpById: ${name}`,
                 fn: pipe(
                   () => live,
@@ -662,7 +662,9 @@ const clientUpdate =
                   )
                 ),
                 config,
-              })
+              }),
+              retryCall
+            )
           )
         ),
         (error, params) =>

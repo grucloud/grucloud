@@ -160,6 +160,6 @@ export const generateCode = ({
     generatorMain,
     tap.if(
       pipe(() => commandOptions, not(get("skipAssets"))),
-      () => downloadAssets({ specs, commandOptions, programOptions })
+      pipe(() => ({ specs, commandOptions, programOptions }), downloadAssets)
     )
   )();

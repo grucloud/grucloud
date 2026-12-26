@@ -139,7 +139,7 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "riocuru": "0.11.0"
+    "riocuru": "0.12.1"
   },
   "devDependencies": {
     "@aws-sdk/client-accessanalyzer": "3.332.0",

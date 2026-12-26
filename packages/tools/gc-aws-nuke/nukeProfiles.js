@@ -98,8 +98,9 @@ export const nukeProfiles = ({ run = nukeTargets, ...options }) =>
     displayTable,
     selectTargets(options),
     tap(pipe(get("skipped"), displaySkipped)),
-    tap.if(pipe(get("targets"), not(isEmpty)), ({ targets }) =>
-      run({ ...options, targets })
+    tap.if(
+      pipe(get("targets"), not(isEmpty)),
+      pipe(({ targets }) => ({ ...options, targets }), run)
     ),
     get("skipped"),
     failWhenSkipped
