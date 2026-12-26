@@ -42,6 +42,7 @@ import {
 import { createDisplay } from "./display.js";
 import {
   checkEmulator,
+  renewEmulator,
   selectEmulators,
   toEmulatorEnv,
 } from "./emulator/emulatorProfiles.js";
@@ -178,15 +179,22 @@ const onEmulators = pipe(
   assign({
     profiles: pipe(get("emulator"), selectEmulators),
     checkProfile: () => checkEmulator,
+    renewProfile: pipe(get("started"), renewEmulator),
     toEnv: () => toEmulatorEnv,
     target: "AWS emulators",
   })
 );
 
+// The report must be shown, also when a container is already gone.
+const stopOne = tryCatch(
+  (port) => stopEmulators({ ports: [port] }),
+  ({ message }) => console.error(message)
+);
+
 // Only the emulators that the runner started. Their resources are lost: --no-cleanup keeps them.
 const stopStarted = tap.if(
   and(not(pipe(get("started"), isEmpty)), not(get("isKept"))),
-  ({ started }) => stopEmulators({ ports: started })
+  pipe(get("started"), forEach(stopOne))
 );
 
 const main = pipe(

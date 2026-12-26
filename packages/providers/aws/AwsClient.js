@@ -250,6 +250,7 @@ const clientGetList =
       "InvalidAction",
       "BadRequest",
       "ForbiddenException",
+      "AWSOrganizationsNotInUseException",
     ],
     getById,
     noSortKey = false,

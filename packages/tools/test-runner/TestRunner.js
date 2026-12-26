@@ -137,6 +137,29 @@ const cleanUp = when(
   })
 );
 
+const mustRenew = and(
+  get("state.renewProfile"),
+  eq(get("result.cleanup.status"), "failed"),
+  not(get("state.isStopping")),
+  not(pipe(get("state.queue"), isEmpty))
+);
+
+const stopUsing = ({ state, result: { name, profile }, reason }) => {
+  state.profiles.delete(profile);
+  state.dropped.push({ profile, reason, example: name });
+};
+
+// What the cleanup left would make the next examples fail: they get a new account, when it is possible.
+const renew = tap.if(
+  mustRenew,
+  pipe(
+    assign({
+      reason: ({ state, result }) => state.renewProfile(result.profile),
+    }),
+    tap.if(get("reason"), stopUsing)
+  )
+);
+
 // The example goes back to the queue, for another profile.
 const dropProfile = ({ state, example, result, profileError }) => {
   state.profiles.delete(result.profile);
@@ -154,6 +177,11 @@ const record = ({ state, result }) => {
   state.display.finished(result);
 };
 
+const isUsed =
+  ({ profiles }) =>
+  (profile) =>
+    profiles.has(profile);
+
 // Runs the examples one by one, until there are none left or the profile stops working.
 const runWithProfile = (state) => (profile) =>
   pipe(
@@ -167,7 +195,13 @@ const runWithProfile = (state) => (profile) =>
         switchCase(
           get("profileError"),
           dropProfile,
-          pipe(cleanUp, tap(record), () => profile, runWithProfile(state))
+          pipe(
+            cleanUp,
+            tap(record),
+            renew,
+            () => profile,
+            when(isUsed(state), runWithProfile(state))
+          )
         )
       )
     )
@@ -233,10 +267,12 @@ const stop = switchCase(
   waitForExamples
 );
 
-// createTestRunner({ examples, profiles, command, cleanup, timeout, logs, checkProfile, toEnv, display }) => { run, stop }
+// createTestRunner({ examples, profiles, command, cleanup, timeout, logs, checkProfile, renewProfile, toEnv, display }) => { run, stop }
 // toEnv(profile) returns the environment variables which select the profile, AWS_PROFILE by default.
 // cleanup is the command to run after a failure, if any.
 // checkProfile(profile) returns why the profile does not work, or undefined.
+// renewProfile(profile), if any, deletes all the resources of the profile after a cleanup which fails.
+// It returns why it did not work, or undefined.
 // run() => { results: [{ name, status, reason, profile, seconds, log, cleanup: { status, reason, log } }], dropped: [{ profile, reason, example }] }
 export const createTestRunner = pipe(
   defaultsDeep({ toEnv: toProfileEnv }),

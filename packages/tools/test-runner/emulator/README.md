@@ -12,9 +12,9 @@ To start the emulator and run the examples on it, see the [test-runner](../READM
 
 ## Where this comes from
 
-Three runs of the AWS examples on version 1.0.1392 of the emulator, on 25 and 26 December 2026. The side of AWS comes from the `resources.js` files generated on AWS, and from its documentation: the examples were not run on both sides at the same time.
+Runs of the AWS examples on version 1.0.1392 of the emulator, on 25 and 26 December 2026. The side of AWS comes from the `resources.js` files generated on AWS, and from its documentation: the examples were not run on both sides at the same time.
 
-The list is not complete. The second run was stopped before its end, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.js update` gets its latest version.
+The list is not complete. The first run of all the examples was stopped at Kinesis, the examples after it in the alphabet were not all run, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.js update` gets its latest version.
 
 ## What the emulator does not have
 
@@ -24,31 +24,38 @@ These examples fail on the emulator. They are written for AWS: leave them as the
 
 The emulator answers `NotImplemented`.
 
-| Service   | Operations                                                                                                                              | Effect                              |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Location  | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails             |
-| EC2       | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                 |
-| EC2       | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty  |
-| Glue      | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty |
-| AppRunner | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty |
+| Service       | Operations                                                                                                                              | Effect                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Location      | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                              |
+| EC2           | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                  |
+| EC2           | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                   |
+| Comprehend    | `CreateEntityRecognizer`                                                                                                                | `comprehend-simple` fails                            |
+| DataSync      | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows`                                                                                  | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail |
+| DirectConnect | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                        |
+| Inspector2    | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                            |
+| Glue          | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                  |
+| AppRunner     | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty                  |
 
 `gc` also lists the types that an example does not use, so one missing operation used to stop many examples. A list which is not implemented is now empty, only when `AWS_ENDPOINT_URL` is set: see [getListHof.js](../../../providers/aws/getListHof.js).
 
 ### Data owned by AWS
 
-| Missing on the emulator                                           | Examples                                                                                                                          |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Aurora MySQL `8.0.mysql_aurora.3.10.6`                            | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
-| PostgreSQL `17.12`                                                | `postgres`                                                                                                                        |
-| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0`               | `launchTemplate-simple`, `launchTemplate-sg`                                                                                      |
-| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2`          | `ecs-simple`, `ecs-cli`                                                                                                           |
-| Policy `AWSLambdaInvocation-DynamoDB`                             | `s3-lambda-dynamodb-cdk`                                                                                                          |
-| Policy `AmazonSSMDirectoryServiceAccess`                          | `ssm-activation`                                                                                                                  |
-| Layer `AWS-AppConfig-Extension:82`                                | `appconfig-feature-flag-sam`                                                                                                      |
-| Layer `LambdaAdapterLayerX86:3`, published by another account     | `lambda-web-adapter-cdk`                                                                                                          |
-| Service principal `lexv2.amazonaws.com`                           | `lex-simple`                                                                                                                      |
-| Parameter `action` of the document `AmazonCloudWatch-ManageAgent` | `ssm-association`                                                                                                                 |
-| Field `tgw-pair-attachment-id` in the format of the flow logs     | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
+| Missing on the emulator                                                                     | Examples                                                                                                                          |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Aurora MySQL `8.0.mysql_aurora.3.10.6`                                                      | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
+| PostgreSQL `17.12`                                                                          | `postgres`                                                                                                                        |
+| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0`                                         | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
+| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2`                                    | `ecs-simple`, `ecs-cli`                                                                                                           |
+| Policy `AWSLambdaInvocation-DynamoDB`                                                       | `s3-lambda-dynamodb-cdk`                                                                                                          |
+| Policy `AmazonSSMDirectoryServiceAccess`                                                    | `ssm-activation`                                                                                                                  |
+| Layer `AWS-AppConfig-Extension:82`                                                          | `appconfig-feature-flag-sam`                                                                                                      |
+| Layer `LambdaAdapterLayerX86:3`, published by another account                               | `lambda-web-adapter-cdk`                                                                                                          |
+| Service principal `lexv2.amazonaws.com`                                                     | `lex-simple`                                                                                                                      |
+| Parameter `action` of the document `AmazonCloudWatch-ManageAgent`                           | `ssm-association`                                                                                                                 |
+| Field `tgw-pair-attachment-id` in the format of the flow logs                               | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
+| Component `amazon-cloudwatch-agent-linux`                                                   | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
+| HSM type of the example                                                                     | `cloudhsmv2`                                                                                                                      |
+| Solution stack `64bit Amazon Linux 2 v5.6.0 running Node.js 16`, and the sample application | `elasticbeanstalk-simple`                                                                                                         |
 
 ### Accounts and addresses
 
@@ -56,6 +63,9 @@ The emulator answers `NotImplemented`.
 - **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` fails.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
 - **The DNS name of a load balancer is local:** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` fails.
+- **The regions are not separate for EC2.** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
+- **No organization.** Organizations answers `AWSOrganizationsNotInUseException`, as AWS does for an account without an organization: `gc` takes the lists as empty.
+- **HTTP/1.1 only.** The SDK calls Kinesis with HTTP/2, and each request timed out. `gc` uses HTTP/1.1 when `AWS_ENDPOINT_URL` is set.
 - **Nothing is kept:** stopping the emulator deletes its resources.
 
 ## What the emulator does differently
@@ -100,14 +110,18 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | SQS `Queue`                        | may not find a queue right after its creation             | finds it at once                                              | reads the queue again after 60 seconds, on AWS only                    |
 | EKS node group                     | tags the launch template it creates                       | does not tag it                                               | recognises its name: `eks-` and a UUID                                 |
 | S3 bucket policy for the flow logs | keeps `AWSLogDeliveryWrite`                               | names it `AWSLogDeliveryWrite1`                               | not handled                                                            |
+| ECS `TaskSet`                      | gives the ARN of its service as `service/api`             | gives `service/cluster/api`                                   | reads the last part of the ARN                                         |
+| CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it                                                    | not handled, `codecommit-simple` is excluded                           |
 
 ## Failures which are not clear yet
 
-This example fails on the emulator, but the emulator may be right. Check it on AWS before calling it a difference.
+These examples fail on the emulator, but the emulator may be right. Check them on AWS before calling it a difference.
 
-| Example                   | Error                                        | What we know                                         |
-| ------------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| `placement-group-cluster` | `r6i.large` is not supported in `us-east-1f` | The instance types of a zone may be the same on AWS. |
+| Example                       | Error                                                          | What we know                                            |
+| ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------- |
+| `placement-group-cluster`     | `r6i.large` is not supported in `us-east-1f`                   | The instance types of a zone may be the same on AWS.    |
+| `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | The example does not create this group.                 |
+| `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | The value comes from a `resources.js` generated on AWS. |
 
 ## Bugs that the emulator revealed
 
@@ -117,6 +131,8 @@ They are not differences between AWS and the emulator, and are fixed.
 - **RDS `OptionGroup`:** the settings were compared by position, not by name.
 - **EC2 `Route` to a gateway endpoint:** `gc` added a route table that the endpoint already had, which the emulator refuses.
 - **EC2 `Route` to a VPN gateway:** `gc` created it before the gateway was attached to the VPC.
+- **Aps `RuleGroupsNamespace` and `AlertManagerDefinition`:** `gc` failed to read them.
+- **Accounts without an organization:** `gc` failed to list the resources of Audit Manager and GuardDuty.
 - **`vpc-simple`:** its test asked for DNS hostnames without DNS support, which AWS does not allow either.
 - **`gencode`:** the keys of an existing `resources.js` changed places when the API returned them in another order.
 

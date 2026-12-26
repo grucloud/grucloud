@@ -5,14 +5,19 @@ import {
   get,
   identity,
   isEmpty,
+  isIn,
   last,
   map,
+  noop,
   pipe,
   prepend,
+  switchCase,
   tap,
+  tryCatch,
   unless,
 } from "riocuru";
 import * as emulatorEnv from "./emulatorEnv.js";
+import { startEmulators, stopEmulators } from "./emulators.js";
 
 // The AWS Emulator runs on this computer:
 // https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
@@ -42,6 +47,21 @@ export const toEmulatorEnv = pipe(toPort, emulatorEnv.toEmulatorEnv, (env) => ({
 
 // checkEmulator("emulator:9297") returns why the emulator does not work, or undefined
 export const checkEmulator = pipe(toPort, emulatorEnv.checkEmulator);
+
+const restart = pipe(
+  (port) => ({ ports: [port], log: noop }),
+  tap(stopEmulators),
+  startEmulators,
+  () => undefined
+);
+
+// renewEmulator(["9297"])("emulator:9297") replaces the emulator by a new one, without any resource.
+// Only the ones that the runner started. Returns why it did not work, or undefined.
+export const renewEmulator = (started) =>
+  pipe(
+    toPort,
+    switchCase(isIn(started), tryCatch(restart, get("message")), undefined)
+  );
 
 const rejectWith = pipe(Error, (error) => Promise.reject(error));
 

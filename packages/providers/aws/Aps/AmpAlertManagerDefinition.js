@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   assign,
+  callProp,
   defaultsDeep,
   get,
   isIn,
@@ -40,7 +41,7 @@ const decorate = ({ endpoint, config, live }) =>
     when(
       get("data"),
       assign({
-        data: pipe(get("data"), Buffer.from.toString()),
+        data: pipe(get("data"), Buffer.from, callProp("toString")),
       })
     ),
     defaultsDeep({ workspaceId: live.workspaceId })

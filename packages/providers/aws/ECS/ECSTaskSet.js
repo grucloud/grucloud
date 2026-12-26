@@ -41,7 +41,8 @@ const buildArn = () =>
 
 const renameKeys = pipe(
   assign({
-    service: pipe(get("serviceArn"), callProp("split", "service/"), last),
+    // The ARN is service/<service>, or service/<cluster>/<service>
+    service: pipe(get("serviceArn"), callProp("split", "/"), last),
   }),
   ({ clusterArn, taskDefinitionArn, id, ...other }) => ({
     taskSet: id,

@@ -1,11 +1,22 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { Agent, createServer } from "node:http";
+import { createRequire } from "node:module";
 import { connect, Socket } from "node:net";
-import { describe, it, mock } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { setImmediate, setTimeout } from "node:timers/promises";
 import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
-import { applyTo, assign, callProp, get, pipe, tap, tryCatch } from "riocuru";
+import {
+  all,
+  applyTo,
+  assign,
+  callProp,
+  get,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { createEndpoint } from "../AwsCommon.js";
 import { createRequestHandler } from "../requestHandler.js";
 
@@ -154,4 +165,56 @@ describe("the connection timeout of the AWS clients", () => {
       run,
       assertEqual({ status: "SUCCEEDED", connections: 1 })
     ));
+});
+
+const require = createRequire(import.meta.url);
+
+// The handlers that the Kinesis client uses by default
+const { NodeHttp2Handler } = createRequire(
+  require.resolve("@aws-sdk/client-kinesis")
+)("@aws-sdk/node-http-handler");
+
+const clearVariable = () =>
+  Reflect.deleteProperty(process.env, "AWS_ENDPOINT_URL");
+
+const useEmulator = () => {
+  process.env.AWS_ENDPOINT_URL = "https://127.0.0.1:1";
+};
+
+const listStreams = pipe(
+  () => config,
+  createEndpoint({ packageName: "kinesis", entryPoint: "Kinesis" }),
+  applyTo(),
+  callProp("listStreams", {})
+);
+
+const mockHandler = (Handler) => (t) =>
+  t.mock.method(Handler.prototype, "handle", rejectAll);
+
+const countCalls = (name) => pipe(get(`${name}.mock.calls`), size);
+
+// How many requests go through each handler
+const countRequests = pipe(
+  all({
+    http1: mockHandler(NodeHttpHandler),
+    http2: mockHandler(NodeHttp2Handler),
+  }),
+  tap(() => assert.rejects(listStreams(), STOP)),
+  all({ http1: countCalls("http1"), http2: countCalls("http2") })
+);
+
+describe("the requests of Kinesis", () => {
+  beforeEach(clearVariable);
+  afterEach(clearVariable);
+
+  it(
+    "use HTTP/2 on AWS",
+    pipe(countRequests, assertEqual({ http1: 0, http2: 1 }))
+  );
+
+  // It does not support HTTP/2: each request would time out
+  it(
+    "use HTTP/1.1 on the emulator",
+    pipe(tap(useEmulator), countRequests, assertEqual({ http1: 1, http2: 0 }))
+  );
 });

@@ -116,6 +116,8 @@ Without `services` in this file, all the examples of [examples/aws](../../../exa
 
 No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not start.
 
+When the cleanup of an example fails, the runner replaces its emulator by a new one: the resources which are left would make the next examples fail. An emulator that the runner did not start is not replaced.
+
 An emulator has a single account, so it runs one example at a time: use several of them to run more.
 
 An emulator uses about 1 GB of memory, and 2 GB at most. The virtual machine of Docker needs 2 GB more than the number of emulators, 6 GB for four of them. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.

@@ -17,6 +17,7 @@ import {
   find,
   forEach,
   get,
+  gte,
   identity,
   noop,
   not,
@@ -39,6 +40,9 @@ const PRINT_ENV =
 
 // The accounts are not used: no aws command is run.
 const AWS = '#!/bin/sh\ntouch "$ROOT/aws.called"\nexit 1\n';
+
+// The cleanup of the examples fails
+const GC = "#!/bin/sh\nexit 1\n";
 
 // It must not start the real one
 const COLIMA =
@@ -83,6 +87,7 @@ const createRoot = pipe(
   () => mkdtemp(PREFIX),
   tap(createCertificate),
   tap(writeTo("aws", 0o755)(AWS)),
+  tap(writeTo("gc", 0o755)(GC)),
   tap(writeTo("colima", 0o755)(COLIMA))
 );
 
@@ -123,8 +128,8 @@ const HANDLERS = [
   [
     /^POST .*\/start$/,
     (docker) => {
-      docker.isRunning = true;
       docker.calls.push("start");
+      docker.isRunning = gte(docker.maxStarts, docker.calls.length)();
       docker.onStart();
     },
   ],
@@ -151,9 +156,13 @@ const listenOn = (address) =>
   pipe(callProp("listen", address), waitForListening);
 
 // Docker on a unix socket. isBroken: nothing listens.
-const startDocker = ({ root, isBroken }) =>
+// maxStarts: the containers which are started later stop at once.
+const startDocker = ({ root, isBroken, maxStarts }) =>
   pipe(
-    { isBroken, state: { calls: [], isRunning: false, onStart: noop } },
+    {
+      isBroken,
+      state: { calls: [], isRunning: false, onStart: noop, maxStarts },
+    },
     assign({ server: pipe(get("state"), answerWith, createHttpServer) }),
     tap.if(
       not(get("isBroken")),
@@ -222,9 +231,10 @@ const runApp = ({
   isInterrupted = false,
   command = PRINT_ENV,
   names = ["a"],
+  maxStarts = Infinity,
 }) =>
   pipe(
-    { status, args, isBroken, isInterrupted, command, names },
+    { status, args, isBroken, isInterrupted, command, names, maxStarts },
     assign({ root: createRoot }),
     tap(writeExamples),
     assign({ docker: startDocker }),
@@ -304,6 +314,38 @@ describe("gc-test --emulator", () => {
       assertPassed,
       assertOutput(/Starting the AWS Emulator on \d+/),
       assertDocker(["start", "stop"])
+    ));
+
+  // The resources which are left would make the next examples fail
+  it("replaces the emulator after a cleanup which fails", () =>
+    pipe(
+      { status: NOT_STARTED, names: ["a", "b"], command: "npm t" },
+      runApp,
+      assertFailed,
+      assertOutput(/0 passed, 2 failed/),
+      assertDocker(["start", "stop", "start", "stop"])
+    ));
+
+  it("does not replace an emulator that it did not start", () =>
+    pipe(
+      { names: ["a", "b"], command: "npm t" },
+      runApp,
+      assertOutput(/0 passed, 2 failed/),
+      assertDocker([])
+    ));
+
+  it("stops using an emulator which does not start again", () =>
+    pipe(
+      {
+        status: NOT_STARTED,
+        names: ["a", "b"],
+        command: "npm t",
+        maxStarts: 1,
+      },
+      runApp,
+      assertFailed,
+      assertOutput(/0 passed, 1 failed, 1 not run/),
+      assertOutput(/emulator:\d+: The emulator does not answer on port/)
     ));
 
   it("keeps the emulator with --no-cleanup", () =>
