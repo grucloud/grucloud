@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { before, describe, it } from "node:test";
 import {
+  append,
   assign,
   callProp,
   filter,
@@ -19,33 +19,45 @@ import {
   tryCatch,
 } from "riocuru";
 import { nukeProfiles } from "../nukeProfiles.js";
+import { startFakeAws } from "./fakeAws.js";
 
-// No AWS account is used: this aws command knows these profiles, and nothing is destroyed,
-// since the tests give their own run.
-const AWS = `#!/bin/sh
-case "$*" in
-  *"get region"*no-region*) exit 1;;
-  *"get region"*"--profile default"*)
-    if [ -z "$DEFAULT_REGION" ]; then exit 1; fi; echo "$DEFAULT_REGION";;
-  *"get region"*) echo eu-west-1;;
-  sts*same-as-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/other"}';;
-  sts*old*) echo "InvalidClientTokenId" >&2; exit 254;;
-  sts*no-region*) echo '{"Account":"3","Arn":"arn:aws:iam::3:user/c"}';;
-  sts*e2e-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/a"}';;
-  sts*e2e-b*) echo '{"Account":"2","Arn":"arn:aws:iam::2:user/b"}';;
-  *) echo '{}';;
-esac
+// Nothing is destroyed, since the tests give their own run.
+const CREDENTIALS = `
+[e2e-a]
+aws_access_key_id = A
+aws_secret_access_key = secret
+[same-as-a]
+aws_access_key_id = SAME
+aws_secret_access_key = secret
+[e2e-b]
+aws_access_key_id = B
+aws_secret_access_key = secret
+[no-region]
+aws_access_key_id = C
+aws_secret_access_key = secret
+[old]
+aws_access_key_id = OLD
+aws_secret_access_key = secret
 `;
 
+const CONFIG = `
+[profile e2e-a]
+region = eu-west-1
+[profile same-as-a]
+region = eu-west-1
+[profile e2e-b]
+region = eu-west-1
+`;
+
+const ACCOUNTS = {
+  A: { account: "1", user: "iam::1:user/a" },
+  SAME: { account: "1", user: "iam::1:user/other" },
+  B: { account: "2", user: "iam::2:user/b" },
+  C: { account: "3", user: "iam::3:user/c" },
+  OLD: { code: "InvalidClientTokenId", message: "The token is invalid" },
+};
+
 const context = {};
-const PREFIX = path.join(tmpdir(), "gc-aws-nuke-");
-
-const writeAws = pipe(
-  () => mkdtemp(PREFIX),
-  tap((dir) => writeFile(path.join(dir, "aws"), AWS)),
-  tap((dir) => chmod(path.join(dir, "aws"), 0o755))
-);
-
 const writeConfig = pipe(
   pick(["profiles"]),
   JSON.stringify,
@@ -63,6 +75,23 @@ const createRun = ({ runs, runError }) =>
       () => runError,
       () => Promise.reject(Error(runError))
     )
+  );
+
+const writeText = (text) => (file) => writeFile(file, text);
+
+const setConfigFile = (file) => {
+  process.env.AWS_CONFIG_FILE = file;
+};
+
+// In another file: the AWS SDK reads each one once
+const useDefaultRegion = ({ t }) =>
+  pipe(
+    process.env,
+    get("AWS_CONFIG_FILE"),
+    tap((file) => t.after(() => setConfigFile(file))),
+    append(".default"),
+    tap(writeText("[default]\nregion = us-east-1\n")),
+    setConfigFile
   );
 
 const errorOf = tryCatch(
@@ -112,10 +141,18 @@ const assertNoMatch = (expected) => (actual) =>
 
 describe("nukeProfiles", () => {
   before(
-    pipe(writeAws, (directory) => {
-      context.config = path.join(directory, "config.json");
-      process.env.PATH = `${directory}:/usr/bin:/bin`;
-    })
+    pipe(
+      () => ({
+        accounts: ACCOUNTS,
+        aws: "",
+        config: CONFIG,
+        credentials: CREDENTIALS,
+      }),
+      startFakeAws,
+      (directory) => {
+        context.config = path.join(directory, "config.json");
+      }
+    )
   );
 
   it("destroys in all the accounts at once, in the region of each profile", (t) =>
@@ -170,12 +207,7 @@ describe("nukeProfiles", () => {
   it("uses the region of the default profile when a profile has none", (t) =>
     pipe(
       { t, profiles: ["no-region"] },
-      tap(() => {
-        process.env.DEFAULT_REGION = "us-east-1";
-        t.after(() => {
-          delete process.env.DEFAULT_REGION;
-        });
-      }),
+      tap(useDefaultRegion),
       nuke,
       ({ runs, error }) => {
         assert.equal(error, undefined);

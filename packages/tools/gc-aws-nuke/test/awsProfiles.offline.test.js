@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { before, describe, it } from "node:test";
 import {
   callProp,
@@ -17,37 +14,66 @@ import {
 import { injectAnswers } from "@grucloud/prompts";
 import { selectRegions } from "../GcAwsNukePromptRegion.js";
 import { displayProfiles, selectProfile } from "../awsProfiles.js";
+import { startFakeAws } from "./fakeAws.js";
 
-// An aws command which knows these profiles, the last argument being the profile
+// The aws command only lists the profiles, and gives the region of one of them
 const AWS = `#!/bin/sh
-if [ "$2" = list-profiles ]; then printf "$PROFILES"; exit; fi
-eval "profile=\\\${$#}"
-case "$*" in *"--output json") eval "profile=\\\${$(($# - 2))}";; esac
-case "$1 $profile" in
-  "configure old") echo eu-west-2;;
-  "configure default") echo us-east-1;;
-  "sts default") echo '{"Account":"111111111111","Arn":"arn:aws:iam::111111111111:user/admin"}';;
-  "sts with space") echo '{"Account":"222222222222","Arn":"arn:aws:sts::222222222222:assumed-role/dev/session"}';;
-  "iam default") echo '{"AccountAliases":["my-company"]}';;
-  "iam with space") echo '{"AccountAliases":[]}';;
-  "account with space") echo '{"ContactInformation":{"FullName":"Jane"}}';;
-  "sts old") echo "An error occurred (InvalidClientTokenId) when calling" >&2; exit 254;;
-  "sts sso") echo "The SSO session has expired or is invalid" >&2; exit 255;;
-  "sts empty") echo "Unable to locate credentials" >&2; exit 253;;
-  *) printf "\\nfirst line\\nlast line\\n" >&2; exit 1;;
+case "$2 $4" in
+  "list-profiles "*) printf "$PROFILES";;
+  *) echo eu-west-2;;
 esac
 `;
 
-const ALL = "default\\nwith space\\nold\\nsso\\nempty\\nbroken\\n";
+const CREDENTIALS = `
+[default]
+aws_access_key_id = DEFAULT
+aws_secret_access_key = secret
+[with space]
+aws_access_key_id = SPACE
+aws_secret_access_key = secret
+[old]
+aws_access_key_id = OLD
+aws_secret_access_key = secret
+[broken]
+aws_access_key_id = BROKEN
+aws_secret_access_key = secret
+`;
+
+const CONFIG = `
+[default]
+region = us-east-1
+[profile old]
+region = eu-west-2
+[profile sso]
+sso_start_url = https://example.com/start
+sso_region = us-east-1
+sso_account_id = 111111111111
+sso_role_name = dev
+[profile mfa]
+role_arn = arn:aws:iam::111111111111:role/dev
+source_profile = default
+mfa_serial = arn:aws:iam::111111111111:mfa/me
+[profile empty]
+region = us-east-1
+`;
+
+const ACCOUNTS = {
+  DEFAULT: {
+    account: "111111111111",
+    user: "iam::111111111111:user/admin",
+    alias: "my-company",
+  },
+  SPACE: {
+    account: "222222222222",
+    user: "sts::222222222222:assumed-role/dev/session",
+    fullName: "Jane",
+  },
+  OLD: { code: "InvalidClientTokenId", message: "The token is invalid" },
+  BROKEN: { code: "Unknown", message: "last line" },
+};
+
+const ALL = "default\\nwith space\\nold\\nsso\\nmfa\\nempty\\nbroken\\n";
 const NONE_WORKING = "old\\nsso\\n";
-
-const PREFIX = path.join(tmpdir(), "gc-aws-nuke-");
-
-const writeAws = pipe(
-  () => mkdtemp(PREFIX),
-  tap((dir) => writeFile(path.join(dir, "aws"), AWS)),
-  tap((dir) => chmod(path.join(dir, "aws"), 0o755))
-);
 
 const setProfiles = (profiles) =>
   tap(() => {
@@ -91,14 +117,18 @@ const ROWS = [
   ["with space", "222222222222", "role/dev", "OK", "Jane"],
   ["old", "", "", "Invalid key", ""],
   ["sso", "", "", "Session expired", ""],
+  ["mfa", "", "", "MFA required", ""],
   ["empty", "", "", "No credentials", ""],
   ["broken", "", "", "last line", ""],
 ];
 
 describe("awsProfiles", () => {
-  before(
-    pipe(writeAws, (dir) => {
-      process.env.PATH = `${dir}:/usr/bin:/bin`;
+  before(() =>
+    startFakeAws({
+      accounts: ACCOUNTS,
+      aws: AWS,
+      config: CONFIG,
+      credentials: CREDENTIALS,
     })
   );
 

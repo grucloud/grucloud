@@ -19,11 +19,11 @@ import {
 } from "riocuru";
 import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 import {
-  checkWithSpinner,
   displayTable,
   isWorking,
   listProfiles,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
+import { checkWithSpinner } from "@grucloud/provider-aws/awsProfiles.js";
 
 const DEFAULT_PROFILE = "default";
 
