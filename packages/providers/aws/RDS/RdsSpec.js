@@ -36,7 +36,7 @@ export default pipe(
     RDSEventSubscription({ compare: compareRDS }),
     RDSExportTask({}),
     RDSGlobalCluster({}),
-    RDSOptionGroup({}),
+    RDSOptionGroup({ compare: compareRDS }),
   ],
   map(
     pipe(

@@ -1,17 +1,25 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
   defaultsDeep,
+  eq,
   filter,
+  find,
   get,
+  identity,
   isEmpty,
+  isIn,
   map,
+  omit,
   pick,
   pipe,
+  pluck,
   tap,
   unless,
+  when,
 } from "riocuru";
 import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
@@ -92,8 +100,67 @@ const modifyOptionGroupRemove = ({ endpoint, live }) =>
     endpoint().modifyOptionGroup
   );
 
+const sortBy = (key) =>
+  callProp("toSorted", (a, b) => a[key].localeCompare(b[key]));
+
+// AWS describes the options and settings: these properties cannot be modified
+const comparableOptions = when(
+  get("Options"),
+  assign({
+    Options: pipe(
+      get("Options"),
+      map(
+        pipe(
+          omit(["OptionDescription", "Permanent", "Persistent"]),
+          assign({
+            OptionSettings: pipe(
+              get("OptionSettings", []),
+              map(pick(["Name", "Value"])),
+              sortBy("Name")
+            ),
+          })
+        )
+      ),
+      sortBy("OptionName")
+    ),
+  })
+);
+
+const findSettingNames = (target) => (option) =>
+  pipe(
+    target,
+    get("Options", []),
+    find(eq(get("OptionName"), option.OptionName)),
+    get("OptionSettings", []),
+    pluck("Name")
+  );
+
+const isSettingOf = (names) => pipe(get("Name"), isIn(names));
+
+const pickSettings = ({ option, names }) =>
+  pipe(option, get("OptionSettings", []), filter(isSettingOf(names)));
+
+// AWS returns all the settings, the target may only have some of them
+const omitOtherSettings = ({ target }) =>
+  when(
+    get("Options"),
+    assign({
+      Options: pipe(
+        get("Options"),
+        map(
+          assign({
+            OptionSettings: pipe(
+              all({ option: identity, names: findSettingNames(target) }),
+              pickSettings
+            ),
+          })
+        )
+      ),
+    })
+  );
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSOptionGroup = () => ({
+export const RDSOptionGroup = ({ compare }) => ({
   type: "OptionGroup",
   package: "rds",
   client: "RDS",
@@ -128,6 +195,10 @@ export const RDSOptionGroup = () => ({
         assert(id);
       })
     ),
+  compare: compare({
+    filterAll: () => comparableOptions,
+    filterLive: omitOtherSettings,
+  }),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["OptionGroupNotFoundFault"],

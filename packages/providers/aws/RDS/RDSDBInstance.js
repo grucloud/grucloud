@@ -273,6 +273,7 @@ export const RDSDBInstance = ({ compare }) => ({
     "PerformanceInsightsKMSKeyId",
     "NetworkType", //TODO
     "CertificateDetails",
+    "DBInstanceAutomatedBackupsReplications",
   ],
   compare: compare({
     filterAll: () =>

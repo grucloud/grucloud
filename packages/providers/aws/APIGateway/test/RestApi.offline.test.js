@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { all, identity, map, noop, pipe, set, tap } from "riocuru";
+import { all, forEach, identity, map, noop, pipe, set, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { RestApi } from "../RestApi.js";
@@ -92,6 +92,42 @@ const addResponseModel = (name) =>
   set("schema.paths./.get.responses.200.content", {
     "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
   });
+
+const AUTHORIZER = "x-amazon-apigateway-authorizer";
+
+const createApiWithAuthorizer = (properties) =>
+  pipe(
+    {},
+    createApi,
+    set("schema.components", {
+      schemas: {},
+      securitySchemes: {
+        "my-authorizer": {
+          type: "apiKey",
+          [AUTHORIZER]: { type: "token", ...properties },
+        },
+      },
+    })
+  );
+
+const toParameter = (name) => ({
+  name,
+  in: "header",
+  required: true,
+  schema: { type: "string" },
+});
+
+const createApiWithParameters = (names) =>
+  pipe(
+    {},
+    createApi,
+    set("schema.paths./.get.parameters", names.map(toParameter))
+  );
+
+const TTL_DEFAULT = { authorizerResultTtlInSeconds: 300 };
+
+const assertDiff = (expected) => (apis) =>
+  assert.equal(hasDiff(apis), expected);
 
 const addPath = set("schema.paths./other", { get: toIntegration({}) });
 
@@ -188,6 +224,92 @@ describe("RestApi", () => {
       (code) => {
         assert.match(code, /Empty: \{/);
         assert.doesNotMatch(code, /Error/);
+      }
+    ));
+
+  // Returned by the AWS Emulator, not by AWS
+  it("no update for the default TTL of an authorizer", () =>
+    pipe(
+      [
+        { target: {}, live: TTL_DEFAULT },
+        { target: TTL_DEFAULT, live: {} },
+      ],
+      map(map(createApiWithAuthorizer)),
+      forEach(assertDiff(false))
+    ));
+
+  it("updates for another TTL", () =>
+    pipe(
+      { target: { authorizerResultTtlInSeconds: 60 }, live: TTL_DEFAULT },
+      map(createApiWithAuthorizer),
+      assertDiff(true)
+    ));
+
+  it("gencode leaves out the default TTL of an authorizer", (t) =>
+    pipe(
+      TTL_DEFAULT,
+      silence(t),
+      createApiWithAuthorizer,
+      (api) => ({ spec, lives: [api] }),
+      generateCode,
+      readCode,
+      (code) => {
+        assert.match(code, /type: "token"/);
+        assert.doesNotMatch(code, /authorizerResultTtlInSeconds/);
+      }
+    ));
+
+  it("no update for the parameters in another order", () =>
+    pipe(
+      {
+        target: ["Content-Type", "X-Target"],
+        live: ["X-Target", "Content-Type"],
+      },
+      map(createApiWithParameters),
+      assertDiff(false)
+    ));
+
+  it("updates when a parameter is added", () =>
+    pipe(
+      { target: ["Content-Type", "X-Target"], live: ["X-Target"] },
+      map(createApiWithParameters),
+      assertDiff(true)
+    ));
+
+  it("gencode sorts the parameters", (t) =>
+    pipe(
+      ["X-Target", "Content-Type"],
+      silence(t),
+      createApiWithParameters,
+      (api) => ({ spec, lives: [api] }),
+      generateCode,
+      readCode,
+      (code) => {
+        assert.match(code, /Content-Type[^]*X-Target/);
+      }
+    ));
+
+  it("gencode keeps the order of the keys of resources.js", (t) =>
+    pipe(
+      { uri: "my-uri", credentials: "my-role" },
+      silence(t),
+      createApi,
+      (api) => ({
+        spec,
+        lives: [api],
+        targets: [
+          {
+            groupType: "APIGateway::RestApi",
+            name: "my-api",
+            properties: () =>
+              pipe({ credentials: "my-role", uri: "my-uri" }, createApi),
+          },
+        ],
+      }),
+      generateCode,
+      readCode,
+      (code) => {
+        assert.match(code, /credentials: "my-role"[^]*uri: "my-uri"/);
       }
     ));
 

@@ -8,10 +8,11 @@ import { generatorMain } from "@grucloud/core/generatorUtils.js";
 
 const PREFIX = path.join(tmpdir(), "gc-gencode-");
 
-const createProvider = (spec) => ({
+const createProvider = ({ spec, targets = [] }) => ({
   name: "aws",
   directory: "",
   getSpecs: () => [spec],
+  getTargetResources: () => targets,
 });
 
 const toResource = (spec) =>
@@ -41,9 +42,9 @@ const toInventory = ({ spec, lives }) =>
 const writeInventory = ({ directory, inventory }) =>
   writeFile(path.join(directory, "inventory.json"), inventory);
 
-const generate = ({ directory, spec }) =>
+const generate = ({ directory, spec, targets }) =>
   generatorMain({
-    providers: [createProvider(spec)],
+    providers: [createProvider({ spec, targets })],
     providerName: "aws",
     providerType: "aws",
     providerConfig: {
@@ -67,7 +68,9 @@ const generate = ({ directory, spec }) =>
 export const createDirectory = () => mkdtemp(PREFIX);
 
 // Generates resources.js and default.template.env from the lives of one type.
-// { spec, lives, directory }, the directory being a new one by default => the directory
+// { spec, lives, directory, targets } => the directory
+// directory: a new one by default
+// targets: the resources of the existing resources.js, [{ groupType, name, properties }]
 export const generateCode = pipe(
   assign({
     directory: ({ directory }) => directory ?? createDirectory(),

@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { get, pipe } from "riocuru";
+import { defaultsDeep, eq, find, get, pipe } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
+import createSpecs from "../ApiGatewayV2Spec.js";
 import { ApiGatewayV2Deployment } from "../Deployment.js";
 
-const compare = compareAws({});
+const spec = pipe(
+  createSpecs(),
+  find(eq(get("type"), "Deployment")),
+  defaultsDeep({
+    omitPropertiesExtra: [],
+    omitPropertiesDiff: [],
+    propertiesDefaultArray: [],
+  })
+);
 
-const spec = {
-  omitPropertiesExtra: [],
-  omitPropertiesDiff: [],
-  propertiesDefaultArray: [],
-  compare: compare({}),
-  ...ApiGatewayV2Deployment({ compare }),
-};
+const { findName, getByName } = ApiGatewayV2Deployment({
+  compare: compareAws({}),
+});
 
 // As on the AWS Emulator: one deployment per change, with the same name
 const DEPLOYMENTS = [
@@ -34,14 +39,27 @@ const findDeployment = ({ name, stageDeploymentIds }) =>
           })),
       },
     },
-    spec.getByName({
-      findName: spec.findName,
+    getByName({
+      findName,
       getList: () => Promise.resolve(DEPLOYMENTS),
     }),
     get("DeploymentId")
   );
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
+
+const hasDescriptionDiff = (live) =>
+  pipe(
+    {
+      ...spec,
+      target: { Description: "my deployment" },
+      live,
+      lives: [],
+      config: {},
+    },
+    spec.compare,
+    get("hasDataDiff")
+  );
 
 describe("ApiGatewayV2 Deployment", () => {
   it("finds the deployment of the stage", () =>
@@ -87,5 +105,16 @@ describe("ApiGatewayV2 Deployment", () => {
       spec.compare,
       get("hasDataDiff"),
       assertEqual(false)
+    ));
+
+  // The AWS Emulator gives no description to the automatic deployments
+  it("no update for the description of an automatic deployment", () =>
+    pipe({ AutoDeployed: true }, hasDescriptionDiff, assertEqual(false)));
+
+  it("updates the description of another deployment", () =>
+    pipe(
+      { AutoDeployed: false, Description: "old" },
+      hasDescriptionDiff,
+      assertEqual(true)
     ));
 });

@@ -33,6 +33,17 @@ import {
 
 import { replaceWithName } from "@grucloud/core/Common.js";
 
+// The AWS Emulator returns the default values, AWS does not. They are not in propertiesDefault,
+// which is sent to AWS: some engines refuse them.
+const omitDefaults = pipe(
+  when(eq(get("BacktrackWindow"), 0), omit(["BacktrackWindow"])),
+  when(
+    eq(get("GlobalWriteForwardingRequested"), false),
+    omit(["GlobalWriteForwardingRequested"])
+  ),
+  when(eq(get("MonitoringInterval"), 0), omit(["MonitoringInterval"]))
+);
+
 const ignoreErrorCodes = ["DBClusterNotFoundFault"];
 
 const buildArn = () =>
@@ -214,6 +225,7 @@ export const RDSDBCluster = ({ compare }) => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       omitAutoMinorVersionUpgrade,
+      omitDefaults,
       when(
         get("AssociatedRoles"),
         assign({

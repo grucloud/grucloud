@@ -8,7 +8,9 @@ import {
   pick,
   pipe,
   pluck,
+  switchCase,
   tap,
+  tryCatch,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -33,6 +35,10 @@ const pickId = pipe(
   pick(["DBSubnetGroupName"])
 );
 
+const NOT_FOUND = "DBSubnetGroupNotFoundFault";
+
+const isNotFound = eq(get("name"), NOT_FOUND);
+
 const decorate = ({ endpoint }) =>
   pipe(
     tap((params) => {
@@ -43,10 +49,18 @@ const decorate = ({ endpoint }) =>
       ...other,
     }),
     assign({
-      Tags: pipe(
-        ({ DBSubnetGroupArn }) => ({ ResourceName: DBSubnetGroupArn }),
-        endpoint().listTagsForResource,
-        get("TagList")
+      // The AWS Emulator does not find the default group here
+      Tags: tryCatch(
+        pipe(
+          ({ DBSubnetGroupArn }) => ({ ResourceName: DBSubnetGroupArn }),
+          endpoint().listTagsForResource,
+          get("TagList")
+        ),
+        switchCase(
+          isNotFound,
+          () => [],
+          (error) => Promise.reject(error)
+        )
       ),
     })
   );
@@ -56,7 +70,7 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
   type: "DBSubnetGroup",
   package: "rds",
   client: "RDS",
-  ignoreErrorCodes: ["DBSubnetGroupNotFoundFault"],
+  ignoreErrorCodes: [NOT_FOUND],
   propertiesDefault: { SupportedNetworkTypes: ["IPV4"] },
   omitProperties: [
     "SubnetGroupStatus",

@@ -25,7 +25,7 @@ export default pipe(
     ApiGatewayV2Api({ compare }),
     ApiGatewayV2ApiMapping({ compare }),
     ApiGatewayV2Authorizer({ compare }),
-    ApiGatewayV2Deployment(),
+    ApiGatewayV2Deployment({ compare }),
     ApiGatewayV2DomainName({ compare }),
     ApiGatewayV2Integration({ compare }),
     ApiGatewayV2IntegrationResponse({ compare }),
