@@ -12,6 +12,8 @@ import {
   assign,
   callProp,
   get,
+  map,
+  noop,
   pipe,
   size,
   tap,
@@ -164,6 +166,48 @@ describe("the connection timeout of the AWS clients", () => {
       { firstConnection: connect, delay: 200 },
       run,
       assertEqual({ status: "SUCCEEDED", connections: 1 })
+    ));
+});
+
+// Two clients of different packages, one after the other
+const callTwoClients = ({ endpoint, afterFirst }) =>
+  pipe(
+    [
+      { packageName: "sfn", entryPoint: "SFN" },
+      { packageName: "dynamodb", entryPoint: "DynamoDB" },
+    ],
+    map((client) =>
+      pipe({ ...config, endpoint }, createEndpoint(client), applyTo())
+    ),
+    ([sfn, dynamodb]) =>
+      pipe(
+        {},
+        sfn.listStateMachines,
+        tap(() => afterFirst(sfn)),
+        () => ({}),
+        dynamodb.listTables
+      )
+  );
+
+// { afterFirst } => how many connections the two clients opened
+const countSharedConnections = pipe(
+  assign({ onConnection: () => mock.fn(), server: startServer }),
+  tap(({ server, onConnection }) => server.on("connection", onConnection)),
+  assign({ endpoint: pipe(get("server"), toUrl) }),
+  tap(callTwoClients),
+  tap(({ server }) => server.close()),
+  ({ onConnection }) => onConnection.mock.callCount()
+);
+
+describe("the connections of the AWS clients", () => {
+  it("are shared", () =>
+    pipe({ afterFirst: noop }, countSharedConnections, assertEqual(1)));
+
+  it("stay open for the others when a client is destroyed", () =>
+    pipe(
+      { afterFirst: callProp("destroy") },
+      countSharedConnections,
+      assertEqual(1)
     ));
 });
 

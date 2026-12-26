@@ -1,5 +1,7 @@
+import http from "node:http";
+import https from "node:https";
 import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
-import { eq, first, get, pipe, tap, tryCatch, when } from "riocuru";
+import { eq, first, get, noop, pipe, tap, tryCatch, when } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 
 const logger = Logger({ prefix: "AwsRequest" });
@@ -16,15 +18,26 @@ const logTimeout = ({ hostname }) =>
     })
   );
 
+// Each type of resource has its own client. They share their connections: the 50 types of EC2
+// use the same address, and would each open their own.
+// maxSockets is per address, the other requests wait for a free connection.
+const AGENT_OPTIONS = { keepAlive: true, maxSockets: 50 };
+
+const AGENTS = {
+  httpAgent: new http.Agent(AGENT_OPTIONS),
+  httpsAgent: new https.Agent(AGENT_OPTIONS),
+};
+
 // The AWS SDK tries again after a TimeoutError, then retryCall does.
 // options: the ones of NodeHttpHandler
 export const createRequestHandler = (options) =>
   pipe(
-    { connectionTimeout: CONNECTION_TIMEOUT, ...options },
+    { connectionTimeout: CONNECTION_TIMEOUT, ...AGENTS, ...options },
     (options) => new NodeHttpHandler(options),
     (handler) => ({
       metadata: handler.metadata,
-      destroy: () => handler.destroy(),
+      // The other clients still use the connections
+      destroy: noop,
       handle: (...args) =>
         tryCatch(
           () => handler.handle(...args),
