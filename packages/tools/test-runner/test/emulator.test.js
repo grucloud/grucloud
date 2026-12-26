@@ -15,11 +15,13 @@ import {
   callProp,
   eq,
   find,
+  forEach,
   get,
   identity,
   noop,
   not,
   pipe,
+  prepend,
   switchCase,
   tap,
   tryCatch,
@@ -64,11 +66,22 @@ const createCertificate = (root) =>
 // The emulator only answers when its container runs
 const NOT_STARTED = 0;
 
+const writeExample = (root) =>
+  pipe(
+    prepend("examples/"),
+    (example) => [
+      writeTo(`${example}/resources.js`, 0o644)(""),
+      writeTo(`${example}/package.json`, 0o644)("{}"),
+    ],
+    forEach(applyTo(root))
+  );
+
+const writeExamples = ({ root, names }) =>
+  pipe(names, forEach(writeExample(root)));
+
 const createRoot = pipe(
   () => mkdtemp(PREFIX),
   tap(createCertificate),
-  tap(writeTo("examples/a/resources.js", 0o644)("")),
-  tap(writeTo("examples/a/package.json", 0o644)("{}")),
   tap(writeTo("aws", 0o755)(AWS)),
   tap(writeTo("colima", 0o755)(COLIMA))
 );
@@ -208,10 +221,12 @@ const runApp = ({
   isBroken = false,
   isInterrupted = false,
   command = PRINT_ENV,
+  names = ["a"],
 }) =>
   pipe(
-    { status, args, isBroken, isInterrupted, command },
+    { status, args, isBroken, isInterrupted, command, names },
     assign({ root: createRoot }),
+    tap(writeExamples),
     assign({ docker: startDocker }),
     assign({ server: startEmulator }),
     assign({ port: toPort }),
@@ -269,6 +284,14 @@ describe("gc-test --emulator", () => {
       assign({ log: readLog }),
       assertEnv,
       assertNoAccount
+    ));
+
+  it("runs the expensive examples: an emulator costs nothing", () =>
+    pipe(
+      { names: ["a", "RDS/postgres"] },
+      runApp,
+      assertPassed,
+      assertOutput(/in 2 examples, on 1 AWS emulators/)
     ));
 
   it("does not start nor stop an emulator which already runs", () =>

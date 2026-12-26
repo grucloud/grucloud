@@ -136,14 +136,11 @@ export const readConfigExclude = pipe(
 const inServicesRoot = (services) => ({ input: SERVICES_ROOT, services });
 
 // Where the examples are: { input, services }
-// --input, --services in examples/aws, the services of the config file, or the current directory
+// --input, --services in examples/aws, the services of the config file, or all of examples/aws
 export const selectInput = switchCase(
   get("input"),
   pick(["input", "services"]),
   get("services"),
   pipe(get("services"), inServicesRoot),
-  pipe(
-    readConfigServices,
-    switchCase(Boolean, inServicesRoot, () => ({ input: process.cwd() }))
-  )
+  pipe(readConfigServices, inServicesRoot)
 );

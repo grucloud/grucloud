@@ -19,7 +19,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 
 | Option                       | Description                                             | Default                                                    |
 | ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or the current directory  |
+| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or all of examples/aws    |
 | `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`             |
 | `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                  |
 | `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                                |
@@ -30,7 +30,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                                            |
 | `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`                         |
 
-The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
+The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js). The expensive ones are always run on the emulator, which costs nothing.
 
 ## Services
 
@@ -47,7 +47,7 @@ node TestRunnerApp.js -c "npm t"
 node TestRunnerApp.js -c "npm t" --services Lambda ECS
 ```
 
-They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored.
+They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored. Without `services` nor `--input`, all the examples of `examples/aws` are run, except the expensive ones.
 
 ## Excluded examples
 
@@ -112,7 +112,7 @@ Without `--services`, the services are the ones of `config.emulator.json`, next 
 node TestRunnerApp.js -c "npm t" --emulator 9297
 ```
 
-Without this file, the services of `config.json` are used.
+Without `services` in this file, all the examples of [examples/aws](../../../examples/aws) are run, even the expensive ones. Without this file, the services of `config.json` are used.
 
 No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not start.
 

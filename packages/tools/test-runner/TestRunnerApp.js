@@ -15,6 +15,7 @@ import {
   isIn,
   lt,
   not,
+  or,
   pipe,
   pluck,
   size,
@@ -73,7 +74,8 @@ const selectExamples = pipe(
     root: get("input"),
     services: get("services"),
     exclude: get("exclude"),
-    withExpensive: get("expensive"),
+    // An emulator costs nothing
+    withExpensive: or(get("expensive"), get("emulator")),
   }),
   findExamples,
   tap.if(pipe(get("skipped"), not(isEmpty)), ({ skipped }) =>
@@ -233,7 +235,7 @@ const program = {
     {
       flags: "-i, --input <directory>",
       description:
-        "the directory of the examples, or of one example (default: the services of the config file, or the current directory)",
+        "the directory of the examples, or of one example (default: the services of the config file, or all of examples/aws)",
     },
     {
       flags: "-s, --services <string...>",
@@ -261,7 +263,8 @@ const program = {
     },
     {
       flags: "--expensive",
-      description: "run the expensive examples too, for instance RDS or MSK",
+      description:
+        "run the expensive examples too, for instance RDS or MSK. Always the case with --emulator",
     },
     {
       flags: "--timeout <minutes>",

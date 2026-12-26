@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { assign, forEach, get, isEmpty, pipe, tap, when } from "riocuru";
-import { findConfigFile, readConfigExclude } from "../config.js";
+import { findConfigFile, readConfigExclude, selectInput } from "../config.js";
+
+const EXAMPLES = path.join(import.meta.dirname, "../../../../examples/aws");
 
 const PREFIX = path.join(tmpdir(), "test-runner-config-");
 
@@ -21,6 +23,13 @@ const findIn = pipe(
   assign({ file: findConfigFile }),
   get("file"),
   when(Boolean, path.basename)
+);
+
+// Resolves to { input, services } for these options, with "{}" in the config files
+const selectIn = pipe(
+  assign({ directory: () => mkdtemp(PREFIX) }),
+  tap(writeFiles),
+  selectInput
 );
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
@@ -62,5 +71,26 @@ describe("config file", () => {
       readConfigExclude,
       isEmpty,
       assertEqual(false)
+    ));
+});
+
+describe("input", () => {
+  it("is examples/aws when the config file has no services", () =>
+    pipe(
+      { files: BOTH, emulator: ["9297"] },
+      selectIn,
+      get("input"),
+      assertEqual(EXAMPLES)
+    ));
+
+  it("is examples/aws without a config file", () =>
+    pipe({ files: [] }, selectIn, get("input"), assertEqual(EXAMPLES)));
+
+  it("is the one of --input first", () =>
+    pipe(
+      { files: BOTH, input: "/examples" },
+      selectIn,
+      get("input"),
+      assertEqual("/examples")
     ));
 });
