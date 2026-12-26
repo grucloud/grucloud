@@ -186,4 +186,4 @@ await docker.container.delete({ name: containerName, options: { force: 1 } });
 
 ## Tests
 
-`pnpm test` uses a fake Docker. `pnpm run test:online` runs a container with the real one, and downloads its image from Docker Hub.
+`pnpm run test:offline` uses a fake Docker. `pnpm test` also runs a container with the real one, and downloads its image from Docker Hub.

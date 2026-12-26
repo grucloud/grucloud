@@ -12,8 +12,8 @@
     "tar.js"
   ],
   "scripts": {
-    "test": "node --test './test/offline/*.test.js'",
-    "test:online": "node --test './test/online/*.test.js'",
+    "test": "node --test './test/**/*.test.js'",
+    "test:offline": "node --test './test/offline/*.test.js'",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='*.js' --test-coverage-exclude='test/**' './test/offline/*.test.js'"
   },
   "author": "Frederic Heem",
