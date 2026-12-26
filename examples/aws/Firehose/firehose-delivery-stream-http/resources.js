@@ -102,7 +102,6 @@ export const createResources = () => [
                 config.region
               }:${config.accountId()}:table/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -118,7 +117,6 @@ export const createResources = () => [
               `arn:aws:s3:::gc-firehose-destination-${config.accountId()}`,
               `arn:aws:s3:::gc-firehose-destination-${config.accountId()}/*`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -129,7 +127,6 @@ export const createResources = () => [
             Resource: `arn:aws:lambda:${
               config.region
             }:${config.accountId()}:function:%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
-            Sid: "",
           },
           {
             Action: ["kms:GenerateDataKey", "kms:Decrypt"],
@@ -162,7 +159,6 @@ export const createResources = () => [
                 config.region
               }:${config.accountId()}:log-group:%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%:log-stream:*`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -175,7 +171,6 @@ export const createResources = () => [
             Resource: `arn:aws:kinesis:${
               config.region
             }:${config.accountId()}:stream/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
-            Sid: "",
           },
           {
             Action: ["kms:Decrypt"],
@@ -225,7 +220,6 @@ export const createResources = () => [
                 config.region
               }:${config.accountId()}:table/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -241,7 +235,6 @@ export const createResources = () => [
               `arn:aws:s3:::gc-firehose-destination-${config.accountId()}`,
               `arn:aws:s3:::gc-firehose-destination-${config.accountId()}/*`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -252,7 +245,6 @@ export const createResources = () => [
             Resource: `arn:aws:lambda:${
               config.region
             }:${config.accountId()}:function:%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
-            Sid: "",
           },
           {
             Action: ["kms:GenerateDataKey", "kms:Decrypt"],
@@ -285,7 +277,6 @@ export const createResources = () => [
                 config.region
               }:${config.accountId()}:log-group:%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%:log-stream:*`,
             ],
-            Sid: "",
           },
           {
             Action: [
@@ -298,7 +289,6 @@ export const createResources = () => [
             Resource: `arn:aws:kinesis:${
               config.region
             }:${config.accountId()}:stream/%FIREHOSE_POLICY_TEMPLATE_PLACEHOLDER%`,
-            Sid: "",
           },
           {
             Action: ["kms:Decrypt"],

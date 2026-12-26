@@ -30,7 +30,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: ["events.amazonaws.com", "states.amazonaws.com"],
@@ -68,7 +67,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "lambda.amazonaws.com",

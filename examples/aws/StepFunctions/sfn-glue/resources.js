@@ -64,13 +64,11 @@ export const createResources = () => [
             Action: "s3:ListBucket",
             Effect: "Allow",
             Resource: `arn:aws:s3:::sample-bucket-glue-scripts-terraform-${config.accountId()}`,
-            Sid: "",
           },
           {
             Action: ["s3:PutObject", "s3:GetObject"],
             Effect: "Allow",
             Resource: `arn:aws:s3:::sample-bucket-glue-scripts-terraform-${config.accountId()}/*`,
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -87,7 +85,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: ["events.amazonaws.com", "states.amazonaws.com"],
@@ -167,7 +164,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "glue.amazonaws.com",
