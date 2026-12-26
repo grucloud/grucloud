@@ -663,6 +663,13 @@ describe("gc-test", () => {
       assertOutput(/no AWS profile works/)
     ));
 
+  it("gives 2 hours to an example by default", () =>
+    pipe(
+      { names: ["a"], command: "true" },
+      runApp,
+      assertOutput(/AWS accounts?, 120 minutes each at most/)
+    ));
+
   it("fails when the timeout is not a number", () =>
     pipe(
       { names: ["a"], command: "true", args: ["--timeout", "soon"] },

@@ -383,7 +383,7 @@ export const stopEmulators = pipe(
 const FIRST_PORT = 9297;
 
 // More of them were never tried
-const MAX_EMULATORS = 6;
+const MAX_EMULATORS = 8;
 
 const toFirstPorts = (length) =>
   Array.from({ length }, (...[, index]) => `${FIRST_PORT + index}`);

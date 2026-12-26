@@ -418,6 +418,17 @@ describe("gc-test --emulator", () => {
       assertDocker([])
     ));
 
+  // The slowest example takes about a minute, but gc may wait for hours
+  it("kills an example after 3 minutes by default", () =>
+    pipe({}, runApp, assertOutput(/AWS emulators, 3 minutes each at most/)));
+
+  it("uses another timeout", () =>
+    pipe(
+      { args: ["--timeout", "5"] },
+      runApp,
+      assertOutput(/AWS emulators, 5 minutes each at most/)
+    ));
+
   it("refuses auto with a port", () =>
     pipe(
       { emulator: "auto", args: ["--emulator", "9297"], isBroken: true },

@@ -69,8 +69,21 @@ const rejectWith = pipe(Error, (error) => Promise.reject(error));
 const failWhen = ({ condition, message }) =>
   when(condition, pipe(message, rejectWith));
 
-const toMilliseconds = pipe(
+// On AWS, some resources take an hour. On the emulator, the slowest example takes about a minute.
+const TIMEOUT = 120;
+
+const TIMEOUT_EMULATOR = 3;
+
+const selectTimeout = switchCase(
   get("timeout"),
+  get("timeout"),
+  get("emulator"),
+  TIMEOUT_EMULATOR,
+  TIMEOUT
+);
+
+const toMilliseconds = pipe(
+  selectTimeout,
   Number,
   failWhen({
     condition: not(lt(0)),
@@ -248,11 +261,11 @@ const main = pipe(
     message: () => "use either --emulator or --profiles",
   }),
   switchCase(get("emulator"), onEmulators, onAccounts),
-  tap(({ command, examples, profiles, target }) =>
+  tap(({ command, examples, profiles, target, timeout }) =>
     console.log(
       `Running "${command}" in ${size(examples)} examples, on ${size(
         profiles
-      )} ${target}`
+      )} ${target}, ${timeout / MINUTE} minutes each at most`
     )
   ),
   assign({ logs: createLogs }),
@@ -296,7 +309,7 @@ const program = {
     {
       flags: "--emulator <ports...>",
       description:
-        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end. auto: as many as the memory of Docker allows, 6 at most",
+        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end. auto: as many as the memory of Docker allows, 8 at most",
     },
     {
       flags: "--config <file>",
@@ -310,8 +323,7 @@ const program = {
     },
     {
       flags: "--timeout <minutes>",
-      description: "kill the command of an example after this time",
-      default: 120,
+      description: `kill the command of an example after this time (default: ${TIMEOUT}, or ${TIMEOUT_EMULATOR} with --emulator)`,
     },
     {
       flags: "--no-cleanup",

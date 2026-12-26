@@ -26,7 +26,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `--emulator <ports...>`      | run on AWS Emulators on these ports, or `auto`, instead of AWS |                                                            |
 | `--config <file>`            | the config file                                                | `config.json`, or `config.emulator.json` with `--emulator` |
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK        |                                                            |
-| `--timeout <minutes>`        | kill the command of an example after this time                 | 120                                                        |
+| `--timeout <minutes>`        | kill the command of an example after this time                 | 120, or 3 with `--emulator`                                |
 | `--no-cleanup`               | keep the resources of the examples whose tests fail            |                                                            |
 | `--logs <directory>`         | where to write the logs                                        | `logs`, next to `TestRunnerApp.js`                         |
 
@@ -89,7 +89,7 @@ To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts
 ```sh
 node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
 
-# As many emulators as the memory of Docker allows, 6 at most
+# As many emulators as the memory of Docker allows, 8 at most
 node TestRunnerApp.js -c "npm t" --emulator auto
 
 # The same

@@ -168,8 +168,6 @@ const RUNNING = PORTS.map(toName);
 // What Docker reports for a virtual machine of 6 GiB
 const SIX_GIB_MACHINE = 5911 * MIB;
 
-const SIX_PORTS = [...PORTS, "9301", "9302"];
-
 const EIGHT_PORTS = [...PORTS, "9301", "9302", "9303", "9304"];
 
 const MEMORIES = [
@@ -273,8 +271,8 @@ describe("AWS emulators", () => {
       assertEqual([])
     ));
 
-  it("chooses six emulators with enough memory", () =>
-    pipe({ memory: SIX_GIB_MACHINE }, choose, assertResult(SIX_PORTS)));
+  it("chooses eight emulators with enough memory", () =>
+    pipe({ memory: SIX_GIB_MACHINE }, choose, assertResult(EIGHT_PORTS)));
 
   it("chooses as many emulators as the memory allows", () =>
     pipe({ memory: THREE_GIB }, choose, assertResult(["9297", "9298"])));
@@ -298,12 +296,12 @@ describe("AWS emulators", () => {
   it("counts once the emulators which already run on the same ports", () =>
     pipe({ memory: FOUR_GIB, running: RUNNING }, choose, assertResult(PORTS)));
 
-  it("starts the virtual machine with the memory for six emulators", () =>
+  it("starts the virtual machine with the memory for eight emulators", () =>
     pipe(
       { isDown: true, memory: SIX_GIB_MACHINE },
       choose,
-      assertCalls(["machine 5"]),
-      assertResult(SIX_PORTS)
+      assertCalls(["machine 6"]),
+      assertResult(EIGHT_PORTS)
     ));
 
   it("stops the emulators", () =>
