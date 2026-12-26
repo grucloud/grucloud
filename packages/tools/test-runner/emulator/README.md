@@ -2,7 +2,7 @@
 
 What differs between the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html) and AWS when `gc` runs on it, and what to do about it.
 
-To start the emulator and run the examples on it, see the [test-runner](../../../../tools/test-runner/README.md#aws-emulator).
+To start the emulator and run the examples on it, see the [test-runner](../README.md#aws-emulator).
 
 ## In short
 
@@ -18,7 +18,7 @@ The list is not complete. The second run was stopped before its end, and an exam
 
 ## What the emulator does not have
 
-These examples fail on the emulator. They are written for AWS: leave them as they are. The test-runner does not run them on the emulator: they are in `exclude`, in [config.emulator.json](../../../../tools/test-runner/config.emulator.json).
+These examples fail on the emulator. They are written for AWS: leave them as they are. The test-runner does not run them on the emulator: they are in `exclude`, in [config.emulator.json](../config.emulator.json).
 
 ### Operations
 
@@ -32,7 +32,7 @@ The emulator answers `NotImplemented`.
 | Glue      | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty |
 | AppRunner | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty |
 
-`gc` also lists the types that an example does not use, so one missing operation used to stop many examples. A list which is not implemented is now empty, only when `AWS_ENDPOINT_URL` is set: see [getListHof.js](../../getListHof.js).
+`gc` also lists the types that an example does not use, so one missing operation used to stop many examples. A list which is not implemented is now empty, only when `AWS_ENDPOINT_URL` is set: see [getListHof.js](../../../providers/aws/getListHof.js).
 
 ### Data owned by AWS
 
@@ -136,4 +136,4 @@ Then keep only the intended changes, or generate the file on AWS.
 2. A default value goes in `propertiesDefault`, unless AWS refuses it at creation: `propertiesDefault` is also sent to AWS. In this case, remove it in `filterLive`.
 3. Ignore a precise error, `DBSubnetGroupNotFoundFault` for instance, not all of them: a refused permission must still be reported.
 4. Write an offline test with the response of the emulator, check that it fails without the fix, and add the difference here.
-5. When the example cannot work on the emulator, add it to `exclude` in [config.emulator.json](../../../../tools/test-runner/config.emulator.json). Remove it when a new version of the emulator supports it.
+5. When the example cannot work on the emulator, add it to `exclude` in [config.emulator.json](../config.emulator.json). Remove it when a new version of the emulator supports it.

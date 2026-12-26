@@ -95,11 +95,11 @@ pnpm run emulator
 
 The runner starts the emulators which do not run, with Docker, and stops them at the end: their resources are lost. An emulator which already runs is used, and is not stopped. `--no-cleanup` keeps all of them.
 
-To start and stop them yourself, use [emulator.js](../../providers/aws/scripts/emulator/emulator.js):
+To start and stop them yourself, use [emulator.js](./emulator/emulator.js):
 
 ```sh
-../../providers/aws/scripts/emulator/emulator.js start 9297 9298
-../../providers/aws/scripts/emulator/emulator.js stop 9297 9298
+./emulator/emulator.js start 9297 9298
+./emulator/emulator.js stop 9297 9298
 ```
 
 Without `--services`, the services are the ones of `config.emulator.json`, next to `TestRunnerApp.js`. It has no profiles, and is in git, unlike `config.json`:
@@ -120,7 +120,7 @@ An emulator has a single account, so it runs one example at a time: use several 
 
 An emulator uses about 1 GB of memory, and 2 GB at most. The virtual machine of Docker needs 2 GB more than the number of emulators, 6 GB for four of them. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
 
-The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](../../providers/aws/scripts/emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
+The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](./emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
 

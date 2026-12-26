@@ -12,6 +12,8 @@
     "start": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'gc plan'",
     "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'",
     "emulator": "node ./TestRunnerApp.js -c 'npm t' --emulator 9297 9298 9299 9300",
+    "emulator:start": "./emulator/emulator.js start",
+    "emulator:stop": "./emulator/emulator.js stop",
     "nuke": "node ../gc-aws-nuke/gc-aws-nuke.js --config ./config.json"
   },
   "repository": {
@@ -31,6 +33,7 @@
   "dependencies": {
     "@grucloud/commander": "^13.2.5",
     "@grucloud/core": "^13.2.5",
+    "@grucloud/docker-client": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
     "riocuru": "0.10.4"
   }

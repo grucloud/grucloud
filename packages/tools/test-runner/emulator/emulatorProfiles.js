@@ -12,7 +12,7 @@ import {
   tap,
   unless,
 } from "riocuru";
-import * as emulatorEnv from "../../providers/aws/scripts/emulator/emulatorEnv.js";
+import * as emulatorEnv from "./emulatorEnv.js";
 
 // The AWS Emulator runs on this computer:
 // https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html

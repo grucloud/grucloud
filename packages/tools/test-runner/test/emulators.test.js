@@ -28,7 +28,7 @@ import {
   startEmulators,
   stopEmulators,
   updateEmulator,
-} from "../scripts/emulator/emulators.js";
+} from "../emulator/emulators.js";
 
 const GIB = 1024 ** 3;
 
@@ -243,10 +243,7 @@ describe("AWS emulators", () => {
     ));
 });
 
-const COMMAND = path.join(
-  import.meta.dirname,
-  "../scripts/emulator/emulator.js"
-);
+const COMMAND = path.join(import.meta.dirname, "../emulator/emulator.js");
 
 const assertMatch = (expected) => (actual) => assert.match(actual, expected);
 

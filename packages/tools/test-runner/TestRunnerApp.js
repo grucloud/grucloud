@@ -40,11 +40,12 @@ import {
   selectInput,
 } from "./config.js";
 import { createDisplay } from "./display.js";
-import { checkEmulator, selectEmulators, toEmulatorEnv } from "./emulator.js";
 import {
-  startEmulators,
-  stopEmulators,
-} from "../../providers/aws/scripts/emulator/emulators.js";
+  checkEmulator,
+  selectEmulators,
+  toEmulatorEnv,
+} from "./emulator/emulatorProfiles.js";
+import { startEmulators, stopEmulators } from "./emulator/emulators.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
