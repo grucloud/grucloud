@@ -85,6 +85,11 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
       parent: true,
       dependencyId: ({ lives, config }) => get("GatewayId"),
     },
+    vpnGatewayAttachment: {
+      type: "VpnGatewayAttachment",
+      group: "EC2",
+      dependsOnTypeOnly: true,
+    },
   },
   create: {
     method: "enableVgwRoutePropagation",

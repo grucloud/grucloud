@@ -6,7 +6,7 @@ exports.createResources = () => [
     properties: ({}) => ({
       CidrBlock: "10.0.0.0/16",
       DnsHostnames: true,
-      DnsSupport: false,
+      DnsSupport: true,
       Tags: [
         {
           Key: "mytagnew",

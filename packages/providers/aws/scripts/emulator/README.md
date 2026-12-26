@@ -55,6 +55,7 @@ The emulator answers `NotImplemented`.
 - **One account, `000000000000`.** An example whose `config.js` names a profile fails, `ecs-grucloud` for instance.
 - **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` fails.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
+- **The DNS name of a load balancer is local:** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` fails.
 - **Nothing is kept:** stopping the emulator deletes its resources.
 
 ## What the emulator does differently
@@ -101,21 +102,21 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 
 ## Failures which are not clear yet
 
-These examples fail on the emulator, but the emulator may be right. Check them on AWS before calling them a difference.
+This example fails on the emulator, but the emulator may be right. Check it on AWS before calling it a difference.
 
-| Example                                | Error                                                        | What we know                                                                                                                       |
-| -------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `site2site`                            | the route table and the gateway belong to different networks | `gc` creates the route, its propagation and the attachment of the gateway at the same time. Probably a missing dependency in `gc`. |
-| `vpc-simple`                           | cannot enable `enableDnsHostnames`                           | The second step of the test asks for DNS hostnames without DNS support, which AWS does not allow either. Probably the example.     |
-| `vpc-endpoint`, `fargate-dynamodb-cdk` | the endpoint is already associated with the route table      | `gc` creates the endpoint, then associates a route table it already has. AWS may accept it.                                        |
-| `placement-group-cluster`              | `r6i.large` is not supported in `us-east-1f`                 | The instance types of a zone may be the same on AWS.                                                                               |
+| Example                   | Error                                        | What we know                                         |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| `placement-group-cluster` | `r6i.large` is not supported in `us-east-1f` | The instance types of a zone may be the same on AWS. |
 
 ## Bugs that the emulator revealed
 
-They are not differences: these would also happen on AWS, and are fixed.
+They are not differences between AWS and the emulator, and are fixed.
 
 - **SSM `ServiceSetting`:** a setting is reset, never deleted. `gc` waited for it to disappear, for hours.
 - **RDS `OptionGroup`:** the settings were compared by position, not by name.
+- **EC2 `Route` to a gateway endpoint:** `gc` added a route table that the endpoint already had, which the emulator refuses.
+- **EC2 `Route` to a VPN gateway:** `gc` created it before the gateway was attached to the VPC.
+- **`vpc-simple`:** its test asked for DNS hostnames without DNS support, which AWS does not allow either.
 - **`gencode`:** the keys of an existing `resources.js` changed places when the API returned them in another order.
 
 ## Before committing resources.js
