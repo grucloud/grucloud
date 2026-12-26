@@ -219,24 +219,20 @@ const colWidths = all([
   columnWidth(4),
 ]);
 
-const profilesTable = pipe(
-  map(
-    all([
-      get("profile"),
-      get("account"),
-      get("user"),
-      get("status"),
-      get("name"),
-    ])
-  ),
-  (rows) => [HEADER, ...rows],
-  (rows) => pipe(rows, drawTable({ colWidths: colWidths(rows) }))
-);
-
 export const displayTable = tap(
   pipe(
-    profilesTable,
-    tap((table) => console.log(table))
+    map(
+      all([
+        get("profile"),
+        get("account"),
+        get("user"),
+        get("status"),
+        get("name"),
+      ])
+    ),
+    (rows) => [HEADER, ...rows],
+    (rows) =>
+      pipe(rows, drawTable({ colWidths: colWidths(rows) }), tap(console.log))
   )
 );
 

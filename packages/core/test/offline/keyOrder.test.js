@@ -22,6 +22,11 @@ const sortWith = ({ provider, name = "my-queue" }) =>
 const LIVE = { a: 1, b: 2 };
 
 describe("key order", () => {
+  it("preserves non-plain objects instead of converting them to records", function () {
+    const live = new Date(0);
+    assert.equal(sortKeysAs({})(live), live);
+  });
+
   it("keeps the order of the target", () =>
     pipe(LIVE, sortKeysAs({ b: 0, a: 0 }), assertCode({ b: 2, a: 1 })));
 

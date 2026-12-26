@@ -6,6 +6,18 @@ const check = ({ userKeys, expected, ...input }) =>
   assert.deepEqual(omitLiveOnly({ userKeys })(input), expected);
 
 describe("omitLiveOnly", () => {
+  it("preserves values with custom prototypes", function () {
+    const live = Object.create({ origin: "provider" });
+    assert.strictEqual(omitLiveOnly()({ live, target: {} }), live);
+  });
+
+  it("filters records with null prototypes", () =>
+    check({
+      live: { __proto__: null, a: 1, extra: 2 },
+      target: { a: 1 },
+      expected: { a: 1 },
+    }));
+
   it("omits what the provider has added, at any depth", () =>
     check({
       live: { a: 1, added: 1, b: { c: 2, added: {} }, d: [{ e: 3, added: 1 }] },

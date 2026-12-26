@@ -103,6 +103,6 @@ export const report = ({ logs, ...outcome }) =>
     ),
     toLines,
     callProp("join", "\n"),
-    tap((text) => console.log(text)),
+    tap(console.log),
     tap(() => console.log(`Logs: ${logs}`))
   );

@@ -3,12 +3,10 @@ import {
   callProp,
   filter,
   identity,
-  isFunction,
-  isObject,
+  isPlainObject,
   keys,
   map,
   noop,
-  not,
   pipe,
   switchCase,
   tryCatch,
@@ -17,8 +15,6 @@ import {
 
 // gencode writes the keys in the order of the API, which is not always the same: AWS and the
 // AWS Emulator have their own. The order of the existing resources.js is kept instead.
-
-const isPlainObject = and(isObject, not(Array.isArray), not(isFunction));
 
 const sortElementsAs = (target) => (elements) =>
   Array.from(elements, (element, index) =>
