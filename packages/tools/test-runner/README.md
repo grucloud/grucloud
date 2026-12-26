@@ -133,6 +133,8 @@ Memory used at most: 9297 412 MiB, 9298 398 MiB. Together 810 MiB, of the 5911 M
 
 An emulator uses about 400 MB of memory when four of them share the examples, 1 GB when it runs them all, and cannot use more than 2 GB. The virtual machine of Docker needs 2 GB, and half a GB for each emulator: 4 GB for four of them, 5 GB for six, 6 GB for eight. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
 
+With colima, use its `grpc` port forwarder: `colima stop && colima start --port-forwarder grpc`. The default one, `ssh`, drops connections when several emulators run. With eight emulators, all the examples took 13 minutes with `ssh`, with 2452 dropped connections, and 8 minutes with `grpc`, with none. colima calls `grpc` experimental: `--port-forwarder ssh` goes back to the default. colima remembers the choice for its next starts.
+
 The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](./emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
