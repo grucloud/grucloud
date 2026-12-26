@@ -158,20 +158,25 @@ const collectOutput = (app) =>
 
 const readText = (file) => readFile(file, "utf-8");
 
-const findResults = pipe(
-  (logs) => readdir(logs, { recursive: true }),
-  find(callProp("endsWith", "results.json"))
-);
+const findFile = (name) =>
+  pipe(
+    (logs) => readdir(logs, { recursive: true }),
+    find(callProp("endsWith", name))
+  );
 
-// { results, dropped }, or undefined when nothing was run
-const readReport = pipe(
-  get("root"),
-  append("/logs"),
-  tryCatch(
-    (logs) => pipe(logs, findResults, joinTo(logs), readText, JSON.parse),
-    () => undefined
-  )
-);
+// The content of a file of the logs, or undefined when nothing was run
+const readLogs = (name) =>
+  pipe(
+    get("root"),
+    append("/logs"),
+    tryCatch(
+      (logs) => pipe(logs, findFile(name), joinTo(logs), readText, JSON.parse),
+      () => undefined
+    )
+  );
+
+// { results, dropped }
+const readReport = readLogs("results.json");
 
 const start = pipe(
   assign({ root: createRoot }),
@@ -294,6 +299,19 @@ describe("gc-test", () => {
       assertOutput(/killed \[e2e-[ab]\]: killed by SIGKILL/),
       assertOutput(/1 passed, 2 failed, 0 not run/),
       assertStatuses({ a: "passed", b: "failed", killed: "failed" })
+    ));
+
+  it("writes the durations, the slowest example first", () =>
+    pipe(
+      {
+        names: ["a", "slow"],
+        command: 'case "$PWD" in *slow) sleep 2;; esac',
+      },
+      runApp,
+      readLogs("durations.json"),
+      get("durations"),
+      pluck("name"),
+      assertEqual(["slow", "a"])
     ));
 
   it("shows the first error of gc, rather than the last line", () =>

@@ -139,7 +139,7 @@ The emulator does not support all the operations of AWS: it answers `501 NotImpl
 
 ## Results
 
-Each run has its own directory of logs, with one log per example and `results.json`.
+Each run has its own directory of logs, with one log per example, `results.json`, and `durations.json`: the time of each example, the slowest first.
 
 The report lists the examples which failed, with the first error of `gc` in their log, or its last line, then the number of examples and the duration of the run. The exit code is 1 when an example failed or was not run.
 

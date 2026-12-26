@@ -19,6 +19,7 @@ import {
   tap,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
+import { toDurations } from "./durations.js";
 import { readLog } from "./log.js";
 
 // "10:54:45.473 error: Common       ValidationException: ..."
@@ -100,14 +101,22 @@ const toLines = pipe(
   callProp("flat")
 );
 
-// Writes results.json next to the logs, and shows what did not pass.
+const toJson = (content) => JSON.stringify(content, null, 2);
+
+const writeTo = (file) => (text) => writeFile(file, text);
+
+const writeJson = (file) => pipe(toJson, writeTo(file));
+
+// Writes results.json and durations.json next to the logs, and shows what did not pass.
 export const report = ({ logs, ...outcome }) =>
   pipe(
     outcome,
-    tap(() =>
-      writeFile(
-        path.join(logs, "results.json"),
-        JSON.stringify(outcome, null, 2)
+    tap(writeJson(path.join(logs, "results.json"))),
+    tap(
+      pipe(
+        get("results"),
+        toDurations,
+        writeJson(path.join(logs, "durations.json"))
       )
     ),
     toLines,
