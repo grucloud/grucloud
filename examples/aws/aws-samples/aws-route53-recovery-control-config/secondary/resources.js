@@ -844,6 +844,9 @@ export const createResources = () => [
         },
       ],
     }),
+    dependencies: ({ config }) => ({
+      cells: ["tf-arc-Cell1-us-east-2", `tf-arc-Cell2-${config.region}`],
+    }),
   },
   {
     type: "ResourceSet",
@@ -879,6 +882,10 @@ export const createResources = () => [
         },
       ],
     }),
+    dependencies: ({ config }) => ({
+      cells: ["tf-arc-Cell1-us-east-2", `tf-arc-Cell2-${config.region}`],
+      autoScalingGroup: ["tf-arc-asg"],
+    }),
   },
   {
     type: "ResourceSet",
@@ -913,6 +920,10 @@ export const createResources = () => [
           })}`,
         },
       ],
+    }),
+    dependencies: ({ config }) => ({
+      cells: ["tf-arc-Cell1-us-east-2", `tf-arc-Cell2-${config.region}`],
+      dynamoDBTable: ["nodejs-tutorial"],
     }),
   },
 ];

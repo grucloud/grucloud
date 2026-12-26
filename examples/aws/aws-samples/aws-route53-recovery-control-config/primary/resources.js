@@ -424,6 +424,9 @@ export const createResources = () => [
         },
       ],
     }),
+    dependencies: ({}) => ({
+      cells: ["tf-arc-Cell1-us-east-2", "tf-arc-Cell2-us-west-2"],
+    }),
   },
   {
     type: "ResourceSet",
@@ -459,6 +462,9 @@ export const createResources = () => [
         },
       ],
     }),
+    dependencies: ({}) => ({
+      cells: ["tf-arc-Cell1-us-east-2", "tf-arc-Cell2-us-west-2"],
+    }),
   },
   {
     type: "ResourceSet",
@@ -493,6 +499,9 @@ export const createResources = () => [
           })}`,
         },
       ],
+    }),
+    dependencies: ({}) => ({
+      cells: ["tf-arc-Cell1-us-east-2", "tf-arc-Cell2-us-west-2"],
     }),
   },
   {

@@ -83,7 +83,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       cells: ["my-recoverygroup-cell1"],
-      dynamoDBTable: "my-table",
+      dynamoDBTable: ["my-table"],
     }),
   },
 ];
