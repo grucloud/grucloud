@@ -1,6 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { eq, get, objOf, pipe, switchCase, tap, tryCatch } from "riocuru";
+import {
+  assign,
+  eq,
+  get,
+  objOf,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { retryCall } from "../../Retry.js";
 const retryDelay = 50;
 
@@ -77,6 +87,17 @@ describe("Retry", function () {
       })
     );
   });
+
+  it("waits longer after each retry, up to retryDelayMax", (t) =>
+    pipe(
+      { seq: [...Array(4).fill({ return: false }), { return: true }] },
+      assign({ fn: createMock, timer: () => mockTimer(t) }),
+      assign({ config: () => ({ retryDelay: 10, retryDelayMax: 35 }) }),
+      tap(retryCall),
+      get("timer.mock.calls"),
+      pluck("arguments[1]"),
+      (delays) => assert.deepEqual(delays, [10, 20, 35, 35])
+    ));
 
   it("rejects when a confirmation exhausts the retry budget", function () {
     const error = new Error("queue missing");

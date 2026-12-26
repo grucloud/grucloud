@@ -19,6 +19,12 @@ const logger = createLogger({ prefix: "Retry" });
 
 const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
+// Doubles after each retry, up to retryDelayMax
+const delayOf =
+  ({ retryDelay, retryDelayMax }) =>
+  (index) =>
+    Math.min(retryDelay * 2 ** index, retryDelayMax);
+
 // Tries again after retryDelay, remembering the last error.
 const attempt =
   (params) =>
@@ -74,7 +80,8 @@ const attempt =
             get("value"),
             ({ lastError: nextError }) =>
               pipe(
-                () => params.retryDelay,
+                () => index,
+                delayOf(params),
                 sleep,
                 () => ({ index: index + 1, lastError: nextError }),
                 attempt(params)
@@ -107,6 +114,8 @@ const retryCall = ({
     repeatDelay = 1e3,
     retryCount = 12 * 10,
     retryDelay = 5e3,
+    // By default, the delay is always the same
+    retryDelayMax = retryDelay,
   } = {},
 }) =>
   pipe(
@@ -121,6 +130,7 @@ const retryCall = ({
       repeatDelay,
       retryCount,
       retryDelay,
+      retryDelayMax,
     })
   );
 
