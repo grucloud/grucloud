@@ -57,11 +57,7 @@ const decorate = ({ endpoint }) =>
           endpoint().listTagsForResource,
           get("TagList")
         ),
-        switchCase(
-          isNotFound,
-          () => [],
-          reject
-        )
+        switchCase(isNotFound, () => [], reject)
       ),
     })
   );

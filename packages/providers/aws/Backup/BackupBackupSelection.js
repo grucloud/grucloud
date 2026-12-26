@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {defaultsDeep, get, identity, pick, pipe, tap, reject } from "riocuru";
+import { defaultsDeep, get, identity, pick, pipe, tap, reject } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -74,11 +74,7 @@ export const BackupBackupSelection = ({}) => ({
   update:
     ({ endpoint }) =>
     ({ pickId, payload, diff, live }) =>
-      pipe(
-        () => "No AWS API to update a BackupSelection",
-        Error,
-        reject
-      )(),
+      pipe(() => "No AWS API to update a BackupSelection", Error, reject)(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidParameterValueException",

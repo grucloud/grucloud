@@ -131,8 +131,7 @@ export const serviceAccountDelete = ({
             }),
             tryCatch(
               (account) => httpClient.delete(`/${account.uniqueId}`),
-              switchCase(eq(get("response.status"), 404), undefined, reject
-              )
+              switchCase(eq(get("response.status"), 404), undefined, reject)
             ),
             () => {
               console.log(`Service account ${serviceAccountEmail} deleted`);

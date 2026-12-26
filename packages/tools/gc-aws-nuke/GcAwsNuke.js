@@ -38,10 +38,7 @@ const nukeProfile = ({ programOptions }) =>
     assign({
       sts: pipe(get("options"), isAuthenticated),
     }),
-    when(
-      get("sts.error"),
-      pipe(get("sts.error"), Error, reject)
-    ),
+    when(get("sts.error"), pipe(get("sts.error"), Error, reject)),
     assign({
       account: pipe(get("options"), getContactInformation),
     }),

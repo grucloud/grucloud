@@ -1,4 +1,4 @@
-import {objOf, pipe, tap, tryCatch, unless, reject } from "riocuru";
+import { objOf, pipe, tap, tryCatch, unless, reject } from "riocuru";
 import assert from "assert";
 import npath from "path";
 import { access } from "fs/promises";

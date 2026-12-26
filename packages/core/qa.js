@@ -150,8 +150,7 @@ const isPlanEmpty =
         retryCall,
         () => true
       ),
-      switchCase(eq(get("type"), "retryCall"), false, reject
-      )
+      switchCase(eq(get("type"), "retryCall"), false, reject)
     )();
 
 const runFirstStep = pipe(
@@ -194,8 +193,7 @@ const reportPlans = ({ plansEmpty, generated }) =>
           console.warn(message);
         }
       ),
-      pipe(append(". The generated code has not changed."), Error, reject
-      )
+      pipe(append(". The generated code has not changed."), Error, reject)
     )
   )();
 
@@ -245,6 +243,5 @@ export const testEnd2End = (options) =>
         logger.debug(` ${title}: done`);
       })
     ),
-    pipe(tap(logError(options)), get("stack"), Error, reject
-    )
+    pipe(tap(logError(options)), get("stack"), Error, reject)
   )();

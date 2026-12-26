@@ -598,10 +598,7 @@ const planRunScript = ({
             }),
             runAsyncCommandHookGlobal
           ),
-          pipe(
-            () => ({ code: 422, message: "no command found" }),
-            reject
-          )
+          pipe(() => ({ code: 422, message: "no command found" }), reject)
         )(),
       saveToJson({
         ws,

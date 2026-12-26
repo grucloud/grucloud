@@ -78,11 +78,7 @@ const run = ({ results = {}, ...options }) =>
 
 const generated = (doSave) => () => [{ resources: { doSave }, env: [] }];
 
-const failWith = (message) =>
-  pipe(
-    () => Error(message),
-    reject
-  );
+const failWith = (message) => pipe(() => Error(message), reject);
 
 const deployed = ["info", "planDestroy", "planApply", "list", "planQuery"];
 

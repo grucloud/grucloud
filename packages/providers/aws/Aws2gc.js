@@ -110,12 +110,7 @@ const downloadAsset = ({ url, assetPath }) =>
               Readable.fromWeb,
               pipeTo(writer)
             ),
-            (error) =>
-              pipe(
-                () => error.message,
-                Error,
-                reject
-              )()
+            (error) => pipe(() => error.message, Error, reject)()
           )()
       )
     )

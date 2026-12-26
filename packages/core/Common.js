@@ -428,8 +428,7 @@ const logErrorWithPrefix = (prefix) => (error) => logError({ prefix, error });
 
 // A tryCatch catcher: logs the error, then rejects with its JSON form.
 export const rejectHttpError = ({ prefix }) =>
-  pipe(tap(logErrorWithPrefix(prefix)), httpErrorToJSON, reject
-  );
+  pipe(tap(logErrorWithPrefix(prefix)), httpErrorToJSON, reject);
 
 export const buildTagsObject = ({
   name,

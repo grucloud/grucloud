@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createRequire } from "node:module";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { loadConfig } from "@aws-sdk/node-config-provider";
-import {get, isEmpty, pipe, tryCatch, when, reject } from "riocuru";
+import { get, isEmpty, pipe, tryCatch, when, reject } from "riocuru";
 import {
   createCheckProfiles,
   createCheckWithSpinner,
@@ -68,10 +68,7 @@ const sendRequest = ({ profile, request }) =>
     )
   );
 
-const send = tryCatch(
-  sendRequest,
-  pipe(toCliError, reject)
-);
+const send = tryCatch(sendRequest, pipe(toCliError, reject));
 
 // The same credentials as gc, without a process of the aws CLI for each request
 export const checkProfiles = createCheckProfiles({

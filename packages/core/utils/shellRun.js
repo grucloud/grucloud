@@ -1,7 +1,16 @@
 import { exec, execFile, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { promisify } from "node:util";
-import {eq, first, get, pipe, switchCase, tap, tryCatch, reject } from "riocuru";
+import {
+  eq,
+  first,
+  get,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  reject,
+} from "riocuru";
 import createLogger from "../logger.js";
 
 const logger = createLogger({ prefix: "Common" });

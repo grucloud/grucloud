@@ -1,7 +1,17 @@
 import http from "node:http";
 import https from "node:https";
 import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
-import {eq, first, get, noop, pipe, tap, tryCatch, when, reject } from "riocuru";
+import {
+  eq,
+  first,
+  get,
+  noop,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+  reject,
+} from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 
 const logger = Logger({ prefix: "AwsRequest" });

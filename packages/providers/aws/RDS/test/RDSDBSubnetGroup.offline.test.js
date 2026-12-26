@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {callProp, get, identity, pipe, switchCase, reject } from "riocuru";
+import { callProp, get, identity, pipe, switchCase, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { RDSDBSubnetGroup } from "../RDSDBSubnetGroup.js";
 
