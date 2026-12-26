@@ -560,7 +560,6 @@ export const createResources = () => [
         Version: "2008-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "ecs-tasks.amazonaws.com",
@@ -589,7 +588,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "codedeploy.amazonaws.com",
