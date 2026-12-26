@@ -184,15 +184,19 @@ const deletedKeys = pipe(
   callProp("toSorted")
 );
 
+const listedKeysOf = pipe(
+  filter(eq(get("action"), DESCRIBE)),
+  pluck("key"),
+  (keys) => [...new Set(keys)],
+  callProp("toSorted")
+);
+
 // The accounts which were listed before anything was deleted
 const listedKeys = pipe(
   () => context.requests,
   all({ requests: identity, end: findIndex(isDelete) }),
   ({ requests, end }) => requests.slice(0, end),
-  filter(eq(get("action"), DESCRIBE)),
-  pluck("key"),
-  (keys) => [...new Set(keys)],
-  callProp("toSorted")
+  listedKeysOf
 );
 
 // The accounts which were used once the deletion has started
@@ -268,6 +272,18 @@ describe("nukeTargets", () => {
     pipe({ t, force: true }, nuke, () => {
       assert.deepEqual(context.logGroups, []);
     }));
+
+  // Without an answer to give, a question would fail
+  it("only lists with dryRun, even with force", (t) =>
+    pipe(
+      [{ dryRun: true }, { dryRun: true, force: true }],
+      map.series((options) => nuke({ t, ...options })),
+      () => {
+        assert.deepEqual(listedKeysOf(context.requests), ["KEYA", "KEYB"]);
+        assert.deepEqual(deletedKeys(), []);
+        assert.equal(context.logGroups.length, 2);
+      }
+    ));
 
   it("still destroys in the other accounts when one fails, and fails", (t) =>
     pipe(

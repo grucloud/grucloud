@@ -1041,6 +1041,11 @@ const processDestroyPlans = ({
     }),
     () => resultQueryDestroy.results,
     switchCase(
+      // First, so that it also wins over force
+      () => commandOptions.dryRun,
+      () => {
+        console.log("Dry run: nothing is destroyed");
+      },
       or(() => commandOptions.force, promptConfirmDestroy),
       pipe(
         () => ({

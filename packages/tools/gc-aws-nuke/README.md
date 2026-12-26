@@ -76,6 +76,14 @@ The resources of all the accounts are listed first, and shown for each profile a
 
 When a resource cannot be destroyed, the other accounts are still done, and the command fails.
 
+### Only list the resources
+
+`--dry-run` lists the resources which would be destroyed, and stops there: it asks nothing to confirm and destroys nothing, even with `--force`. It works with the other options:
+
+```sh
+gc-aws-nuke --config config.json --dry-run
+```
+
 ### Without confirmation
 
 `--force` destroys the resources without asking. With `--config`, that is in all the accounts of the file: they cannot be recovered.
@@ -302,6 +310,7 @@ Options:
   -p, --profile <string>       the AWS profile, asked when there are several (without a terminal: default)
   --config <file>              destroy the resources of all the AWS profiles of this JSON file, listed together first
   -f, --force                  do not ask to confirm before destroying
+  --dry-run                    only list the resources which would be destroyed, even with --force
   -r, --regions <string...>    regions, for instance us-east-1
   -a, --includeAllResources    Destroy all known services
   --includeGroups <string...>  include only the group of services, for instance EC2, RDS, ECS, SSM
