@@ -198,7 +198,7 @@ const toPort = ({ server }) => `${server.address().port}`;
 const writeCertificate = ({ root, home }) =>
   pipe(root, readFrom("ca.pem"), writeTo("ca.pem"), applyTo(home));
 
-const executeApp = ({ root, port, args, command }) =>
+const executeApp = ({ root, port, emulator = port, args, command }) =>
   execute(
     process.execPath,
     [
@@ -206,7 +206,7 @@ const executeApp = ({ root, port, args, command }) =>
       ...["--input", `${root}/examples`],
       ...["--command", command],
       ...["--logs", `${root}/logs`],
-      ...["--emulator", port],
+      ...["--emulator", emulator],
       ...args,
     ],
     {
@@ -243,9 +243,19 @@ const runApp = ({
   command = PRINT_ENV,
   names = ["a"],
   maxStarts = Infinity,
+  emulator,
 }) =>
   pipe(
-    { status, args, isBroken, isInterrupted, command, names, maxStarts },
+    {
+      status,
+      args,
+      isBroken,
+      isInterrupted,
+      command,
+      names,
+      maxStarts,
+      emulator,
+    },
     assign({ root: createRoot }),
     tap(writeExamples),
     assign({ docker: startDocker }),
@@ -396,6 +406,24 @@ describe("gc-test --emulator", () => {
       assertFailed,
       assertOutput(/Interrupted/),
       assertDocker(["start", "stop"])
+    ));
+
+  // The test must not use the ports of the developer: Docker does not answer
+  it("chooses the emulators with auto", () =>
+    pipe(
+      { emulator: "auto", isBroken: true },
+      runApp,
+      assertFailed,
+      assertOutput(/colima does not start, see above/),
+      assertDocker([])
+    ));
+
+  it("refuses auto with a port", () =>
+    pipe(
+      { emulator: "auto", args: ["--emulator", "9297"], isBroken: true },
+      runApp,
+      assertFailed,
+      assertOutput(/use --emulator auto, or --emulator with ports/)
     ));
 
   it("refuses the profiles", () =>

@@ -25,6 +25,7 @@ import {
   unless,
 } from "riocuru";
 import {
+  choosePorts,
   startEmulators,
   stopEmulators,
   updateEmulator,
@@ -134,6 +135,23 @@ const stop = runWith(stopEmulators);
 
 const update = runWith(updateEmulator);
 
+const THREE_GIB = 3 * GIB;
+
+const FOUR_GIB = 4 * GIB;
+
+const chooseWith = (state) =>
+  choosePorts({
+    ...createDependencies(state),
+    examples: state.examples,
+    processors: state.processors,
+  });
+
+const choose = pipe(
+  (options) => ({ examples: 100, processors: 8, ...options }),
+  createState,
+  assign({ result: chooseWith })
+);
+
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
 
@@ -145,8 +163,12 @@ const assertResult = (expected) =>
 
 const PORTS = ["9297", "9298", "9299", "9300"];
 
+const RUNNING = PORTS.map(toName);
+
 // What Docker reports for a virtual machine of 6 GiB
 const SIX_GIB_MACHINE = 5911 * MIB;
+
+const SIX_PORTS = [...PORTS, "9301", "9302"];
 
 const EIGHT_PORTS = [...PORTS, "9301", "9302", "9303", "9304"];
 
@@ -249,6 +271,39 @@ describe("AWS emulators", () => {
       ),
       get("running"),
       assertEqual([])
+    ));
+
+  it("chooses six emulators with enough memory", () =>
+    pipe({ memory: SIX_GIB_MACHINE }, choose, assertResult(SIX_PORTS)));
+
+  it("chooses as many emulators as the memory allows", () =>
+    pipe({ memory: THREE_GIB }, choose, assertResult(["9297", "9298"])));
+
+  it("chooses a single emulator with little memory", () =>
+    pipe({ memory: GIB }, choose, assertResult(["9297"])));
+
+  it("does not choose more emulators than examples", () =>
+    pipe({ examples: 2 }, choose, assertResult(["9297", "9298"])));
+
+  it("does not choose more emulators than processors", () =>
+    pipe({ processors: 4 }, choose, assertResult(PORTS)));
+
+  it("chooses fewer emulators when others already run", () =>
+    pipe(
+      { memory: FOUR_GIB, running: ["aws-emulator-9400", "aws-emulator-9401"] },
+      choose,
+      assertResult(["9297", "9298"])
+    ));
+
+  it("counts once the emulators which already run on the same ports", () =>
+    pipe({ memory: FOUR_GIB, running: RUNNING }, choose, assertResult(PORTS)));
+
+  it("starts the virtual machine with the memory for six emulators", () =>
+    pipe(
+      { isDown: true, memory: SIX_GIB_MACHINE },
+      choose,
+      assertCalls(["machine 5"]),
+      assertResult(SIX_PORTS)
     ));
 
   it("stops the emulators", () =>

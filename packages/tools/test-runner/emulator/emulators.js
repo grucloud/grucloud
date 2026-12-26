@@ -1,4 +1,5 @@
 import { mkdir, readFile } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -377,6 +378,49 @@ export const stopEmulators = pipe(
   toPorts,
   map(readAndRemove),
   filter(get("peak"))
+);
+
+const FIRST_PORT = 9297;
+
+// More of them were never tried
+const MAX_EMULATORS = 6;
+
+const toFirstPorts = (length) =>
+  Array.from({ length }, (...[, index]) => `${FIRST_PORT + index}`);
+
+const isRoomFor = pipe(
+  assign({ ports: pipe(get("wanted"), toFirstPorts) }),
+  assign({ count: countEmulators }),
+  isMemoryEnough
+);
+
+// 3 => [3, 2, 1]
+const countDown = (max) =>
+  Array.from({ length: max }, (...[, index]) => max - index);
+
+// { docker, total, max: 6 } => 4, when the memory of Docker is enough for four
+const findCount = ({ docker, total, max }) =>
+  pipe(
+    max,
+    countDown,
+    map((wanted) => ({ docker, total, wanted })),
+    filter(isRoomFor),
+    get("0.wanted", 1)
+  );
+
+// Each emulator needs an example to run, and a processor for its gc.
+const toMaxEmulators = ({ examples, processors }) =>
+  Math.max(1, Math.min(MAX_EMULATORS, examples, processors));
+
+// choosePorts({ examples: 100 }) => ["9297", "9298"...], as many as the memory of Docker allows
+export const choosePorts = pipe(
+  defaultsDeep({ ...DEPENDENCIES, processors: availableParallelism() }),
+  assign({ max: toMaxEmulators }),
+  assign({ ports: pipe(get("max"), toFirstPorts) }),
+  assign({ docker: connect }),
+  assign({ total: readDockerMemory }),
+  findCount,
+  toFirstPorts
 );
 
 // Builds the image with the latest version of the emulator, for the next start

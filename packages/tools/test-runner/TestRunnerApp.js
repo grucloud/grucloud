@@ -6,12 +6,14 @@ import {
   and,
   assign,
   callProp,
+  eq,
   every,
   filter,
   first,
   flatMap,
   forEach,
   get,
+  includes,
   isEmpty,
   isIn,
   lt,
@@ -47,7 +49,11 @@ import {
   selectEmulators,
   toEmulatorEnv,
 } from "./emulator/emulatorProfiles.js";
-import { startEmulators, stopEmulators } from "./emulator/emulators.js";
+import {
+  choosePorts,
+  startEmulators,
+  stopEmulators,
+} from "./emulator/emulators.js";
 import { showMemory } from "./emulator/memory.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
@@ -173,8 +179,22 @@ const onAccounts = assign({
   target: "AWS accounts",
 });
 
+const AUTO = "auto";
+
+const choosePortsFor = ({ examples }) =>
+  choosePorts({ examples: size(examples) });
+
+const selectPorts = switchCase(
+  not(pipe(get("emulator"), includes(AUTO))),
+  get("emulator"),
+  eq(get("emulator.length"), 1),
+  choosePortsFor,
+  pipe(() => "use --emulator auto, or --emulator with ports", rejectWith)
+);
+
 // An emulator is used as a profile: it runs one example at a time.
 const onEmulators = pipe(
+  assign({ emulator: selectPorts }),
   assign({
     started: pipe(({ emulator }) => ({ ports: emulator }), startEmulators),
     // What the emulators which are stopped used
@@ -276,7 +296,7 @@ const program = {
     {
       flags: "--emulator <ports...>",
       description:
-        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end",
+        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end. auto: as many as the memory of Docker allows, 6 at most",
     },
     {
       flags: "--config <file>",

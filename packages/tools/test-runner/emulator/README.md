@@ -14,7 +14,7 @@ To start the emulator and run the examples on it, see the [test-runner](../READM
 
 Runs of the AWS examples on version 1.0.1392 of the emulator, on 25 and 26 December 2026. The side of AWS comes from the `resources.js` files generated on AWS, and from its documentation: the examples were not run on both sides at the same time.
 
-The list is not complete. The first run of all the examples was stopped at Kinesis, the examples after it in the alphabet were not all run, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.js update` gets its latest version.
+The list is not complete. No run of all the examples has finished: the last one stopped at Lambda, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.js update` gets its latest version.
 
 ## What the emulator does not have
 
@@ -24,17 +24,22 @@ These examples fail on the emulator. They are written for AWS: leave them as the
 
 The emulator answers `NotImplemented`.
 
-| Service       | Operations                                                                                                                              | Effect                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Location      | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                              |
-| EC2           | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                  |
-| EC2           | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                   |
-| Comprehend    | `CreateEntityRecognizer`                                                                                                                | `comprehend-simple` fails                            |
-| DataSync      | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows`                                                                                  | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail |
-| DirectConnect | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                        |
-| Inspector2    | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                            |
-| Glue          | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                  |
-| AppRunner     | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty                  |
+| Service       | Operations                                                                                                                              | Effect                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Location      | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                                  |
+| EC2           | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                      |
+| EC2           | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                       |
+| Comprehend    | `CreateEntityRecognizer`                                                                                                                | `comprehend-simple` fails                                |
+| DataSync      | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows`                                                                                  | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
+| DirectConnect | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                            |
+| Inspector2    | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
+| AuditManager  | the ones that `auditmanager-simple` uses, `ListControls` and `GetSettings` for instance                                                 | `auditmanager-simple` fails, or waits until it is killed |
+| FSx           | `CreateStorageVirtualMachine`                                                                                                           | `fsx-ontap` fails                                        |
+| Glacier       | `AddTagsToVault`                                                                                                                        | `glacier-simple` fails                                   |
+| Kendra        | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList`                                                                      | `kendra-simple` fails                                    |
+| Rekognition   | `CreateStreamProcessor`                                                                                                                 | `kinesis-video-rekognition-lambda` fails                 |
+| Glue          | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                      |
+| AppRunner     | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty                      |
 
 `gc` also lists the types that an example does not use, so one missing operation used to stop many examples. A list which is not implemented is now empty, only when `AWS_ENDPOINT_URL` is set: see [getListHof.js](../../../providers/aws/getListHof.js).
 
@@ -60,11 +65,11 @@ The emulator answers `NotImplemented`.
 ### Accounts and addresses
 
 - **One account, `000000000000`.** An example whose `config.js` names a profile fails, `ecs-grucloud` for instance.
-- **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` fails.
+- **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
 - **The DNS name of a load balancer is local:** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` fails.
 - **The regions are not separate for EC2.** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
-- **No organization.** Organizations answers `AWSOrganizationsNotInUseException`, as AWS does for an account without an organization: `gc` takes the lists as empty.
+- **No organization.** Organizations answers `AWSOrganizationsNotInUseException`, as AWS does for an account without an organization: `gc` takes the lists as empty. `guardduty-simple` and `auditmanager-simple` need an organization.
 - **HTTP/1.1 only.** The SDK calls Kinesis with HTTP/2, and each request timed out. `gc` uses HTTP/1.1 when `AWS_ENDPOINT_URL` is set.
 - **Nothing is kept:** stopping the emulator deletes its resources.
 
@@ -83,6 +88,7 @@ The operation works, but its response is not the one of AWS. Without the changes
 | Cognito `UserPoolClient`                     | the authentication flows, when none is specified                                       |
 | RDS `DBCluster`                              | `BacktrackWindow: 0`, `GlobalWriteForwardingRequested: false`, `MonitoringInterval: 0` |
 | RDS `DBInstance`                             | `DBInstanceAutomatedBackupsReplications: []`                                           |
+| DocDB Elastic `Cluster`                      | the opposite: `authType` is missing                                                    |
 | RDS `OptionGroup`                            | more settings of the options                                                           |
 | SSM `MaintenanceWindowTask` without a target | `Targets: []`, `MaxConcurrency: "1"`, `MaxErrors: "1"`                                 |
 
@@ -111,6 +117,8 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | EKS node group                     | tags the launch template it creates                       | does not tag it                                               | recognises its name: `eks-` and a UUID                                 |
 | S3 bucket policy for the flow logs | keeps `AWSLogDeliveryWrite`                               | names it `AWSLogDeliveryWrite1`                               | not handled                                                            |
 | ECS `TaskSet`                      | gives the ARN of its service as `service/api`             | gives `service/cluster/api`                                   | reads the last part of the ARN                                         |
+| DocDB `DBSubnetGroup`              | has two subnets at least                                  | lists the group `default`, without subnets                    | a group may have no subnets                                            |
+| ElastiCache `User`                 | accepts `Passwords` next to `AuthenticationMode`          | wants them in it                                              | sends them in `AuthenticationMode`                                     |
 | CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it                                                    | not handled, `codecommit-simple` is excluded                           |
 
 ## Failures which are not clear yet
@@ -133,6 +141,10 @@ They are not differences between AWS and the emulator, and are fixed.
 - **EC2 `Route` to a VPN gateway:** `gc` created it before the gateway was attached to the VPC.
 - **Aps `RuleGroupsNamespace` and `AlertManagerDefinition`:** `gc` failed to read them.
 - **Accounts without an organization:** `gc` failed to list the resources of Audit Manager and GuardDuty.
+- **Kinesis `Stream`:** `gc` created it with a list of tags, instead of a map.
+- **ElastiCache `ReplicationGroup`:** a blank description was not sent, although it is required.
+- **GuardDuty `OrganizationConfiguration`:** both `AutoEnable` and `AutoEnableOrganizationMembers` were sent.
+- **EMR `Cluster`:** `gencode` did not write the instance groups, so the cluster could not be created again.
 - **`vpc-simple`:** its test asked for DNS hostnames without DNS support, which AWS does not allow either.
 - **`gencode`:** the keys of an existing `resources.js` changed places when the API returned them in another order.
 
