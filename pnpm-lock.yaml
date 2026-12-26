@@ -10707,9 +10707,6 @@ importers:
       '@aws-sdk/client-apigatewayv2':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-app-mesh':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-appconfig':
         specifier: 3.332.0
         version: 3.332.0
@@ -10755,9 +10752,6 @@ importers:
       '@aws-sdk/client-budgets':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-cloud9':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-cloudformation':
         specifier: 3.332.0
         version: 3.332.0
@@ -10794,9 +10788,6 @@ importers:
       '@aws-sdk/client-codedeploy':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-codeguru-reviewer':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-codepipeline':
         specifier: 3.332.0
         version: 3.332.0
@@ -10819,9 +10810,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-controltower':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-cost-and-usage-report-service':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-cost-explorer':
@@ -11040,9 +11028,6 @@ importers:
       '@aws-sdk/client-osis':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-pinpoint':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-pipes':
         specifier: 3.332.0
         version: 3.332.0
@@ -11164,12 +11149,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-synthetics':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-timestream-query':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-timestream-write':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-transfer':
