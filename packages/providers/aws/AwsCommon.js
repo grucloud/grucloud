@@ -48,6 +48,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCall } from "@grucloud/core/Retry.js";
+import { createRequestHandler } from "./requestHandler.js";
 import {
   configProviderDefault,
   compare,
@@ -533,6 +534,13 @@ const createEndpointOption = (config) =>
 
 export { createEndpointOption };
 
+// Kinesis uses HTTP/2, with its own handler
+const requestHandlerOptions = switchCase(
+  eq(get("name"), "Kinesis"),
+  () => ({}),
+  () => ({ requestHandler: createRequestHandler() })
+);
+
 const createEndpointProxy =
   (regionForce) =>
   (client) =>
@@ -553,7 +561,12 @@ const createEndpointProxy =
       tap(({ region }) => {
         assert(region);
       }),
-      (options) => new client({ ...options, ...configOverride }),
+      (options) =>
+        new client({
+          ...options,
+          ...requestHandlerOptions(client),
+          ...configOverride,
+        }),
       (endpoint) =>
         new Proxy({}, proxyHandler({ endpointName: client.name, endpoint }))
     )();

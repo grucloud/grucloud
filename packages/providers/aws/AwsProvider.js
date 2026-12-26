@@ -34,6 +34,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
 import { createEndpointOption, emulatorOptions } from "./AwsCommon.js";
+import { createRequestHandler } from "./requestHandler.js";
 import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
@@ -102,7 +103,8 @@ const fetchAccountId =
           //logger.debug(`fetchAccountId ${name}`);
         }),
         createEndpointOption(config),
-        (options) => new STS(options),
+        (options) =>
+          new STS({ ...options, requestHandler: createRequestHandler() }),
         callProp("getCallerIdentity", {}),
         get("Account"),
         tap((accountId) => {
@@ -128,6 +130,7 @@ const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
       new STSClient({
         region: "us-east-1",
         ...emulatorOptions(),
+        requestHandler: createRequestHandler(),
       }).send(command),
     get("Credentials"),
     all({

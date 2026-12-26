@@ -10117,6 +10117,9 @@ importers:
       '@aws-sdk/node-config-provider':
         specifier: 3.329.0
         version: 3.329.0
+      '@aws-sdk/node-http-handler':
+        specifier: 3.329.0
+        version: 3.329.0
       '@aws-sdk/s3-request-presigner':
         specifier: 3.332.0
         version: 3.332.0
