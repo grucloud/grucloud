@@ -98,15 +98,6 @@ export const createResources = () => [
               title: "Empty Schema",
               type: "object",
             },
-            Error: {
-              title: "Error Schema",
-              type: "object",
-              properties: {
-                message: {
-                  type: "string",
-                },
-              },
-            },
           },
         },
       },
@@ -199,7 +190,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "apigateway.amazonaws.com",

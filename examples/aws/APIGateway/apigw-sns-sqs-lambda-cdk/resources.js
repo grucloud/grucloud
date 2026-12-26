@@ -76,21 +76,7 @@ export const createResources = () => [
           },
         },
         components: {
-          schemas: {
-            Empty: {
-              title: "Empty Schema",
-              type: "object",
-            },
-            Error: {
-              title: "Error Schema",
-              type: "object",
-              properties: {
-                message: {
-                  type: "string",
-                },
-              },
-            },
-          },
+          schemas: {},
         },
       },
       deployment: {

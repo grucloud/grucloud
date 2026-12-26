@@ -6,7 +6,6 @@ export const createResources = () => [
     group: "ApiGatewayV2",
     properties: ({}) => ({
       CorsConfiguration: {
-        AllowCredentials: false,
         AllowHeaders: ["*"],
         AllowMethods: ["GET", "POST", "PUT", "DELETE"],
         AllowOrigins: ["*"],
@@ -21,7 +20,6 @@ export const createResources = () => [
     properties: ({}) => ({
       Description:
         "Automatic deployment triggered by changes to the Api configuration",
-      AutoDeployed: true,
     }),
     dependencies: ({}) => ({
       api: "HttpToSqs",

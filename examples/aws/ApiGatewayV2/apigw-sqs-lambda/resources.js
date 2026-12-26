@@ -6,7 +6,6 @@ export const createResources = () => [
     group: "ApiGatewayV2",
     properties: ({}) => ({
       CorsConfiguration: {
-        AllowCredentials: false,
         AllowMethods: ["*"],
         AllowOrigins: ["*"],
         MaxAge: 0,
@@ -23,7 +22,6 @@ export const createResources = () => [
     properties: ({}) => ({
       Description:
         "Automatic deployment triggered by changes to the Api configuration",
-      AutoDeployed: true,
     }),
     dependencies: ({}) => ({
       api: "Queue Based Leveling Example",

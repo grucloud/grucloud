@@ -14,7 +14,6 @@ export const createResources = () => [
     properties: ({}) => ({
       Description:
         "Automatic deployment triggered by changes to the Api configuration",
-      AutoDeployed: true,
     }),
     dependencies: ({}) => ({
       api: "serverlessland-pvt-endpoint",
