@@ -120,8 +120,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
                     get("Status"),
                     pipe(get("Code"), isIn(["rejected", "failed"]))
                   ),
-                  pipe(get("Status.Message"), Error, reject
-                  )
+                  pipe(get("Status.Message"), Error, reject)
                 )
               ),
               isExpectedResult: pipe(eq(get("Status.Code"), "active")),

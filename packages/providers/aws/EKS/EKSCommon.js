@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {and, eq, get, not, pipe, switchCase, tap, reject } from "riocuru";
+import { and, eq, get, not, pipe, switchCase, tap, reject } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "EKSCluster" });
@@ -35,17 +35,9 @@ export const waitForUpdate =
           get("update"),
           switchCase(
             eq(get("status"), "Failed"),
-            pipe(
-              () => `fail to update the cluster`,
-              Error,
-              reject
-            ),
+            pipe(() => `fail to update the cluster`, Error, reject),
             eq(get("status"), "Cancelled"),
-            pipe(
-              () => `cluster update cancelled`,
-              Error,
-              reject
-            ),
+            pipe(() => `cluster update cancelled`, Error, reject),
             eq(get("status"), "InProgress"),
             () => {
               logger.debug(`cluster InProgress`);

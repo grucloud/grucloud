@@ -88,10 +88,7 @@ const createStackFromFile = ({ infraFileName }) =>
     get("createStack"),
     unless(
       identity,
-      pipe(
-        () => ({ code: 400, message: `no createStack provided` }),
-        reject
-      )
+      pipe(() => ({ code: 400, message: `no createStack provided` }), reject)
     )
   )();
 

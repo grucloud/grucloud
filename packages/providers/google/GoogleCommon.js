@@ -156,11 +156,7 @@ const getDefaultAccessToken = pipe(
       }),
       runGCloudCommand,
       get("error"),
-      switchCase(
-        isEmpty,
-        () => getDefaultAccessToken(),
-        reject
-      )
+      switchCase(isEmpty, () => getDefaultAccessToken(), reject)
     ),
     pipe(
       get("token"),

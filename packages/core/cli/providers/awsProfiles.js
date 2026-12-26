@@ -56,8 +56,7 @@ const execAws = pipe(
     stderr: pipe(get("stderr"), text),
     code: pipe(waitForClose, first),
   }),
-  switchCase(eq(get("code"), 0), get("stdout"), reject
-  )
+  switchCase(eq(get("code"), 0), get("stdout"), reject)
 );
 
 const execAwsJson = ({ profile, command }) =>

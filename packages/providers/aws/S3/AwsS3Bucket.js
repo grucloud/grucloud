@@ -245,8 +245,7 @@ const s3BucketGetLifecycleConfiguration =
 const s3BucketGetLocationConstraint =
   ({ s3 }) =>
   ({}) =>
-    tryCatch(pipe(s3().getBucketLocation, get("LocationConstraint")), reject
-    );
+    tryCatch(pipe(s3().getBucketLocation, get("LocationConstraint")), reject);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLogging-property
 const s3BucketGetBucketLoggingStatus =

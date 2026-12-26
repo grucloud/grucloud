@@ -84,8 +84,7 @@ const createReadOnly = ({ endpoint }) =>
         (params) => endpoint().describeKey(params)
       ),
       // The service may create the key later
-      unless(pipe(get("name"), isIn(ignoreErrorCodes)), reject
-      )
+      unless(pipe(get("name"), isIn(ignoreErrorCodes)), reject)
     )
   );
 

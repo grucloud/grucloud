@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {all, assign, get, identity, map, pipe, reject } from "riocuru";
+import { all, assign, get, identity, map, pipe, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { EC2TransitGatewayRouteTableAssociation } from "../EC2TransitGatewayRouteTableAssociation.js";
 import { EC2TransitGatewayRouteTablePropagation } from "../EC2TransitGatewayRouteTablePropagation.js";

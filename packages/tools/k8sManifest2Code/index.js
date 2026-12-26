@@ -1,5 +1,14 @@
 #!/usr/bin/env node
-import {append, callProp, get, last, pipe, tap, tryCatch, reject } from "riocuru";
+import {
+  append,
+  callProp,
+  get,
+  last,
+  pipe,
+  tap,
+  tryCatch,
+  reject,
+} from "riocuru";
 import path from "node:path";
 import { run } from "@grucloud/commander";
 import { main } from "./k8s-manifest2code.js";

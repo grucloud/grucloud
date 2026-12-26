@@ -64,10 +64,7 @@ const rejectWith = pipe(Error, reject);
 const isNotFound = eq(get("response.status"), 404);
 
 const ignoreNotFound = (request) =>
-  tryCatch(
-    request,
-    switchCase(isNotFound, undefined, reject)
-  );
+  tryCatch(request, switchCase(isNotFound, undefined, reject));
 
 // In GiB: each of four emulators used about 400 MiB after 235 examples
 const toMachineMemory = (count) => Math.ceil(count / 2) + 2;

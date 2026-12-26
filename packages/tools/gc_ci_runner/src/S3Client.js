@@ -2,7 +2,7 @@ import assert from "assert";
 import { S3Client } from "@aws-sdk/client-s3";
 import Stream from "node:stream";
 import { Upload } from "@aws-sdk/lib-storage";
-import {defaultsDeep, pipe, tap, tryCatch, when, reject } from "riocuru";
+import { defaultsDeep, pipe, tap, tryCatch, when, reject } from "riocuru";
 
 export const createS3Client = (env) =>
   pipe(

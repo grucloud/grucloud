@@ -36,11 +36,7 @@ const checkFileExist = (fileName) =>
     }),
     unless(
       fileExists,
-      pipe(
-        () => `Cannot open file ${fileName}`,
-        Error,
-        reject
-      )
+      pipe(() => `Cannot open file ${fileName}`, Error, reject)
     )
   );
 
