@@ -17,6 +17,7 @@ import {
   find,
   get,
   identity,
+  noop,
   not,
   pipe,
   switchCase,
@@ -111,6 +112,7 @@ const HANDLERS = [
     (docker) => {
       docker.isRunning = true;
       docker.calls.push("start");
+      docker.onStart();
     },
   ],
   [
@@ -138,7 +140,7 @@ const listenOn = (address) =>
 // Docker on a unix socket. isBroken: nothing listens.
 const startDocker = ({ root, isBroken }) =>
   pipe(
-    { isBroken, state: { calls: [], isRunning: false } },
+    { isBroken, state: { calls: [], isRunning: false, onStart: noop } },
     assign({ server: pipe(get("state"), answerWith, createHttpServer) }),
     tap.if(
       not(get("isBroken")),
@@ -163,13 +165,13 @@ const toPort = ({ server }) => `${server.address().port}`;
 const writeCertificate = ({ root, home }) =>
   pipe(root, readFrom("ca.pem"), writeTo("ca.pem"), applyTo(home));
 
-const spawnApp = ({ root, port, args }) =>
+const executeApp = ({ root, port, args, command }) =>
   execute(
     process.execPath,
     [
       APP,
       ...["--input", `${root}/examples`],
-      ...["--command", PRINT_ENV],
+      ...["--command", command],
       ...["--logs", `${root}/logs`],
       ...["--emulator", port],
       ...args,
@@ -190,10 +192,25 @@ const spawnApp = ({ root, port, args }) =>
     }
   );
 
+const spawnApp = pipe(
+  assign({ running: (options) => ({ result: executeApp(options) }) }),
+  // Ctrl+C as soon as the container is started
+  tap.if(get("isInterrupted"), ({ docker: { state }, running: { result } }) => {
+    state.onStart = () => result.child.kill("SIGINT");
+  }),
+  get("running.result")
+);
+
 // Runs gc-test with an emulator which listens
-const runApp = ({ status = 200, args = [], isBroken = false }) =>
+const runApp = ({
+  status = 200,
+  args = [],
+  isBroken = false,
+  isInterrupted = false,
+  command = PRINT_ENV,
+}) =>
   pipe(
-    { status, args, isBroken },
+    { status, args, isBroken, isInterrupted, command },
     assign({ root: createRoot }),
     assign({ docker: startDocker }),
     assign({ server: startEmulator }),
@@ -282,6 +299,24 @@ describe("gc-test --emulator", () => {
       assertOutput(/no colima/),
       assertOutput(/colima does not start, see above/),
       assertDocker([])
+    ));
+
+  // The parent of the command is the runner
+  it("stops the emulator after a Ctrl+C during the examples", () =>
+    pipe(
+      { status: NOT_STARTED, command: "kill -INT $PPID" },
+      runApp,
+      assertOutput(/1 passed, 0 failed/),
+      assertDocker(["start", "stop"])
+    ));
+
+  it("removes the emulator after a Ctrl+C during its start", () =>
+    pipe(
+      { status: 503, isInterrupted: true },
+      runApp,
+      assertFailed,
+      assertOutput(/Interrupted/),
+      assertDocker(["start", "stop"])
     ));
 
   it("refuses the profiles", () =>

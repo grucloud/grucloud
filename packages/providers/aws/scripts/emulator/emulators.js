@@ -195,6 +195,7 @@ const isTooLong = pipe(get("attempt"), lte(MAX_ATTEMPTS));
 const waitHealthy = (state) =>
   pipe(
     state,
+    failWhenInterrupted,
     assign({ reason: ({ check, port }) => check(port) }),
     switchCase(
       not(get("reason")),
@@ -217,14 +218,65 @@ const forEachPort = (operation) => (state) =>
     forEach(operation)
   );
 
+const failWhenInterrupted = tap.if(
+  get("signal.aborted"),
+  pipe(() => "Interrupted", rejectWith)
+);
+
 // All of them or none: an emulator which is left would use its memory.
-const startContainers = tryCatch(
-  pipe(tap(forEachPort(startContainer)), tap(forEachPort(waitHealthy))),
+const startAll = tryCatch(
+  pipe(
+    tap(forEachPort(startContainer)),
+    tap(forEachPort(waitHealthy)),
+    failWhenInterrupted
+  ),
   (error, state) =>
     pipe(state, tap(forEachPort(ignoreNotFound(remove))), () =>
       Promise.reject(error)
     )
 );
+
+const SIGNALS = ["SIGINT", "SIGTERM"];
+
+const createInterruption = pipe(
+  () => new AbortController(),
+  (controller) => ({
+    signal: controller.signal,
+    abort: () => controller.abort(),
+  })
+);
+
+const listen = tap(({ abort }) =>
+  pipe(
+    SIGNALS,
+    forEach((name) => process.on(name, abort))
+  )
+);
+
+const stopListening = ({ abort }) =>
+  pipe(
+    SIGNALS,
+    forEach((name) => process.off(name, abort))
+  );
+
+// Ctrl+C removes the containers, instead of leaving them.
+const startContainers = (state) =>
+  pipe({}, createInterruption, listen, (interruption) =>
+    pipe(
+      state,
+      assign({ signal: () => interruption.signal }),
+      tryCatch(
+        pipe(
+          startAll,
+          tap(() => stopListening(interruption))
+        ),
+        pipe(
+          tap(() => stopListening(interruption)),
+          (error) => Promise.reject(error)
+        )
+      )
+    )
+  );
 
 const connect = ({ find, startMachine, ports }) =>
   pipe(

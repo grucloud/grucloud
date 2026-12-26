@@ -144,6 +144,8 @@ What `gc destroy` does not delete, such as the ACM certificates, stays in the ac
 2. The second one kills them, and destroys their resources.
 3. The third one stops at once: the resources which are left stay on AWS.
 
+The emulators that the runner started are stopped in all cases, also when Ctrl+C comes while they start.
+
 ## Tests
 
 `pnpm test` runs offline, with a fake `aws` command.
