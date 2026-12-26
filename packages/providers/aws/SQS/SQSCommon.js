@@ -63,7 +63,8 @@ export const createSNSAttribute = ({ attributeName }) => ({
   filterPayload: filterPayloadSNSAttribute({ attributeName }),
   method: "setQueueAttributes",
   pickCreated: ({ payload }) => pipe(() => payload),
-  isInstanceUp: () => true,
+  // SQS takes up to a minute to return a new attribute
+  isInstanceUp: get(`Attributes.${attributeName}`),
 });
 
 export const updateSNSAttribute = ({ attributeName }) => ({
