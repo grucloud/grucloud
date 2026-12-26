@@ -152,6 +152,8 @@ export const CodeArtifactRepository = () => ({
   destroy: {
     method: "deleteRepository",
     pickId,
+    // The downstream repository has just been deleted
+    shouldRetryOnExceptionMessages: ["being used as an upstream repository"],
   },
   getByName: getByNameCore,
   tagger: pipe(
