@@ -97,7 +97,7 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | API Gateway v2 `Deployment`        | describes the automatic deployments                       | gives them no description, and keeps several for an API       | uses the one of the stage, ignores the description of an automatic one |
 | RDS `DBSubnetGroup`                | finds the tags of the groups it lists                     | lists the group `default`, then does not find it for its tags | a group which is not found has no tags                                 |
 | SSM `ServiceSetting`               | the default of the log settings is `None`, or a log group | their default is `$None`                                      | relies on `Status: "Default"`                                          |
-| EKS node group                     | tags the launch template it creates                       | does not tag it                                               | not handled: `gencode` writes this template                            |
+| EKS node group                     | tags the launch template it creates                       | does not tag it                                               | recognises its name: `eks-` and a UUID                                 |
 | S3 bucket policy for the flow logs | keeps `AWSLogDeliveryWrite`                               | names it `AWSLogDeliveryWrite1`                               | not handled                                                            |
 
 ## Failures which are not clear yet
