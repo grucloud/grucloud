@@ -1,13 +1,18 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   eq,
   get,
   identity,
+  isEmpty,
   isIn,
+  map,
   not,
   pick,
   pipe,
+  set,
+  switchCase,
   tap,
   when,
 } from "riocuru";
@@ -46,6 +51,54 @@ const toClusterId = pipe(
   })
 );
 
+const toEbsBlockDeviceConfig = all({
+  VolumeSpecification: get("VolumeSpecification"),
+  VolumesPerInstance: 1,
+});
+
+const toEbsConfiguration = switchCase(
+  pipe(get("EbsBlockDevices"), isEmpty),
+  undefined,
+  all({
+    EbsBlockDeviceConfigs: pipe(
+      get("EbsBlockDevices"),
+      map(toEbsBlockDeviceConfig)
+    ),
+    EbsOptimized: get("EbsOptimized"),
+  })
+);
+
+// What listInstanceGroups returns => what runJobFlow wants
+const toInstanceGroupConfig = pipe(
+  all({
+    Name: get("Name"),
+    Market: get("Market"),
+    BidPrice: get("BidPrice"),
+    InstanceRole: get("InstanceGroupType"),
+    InstanceType: get("InstanceType"),
+    InstanceCount: get("RequestedInstanceCount"),
+    Configurations: get("Configurations"),
+    CustomAmiId: get("CustomAmiId"),
+    EbsConfiguration: toEbsConfiguration,
+  }),
+  omitIfEmpty(["Configurations"])
+);
+
+// describeCluster does not return them, and a cluster cannot be created without them.
+const assignInstanceGroups = ({ endpoint }) =>
+  when(
+    eq(get("InstanceCollectionType"), "INSTANCE_GROUP"),
+    set(
+      "Instances.InstanceGroups",
+      pipe(
+        pick(["ClusterId"]),
+        endpoint().listInstanceGroups,
+        get("InstanceGroups"),
+        map(toInstanceGroupConfig)
+      )
+    )
+  );
+
 const decorate = ({ endpoint }) =>
   pipe(
     toClusterId,
@@ -56,6 +109,7 @@ const decorate = ({ endpoint }) =>
         ...other,
       })
     ),
+    assignInstanceGroups({ endpoint }),
     ({ PlacementGroups, ...other }) => ({
       PlacementGroupConfigs: PlacementGroups,
       ...other,

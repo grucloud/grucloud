@@ -220,6 +220,8 @@ export const ElastiCacheReplicationGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createReplicationGroup-property
   create: {
     method: "createReplicationGroup",
+    // Required by AWS, but gencode does not write a blank description
+    filterPayload: defaultsDeep({ ReplicationGroupDescription: " " }),
     pickCreated: ({ payload }) => pipe(get("ReplicationGroup")),
     isInstanceUp: pipe(eq(get("Status"), "available")),
     postCreate: ({ endpoint, payload: { Tags } }) =>

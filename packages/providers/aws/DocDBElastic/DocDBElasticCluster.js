@@ -51,7 +51,7 @@ export const DocDBElasticCluster = () => ({
   type: "Cluster",
   package: "docdb-elastic",
   client: "DocDBElastic",
-  propertiesDefault: {},
+  propertiesDefault: { authType: "PLAIN_TEXT" },
   omitProperties: [
     "clusterArn",
     "status",

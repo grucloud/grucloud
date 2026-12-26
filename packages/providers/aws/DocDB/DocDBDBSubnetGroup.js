@@ -94,13 +94,8 @@ export const DocDBDBSubnetGroup = () => ({
       list: true,
       required: true,
       pathId: "SubnetIds",
-      dependencyIds: ({ lives, config }) =>
-        pipe(
-          get("SubnetIds"),
-          tap((SubnetIds) => {
-            assert(SubnetIds);
-          })
-        ),
+      // The default group of the AWS Emulator has no subnets
+      dependencyIds: () => get("SubnetIds"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBSubnetGroups-property

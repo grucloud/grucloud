@@ -24,7 +24,6 @@ import {
 import { loadConfig } from "@aws-sdk/node-config-provider";
 import path from "node:path";
 
-import { STS } from "@aws-sdk/client-sts";
 import {
   AssumeRoleWithWebIdentityCommand,
   STSClient,
@@ -33,7 +32,8 @@ import {
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
-import { createEndpointOption, emulatorOptions } from "./AwsCommon.js";
+import { emulatorOptions } from "./AwsCommon.js";
+import { fetchAccountId } from "./fetchAccountId.js";
 import { createRequestHandler } from "./requestHandler.js";
 import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
@@ -91,28 +91,6 @@ const getRegion = (config) =>
         })
       )()
   )();
-
-//TODO wrap for retry
-const fetchAccountId =
-  ({ name }) =>
-  (config) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          assert(config);
-          //logger.debug(`fetchAccountId ${name}`);
-        }),
-        createEndpointOption(config),
-        (options) =>
-          new STS({ ...options, requestHandler: createRequestHandler() }),
-        callProp("getCallerIdentity", {}),
-        get("Account"),
-        tap((accountId) => {
-          logger.debug(`fetchAccountId ${name}, accountId: ${accountId}`);
-        })
-      ),
-      (error) => Promise.reject(error)
-    )();
 
 const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
   pipe(
