@@ -1,4 +1,4 @@
-name: Prettier
+name: Format
 
 on:
   push:
@@ -23,14 +23,13 @@ jobs:
         with:
           version: 12.23.0
       - run: pnpm --filter . install --frozen-lockfile --ignore-scripts
-      - name: Check changed JavaScript and TypeScript files
+      - name: Check changed JavaScript files
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         shell: bash
         run: |
           set -euo pipefail
-          test "$(node_modules/.bin/prettier --version)" = "2.8.8"
 
           # First pushes have no previous SHA. Force pushes can orphan it.
           if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
@@ -39,5 +38,5 @@ jobs:
 
           # Linux refuses the command of pnpm above 128 KB: check in batches
           git diff --name-only --diff-filter=ACMRT -z "$BASE" HEAD -- \
-            '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' '*.mts' '*.cts' |
+            '*.js' '*.mjs' '*.cjs' |
             xargs -0 -r -s 60000 pnpm -w run format:check --

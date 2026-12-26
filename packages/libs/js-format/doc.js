@@ -26,7 +26,7 @@ export const isBroken = switchCase(
   false,
   Array.isArray,
   some(lazy(() => isBroken)),
-  get("isBroken", false)
+  get("isBroken", false),
 );
 
 // A space, or a line break when the group around it is broken
@@ -79,7 +79,7 @@ export const fill = (words) => ({ type: "fill", words });
 
 export const joinLines = pipe(
   flatMap((text) => [literalLine, text]),
-  callProp("slice", 1)
+  callProp("slice", 1),
 );
 
 export const hasLine = switchCase(
@@ -88,8 +88,8 @@ export const hasLine = switchCase(
   Array.isArray,
   some(lazy(() => hasLine)),
   or(eq(get("type"), "line"), ({ contents, choices = [] }) =>
-    hasLine(contents ?? choices)
-  )
+    hasLine(contents ?? choices),
+  ),
 );
 
 // The document on one line
@@ -106,6 +106,6 @@ export const toFlatText = switchCase(
   ({ contents }) => ` ${toFlatText(contents)}`,
   pipe(
     get("contents"),
-    lazy(() => toFlatText)
-  )
+    lazy(() => toFlatText),
+  ),
 );

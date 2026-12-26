@@ -1,34 +1,54 @@
 import assert from "node:assert";
 import {
+  all,
+  and,
   callProp,
   eq,
   first,
+  get,
+  gte,
+  identity,
+  includes,
   isString,
   last,
+  lte,
+  or,
   pipe,
   size,
+  switchCase,
   tap,
   unless,
 } from "riocuru";
 
-// The place in the text: { text, position }
+// The place in the text: { text, position, comments }
 // The regular expressions are sticky: they match at the position.
 
-export const createCursor = (text) => ({ text, position: 0 });
+export const createCursor = (text) => ({ text, position: 0, comments: [] });
+
+export const save = all({
+  position: get("position"),
+  comments: pipe(get("comments"), size),
+});
+
+export const restore = (mark) =>
+  tap((cursor) => {
+    cursor.position = mark.position;
+    cursor.comments.length = mark.comments;
+  });
 
 const linesBefore = pipe(
   ({ text, position }) => text.slice(0, position),
-  callProp("split", "\n")
+  callProp("split", "\n"),
 );
 
 const describePlace = pipe(
   linesBefore,
-  (lines) => `line ${size(lines)}, column ${size(last(lines)) + 1}`
+  (lines) => `line ${size(lines)}, column ${size(last(lines)) + 1}`,
 );
 
 export const fail = (message) => (cursor) =>
   assert.fail(
-    new SyntaxError(`JavaScript: ${message} at ${describePlace(cursor)}`)
+    new SyntaxError(`JavaScript: ${message} at ${describePlace(cursor)}`),
   );
 
 const moveTo = (position) =>
@@ -38,13 +58,11 @@ const moveTo = (position) =>
 
 export const isAt =
   (regex) =>
-  ({ text, position }) =>
-    pipe(regex, moveTo(position), callProp("test", text));
+  ({ text, position }) => pipe(regex, moveTo(position), callProp("test", text));
 
 const match =
   (regex) =>
-  ({ text, position }) =>
-    pipe(regex, moveTo(position), callProp("exec", text));
+  ({ text, position }) => pipe(regex, moveTo(position), callProp("exec", text));
 
 // Reads what matches, and goes after it. Returns null when nothing matches.
 export const take = (regex) => (cursor) =>
@@ -54,15 +72,98 @@ export const take = (regex) => (cursor) =>
     unless(eq(null), first),
     tap.if(isString, ({ length }) => {
       cursor.position += length;
-    })
+    }),
   );
 
-export const isAtEnd = isAt(/\s*$/y);
+const isCommentStart = isAt(/\/[/*]/y);
+const isLineBreakBefore = isAt(/[^\S\n]*\n/y);
+const isEmptyLineAfter = isAt(/[^\S\n]*\n[^\S\n]*\n/y);
 
-export const skipSpaces = take(/\s*/y);
+const isAtLineStart = ({ text, position }) =>
+  pipe(
+    position,
+    or(
+      eq(0),
+      pipe(
+        (start) => text.slice(text.lastIndexOf("\n", start - 1) + 1, start),
+        callProp("match", /^[^\S\n]*$/),
+        Boolean,
+      ),
+    ),
+  );
 
-// Like take, but it is an error when nothing matches.
+const readInlineComment = (cursor) =>
+  pipe(
+    cursor,
+    all({
+      start: get("position"),
+      isLineStart: isAtLineStart,
+      raw: pipe(
+        take(/\/\/[^\n]*|\/\*[^]*?\*\//y),
+        unless(
+          isString,
+          pipe(() => cursor, fail("expected the end of the comment")),
+        ),
+      ),
+      end: get("position"),
+      isBeforeEmptyLine: isEmptyLineAfter,
+    }),
+    ({ start, isLineStart, raw, end, isBeforeEmptyLine }) => ({
+      type: "Comment",
+      text: raw.trimEnd(),
+      isBlock: raw.startsWith("/*"),
+      isLineStart,
+      isBeforeEmptyLine,
+      start,
+      end,
+    }),
+    tap((comment) => {
+      cursor.comments.push(comment);
+    }),
+  );
+
+const hasLineBreak = and(isString, includes("\n"));
+
+function* triviaSteps(cursor) {
+  yield pipe(cursor, take(/\s+/y), hasLineBreak);
+  while (isCommentStart(cursor)) {
+    readInlineComment(cursor);
+    yield pipe(cursor, take(/\s+/y), hasLineBreak);
+  }
+}
+
+// Skips whitespace and records any comments encountered.
+export const skipSpaces = pipe(triviaSteps, Array.from, includes(true));
+
+export const hasNewlineNext = (cursor) =>
+  pipe(cursor, save, (mark) =>
+    pipe(
+      cursor,
+      or(skipSpaces, isLineBreakBefore),
+      tap(pipe(() => cursor, restore(mark))),
+    ),
+  );
+
+export const isAtEnd = (cursor) =>
+  pipe(cursor, save, (mark) =>
+    pipe(
+      cursor,
+      tap(skipSpaces),
+      ({ position, text }) => pipe(position, lte(size(text))),
+      tap(pipe(() => cursor, restore(mark))),
+    ),
+  );
+
+// Like take, but skips trivia first and fails when nothing matches.
 export const expect =
   ({ regex, name }) =>
   (cursor) =>
-    take(regex)(cursor) ?? fail(`expected ${name}`)(cursor);
+    pipe(
+      cursor,
+      tap(skipSpaces),
+      take(regex),
+      unless(
+        isString,
+        pipe(() => cursor, fail(`expected ${name}`)),
+      ),
+    );

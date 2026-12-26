@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@grucloud/commander": "^14.0.0",
+    "@grucloud/js-format": "^14.0.0",
     "@grucloud/yaml": "^14.0.0",
-    "prettier": "2.8.8",
     "riocuru": "0.12.1"
   },
   "keywords": [
