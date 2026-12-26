@@ -57,6 +57,7 @@ const filterLiveDbInstance = pipe(
       "BackupRetentionPeriod", // The requested DB Instance will be a member of a DB Cluster. Set backup retention period for the DB Cluster.
       "AllocatedStorage",
       "ScalingConfiguration",
+      "StorageType", // The storage is managed by the cluster
     ])
   )
 );
@@ -125,6 +126,9 @@ const decorate = ({ endpoint }) =>
 
 // The security groups and the credentials are the ones of the cluster.
 const isInCluster = get("DBClusterIdentifier");
+
+// The storage is managed by the cluster
+const omitClusterStorage = when(isInCluster, omit(["StorageType"]));
 
 // The rejected environment variables are not written in the env file either.
 const writeInEnvFile = () => () => false;
@@ -331,8 +335,7 @@ export const RDSDBInstance = ({ compare }) => ({
   create: {
     pickCreated: () => get("DBInstance"),
     method: "createDBInstance",
-    // The storage is managed by the cluster
-    filterPayload: when(isInCluster, omit(["StorageType"])),
+    filterPayload: omitClusterStorage,
     isInstanceUp,
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
     postCreate: ({ resolvedDependencies: { secret, dbCluster }, config }) =>
@@ -378,7 +381,8 @@ export const RDSDBInstance = ({ compare }) => ({
         defaultsDeep({ ApplyImmediately: true }),
         defaultsDeep(pickId(live)),
         // The specified DB instance is already in the target DB subnet group
-        omit(["DBSubnetGroupName"])
+        omit(["DBSubnetGroupName"]),
+        omitClusterStorage
       )(),
     isInstanceUp,
     shouldRetryOnExceptionCodes: ["InvalidDBInstanceState"],
