@@ -18,6 +18,7 @@ import {
   isObject,
   map,
   not,
+  omit,
   or,
   pipe,
   size,
@@ -37,6 +38,13 @@ import { deepSortKey } from "@grucloud/core/utils/deepSortKey.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
 import { createWaitLogger } from "./waitLogger.js";
+
+// AWS may still not find a resource that it just returned: some types are read again after a delay.
+// The AWS Emulator has a single server, there is nothing to wait for.
+const omitRepeatOnEmulator = when(
+  and(Boolean, () => process.env.AWS_ENDPOINT_URL),
+  omit(["repeatCount", "repeatDelay"])
+);
 
 const shouldRetryOnExceptionMessagesDefaults = [
   "Service Unavailable. Please try again later",
@@ -529,7 +537,7 @@ const clientCreate =
                     false
                   )
                 ),
-                config: configIsUp,
+                config: omitRepeatOnEmulator(configIsUp),
               }),
               retryCall
             )
