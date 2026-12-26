@@ -16,6 +16,7 @@ import {
   tap,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 import * as emulatorEnv from "./emulatorEnv.js";
 import { startEmulators, stopEmulators } from "./emulators.js";
@@ -75,7 +76,7 @@ export const renewEmulator = ({ started, memories }) =>
     )
   );
 
-const rejectWith = pipe(Error, (error) => Promise.reject(error));
+const rejectWith = pipe(Error, reject);
 
 const checkEmulators = pipe(
   map(all({ name: identity, reason: checkEmulator })),

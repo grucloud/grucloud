@@ -18,6 +18,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -83,8 +84,7 @@ const createReadOnly = ({ endpoint }) =>
         (params) => endpoint().describeKey(params)
       ),
       // The service may create the key later
-      unless(pipe(get("name"), isIn(ignoreErrorCodes)), (error) =>
-        Promise.reject(error)
+      unless(pipe(get("name"), isIn(ignoreErrorCodes)), reject
       )
     )
   );

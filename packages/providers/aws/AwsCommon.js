@@ -39,6 +39,7 @@ import {
   unless,
   values,
   when,
+  reject,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 import { diffJson } from "@grucloud/diff";
@@ -218,7 +219,7 @@ const isAwsError = (code) =>
 export { isAwsError };
 
 const throwIfNotAwsError = (code) =>
-  switchCase(isAwsError(code), undefined, (error) => Promise.reject(error));
+  switchCase(isAwsError(code), undefined, reject);
 
 export { throwIfNotAwsError };
 
@@ -1038,7 +1039,7 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
         }),
         get("message"),
         Error,
-        (err) => Promise.reject(err)
+        reject
       )
     )
   );

@@ -31,6 +31,7 @@ import {
   tryCatch,
   uniq,
   unless,
+  reject,
 } from "riocuru";
 import { findDocker } from "@grucloud/docker-client/findDocker.js";
 import { createTar } from "@grucloud/docker-client/tar.js";
@@ -58,14 +59,14 @@ const MAX_MEMORY = 2 * GIB;
 
 const MAX_ATTEMPTS = 60;
 
-const rejectWith = pipe(Error, (error) => Promise.reject(error));
+const rejectWith = pipe(Error, reject);
 
 const isNotFound = eq(get("response.status"), 404);
 
 const ignoreNotFound = (request) =>
   tryCatch(
     request,
-    switchCase(isNotFound, undefined, (error) => Promise.reject(error))
+    switchCase(isNotFound, undefined, reject)
   );
 
 // In GiB: each of four emulators used about 400 MiB after 235 examples
@@ -276,7 +277,7 @@ const startContainers = (state) =>
         ),
         pipe(
           tap(() => stopListening(interruption)),
-          (error) => Promise.reject(error)
+          reject
         )
       )
     )
@@ -345,7 +346,7 @@ const removeRunning = tryCatch(
       (error, { port }) => `The container ${toContainer(port)} is not running`,
       rejectWith
     ),
-    (error) => Promise.reject(error)
+    reject
   )
 );
 

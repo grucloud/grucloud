@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { pipe, tap, tryCatch } from "riocuru";
+import {pipe, tap, tryCatch, reject } from "riocuru";
 import { uploadDirToS3 } from "../../uploadDirToS3.js";
 import Path from "node:path";
 describe("UploadDirToS3", function () {
@@ -19,7 +19,7 @@ describe("UploadDirToS3", function () {
           tap((error) => {
             console.log(error);
           }),
-          (error) => Promise.reject(error)
+          reject
         )
       )
     )

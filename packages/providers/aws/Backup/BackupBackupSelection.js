@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import {defaultsDeep, get, identity, pick, pipe, tap, reject } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -77,7 +77,7 @@ export const BackupBackupSelection = ({}) => ({
       pipe(
         () => "No AWS API to update a BackupSelection",
         Error,
-        (err) => Promise.reject(err)
+        reject
       )(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",

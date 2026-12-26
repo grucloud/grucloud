@@ -9,6 +9,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
@@ -158,7 +159,7 @@ const getDefaultAccessToken = pipe(
       switchCase(
         isEmpty,
         () => getDefaultAccessToken(),
-        (error) => Promise.reject(error)
+        reject
       )
     ),
     pipe(

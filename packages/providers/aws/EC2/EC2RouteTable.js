@@ -16,6 +16,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -99,7 +100,7 @@ const routesDelete = ({ endpoint }) =>
             )()
         )
       ),
-      tap.if(some(get("error")), (result) => Promise.reject(result))
+      tap.if(some(get("error")), reject)
     )()
   );
 

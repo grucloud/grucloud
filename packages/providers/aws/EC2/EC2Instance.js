@@ -31,6 +31,7 @@ import {
   tap,
   unless,
   when,
+  reject,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -792,7 +793,7 @@ export const EC2Instance = () => ({
           () => () =>
             `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`,
           Error,
-          (err) => Promise.reject(err)
+          reject
         ),
         tap(() => {
           logger.info(`ec2 updated ${name}`);

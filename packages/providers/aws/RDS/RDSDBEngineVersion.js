@@ -14,6 +14,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -130,7 +131,7 @@ export const RDSDBEngineVersion = () => ({
             getParam: "DBEngineVersions",
             decorate,
           }),
-          switchCase(isUnrecognizedEngine, [], (error) => Promise.reject(error))
+          switchCase(isUnrecognizedEngine, [], reject)
         )
       )
     ),

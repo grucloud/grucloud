@@ -20,6 +20,7 @@ import {
   unionWith,
   values,
   when,
+  reject,
 } from "riocuru";
 const list = {
   data: {
@@ -198,7 +199,7 @@ describe("Playground", function () {
             console.log("throw 422");
           }),
           () => ({ code: 422 }),
-          (error) => Promise.reject(error)
+          reject
         ),
         undefined
       ),

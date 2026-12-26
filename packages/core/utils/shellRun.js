@@ -1,7 +1,7 @@
 import { exec, execFile, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { promisify } from "node:util";
-import { eq, first, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import {eq, first, get, pipe, switchCase, tap, tryCatch, reject } from "riocuru";
 import createLogger from "../logger.js";
 
 const logger = createLogger({ prefix: "Common" });
@@ -43,7 +43,7 @@ export const shellRun = (command) =>
       pipe(
         (result) =>
           Object.assign(new Error(`command '${command}' failed`), result),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );
@@ -59,7 +59,7 @@ export const runLive = (cwd) => (command) =>
       undefined,
       pipe(
         ([code, signal]) => new Error(`${command} failed (${code ?? signal})`),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   )();

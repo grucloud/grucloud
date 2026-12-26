@@ -18,6 +18,7 @@ import {
   tap,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 
 // The files of an imported certificate, relative to the directory of the project:
@@ -52,7 +53,7 @@ const createParent = (file) => mkdir(path.dirname(file), { recursive: true });
 // Keeps the file which is already there: it goes with the private key.
 const writeNewFile = tryCatch(
   ({ file, content }) => writeFile(file, content, { flag: "wx" }),
-  unless(eq(get("code"), "EEXIST"), (error) => Promise.reject(error))
+  unless(eq(get("code"), "EEXIST"), reject)
 );
 
 const saveFile = pipe(tap(pipe(get("file"), createParent)), writeNewFile);

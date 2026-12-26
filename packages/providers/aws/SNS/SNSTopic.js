@@ -14,6 +14,7 @@ import {
   size,
   tap,
   when,
+  reject,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import {
@@ -216,7 +217,7 @@ export const SNSTopic = ({ compare }) => ({
           pipe(
             () => "TODO update topic",
             Error,
-            (err) => Promise.reject(err)
+            reject
           )
         )
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#setTopicAttributes-property

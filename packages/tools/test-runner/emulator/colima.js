@@ -15,6 +15,7 @@ import {
   switchCase,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 
 // The virtual machine of Docker on macOS: https://github.com/abiosoft/colima
@@ -23,7 +24,7 @@ const GIB = 1024 ** 3;
 
 const execute = promisify(execFile);
 
-const rejectWith = pipe(Error, (error) => Promise.reject(error));
+const rejectWith = pipe(Error, reject);
 
 const listMachines = () => execute("colima", ["list", "--json"]);
 
@@ -72,7 +73,7 @@ export const startColima = ({ memory }) =>
             "Docker is not running, and colima is not installed. On macOS: brew install colima docker",
           rejectWith
         ),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

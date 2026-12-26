@@ -20,6 +20,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 
 import { retryCall, retryCallOnError } from "@grucloud/core/Retry.js";
@@ -106,7 +107,7 @@ const rejectHttpLog =
       }),
       () => httpErrorToJSON(error),
       wrapError,
-      (err) => Promise.reject(err)
+      reject
     )();
 
 export default ({

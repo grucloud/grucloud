@@ -23,6 +23,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { tos } from "../tos.js";
@@ -260,7 +261,7 @@ const runAsyncCommand = ({ ws, text, command }) =>
             logger.info(`runAsyncCommand: error for command: ${text}`);
             logger.debug(error);
           }),
-          (error) => Promise.reject(error)
+          reject
         )
       )()
   )();

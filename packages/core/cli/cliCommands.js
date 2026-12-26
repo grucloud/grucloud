@@ -40,6 +40,7 @@ import {
   when,
   lte,
   lt,
+  reject,
 } from "riocuru";
 import { envLoader } from "./EnvLoader.js";
 import createLogger from "../logger.js";
@@ -74,10 +75,10 @@ const DisplayAndThrow =
         code: 422,
         error: { message: error.message, displayed: true, ...error },
       }),
-      (err) => Promise.reject(err)
+      reject
     )();
 
-const throwIfError = tap.if(get("error"), (result) => Promise.reject(result));
+const throwIfError = tap.if(get("error"), reject);
 
 const formatResource = ({ providerName, type, name, id }) =>
   pipe(
@@ -599,7 +600,7 @@ const planRunScript = ({
           ),
           pipe(
             () => ({ code: 422, message: "no command found" }),
-            (error) => Promise.reject(error)
+            reject
           )
         )(),
       saveToJson({
@@ -1519,14 +1520,14 @@ const OutputDoOk = ({
             () => ({
               message: `Cannot find resource: '${commandOptions.type}::${commandOptions.name}'`,
             }),
-            (error) => Promise.reject(error)
+            reject
           ),
           gt(size, 1),
           pipe(
             () => ({
               message: `resource: '${commandOptions.name}' found in multiple providers, use the --provider option`,
             }),
-            (error) => Promise.reject(error)
+            reject
           ),
           first
         ),
@@ -1587,7 +1588,7 @@ const DoCommand = ({
       results: identity,
       command: () => command,
     }),
-    when(get("error"), (result) => Promise.reject(result))
+    when(get("error"), reject)
   );
 
 const information = ({

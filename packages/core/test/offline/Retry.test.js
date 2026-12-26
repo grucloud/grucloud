@@ -11,6 +11,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import { retryCall } from "../../Retry.js";
 const retryDelay = 50;
@@ -26,7 +27,7 @@ const createMock = ({ seq }) =>
         }),
         switchCase(
           get("throwError"),
-          pipe(get("throwError"), (error) => Promise.reject(error)),
+          pipe(get("throwError"), reject),
           pipe(get("return"), (value) => Promise.resolve(value))
         )
       )

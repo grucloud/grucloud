@@ -1,7 +1,7 @@
 import http from "node:http";
 import https from "node:https";
 import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
-import { eq, first, get, noop, pipe, tap, tryCatch, when } from "riocuru";
+import {eq, first, get, noop, pipe, tap, tryCatch, when, reject } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 
 const logger = Logger({ prefix: "AwsRequest" });
@@ -41,7 +41,7 @@ export const createRequestHandler = (options) =>
       handle: (...args) =>
         tryCatch(
           () => handler.handle(...args),
-          pipe(logTimeout(first(args)), (error) => Promise.reject(error))
+          pipe(logTimeout(first(args)), reject)
         )(),
     })
   );

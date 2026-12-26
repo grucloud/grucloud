@@ -16,6 +16,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -91,7 +92,7 @@ const createApiKeys =
             defaultsDeep({ apiId }),
             endpoint().createApiKey
           ),
-          (error) => Promise.reject(error)
+          reject
         )
       )
     )();
@@ -157,7 +158,7 @@ const writeGraphqlSchema =
             tap((error) => {
               console.error("Error writing graphql schema", error);
             }),
-            (error) => Promise.reject(error)
+            reject
           )
         )()
     )();
@@ -393,7 +394,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
                     error
                   );
                 }),
-                (error) => Promise.reject(error)
+                reject
               )
             )()
         ),

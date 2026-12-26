@@ -21,6 +21,7 @@ import {
   tap,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 import util from "node:util";
 import createLogger from "./logger.js";
@@ -149,8 +150,7 @@ const isPlanEmpty =
         retryCall,
         () => true
       ),
-      switchCase(eq(get("type"), "retryCall"), false, (error) =>
-        Promise.reject(error)
+      switchCase(eq(get("type"), "retryCall"), false, reject
       )
     )();
 
@@ -194,8 +194,7 @@ const reportPlans = ({ plansEmpty, generated }) =>
           console.warn(message);
         }
       ),
-      pipe(append(". The generated code has not changed."), Error, (error) =>
-        Promise.reject(error)
+      pipe(append(". The generated code has not changed."), Error, reject
       )
     )
   )();
@@ -246,7 +245,6 @@ export const testEnd2End = (options) =>
         logger.debug(` ${title}: done`);
       })
     ),
-    pipe(tap(logError(options)), get("stack"), Error, (error) =>
-      Promise.reject(error)
+    pipe(tap(logError(options)), get("stack"), Error, reject
     )
   )();

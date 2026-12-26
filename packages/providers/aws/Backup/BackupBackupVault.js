@@ -11,6 +11,7 @@ import {
   pipe,
   tap,
   when,
+  reject,
 } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -85,7 +86,7 @@ export const BackupBackupVault = ({ spec, config }) => ({
       pipe(
         () => "No AWS API to update a BackupVault",
         Error,
-        (err) => Promise.reject(err)
+        reject
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVault-property
   destroy: {

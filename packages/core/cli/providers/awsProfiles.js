@@ -27,6 +27,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { execCommand } from "./createProjectCommon.js";
@@ -55,8 +56,7 @@ const execAws = pipe(
     stderr: pipe(get("stderr"), text),
     code: pipe(waitForClose, first),
   }),
-  switchCase(eq(get("code"), 0), get("stdout"), (result) =>
-    Promise.reject(result)
+  switchCase(eq(get("code"), 0), get("stdout"), reject
   )
 );
 

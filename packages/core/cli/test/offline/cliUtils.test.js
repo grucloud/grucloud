@@ -14,6 +14,7 @@ import {
   tap,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 import { runAsyncCommand } from "../../cliUtils.js";
 const contextOf = assign({
@@ -46,7 +47,7 @@ describe("cliUtils", function () {
     pipe(
       {
         text: "throwing",
-        command: () => pipe("Boom", Error, (error) => Promise.reject(error)),
+        command: () => pipe("Boom", Error, reject),
       },
       tryCatch(
         pipe(

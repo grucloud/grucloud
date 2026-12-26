@@ -17,6 +17,7 @@ import {
   tap,
   tryCatch,
   all,
+  reject,
 } from "riocuru";
 import {
   logError,
@@ -198,7 +199,7 @@ const destroy =
             )()
           ),
           httpErrorToJSON,
-          (error) => Promise.reject(error)
+          reject
         )
       )
     )();

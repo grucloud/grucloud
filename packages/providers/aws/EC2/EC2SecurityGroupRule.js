@@ -27,6 +27,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import util from "node:util";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -472,7 +473,7 @@ const destroy =
                 logger.error(`destroy sg rule error ${tos({ error, params })}`);
               }),
               () => Error(error.message),
-              (err) => Promise.reject(err)
+              reject
             )
           )
         )()

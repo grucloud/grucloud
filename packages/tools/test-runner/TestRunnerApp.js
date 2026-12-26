@@ -27,6 +27,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import { run } from "@grucloud/commander";
 import {
@@ -64,7 +65,7 @@ const MINUTE = 60e3;
 // The accounts for the tests: the resources which are in the way are destroyed.
 const TEST_PROFILES = "e2e-";
 
-const rejectWith = pipe(Error, (error) => Promise.reject(error));
+const rejectWith = pipe(Error, reject);
 
 const failWhen = ({ condition, message }) =>
   when(condition, pipe(message, rejectWith));

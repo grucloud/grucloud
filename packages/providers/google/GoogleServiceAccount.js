@@ -13,6 +13,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
@@ -130,8 +131,7 @@ export const serviceAccountDelete = ({
             }),
             tryCatch(
               (account) => httpClient.delete(`/${account.uniqueId}`),
-              switchCase(eq(get("response.status"), 404), undefined, (error) =>
-                Promise.reject(error)
+              switchCase(eq(get("response.status"), 404), undefined, reject
               )
             ),
             () => {

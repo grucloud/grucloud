@@ -11,6 +11,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -59,7 +60,7 @@ const decorate = ({ endpoint }) =>
         switchCase(
           isNotFound,
           () => [],
-          (error) => Promise.reject(error)
+          reject
         )
       ),
     })

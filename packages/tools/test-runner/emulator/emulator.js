@@ -13,6 +13,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import { toEmulatorEnv, toUrl } from "./emulatorEnv.js";
 import { startEmulators, stopEmulators, updateEmulator } from "./emulators.js";
@@ -67,7 +68,7 @@ const COMMANDS = { start, stop, env, update: updateEmulator };
 
 const isPort = callProp("match", /^[1-9]\d*$/);
 
-const fail = pipe(Error, (error) => Promise.reject(error));
+const fail = pipe(Error, reject);
 
 const withDefault = when(isEmpty, () => [DEFAULT_PORT]);
 

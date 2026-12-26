@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { identity, pipe } from "riocuru";
+import {identity, pipe, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { GlueDevEndpoint } from "../GlueDevEndpoint.js";
 
@@ -12,7 +12,7 @@ const listDevEndpoints = (name) =>
     () => () => ({
       listDevEndpoints: pipe(
         () => Object.assign(new Error("UnknownError"), { name }),
-        (error) => Promise.reject(error)
+        reject
       ),
     }),
     AwsClient({

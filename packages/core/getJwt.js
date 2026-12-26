@@ -9,6 +9,7 @@ import {
   switchCase,
   tap,
   when,
+  reject,
 } from "riocuru";
 import { decodeJwt } from "@grucloud/jose";
 import { httpRequest } from "./HttpClient.js";
@@ -83,7 +84,7 @@ export const getWebIdentityToken = ({ audience }) =>
         () =>
           "GRUCLOUD_OAUTH_TOKEN or (GRUCLOUD_OAUTH_SERVER, GRUCLOUD_OAUTH_CLIENT_SECRET, GRUCLOUD_OAUTH_SUBJECT) missing",
         Error,
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

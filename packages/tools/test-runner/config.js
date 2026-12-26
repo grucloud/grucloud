@@ -19,6 +19,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
 import { exists } from "./exists.js";
@@ -64,7 +65,7 @@ const readConfigWith = (read) => pipe(findConfigFile, when(Boolean, read));
 // The profiles of the config file, or undefined
 export const readConfigProfiles = readConfigWith(readProfilesFile);
 
-const failWith = pipe(Error, (error) => Promise.reject(error));
+const failWith = pipe(Error, reject);
 
 const isNames = and(Array.isArray, every(isString));
 

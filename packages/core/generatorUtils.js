@@ -50,6 +50,7 @@ import {
   values,
   when,
   applyTo,
+  reject,
 } from "riocuru";
 import { addTaggedProject, omitOtherProjects } from "./otherProjects.js";
 import { diffHunks } from "@grucloud/diff";
@@ -775,7 +776,7 @@ const formatContent = ({ content }) =>
           console.error(error);
           console.error(content);
         }),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );
@@ -1620,7 +1621,7 @@ export const generatorMain = ({
       tap.if(get("stack"), ({ stack }) => {
         console.log(stack);
       }),
-      (error) => Promise.reject(error)
+      reject
     )
   )();
 

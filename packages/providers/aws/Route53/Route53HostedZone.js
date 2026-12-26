@@ -27,6 +27,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 
 import { AwsClient } from "../AwsClient.js";
@@ -342,7 +343,7 @@ const hostedZoneCreate =
                           }),
                           () => `Cannot updateDomainNameservers: ${Message}`,
                           Error,
-                          (err) => Promise.reject(err)
+                          reject
                         )
                       )
                     )()
@@ -361,7 +362,7 @@ const hostedZoneCreate =
               tap((error) => {
                 logger.error(`updateDomainNameservers ${tos({ error })}`);
               }),
-              (error) => Promise.reject(error)
+              reject
             )
           )
         )

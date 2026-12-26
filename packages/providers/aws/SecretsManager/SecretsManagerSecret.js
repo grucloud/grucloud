@@ -16,6 +16,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { minPasswordLength } from "@grucloud/core/utils/generatePassword.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -244,7 +245,7 @@ export const SecretsManagerSecret = ({ compare }) => ({
             () => ({ SecretId: payload.Name, Tags: payload.Tags }),
             endpoint().tagResource
           ),
-          (error) => Promise.reject(error)
+          reject
         )
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#putSecretValue-property

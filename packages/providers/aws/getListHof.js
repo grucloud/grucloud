@@ -12,6 +12,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 import { assignTagsSort } from "./AwsCommon.js";
@@ -53,7 +54,7 @@ export const getListHof = ({ getList, spec }) =>
         tap((error) => {
           logger.error(`getList #${spec.groupType}, ${error}`);
         }),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

@@ -10,6 +10,7 @@ import {
   pluck,
   tap,
   tryCatch,
+  reject,
 } from "riocuru";
 import { testEnd2End } from "../../qa.js";
 
@@ -80,7 +81,7 @@ const generated = (doSave) => () => [{ resources: { doSave }, env: [] }];
 const failWith = (message) =>
   pipe(
     () => Error(message),
-    (error) => Promise.reject(error)
+    reject
   );
 
 const deployed = ["info", "planDestroy", "planApply", "list", "planQuery"];

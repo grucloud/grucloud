@@ -35,6 +35,7 @@ import {
   unless,
   values,
   when,
+  reject,
 } from "riocuru";
 import { EOL } from "os";
 import createLogger from "./logger.js";
@@ -268,7 +269,7 @@ const makeValidate = ({ getTargetResources }) =>
         tap((errors) => {
           logger.error(`validate errors ${tos(errors)}`);
         }),
-        (errors) => Promise.reject(errors)
+        reject
       )
     )
   );
@@ -371,7 +372,7 @@ const makeStartBase =
             nextState: "ERROR",
           });
         }),
-        (error) => Promise.reject(error)
+        reject
       )
     )();
 

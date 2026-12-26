@@ -13,6 +13,7 @@ import {
   prepend,
   tap,
   when,
+  reject,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
@@ -119,8 +120,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
                     get("Status"),
                     pipe(get("Code"), isIn(["rejected", "failed"]))
                   ),
-                  pipe(get("Status.Message"), Error, (err) =>
-                    Promise.reject(err)
+                  pipe(get("Status.Message"), Error, reject
                   )
                 )
               ),

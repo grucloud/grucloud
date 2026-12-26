@@ -20,6 +20,7 @@ import {
   tap,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -102,7 +103,7 @@ const s3ObjectGetBucket = ({ name, dependencies }) =>
           code: 422,
           message: `s3 object '${name}' is missing the bucket dependency'`,
         }),
-        (err) => Promise.reject(err)
+        reject
       )
     )
   )();

@@ -1,4 +1,4 @@
-import { objOf, pipe, tap, tryCatch, unless } from "riocuru";
+import {objOf, pipe, tap, tryCatch, unless, reject } from "riocuru";
 import assert from "assert";
 import npath from "path";
 import { access } from "fs/promises";
@@ -24,7 +24,7 @@ const checkFileExist = (fileName) =>
       fileExists,
       pipe(
         () => ({ code: 400, message: `Cannot open file ${fileName}` }),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

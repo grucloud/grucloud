@@ -9,6 +9,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { captureCommand } from "../../utils/shellRun.js";
 import { prompt } from "@grucloud/prompts";
@@ -55,7 +56,7 @@ const execCommand =
               });
             }),
             all({ displayed: true, message: identity }),
-            (error) => Promise.reject(error)
+            reject
           )
         )
       )()

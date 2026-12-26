@@ -8,6 +8,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { AwsProvider } from "@grucloud/provider-aws";
 import {
@@ -39,7 +40,7 @@ const nukeProfile = ({ programOptions }) =>
     }),
     when(
       get("sts.error"),
-      pipe(get("sts.error"), Error, (err) => Promise.reject(err))
+      pipe(get("sts.error"), Error, reject)
     ),
     assign({
       account: pipe(get("options"), getContactInformation),

@@ -15,6 +15,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import assert from "assert";
 import npath from "path";
@@ -38,7 +39,7 @@ const checkFileExist = (fileName) =>
       pipe(
         () => `Cannot open file ${fileName}`,
         Error,
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

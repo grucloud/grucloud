@@ -18,6 +18,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 const require = createRequire(import.meta.url);
 const buildCreateResources = ({ createResources, createResourcesUpdate }) =>
@@ -31,7 +32,7 @@ const buildCreateResources = ({ createResources, createResourcesUpdate }) =>
       pipe(
         () => "createResources should be a function or an array of function",
         Error,
-        (error) => Promise.reject(error)
+        reject
       )
     ),
     when(() => createResourcesUpdate, append(createResourcesUpdate))
@@ -89,7 +90,7 @@ const createStackFromFile = ({ infraFileName }) =>
       identity,
       pipe(
         () => ({ code: 400, message: `no createStack provided` }),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   )();
@@ -117,7 +118,7 @@ const checkFileExist = ({ fileName }) =>
           console.log(message);
         }),
         (message) => ({ code: 422, message }),
-        (error) => Promise.reject(error)
+        reject
       )
     )
   );

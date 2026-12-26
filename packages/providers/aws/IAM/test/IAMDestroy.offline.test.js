@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { setTimeout } from "node:timers/promises";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import {defaultsDeep, get, map, pipe, tap, reject } from "riocuru";
 import { iamRolePreDestroy } from "../IAMRole.js";
 import { IAMUser } from "../IAMUser.js";
 
@@ -76,7 +76,7 @@ const role = { preDestroy: iamRolePreDestroy, live: { RoleName: "my-role" } };
 
 // Rejects as the AWS SDK does
 const failWith = (name) => () =>
-  pipe({ name, message: name }, (error) => Promise.reject(error));
+  pipe({ name, message: name }, reject);
 
 describe("IAM destroy", () => {
   it("waits for the keys, policies and groups of a user", () =>

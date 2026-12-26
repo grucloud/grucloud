@@ -32,6 +32,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
@@ -406,7 +407,7 @@ const planItemRows = switchCase(
     (resource) =>
       `not a valid action in resource ${JSON.stringify(resource, null, 4)}`,
     Error,
-    (error) => Promise.reject(error)
+    reject
   )
 );
 

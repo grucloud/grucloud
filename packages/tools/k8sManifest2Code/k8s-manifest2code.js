@@ -14,6 +14,7 @@ import {
   tap,
   tryCatch,
   values,
+  reject,
 } from "riocuru";
 import { loadAll } from "@grucloud/yaml";
 import prettier from "prettier";
@@ -126,14 +127,14 @@ export const main = (options) =>
             pipe(
               () => `'${options.input}' is not a file or directory`,
               Error,
-              (err) => Promise.reject(err)
+              reject
             )
           )
         ),
         switchCase(
           () => isValidUrl(options.input),
           pipe(() => fetch(options.input), callProp("text")),
-          (error) => Promise.reject(error)
+          reject
         )
       ),
 

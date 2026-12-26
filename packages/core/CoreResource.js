@@ -426,7 +426,7 @@ const makeResolveDependencies =
             errorClass: "Dependency",
             results: identity,
           }),
-          (err) => Promise.reject(err)
+          reject
         )
       )
     )();
@@ -843,7 +843,7 @@ const makeUpdate =
                 tap(() => {
                   logger.error(`error updating: ${toString()}`);
                 }),
-                (error) => Promise.reject(error)
+                reject
               )
             ),
             isExpectedResult: () => true,
@@ -994,7 +994,7 @@ const makeWaitForResourceUp =
                 `error waitForResourceUp: ${toString()}, error: ${tos(error)}`
               );
             }),
-            (error) => Promise.reject(error)
+            reject
           )
         ),
         isExpectedResult: not(isEmpty),

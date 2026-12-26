@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { applyTo, get, pipe, tryCatch } from "riocuru";
+import {applyTo, get, pipe, tryCatch, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { EC2VpnGatewayRoutePropagation } from "../EC2VpnGatewayRoutePropagation.js";
 
@@ -15,7 +15,7 @@ const LIVE = { GatewayId: "vgw-1", RouteTableId: "rtb-1" };
 
 const rejectWith = pipe(
   ({ name }) => Object.assign(new Error(name), { name }),
-  (error) => Promise.reject(error)
+  reject
 );
 
 const destroyWith = (error) =>

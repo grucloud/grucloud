@@ -32,6 +32,7 @@ import {
   unless,
   values,
   when,
+  reject,
 } from "riocuru";
 import { compareAws, findFirstName } from "../AwsCommon.js";
 
@@ -76,7 +77,7 @@ const getHostedZone = ({
           code: 422,
           message: `resource record '${name}' is missing the hostedZone dependency'`,
         }),
-        (err) => Promise.reject(err)
+        reject
       ),
       callProp("getLive", { lives, resolvedDependencies })
     )

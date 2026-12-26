@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { callProp, get, identity, pipe, pluck, tryCatch } from "riocuru";
+import {callProp, get, identity, pipe, pluck, tryCatch, reject } from "riocuru";
 import { checkSuccess } from "./commands.js";
 import { MockProvider } from "../MockProvider.js";
 import { MockCloud } from "../MockCloud.js";
@@ -51,7 +51,7 @@ describe("MockProvider errors", function () {
                 properties: pipe(
                   () => "no size for volume1",
                   Error,
-                  (error) => Promise.reject(error)
+                  reject
                 ),
               },
               {

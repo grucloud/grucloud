@@ -12,6 +12,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 
 import { convertError } from "@grucloud/core/Common.js";
@@ -170,7 +171,7 @@ export const init = ({
             console.error(YAML.stringify(error));
           })
         ),
-        (error) => Promise.reject(error)
+        reject
       )
     ),
     () => {

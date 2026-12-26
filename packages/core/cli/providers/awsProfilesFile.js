@@ -10,11 +10,12 @@ import {
   prepend,
   tryCatch,
   unless,
+  reject,
 } from "riocuru";
 
 const readText = (file) => readFile(file, "utf-8");
 
-const failWith = pipe(Error, (error) => Promise.reject(error));
+const failWith = pipe(Error, reject);
 
 const isValid = and(Array.isArray, not(isEmpty), every(isString));
 

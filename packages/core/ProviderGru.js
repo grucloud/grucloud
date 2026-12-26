@@ -30,6 +30,7 @@ import {
   unless,
   values,
   when,
+  reject,
 } from "riocuru";
 import { Lister } from "./Lister.js";
 import createLogger from "./logger.js";
@@ -1042,7 +1043,7 @@ const makeGenerateCode =
                 tap((error) => {
                   logger.error("generateCode", error);
                 }),
-                (error) => Promise.reject(error)
+                reject
               )
             )
           )

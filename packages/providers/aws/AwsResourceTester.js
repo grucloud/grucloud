@@ -13,6 +13,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 
 import { AwsProvider } from "./AwsProvider.js";
@@ -151,7 +152,7 @@ export const awsResourceTest = ({
                 pipe(() => ({ provider, client, livesNotFound }), testGetById)
               )
             ),
-            unless(isIgnoredTestError, (error) => Promise.reject(error))
+            unless(isIgnoredTestError, reject)
           )()
       )()
   )();

@@ -23,6 +23,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
@@ -113,7 +114,7 @@ const downloadAsset = ({ url, assetPath }) =>
               pipe(
                 () => error.message,
                 Error,
-                (err) => Promise.reject(err)
+                reject
               )()
           )()
       )
@@ -329,6 +330,6 @@ export const generateCode = ({
       tap((error) => {
         console.error(error);
       }),
-      (error) => Promise.reject(error)
+      reject
     )
   )();

@@ -17,6 +17,7 @@ import {
   size,
   switchCase,
   tap,
+  reject,
 } from "riocuru";
 import {
   displayTable,
@@ -30,7 +31,7 @@ import {
 } from "@grucloud/provider-aws/awsProfiles.js";
 import { nukeTargets, toTargets } from "./nukeTargets.js";
 
-const failWith = pipe(Error, (error) => Promise.reject(error));
+const failWith = pipe(Error, reject);
 
 // The regions of the command line, or the one of the profile
 const findRegions = ({ regions }) =>

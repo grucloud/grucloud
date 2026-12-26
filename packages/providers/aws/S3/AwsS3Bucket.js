@@ -27,6 +27,7 @@ import {
   unionWith,
   unless,
   when,
+  reject,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -158,7 +159,7 @@ const s3BucketGetAccelerateConfiguration =
   ({}) =>
     tryCatch(
       pipe(s3().getBucketAccelerateConfiguration, when(isEmpty, undefined)),
-      (error) => Promise.reject(error)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketAcl-property
@@ -194,7 +195,7 @@ const s3BucketGetACL =
           undefined
         )
       ),
-      (error) => Promise.reject(error)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketCors-property
@@ -244,8 +245,7 @@ const s3BucketGetLifecycleConfiguration =
 const s3BucketGetLocationConstraint =
   ({ s3 }) =>
   ({}) =>
-    tryCatch(pipe(s3().getBucketLocation, get("LocationConstraint")), (error) =>
-      Promise.reject(error)
+    tryCatch(pipe(s3().getBucketLocation, get("LocationConstraint")), reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLogging-property
@@ -259,7 +259,7 @@ const s3BucketGetBucketLoggingStatus =
         omitIfEmpty(["LoggingEnabled"]),
         when(isEmpty, undefined)
       ),
-      (error) => Promise.reject(error)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketNotificationConfiguration-property
@@ -268,7 +268,7 @@ const s3BucketGetNotificationConfiguration =
   ({}) =>
     tryCatch(
       pipe(s3().getBucketNotificationConfiguration, when(isEmpty, undefined)),
-      (error) => Promise.reject(error)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicy-property
@@ -311,7 +311,7 @@ const s3BucketGetRequestPaymentConfiguration =
         s3().getBucketRequestPayment,
         when(eq(get("Payer"), "BucketOwner"), undefined)
       ),
-      (err) => Promise.reject(err)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketVersioning-property
@@ -327,7 +327,7 @@ const s3BucketGetVersioningConfiguration =
         omitIfEmpty(["MFADelete"]),
         when(isEmpty, undefined)
       ),
-      (err) => Promise.reject(err)
+      reject
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketWebsite-property
@@ -531,7 +531,7 @@ const s3BucketIsUpById =
             logger.error(`headBucket ${Bucket}`);
             logger.error(error);
           }),
-          (error) => Promise.reject(error)
+          reject
         )
       )
     )();
@@ -603,7 +603,7 @@ const s3BucketRejectNoAcl = ({ message }) =>
       logger.error(message);
     }),
     () => Error(message),
-    (err) => Promise.reject(err)
+    reject
   )();
 
 const s3BucketCreateWithPayload =
@@ -933,11 +933,11 @@ const s3BucketUpdate =
         logger.debug(tos({ payload, diff, live }));
       }),
       () => diff.liveDiff.added,
-      tryCatch(updateProperties(payload), (error) => Promise.reject(error)),
+      tryCatch(updateProperties(payload), reject),
       () => diff.liveDiff.updated,
-      tryCatch(updateProperties(payload), (error) => Promise.reject(error)),
+      tryCatch(updateProperties(payload), reject),
       () => diff.liveDiff.deleted,
-      tryCatch(updateProperties(payload), (error) => Promise.reject(error)),
+      tryCatch(updateProperties(payload), reject),
       tap(() => {
         logger.info(`s3 updated ${name}`);
       })

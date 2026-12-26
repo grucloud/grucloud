@@ -28,6 +28,7 @@ import {
   tryCatch,
   unless,
   when,
+  reject,
 } from "riocuru";
 import util from "node:util";
 
@@ -216,7 +217,7 @@ const clientGetById =
                   )}, ignoreErrorMessages: ${ignoreErrorMessages}, ignoreErrorCodes: ${ignoreErrorCodes}`
                 );
               }),
-              (error) => Promise.reject(error)
+              reject
             )
           )
         )
@@ -319,7 +320,7 @@ const clientGetList =
           switchCase(
             (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
             pipe(() => []),
-            (error) => Promise.reject(error)
+            reject
           )
         )
       )
@@ -533,7 +534,7 @@ const clientCreate =
                         Object.assign(new Error(getErrorMessage(live)), {
                           live,
                         }),
-                      (err) => Promise.reject(err)
+                      reject
                     ),
                     false
                   )
@@ -700,7 +701,7 @@ const rejectUnsuccessful = pipe(
       tap(({ message }) => {
         logger.info(`refused to delete ${message}`);
       }),
-      (error) => Promise.reject(error)
+      reject
     )
   )
 );
@@ -802,7 +803,7 @@ const clientDestroy =
                               new Error(`error destroying resource ${name}`),
                               { live }
                             ),
-                          (err) => Promise.reject(err)
+                          reject
                         )
                       ),
                       or(isEmpty, isInstanceDown)

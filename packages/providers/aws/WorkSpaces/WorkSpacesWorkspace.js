@@ -11,6 +11,7 @@ import {
   switchCase,
   tap,
   when,
+  reject,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -151,7 +152,7 @@ export const WorkSpacesWorkspace = () => ({
           switchCase(
             isEmpty,
             pipe(() => PendingRequests, first),
-            pipe(Error, (err) => Promise.reject(err))
+            pipe(Error, reject)
           )
         )(),
     isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),

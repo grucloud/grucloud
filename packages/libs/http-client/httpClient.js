@@ -18,6 +18,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 
 const isAbsoluteUrl = callProp("match", /^([a-z][a-z\d+\-.]*:)?\/\//i);
@@ -224,7 +225,7 @@ const executeRequest =
                   `fetch error ${code} ${message}, ${method} ${fullUrl}`
                 );
               }),
-              (error) => Promise.reject(error)
+              reject
             )
           ),
           switchCase(
@@ -247,7 +248,7 @@ const executeRequest =
               }),
               assign({ config: requestConfig }),
               buildHttpError,
-              (err) => Promise.reject(err)
+              reject
             )
           )
         )()

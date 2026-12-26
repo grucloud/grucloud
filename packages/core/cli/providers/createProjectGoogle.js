@@ -19,6 +19,7 @@ import {
   tap,
   tryCatch,
   when,
+  reject,
 } from "riocuru";
 import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 
@@ -97,7 +98,7 @@ const isAuthenticated = pipe(
         pipe(authLogin, () => isAuthenticated())
       )
     ),
-    (error) => Promise.reject(error)
+    reject
   )
 );
 
