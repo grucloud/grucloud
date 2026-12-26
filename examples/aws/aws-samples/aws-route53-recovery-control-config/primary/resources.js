@@ -464,6 +464,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       cells: ["tf-arc-Cell1-us-east-2", "tf-arc-Cell2-us-west-2"],
+      autoScalingGroup: [{ name: "tf-arc-asg", provider: "aws-secondary" }],
     }),
   },
   {
@@ -502,6 +503,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       cells: ["tf-arc-Cell1-us-east-2", "tf-arc-Cell2-us-west-2"],
+      dynamoDBTable: [{ name: "nodejs-tutorial", provider: "aws-secondary" }],
     }),
   },
   {

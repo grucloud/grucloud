@@ -12,11 +12,9 @@ const config = () => ({
     not(isIn(["costcenter", "environment", "ManagedBy"]))
   ),
   includeGroups: [
-    "AutoScaling",
-    "DynamoDB",
     "CodeBuild",
     "CodeDeploy",
-    "EC2",
+    "IAM",
     "Route53",
     "Route53RecoveryControlConfig",
     "Route53RecoveryReadiness",

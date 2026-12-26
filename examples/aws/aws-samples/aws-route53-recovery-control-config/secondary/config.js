@@ -3,15 +3,7 @@ const pkg = require("../package.json");
 module.exports = () => ({
   projectName: pkg.name,
   credentials: { profile: "regionB" },
-  includeGroups: [
-    "AutoScaling",
-    "DynamoDB",
-    "CodeBuild",
-    "CodeDeploy",
-    "EC2",
-    "Route53",
-    "Route53RecoveryControlConfig",
-    "Route53RecoveryReadiness",
-    "S3",
-  ],
+  includeGroups: ["AutoScaling", "DynamoDB", "EC2"],
+  // The global resources, such as IAM and Route53, are in the primary region
+  noGlobalEndpoint: true,
 });
