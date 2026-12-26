@@ -55,6 +55,7 @@ import { addTaggedProject, omitOtherProjects } from "./otherProjects.js";
 import { diffHunks } from "@grucloud/diff";
 import { resourcesTpl } from "./resourcesTpl.js";
 import { removeUnusedParameters } from "./removeUnusedParameters.js";
+import { createSortAsTarget } from "./keyOrder.js";
 // TOdO this is AWS Specific
 const ignoredTags = [
   "gc-",
@@ -1337,6 +1338,7 @@ const writeResource =
     options,
     commandOptions,
     programOptions,
+    sortAsTarget,
     spec,
   }) =>
   ({ resource, lives, mapping }) =>
@@ -1376,7 +1378,8 @@ const writeResource =
                 pipe(
                   () => ({ resource, mapping }),
                   properties,
-                  defaultsDeep(props)
+                  defaultsDeep(props),
+                  sortAsTarget({ resource })
                 )()
             ),
             additionalCode: pipe(() => ({ resource, lives }), addCode),
@@ -1441,6 +1444,7 @@ const writeResources =
     configBuildProperties,
     hasNoProperty = () => false,
     addCode,
+    sortAsTarget,
     spec,
   }) =>
   ({ lives, mapping }) =>
@@ -1481,6 +1485,7 @@ const writeResources =
               configBuildProperties,
               hasNoProperty,
               addCode,
+              sortAsTarget,
               spec,
             })
           ),
@@ -1552,7 +1557,19 @@ export const generatorMain = ({
           })
         ),
       }),
-      ({ lives, mapping, providerConfig }) =>
+      assign({
+        sortAsTarget: pipe(
+          all({
+            provider: pipe(
+              () => providers,
+              find(eq(get("name"), providerName))
+            ),
+            config: get("providerConfig"),
+          }),
+          createSortAsTarget
+        ),
+      }),
+      ({ lives, mapping, providerConfig, sortAsTarget }) =>
         pipe(
           () => providers,
           filter(eq(get("name"), providerName)),
@@ -1575,6 +1592,7 @@ export const generatorMain = ({
                     group,
                     providerType,
                     ...spec,
+                    sortAsTarget,
                     spec,
                   }),
                   filterOut(isEmpty)
