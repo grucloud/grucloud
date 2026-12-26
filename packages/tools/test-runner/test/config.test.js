@@ -3,8 +3,8 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { assign, forEach, get, pipe, tap, when } from "riocuru";
-import { findConfigFile } from "../config.js";
+import { assign, forEach, get, isEmpty, pipe, tap, when } from "riocuru";
+import { findConfigFile, readConfigExclude } from "../config.js";
 
 const PREFIX = path.join(tmpdir(), "test-runner-config-");
 
@@ -53,5 +53,14 @@ describe("config file", () => {
       { files: BOTH, emulator: ["9297"], config: "/other.json" },
       findConfigFile,
       assertEqual("/other.json")
+    ));
+
+  // Rejects when an example was renamed or deleted
+  it("config.emulator.json excludes examples which exist", () =>
+    pipe(
+      { emulator: ["9297"] },
+      readConfigExclude,
+      isEmpty,
+      assertEqual(false)
     ));
 });

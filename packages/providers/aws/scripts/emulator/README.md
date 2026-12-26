@@ -18,7 +18,7 @@ The list is not complete. The second run was stopped before its end, and an exam
 
 ## What the emulator does not have
 
-These examples fail on the emulator. They are written for AWS: leave them as they are.
+These examples fail on the emulator. They are written for AWS: leave them as they are. The test-runner does not run them on the emulator: they are in `exclude`, in [config.emulator.json](../../../../tools/test-runner/config.emulator.json).
 
 ### Operations
 
@@ -135,3 +135,4 @@ Then keep only the intended changes, or generate the file on AWS.
 2. A default value goes in `propertiesDefault`, unless AWS refuses it at creation: `propertiesDefault` is also sent to AWS. In this case, remove it in `filterLive`.
 3. Ignore a precise error, `DBSubnetGroupNotFoundFault` for instance, not all of them: a refused permission must still be reported.
 4. Write an offline test with the response of the emulator, check that it fails without the fix, and add the difference here.
+5. When the example cannot work on the emulator, add it to `exclude` in [config.emulator.json](../../../../tools/test-runner/config.emulator.json). Remove it when a new version of the emulator supports it.

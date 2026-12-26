@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { all, forEach, get, map, pipe, pluck, set, tap } from "riocuru";
+import { all, assign, forEach, get, map, pipe, pluck, set, tap } from "riocuru";
 import { findExamples } from "../findExamples.js";
 
 const PREFIX = path.join(tmpdir(), "test-runner-");
@@ -47,6 +47,24 @@ const findNames = pipe(
     skipped: pipe(get("skipped"), pluck("name")),
   })
 );
+
+const findExcluded = pipe(
+  findExamples,
+  all({
+    examples: pipe(get("examples"), pluck("name")),
+    excluded: pipe(get("excluded"), pluck("name")),
+  })
+);
+
+// Excludes these directories of the root
+const withExclude = (names) =>
+  assign({
+    exclude: ({ root }) =>
+      pipe(
+        names,
+        map((name) => path.join(root, name))
+      ),
+  });
 
 const inRoot = (name) =>
   pipe(createRoot, (root) => ({ root: path.join(root, name) }))();
@@ -92,5 +110,53 @@ describe("findExamples", () => {
       inRoot,
       findNames,
       assertEqual({ examples: ["postgres"], skipped: [] })
+    ));
+
+  it("does not return an excluded example, even in a service which is asked for", () =>
+    pipe(
+      "",
+      inRoot,
+      withExclude(["RDS/postgres"]),
+      set("services", ["Lambda", "RDS"]),
+      findExcluded,
+      assertEqual({ examples: ["Lambda/simple"], excluded: ["RDS/postgres"] })
+    ));
+
+  it("excludes all the examples of a directory", () =>
+    pipe(
+      "",
+      inRoot,
+      withExclude(["Lambda"]),
+      set("withExpensive", true),
+      findExcluded,
+      assertEqual({ examples: ["RDS/postgres"], excluded: ["Lambda/simple"] })
+    ));
+
+  it("does not exclude an example whose name only starts the same", () =>
+    pipe(
+      "",
+      inRoot,
+      withExclude(["Lambda/sim"]),
+      findExcluded,
+      assertEqual({ examples: ["Lambda/simple"], excluded: [] })
+    ));
+
+  it("returns an excluded example which is the root", () =>
+    pipe(
+      "RDS/postgres",
+      inRoot,
+      withExclude([""]),
+      findExcluded,
+      assertEqual({ examples: ["postgres"], excluded: [] })
+    ));
+
+  it("returns an excluded example which is one of the services", () =>
+    pipe(
+      "",
+      inRoot,
+      withExclude(["RDS/postgres"]),
+      set("services", ["RDS/postgres"]),
+      findExcluded,
+      assertEqual({ examples: ["RDS/postgres"], excluded: [] })
     ));
 });

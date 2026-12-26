@@ -7,6 +7,7 @@ import {
   eq,
   filter,
   filterOut,
+  first,
   flatMap,
   get,
   identity,
@@ -87,29 +88,82 @@ const isExpensive = pipe(
   some(isIn(EXPENSIVE))
 );
 
-// findExamples({ root: "examples/aws" }) => { examples: [{ name, directory }], skipped: [the expensive ones] }
+const relativeTo = (directory) => (parent) => path.relative(parent, directory);
+
+const isInside = (directory) =>
+  pipe(
+    relativeTo(directory),
+    callProp("split", path.sep),
+    not(eq(first, ".."))
+  );
+
+const isExcluded =
+  (exclude) =>
+  ({ directory }) =>
+    pipe(exclude, some(isInside(directory)));
+
+// Asking for an excluded example, or for a directory inside of an excluded one, runs it.
+const selectExclude = ({ root, services = [""], exclude }) =>
+  pipe(
+    exclude,
+    filterOut((excluded) =>
+      pipe(
+        services,
+        map(resolveFrom(root)),
+        some((asked) => isInside(asked)(excluded))
+      )
+    )
+  );
+
+const findNotExcluded = pipe(
+  all({ found: findIn, exclude: selectExclude }),
+  ({ found, exclude }) =>
+    pipe(
+      found,
+      all({
+        kept: filterOut(isExcluded(exclude)),
+        excluded: filter(isExcluded(exclude)),
+      })
+    )
+);
+
+// findExamples({ root: "examples/aws" })
+// => { examples: [{ name, directory }], skipped: [the expensive ones], excluded: [the ones of "exclude"] }
 // Only the names under the root count: the root "examples/aws/RDS" skips nothing.
 // services: only search these directories of the root, even the expensive ones.
-export const findExamples = ({ root, services, withExpensive = false }) =>
+// exclude: the directories which are not run, unless they are asked for.
+export const findExamples = ({
+  root,
+  services,
+  exclude = [],
+  withExpensive = false,
+}) =>
   pipe(
     root,
     resolveFrom(process.cwd()),
-    (root) => ({ root, services }),
-    findIn,
+    (root) => ({ root, services, exclude }),
+    findNotExcluded,
     all({
-      examples: filter(
-        or(
-          not(isExpensive),
-          () => withExpensive,
-          () => services
+      examples: pipe(
+        get("kept"),
+        filter(
+          or(
+            not(isExpensive),
+            () => withExpensive,
+            () => services
+          )
         )
       ),
-      skipped: filter(
-        and(
-          isExpensive,
-          not(() => withExpensive),
-          not(() => services)
+      skipped: pipe(
+        get("kept"),
+        filter(
+          and(
+            isExpensive,
+            not(() => withExpensive),
+            not(() => services)
+          )
         )
       ),
+      excluded: get("excluded"),
     })
   );

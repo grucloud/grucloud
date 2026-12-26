@@ -4,15 +4,18 @@ import {
   and,
   callProp,
   every,
+  filterOut,
   get,
   isEmpty,
   isString,
+  map,
   not,
   or,
   pick,
   pipe,
   prepend,
   switchCase,
+  tap,
   tryCatch,
   unless,
   when,
@@ -24,7 +27,7 @@ import { exists } from "./exists.js";
 // Not in git: each user has its own.
 const CONFIG_FILE = "config.json";
 
-// { "services": ["IAM", "SQS"] }, for --emulator: it has no profile
+// { "services": ["IAM", "SQS"], "exclude": ["SQS/my-example"] }, for --emulator: it has no profile
 const EMULATOR_CONFIG_FILE = "config.emulator.json";
 
 const SERVICES_ROOT = path.join(import.meta.dirname, "../../../examples/aws");
@@ -63,25 +66,53 @@ export const readConfigProfiles = readConfigWith(readProfilesFile);
 
 const failWith = pipe(Error, (error) => Promise.reject(error));
 
-const isServices = and(Array.isArray, not(isEmpty), every(isString));
+const isNames = and(Array.isArray, every(isString));
 
 const checkServices = unless(
-  or(not(Boolean), isServices),
+  or(not(Boolean), and(isNames, not(isEmpty))),
   pipe(
     () => '"services" must be a list of directories of examples/aws',
     failWith
   )
 );
 
+const inExamples = (name) => path.join(SERVICES_ROOT, name);
+
+// A name which is wrong, or an example which was renamed, would be run
+const checkExist = tap(
+  pipe(
+    filterOut(pipe(inExamples, exists)),
+    unless(
+      isEmpty,
+      pipe(
+        callProp("join", ", "),
+        prepend('"exclude": not in examples/aws: '),
+        failWith
+      )
+    )
+  )
+);
+
+const checkExclude = switchCase(
+  not(Boolean),
+  () => [],
+  isNames,
+  checkExist,
+  pipe(
+    () => '"exclude" must be a list of directories of examples/aws',
+    failWith
+  )
+);
+
 const readUtf8 = (file) => readFile(file, "utf-8");
 
-const readServices = pipe(readUtf8, JSON.parse, get("services"), checkServices);
+const readJson = pipe(readUtf8, JSON.parse);
 
-const readServicesFile = (file) =>
+const readFileWith = (read) => (file) =>
   pipe(
     file,
     tryCatch(
-      readServices,
+      read,
       pipe(
         get("message"),
         prepend(`cannot read the config file ${file}: `),
@@ -90,7 +121,17 @@ const readServicesFile = (file) =>
     )
   );
 
-const readConfigServices = readConfigWith(readServicesFile);
+const readConfigServices = readConfigWith(
+  readFileWith(pipe(readJson, get("services"), checkServices))
+);
+
+// The directories that the config file excludes
+export const readConfigExclude = pipe(
+  readConfigWith(
+    readFileWith(pipe(readJson, get("exclude"), checkExclude, map(inExamples)))
+  ),
+  unless(Boolean, () => [])
+);
 
 const inServicesRoot = (services) => ({ input: SERVICES_ROOT, services });
 

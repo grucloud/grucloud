@@ -49,6 +49,21 @@ node TestRunnerApp.js -c "npm t" --services Lambda ECS
 
 They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored.
 
+## Excluded examples
+
+The examples of `exclude` are not run. They are directories of [examples/aws](../../../examples/aws), of one example or of several:
+
+```json
+{
+  "services": ["EC2", "RDS"],
+  "exclude": ["EC2/Subnet/subnet-ipv6", "EC2/LaunchTemplate"]
+}
+```
+
+The list also applies with `--input` and `--services`. To run an excluded example, ask for it: `--input ../../../examples/aws/EC2/Subnet/subnet-ipv6`, or `--services EC2/Subnet/subnet-ipv6`. The runner stops when an excluded directory does not exist, because the example was renamed for instance.
+
+[config.emulator.json](./config.emulator.json) excludes the examples which cannot work on the AWS Emulator.
+
 ## Profiles
 
 Store your profiles in `config.json`, next to `TestRunnerApp.js`. This file is not in git:
@@ -95,7 +110,7 @@ No profile and no AWS account is used: the examples only get the credentials of 
 
 An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `emulator.sh start 9298`, then `--emulator 9297 9298`. Each one may use 2 GB of memory.
 
-The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](../../providers/aws/scripts/emulator/README.md). The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
+The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](../../providers/aws/scripts/emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
 

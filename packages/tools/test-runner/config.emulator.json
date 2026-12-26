@@ -42,5 +42,30 @@
     "Scheduler",
     "Schema",
     "XRay"
+  ],
+  "exclude": [
+    "AppConfig/appconfig-feature-flag-sam",
+    "EC2/LaunchTemplate/launchTemplate-sg",
+    "EC2/LaunchTemplate/launchTemplate-simple",
+    "EC2/Subnet/subnet-ipv6",
+    "EC2/flow-logs/flow-logs-tgw",
+    "EC2/flow-logs/flow-logs-tgw-vpn",
+    "EC2/placement-group-cluster",
+    "ECS/ecs-cli",
+    "ECS/ecs-grucloud",
+    "ECS/ecs-simple",
+    "ECS/ecs-taskset",
+    "Lambda/lambda-web-adapter-cdk",
+    "Lex/lex-simple",
+    "Location/location-simple",
+    "RDS/apigw-http-api-lambda-rds-proxy",
+    "RDS/auroraserverless-secretsmanager",
+    "RDS/fargate-aurora-serverless-cdk",
+    "RDS/lambda-aurora-serverless",
+    "RDS/postgres",
+    "S3/s3-accesspoint",
+    "S3/s3-lambda-dynamodb-cdk",
+    "SSM/ssm-activation",
+    "SSM/ssm-association"
   ]
 }

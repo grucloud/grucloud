@@ -592,6 +592,48 @@ describe("gc-test", () => {
       assertOutput(/no Nope in .*examples/)
     ));
 
+  it("does not run the examples that the config file excludes", () =>
+    pipe(
+      {
+        names: [],
+        command: "true",
+        input: "",
+        configText:
+          '{ "profiles": ["e2e-a"], "services": ["CloudTrail", "XRay"], "exclude": ["XRay/xray-simple"] }',
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/Skipping 1 examples which the config file excludes/),
+      assertStatuses({
+        "CloudTrail/cloudtrail-simple": "passed",
+        "XRay/xray-group": "passed",
+      })
+    ));
+
+  it("fails when an excluded example does not exist", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "true",
+        configText: '{ "profiles": ["e2e-a"], "exclude": ["XRay/nope"] }',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/config\.json: "exclude": not in examples\/aws: XRay\/nope/)
+    ));
+
+  it("fails when the excluded examples are not a list", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "true",
+        configText: '{ "profiles": ["e2e-a"], "exclude": "XRay" }',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/config\.json: "exclude" must be a list/)
+    ));
+
   it("fails when the services of the config file are not a list", () =>
     pipe(
       {

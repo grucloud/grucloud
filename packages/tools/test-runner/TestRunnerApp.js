@@ -33,7 +33,11 @@ import {
   listProfiles,
   onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
-import { readConfigProfiles, selectInput } from "./config.js";
+import {
+  readConfigExclude,
+  readConfigProfiles,
+  selectInput,
+} from "./config.js";
 import { createDisplay } from "./display.js";
 import { checkEmulator, selectEmulators, toEmulatorEnv } from "./emulator.js";
 import { findExamples } from "./findExamples.js";
@@ -64,6 +68,7 @@ const selectExamples = pipe(
   all({
     root: get("input"),
     services: get("services"),
+    exclude: get("exclude"),
     withExpensive: get("expensive"),
   }),
   findExamples,
@@ -72,6 +77,11 @@ const selectExamples = pipe(
       `Skipping ${size(
         skipped
       )} expensive examples, use --expensive to run them`
+    )
+  ),
+  tap.if(pipe(get("excluded"), not(isEmpty)), ({ excluded }) =>
+    console.log(
+      `Skipping ${size(excluded)} examples which the config file excludes`
     )
   ),
   get("examples")
@@ -164,6 +174,7 @@ const onEmulators = assign({
 const main = pipe(
   (options) =>
     pipe(options, selectInput, (input) => ({ ...options, ...input })),
+  assign({ exclude: readConfigExclude }),
   assign({
     timeout: toMilliseconds,
     examples: selectExamples,
@@ -229,7 +240,7 @@ const program = {
     {
       flags: "--config <file>",
       description:
-        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
+        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"], "exclude": ["EC2/my-example"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
     },
     {
       flags: "--expensive",
