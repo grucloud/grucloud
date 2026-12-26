@@ -36,10 +36,35 @@ export const createResources = () => [
         },
       ],
       AutoTerminate: false,
-      Configurations: [],
       Instances: {
         Ec2KeyName: "my-kp",
-        IamInstanceProfile: "AmazonEMR-InstanceProfile-20230317T183519",
+        InstanceGroups: [
+          {
+            Name: "Primary",
+            Market: "ON_DEMAND",
+            InstanceRole: "MASTER",
+            InstanceType: "m5.xlarge",
+            InstanceCount: 1,
+            EbsConfiguration: {
+              EbsBlockDeviceConfigs: [
+                {
+                  VolumeSpecification: {
+                    SizeInGB: 32,
+                    VolumeType: "gp2",
+                  },
+                  VolumesPerInstance: 1,
+                },
+                {
+                  VolumeSpecification: {
+                    SizeInGB: 32,
+                    VolumeType: "gp2",
+                  },
+                  VolumesPerInstance: 1,
+                },
+              ],
+            },
+          },
+        ],
       },
       InstanceCollectionType: "INSTANCE_GROUP",
       Name: "My cluster",
@@ -57,6 +82,9 @@ export const createResources = () => [
       VisibleToAllUsers: true,
     }),
     dependencies: ({}) => ({
+      ec2KeyPair: "my-kp",
+      iamInstanceProfile: "AmazonEMR-InstanceProfile-20230317T183519",
+      iamServiceRole: "AmazonEMR-ServiceRole-20230317T183530",
       securityGroupMaster: "sg::vpc-default::default",
       securityGroupServiceAccess: "sg::vpc-default::default",
       subnet: "vpc-default::subnet-default-d",
