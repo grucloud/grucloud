@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "assert";
 import {
+  all,
   assign,
   eq,
   get,
@@ -33,6 +34,9 @@ const createMock = ({ seq }) =>
 
 const mockTimer = (t) =>
   t.mock.method(globalThis, "setTimeout", queueMicrotask);
+
+const assertEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
 
 describe("Retry", function () {
   it("confirms SQS readiness after 60 seconds without consuming a retry", function (t) {
@@ -88,16 +92,55 @@ describe("Retry", function () {
     );
   });
 
-  it("waits longer after each retry, up to retryDelayMax", (t) =>
+  const testDelays = ({ title, config, expected }) =>
+    it(title, (t) =>
+      pipe(
+        { seq: [...Array(5).fill({ return: false }), { return: true }] },
+        assign({ fn: createMock, timer: () => mockTimer(t) }),
+        assign({ config: () => config }),
+        tap(retryCall),
+        get("timer.mock.calls"),
+        pluck("arguments[1]"),
+        assertEqual(expected)
+      )
+    );
+
+  testDelays({
+    title: "checks again after 1 second, then longer, up to 5 seconds",
+    config: {},
+    expected: [1e3, 2e3, 4e3, 5e3, 5e3],
+  });
+
+  testDelays({
+    title: "grows up to retryDelay",
+    config: { retryDelay: 10e3 },
+    expected: [1e3, 2e3, 4e3, 8e3, 10e3],
+  });
+
+  testDelays({
+    title: "keeps a delay of less than 1 second",
+    config: { retryDelay: 50 },
+    expected: [50, 50, 50, 50, 50],
+  });
+
+  // Otherwise a resource would have less time to be ready
+  it(
+    "does not count the short delays in retryCount",
     pipe(
-      { seq: [...Array(4).fill({ return: false }), { return: true }] },
-      assign({ fn: createMock, timer: () => mockTimer(t) }),
-      assign({ config: () => ({ retryDelay: 10, retryDelayMax: 35 }) }),
-      tap(retryCall),
+      all({ timer: mockTimer }),
+      tap(() =>
+        assert.rejects(() =>
+          retryCall({
+            fn: () => false,
+            config: { retryCount: 2, retryDelay: 5e3 },
+          })
+        )
+      ),
       get("timer.mock.calls"),
       pluck("arguments[1]"),
-      (delays) => assert.deepEqual(delays, [10, 20, 35, 35])
-    ));
+      assertEqual([1e3, 2e3, 4e3, 5e3, 5e3])
+    )
+  );
 
   it("rejects when a confirmation exhausts the retry budget", function () {
     const error = new Error("queue missing");

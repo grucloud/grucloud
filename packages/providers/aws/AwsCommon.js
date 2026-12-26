@@ -432,7 +432,7 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
                 omit(["$metadata"])
               ),
               isExpectedResult: () => true,
-              config: { retryDelay: 1e3, retryDelayMax: 30e3 },
+              config: { retryDelay: 30e3 },
               shouldRetryOnException: ({ error, name }) =>
                 pipe(
                   or(
