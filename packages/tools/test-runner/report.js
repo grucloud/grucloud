@@ -21,13 +21,22 @@ import {
 import { cleanupText, formatSeconds } from "./display.js";
 import { readLog } from "./log.js";
 
+// "10:54:45.473 error: Common       ValidationException: ..."
+const GC_ERROR = /^[\d:.]+ error: \S+ +(\S.*)$/m;
+
 const lastLine = pipe(
-  get("log"),
-  readLog,
   callProp("split", /\r?\n/),
   map(callProp("trim")),
   filterOut(isEmpty),
   last
+);
+
+// The first error of gc is the cause. The last line is often a line of a stack.
+const readReason = pipe(
+  get("log"),
+  readLog,
+  all({ error: pipe(callProp("match", GC_ERROR), get("1")), lastLine }),
+  ({ error, lastLine }) => error ?? lastLine
 );
 
 const failureLines = pipe(
@@ -36,7 +45,7 @@ const failureLines = pipe(
       `  ✖ ${name} [${profile}]: ${reason}, after ${formatSeconds(
         seconds
       )}${cleanupText(result)}`,
-    lastLine,
+    logged: readReason,
     log: get("log"),
     cleanupLog: switchCase(
       eq(get("cleanup.status"), "failed"),
@@ -44,9 +53,9 @@ const failureLines = pipe(
       undefined
     ),
   }),
-  ({ title, lastLine = "(no output)", log, cleanupLog }) =>
+  ({ title, logged = "(no output)", log, cleanupLog }) =>
     pipe(
-      [lastLine, log, cleanupLog],
+      [logged, log, cleanupLog],
       filter(Boolean),
       map(prepend("      ")),
       prepend([title])

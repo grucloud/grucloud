@@ -296,6 +296,21 @@ describe("gc-test", () => {
       assertStatuses({ a: "passed", b: "failed", killed: "failed" })
     ));
 
+  it("shows the first error of gc, rather than the last line", () =>
+    pipe(
+      {
+        names: ["a"],
+        command:
+          'printf "10:54:45.100 info : Common       ok\\n10:54:45.473 error: Common       ValidationException: no master\\n10:54:46.461 error: ProviderGru  Error running tests\\n   at async Test.run\\n"; exit 1',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(
+        /exit code 1, after \ds\n +ValidationException: no master\n/
+      ),
+      assertNoOutput(/\n +(?:Error running tests|at async)/)
+    ));
+
   it("does not count an example whose tests are skipped as passed", () =>
     pipe(
       {
