@@ -1,29 +1,7 @@
-const assert = require("assert");
-const Client = require("ssh2").Client;
-const { retryCall } = require("@grucloud/core/Retry.js");
-
-// TODO create privateKey
-const testSsh = async ({ host, username = "ubuntu" }) =>
-  await new Promise((resolve, reject) => {
-    const conn = new Client();
-    conn
-      .on("ready", function () {
-        conn.end();
-        resolve();
-      })
-      .on("error", function (error) {
-        // console.log(`cannot ssh to ${host}`, error);
-        reject(error);
-      })
-      .connect({
-        host,
-        port: 22,
-        username,
-        agent: process.env.SSH_AUTH_SOCK,
-        //privateKey,
-      });
-  });
-
+const assert = require("node:assert");
+const { client } = require("@grucloud/ssh");
+const { deploymentSsh } = require("@grucloud/core/utils/deploymentSsh.js");
+const ssh = deploymentSsh(client);
 module.exports = ({ provider }) => {
   assert(provider);
   return {
@@ -43,24 +21,14 @@ module.exports = ({ provider }) => {
       actions: [
         {
           name: "SSH",
-          command: async ({ host }) => {
-            await retryCall({
-              name: `ssh ${host}`,
-              fn: async () => {
-                await testSsh({ host });
-                return true;
-              },
-              shouldRetryOnException: () => true,
-              config: { retryCount: 40, retryDelay: 5e3 },
-            });
-          },
+          command: ({ host }) =>
+            ssh({
+              hostname: host,
+              username: "ubuntu",
+              agent: process.env.SSH_AUTH_SOCK,
+            }),
         },
       ],
-    },
-    onDestroyed: {
-      init: () => {
-        //console.log("ec2 onDestroyed");
-      },
     },
   };
 };

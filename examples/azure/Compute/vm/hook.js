@@ -1,36 +1,13 @@
-const assert = require("assert");
-const path = require("path");
+const assert = require("node:assert");
 const ping = require("ping");
-const Client = require("ssh2").Client;
+const { client } = require("@grucloud/ssh");
+const { deploymentSsh } = require("@grucloud/core/utils/deploymentSsh.js");
+const ssh = deploymentSsh(client);
 const { retryCall } = require("@grucloud/core/Retry.js");
 
 const testPing = ({ host }) =>
   ping.promise.probe(host, {
     timeout: 3,
-  });
-
-const testSsh = async ({ host, username = "ops", password }) =>
-  await new Promise((resolve, reject) => {
-    assert(password);
-    const conn = new Client();
-    conn
-      .on("ready", function () {
-        //console.log(`ssh to ${host} ok`);
-        conn.end();
-        resolve();
-      })
-      .on("error", function (error) {
-        //console.log(`cannot ssh to ${host}`);
-        reject(error);
-      })
-      .connect({
-        host,
-        port: 22,
-        username,
-        password,
-        //agent: process.env.SSH_AUTH_SOCK,
-        //privateKey,
-      });
   });
 
 module.exports = ({ provider }) => {
@@ -93,32 +70,13 @@ module.exports = ({ provider }) => {
         },
         {
           name: "SSH VM",
-          command: async ({ host }) => {
-            await retryCall({
-              name: `ssh ${host}`,
-              fn: async () => {
-                await testSsh({
-                  host,
-                  username: process.env.RG_VM_VM_ADMIN_USERNAME,
-                  password: process.env.RG_VM_VM_ADMIN_PASSWORD,
-                });
-              },
-              isExpectedResult: () => true,
-              shouldRetryOnException: () => true,
-              config: { retryCount: 100, retryDelay: 5e3 },
-            });
-          },
-        },
-      ],
-    },
-    onDestroyed: {
-      init: async () => {
-        return {};
-      },
-      actions: [
-        {
-          name: "Perform check",
-          command: async ({}) => {},
+          command: ({ host }) =>
+            ssh({
+              hostname: host,
+              username: process.env.RG_VM_VM_ADMIN_USERNAME || "ops",
+              password: process.env.RG_VM_VM_ADMIN_PASSWORD,
+              retryCount: 100,
+            }),
         },
       ],
     },
