@@ -3166,8 +3166,8 @@ importers:
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
       '@grucloud/ssh':
-        specifier: link:../../../../../../ssh
-        version: link:../../../../../../ssh
+        specifier: 0.1.0
+        version: 0.1.0(riocuru@0.11.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
@@ -6441,8 +6441,8 @@ importers:
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
       '@grucloud/ssh':
-        specifier: link:../../../../../ssh
-        version: link:../../../../../ssh
+        specifier: 0.1.0
+        version: 0.1.0(riocuru@0.11.0)
       riocuru:
         specifier: 0.11.0
         version: 0.11.0
@@ -9201,8 +9201,8 @@ importers:
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
       '@grucloud/ssh':
-        specifier: link:../../../../../ssh
-        version: link:../../../../../ssh
+        specifier: 0.1.0
+        version: 0.1.0(riocuru@0.11.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
@@ -9609,8 +9609,8 @@ importers:
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
       '@grucloud/ssh':
-        specifier: link:../../../../ssh
-        version: link:../../../../ssh
+        specifier: 0.1.0
+        version: 0.1.0(riocuru@0.11.0)
 
   examples/k8s/pod-simple:
     dependencies:
@@ -12526,6 +12526,11 @@ packages:
     resolution: {integrity: sha512-jYdpMdMRNmL6HAYFqCyFkWG78kww3/iUn9EDdtLhP0ep1YlK4UG4tF9cRAOirnN0Bf5KHfGfxhHWP6csUR65sg==}
     engines: {node: '>=22.12'}
     hasBin: true
+
+  '@grucloud/ssh@0.1.0':
+    resolution: {integrity: sha512-i/W33tifsB8b3988kKCNJMiqm3eiI2ARDvTH1m8DZvMaXVTQVbtSiBWoG3+Gg89pGhj7KQpoHTtDeerlgRUGYw==}
+    peerDependencies:
+      riocuru: ^0.10.0 || ^0.11.0
 
   '@grucloud/yaml@13.2.5':
     resolution: {integrity: sha512-/6fv94YpcAparzvvEs6ALxSkGbn9Ptlu1uktee5dUxEhVUsgCuJ3yd1380GeontWzeDkL8+iMWLeHuizDBZ/qA==}
@@ -22263,6 +22268,10 @@ snapshots:
       riocuru: 0.10.2
 
   '@grucloud/mindmap@0.4.0': {}
+
+  '@grucloud/ssh@0.1.0(riocuru@0.11.0)':
+    dependencies:
+      riocuru: 0.11.0
 
   '@grucloud/yaml@13.2.5':
     dependencies:

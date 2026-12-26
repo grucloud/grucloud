@@ -384,7 +384,7 @@ Visit the [Azure Examples](https://www.grucloud.com/docs/azure/AzureExamples) pa
 
 ## SSH deployment check
 
-This example links to a sibling checkout of [@grucloud/ssh](https://github.com/grucloud/ssh) at `../ssh` relative to the GruCloud repository. Install its dependencies first.
+The hook of this example connects with [@grucloud/ssh](https://github.com/grucloud/ssh).
 
 Set `RG_VM_VM_ADMIN_PASSWORD` and optionally `RG_VM_VM_ADMIN_USERNAME` (default `ops`).
 

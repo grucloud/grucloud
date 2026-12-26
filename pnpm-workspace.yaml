@@ -31,4 +31,5 @@ minimumReleaseAgeExclude:
   - "@grucloud/bausaurus-theme-classic@0.407.0"
   - "@grucloud/bausaurus@0.407.0"
   - "@grucloud/commander@13.2.5"
+  - "@grucloud/ssh@0.1.0"
   - "@grucloud/yaml@13.2.5"

@@ -24,6 +24,6 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-google": "^13.2.5",
-    "@grucloud/ssh": "link:../../../../ssh"
+    "@grucloud/ssh": "0.1.0"
   }
 }

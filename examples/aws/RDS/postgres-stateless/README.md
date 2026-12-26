@@ -16,7 +16,7 @@ gc graph
 
 ## SSH deployment check
 
-This example links to a sibling checkout of [@grucloud/ssh](https://github.com/grucloud/ssh) at `../ssh` relative to the GruCloud repository. Install its dependencies first.
+The hook of this example connects with [@grucloud/ssh](https://github.com/grucloud/ssh).
 
 Use the generated `kp-postgres-stateless.pem` key for the bastion. The hook installs and starts Docker with sudo, pulls PostgreSQL and runs `select 1` using the cluster credentials.
 

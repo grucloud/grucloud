@@ -22,7 +22,7 @@ Here are the steps to deploy, destroy and document this infrastructure:
 
 ## SSH deployment check
 
-This example links to a sibling checkout of [@grucloud/ssh](https://github.com/grucloud/ssh) at `../ssh` relative to the GruCloud repository. Install its dependencies first.
+The hook of this example connects with [@grucloud/ssh](https://github.com/grucloud/ssh).
 
 Use the generated `kp-ec2-vpc.pem` key for `ec2-user`.
 

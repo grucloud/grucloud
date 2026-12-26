@@ -12,7 +12,7 @@ gc graph
 
 ## SSH deployment check
 
-This example links to a sibling checkout of [@grucloud/ssh](https://github.com/grucloud/ssh) at `../ssh` relative to the GruCloud repository. Install its dependencies first.
+The hook of this example connects with [@grucloud/ssh](https://github.com/grucloud/ssh).
 
 Load the private key matching the Ubuntu user’s instance metadata into the agent identified by `SSH_AUTH_SOCK`.
 

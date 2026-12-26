@@ -25,7 +25,7 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-azure": "^13.2.5",
-    "@grucloud/ssh": "link:../../../../../ssh",
+    "@grucloud/ssh": "0.1.0",
     "ping": "0.4.1"
   }
 }
