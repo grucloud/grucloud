@@ -273,7 +273,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "tue:08:06-tue:08:36",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
       EnablePerformanceInsights: true,
     }),
     dependencies: ({}) => ({

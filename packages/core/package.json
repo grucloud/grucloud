@@ -43,7 +43,7 @@
     "@grucloud/prompts": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
     "@grucloud/winston": "^13.2.5",
-    "riocuru": "0.11.0"
+    "riocuru": "0.12.1"
   },
   "repository": {
     "type": "git",

@@ -700,8 +700,8 @@ const s3BucketCreateWithPayload =
                     ],
                     some(Boolean)
                   ),
-                  () =>
-                    retryCall({
+                  pipe(
+                    () => ({
                       name: `s3 getBucketAcl: ${Bucket}`,
                       isExpectedResult: () => true,
                       fn: pipe(
@@ -752,7 +752,9 @@ const s3BucketCreateWithPayload =
                           true
                         )
                       ),
-                    })
+                    }),
+                    retryCall
+                  )
                 ),
                 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketVersioning-property
                 // Must be before replication configuration:
@@ -796,8 +798,8 @@ const s3BucketCreateWithPayload =
                 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketNotificationConfiguration-property
                 tap.if(
                   () => NotificationConfiguration,
-                  () =>
-                    retryCall({
+                  pipe(
+                    () => ({
                       name: `putBucketNotificationConfiguration ${Bucket}`,
                       fn: pipe(
                         () => ({
@@ -814,13 +816,15 @@ const s3BucketCreateWithPayload =
                           some(isIn(error.message))
                         )(),
                       config: { retryCount: 12, retryDelay: 5e3 },
-                    })
+                    }),
+                    retryCall
+                  )
                 ),
                 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketPolicy-property
                 tap.if(
                   () => Policy,
-                  () =>
-                    retryCall({
+                  pipe(
+                    () => ({
                       name: `putBucketPolicy ${Bucket}`,
                       fn: pipe(
                         all({ Bucket, Policy: () => JSON.stringify(Policy) }),
@@ -832,7 +836,9 @@ const s3BucketCreateWithPayload =
                           some(isIn(error.message))
                         )(),
                       config: { retryCount: 5, retryDelay: 2e3 },
-                    })
+                    }),
+                    retryCall
+                  )
                 ),
                 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketReplication-property
                 // Retry: "Destination bucket must have versioning enabled"

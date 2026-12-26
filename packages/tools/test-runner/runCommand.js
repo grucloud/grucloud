@@ -108,8 +108,9 @@ const waitFor = pipe(
     isTimeout: get("timer.isTimeout"),
   }),
   // What the command left behind when it failed: nothing is created during the cleanup.
-  tap.if(or(not(eq(get("code"), 0)), get("isTimeout")), ({ child }) =>
-    killGroup({ child, signal: "SIGKILL" })
+  tap.if(
+    or(not(eq(get("code"), 0)), get("isTimeout")),
+    pipe(all({ child: get("child"), signal: "SIGKILL" }), killGroup)
   )
 );
 

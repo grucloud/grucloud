@@ -1,5 +1,16 @@
 import assert from "node:assert";
 import { pipe, tap, when } from "riocuru";
+import { retryCall } from "@grucloud/core/Retry.js";
+
+const sendWithRetry =
+  ({ method, endpoint, shouldRetryOnException }) =>
+  (params) =>
+    retryCall({
+      name: method,
+      fn: () => endpoint[method](params),
+      isExpectedResult: () => true,
+      shouldRetryOnException,
+    });
 
 export const createTagger =
   ({
@@ -8,6 +19,7 @@ export const createTagger =
     ResourceArn = "ResourceArn",
     TagsKey = "Tags",
     UnTagsKey = "TagKeys",
+    shouldRetryOnException = () => false,
   }) =>
   ({ buildArn, additionalParams }) => ({
     tagResource:
@@ -26,7 +38,11 @@ export const createTagger =
             (input) => ({ ...input, ...additionalParams(live) })
           ),
 
-          endpoint(endpointConfig)[methodTagResource]
+          sendWithRetry({
+            method: methodTagResource,
+            endpoint: endpoint(endpointConfig),
+            shouldRetryOnException,
+          })
         ),
     untagResource:
       ({ endpoint, endpointConfig }) =>
@@ -45,6 +61,10 @@ export const createTagger =
             () => additionalParams,
             (input) => ({ ...input, ...additionalParams(live) })
           ),
-          endpoint(endpointConfig)[methodUnTagResource]
+          sendWithRetry({
+            method: methodUnTagResource,
+            endpoint: endpoint(endpointConfig),
+            shouldRetryOnException,
+          })
         ),
   });

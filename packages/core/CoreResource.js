@@ -25,6 +25,7 @@ import {
   or,
   pipe,
   pluck,
+  reject,
   size,
   some,
   switchCase,
@@ -370,10 +371,12 @@ const makeResolveDependencies =
                     () => dependenciesMustBeUp,
                     not(pipe(objOf("live"), dependency.isUp))
                   ),
-                  () =>
-                    Promise.reject({
+                  pipe(
+                    () => ({
                       message: `${toString()} dependency ${dependency.toString()} is not up`,
-                    })
+                    }),
+                    reject
+                  )
                 ),
                 all({
                   resource: () => dependency,

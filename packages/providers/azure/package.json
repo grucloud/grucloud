@@ -18,7 +18,7 @@
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/pluralize": "^13.2.5",
-    "riocuru": "0.11.0"
+    "riocuru": "0.12.1"
   },
   "repository": {
     "type": "git",

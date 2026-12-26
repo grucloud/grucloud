@@ -140,7 +140,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "thu:09:21-thu:09:51",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
     }),
     dependencies: ({}) => ({
       dbCluster: "aurora-test-cluster",

@@ -88,25 +88,6 @@ export const listProfiles = pipe(
   toLines
 );
 
-// The region configured for this profile, or undefined
-const readRegion = tryCatch(
-  pipe(
-    (profile) => ["configure", "get", "region", "--profile", profile],
-    execAws,
-    toLines,
-    first
-  ),
-  () => undefined
-);
-
-const DEFAULT_PROFILE = "default";
-
-// The region which gc uses for this profile: its own one, or the one of the default profile
-export const findRegion = pipe(
-  readRegion,
-  when(isEmpty, () => readRegion(DEFAULT_PROFILE))
-);
-
 const ERRORS = [
   {
     pattern:
@@ -114,16 +95,21 @@ const ERRORS = [
     status: "Invalid key",
   },
   {
-    pattern: /ExpiredToken|expired|SSO Token/i,
+    pattern: /ExpiredToken|expired|SSO Token|SSO session/i,
     status: "Session expired",
   },
   {
-    pattern: /Unable to locate credentials|Partial credentials/,
+    pattern:
+      /Unable to locate credentials|Partial credentials|could not be found or parsed/,
     status: "No credentials",
   },
   { pattern: /AccessDenied/, status: "Access denied" },
-  { pattern: /MFA/, status: "MFA required" },
-  { pattern: /Could not connect|connection/i, status: "No connection" },
+  { pattern: /MFA|multi-factor/, status: "MFA required" },
+  { pattern: /AbortError|TimeoutError/, status: "No answer" },
+  {
+    pattern: /Could not connect|connection|ENOTFOUND|ECONN|ETIMEDOUT/i,
+    status: "No connection",
+  },
 ];
 
 // What to show for { code, stderr }. The process has no code when the time is over.
@@ -142,24 +128,23 @@ const errorToStatus = switchCase(
 // Most users cannot read the name of their account: it is optional.
 const optional = (fn) => tryCatch(fn, () => undefined);
 
-const getAlias = optional(
-  pipe(
-    ({ profile }) => ({ profile, command: ["iam", "list-account-aliases"] }),
-    execAwsJson,
-    get("AccountAliases[0]")
-  )
-);
+const getAlias = (send) =>
+  optional(
+    pipe(
+      all({ profile: get("profile"), request: () => "aliases" }),
+      send,
+      get("AccountAliases[0]")
+    )
+  );
 
-const getContactName = optional(
-  pipe(
-    ({ profile }) => ({
-      profile,
-      command: ["account", "get-contact-information"],
-    }),
-    execAwsJson,
-    get("ContactInformation.FullName")
-  )
-);
+const getContactName = (send) =>
+  optional(
+    pipe(
+      all({ profile: get("profile"), request: () => "contact" }),
+      send,
+      get("ContactInformation.FullName")
+    )
+  );
 
 // arn:aws:iam::123456789012:user/admin => user/admin
 // arn:aws:sts::123456789012:assumed-role/admin/my-session => role/admin
@@ -168,39 +153,56 @@ const arnToUser = pipe(
   callProp("replace", /^assumed-role\/([^/]+).*/, "role/$1")
 );
 
-const checkProfile = (profile) =>
+const checkProfile = (send) => (profile) =>
   pipe(
-    { profile, command: ["sts", "get-caller-identity"] },
+    { profile, request: "identity" },
     tryCatch(
       pipe(
-        execAwsJson,
+        send,
         all({
           profile: () => profile,
           account: get("Account"),
           user: pipe(get("Arn", ""), arnToUser),
           status: () => OK,
         }),
-        assign({ name: getAlias }),
-        when(pipe(get("name"), isEmpty), assign({ name: getContactName }))
+        assign({ name: getAlias(send) }),
+        when(pipe(get("name"), isEmpty), assign({ name: getContactName(send) }))
       ),
       pipe(errorToStatus, (status) => ({ profile, status }))
     )
   );
 
 // [{ profile, status, account, user, name }], the last three being set when the keys work
-export const checkProfiles = pipe(
-  map.pool(CONCURRENCY, checkProfile),
-  filter(identity)
-);
+// send({ profile, request }): asks AWS for the "identity", the "aliases" or the "contact",
+// and rejects with { code, stderr }
+export const createCheckProfiles = ({ send, concurrency }) =>
+  pipe(map.pool(concurrency, checkProfile(send)), filter(identity));
 
 export const isWorking = eq(get("status"), OK);
 
-export const checkWithSpinner = (profiles) =>
+export const createCheckWithSpinner = (checkProfiles) => (profiles) =>
   execCommand({
     textStart: `Checking ${size(profiles)} AWS profiles`,
     textEnd: ({ textStart, result }) =>
       `${textStart}: ${pipe(result, filter(isWorking), size)} working`,
   })(() => checkProfiles(profiles));
+
+const COMMANDS = {
+  identity: ["sts", "get-caller-identity"],
+  aliases: ["iam", "list-account-aliases"],
+  contact: ["account", "get-contact-information"],
+};
+
+const sendWithCli = ({ profile, request }) =>
+  execAwsJson({ profile, command: COMMANDS[request] });
+
+// With the aws CLI. The AWS provider has the same ones with the AWS SDK, which are faster.
+export const checkProfiles = createCheckProfiles({
+  send: sendWithCli,
+  concurrency: CONCURRENCY,
+});
+
+export const checkWithSpinner = createCheckWithSpinner(checkProfiles);
 
 const HEADER = ["Profile", "Account", "User", "Status", "Name"];
 const MAX_WIDTH = 50;

@@ -331,7 +331,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "sun:01:47-sun:02:17",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
     }),
     dependencies: ({}) => ({
       dbSubnetGroup: "subnet-group-postgres-stateless",

@@ -1,4 +1,4 @@
-import { assign, get, objOf, pipe, tap } from "riocuru";
+import { assign, get, includes, objOf, pipe } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -8,6 +8,11 @@ export const Tagger = createTagger({
   ResourceArn: "ResourceArn",
   TagsKey: "Tags",
   UnTagsKey: "TagKeys",
+  // The tags are updated in the background, one request at a time
+  shouldRetryOnException: pipe(
+    get("error.message", ""),
+    includes("Table tags are being updated")
+  ),
 });
 
 export const ignoreErrorCodes = ["ResourceNotFoundException"];

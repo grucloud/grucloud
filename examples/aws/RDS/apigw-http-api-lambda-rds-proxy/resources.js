@@ -236,7 +236,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "thu:06:23-thu:06:53",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
     }),
     dependencies: ({ config }) => ({
       dbSubnetGroup: "sam-app-db-subnet-group",

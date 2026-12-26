@@ -24,6 +24,7 @@ import {
   pipe,
   prepend,
   reduce,
+  reduceRight,
   size,
   some,
   switchCase,
@@ -76,8 +77,7 @@ export const mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
   pipe(
     () => [...configs, config],
     filter(identity),
-    callProp("reverse"),
-    reduce(
+    reduceRight(
       (acc, config) => pipe(() => config(acc), defaultsDeep(acc))(),
       configDefault
     ),

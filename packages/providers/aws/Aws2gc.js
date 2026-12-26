@@ -315,12 +315,14 @@ export const generateCode = ({
           () => commandOptions,
           and(get("download"), not(get("skipAssets")))
         ),
-        () =>
-          downloadAssets({
+        pipe(
+          () => ({
             specs,
             commandOptions,
             programOptions,
-          })
+          }),
+          downloadAssets
+        )
       )
     ),
     pipe(

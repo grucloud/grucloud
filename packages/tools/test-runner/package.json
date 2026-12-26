@@ -35,6 +35,6 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/docker-client": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
-    "riocuru": "0.11.0"
+    "riocuru": "0.12.1"
   }
 }

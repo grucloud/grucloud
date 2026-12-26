@@ -18,6 +18,7 @@ import {
   or,
   pipe,
   reduce,
+  reduceRight,
   set,
   size,
   switchCase,
@@ -40,7 +41,11 @@ const typeOf = switchCase(isString, "text", Array.isArray, "list", get("type"));
 const contentsOf = get("doc.contents");
 
 const pushAll = (stack) =>
-  stack.doc.reduceRight((next, doc) => ({ ...stack, doc, next }), stack.next);
+  pipe(
+    stack,
+    get("doc"),
+    reduceRight((next, doc) => ({ ...stack, doc, next }), stack.next)
+  );
 
 // The documents that are printed the same way everywhere
 const EXPAND = {

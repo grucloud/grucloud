@@ -19,19 +19,18 @@ import {
   tap,
 } from "riocuru";
 import {
-  checkWithSpinner,
   displayTable,
-  findRegion,
   isWorking,
   onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
 import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
+import {
+  checkWithSpinner,
+  findRegion,
+} from "@grucloud/provider-aws/awsProfiles.js";
 import { nukeTargets, toTargets } from "./nukeTargets.js";
 
 const failWith = pipe(Error, (error) => Promise.reject(error));
-
-// Each search starts a process of the aws CLI.
-const CONCURRENCY = 8;
 
 // The regions of the command line, or the one of the profile
 const findRegions = ({ regions }) =>
@@ -71,7 +70,7 @@ const selectTargets = (options) =>
       pipe(
         filter(isWorking),
         onePerAccount,
-        map.pool(CONCURRENCY, assign({ regions: findRegions(options) }))
+        map(assign({ regions: findRegions(options) }))
       ),
     ]),
     flatten,
@@ -98,8 +97,9 @@ export const nukeProfiles = ({ run = nukeTargets, ...options }) =>
     displayTable,
     selectTargets(options),
     tap(pipe(get("skipped"), displaySkipped)),
-    tap.if(pipe(get("targets"), not(isEmpty)), ({ targets }) =>
-      run({ ...options, targets })
+    tap.if(
+      pipe(get("targets"), not(isEmpty)),
+      pipe(({ targets }) => ({ ...options, targets }), run)
     ),
     get("skipped"),
     failWhenSkipped

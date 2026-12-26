@@ -197,7 +197,7 @@
     "@grucloud/commander": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
-    "riocuru": "0.11.0"
+    "riocuru": "0.12.1"
   },
   "devDependencies": {
     "@grucloud/prompts": "^13.2.5"

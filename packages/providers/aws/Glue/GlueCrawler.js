@@ -196,7 +196,11 @@ export const GlueCrawler = () => ({
     method: "createCrawler",
     pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: pipe(eq(get("State"), "READY")),
-    shouldRetryOnExceptionMessages: ["Service is unable to assume role"],
+    shouldRetryOnExceptionMessages: [
+      "Service is unable to assume role",
+      // S3 does not know the credentials of a new role yet
+      "The AWS Access Key Id you provided does not exist",
+    ],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateCrawler-property
   update: {

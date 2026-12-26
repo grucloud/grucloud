@@ -20,6 +20,7 @@ import {
   pipe,
   pluck,
   reduce,
+  reduceRight,
   switchCase,
   tap,
   unless,
@@ -194,21 +195,34 @@ const isSibling = ({ frame, component }) =>
   and(eq(get("frame"), frame), eq(get("component"), component));
 
 // Sets the gain of moving an item to the place of each one of its siblings
-const setGains = (item) => (siblings) => {
-  item.gain = 0;
-  siblings
-    .slice(0, siblings.indexOf(item))
-    .reduceRight(
-      (gain, above) => (above.gain = gain + gainOf({ above, below: item })),
-      0
-    );
-  siblings
-    .slice(siblings.indexOf(item) + 1)
-    .reduce(
-      (gain, below) => (below.gain = gain + gainOf({ above: item, below })),
-      0
-    );
-};
+const setGains = (item) =>
+  pipe(
+    tap(() => {
+      item.gain = 0;
+    }),
+    all({
+      siblings: identity,
+      index: callProp("indexOf", item),
+    }),
+    tap(({ siblings, index }) =>
+      pipe(
+        siblings,
+        callProp("slice", 0, index),
+        reduceRight(
+          (gain, above) => (above.gain = gain + gainOf({ above, below: item })),
+          0
+        )
+      )
+    ),
+    tap(({ siblings, index }) =>
+      siblings
+        .slice(index + 1)
+        .reduce(
+          (gain, below) => (below.gain = gain + gainOf({ above: item, below })),
+          0
+        )
+    )
+  );
 
 const findBestPlace = (siblings) =>
   pipe(
