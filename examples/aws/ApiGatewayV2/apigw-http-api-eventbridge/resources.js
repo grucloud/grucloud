@@ -17,7 +17,6 @@ export const createResources = () => [
     properties: ({}) => ({
       Description:
         "Automatic deployment triggered by changes to the Api configuration",
-      AutoDeployed: true,
     }),
     dependencies: ({}) => ({
       api: "API Gateway HTTP API to EventBridge",

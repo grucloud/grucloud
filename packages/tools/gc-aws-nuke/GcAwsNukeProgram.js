@@ -19,6 +19,11 @@ export const createProgram = ({ version = "1.0.test", commands }) => ({
       description: "do not ask to confirm before destroying",
     },
     {
+      flags: "--dry-run",
+      description:
+        "only list the resources which would be destroyed, even with --force",
+    },
+    {
       flags: "-r, --regions <string...>",
       description: "regions, for instance us-east-1",
     },

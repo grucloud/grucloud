@@ -55,7 +55,6 @@ export const createResources = () => [
               `arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}/*`,
               `arn:aws:s3:::fifo-sns-sqs-lambda-firehose-s3-bucket-5d62e6b5-${config.accountId()}`,
             ],
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -76,7 +75,6 @@ export const createResources = () => [
             Resource: `arn:aws:firehose:${
               config.region
             }:${config.accountId()}:deliverystream/fifo-sns-sqs-lambda-firehose-s3-stream-5d62e6b5`,
-            Sid: "",
           },
           {
             Action: [
@@ -88,7 +86,6 @@ export const createResources = () => [
             Resource: `arn:aws:sqs:${
               config.region
             }:${config.accountId()}:fifo-sns-sqs-lambda-firehose-s3-queue-5d62e6b5.fifo`,
-            Sid: "",
           },
           {
             Action: [
@@ -100,7 +97,6 @@ export const createResources = () => [
             Resource: `arn:aws:logs:${
               config.region
             }:${config.accountId()}:log-group:/aws/lambda/fifo-sns-sqs-lambda-firehose-s3-lambda-5d62e6b5:*`,
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -117,7 +113,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "firehose.amazonaws.com",
@@ -140,7 +135,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "lambda.amazonaws.com",

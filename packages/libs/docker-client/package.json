@@ -2,24 +2,25 @@
   "name": "@grucloud/docker-client",
   "version": "13.2.5",
   "description": "Docker client for Node",
+  "private": true,
   "type": "module",
   "main": "dockerClient.js",
   "files": [
     "dockerClient.js",
-    "specs.js"
+    "findDocker.js",
+    "specs.js",
+    "tar.js"
   ],
   "scripts": {
-    "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='*.js' --test-coverage-exclude='test/**'"
+    "test": "node --test './test/**/*.test.js'",
+    "test:offline": "node --test './test/offline/*.test.js'",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='*.js' --test-coverage-exclude='test/**' './test/offline/*.test.js'"
   },
   "author": "Frederic Heem",
   "license": "ISC",
   "dependencies": {
     "@grucloud/http-client": "^13.2.5",
-    "riocuru": "0.10.4"
-  },
-  "publishConfig": {
-    "access": "public"
+    "riocuru": "0.11.0"
   },
   "repository": {
     "type": "git",

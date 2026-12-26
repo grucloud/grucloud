@@ -17,7 +17,7 @@ gc graph
 The infrastructure is described in [resources.js](./resources.js), and configured in [config.js](./config.js).
 
 Hooks are defined in [hook.js](hook.js), it contains a bunch of
-functions which are invoked after resources are created or destroyed. In the case of a virtual machine, we'll ping and connect with SSH programatically thanks to the [ping](https://www.npmjs.com/package/ping) and [ssh2](https://www.npmjs.com/package/ssh2) Javascript library.
+functions which are invoked after resources are created or destroyed. In the case of a virtual machine, we'll ping and connect with SSH programatically thanks to the [ping](https://www.npmjs.com/package/ping) and [@grucloud/ssh](https://github.com/grucloud/ssh) Javascript library.
 
 ## Requirements
 
@@ -381,3 +381,11 @@ To summarise, we deployed, listed and destroyed resources automatically on Azure
 - gc destroy
 
 Visit the [Azure Examples](https://www.grucloud.com/docs/azure/AzureExamples) page for more content.
+
+## SSH deployment check
+
+The hook of this example connects with [@grucloud/ssh](https://github.com/grucloud/ssh).
+
+Set `RG_VM_VM_ADMIN_PASSWORD` and optionally `RG_VM_VM_ADMIN_USERNAME` (default `ops`).
+
+Set `SSH_HOST_FINGERPRINT` to the server’s trusted Ed25519 fingerprint (`SHA256:…`) to enable the hook. Obtain it from the VM console with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Run `gc run --onDeployed` after provisioning, or set the fingerprint before applying changes. The default SSH port is 22. Override it with `SSH_PORT`.

@@ -25,7 +25,17 @@ const decorate = ({ endpoint, live }) =>
 export const IdentityStoreGroup = ({}) => ({
   type: "Group",
   propertiesDefault: {},
-  omitProperties: ["GroupId", "IdentityStoreId", "InstanceArn"],
+  omitProperties: [
+    "GroupId",
+    "IdentityStoreId",
+    "InstanceArn",
+    "GroupArn",
+    "Revision",
+    "CreatedAt",
+    "CreatedBy",
+    "UpdatedAt",
+    "UpdatedBy",
+  ],
   inferName: () =>
     pipe(
       get("DisplayName"),

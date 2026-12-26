@@ -51,6 +51,7 @@ export const IVSChannel = ({ compare }) => ({
     "ingestEndpoint",
     "playbackUrl",
     "recordingConfigurationArn",
+    "srt", // Has a passphrase, created by AWS
     "streamKeys",
   ],
   inferName: () =>

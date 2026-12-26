@@ -89,6 +89,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       iamRoleLogging: "AWSTransferLoggingAccess",
+      iamRolesWorkflow: ["role-transfer"],
       workflows: ["my-workflow"],
     }),
   },

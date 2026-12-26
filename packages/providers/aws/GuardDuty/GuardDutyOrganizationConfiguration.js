@@ -1,5 +1,16 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import {
+  and,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -13,6 +24,19 @@ const pickId = pipe(
     assert(DetectorId);
   }),
   pick(["DetectorId"])
+);
+
+// AWS returns both AutoEnable and AutoEnableOrganizationMembers, but only accepts one of them.
+// AutoEnable is deprecated. NONE may be the default value of gc.
+const omitAutoEnable = when(
+  get("AutoEnableOrganizationMembers"),
+  pipe(
+    when(
+      and(get("AutoEnable"), eq(get("AutoEnableOrganizationMembers"), "NONE")),
+      set("AutoEnableOrganizationMembers", "NEW")
+    ),
+    omit(["AutoEnable"])
+  )
 );
 
 const decorate = ({ endpoint }) =>
@@ -98,6 +122,7 @@ export const GuardDutyOrganizationConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",
+    filterPayload: omitAutoEnable,
     pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
@@ -105,7 +130,7 @@ export const GuardDutyOrganizationConfiguration = () => ({
   update: {
     method: "updateOrganizationConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+      pipe(() => payload, omitAutoEnable, defaultsDeep(pickId(live)))(),
   },
   getByName: getByNameCore,
   configDefault: ({

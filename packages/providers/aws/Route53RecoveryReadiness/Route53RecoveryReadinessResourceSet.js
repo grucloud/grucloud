@@ -3,13 +3,17 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  eq,
+  filterOut,
   flatMap,
   get,
-  identity,
+  isEmpty,
   map,
   omit,
   pick,
   pipe,
+  pluck,
+  switchCase,
   tap,
 } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -29,7 +33,11 @@ const ResourceSetDependencies = {
   apiGatewayStage: { type: "Stage", group: "APIGateway" },
   apiGatewayV2Stage: { type: "Stage", group: "ApiGatewayV2" },
   autoScalingGroup: { type: "AutoScalingGroup", group: "AutoScaling" },
-  cloudWatchAlarm: { type: "MetricAlarm", group: "CloudWatch" },
+  cloudWatchAlarm: {
+    type: "MetricAlarm",
+    group: "CloudWatch",
+    resourceSetType: "Alarm",
+  },
   customerGateway: { type: "CustomerGateway", group: "EC2" },
   dynamoDBTable: { type: "Table", group: "DynamoDB" },
   ec2Volume: { type: "Volume", group: "EC2" },
@@ -52,71 +60,30 @@ const ResourceSetDependencies = {
   },
 };
 
-const pickId = pipe(pick(["ResourceSetName"]));
-
-const findDependenciesResourceSet = ({ live, lives, config }) =>
+// AWS writes some types in another way than gc, "AWS::EC2::VPC" for EC2::Vpc
+const isSameType = ({ group, resourceSetType }) =>
   pipe(
-    () => live,
     get("ResourceSetType"),
-    tap((ResourceSetType) => {
-      assert(ResourceSetType);
-    }),
-    callProp("split", "::"),
-    ([prefix, group, type]) =>
-      pipe(
-        tap((params) => {
-          assert(group);
-          assert(type);
-        }),
-        () => live,
-        get("Resources"),
-        map(({ ResourceArn }) =>
-          pipe(
-            tap(() => {
-              assert(ResourceArn);
-            }),
-            () => ResourceArn,
-            lives.getById({
-              id: type,
-              group,
-              config: config.providerName,
-            }),
-            get("id"),
-            tap((id) => {
-              assert(id);
-            })
-          )()
-        ),
-        (ids) => ({ type, group, ids })
-      )()
-  )();
+    callProp("toLowerCase"),
+    eq(`AWS::${group}::${resourceSetType}`.toLowerCase())
+  );
 
-const findDependenciesReadinessScope = ({ live, lives, config }) =>
-  pipe(
-    () => live,
-    get("Resources"),
-    flatMap(({ ReadinessScopes }) =>
-      pipe(
-        () => ReadinessScopes,
-        map(
-          pipe(
-            identity,
-            lives.getById({
-              type: "Cell",
-              group: "Route53RecoveryReadiness",
-              config: config.providerName,
-            }),
-            get("id"),
-            tap((id) => {
-              assert(id);
-            })
-          )
-        )
-      )()
+// The resources of a set all have the same type
+const toDependency = ({ type, group, resourceSetType = type }) => ({
+  type,
+  group,
+  list: true,
+  dependencyIds: () =>
+    switchCase(
+      isSameType({ group, resourceSetType }),
+      pipe(get("Resources"), pluck("ResourceArn"), filterOut(isEmpty)),
+      []
     ),
+});
 
-    (ids) => ({ type: "Cell", group: "Route53RecoveryReadiness", ids })
-  )();
+const resourceDependencies = pipe(ResourceSetDependencies, map(toDependency));
+
+const pickId = pipe(pick(["ResourceSetName"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
 export const Route53RecoveryReadinessResourceSet = ({}) => ({
@@ -136,7 +103,7 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(get("Resources"), flatMap(get("ReadinessScopes"))),
     },
-    ...ResourceSetDependencies,
+    ...resourceDependencies,
   },
 
   omitProperties: ["ResourceSetArn"],
@@ -208,10 +175,6 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
   destroy: { method: "deleteResourceSet", pickId },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ ResourceSetName: name }), getById({})),
-  findDependencies: ({ live, lives, config }) => [
-    findDependenciesResourceSet({ live, lives, config }),
-    findDependenciesReadinessScope({ live, lives, config }),
-  ],
   tagger: pipe(
     ({ config }) => ({
       buildArn: buildArn({ config }),

@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   differenceWith,
+  eq,
   filterOut,
   get,
   isDeepEqual,
@@ -13,7 +14,10 @@ import {
   not,
   pick,
   pipe,
+  prepend,
+  switchCase,
   tap,
+  tryCatch,
   unless,
 } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
@@ -364,6 +368,40 @@ const buildArn = () =>
     })
   );
 
+const readParameters = ({ endpoint }) =>
+  pipe(
+    endpoint().describeParameters,
+    get("Parameters"),
+    map(all({ ParameterName: get("Name"), ParameterValue: get("Value") })),
+    // Remove undefined
+    map(pipe(JSON.stringify, JSON.parse))
+  );
+
+// "memorydb_redis7" => "default.memorydb-redis7"
+const toDefaultGroupName = pipe(
+  callProp("replaceAll", "_", "-"),
+  prepend("default.")
+);
+
+// The parameters of the default group. AWS adds some over time, the list of gc is
+// only for an account without this group.
+const readDefaults = ({ endpoint }) =>
+  tryCatch(
+    pipe(
+      all({ ParameterGroupName: pipe(get("Family"), toDefaultGroupName) }),
+      readParameters({ endpoint })
+    ),
+    (error, { Family }) =>
+      pipe(
+        error,
+        switchCase(
+          eq(get("name"), "ParameterGroupNotFoundFault"),
+          () => defaultParameters[Family],
+          () => Promise.reject(error)
+        )
+      )
+  );
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
@@ -374,24 +412,20 @@ const decorate = ({ endpoint, config }) =>
     assign({
       ParameterNameValues: ({ ParameterGroupName, Family }) =>
         pipe(
-          tap(() => {
-            assert(ParameterGroupName);
-            assert(Family);
+          {
+            parameters: { ParameterGroupName },
+            defaults: { Family },
+          },
+          all({
+            parameters: pipe(get("parameters"), readParameters({ endpoint })),
+            defaults: pipe(get("defaults"), readDefaults({ endpoint })),
           }),
-          () => ({ ParameterGroupName }),
-          endpoint().describeParameters,
-          get("Parameters"),
-          map(
-            all({ ParameterName: get("Name"), ParameterValue: get("Value") })
-          ),
-          // Remove undefined
-          map(pipe(JSON.stringify, JSON.parse)),
-          (parameters) =>
+          ({ parameters, defaults }) =>
             differenceWith(
               (left, right) => isDeepEqual(left)(right),
               parameters
-            )(defaultParameters[Family])
-        )(),
+            )(defaults)
+        ),
     })
   );
 
@@ -455,7 +489,7 @@ export const MemoryDBParameterGroup = ({}) => ({
           pipe(get("ParameterNameValues"), isEmpty),
           pipe(endpoint().updateParameterGroup)
         )
-      )(),
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#modifyParameterGroup-property
   update: {

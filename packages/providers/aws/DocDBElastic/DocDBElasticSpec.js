@@ -13,7 +13,7 @@ const compare = compareAws({ tagsKey });
 export default pipe(
   () => [
     //
-    DocDBElasticCluster({}),
+    DocDBElasticCluster({ compare }),
   ],
   map(
     pipe(

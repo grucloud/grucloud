@@ -46,7 +46,7 @@ export const DocDBDBInstance = () => ({
   type: "DBInstance",
   package: "docdb",
   client: "DocDB",
-  propertiesDefault: { Engine: "docdb", BackupRetentionPeriod: 1 },
+  propertiesDefault: { Engine: "docdb" },
   omitProperties: [
     "DBInstanceStatus",
     "Endpoint",
@@ -61,6 +61,11 @@ export const DocDBDBInstance = () => ({
     "DbiResourceId",
     "CACertificateIdentifier",
     "DBInstanceArn",
+    // Those of the cluster, an instance cannot be created with them
+    "BackupRetentionPeriod",
+    "EnabledCloudwatchLogsExports",
+    "PreferredBackupWindow",
+    "StorageEncrypted",
   ],
   inferName: () =>
     pipe(

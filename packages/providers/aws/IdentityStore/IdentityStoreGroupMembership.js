@@ -31,6 +31,11 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
     "InstanceArn",
     "MembershipId",
     "MemberId",
+    "MembershipArn",
+    "CreatedAt",
+    "CreatedBy",
+    "UpdatedAt",
+    "UpdatedBy",
   ],
   inferName:
     ({ dependenciesSpec: { group, user } }) =>

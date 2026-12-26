@@ -78,7 +78,6 @@ export const createResources = () => [
               `arn:aws:logs:eu-west-1:${config.accountId()}:log-group:/aws/lambda/crucial-bass-lambda:*:*`,
               `arn:aws:logs:eu-west-1:${config.accountId()}:log-group:/aws/lambda/crucial-bass-lambda:*`,
             ],
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -180,7 +179,6 @@ export const createResources = () => [
                 config.region
               }:${config.accountId()}:log-group:/aws/lambda/robust-gelding-lambda:*`,
             ],
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -218,7 +216,6 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: "*",
-            Sid: "",
           },
         ],
         Version: "2012-10-17",
@@ -279,7 +276,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "lambda.amazonaws.com",
@@ -312,7 +308,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: `states.${config.region}.amazonaws.com`,
@@ -349,7 +344,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Principal: {
               Service: "lambda.amazonaws.com",

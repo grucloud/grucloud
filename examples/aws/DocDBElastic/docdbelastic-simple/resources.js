@@ -6,7 +6,6 @@ export const createResources = () => [
     group: "DocDBElastic",
     properties: ({}) => ({
       adminUserName: "docdbuser",
-      authType: "PLAIN_TEXT",
       clusterName: "my-cluster",
       preferredMaintenanceWindow: "Sun:09:48-Sun:10:18",
       shardCapacity: 2,

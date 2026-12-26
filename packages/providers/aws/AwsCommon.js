@@ -48,6 +48,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCall } from "@grucloud/core/Retry.js";
+import { createRequestHandler } from "./requestHandler.js";
 import {
   configProviderDefault,
   compare,
@@ -533,7 +534,17 @@ const createEndpointOption = (config) =>
 
 export { createEndpointOption };
 
-const createEndpointProxy =
+// Kinesis uses HTTP/2, with its own handler. The AWS Emulator only supports HTTP/1.1.
+const requestHandlerOptions = switchCase(
+  and(
+    eq(get("name"), "Kinesis"),
+    not(() => process.env.AWS_ENDPOINT_URL)
+  ),
+  () => ({}),
+  () => ({ requestHandler: createRequestHandler() })
+);
+
+export const createEndpointProxy =
   (regionForce) =>
   (client) =>
   (config) =>
@@ -553,7 +564,12 @@ const createEndpointProxy =
       tap(({ region }) => {
         assert(region);
       }),
-      (options) => new client({ ...options, ...configOverride }),
+      (options) =>
+        new client({
+          ...options,
+          ...requestHandlerOptions(client),
+          ...configOverride,
+        }),
       (endpoint) =>
         new Proxy({}, proxyHandler({ endpointName: client.name, endpoint }))
     )();

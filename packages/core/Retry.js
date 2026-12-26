@@ -19,6 +19,20 @@ const logger = createLogger({ prefix: "Retry" });
 
 const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
+// Often, the resource is ready much sooner than retryDelay
+const FIRST_DELAY = 1e3;
+
+// 1 second, then twice as long after each retry, up to retryDelay
+const delayOf =
+  ({ retryDelay }) =>
+  (index) =>
+    Math.min(FIRST_DELAY * 2 ** index, retryDelay);
+
+// The number of delays shorter than retryDelay. They come on top of retryCount,
+// for a resource to have as much time to be ready as with retryDelay only.
+const countShortDelays = (retryDelay) =>
+  Math.max(0, Math.ceil(Math.log2(retryDelay / FIRST_DELAY)));
+
 // Tries again after retryDelay, remembering the last error.
 const attempt =
   (params) =>
@@ -74,7 +88,8 @@ const attempt =
             get("value"),
             ({ lastError: nextError }) =>
               pipe(
-                () => params.retryDelay,
+                () => index,
+                delayOf(params),
                 sleep,
                 () => ({ index: index + 1, lastError: nextError }),
                 attempt(params)
@@ -119,7 +134,7 @@ const retryCall = ({
       shouldRetryOnException,
       repeatCount,
       repeatDelay,
-      retryCount,
+      retryCount: retryCount + countShortDelays(retryDelay),
       retryDelay,
     })
   );

@@ -1,5 +1,20 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -47,6 +62,25 @@ const findName =
   ({ Engine, EngineVersion }) =>
     `${Engine}::${EngineVersion}`;
 
+// Only these engines can have custom versions. Without an engine, AWS returns its whole
+// catalogue, many pages of versions.
+const ENGINES = [
+  "custom-oracle-ee",
+  "custom-oracle-ee-cdb",
+  "custom-oracle-se2",
+  "custom-oracle-se2-cdb",
+  "custom-sqlserver-dev",
+  "custom-sqlserver-ee",
+  "custom-sqlserver-se",
+  "custom-sqlserver-web",
+];
+
+// What AWS answers for an engine without a custom version
+const isUnrecognizedEngine = and(
+  eq(get("name"), "InvalidParameterValue"),
+  pipe(get("message"), callProp("startsWith", "Unrecognized engine name"))
+);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSDBEngineVersion = () => ({
   type: "DBEngineVersion",
@@ -81,12 +115,25 @@ export const RDSDBEngineVersion = () => ({
     getField: "DBEngineVersions",
     decorate,
   },
-  getList: {
-    filterResource: pipe(get("Image")),
-    method: "describeDBEngineVersions",
-    getParam: "DBEngineVersions",
-    decorate,
-  },
+  getList: ({ client }) =>
+    pipe(
+      ({ lives }) =>
+        pipe(
+          ENGINES,
+          map((Engine) => ({ lives, params: { Engine } }))
+        ),
+      flatMap(
+        tryCatch(
+          client.getList({
+            filterResource: pipe(get("Image")),
+            method: "describeDBEngineVersions",
+            getParam: "DBEngineVersions",
+            decorate,
+          }),
+          switchCase(isUnrecognizedEngine, [], (error) => Promise.reject(error))
+        )
+      )
+    ),
   create: {
     filterPayload,
     method: "createCustomDBEngineVersion",

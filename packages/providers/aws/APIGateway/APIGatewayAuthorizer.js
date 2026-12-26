@@ -85,6 +85,8 @@ export const APIGatewayAuthorizer = ({}) => ({
   getByName: getByNameCore,
   ignoreErrorCodes,
   omitProperties: ["id", "arn", "restApiId", "providerARNs"],
+  // The AWS Emulator returns it, AWS does not.
+  propertiesDefault: { authorizerResultTtlInSeconds: 300 },
   dependencies: {
     restApi: {
       type: "RestApi",

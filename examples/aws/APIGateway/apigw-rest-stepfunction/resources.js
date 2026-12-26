@@ -61,15 +61,6 @@ export const createResources = () => [
               title: "Empty Schema",
               type: "object",
             },
-            Error: {
-              title: "Error Schema",
-              type: "object",
-              properties: {
-                message: {
-                  type: "string",
-                },
-              },
-            },
           },
         },
       },

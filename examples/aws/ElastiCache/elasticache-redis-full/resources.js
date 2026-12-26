@@ -243,7 +243,6 @@ export const createResources = () => [
         Version: "2012-10-17",
         Statement: [
           {
-            Sid: "",
             Effect: "Allow",
             Action: [
               "glue:GetTable",
@@ -261,7 +260,6 @@ export const createResources = () => [
             ],
           },
           {
-            Sid: "",
             Effect: "Allow",
             Action: [
               "s3:AbortMultipartUpload",
@@ -277,7 +275,6 @@ export const createResources = () => [
             ],
           },
           {
-            Sid: "",
             Effect: "Allow",
             Action: [
               "lambda:InvokeFunction",
@@ -308,7 +305,6 @@ export const createResources = () => [
             },
           },
           {
-            Sid: "",
             Effect: "Allow",
             Action: ["logs:PutLogEvents"],
             Resource: [
@@ -321,7 +317,6 @@ export const createResources = () => [
             ],
           },
           {
-            Sid: "",
             Effect: "Allow",
             Action: [
               "kinesis:DescribeStream",

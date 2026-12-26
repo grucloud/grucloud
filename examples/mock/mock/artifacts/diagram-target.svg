@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="492.91" height="372" viewBox="-40 -72 492.91 372" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="492.91" height="372" fill="#fafafa" stroke="#fafafa"></rect>
-<text x="137.38" y="-40" font-size="22" font-weight="bold" fill="#383838">Project mock</text>
+<text x="137.99" y="-40" font-size="22" font-weight="bold" fill="#383838">Project Mock</text>
 <text x="147.78" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
 <g class="frame"><rect x="-24" y="0" width="460.91" height="284" fill="#f5f5f5" stroke="#f5f5f5"></rect>
 <text x="-12" y="272" font-size="20" font-weight="bold" fill="#707070">Provider mock</text></g>

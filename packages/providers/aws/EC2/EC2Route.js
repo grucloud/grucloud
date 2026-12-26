@@ -11,6 +11,7 @@ import {
   flatMap,
   get,
   identity,
+  includes,
   isEmpty,
   map,
   not,
@@ -290,8 +291,15 @@ const createRouteVpcEndpoint =
         assert(VpcEndpointId);
         assert(RouteTableId);
       }),
-      () => ({ VpcEndpointId, AddRouteTableIds: [RouteTableId] }),
-      endpoint().modifyVpcEndpoint,
+      () => resolvedDependencies,
+      // The endpoint is created with its route tables
+      unless(
+        pipe(get("vpcEndpoint.live.RouteTableIds", []), includes(RouteTableId)),
+        pipe(
+          () => ({ VpcEndpointId, AddRouteTableIds: [RouteTableId] }),
+          endpoint().modifyVpcEndpoint
+        )
+      ),
       () => ({
         name: `modifyVpcEndpoint ${name}`,
         fn: pipe(
@@ -517,6 +525,17 @@ export const EC2Route = ({ compare }) => ({
           }),
           get("id")
         ),
+    },
+    // AWS refuses a gateway which is not attached to the VPC of the route table
+    internetGatewayAttachment: {
+      type: "InternetGatewayAttachment",
+      group: "EC2",
+      dependsOnTypeOnly: true,
+    },
+    vpnGatewayAttachment: {
+      type: "VpnGatewayAttachment",
+      group: "EC2",
+      dependsOnTypeOnly: true,
     },
   },
   ignoreErrorCodes,

@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  eq,
   get,
   isIn,
   map,
@@ -41,10 +42,16 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
-const filterPayload = pipe(({ Name, ...other }) => ({
+const toClusterName = ({ Name, ...other }) => ({
   ClusterName: Name,
   ...other,
-}));
+});
+
+// describeClusters returns "true" or "false", createCluster wants a boolean
+const filterPayloadCreate = pipe(
+  toClusterName,
+  assign({ DataTiering: eq(get("DataTiering"), "true") })
+);
 
 export const MemoryDBCluster = ({}) => ({
   type: "Cluster",
@@ -140,7 +147,7 @@ export const MemoryDBCluster = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#createCluster-property
   create: {
     method: "createCluster",
-    filterPayload,
+    filterPayload: filterPayloadCreate,
     pickCreated: ({ payload }) => pipe(get("Cluster")),
     isInstanceUp: pipe(get("Status"), isIn(["available"])),
     configIsUp: { retryCount: 60 * 10, retryDelay: 5e3 },
@@ -149,7 +156,7 @@ export const MemoryDBCluster = ({}) => ({
   update: {
     method: "updateCluster",
     filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, filterPayload)(),
+      pipe(() => payload, toClusterName)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#deleteCluster-property
   destroy: {

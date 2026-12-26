@@ -47,11 +47,11 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html
-export const DocDBElasticCluster = () => ({
+export const DocDBElasticCluster = ({ compare }) => ({
   type: "Cluster",
   package: "docdb-elastic",
   client: "DocDBElastic",
-  propertiesDefault: {},
+  propertiesDefault: { authType: "PLAIN_TEXT" },
   omitProperties: [
     "clusterArn",
     "status",
@@ -84,6 +84,8 @@ export const DocDBElasticCluster = () => ({
   environmentVariables: [
     { path: "adminUserPassword", suffix: "ADMIN_USER_PASSWORD" },
   ],
+  // The password is never returned
+  compare: compare({ filterTarget: () => omit(["adminUserPassword"]) }),
   dependencies: {
     kmsKey: {
       type: "Key",

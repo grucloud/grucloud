@@ -158,20 +158,25 @@ const collectOutput = (app) =>
 
 const readText = (file) => readFile(file, "utf-8");
 
-const findResults = pipe(
-  (logs) => readdir(logs, { recursive: true }),
-  find(callProp("endsWith", "results.json"))
-);
+const findFile = (name) =>
+  pipe(
+    (logs) => readdir(logs, { recursive: true }),
+    find(callProp("endsWith", name))
+  );
 
-// { results, dropped }, or undefined when nothing was run
-const readReport = pipe(
-  get("root"),
-  append("/logs"),
-  tryCatch(
-    (logs) => pipe(logs, findResults, joinTo(logs), readText, JSON.parse),
-    () => undefined
-  )
-);
+// The content of a file of the logs, or undefined when nothing was run
+const readLogs = (name) =>
+  pipe(
+    get("root"),
+    append("/logs"),
+    tryCatch(
+      (logs) => pipe(logs, findFile(name), joinTo(logs), readText, JSON.parse),
+      () => undefined
+    )
+  );
+
+// { results, dropped }
+const readReport = readLogs("results.json");
 
 const start = pipe(
   assign({ root: createRoot }),
@@ -215,6 +220,9 @@ const assertCode = (code) =>
 
 const assertOutput = (expected) =>
   tap(({ output }) => assert.match(output, expected));
+
+const assertNoOutput = (unexpected) =>
+  tap(({ output }) => assert.doesNotMatch(output, unexpected));
 
 const assertStatuses = (expected) =>
   tap(
@@ -293,6 +301,34 @@ describe("gc-test", () => {
       assertStatuses({ a: "passed", b: "failed", killed: "failed" })
     ));
 
+  it("writes the durations, the slowest example first", () =>
+    pipe(
+      {
+        names: ["a", "slow"],
+        command: 'case "$PWD" in *slow) sleep 2;; esac',
+      },
+      runApp,
+      readLogs("durations.json"),
+      get("durations"),
+      pluck("name"),
+      assertEqual(["slow", "a"])
+    ));
+
+  it("shows the first error of gc, rather than the last line", () =>
+    pipe(
+      {
+        names: ["a"],
+        command:
+          'printf "10:54:45.100 info : Common       ok\\n10:54:45.473 error: Common       ValidationException: no master\\n10:54:46.461 error: ProviderGru  Error running tests\\n   at async Test.run\\n"; exit 1',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(
+        /exit code 1, after \ds\n +ValidationException: no master\n/
+      ),
+      assertNoOutput(/\n +(?:Error running tests|at async)/)
+    ));
+
   it("does not count an example whose tests are skipped as passed", () =>
     pipe(
       {
@@ -303,8 +339,8 @@ describe("gc-test", () => {
       runApp,
       assertCode(0),
       assertOutput(/- all-skipped \[e2e-[ab]\] skipped\n/),
-      assertOutput(/Skipped by their tests:\n  - all-skipped\n/),
-      assertOutput(/2 passed, 0 failed, 0 not run, 1 skipped/),
+      assertNoOutput(/Skipped by their tests/),
+      assertOutput(/2 passed, 0 failed, 0 not run, 1 skipped, in \d+s\n/),
       assertStatuses({
         a: "passed",
         "all-skipped": "skipped",
@@ -592,6 +628,48 @@ describe("gc-test", () => {
       assertOutput(/no Nope in .*examples/)
     ));
 
+  it("does not run the examples that the config file excludes", () =>
+    pipe(
+      {
+        names: [],
+        command: "true",
+        input: "",
+        configText:
+          '{ "profiles": ["e2e-a"], "services": ["CloudTrail", "XRay"], "exclude": ["XRay/xray-simple"] }',
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/Skipping 1 examples which the config file excludes/),
+      assertStatuses({
+        "CloudTrail/cloudtrail-simple": "passed",
+        "XRay/xray-group": "passed",
+      })
+    ));
+
+  it("fails when an excluded example does not exist", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "true",
+        configText: '{ "profiles": ["e2e-a"], "exclude": ["XRay/nope"] }',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/config\.json: "exclude": not in examples\/aws: XRay\/nope/)
+    ));
+
+  it("fails when the excluded examples are not a list", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "true",
+        configText: '{ "profiles": ["e2e-a"], "exclude": "XRay" }',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/config\.json: "exclude" must be a list/)
+    ));
+
   it("fails when the services of the config file are not a list", () =>
     pipe(
       {
@@ -619,6 +697,13 @@ describe("gc-test", () => {
       runApp,
       assertCode(1),
       assertOutput(/no AWS profile works/)
+    ));
+
+  it("gives 2 hours to an example by default", () =>
+    pipe(
+      { names: ["a"], command: "true" },
+      runApp,
+      assertOutput(/AWS accounts?, 120 minutes each at most/)
     ));
 
   it("fails when the timeout is not a number", () =>

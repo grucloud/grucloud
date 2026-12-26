@@ -6,3 +6,4 @@ coverage
 test-results.xml
 logs/
 config*.json
+!config.emulator.json

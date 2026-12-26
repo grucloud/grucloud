@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  and,
   defaultsDeep,
   eq,
   get,
@@ -29,6 +30,16 @@ const decorate = ({ endpoint }) =>
     }),
     assignTags({ endpoint, buildArn: buildArn() })
   );
+
+// { AuthenticationMode: { Type }, Passwords } => { AuthenticationMode: { Type, Passwords } }
+// The AWS Emulator refuses the passwords next to an authentication mode, AWS documents both forms.
+const nestPasswords = when(
+  and(get("AuthenticationMode"), get("Passwords")),
+  ({ AuthenticationMode, Passwords, ...other }) => ({
+    ...other,
+    AuthenticationMode: { ...AuthenticationMode, Passwords },
+  })
+);
 
 export const ElastiCacheUser = () => ({
   type: "User",
@@ -82,6 +93,7 @@ export const ElastiCacheUser = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createUser-property
   create: {
     method: "createUser",
+    filterPayload: nestPasswords,
     pickCreated: ({ payload }) => pipe(identity),
     isInstanceUp: pipe(eq(get("Status"), "active")),
   },
@@ -89,7 +101,7 @@ export const ElastiCacheUser = () => ({
   update: {
     method: "modifyUser",
     //TODO
-    filterParams: ({ payload }) => pipe(() => payload)(),
+    filterParams: pipe(get("payload"), nestPasswords),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteUser-property
   destroy: {

@@ -19,15 +19,25 @@ import {
   tap,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
+import { toDurations } from "./durations.js";
 import { readLog } from "./log.js";
 
+// "10:54:45.473 error: Common       ValidationException: ..."
+const GC_ERROR = /^[\d:.]+ error: \S+ +(\S.*)$/m;
+
 const lastLine = pipe(
-  get("log"),
-  readLog,
   callProp("split", /\r?\n/),
   map(callProp("trim")),
   filterOut(isEmpty),
   last
+);
+
+// The first error of gc is the cause. The last line is often a line of a stack.
+const readReason = pipe(
+  get("log"),
+  readLog,
+  all({ error: pipe(callProp("match", GC_ERROR), get("1")), lastLine }),
+  ({ error, lastLine }) => error ?? lastLine
 );
 
 const failureLines = pipe(
@@ -36,7 +46,7 @@ const failureLines = pipe(
       `  ✖ ${name} [${profile}]: ${reason}, after ${formatSeconds(
         seconds
       )}${cleanupText(result)}`,
-    lastLine,
+    logged: readReason,
     log: get("log"),
     cleanupLog: switchCase(
       eq(get("cleanup.status"), "failed"),
@@ -44,9 +54,9 @@ const failureLines = pipe(
       undefined
     ),
   }),
-  ({ title, lastLine = "(no output)", log, cleanupLog }) =>
+  ({ title, logged = "(no output)", log, cleanupLog }) =>
     pipe(
-      [lastLine, log, cleanupLog],
+      [logged, log, cleanupLog],
       filter(Boolean),
       map(prepend("      ")),
       prepend([title])
@@ -62,10 +72,10 @@ const withTitle = (title) =>
 const withStatus = (status) =>
   pipe(get("results"), filter(eq(get("status"), status)));
 
-const countLine = ({ passed, failed, notRun, skipped }) =>
+const countLine = ({ passed, failed, notRun, skipped, seconds }) =>
   `${size(passed)} passed, ${size(failed)} failed, ${size(
     notRun
-  )} not run, ${size(skipped)} skipped`;
+  )} not run, ${size(skipped)} skipped, in ${formatSeconds(seconds)}`;
 
 const nameLine = ({ name }) => `  - ${name}`;
 
@@ -76,11 +86,11 @@ const toLines = pipe(
     notRun: withStatus("not run"),
     skipped: withStatus("skipped"),
     dropped: get("dropped"),
+    seconds: get("seconds"),
   }),
   all([
     pipe(get("failed"), flatMap(failureLines), withTitle("Failed:")),
     pipe(get("notRun"), map(nameLine), withTitle("Not run:")),
-    pipe(get("skipped"), map(nameLine), withTitle("Skipped by their tests:")),
     pipe(
       get("dropped"),
       map(droppedLine),
@@ -91,18 +101,26 @@ const toLines = pipe(
   callProp("flat")
 );
 
-// Writes results.json next to the logs, and shows what did not pass.
+const toJson = (content) => JSON.stringify(content, null, 2);
+
+const writeTo = (file) => (text) => writeFile(file, text);
+
+const writeJson = (file) => pipe(toJson, writeTo(file));
+
+// Writes results.json and durations.json next to the logs, and shows what did not pass.
 export const report = ({ logs, ...outcome }) =>
   pipe(
     outcome,
-    tap(() =>
-      writeFile(
-        path.join(logs, "results.json"),
-        JSON.stringify(outcome, null, 2)
+    tap(writeJson(path.join(logs, "results.json"))),
+    tap(
+      pipe(
+        get("results"),
+        toDurations,
+        writeJson(path.join(logs, "durations.json"))
       )
     ),
     toLines,
     callProp("join", "\n"),
-    tap((text) => console.log(text)),
+    tap(console.log),
     tap(() => console.log(`Logs: ${logs}`))
   );

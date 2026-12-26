@@ -1,13 +1,19 @@
 import assert from "node:assert";
 import {
+  all,
+  and,
+  callProp,
   defaultsDeep,
   eq,
   get,
-  identity,
+  isEmpty,
   isIn,
+  map,
   not,
   pick,
   pipe,
+  set,
+  switchCase,
   tap,
   when,
 } from "riocuru";
@@ -46,6 +52,54 @@ const toClusterId = pipe(
   })
 );
 
+const toEbsBlockDeviceConfig = all({
+  VolumeSpecification: get("VolumeSpecification"),
+  VolumesPerInstance: 1,
+});
+
+const toEbsConfiguration = switchCase(
+  pipe(get("EbsBlockDevices"), isEmpty),
+  undefined,
+  all({
+    EbsBlockDeviceConfigs: pipe(
+      get("EbsBlockDevices"),
+      map(toEbsBlockDeviceConfig)
+    ),
+    EbsOptimized: get("EbsOptimized"),
+  })
+);
+
+// What listInstanceGroups returns => what runJobFlow wants
+const toInstanceGroupConfig = pipe(
+  all({
+    Name: get("Name"),
+    Market: get("Market"),
+    BidPrice: get("BidPrice"),
+    InstanceRole: get("InstanceGroupType"),
+    InstanceType: get("InstanceType"),
+    InstanceCount: get("RequestedInstanceCount"),
+    Configurations: get("Configurations"),
+    CustomAmiId: get("CustomAmiId"),
+    EbsConfiguration: toEbsConfiguration,
+  }),
+  omitIfEmpty(["Configurations"])
+);
+
+// describeCluster does not return them, and a cluster cannot be created without them.
+const assignInstanceGroups = ({ endpoint }) =>
+  when(
+    eq(get("InstanceCollectionType"), "INSTANCE_GROUP"),
+    set(
+      "Instances.InstanceGroups",
+      pipe(
+        pick(["ClusterId"]),
+        endpoint().listInstanceGroups,
+        get("InstanceGroups"),
+        map(toInstanceGroupConfig)
+      )
+    )
+  );
+
 const decorate = ({ endpoint }) =>
   pipe(
     toClusterId,
@@ -56,6 +110,7 @@ const decorate = ({ endpoint }) =>
         ...other,
       })
     ),
+    assignInstanceGroups({ endpoint }),
     ({ PlacementGroups, ...other }) => ({
       PlacementGroupConfigs: PlacementGroups,
       ...other,
@@ -68,6 +123,43 @@ const decorate = ({ endpoint }) =>
       "Configurations",
     ])
   );
+
+const isArn = callProp("startsWith", "arn:");
+
+// AWS returns the name or the ARN, the one that created the cluster
+const findIamId =
+  ({ type, field }) =>
+  ({ lives, config }) =>
+    pipe(
+      get(field),
+      when(
+        and(Boolean, not(isArn)),
+        pipe(
+          lives.getByName({
+            type,
+            group: "IAM",
+            providerName: config.providerName,
+          }),
+          get("id")
+        )
+      )
+    );
+
+// runJobFlow does not name them as describeCluster does.
+const filterPayloadCreate = ({
+  AutoTerminate,
+  TerminationProtected,
+  InstanceCollectionType,
+  Instances,
+  ...other
+}) => ({
+  ...other,
+  Instances: {
+    ...Instances,
+    KeepJobFlowAliveWhenNoSteps: !AutoTerminate,
+    TerminationProtected,
+  },
+});
 
 export const EMRCluster = ({}) => ({
   type: "Cluster",
@@ -99,9 +191,13 @@ export const EMRCluster = ({}) => ({
     "RequestedAmiVersion",
     "RunningAmiVersion",
     "ServiceRole",
+    "JobFlowRole",
+    "MasterPublicDnsName",
+    "Instances.IamInstanceProfile",
     "Instances.EmrManagedMasterSecurityGroup",
     "Instances.EmrManagedSlaveSecurityGroup",
     "Instances.Ec2SubnetId",
+    "Instances.Ec2AvailabilityZone",
     "Instances.ServiceAccessSecurityGroup",
     "Instances.RequestedEc2SubnetIds",
     "Instances.RequestedEc2AvailabilityZones",
@@ -125,16 +221,10 @@ export const EMRCluster = ({}) => ({
     iamInstanceProfile: {
       type: "InstanceProfile",
       group: "IAM",
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Instances.IamInstanceProfile"),
-          lives.getByName({
-            type: "InstanceProfile",
-            group: "IAM",
-            providerName: config.providerName,
-          }),
-          get("id")
-        ),
+      dependencyId: findIamId({
+        type: "InstanceProfile",
+        field: "Instances.IamInstanceProfile",
+      }),
     },
     iamAutoScalingRole: {
       type: "Role",
@@ -149,7 +239,7 @@ export const EMRCluster = ({}) => ({
     iamServiceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe(get("ServiceRole")),
+      dependencyId: findIamId({ type: "Role", field: "ServiceRole" }),
     },
     kmsKey: {
       type: "Key",
@@ -198,8 +288,10 @@ export const EMRCluster = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#runJobFlow-property
   create: {
     method: "runJobFlow",
-    pickCreated: ({ payload }) => pipe(identity),
-    isInstanceUp: pipe(eq(get("Status.State"), "RUNNING")),
+    filterPayload: filterPayloadCreate,
+    pickCreated: () => all({ ClusterId: get("JobFlowId") }),
+    // WAITING: it has no step to run
+    isInstanceUp: pipe(get("Status.State"), isIn(["RUNNING", "WAITING"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#modifyCluster-property
   update: {
@@ -231,6 +323,7 @@ export const EMRCluster = ({}) => ({
     properties: { Tags, ...otherProps },
     dependencies: {
       iamAutoScalingRole,
+      iamInstanceProfile,
       iamJobFlowRole,
       iamServiceRole,
       kmsKey,
@@ -255,6 +348,12 @@ export const EMRCluster = ({}) => ({
         () => iamServiceRole,
         defaultsDeep({
           ServiceRole: getField(iamServiceRole, "Arn"),
+        })
+      ),
+      when(
+        () => iamInstanceProfile,
+        defaultsDeep({
+          JobFlowRole: getField(iamInstanceProfile, "Arn"),
         })
       ),
       when(

@@ -64,12 +64,16 @@ const ec2LaunchTemplateEc2 = ({ config }) => createEC2()(config);
 const ec2LaunchTemplateClient = ({ spec, config, ec2 }) =>
   AwsClient({ spec, config })(ec2);
 
+// EKS creates a template for each node group: eks-21a99f2a-28bf-c82a-b79c-71bebd02798b
+const EKS_TEMPLATE_NAME = /^eks-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 const ec2LaunchTemplateManagedByOther = () =>
   pipe(
     or(
       pipe(get("CreatedBy"), includes("AWSServiceRoleForAmazonEKSNodegroup")),
       // The session of the role that AWS Batch assumes
       pipe(get("CreatedBy", ""), callProp("endsWith", "/aws-batch")),
+      pipe(get("LaunchTemplateName"), callProp("match", EKS_TEMPLATE_NAME)),
       pipe(get("LaunchTemplateName"), callProp("startsWith", "AWSEB"))
     )
   );

@@ -2,10 +2,9 @@ const { AzureProvider } = require("@grucloud/provider-azure");
 
 const { createResources } = require("./resources");
 
-exports.createStack = ({ createProvider }) => ({
-  provider: createProvider(AzureProvider, {
-    createResources,
-    config: require("./config"),
-  }),
-  //hooks: [require("./hook")],
+exports.createStack = () => ({
+  providerFactory: AzureProvider,
+  hooks: process.env.SSH_HOST_FINGERPRINT ? [require("./hook")] : [],
+  createResources,
+  config: require("./config"),
 });

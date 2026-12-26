@@ -69,7 +69,8 @@ export const KinesisStream = ({}) => ({
   create: {
     method: "createStream",
     pickCreated: ({ payload }) => pipe(() => payload),
-    filterParams: pipe(omit(["EnhancedMonitoring"])),
+    // AWS wants a map of tags here, they are added by postCreate
+    filterPayload: omit(["EnhancedMonitoring", "Tags"]),
     isInstanceUp: eq(get("StreamStatus"), "ACTIVE"),
     postCreate:
       ({ endpoint }) =>

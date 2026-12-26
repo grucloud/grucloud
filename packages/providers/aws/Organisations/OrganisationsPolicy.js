@@ -1,14 +1,18 @@
 import assert from "node:assert";
 import {
+  applyTo,
   assign,
   defaultsDeep,
   eq,
   flatMap,
   get,
+  isEmpty,
   map,
+  not,
   objOf,
   pick,
   pipe,
+  switchCase,
   tap,
   tryCatch,
   unless,
@@ -49,8 +53,28 @@ const decorate = ({ endpoint }) =>
     )
   );
 
+const POLICY_TYPES = [
+  "SERVICE_CONTROL_POLICY",
+  "TAG_POLICY",
+  "BACKUP_POLICY",
+  "AISERVICES_OPT_OUT_POLICY",
+];
+
+// AWS soon refuses the requests to list the policies, gc then waits 30 seconds:
+// none is sent for an account without an organization.
+const hasOrganisation =
+  ({ providerName }) =>
+  ({ lives }) =>
+    pipe(
+      { type: "Organisation", group: "Organisations", providerName },
+      lives.getByType,
+      applyTo(),
+      not(isEmpty)
+    );
+
 export const OrganisationsPolicy = ({}) => ({
   type: "Policy",
+  dependsOnList: ["Organisations::Organisation"],
   package: "organizations",
   client: "Organizations",
   ignoreErrorCodes: ["PolicyNotFoundException"],
@@ -86,27 +110,26 @@ export const OrganisationsPolicy = ({}) => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#listPolicies-property
-  getList: ({ client, endpoint, getById, config }) =>
-    pipe(
-      () => [
-        "SERVICE_CONTROL_POLICY",
-        "TAG_POLICY",
-        "BACKUP_POLICY",
-        "AISERVICES_OPT_OUT_POLICY",
-      ],
-      flatMap(
-        tryCatch(
-          pipe(
-            objOf("Filter"),
-            endpoint().listPolicies,
-            get("Policies"),
-            map(pipe(({ Id }) => ({ PolicyId: Id }), getById({})))
-          ),
-          //TODO
-          // AccessDeniedException
-          () => []
+  getList: ({ endpoint, getById, config }) =>
+    switchCase(
+      hasOrganisation(config),
+      pipe(
+        () => POLICY_TYPES,
+        flatMap(
+          tryCatch(
+            pipe(
+              objOf("Filter"),
+              endpoint().listPolicies,
+              get("Policies"),
+              map(pipe(({ Id }) => ({ PolicyId: Id }), getById({})))
+            ),
+            //TODO
+            // AccessDeniedException
+            () => []
+          )
         )
-      )
+      ),
+      []
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createPolicy-property
   create: {

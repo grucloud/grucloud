@@ -6,6 +6,7 @@ import {
   filter,
   get,
   isIn,
+  isPlainObject,
   keys,
   map,
   not,
@@ -13,11 +14,6 @@ import {
   pipe,
   switchCase,
 } from "riocuru";
-
-const isPlainObject = pipe(
-  (value) => Object.prototype.toString.call(value),
-  eq("[object Object]")
-);
 
 const both = (predicate) =>
   and(pipe(get("live"), predicate), pipe(get("target"), predicate));

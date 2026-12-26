@@ -48,16 +48,18 @@ export const toTargets = ({ profile, regions, withProfile = false }) =>
 
 // Lists the resources of all the targets, asks once to confirm, unless force is set,
 // then destroys the ones which were listed. Only the targets with something to destroy are started again.
+// With dryRun, it stops after the listing.
 // targets: [{ name, profile, region }]
 // awsConfig: added to the configuration of the provider, for the tests
 export const nukeTargets = pipe(
   all({
-    programOptions: omit(["force", "awsConfig"]),
+    programOptions: omit(["force", "dryRun", "awsConfig"]),
     createStack: ({ targets, ...options }) =>
       pipe(targets, createStack(options), (stacks) => () => stacks),
     commandOptions: all({
       all: () => true,
       force: get("force"),
+      dryRun: get("dryRun"),
       onlyProvidersWithPlans: () => true,
     }),
   }),

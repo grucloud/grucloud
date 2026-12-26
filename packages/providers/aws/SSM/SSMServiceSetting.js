@@ -6,6 +6,7 @@ import {
   isEmpty,
   keys,
   map,
+  or,
   pick,
   pipe,
   tap,
@@ -30,8 +31,12 @@ const SettingList = {
   "/ssm/parameter-store/high-throughput-enabled": "false",
 };
 
-const managedByOther = () => (live) =>
-  pipe(() => live, eq(get("SettingValue"), SettingList[live.SettingId]))();
+const isDefaultSetting = or(
+  eq(get("Status"), "Default"),
+  eq(get("SettingValue"), ({ SettingId }) => SettingList[SettingId])
+);
+
+const managedByOther = () => isDefaultSetting;
 
 const decorate = ({ endpoint }) =>
   pipe(
@@ -103,7 +108,12 @@ export const SSMServiceSetting = () => ({
     extraParam: { Overwrite: true },
     filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
-  destroy: { method: "resetServiceSetting", pickId },
+  // A setting is never deleted, it gets its default value back
+  destroy: {
+    method: "resetServiceSetting",
+    pickId,
+    isInstanceDown: isDefaultSetting,
+  },
   getByName:
     ({ getById }) =>
     ({ name, lives, config }) =>

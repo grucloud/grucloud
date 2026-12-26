@@ -162,10 +162,7 @@ export const TransferServer = () => ({
                   get("OnPartialUpload", []),
                   pluck("ExecutionRole")
                 ),
-                upload: pipe(
-                  get("OnPartialUpload", []),
-                  pluck("ExecutionRole")
-                ),
+                upload: pipe(get("OnUpload", []), pluck("ExecutionRole")),
               }),
               ({ partialUpload = [], upload = [] }) => [
                 ...partialUpload,

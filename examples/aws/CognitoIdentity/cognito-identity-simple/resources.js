@@ -85,11 +85,6 @@ export const createResources = () => [
     group: "CognitoIdentityServiceProvider",
     properties: ({}) => ({
       ClientName: "my-app",
-      ExplicitAuthFlows: [
-        "ALLOW_CUSTOM_AUTH",
-        "ALLOW_REFRESH_TOKEN_AUTH",
-        "ALLOW_USER_SRP_AUTH",
-      ],
       ReadAttributes: [
         "address",
         "birthdate",

@@ -17,20 +17,20 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 
 ## Options
 
-| Option                       | Description                                             | Default                                                   |
-| ---------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or the current directory |
-| `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`            |
-| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                 |
-| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                               |
-| `--emulator <ports...>`      | run on the AWS Emulators of these ports, instead of AWS |                                                           |
-| `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js`                 |
-| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                           |
-| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                       |
-| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                                           |
-| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`                        |
+| Option                       | Description                                                    | Default                                                    |
+| ---------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `-i, --input <directory>`    | the directory of the examples, or of one example               | the services of the config file, or all of examples/aws    |
+| `-s, --services <string...>` | only the examples of these services                            | the ones of the config file, without `--input`             |
+| `-c, --command <string>`     | the command to run in each example                             | `gc plan`                                                  |
+| `-p, --profiles <string...>` | the AWS profiles                                               | the ones of the config file                                |
+| `--emulator <ports...>`      | run on AWS Emulators on these ports, or `auto`, instead of AWS |                                                            |
+| `--config <file>`            | the config file                                                | `config.json`, or `config.emulator.json` with `--emulator` |
+| `--expensive`                | run the expensive examples too, for instance RDS or MSK        |                                                            |
+| `--timeout <minutes>`        | kill the command of an example after this time                 | 120, or 3 with `--emulator`                                |
+| `--no-cleanup`               | keep the resources of the examples whose tests fail            |                                                            |
+| `--logs <directory>`         | where to write the logs                                        | `logs`, next to `TestRunnerApp.js`                         |
 
-The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
+The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js). The expensive ones are always run on the emulator, which costs nothing.
 
 ## Services
 
@@ -47,7 +47,22 @@ node TestRunnerApp.js -c "npm t"
 node TestRunnerApp.js -c "npm t" --services Lambda ECS
 ```
 
-They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored.
+They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored. Without `services` nor `--input`, all the examples of `examples/aws` are run, except the expensive ones.
+
+## Excluded examples
+
+The examples of `exclude` are not run. They are directories of [examples/aws](../../../examples/aws), of one example or of several:
+
+```json
+{
+  "services": ["EC2", "RDS"],
+  "exclude": ["EC2/Subnet/subnet-ipv6", "EC2/LaunchTemplate"]
+}
+```
+
+The list also applies with `--input` and `--services`. To run an excluded example, ask for it: `--input ../../../examples/aws/EC2/Subnet/subnet-ipv6`, or `--services EC2/Subnet/subnet-ipv6`. The runner stops when an excluded directory does not exist, because the example was renamed for instance.
+
+[config.emulator.json](./config.emulator.json) excludes the examples which cannot work on the AWS Emulator.
 
 ## Profiles
 
@@ -69,29 +84,66 @@ To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts
 
 ## AWS Emulator
 
-`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. [emulator.sh](../../providers/aws/scripts/emulator/emulator.sh) starts it with Docker, on port 9297 by default:
+`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. Give the ports to use, there is one emulator per port:
 
 ```sh
-../../providers/aws/scripts/emulator/emulator.sh start
 node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
 
-# The resources are lost
-../../providers/aws/scripts/emulator/emulator.sh stop
+# As many emulators as the memory of Docker allows, 8 at most
+node TestRunnerApp.js -c "npm t" --emulator auto
+
+# The same
+pnpm run emulator
 ```
 
-No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not answer.
+With `auto`, there is at most one emulator per example to run, and per processor of this computer. The ports start at 9297.
 
-An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `emulator.sh start 9298`, then `--emulator 9297 9298`. Each one may use 2 GB of memory.
+The runner starts the emulators which do not run, with Docker, and stops them at the end: their resources are lost. An emulator which already runs is used, and is not stopped. `--no-cleanup` keeps all of them.
 
-The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
+To start and stop them yourself, use [emulator.js](./emulator/emulator.js):
+
+```sh
+./emulator/emulator.js start 9297 9298
+./emulator/emulator.js stop 9297 9298
+```
+
+Without `--services`, the services are the ones of `config.emulator.json`, next to `TestRunnerApp.js`. It has no profiles, and is in git, unlike `config.json`:
+
+```json
+{ "services": ["IAM", "SQS", "StepFunctions"] }
+```
+
+```sh
+node TestRunnerApp.js -c "npm t" --emulator 9297
+```
+
+Without `services` in this file, all the examples of [examples/aws](../../../examples/aws) are run, even the expensive ones. Without this file, the services of `config.json` are used.
+
+No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not start.
+
+When the cleanup of an example fails, the runner replaces its emulator by a new one: the resources which are left would make the next examples fail. An emulator that the runner did not start is not replaced.
+
+An emulator has a single account, so it runs one example at a time: use several of them to run more.
+
+When the emulators are stopped, the memory that they used at most is displayed, to know if there is room for more of them:
+
+```
+Memory used at most: 9297 412 MiB, 9298 398 MiB. Together 810 MiB, of the 5911 MiB of Docker
+```
+
+An emulator uses about 400 MB of memory when four of them share the examples, 1 GB when it runs them all, and cannot use more than 2 GB. The virtual machine of Docker needs 2 GB, and half a GB for each emulator: 4 GB for four of them, 5 GB for six, 6 GB for eight. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
+
+With colima, use its `grpc` port forwarder: `colima stop && colima start --port-forwarder grpc`. The default one, `ssh`, drops connections when several emulators run. With eight emulators, all the examples took 13 minutes with `ssh`, with 2452 dropped connections, and 8 minutes with `grpc`, with none. colima calls `grpc` experimental: `--port-forwarder ssh` goes back to the default. colima remembers the choice for its next starts.
+
+The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](./emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
 ## Results
 
-Each run has its own directory of logs, with one log per example and `results.json`.
+Each run has its own directory of logs, with one log per example, `results.json`, and `durations.json`: the time of each example, the slowest first.
 
-The report lists the examples which failed, with the last line of their log. The exit code is 1 when an example failed or was not run.
+The report lists the examples which failed, with the first error of `gc` in their log, or its last line, then the number of examples and the duration of the run. The exit code is 1 when an example failed or was not run.
 
-An example is `skipped` when its tests ran nothing, because of `describe.skip` for instance.
+An example is `skipped` when its tests ran nothing, because of `describe.skip` for instance. The report only counts them: their names are in `results.json`.
 
 ## Cleanup
 
@@ -106,6 +158,8 @@ What `gc destroy` does not delete, such as the ACM certificates, stays in the ac
 1. The first Ctrl+C starts no new example, and waits for the ones which are running: they destroy their resources at the end.
 2. The second one kills them, and destroys their resources.
 3. The third one stops at once: the resources which are left stay on AWS.
+
+The emulators that the runner started are stopped in all cases, also when Ctrl+C comes while they start.
 
 ## Tests
 

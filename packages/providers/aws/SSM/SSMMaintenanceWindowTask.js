@@ -9,6 +9,7 @@ import {
   flatMap,
   get,
   identity,
+  isEmpty,
   isIn,
   last,
   map,
@@ -27,6 +28,12 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
+
+// Without targets, AWS sets the limits to "1" and ignores them
+const omitLimitsWithoutTargets = when(
+  pipe(get("Targets"), isEmpty),
+  omit(["Targets", "MaxConcurrency", "MaxErrors"])
+);
 
 const pickId = pipe(
   pick(["WindowId", "WindowTaskId"]),
@@ -182,6 +189,7 @@ export const SSMMaintenanceWindowTask = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
+      omitLimitsWithoutTargets,
       unless(
         pipe(get("TaskType"), isIn(["AUTOMATION", "RUN_COMMAND"])),
         omit(["TaskArn"])

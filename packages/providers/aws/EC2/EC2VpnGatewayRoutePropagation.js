@@ -85,6 +85,11 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
       parent: true,
       dependencyId: ({ lives, config }) => get("GatewayId"),
     },
+    vpnGatewayAttachment: {
+      type: "VpnGatewayAttachment",
+      group: "EC2",
+      dependsOnTypeOnly: true,
+    },
   },
   create: {
     method: "enableVgwRoutePropagation",
@@ -97,6 +102,8 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
     ignoreErrorCodes: [
       "InvalidVpnGatewayID.NotFound",
       "InvalidRouteTableID.NotFound",
+      // Nothing is propagated any more
+      "Gateway.NotAttached",
     ],
   },
   getList:

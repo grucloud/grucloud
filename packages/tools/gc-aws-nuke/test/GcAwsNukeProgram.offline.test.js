@@ -64,6 +64,14 @@ describe("GcAwsNukeProgram", () => {
           commandOptions: {},
         },
       },
+      {
+        args: ["--config", "config.json", "--dry-run"],
+        expected: {
+          command: "nuke",
+          programOptions: { config: "config.json", dryRun: true },
+          commandOptions: {},
+        },
+      },
     ],
     forEach(testArguments)
   );

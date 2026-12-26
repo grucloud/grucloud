@@ -27,7 +27,18 @@ export const IdentityStoreUser = () => ({
   package: "identitystore",
   client: "Identitystore",
   propertiesDefault: {},
-  omitProperties: ["UserId", "IdentityStoreId", "InstanceArn"],
+  omitProperties: [
+    "UserId",
+    "IdentityStoreId",
+    "InstanceArn",
+    "UserArn",
+    "UserStatus",
+    "Revision",
+    "CreatedAt",
+    "CreatedBy",
+    "UpdatedAt",
+    "UpdatedBy",
+  ],
   // TODO prefix with store name ?
   inferName: () =>
     pipe(

@@ -97,9 +97,8 @@ export const WorkSpacesWebPortal = () => ({
   create: {
     method: "createPortal",
     pickCreated: ({ payload }) => pipe(identity),
-    isInstanceUp: pipe(get("portalStatus"), isIn(["Active"])),
-    isInstanceError: pipe(get("portalStatus"), isIn(["Incomplete"])),
-    getErrorMessage: pipe(get("statusReason", "Incomplete")),
+    // Incomplete until it has its settings, which are created after it
+    isInstanceUp: pipe(get("portalStatus"), isIn(["Active", "Incomplete"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updatePortal-property
   update: {

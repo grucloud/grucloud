@@ -6,15 +6,19 @@ import {
   and,
   assign,
   callProp,
+  eq,
   every,
   filter,
   first,
+  flatMap,
   forEach,
   get,
+  includes,
   isEmpty,
   isIn,
   lt,
   not,
+  or,
   pipe,
   pluck,
   size,
@@ -33,9 +37,24 @@ import {
   listProfiles,
   onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
-import { readConfigProfiles, selectInput } from "./config.js";
+import {
+  readConfigExclude,
+  readConfigProfiles,
+  selectInput,
+} from "./config.js";
 import { createDisplay } from "./display.js";
-import { checkEmulator, selectEmulators, toEmulatorEnv } from "./emulator.js";
+import {
+  checkEmulator,
+  renewEmulator,
+  selectEmulators,
+  toEmulatorEnv,
+} from "./emulator/emulatorProfiles.js";
+import {
+  choosePorts,
+  startEmulators,
+  stopEmulators,
+} from "./emulator/emulators.js";
+import { showMemory } from "./emulator/memory.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -50,8 +69,21 @@ const rejectWith = pipe(Error, (error) => Promise.reject(error));
 const failWhen = ({ condition, message }) =>
   when(condition, pipe(message, rejectWith));
 
-const toMilliseconds = pipe(
+// On AWS, some resources take an hour. On the emulator, the slowest example takes about a minute.
+const TIMEOUT = 120;
+
+const TIMEOUT_EMULATOR = 3;
+
+const selectTimeout = switchCase(
   get("timeout"),
+  get("timeout"),
+  get("emulator"),
+  TIMEOUT_EMULATOR,
+  TIMEOUT
+);
+
+const toMilliseconds = pipe(
+  selectTimeout,
   Number,
   failWhen({
     condition: not(lt(0)),
@@ -64,7 +96,9 @@ const selectExamples = pipe(
   all({
     root: get("input"),
     services: get("services"),
-    withExpensive: get("expensive"),
+    exclude: get("exclude"),
+    // An emulator costs nothing
+    withExpensive: or(get("expensive"), get("emulator")),
   }),
   findExamples,
   tap.if(pipe(get("skipped"), not(isEmpty)), ({ skipped }) =>
@@ -72,6 +106,11 @@ const selectExamples = pipe(
       `Skipping ${size(
         skipped
       )} expensive examples, use --expensive to run them`
+    )
+  ),
+  tap.if(pipe(get("excluded"), not(isEmpty)), ({ excluded }) =>
+    console.log(
+      `Skipping ${size(excluded)} examples which the config file excludes`
     )
   ),
   get("examples")
@@ -153,21 +192,65 @@ const onAccounts = assign({
   target: "AWS accounts",
 });
 
+const AUTO = "auto";
+
+const choosePortsFor = ({ examples }) =>
+  choosePorts({ examples: size(examples) });
+
+const selectPorts = switchCase(
+  not(pipe(get("emulator"), includes(AUTO))),
+  get("emulator"),
+  eq(get("emulator.length"), 1),
+  choosePortsFor,
+  pipe(() => "use --emulator auto, or --emulator with ports", rejectWith)
+);
+
 // An emulator is used as a profile: it runs one example at a time.
-const onEmulators = assign({
-  profiles: pipe(get("emulator"), selectEmulators),
-  checkProfile: () => checkEmulator,
-  toEnv: () => toEmulatorEnv,
-  target: "AWS emulators",
-});
+const onEmulators = pipe(
+  assign({ emulator: selectPorts }),
+  assign({
+    started: pipe(({ emulator }) => ({ ports: emulator }), startEmulators),
+    // What the emulators which are stopped used
+    memories: () => [],
+  }),
+  assign({
+    profiles: pipe(get("emulator"), selectEmulators),
+    checkProfile: () => checkEmulator,
+    renewProfile: renewEmulator,
+    toEnv: () => toEmulatorEnv,
+    target: "AWS emulators",
+  })
+);
+
+// The report must be shown, also when a container is already gone.
+const stopOne = tryCatch(
+  (port) => stopEmulators({ ports: [port] }),
+  pipe(
+    tap(({ message }) => console.error(message)),
+    () => []
+  )
+);
+
+// Only the emulators that the runner started. Their resources are lost: --no-cleanup keeps them.
+const stopStarted = tap.if(
+  and(not(pipe(get("started"), isEmpty)), not(get("isKept"))),
+  ({ started, memories }) =>
+    pipe(
+      started,
+      flatMap(stopOne),
+      forEach((memory) => memories.push(memory))
+    )
+);
 
 const main = pipe(
   (options) =>
     pipe(options, selectInput, (input) => ({ ...options, ...input })),
+  assign({ exclude: readConfigExclude }),
   assign({
     timeout: toMilliseconds,
     examples: selectExamples,
     cleanup: selectCleanup,
+    isKept: not(get("cleanup")),
   }),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
@@ -178,11 +261,11 @@ const main = pipe(
     message: () => "use either --emulator or --profiles",
   }),
   switchCase(get("emulator"), onEmulators, onAccounts),
-  tap(({ command, examples, profiles, target }) =>
+  tap(({ command, examples, profiles, target, timeout }) =>
     console.log(
       `Running "${command}" in ${size(examples)} examples, on ${size(
         profiles
-      )} ${target}`
+      )} ${target}, ${timeout / MINUTE} minutes each at most`
     )
   ),
   assign({ logs: createLogs }),
@@ -193,7 +276,16 @@ const main = pipe(
   tap(pipe(get("runner"), listenSignals)),
   assign({ outcome: ({ runner }) => runner.run() }),
   tap(({ display }) => display.end()),
-  tap(pipe(({ logs, outcome }) => ({ ...outcome, logs }), report)),
+  stopStarted,
+  // From the start of the command, with the check of the accounts or the start of the emulators
+  assign({ seconds: pipe(() => process.uptime(), Math.round) }),
+  tap(
+    pipe(
+      ({ logs, outcome, seconds }) => ({ ...outcome, seconds, logs }),
+      report
+    )
+  ),
+  tap.if(get("memories"), pipe(get("memories"), showMemory)),
   get("outcome"),
   setExitCode
 );
@@ -205,7 +297,7 @@ const program = {
     {
       flags: "-i, --input <directory>",
       description:
-        "the directory of the examples, or of one example (default: the services of the config file, or the current directory)",
+        "the directory of the examples, or of one example (default: the services of the config file, or all of examples/aws)",
     },
     {
       flags: "-s, --services <string...>",
@@ -224,25 +316,25 @@ const program = {
     {
       flags: "--emulator <ports...>",
       description:
-        "run on the AWS Emulators which listen on these ports of this computer, 9297 for instance, instead of AWS",
+        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end. auto: as many as the memory of Docker allows, 8 at most",
     },
     {
       flags: "--config <file>",
       description:
-        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"] } (default: config.json next to TestRunnerApp.js)',
+        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"], "exclude": ["EC2/my-example"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
     },
     {
       flags: "--expensive",
-      description: "run the expensive examples too, for instance RDS or MSK",
+      description:
+        "run the expensive examples too, for instance RDS or MSK. Always the case with --emulator",
     },
     {
       flags: "--timeout <minutes>",
-      description: "kill the command of an example after this time",
-      default: 120,
+      description: `kill the command of an example after this time (default: ${TIMEOUT}, or ${TIMEOUT_EMULATOR} with --emulator)`,
     },
     {
       flags: "--no-cleanup",
-      description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}"`,
+      description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}", and the emulators which hold them`,
     },
     {
       flags: "--logs <directory>",

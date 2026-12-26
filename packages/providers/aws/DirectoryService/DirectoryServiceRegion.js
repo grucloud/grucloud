@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, first, get, map, pick, pipe, tap } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  filterOut,
+  first,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -26,7 +36,15 @@ export const DirectoryServiceRegion = () => ({
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},
-  omitProperties: ["DirectoryId", "Status"],
+  omitProperties: [
+    "DirectoryId",
+    "Status",
+    "RegionType",
+    "VpcSettings",
+    "LaunchTime",
+    "StatusLastUpdatedDateTime",
+    "LastUpdatedDateTime",
+  ],
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     ({ RegionName }) =>
@@ -108,12 +126,18 @@ export const DirectoryServiceRegion = () => ({
         getParam: "RegionsDescription",
         config,
         decorate,
+        // The primary region comes with the directory: AWS refuses to add it
+        transformListPost: () => filterOut(eq(get("RegionType"), "Primary")),
       },
       client.getListWithParent
     ),
 
   create: {
     method: "addRegion",
+    filterPayload: ({ VpcSettings, ...other }) => ({
+      ...other,
+      VPCSettings: VpcSettings,
+    }),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   destroy: {

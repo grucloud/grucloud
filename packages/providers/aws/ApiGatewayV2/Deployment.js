@@ -10,10 +10,12 @@ import {
   get,
   isEmpty,
   isIn,
+  omit,
   pick,
   pipe,
   pluck,
   tap,
+  when,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -62,8 +64,12 @@ const getByName = ({ getList, findName }) =>
       pipe(params, getList, sortUsedFirst(isUsedByStage(params))),
   });
 
+// An automatic deployment is made, and described, by API Gateway at each change of the API.
+const omitAutomaticDescription = ({ liveIn }) =>
+  when(() => liveIn?.AutoDeployed, omit(["Description"]));
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-export const ApiGatewayV2Deployment = () => ({
+export const ApiGatewayV2Deployment = ({ compare }) => ({
   type: "Deployment",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
@@ -103,6 +109,7 @@ export const ApiGatewayV2Deployment = () => ({
   ],
   propertiesDefault: { Description: "" },
   filterLive: () => pick(["Description"]),
+  compare: compare({ filterAll: omitAutomaticDescription }),
   dependencies: {
     api: {
       type: "Api",

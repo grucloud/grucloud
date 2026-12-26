@@ -243,6 +243,8 @@ const assignMethodIntegration = ({ method }) =>
 
 const INTEGRATION = "x-amazon-apigateway-integration";
 
+const SECURITY_SCHEMES = "schema.components.securitySchemes";
+
 const omitTransferMode = when(
   eq(get([INTEGRATION, "responseTransferMode"]), "BUFFERED"),
   omit([[INTEGRATION, "responseTransferMode"]])
@@ -267,12 +269,57 @@ const omitDefaultModels = when(
   assign({ schema: pipe(get("schema"), omitUnusedDefaultModels) })
 );
 
-// AWS also adds the paths without any method: "/pets" for "/pets/{petId}"
-const normalizeSchema = pipe(
+const AUTHORIZER_TTL = [
+  "x-amazon-apigateway-authorizer",
+  "authorizerResultTtlInSeconds",
+];
+
+// The AWS Emulator returns the default value, AWS does not.
+const omitDefaultTtl = when(
+  eq(get(AUTHORIZER_TTL), 300),
+  omit([AUTHORIZER_TTL])
+);
+
+const omitDefaultAuthorizerTtl = when(
+  get(SECURITY_SCHEMES),
+  assign({
+    schema: pipe(
+      get("schema"),
+      set(
+        "components.securitySchemes",
+        pipe(get("components.securitySchemes"), map(omitDefaultTtl))
+      )
+    ),
+  })
+);
+
+const toParameterKey = (parameter) => `${parameter.name}::${parameter.in}`;
+
+// The order means nothing, the one of the AWS Emulator is different.
+const sortMethodParameters = when(
+  get("parameters"),
+  assign({
+    parameters: pipe(
+      get("parameters"),
+      callProp("toSorted", (a, b) =>
+        toParameterKey(a).localeCompare(toParameterKey(b))
+      )
+    ),
+  })
+);
+
+const sortParameters = updatePaths(map(map(sortMethodParameters)));
+
+// The differences between AWS and the AWS Emulator, in resources.js too
+const omitDefaults = pipe(
   omitDefaultTransferMode,
   omitDefaultModels,
-  updatePaths(filterOut(isEmpty))
+  omitDefaultAuthorizerTtl,
+  sortParameters
 );
+
+// AWS also adds the paths without any method: "/pets" for "/pets/{petId}"
+const normalizeSchema = pipe(omitDefaults, updatePaths(filterOut(isEmpty)));
 
 const assignAuth = ({ method }) =>
   pipe(
@@ -885,8 +932,7 @@ export const RestApi = ({ compare }) => ({
           assert(providerConfig);
         }),
         () => live,
-        omitDefaultTransferMode,
-        omitDefaultModels,
+        omitDefaults,
         assign({
           schema: pipe(
             get("schema"),

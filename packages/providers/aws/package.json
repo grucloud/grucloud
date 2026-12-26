@@ -9,8 +9,6 @@
   },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
-    "emulator:start": "scripts/emulator/emulator.sh start",
-    "emulator:stop": "scripts/emulator/emulator.sh stop",
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-isolation=none --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
     "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",
@@ -134,13 +132,14 @@
     "@aws-sdk/client-iam": "3.332.0",
     "@aws-sdk/credential-providers": "3.332.0",
     "@aws-sdk/node-config-provider": "3.329.0",
+    "@aws-sdk/node-http-handler": "3.329.0",
     "@aws-sdk/s3-request-presigner": "3.332.0",
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/cidr": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "riocuru": "0.10.4"
+    "riocuru": "0.11.0"
   },
   "devDependencies": {
     "@aws-sdk/client-accessanalyzer": "3.332.0",

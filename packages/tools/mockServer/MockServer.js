@@ -1,241 +1,238 @@
 import assert from "node:assert";
-import Koa from "koa";
-import Router from "@koa/router";
 import { randomBytes, randomInt } from "node:crypto";
+import { once } from "node:events";
+import { createServer, STATUS_CODES } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
-import { koaBody } from "koa-body";
-import Logger from "./logger.js";
-const logger = Logger({ prefix: "MockServer" });
 import {
   all,
+  and,
   callProp,
+  eq,
+  find,
+  forEach,
   get,
+  gt,
+  isIn,
   identity,
+  isEmpty,
+  isPlainObject,
   map,
+  not,
   pipe,
   switchCase,
   tap,
+  tryCatch,
   when,
 } from "riocuru";
-const portDefault = 7089;
+import Logger from "./logger.js";
 
-export { portDefault };
-
+const logger = Logger({ prefix: "MockServer" });
+export const portDefault = 7089;
+const maxBody = 1024 * 1024;
 const createId = pipe(() => 9, randomBytes, callProp("toString", "base64url"));
 
-// randomInt excludes the upper bound.
-const randomDelay = ({ min, max }) => randomInt(min, max + 1);
+const save = (resources) => (body) =>
+  pipe(
+    createId,
+    (id) => ({ ...body, id }),
+    tap((data) => {
+      resources.set(data.id, data);
+    }),
+    all({ id: get("id"), data: identity })
+  )();
 
-const seedRoute =
-  (mapRoutes) =>
+const normalize = callProp("replace", /\/+$/, "");
+
+const createRoute = (route) =>
+  pipe(route, normalize, (path) => ({
+    route,
+    pattern: new URLPattern({ pathname: `${path}/:id?{/}?` }),
+    resources: new Map(),
+  }));
+
+const seed =
+  (routes) =>
   ({ route, objects }) =>
     pipe(
-      () => mapRoutes.get(route),
-      tap((mapResources) => {
-        assert(mapResources, `mapResources: no route ${route}`);
+      routes,
+      find(eq(get("route"), route)),
+      tap((match) => {
+        assert(match, `no route ${route}`);
       }),
-      (mapResources) =>
-        pipe(
-          objects,
-          map((object) =>
-            pipe(
-              createId,
-              tap((id) => {
-                mapResources.set(id, { ...object, id });
-              })
-            )()
-          )
-        )
-    )();
-
-const respond = ({ context, id }) =>
-  switchCase(
-    Boolean,
-    (data) => {
-      context.body = { id, data };
-      context.status = 200;
-    },
-    () => {
-      context.status = 404;
-    }
-  );
-
-const handleGetAll =
-  ({ mapRoutes, path }) =>
-  (context) =>
-    pipe(
-      mapRoutes,
-      callProp("get", path),
-      callProp("values"),
-      Array.from,
-      tap((body) => {
-        context.body = body;
-        logger.debug(`get ${path}, result: ${JSON.stringify(body)}`);
-        context.status = 200;
-        //  context.status = 500;
-      })
+      get("resources"),
+      (resources) => pipe(objects, forEach(save(resources)))
     );
 
-const handleGetOne =
-  ({ mapRoutes, path }) =>
-  (context) =>
-    pipe(
-      context,
-      get("params.id"),
-      tap((id) => {
-        logger.debug(`get ${path}, id: ${id}`);
+const failure = (status) => ({ status, body: STATUS_CODES[status] });
+const ok = (body) => ({ status: 200, body });
+
+// Limit streamed bodies too, including requests without Content-Length.
+const readBody = (request) =>
+  new Promise(function (resolve, reject) {
+    const chunks = [];
+    const state = { bytes: 0 };
+    const receive = pipe(
+      tap((chunk) => {
+        state.bytes += chunk.length;
       }),
-      (id) =>
-        pipe(
-          mapRoutes,
-          callProp("get", path),
-          callProp("get", id),
-          respond({ context, id })
-        )
-    );
-
-const handleDelete =
-  ({ mapRoutes, path }) =>
-  (context) =>
-    pipe(
-      context,
-      get("params.id"),
-      tap((id) => {
-        logger.debug(`delete path: ${path}, id: ${id}`);
-      }),
-      (id) =>
-        pipe(mapRoutes, callProp("get", path), (mapResources) =>
-          pipe(
-            mapResources,
-            callProp("get", id),
-            tap(() => {
-              mapResources.delete(id);
-            }),
-            respond({ context, id })
-          )
-        )
-    );
-
-const handlePost =
-  ({ mapRoutes, path }) =>
-  (context) =>
-    pipe(
-      createId,
-      tap((id) => {
-        logger.debug(`post path: ${path}, id: ${id}`);
-      }),
-      (id) =>
-        pipe(
-          mapRoutes,
-          callProp("get", path),
-          tap((mapResources) => {
-            mapResources.set(id, { id, ...context.request.body });
-            //TODO hook to transform input into created object
-            context.body = { id, data: mapResources.get(id) };
-            context.status = 200;
-          })
-        )
-    )();
-
-const createRouter =
-  (mapRoutes) =>
-  ({ path }) =>
-    pipe(
-      tap(() => {
-        logger.info(`createRouter ${path}`);
-      }),
-      () => new Router(),
-      tap((router) => {
-        router
-          .get(`${path}`, handleGetAll({ mapRoutes, path }))
-          .get(path, `${path}/:id`, handleGetOne({ mapRoutes, path }))
-          .del(path, `${path}/:id`, handleDelete({ mapRoutes, path }))
-          .post(`${path}`, handlePost({ mapRoutes, path }));
-      })
-    )();
-
-const configureMockServer = ({ config, koa, routes, mapRoutes }) => {
-  koa.use(koaBody());
-
-  koa.use((ctx, next) =>
-    pipe(
-      () => new Date(),
-      tap(() => {
-        logger.debug(`${ctx.method} ${ctx.url} begins`);
-      }),
-      tap(() => next()),
-      (start) => {
-        logger.debug(
-          `${ctx.method} ${ctx.url} ends in ${new Date() - start}ms, code: ${
-            ctx.status
-          }`
-        );
-      }
-    )()
-  );
-
-  koa.use((ctx, next) =>
-    pipe(
-      next,
-      when(
-        () => config.delay,
-        pipe(
-          () => config.delay,
-          randomDelay,
-          tap((delay) => {
-            logger.debug(`${ctx.method} ${ctx.url} delay ${delay}`);
-          }),
-          delay
-        )
+      switchCase(
+        gt(() => state.bytes, maxBody),
+        () => {
+          request.off("data", receive);
+          request.resume();
+          reject(failure(413));
+        },
+        (chunk) => chunks.push(chunk)
       )
-    )()
-  );
+    );
+    request.on("data", receive);
+    request.once("error", reject);
+    request.once("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+  });
 
-  routes.map((route) => mapRoutes.set(route, new Map()));
+const parseBody = switchCase(
+  isEmpty,
+  () => ({}),
+  tryCatch(JSON.parse, () => undefined)
+);
 
-  pipe(config, get("seeds", []), map(seedRoute(mapRoutes)));
-
-  routes.forEach((route) =>
-    koa.use(createRouter(mapRoutes)({ path: route }).routes())
-  );
-};
-
-const createStart =
-  ({ koa, port, serverState }) =>
-  () =>
-    new Promise((resolve) => {
-      serverState.httpHandle = koa.listen(port, () => {
-        logger.info(`start on port ${port}`);
-        resolve();
-      });
-    });
-
-const createStop = ({ serverState }) =>
+const post = (resources) =>
   pipe(
-    () => serverState.httpHandle,
-    when(
+    readBody,
+    parseBody,
+    switchCase(isPlainObject, pipe(save(resources), ok), failure(400))
+  );
+
+const readItem = ({ resources, id, method }) =>
+  pipe(
+    resources,
+    callProp("get", id),
+    switchCase(
       Boolean,
-      (handle) =>
-        new Promise((resolve) => {
-          handle.close(() => {
-            resolve();
-          });
-        })
+      pipe(
+        tap.if(eq(method, "DELETE"), () => resources.delete(id)),
+        (data) => ({ id, data }),
+        ok
+      ),
+      failure(404)
     )
   );
 
-export const MockServer = pipe(
-  all({
-    config: identity,
-    koa: () => new Koa(),
-    routes: get("routes"),
-    port: get("port", portDefault),
-    serverState: () => ({ httpHandle: undefined }),
-    mapRoutes: () => new Map(),
-  }),
-  tap(configureMockServer),
-  ({ koa, port, serverState }) => ({
-    start: createStart({ koa, port, serverState }),
-    stop: createStop({ serverState }),
-  })
-);
+const dispatch =
+  (request) =>
+  ({ resources, id }) =>
+    pipe(
+      request,
+      switchCase(
+        and(eq(get("method"), "POST"), not(id)),
+        post(resources),
+        and(() => id, pipe(get("method"), isIn(["GET", "HEAD", "DELETE"]))),
+        pipe(({ method }) => ({ resources, id, method }), readItem),
+        and(not(id), pipe(get("method"), isIn(["GET", "HEAD"]))),
+        pipe(() => resources, callProp("values"), Array.from, ok),
+        failure(404)
+      )
+    );
+
+const routeRequest = (routes) => (request) =>
+  pipe(
+    request,
+    get("url"),
+    (url) => new URL(url, "http://localhost"),
+    get("pathname"),
+    callProp("replace", /\/{2,}/g, "/"),
+    (pathname) =>
+      pipe(
+        routes,
+        map(({ pattern, resources }) => ({
+          resources,
+          match: pattern.exec({ pathname }),
+        })),
+        find(get("match")),
+        switchCase(
+          Boolean,
+          pipe(
+            all({
+              resources: get("resources"),
+              id: get("match.pathname.groups.id"),
+            }),
+            dispatch(request)
+          ),
+          failure(404)
+        )
+      )
+  );
+
+const end = (response) => (body) => response.end(body);
+const send = (response) =>
+  pipe(
+    tap(({ status }) => {
+      response.statusCode = status;
+    }),
+    switchCase(
+      eq(get("status"), 200),
+      pipe(
+        tap(() => {
+          response.setHeader("Content-Type", "application/json; charset=utf-8");
+        }),
+        get("body"),
+        JSON.stringify
+      ),
+      pipe(
+        tap(() => {
+          response.setHeader("Content-Type", "text/plain; charset=utf-8");
+        }),
+        get("body")
+      )
+    ),
+    end(response)
+  );
+
+const randomDelay = ({ min, max }) => randomInt(min, max + 1);
+
+const listener =
+  ({ routes, latency }) =>
+  (...[request, response]) =>
+    pipe(
+      request,
+      tryCatch(routeRequest(routes), (error) => failure(error.status ?? 500)),
+      tap.if(
+        () => latency,
+        pipe(() => latency, randomDelay, delay)
+      ),
+      tap(({ status }) => {
+        logger.debug(`${request.method} ${request.url} ${status}`);
+      }),
+      send(response)
+    );
+
+const listening = (handle) => once(handle, "listening");
+
+const listen = (port) => (server) =>
+  pipe(
+    server,
+    callProp("listen", port),
+    listening,
+    () => server.address().port
+  );
+
+const close = (server) => new Promise((resolve) => server.close(resolve));
+
+export const MockServer = ({
+  routes,
+  port = portDefault,
+  seeds = [],
+  delay: latency,
+}) =>
+  pipe(
+    routes,
+    map(createRoute),
+    tap((routes) => pipe(seeds, forEach(seed(routes)))),
+    (routes) => ({ routes, latency }),
+    listener,
+    createServer,
+    (server) => ({
+      start: () => pipe(server, listen(port)),
+      stop: () => pipe(server, when(get("listening"), close)),
+    })
+  );
