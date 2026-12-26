@@ -69,6 +69,15 @@ describe("findExamples", () => {
       assertEqual({ examples: ["Lambda/simple", "RDS/postgres"], skipped: [] })
     ));
 
+  it("returns the examples once when a service is listed twice", () =>
+    pipe(
+      "",
+      inRoot,
+      set("services", ["Lambda", "RDS", "Lambda", "Lambda/simple"]),
+      findNames,
+      assertEqual({ examples: ["Lambda/simple", "RDS/postgres"], skipped: [] })
+    ));
+
   it("does not skip an expensive service which is the root", () =>
     pipe(
       "RDS",

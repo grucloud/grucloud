@@ -21,6 +21,7 @@ import {
   some,
   switchCase,
   tap,
+  uniq,
   unless,
 } from "riocuru";
 import { EXCLUDED, EXPENSIVE } from "./exclusions.js";
@@ -69,7 +70,7 @@ const checkServices = ({ root, services }) =>
   );
 
 const findInServices = ({ root, services }) =>
-  pipe(services, map(resolveFrom(root)), flatMap(findDirectories));
+  pipe(services, map(resolveFrom(root)), flatMap(findDirectories), uniq);
 
 const findIn = pipe(
   switchCase(
