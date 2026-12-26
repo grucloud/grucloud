@@ -110,6 +110,7 @@ export const RedshiftServerlessSnapshot = () => ({
     isInstanceUp: pipe(eq(get("status"), "AVAILABLE")),
     shouldRetryOnExceptionMessages: [
       "Cannot create a snapshot because database is not in available status, try again later",
+      "there isn't a workgroup created for the namespace",
     ],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#updateSnapshot-property

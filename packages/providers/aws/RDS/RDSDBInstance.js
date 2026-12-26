@@ -331,6 +331,8 @@ export const RDSDBInstance = ({ compare }) => ({
   create: {
     pickCreated: () => get("DBInstance"),
     method: "createDBInstance",
+    // The storage is managed by the cluster
+    filterPayload: when(isInCluster, omit(["StorageType"])),
     isInstanceUp,
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
     postCreate: ({ resolvedDependencies: { secret, dbCluster }, config }) =>

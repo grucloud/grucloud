@@ -455,7 +455,7 @@ export const MemoryDBParameterGroup = ({}) => ({
           pipe(get("ParameterNameValues"), isEmpty),
           pipe(endpoint().updateParameterGroup)
         )
-      )(),
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#modifyParameterGroup-property
   update: {

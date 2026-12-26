@@ -37,6 +37,14 @@ describe("DocDBElastic::Cluster", () => {
   it("is not updated when authType is not returned", () =>
     pipe({ target: TARGET, live: LIVE }, hasDiff, assertEqual(false)));
 
+  // AWS never returns it
+  it("is not updated because of the password", () =>
+    pipe(
+      { target: { ...TARGET, adminUserPassword: "my-secret" }, live: LIVE },
+      hasDiff,
+      assertEqual(false)
+    ));
+
   it("is updated when the number of shards changes", () =>
     pipe(
       { target: { ...TARGET, shardCount: 4 }, live: LIVE },

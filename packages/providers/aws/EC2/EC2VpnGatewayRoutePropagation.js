@@ -102,6 +102,8 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
     ignoreErrorCodes: [
       "InvalidVpnGatewayID.NotFound",
       "InvalidRouteTableID.NotFound",
+      // Nothing is propagated any more
+      "Gateway.NotAttached",
     ],
   },
   getList:
