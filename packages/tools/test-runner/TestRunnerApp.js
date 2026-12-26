@@ -40,6 +40,10 @@ import {
 } from "./config.js";
 import { createDisplay } from "./display.js";
 import { checkEmulator, selectEmulators, toEmulatorEnv } from "./emulator.js";
+import {
+  startEmulators,
+  stopEmulators,
+} from "../../providers/aws/scripts/emulator/emulators.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -164,12 +168,23 @@ const onAccounts = assign({
 });
 
 // An emulator is used as a profile: it runs one example at a time.
-const onEmulators = assign({
-  profiles: pipe(get("emulator"), selectEmulators),
-  checkProfile: () => checkEmulator,
-  toEnv: () => toEmulatorEnv,
-  target: "AWS emulators",
-});
+const onEmulators = pipe(
+  assign({
+    started: pipe(({ emulator }) => ({ ports: emulator }), startEmulators),
+  }),
+  assign({
+    profiles: pipe(get("emulator"), selectEmulators),
+    checkProfile: () => checkEmulator,
+    toEnv: () => toEmulatorEnv,
+    target: "AWS emulators",
+  })
+);
+
+// Only the emulators that the runner started. Their resources are lost: --no-cleanup keeps them.
+const stopStarted = tap.if(
+  and(not(pipe(get("started"), isEmpty)), not(get("isKept"))),
+  ({ started }) => stopEmulators({ ports: started })
+);
 
 const main = pipe(
   (options) =>
@@ -179,6 +194,7 @@ const main = pipe(
     timeout: toMilliseconds,
     examples: selectExamples,
     cleanup: selectCleanup,
+    isKept: not(get("cleanup")),
   }),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
@@ -204,6 +220,7 @@ const main = pipe(
   tap(pipe(get("runner"), listenSignals)),
   assign({ outcome: ({ runner }) => runner.run() }),
   tap(({ display }) => display.end()),
+  stopStarted,
   tap(pipe(({ logs, outcome }) => ({ ...outcome, logs }), report)),
   get("outcome"),
   setExitCode
@@ -235,7 +252,7 @@ const program = {
     {
       flags: "--emulator <ports...>",
       description:
-        "run on the AWS Emulators which listen on these ports of this computer, 9297 for instance, instead of AWS",
+        "run on AWS Emulators on these ports of this computer, 9297 for instance, instead of AWS. The ones which do not run are started with Docker, and stopped at the end",
     },
     {
       flags: "--config <file>",
@@ -253,7 +270,7 @@ const program = {
     },
     {
       flags: "--no-cleanup",
-      description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}"`,
+      description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}", and the emulators which hold them`,
     },
     {
       flags: "--logs <directory>",

@@ -1,0 +1,316 @@
+import { mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { buffer } from "node:stream/consumers";
+import { setTimeout as sleep } from "node:timers/promises";
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  flatMap,
+  forEach,
+  get,
+  gte,
+  isEmpty,
+  lte,
+  map,
+  noop,
+  not,
+  objOf,
+  or,
+  pipe,
+  pluck,
+  prepend,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  uniq,
+  unless,
+} from "riocuru";
+import { findDocker } from "@grucloud/docker-client/findDocker.js";
+import { createTar } from "@grucloud/docker-client/tar.js";
+import { startColima } from "./colima.js";
+import { checkEmulator, toFilesDirectory } from "./emulatorEnv.js";
+
+// The AWS Emulator runs in Docker, one container per port:
+// https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
+
+const IMAGE = "aws-emulator";
+
+const PREFIX = `${IMAGE}-`;
+
+const toContainer = prepend(PREFIX);
+
+const DOCKERFILE = path.join(import.meta.dirname, "Dockerfile");
+
+const MIB = 1024 ** 2;
+
+const GIB = 1024 ** 3;
+
+// An emulator uses about 1 GiB after 200 examples
+const MAX_MEMORY = 2 * GIB;
+
+const MAX_ATTEMPTS = 60;
+
+const rejectWith = pipe(Error, (error) => Promise.reject(error));
+
+const isNotFound = eq(get("response.status"), 404);
+
+const ignoreNotFound = (request) =>
+  tryCatch(
+    request,
+    switchCase(isNotFound, undefined, (error) => Promise.reject(error))
+  );
+
+// In GiB
+const toMachineMemory = (count) => count + 2;
+
+// Docker starts the names with "/"
+const listRunning = pipe(
+  (docker) => docker.container.list({}),
+  flatMap(get("Names")),
+  map(callProp("replace", "/", "")),
+  filter(callProp("startsWith", PREFIX))
+);
+
+// The emulators which run once these ones are started
+const countEmulators = ({ docker, ports }) =>
+  pipe(
+    docker,
+    listRunning,
+    (running) => [...running, ...ports.map(toContainer)],
+    uniq,
+    size
+  );
+
+const readDockerMemory = pipe(
+  get("docker"),
+  ({ system }) => system.info(),
+  get("MemTotal")
+);
+
+// Docker sees a little less memory than the virtual machine has.
+const isMemoryEnough = or(eq(get("count"), 1), ({ count, total }) =>
+  gte(total, toMachineMemory(count) * 0.9 * GIB)()
+);
+
+// The memory of a machine only changes when it is stopped, with all its containers.
+const toMemoryError = ({ count, total }) =>
+  `Docker has ${Math.floor(
+    total / MIB
+  )} MiB of memory, ${count} emulators need ${toMachineMemory(count)} GiB.
+This stops all the containers: colima stop && colima start --memory ${toMachineMemory(
+    count
+  )}`;
+
+const checkMemory = pipe(
+  all({ count: countEmulators, total: readDockerMemory }),
+  unless(isMemoryEnough, pipe(toMemoryError, rejectWith))
+);
+
+const readDockerfile = () => readFile(DOCKERFILE, "utf-8");
+
+const BUILDING = `Building the Docker image ${IMAGE}`;
+
+const buildImage = ({ docker, log, options }) =>
+  pipe(BUILDING, log, readDockerfile, objOf("Dockerfile"), createTar, (body) =>
+    docker.image.build({ options: { t: IMAGE, ...options }, body })
+  );
+
+const buildMissingImage = unless(
+  ignoreNotFound(({ docker }) => docker.image.get({ name: IMAGE })),
+  buildImage
+);
+
+const remove = ({ docker, port }) =>
+  docker.container.delete({
+    name: toContainer(port),
+    options: { force: 1 },
+  });
+
+const toContainerBody = ({ port, directory }) => ({
+  Image: IMAGE,
+  Cmd: ["-p", port],
+  Env: [`HOME=${process.env.HOME}`],
+  ExposedPorts: { [`${port}/tcp`]: {} },
+  HostConfig: {
+    Binds: [`${directory}:${directory}`],
+    Memory: MAX_MEMORY,
+    MemorySwap: MAX_MEMORY,
+    // Only this computer has access to the port
+    PortBindings: {
+      [`${port}/tcp`]: [{ HostIp: "127.0.0.1", HostPort: port }],
+    },
+  },
+});
+
+const createContainer = ({ docker, port }) =>
+  pipe(
+    {},
+    toFilesDirectory,
+    tap((directory) => mkdir(directory, { recursive: true })),
+    (directory) =>
+      docker.container.create({
+        name: toContainer(port),
+        body: toContainerBody({ port, directory }),
+      })
+  );
+
+const startContainer = pipe(
+  // The container of a previous run which failed
+  tap(ignoreNotFound(remove)),
+  tap(createContainer),
+  ({ docker, port }) => docker.container.start({ name: toContainer(port) })
+);
+
+const isStopped = pipe(
+  ({ docker, port }) => docker.container.get({ id: toContainer(port) }),
+  not(get("State.Running"))
+);
+
+// Docker writes a header of 8 bytes before each part of the logs.
+const FRAME = /[\0-\x02]\0{3}[\s\S]{4}/g;
+
+const LOG_OPTIONS = { stdout: 1, stderr: 1, tail: 20 };
+
+const readLogs = pipe(
+  ({ docker, port }) =>
+    docker.container.log({ name: toContainer(port), options: LOG_OPTIONS }),
+  buffer,
+  callProp("toString", "latin1"),
+  callProp("replaceAll", FRAME, "")
+);
+
+const failWithLogs = pipe(
+  assign({ logs: readLogs }),
+  ({ port, logs }) => `The emulator does not answer on port ${port}:\n${logs}`,
+  rejectWith
+);
+
+const isTooLong = pipe(get("attempt"), lte(MAX_ATTEMPTS));
+
+const waitHealthy = (state) =>
+  pipe(
+    state,
+    assign({ reason: ({ check, port }) => check(port) }),
+    switchCase(
+      not(get("reason")),
+      noop,
+      or(isTooLong, isStopped),
+      failWithLogs,
+      pipe(
+        tap(({ pause }) => pause(1e3)),
+        assign({ attempt: ({ attempt }) => attempt + 1 }),
+        waitHealthy
+      )
+    )
+  );
+
+const forEachPort = (operation) => (state) =>
+  pipe(
+    state,
+    get("ports"),
+    map((port) => ({ ...state, port, attempt: 1 })),
+    forEach(operation)
+  );
+
+// All of them or none: an emulator which is left would use its memory.
+const startContainers = tryCatch(
+  pipe(tap(forEachPort(startContainer)), tap(forEachPort(waitHealthy))),
+  (error, state) =>
+    pipe(state, tap(forEachPort(ignoreNotFound(remove))), () =>
+      Promise.reject(error)
+    )
+);
+
+const connect = ({ find, startMachine, ports }) =>
+  pipe(
+    {},
+    find,
+    unless(
+      Boolean,
+      pipe(
+        () => size(ports),
+        toMachineMemory,
+        objOf("memory"),
+        startMachine,
+        find,
+        unless(
+          Boolean,
+          pipe(() => "Docker does not answer", rejectWith)
+        )
+      )
+    )
+  );
+
+const listMissing = ({ check, ports }) =>
+  pipe(
+    ports,
+    map((port) => pipe(port, check, (reason) => ({ port, reason }))),
+    filter(get("reason")),
+    pluck("port")
+  );
+
+const DEPENDENCIES = {
+  find: findDocker,
+  startMachine: startColima,
+  check: checkEmulator,
+  pause: sleep,
+  log: console.log,
+};
+
+// startEmulators({ ports: ["9297", "9298"] }) starts the ones which do not answer, and returns their ports
+export const startEmulators = pipe(
+  defaultsDeep(DEPENDENCIES),
+  assign({ ports: listMissing }),
+  unless(
+    pipe(get("ports"), isEmpty),
+    pipe(
+      tap(({ log, ports }) =>
+        log(`Starting the AWS Emulator on ${ports.join(", ")}`)
+      ),
+      assign({ docker: connect }),
+      tap(checkMemory),
+      tap(buildMissingImage),
+      startContainers
+    )
+  ),
+  get("ports")
+);
+
+const removeRunning = tryCatch(
+  remove,
+  switchCase(
+    isNotFound,
+    pipe(
+      (error, { port }) => `The container ${toContainer(port)} is not running`,
+      rejectWith
+    ),
+    (error) => Promise.reject(error)
+  )
+);
+
+const connectRunning = pipe(
+  ({ find }) => find(),
+  unless(
+    Boolean,
+    pipe(() => "Docker is not running", rejectWith)
+  )
+);
+
+// stopEmulators({ ports }): their resources are lost
+export const stopEmulators = pipe(
+  defaultsDeep(DEPENDENCIES),
+  assign({ docker: connectRunning }),
+  forEachPort(removeRunning)
+);
+
+// Builds the image with the latest version of the emulator, for the next start
+export const updateEmulator = pipe(
+  defaultsDeep(DEPENDENCIES),
+  assign({ docker: connect, options: { nocache: 1, pull: 1 } }),
+  buildImage
+);

@@ -1,6 +1,7 @@
 import querystring from "node:querystring";
 
 // The requests of the Docker API: { method, url: (params) => url }, and the other options of the http client.
+// isProgress: Docker answers with its progress, one JSON per line. The status is 200 even when it fails.
 
 // The logs can be followed as long as the container runs: this is the longest timeout, 24 days.
 const NO_TIMEOUT = 2 ** 31 - 1;
@@ -20,7 +21,8 @@ export const containersSpec = {
   },
   delete: {
     method: "DELETE",
-    url: ({ name }) => `/containers/${name}`,
+    url: ({ name, options }) =>
+      `/containers/${name}?${querystring.stringify(options)}`,
   },
   get: {
     method: "GET",
@@ -44,5 +46,24 @@ export const imagesSpec = {
   pull: {
     method: "POST",
     url: ({ image }) => `/images/create?fromImage=${image}`,
+    isProgress: true,
+  },
+  get: {
+    method: "GET",
+    url: ({ name }) => `/images/${name}/json`,
+  },
+  // The body is an archive with the Dockerfile: see createTar
+  build: {
+    method: "POST",
+    url: ({ options }) => `/build?${querystring.stringify(options)}`,
+    headers: { "content-type": "application/x-tar" },
+    isProgress: true,
+  },
+};
+
+export const systemSpec = {
+  info: {
+    method: "GET",
+    url: () => "/info",
   },
 };

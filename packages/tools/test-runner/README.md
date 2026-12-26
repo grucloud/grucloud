@@ -23,7 +23,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`             |
 | `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                  |
 | `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                                |
-| `--emulator <ports...>`      | run on the AWS Emulators of these ports, instead of AWS |                                                            |
+| `--emulator <ports...>`      | run on AWS Emulators on these ports, instead of AWS     |                                                            |
 | `--config <file>`            | the config file                                         | `config.json`, or `config.emulator.json` with `--emulator` |
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                            |
 | `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                        |
@@ -84,14 +84,22 @@ To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts
 
 ## AWS Emulator
 
-`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. [emulator.sh](../../providers/aws/scripts/emulator/emulator.sh) starts it with Docker, on port 9297 by default:
+`--emulator` runs the examples on the [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), on this computer, instead of AWS. Give the ports to use, there is one emulator per port:
 
 ```sh
-../../providers/aws/scripts/emulator/emulator.sh start
 node TestRunnerApp.js -c "npm t" --services IAM SQS --emulator 9297
 
-# The resources are lost
-../../providers/aws/scripts/emulator/emulator.sh stop
+# All the tests on four emulators: 9297, 9298, 9299 and 9300
+pnpm run emulator
+```
+
+The runner starts the emulators which do not run, with Docker, and stops them at the end: their resources are lost. An emulator which already runs is used, and is not stopped. `--no-cleanup` keeps all of them.
+
+To start and stop them yourself, use [emulator.js](../../providers/aws/scripts/emulator/emulator.js):
+
+```sh
+../../providers/aws/scripts/emulator/emulator.js start 9297 9298
+../../providers/aws/scripts/emulator/emulator.js stop 9297 9298
 ```
 
 Without `--services`, the services are the ones of `config.emulator.json`, next to `TestRunnerApp.js`. It has no profiles, and is in git, unlike `config.json`:
@@ -106,9 +114,11 @@ node TestRunnerApp.js -c "npm t" --emulator 9297
 
 Without this file, the services of `config.json` are used.
 
-No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not answer.
+No profile and no AWS account is used: the examples only get the credentials of the emulator, from `~/.aws/emulator/<port>`. The runner stops when an emulator does not start.
 
-An emulator has a single account, so it runs one example at a time. Start several of them, each on its own port, to run more: `emulator.sh start 9298`, then `--emulator 9297 9298`. Each one may use 2 GB of memory.
+An emulator has a single account, so it runs one example at a time: use several of them to run more.
+
+An emulator uses about 1 GB of memory, and 2 GB at most. The virtual machine of Docker needs 2 GB more than the number of emulators, 6 GB for four of them. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
 
 The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](../../providers/aws/scripts/emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 

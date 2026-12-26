@@ -1,23 +1,25 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { access, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { text } from "node:stream/consumers";
 import {
   all,
-  assign,
+  callProp,
+  forEach,
   get,
-  isEmpty,
+  last,
+  objOf,
   pipe,
-  switchCase,
+  prepend,
   tap,
-  tryCatch,
 } from "riocuru";
-import { DockerClient } from "../dockerClient.js";
-
-const DOCKER_SOCKET = "/var/run/docker.sock";
+import { DockerClient } from "../../dockerClient.js";
+import { findDocker } from "../../findDocker.js";
+import { createTar } from "../../tar.js";
+import { checkContainer, runContainer } from "../runContainer.js";
 
 const answers = new Map([
   ["POST /v1.41/images/create?fromImage=hello-world:latest", [200, "{}\n{}"]],
@@ -28,6 +30,24 @@ const answers = new Map([
   ["GET /v1.41/containers/test/logs?stdout=1", [200, "Hello from Docker!"]],
   ["GET /v1.41/containers/json?all=1", [200, '[{"Names":["/test"]}]']],
   ["DELETE /v1.41/containers/test", [204]],
+  ["DELETE /v1.41/containers/test?force=1", [204]],
+  [
+    "POST /v1.41/build?t=my-image",
+    [200, '{"stream":"Step 1"}\n{"stream":"ok"}\n'],
+  ],
+  [
+    "POST /v1.41/build?t=broken",
+    [
+      200,
+      '{"stream":"Step 1"}\n{"error":"The command returned a non-zero code: 1"}\n',
+    ],
+  ],
+  [
+    "POST /v1.41/images/create?fromImage=denied",
+    [200, '{"error":"pull access denied"}'],
+  ],
+  ["GET /v1.41/images/my-image/json", [200, '{"Id":"sha256:1"}']],
+  ["GET /v1.41/info", [200, '{"MemTotal":1024}']],
   ["GET /v1.41/containers/json", [200, "[]"]],
 ]);
 
@@ -65,42 +85,31 @@ const close = (server) => {
   server.close();
 };
 
-const isDockerRunning = tryCatch(
-  pipe(access, () => true),
-  () => false
+const FILES = { Dockerfile: "FROM scratch\n" };
+
+const BUILD = "POST /v1.41/build?t=my-image Dockerfile";
+
+const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
+
+const createDirectory = (directory) => mkdir(directory, { recursive: true });
+
+const setVariables = pipe(
+  Object.entries,
+  forEach(([name, value]) => {
+    process.env[name] = value;
+  })
 );
 
-// From the pull of the image to the end of the container
-const runContainer = ({ docker, name }) =>
-  pipe(
-    { name },
-    tap(() => docker.image.pull({ image: "hello-world:latest" })),
-    assign({
-      created: () =>
-        docker.container.create({ name, body: { Image: "hello-world" } }),
-    }),
-    assign({
-      detail: ({ created }) => docker.container.get({ id: created.Id }),
-    }),
-    tap(docker.container.start),
-    assign({ waited: docker.container.wait }),
-    assign({
-      log: pipe(
-        () => ({ name, options: { stdout: 1 } }),
-        docker.container.log,
-        text
-      ),
-      list: () => docker.container.list({ all: 1 }),
-    }),
-    tap(docker.container.delete)
-  );
-
-const checkContainer = ({ detail, waited, log, list }) => {
-  assert.equal(detail.State.Status, "created");
-  assert.equal(waited.StatusCode, 0);
-  assert.match(log, /Hello from Docker!/);
-  assert(!isEmpty(list));
+const PREVIOUS = {
+  DOCKER_HOST: process.env.DOCKER_HOST ?? "",
+  HOME: process.env.HOME,
 };
+
+const findWith = pipe(
+  tap(setVariables),
+  findDocker,
+  tap(() => setVariables(PREVIOUS))
+);
 
 describe("DockerClient", function () {
   const requests = [];
@@ -196,23 +205,80 @@ describe("DockerClient", function () {
     )
   );
 
-  it("runs a container with the real Docker", (t) =>
+  const createClient = pipe(all({ socketPath }), DockerClient);
+
+  it("builds an image from an archive", () =>
     pipe(
-      DOCKER_SOCKET,
-      isDockerRunning,
-      switchCase(
-        Boolean,
-        pipe(
-          all({
-            docker: pipe(() => ({}), DockerClient),
-            name: () => `test-${Date.now()}`,
-          }),
-          runContainer,
-          checkContainer
-        ),
-        () => {
-          t.skip("Docker is not running");
-        }
-      )
+      {},
+      createClient,
+      ({ image }) =>
+        image.build({ options: { t: "my-image" }, body: createTar(FILES) }),
+      () => requests,
+      last,
+      callProp("startsWith", BUILD),
+      assertEqual(true)
+    ));
+
+  it("fails when the build fails, although the status is 200", () =>
+    assert.rejects(
+      () => createClient({}).image.build({ options: { t: "broken" } }),
+      { message: "The command returned a non-zero code: 1" }
+    ));
+
+  it("fails when the pull fails, although the status is 200", () =>
+    assert.rejects(() => createClient({}).image.pull({ image: "denied" }), {
+      message: "pull access denied",
+    }));
+
+  it("gets an image", () =>
+    pipe(
+      {},
+      createClient,
+      ({ image }) => image.get({ name: "my-image" }),
+      get("Id"),
+      assertEqual("sha256:1")
+    ));
+
+  it("deletes a container which runs", () =>
+    pipe(
+      {},
+      createClient,
+      ({ container }) =>
+        container.delete({ name: "test", options: { force: 1 } }),
+      () => requests,
+      last,
+      assertEqual("DELETE /v1.41/containers/test?force=1")
+    ));
+
+  it("finds the Docker of DOCKER_HOST", () =>
+    pipe(
+      {},
+      socketPath,
+      prepend("unix://"),
+      objOf("DOCKER_HOST"),
+      findWith,
+      ({ system }) => system.info(),
+      get("MemTotal"),
+      assertEqual(1024)
+    ));
+
+  it("finds no Docker when the one of DOCKER_HOST does not answer", () =>
+    pipe(
+      { DOCKER_HOST: "unix:///missing.sock" },
+      findWith,
+      assertEqual(undefined)
+    ));
+
+  // Or the one of the computer, which comes first on Linux
+  it("finds the Docker of colima", () =>
+    pipe(
+      {},
+      () => path.join(state.directory, ".colima/default"),
+      tap(createDirectory),
+      (directory) => symlink(socketPath(), path.join(directory, "docker.sock")),
+      () => ({ DOCKER_HOST: "", HOME: state.directory }),
+      findWith,
+      Boolean,
+      assertEqual(true)
     ));
 });

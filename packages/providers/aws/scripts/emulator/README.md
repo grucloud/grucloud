@@ -14,7 +14,7 @@ To start the emulator and run the examples on it, see the [test-runner](../../..
 
 Three runs of the AWS examples on version 1.0.1392 of the emulator, on 25 and 26 December 2026. The side of AWS comes from the `resources.js` files generated on AWS, and from its documentation: the examples were not run on both sides at the same time.
 
-The list is not complete. The second run was stopped before its end, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.sh update` gets its latest version.
+The list is not complete. The second run was stopped before its end, and an example stops at its first error, which may hide others. The emulator also changes: `emulator.js update` gets its latest version.
 
 ## What the emulator does not have
 

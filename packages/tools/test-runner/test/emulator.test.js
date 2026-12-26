@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:https";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -13,8 +14,10 @@ import {
   assign,
   callProp,
   eq,
+  find,
   get,
   identity,
+  not,
   pipe,
   switchCase,
   tap,
@@ -33,6 +36,10 @@ const PRINT_ENV =
 
 // The accounts are not used: no aws command is run.
 const AWS = '#!/bin/sh\ntouch "$ROOT/aws.called"\nexit 1\n';
+
+// It must not start the real one
+const COLIMA =
+  '#!/bin/sh\n[ "$1" = list ] && exit\necho "no colima" >&2\nexit 1\n';
 
 const createDirectory = (directory) => mkdir(directory, { recursive: true });
 
@@ -53,25 +60,89 @@ const createCertificate = (root) =>
     ...["-keyout", `${root}/key.pem`, "-out", `${root}/ca.pem`],
   ]);
 
+// The emulator only answers when its container runs
+const NOT_STARTED = 0;
+
 const createRoot = pipe(
   () => mkdtemp(PREFIX),
   tap(createCertificate),
   tap(writeTo("examples/a/resources.js", 0o644)("")),
   tap(writeTo("examples/a/package.json", 0o644)("{}")),
-  tap(writeTo("aws", 0o755)(AWS))
+  tap(writeTo("aws", 0o755)(AWS)),
+  tap(writeTo("colima", 0o755)(COLIMA))
 );
 
 const waitForListening = (server) => once(server, "listening");
 
 const sendStatus = (response) => (status) => response.writeHead(status).end();
 
-// The status is the one of the health check, any other path is not found.
-const createEmulator = ({ key, cert, status }) =>
+// The status of the health check: the given one, or 200 when the container runs
+const getHealth = switchCase(
+  get("status"),
+  get("status"),
+  get("docker.state.isRunning"),
+  200,
+  503
+);
+
+// Any other path than the health check is not found.
+const createEmulator = ({ key, cert, ...health }) =>
   createServer({ key, cert }, ({ url }, response) =>
     pipe(
-      url,
-      switchCase(eq("/__admin/health"), status, 404),
+      { ...health, url },
+      switchCase(eq(get("url"), "/__admin/health"), getHealth, 404),
       sendStatus(response)
+    )
+  );
+
+// The requests which change the containers, and their effect
+const HANDLERS = [
+  [/^GET .*\/info$/, () => ({ MemTotal: 2 ** 34 })],
+  [/^GET .*\/containers\/json/, () => []],
+  [/^GET .*\/logs/, () => "out of memory"],
+  [
+    /^GET .*\/containers\/.*\/json/,
+    ({ isRunning }) => ({ State: { Running: isRunning } }),
+  ],
+  [/^GET .*\/images\//, () => ({})],
+  [/^POST .*\/create/, () => ({ Id: "1" })],
+  [
+    /^POST .*\/start$/,
+    (docker) => {
+      docker.isRunning = true;
+      docker.calls.push("start");
+    },
+  ],
+  [
+    /^DELETE /,
+    tap.if(get("isRunning"), (docker) => {
+      docker.isRunning = false;
+      docker.calls.push("stop");
+    }),
+  ],
+];
+
+const answerWith =
+  (docker) =>
+  (...[{ method, url }, response]) =>
+    pipe(
+      HANDLERS,
+      find(([pattern]) => pattern.test(`${method} ${url}`)),
+      ([, handle]) => handle(docker),
+      (body) => response.writeHead(200).end(JSON.stringify(body ?? {}))
+    );
+
+const listenOn = (address) =>
+  pipe(callProp("listen", address), waitForListening);
+
+// Docker on a unix socket. isBroken: nothing listens.
+const startDocker = ({ root, isBroken }) =>
+  pipe(
+    { isBroken, state: { calls: [], isRunning: false } },
+    assign({ server: pipe(get("state"), answerWith, createHttpServer) }),
+    tap.if(
+      not(get("isBroken")),
+      pipe(get("server"), listenOn(`${root}/d.sock`))
     )
   );
 
@@ -80,6 +151,7 @@ const startEmulator = pipe(
     key: pipe(get("root"), readFrom("key.pem")),
     cert: pipe(get("root"), readFrom("ca.pem")),
     status: get("status"),
+    docker: get("docker"),
   }),
   createEmulator,
   callProp("listen", 0, "127.0.0.1"),
@@ -112,21 +184,28 @@ const spawnApp = ({ root, port, args }) =>
         AWS_ACCESS_KEY_ID: "real-key",
         AWS_SECRET_ACCESS_KEY: "real-secret",
         LOCALSTACK: "1",
+        // Never the Docker of the developer
+        DOCKER_HOST: `unix://${root}/d.sock`,
       },
     }
   );
 
 // Runs gc-test with an emulator which listens
-const runApp = ({ status = 200, args = [] }) =>
+const runApp = ({ status = 200, args = [], isBroken = false }) =>
   pipe(
-    { status, args },
+    { status, args, isBroken },
     assign({ root: createRoot }),
+    assign({ docker: startDocker }),
     assign({ server: startEmulator }),
     assign({ port: toPort }),
     assign({ home: ({ root, port }) => `${root}/.aws/emulator/${port}` }),
     tap(writeCertificate),
     assign({ result: tryCatch(spawnApp, identity) }),
-    tap(({ server }) => server.close())
+    tap(({ server, docker }) => {
+      server.close();
+      docker.server.closeAllConnections();
+      docker.server.close();
+    })
   );
 
 const assertOutput = (expected) =>
@@ -135,6 +214,17 @@ const assertOutput = (expected) =>
   );
 
 const assertFailed = tap(({ result }) => assert.equal(result.code, 1));
+
+const assertPassed = tap(({ result }) =>
+  assert.equal(result.code, undefined, result.stderr)
+);
+
+const assertEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
+
+// The containers which were started and stopped, in order
+const assertDocker = (expected) =>
+  tap(pipe(get("docker.state.calls"), assertEqual(expected)));
 
 const readLog = pipe(
   ({ root }) => execute("sh", ["-c", `cat ${root}/logs/*/a.log`]),
@@ -164,20 +254,34 @@ describe("gc-test --emulator", () => {
       assertNoAccount
     ));
 
-  it("runs nothing when an emulator is not started", () =>
+  it("does not start nor stop an emulator which already runs", () =>
+    pipe({}, runApp, assertPassed, assertDocker([])));
+
+  it("starts an emulator which does not run, and stops it at the end", () =>
     pipe(
-      { args: ["1"] },
+      { status: NOT_STARTED },
       runApp,
-      assertFailed,
-      assertOutput(/emulator:1 does not answer: ENOENT/)
+      assertPassed,
+      assertOutput(/Starting the AWS Emulator on \d+/),
+      assertDocker(["start", "stop"])
     ));
 
-  it("runs nothing when an emulator is not healthy", () =>
+  it("keeps the emulator with --no-cleanup", () =>
     pipe(
-      { status: 503 },
+      { status: NOT_STARTED, args: ["--no-cleanup"] },
+      runApp,
+      assertPassed,
+      assertDocker(["start"])
+    ));
+
+  it("runs nothing when an emulator does not start", () =>
+    pipe(
+      { status: NOT_STARTED, isBroken: true },
       runApp,
       assertFailed,
-      assertOutput(/does not answer: its health check returns 503/)
+      assertOutput(/no colima/),
+      assertOutput(/colima does not start, see above/),
+      assertDocker([])
     ));
 
   it("refuses the profiles", () =>

@@ -10622,6 +10622,9 @@ importers:
       '@aws-sdk/client-xray':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/docker-client':
+        specifier: ^13.2.5
+        version: link:../../libs/docker-client
 
   packages/providers/azure:
     dependencies:

@@ -12,7 +12,7 @@
     "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
     "release:libs": "pnpm --filter './packages/libs/*' -r publish --access public",
     "test:scripts": "node --test 'scripts/*.test.mjs'",
-    "test": "pnpm run test:scripts && pnpm --filter './packages/libs/*' --filter '!./packages/libs/docker-client' --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test && pnpm run test:offline",
+    "test": "pnpm run test:scripts && pnpm --filter './packages/libs/*' --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test && pnpm run test:offline",
     "test:offline": "pnpm --filter @grucloud/core --filter @grucloud/provider-aws --filter @grucloud/provider-google --filter @grucloud/provider-azure --filter @grucloud/provider-k8s --filter @grucloud/aws-nuke -r --no-bail --no-sort run test:offline",
     "ci:install": "pnpm --filter . --filter './packages/libs/*...' --filter @grucloud/core... --filter @grucloud/provider-mock... --filter @grucloud/provider-k8s... --filter @grucloud/provider-aws... --filter @grucloud/provider-google... --filter @grucloud/provider-azure... --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code,gc-aws-nuke}...' install --frozen-lockfile --ignore-scripts",
     "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",

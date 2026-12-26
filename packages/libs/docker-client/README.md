@@ -34,6 +34,34 @@ const docker = DockerClient({
 });
 ```
 
+### Find the Docker of this computer
+
+`findDocker` tries the socket of `DOCKER_HOST`, or the ones of Docker on Linux, Docker Desktop and colima. It returns `undefined` when none answers.
+
+```js
+import { findDocker } from "@grucloud/docker-client/findDocker.js";
+
+const docker = await findDocker();
+const { MemTotal } = await docker.system.info();
+```
+
+## Image API
+
+`pull` and `build` fail when Docker reports an error, although its status is then 200.
+
+```js
+import { createTar } from "@grucloud/docker-client/tar.js";
+
+await docker.image.pull({ image: "hello-world:latest" });
+
+await docker.image.build({
+  options: { t: "my-image" },
+  body: createTar({ Dockerfile: "FROM hello-world" }),
+});
+
+const { Id } = await docker.image.get({ name: "my-image" });
+```
+
 ## Container API
 
 Examples of the docker container API:
@@ -151,4 +179,11 @@ const destroyParam = {
   name: containerName,
 };
 await docker.container.delete(destroyParam);
+
+// Also when it runs
+await docker.container.delete({ name: containerName, options: { force: 1 } });
 ```
+
+## Tests
+
+`pnpm test` uses a fake Docker. `pnpm run test:online` runs a container with the real one, and downloads its image from Docker Hub.

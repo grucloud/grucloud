@@ -9,8 +9,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
-    "emulator:start": "scripts/emulator/emulator.sh start",
-    "emulator:stop": "scripts/emulator/emulator.sh stop",
+    "emulator:start": "scripts/emulator/emulator.js start",
+    "emulator:stop": "scripts/emulator/emulator.js stop",
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-isolation=none --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
     "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",
@@ -303,7 +303,8 @@
     "@aws-sdk/client-wafv2": "3.332.0",
     "@aws-sdk/client-workspaces": "3.332.0",
     "@aws-sdk/client-workspaces-web": "3.332.0",
-    "@aws-sdk/client-xray": "3.332.0"
+    "@aws-sdk/client-xray": "3.332.0",
+    "@grucloud/docker-client": "^13.2.5"
   },
   "repository": {
     "type": "git",
