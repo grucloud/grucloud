@@ -62,10 +62,10 @@ const withTitle = (title) =>
 const withStatus = (status) =>
   pipe(get("results"), filter(eq(get("status"), status)));
 
-const countLine = ({ passed, failed, notRun, skipped }) =>
+const countLine = ({ passed, failed, notRun, skipped, seconds }) =>
   `${size(passed)} passed, ${size(failed)} failed, ${size(
     notRun
-  )} not run, ${size(skipped)} skipped`;
+  )} not run, ${size(skipped)} skipped, in ${formatSeconds(seconds)}`;
 
 const nameLine = ({ name }) => `  - ${name}`;
 
@@ -76,11 +76,11 @@ const toLines = pipe(
     notRun: withStatus("not run"),
     skipped: withStatus("skipped"),
     dropped: get("dropped"),
+    seconds: get("seconds"),
   }),
   all([
     pipe(get("failed"), flatMap(failureLines), withTitle("Failed:")),
     pipe(get("notRun"), map(nameLine), withTitle("Not run:")),
-    pipe(get("skipped"), map(nameLine), withTitle("Skipped by their tests:")),
     pipe(
       get("dropped"),
       map(droppedLine),

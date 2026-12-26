@@ -277,7 +277,14 @@ const main = pipe(
   assign({ outcome: ({ runner }) => runner.run() }),
   tap(({ display }) => display.end()),
   stopStarted,
-  tap(pipe(({ logs, outcome }) => ({ ...outcome, logs }), report)),
+  // From the start of the command, with the check of the accounts or the start of the emulators
+  assign({ seconds: pipe(() => process.uptime(), Math.round) }),
+  tap(
+    pipe(
+      ({ logs, outcome, seconds }) => ({ ...outcome, seconds, logs }),
+      report
+    )
+  ),
   tap.if(get("memories"), pipe(get("memories"), showMemory)),
   get("outcome"),
   setExitCode

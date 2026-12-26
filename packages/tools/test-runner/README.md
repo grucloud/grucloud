@@ -141,9 +141,9 @@ The emulator does not support all the operations of AWS: it answers `501 NotImpl
 
 Each run has its own directory of logs, with one log per example and `results.json`.
 
-The report lists the examples which failed, with the last line of their log. The exit code is 1 when an example failed or was not run.
+The report lists the examples which failed, with the last line of their log, then the number of examples and the duration of the run. The exit code is 1 when an example failed or was not run.
 
-An example is `skipped` when its tests ran nothing, because of `describe.skip` for instance.
+An example is `skipped` when its tests ran nothing, because of `describe.skip` for instance. The report only counts them: their names are in `results.json`.
 
 ## Cleanup
 

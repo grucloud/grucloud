@@ -216,6 +216,9 @@ const assertCode = (code) =>
 const assertOutput = (expected) =>
   tap(({ output }) => assert.match(output, expected));
 
+const assertNoOutput = (unexpected) =>
+  tap(({ output }) => assert.doesNotMatch(output, unexpected));
+
 const assertStatuses = (expected) =>
   tap(
     pipe(
@@ -303,8 +306,8 @@ describe("gc-test", () => {
       runApp,
       assertCode(0),
       assertOutput(/- all-skipped \[e2e-[ab]\] skipped\n/),
-      assertOutput(/Skipped by their tests:\n  - all-skipped\n/),
-      assertOutput(/2 passed, 0 failed, 0 not run, 1 skipped/),
+      assertNoOutput(/Skipped by their tests/),
+      assertOutput(/2 passed, 0 failed, 0 not run, 1 skipped, in \d+s\n/),
       assertStatuses({
         a: "passed",
         "all-skipped": "skipped",
