@@ -116,6 +116,8 @@ const createEmulator = ({ key, cert, ...health }) =>
 
 // The requests which change the containers, and their effect
 const HANDLERS = [
+  [/^POST .*\/containers\/.*\/exec$/, () => ({ Id: "1" })],
+  [/^POST .*\/exec\/1\/start$/, get("peak")],
   [/^GET .*\/info$/, () => ({ MemTotal: 2 ** 34 })],
   [/^GET .*\/containers\/json/, () => []],
   [/^GET .*\/logs/, () => "out of memory"],
@@ -155,13 +157,22 @@ const answerWith =
 const listenOn = (address) =>
   pipe(callProp("listen", address), waitForListening);
 
+// 300 MiB
+const PEAK = 314572800;
+
 // Docker on a unix socket. isBroken: nothing listens.
 // maxStarts: the containers which are started later stop at once.
 const startDocker = ({ root, isBroken, maxStarts }) =>
   pipe(
     {
       isBroken,
-      state: { calls: [], isRunning: false, onStart: noop, maxStarts },
+      state: {
+        calls: [],
+        isRunning: false,
+        onStart: noop,
+        maxStarts,
+        peak: PEAK,
+      },
     },
     assign({ server: pipe(get("state"), answerWith, createHttpServer) }),
     tap.if(
@@ -313,6 +324,9 @@ describe("gc-test --emulator", () => {
       runApp,
       assertPassed,
       assertOutput(/Starting the AWS Emulator on \d+/),
+      assertOutput(
+        /Memory used at most: \d+ 300 MiB. Together 300 MiB, of the 16384 MiB of Docker/
+      ),
       assertDocker(["start", "stop"])
     ));
 

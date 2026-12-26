@@ -2,6 +2,7 @@ import {
   all,
   callProp,
   filter,
+  forEach,
   get,
   identity,
   isEmpty,
@@ -48,19 +49,30 @@ export const toEmulatorEnv = pipe(toPort, emulatorEnv.toEmulatorEnv, (env) => ({
 // checkEmulator("emulator:9297") returns why the emulator does not work, or undefined
 export const checkEmulator = pipe(toPort, emulatorEnv.checkEmulator);
 
-const restart = pipe(
-  (port) => ({ ports: [port], log: noop }),
-  tap(stopEmulators),
-  startEmulators,
-  () => undefined
-);
+const restart = (memories) =>
+  pipe(
+    (port) => ({ ports: [port], log: noop }),
+    tap(
+      pipe(
+        stopEmulators,
+        forEach((memory) => memories.push(memory))
+      )
+    ),
+    startEmulators,
+    () => undefined
+  );
 
-// renewEmulator(["9297"])("emulator:9297") replaces the emulator by a new one, without any resource.
+// renewEmulator({ started: ["9297"], memories: [] })("emulator:9297") replaces the emulator by a new one, without any resource.
 // Only the ones that the runner started. Returns why it did not work, or undefined.
-export const renewEmulator = (started) =>
+// Adds to memories what the previous emulator used: see stopEmulators.
+export const renewEmulator = ({ started, memories }) =>
   pipe(
     toPort,
-    switchCase(isIn(started), tryCatch(restart, get("message")), undefined)
+    switchCase(
+      isIn(started),
+      tryCatch(restart(memories), get("message")),
+      undefined
+    )
   );
 
 const rejectWith = pipe(Error, (error) => Promise.reject(error));

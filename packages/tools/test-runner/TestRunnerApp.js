@@ -9,6 +9,7 @@ import {
   every,
   filter,
   first,
+  flatMap,
   forEach,
   get,
   isEmpty,
@@ -47,6 +48,7 @@ import {
   toEmulatorEnv,
 } from "./emulator/emulatorProfiles.js";
 import { startEmulators, stopEmulators } from "./emulator/emulators.js";
+import { showMemory } from "./emulator/memory.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -175,11 +177,13 @@ const onAccounts = assign({
 const onEmulators = pipe(
   assign({
     started: pipe(({ emulator }) => ({ ports: emulator }), startEmulators),
+    // What the emulators which are stopped used
+    memories: () => [],
   }),
   assign({
     profiles: pipe(get("emulator"), selectEmulators),
     checkProfile: () => checkEmulator,
-    renewProfile: pipe(get("started"), renewEmulator),
+    renewProfile: renewEmulator,
     toEnv: () => toEmulatorEnv,
     target: "AWS emulators",
   })
@@ -188,13 +192,21 @@ const onEmulators = pipe(
 // The report must be shown, also when a container is already gone.
 const stopOne = tryCatch(
   (port) => stopEmulators({ ports: [port] }),
-  ({ message }) => console.error(message)
+  pipe(
+    tap(({ message }) => console.error(message)),
+    () => []
+  )
 );
 
 // Only the emulators that the runner started. Their resources are lost: --no-cleanup keeps them.
 const stopStarted = tap.if(
   and(not(pipe(get("started"), isEmpty)), not(get("isKept"))),
-  pipe(get("started"), forEach(stopOne))
+  ({ started, memories }) =>
+    pipe(
+      started,
+      flatMap(stopOne),
+      forEach((memory) => memories.push(memory))
+    )
 );
 
 const main = pipe(
@@ -233,6 +245,7 @@ const main = pipe(
   tap(({ display }) => display.end()),
   stopStarted,
   tap(pipe(({ logs, outcome }) => ({ ...outcome, logs }), report)),
+  tap.if(get("memories"), pipe(get("memories"), showMemory)),
   get("outcome"),
   setExitCode
 );

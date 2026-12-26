@@ -16,6 +16,7 @@ import {
 } from "riocuru";
 import { toEmulatorEnv, toUrl } from "./emulatorEnv.js";
 import { startEmulators, stopEmulators, updateEmulator } from "./emulators.js";
+import { showMemory } from "./memory.js";
 
 // The AWS Emulator with Docker: npm run emulator:start | emulator:stop
 // https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
@@ -41,7 +42,8 @@ In this shell: eval "$(${process.argv[1]} env ${ports[0]})"`,
 
 // The virtual machine stays up: it may run other containers
 const stop = pipe(
-  tap(stopEmulators),
+  stopEmulators,
+  showMemory,
   () =>
     "Emulator stopped, its resources are lost. To free the memory of the virtual machine: colima stop",
   print

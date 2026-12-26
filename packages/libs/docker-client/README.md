@@ -170,6 +170,16 @@ stream.on("close", () => {});
 stream.on("error", () => {});
 ```
 
+### Run a command in a container
+
+```js
+const { Id } = await docker.exec.create({
+  name: containerName,
+  body: { AttachStdout: true, Tty: true, Cmd: ["cat", "/etc/hostname"] },
+});
+const output = await docker.exec.start({ id: Id, body: { Tty: true } });
+```
+
 ### Destroy a container
 
 Delete a container by name, options in [ContainerDelete](https://docs.docker.com/engine/api/v1.41/#operation/ContainerDelete)

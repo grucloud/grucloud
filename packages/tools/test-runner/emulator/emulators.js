@@ -20,6 +20,7 @@ import {
   not,
   objOf,
   or,
+  pick,
   pipe,
   pluck,
   prepend,
@@ -34,6 +35,7 @@ import { findDocker } from "@grucloud/docker-client/findDocker.js";
 import { createTar } from "@grucloud/docker-client/tar.js";
 import { startColima } from "./colima.js";
 import { checkEmulator, toFilesDirectory } from "./emulatorEnv.js";
+import { readPeak } from "./memory.js";
 
 // The AWS Emulator runs in Docker, one container per port:
 // https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
@@ -50,7 +52,7 @@ const MIB = 1024 ** 2;
 
 const GIB = 1024 ** 3;
 
-// An emulator uses about 1 GiB after 200 examples
+// An emulator which runs all the examples alone uses about 1 GiB
 const MAX_MEMORY = 2 * GIB;
 
 const MAX_ATTEMPTS = 60;
@@ -65,8 +67,8 @@ const ignoreNotFound = (request) =>
     switchCase(isNotFound, undefined, (error) => Promise.reject(error))
   );
 
-// In GiB
-const toMachineMemory = (count) => count + 2;
+// In GiB: each of four emulators used about 400 MiB after 235 examples
+const toMachineMemory = (count) => Math.ceil(count / 2) + 2;
 
 // Docker starts the names with "/"
 const listRunning = pipe(
@@ -210,13 +212,14 @@ const waitHealthy = (state) =>
     )
   );
 
-const forEachPort = (operation) => (state) =>
+const toPorts = (state) =>
   pipe(
     state,
     get("ports"),
-    map((port) => ({ ...state, port, attempt: 1 })),
-    forEach(operation)
+    map((port) => ({ ...state, port, attempt: 1 }))
   );
+
+const forEachPort = (operation) => pipe(toPorts, forEach(operation));
 
 const failWhenInterrupted = tap.if(
   get("signal.aborted"),
@@ -353,11 +356,27 @@ const connectRunning = pipe(
   )
 );
 
-// stopEmulators({ ports }): their resources are lost
+// The memory is lost with the container.
+const readAndRemove = pipe(
+  assign({
+    peak: pipe(
+      all({ docker: get("docker"), name: pipe(get("port"), toContainer) }),
+      readPeak
+    ),
+  }),
+  tap(removeRunning),
+  pick(["port", "peak", "total"])
+);
+
+// stopEmulators({ ports }): their resources are lost.
+// Returns the memory that they used at most, and the one of Docker: [{ port, peak, total }], in bytes
 export const stopEmulators = pipe(
   defaultsDeep(DEPENDENCIES),
   assign({ docker: connectRunning }),
-  forEachPort(removeRunning)
+  assign({ total: readDockerMemory }),
+  toPorts,
+  map(readAndRemove),
+  filter(get("peak"))
 );
 
 // Builds the image with the latest version of the emulator, for the next start

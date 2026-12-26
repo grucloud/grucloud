@@ -17,7 +17,7 @@ import {
   when,
 } from "riocuru";
 import { createHttpClient, createNodeFetch } from "@grucloud/http-client";
-import { containersSpec, imagesSpec, systemSpec } from "./specs.js";
+import { containersSpec, execSpec, imagesSpec, systemSpec } from "./specs.js";
 
 const configDefault = {
   baseURL: "http://localhost/v1.41",
@@ -61,6 +61,7 @@ export const DockerClient = pipe(
   createHttpClient,
   all({
     container: createOperations(containersSpec),
+    exec: createOperations(execSpec),
     image: createOperations(imagesSpec),
     system: createOperations(systemSpec),
   })

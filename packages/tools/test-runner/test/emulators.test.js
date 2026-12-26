@@ -29,8 +29,14 @@ import {
   stopEmulators,
   updateEmulator,
 } from "../emulator/emulators.js";
+import { toMemoryText } from "../emulator/memory.js";
+
+const MIB = 1024 ** 2;
 
 const GIB = 1024 ** 3;
+
+// The answer of a terminal
+const ONE_GIB = `${GIB}\r\n`;
 
 const notFound = Object.assign(new Error("No such container"), {
   response: { status: 404 },
@@ -54,6 +60,10 @@ const toListed = (name) => ({ Names: [`/${name}`] });
 // Docker, with its running containers and the requests that it got in the state
 const createDocker = (state) => ({
   system: { info: () => ({ MemTotal: state.memory }) },
+  exec: {
+    create: ({ name }) => ({ Id: name }),
+    start: ({ id }) => state.peaks[id] ?? failNotFound(),
+  },
   image: {
     get: switchCase(() => state.hasImage, {}, failNotFound),
     build: (build) => {
@@ -106,6 +116,7 @@ const createState = (options) => ({
   calls: [],
   memory: 8 * GIB,
   hasImage: true,
+  peaks: {},
   ports: ["9297"],
   ...options,
 });
@@ -133,6 +144,17 @@ const assertResult = (expected) =>
   tap(pipe(get("result"), assertEqual(expected)));
 
 const PORTS = ["9297", "9298", "9299", "9300"];
+
+// What Docker reports for a virtual machine of 6 GiB
+const SIX_GIB_MACHINE = 5911 * MIB;
+
+const EIGHT_PORTS = [...PORTS, "9301", "9302", "9303", "9304"];
+
+const MEMORIES = [
+  { port: "9298", peak: 300 * MIB, total: 6 * GIB },
+  { port: "9297", peak: 500 * MIB, total: 6 * GIB },
+  { port: "9297", peak: 400 * MIB, total: 6 * GIB },
+];
 
 describe("AWS emulators", () => {
   it("starts an emulator, for this computer only", () =>
@@ -183,7 +205,7 @@ describe("AWS emulators", () => {
       assertResult(PORTS),
       get("calls"),
       first,
-      assertEqual("machine 6")
+      assertEqual("machine 4")
     ));
 
   it("starts nothing without enough memory", () =>
@@ -192,12 +214,25 @@ describe("AWS emulators", () => {
         start({
           ports: ["9298"],
           running: ["aws-emulator-9297", "other"],
-          memory: 3 * GIB,
+          memory: 2 * GIB,
         }),
       {
         message:
-          /has 3072 MiB of memory, 2 emulators need 4 GiB[\s\S]*colima start --memory 4/,
+          /has 2048 MiB of memory, 2 emulators need 3 GiB[\s\S]*colima start --memory 3/,
       }
+    ));
+
+  it("starts eight emulators with 6 GiB", () =>
+    pipe(
+      { ports: EIGHT_PORTS, memory: SIX_GIB_MACHINE },
+      start,
+      assertResult(EIGHT_PORTS)
+    ));
+
+  it("does not start nine emulators with 6 GiB", () =>
+    assert.rejects(
+      () => start({ ports: [...EIGHT_PORTS, "9305"], memory: SIX_GIB_MACHINE }),
+      { message: /9 emulators need 7 GiB/ }
     ));
 
   it("accepts any memory for a single emulator", () =>
@@ -222,6 +257,30 @@ describe("AWS emulators", () => {
       stop,
       get("running"),
       assertEqual(["aws-emulator-9298"])
+    ));
+
+  // /sys/fs/cgroup/memory.peak, read in the container
+  it("returns the memory that the emulators used at most", () =>
+    pipe(
+      {
+        ports: ["9297", "9298"],
+        running: ["aws-emulator-9297", "aws-emulator-9298"],
+        peaks: { "aws-emulator-9297": ONE_GIB },
+      },
+      stop,
+      assertResult([{ port: "9297", peak: GIB, total: 8 * GIB }]),
+      get("running"),
+      assertEqual([])
+    ));
+
+  // An emulator which was replaced has several values
+  it("shows the memory of each emulator, and of all of them", () =>
+    pipe(
+      MEMORIES,
+      toMemoryText,
+      assertEqual(
+        "Memory used at most: 9297 500 MiB, 9298 300 MiB. Together 800 MiB, of the 6144 MiB of Docker"
+      )
     ));
 
   it("fails when the emulator to stop does not run", () =>

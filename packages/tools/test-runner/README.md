@@ -120,7 +120,13 @@ When the cleanup of an example fails, the runner replaces its emulator by a new 
 
 An emulator has a single account, so it runs one example at a time: use several of them to run more.
 
-An emulator uses about 1 GB of memory, and 2 GB at most. The virtual machine of Docker needs 2 GB more than the number of emulators, 6 GB for four of them. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
+When the emulators are stopped, the memory that they used at most is displayed, to know if there is room for more of them:
+
+```
+Memory used at most: 9297 412 MiB, 9298 398 MiB. Together 810 MiB, of the 5911 MiB of Docker
+```
+
+An emulator uses about 400 MB of memory when four of them share the examples, 1 GB when it runs them all, and cannot use more than 2 GB. The virtual machine of Docker needs 2 GB, and half a GB for each emulator: 4 GB for four of them, 5 GB for six, 6 GB for eight. When colima is stopped, it is started with this memory. When it already runs with less, nothing is started: restart it with `colima stop && colima start --memory 6`, which stops all its containers.
 
 The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](./emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 

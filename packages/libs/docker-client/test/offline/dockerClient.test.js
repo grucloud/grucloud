@@ -47,6 +47,8 @@ const answers = new Map([
     [200, '{"error":"pull access denied"}'],
   ],
   ["GET /v1.41/images/my-image/json", [200, '{"Id":"sha256:1"}']],
+  ["POST /v1.41/containers/test/exec", [201, '{"Id":"e1"}']],
+  ["POST /v1.41/exec/e1/start", [200, "hello\r\n"]],
   ["GET /v1.41/info", [200, '{"MemTotal":1024}']],
   ["GET /v1.41/containers/json", [200, "[]"]],
 ]);
@@ -248,6 +250,26 @@ describe("DockerClient", function () {
       () => requests,
       last,
       assertEqual("DELETE /v1.41/containers/test?force=1")
+    ));
+
+  it("runs a command in a container", () =>
+    pipe(
+      {},
+      createClient,
+      ({ exec }) =>
+        pipe(
+          { name: "test", body: { Cmd: ["echo", "hello"], Tty: true } },
+          exec.create,
+          all({ id: get("Id"), body: () => ({ Tty: true }) }),
+          exec.start
+        ),
+      tap(assertEqual("hello\r\n")),
+      () => requests.slice(-2),
+      callProp("join", "\n"),
+      assertEqual(
+        `POST /v1.41/containers/test/exec {"Cmd":["echo","hello"],"Tty":true}
+POST /v1.41/exec/e1/start {"Tty":true}`
+      )
     ));
 
   it("finds the Docker of DOCKER_HOST", () =>

@@ -42,6 +42,19 @@ export const containersSpec = {
   },
 };
 
+// Runs a command in a container: create gives the Id for start.
+// With Tty: true in both bodies, start answers with the raw output of the command.
+export const execSpec = {
+  create: {
+    method: "POST",
+    url: ({ name }) => `/containers/${name}/exec`,
+  },
+  start: {
+    method: "POST",
+    url: ({ id }) => `/exec/${id}/start`,
+  },
+};
+
 export const imagesSpec = {
   pull: {
     method: "POST",
