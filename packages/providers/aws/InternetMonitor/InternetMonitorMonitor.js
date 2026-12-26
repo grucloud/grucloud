@@ -13,6 +13,7 @@ import {
   pipe,
   switchCase,
   tap,
+  when,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -43,12 +44,19 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+const sortResources = when(
+  get("Resources"),
+  assign({ Resources: pipe(get("Resources"), callProp("toSorted")) })
+);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
-export const InternetMonitorMonitor = () => ({
+export const InternetMonitorMonitor = ({ compare }) => ({
   type: "Monitor",
   package: "internetmonitor",
   client: "InternetMonitor",
   propertiesDefault: {},
+  // AWS returns the resources in another order
+  compare: compare({ filterAll: () => sortResources }),
   omitProperties: [
     "MonitorArn",
     "Status",

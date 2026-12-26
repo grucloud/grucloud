@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -136,6 +137,52 @@ const deleteNotification = ({ endpoint, live }) =>
     )
   );
 
+const sortBy = (toKey) =>
+  callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
+
+const keyOf = (getters) => pipe(all(getters), callProp("join", "::"));
+
+const sortSubscribers = when(
+  get("Subscribers"),
+  assign({
+    Subscribers: pipe(
+      get("Subscribers"),
+      sortBy(keyOf([get("SubscriptionType"), get("Address")]))
+    ),
+  })
+);
+
+const sortList = ({ key, getters }) =>
+  when(
+    get(key),
+    assign({
+      [key]: pipe(get(key), map(sortSubscribers), sortBy(keyOf(getters))),
+    })
+  );
+
+// AWS returns the actions, the notifications and their subscribers in another order
+const sortBudget = pipe(
+  sortList({
+    key: "Actions",
+    getters: [
+      get("ActionType"),
+      get("NotificationType"),
+      get("ActionThreshold.ActionThresholdType"),
+      get("ActionThreshold.ActionThresholdValue"),
+      get("ExecutionRoleArn"),
+    ],
+  }),
+  sortList({
+    key: "Notifications",
+    getters: [
+      get("NotificationType"),
+      get("ComparisonOperator"),
+      get("ThresholdType"),
+      get("Threshold"),
+    ],
+  })
+);
+
 export const BudgetsBudget = ({ compare }) => ({
   type: "Budget",
   package: "budgets",
@@ -163,7 +210,7 @@ export const BudgetsBudget = ({ compare }) => ({
     "Actions[].BudgetName",
     "Actions[].Status",
   ],
-  compare: compare({ filterAll: () => pipe(omit(["TimePeriod"])) }),
+  compare: compare({ filterAll: () => pipe(omit(["TimePeriod"]), sortBudget) }),
   dependencies: {
     iamRolesExecution: {
       type: "Role",
