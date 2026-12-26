@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/cli-table",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Draw a table with box characters for the terminal",
   "type": "module",
   "main": "cliTable.js",

@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/module-k8s-aws-load-balancer-controller",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "GruCloud module for the AWS Load Balancer Controller running on K8s",
   "main": "iac.js",
   "scripts": {
@@ -11,11 +11,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^13.2.5",
-    "@grucloud/module-k8s-cert-manager": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "@grucloud/provider-k8s": "^13.2.5",
-    "@grucloud/yaml": "^13.2.5",
+    "@grucloud/core": "^14.0.0",
+    "@grucloud/module-k8s-cert-manager": "^14.0.0",
+    "@grucloud/provider-aws": "^14.0.0",
+    "@grucloud/provider-k8s": "^14.0.0",
+    "@grucloud/yaml": "^14.0.0",
     "riocuru": "0.12.1"
   },
   "devDependencies": {

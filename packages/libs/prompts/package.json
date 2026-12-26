@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/prompts",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Ask questions in the terminal",
   "type": "module",
   "main": "prompts.js",

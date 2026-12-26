@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/provider-aws",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "The GruCloud AWS provider",
   "main": "AwsProvider.js",
   "type": "module",
@@ -134,11 +134,11 @@
     "@aws-sdk/node-config-provider": "3.329.0",
     "@aws-sdk/node-http-handler": "3.329.0",
     "@aws-sdk/s3-request-presigner": "3.332.0",
-    "@grucloud/change-case": "^13.2.5",
-    "@grucloud/cidr": "^13.2.5",
-    "@grucloud/core": "^13.2.5",
-    "@grucloud/diff": "^13.2.5",
-    "@grucloud/yaml": "^13.2.5",
+    "@grucloud/change-case": "^14.0.0",
+    "@grucloud/cidr": "^14.0.0",
+    "@grucloud/core": "^14.0.0",
+    "@grucloud/diff": "^14.0.0",
+    "@grucloud/yaml": "^14.0.0",
     "riocuru": "0.12.1"
   },
   "devDependencies": {

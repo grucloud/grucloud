@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/spinnies",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Several spinners at once in the terminal",
   "type": "module",
   "main": "spinnies.js",

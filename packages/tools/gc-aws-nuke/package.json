@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/aws-nuke",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Destroy AWS resources",
   "public": true,
   "homepage": "https://www.grucloud.com",
@@ -194,12 +194,12 @@
     "@aws-sdk/client-workspaces": "3.332.0",
     "@aws-sdk/client-workspaces-web": "3.332.0",
     "@aws-sdk/client-xray": "3.332.0",
-    "@grucloud/commander": "^13.2.5",
-    "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
+    "@grucloud/commander": "^14.0.0",
+    "@grucloud/core": "^14.0.0",
+    "@grucloud/provider-aws": "^14.0.0",
     "riocuru": "0.12.1"
   },
   "devDependencies": {
-    "@grucloud/prompts": "^13.2.5"
+    "@grucloud/prompts": "^14.0.0"
   }
 }

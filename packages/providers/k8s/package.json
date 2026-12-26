@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/provider-k8s",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "The GruCloud Kubernetes provider",
   "main": "K8sProvider.js",
   "type": "module",
@@ -17,9 +17,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^13.2.5",
-    "@grucloud/http-client": "^13.2.5",
-    "@grucloud/yaml": "^13.2.5",
+    "@grucloud/core": "^14.0.0",
+    "@grucloud/http-client": "^14.0.0",
+    "@grucloud/yaml": "^14.0.0",
     "riocuru": "0.12.1"
   },
   "repository": {

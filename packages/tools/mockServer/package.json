@@ -30,7 +30,7 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
-    "@grucloud/winston": "^13.2.5",
+    "@grucloud/winston": "^14.0.0",
     "riocuru": "0.12.1"
   }
 }

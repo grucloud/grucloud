@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/http-client",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Send HTTP requests with fetch",
   "type": "module",
   "main": "httpClient.js",

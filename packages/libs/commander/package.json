@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/commander",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "The options and the commands of a command line",
   "type": "module",
   "main": "commander.js",

@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/diff",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Differences between two arrays, JSON values or texts",
   "type": "module",
   "main": "diff.js",

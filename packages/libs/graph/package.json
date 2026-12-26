@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/graph",
-  "version": "13.2.5",
+  "version": "14.0.0",
   "description": "Draw a graph of resources in SVG",
   "type": "module",
   "main": "graph.js",
