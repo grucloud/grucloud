@@ -666,7 +666,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "fri:10:30-fri:11:00",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
     }),
     dependencies: ({}) => ({
       dbSubnetGroup:

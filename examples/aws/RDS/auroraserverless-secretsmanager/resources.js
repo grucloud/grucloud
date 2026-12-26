@@ -108,7 +108,6 @@ export const createResources = () => [
       PreferredMaintenanceWindow: "tue:07:58-tue:08:28",
       PubliclyAccessible: false,
       StorageEncrypted: true,
-      StorageType: "aurora",
     }),
     dependencies: ({}) => ({
       dbSubnetGroup: "aurora-serverless-subnet-group",
