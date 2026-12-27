@@ -9701,6 +9701,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@grucloud/aws-client-s3':
+        specifier: link:../../../aws-client/clients/s3
+        version: link:../../../aws-client/clients/s3
       '@grucloud/change-case':
         specifier: ^14.0.0
         version: link:../libs/change-case

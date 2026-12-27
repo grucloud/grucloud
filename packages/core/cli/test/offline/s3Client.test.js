@@ -14,7 +14,7 @@ import {
   size,
   switchCase,
 } from "riocuru";
-import { putObject, signRequest } from "../../s3Client.js";
+import { putObject } from "../../s3Client.js";
 
 const KEYS = { S3_AWSAccessKeyId: "s3", S3_AWSSecretKey: "secret" };
 const ROLE = { AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: "/v2/credentials/1" };
@@ -24,7 +24,10 @@ const PROJECT_KEYS = {
 };
 const REGION = { S3_AWS_REGION: "eu-west-2" };
 
-const isRoleRequest = callProp("startsWith", "http://169.254.170.2/");
+const isRoleRequest = pipe(
+  String,
+  callProp("startsWith", "http://169.254.170.2/")
+);
 
 const readRole = () =>
   Response.json({ AccessKeyId: "role", SecretAccessKey: "s", Token: "token" });
@@ -34,7 +37,11 @@ const toAnswer = switchCase(
   () => Promise.reject(new TypeError("fetch failed")),
   eq(200),
   () => new Response(""),
-  (status) => new Response("<Code>Reason</Code>", { status })
+  (status) =>
+    new Response(
+      "<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>",
+      { status }
+    )
 );
 
 // Answers like ECS and S3. The answers are the statuses of the uploads, in order.
@@ -50,11 +57,12 @@ const createServer = ({ t, answers = [200] }) =>
 const requestsOf = pipe(
   get("mock.calls"),
   map(({ arguments: [url, { method, headers, body }] }) => ({
-    url,
+    url: String(url),
     method,
     body,
     ...pipe(
       headers,
+      (headers) => new Headers(headers),
       Object.fromEntries,
       pick(["authorization", "content-type", "x-amz-security-token"])
     ),
@@ -79,35 +87,6 @@ const upload = ({ t, answers, ...file }) =>
 const equalTo = (expected) => (actual) => assert.deepEqual(actual, expected);
 
 const matches = (regex) => (text) => assert.match(text, regex);
-
-// The example "PUT Object" of the documentation of AWS
-const AWS_EXAMPLE = {
-  method: "PUT",
-  url: "https://examplebucket.s3.amazonaws.com/test%24file.text",
-  headers: {
-    date: "Fri, 24 May 2013 00:00:00 GMT",
-    "x-amz-storage-class": "REDUCED_REDUNDANCY",
-  },
-  body: "Welcome to Amazon S3.",
-  date: new Date("2013-05-24T00:00:00Z"),
-  region: "us-east-1",
-  credentials: {
-    accessKeyId: "AKIAIOSFODNN7EXAMPLE",
-    secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-  },
-};
-
-describe("signRequest", () => {
-  it("the example of AWS", () =>
-    pipe(
-      AWS_EXAMPLE,
-      signRequest,
-      get("authorization"),
-      equalTo(
-        "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request,SignedHeaders=date;host;x-amz-content-sha256;x-amz-date;x-amz-storage-class,Signature=98ad721746da40c64f1a55b78f14c238d841ea1380cd77a1b5971af0ece108bd"
-      )
-    ));
-});
 
 const uses = (accessKeyId) =>
   pipe(
@@ -157,9 +136,9 @@ describe("putObject, the request", () => {
       map(omit(["authorization"])),
       equalTo([
         {
-          url: "https://bucket.s3.eu-west-2.amazonaws.com/a/b.json",
+          url: "https://bucket.s3.eu-west-2.amazonaws.com/a/b.json?x-id=PutObject",
           method: "PUT",
-          body: Buffer.from("{}"),
+          body: new TextEncoder().encode("{}"),
           "content-type": "application/json",
         },
       ])
@@ -170,17 +149,17 @@ describe("putObject, the request", () => {
       [
         "a bucket with a dot",
         { bucket: "a.b", key: "c" },
-        "https://s3.eu-west-2.amazonaws.com/a.b/c",
+        "https://s3.eu-west-2.amazonaws.com/a.b/c?x-id=PutObject",
       ],
       [
         "a key with other characters",
         { key: "a b/é+(1)&'~.txt" },
-        "https://bucket.s3.eu-west-2.amazonaws.com/a%20b/%C3%A9%2B%281%29%26%27~.txt",
+        "https://bucket.s3.eu-west-2.amazonaws.com/a%20b/%C3%A9%2B%281%29%26%27~.txt?x-id=PutObject",
       ],
       [
         "the usual region",
         { env: { AWS_REGION: "us-east-1", ...KEYS } },
-        "https://bucket.s3.us-east-1.amazonaws.com/a/b.json",
+        "https://bucket.s3.us-east-1.amazonaws.com/a/b.json?x-id=PutObject",
       ],
     ],
     forEach(([name, file, url]) =>
@@ -201,12 +180,12 @@ describe("putObject, the errors", () => {
   it("gives up after 3 times", (t) =>
     assert.rejects(
       () => upload({ t, answers: [500, 500, 503, 200] }),
-      /status code 503/
+      /AccessDenied/
     ));
 
   it("does not try again when S3 refuses, and tells why", (t) =>
     assert.rejects(
       () => upload({ t, answers: [403, 200] }),
-      /status code 403 <Code>Reason<\/Code>/
+      /AccessDenied Access Denied/
     ));
 });
