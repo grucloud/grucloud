@@ -198,10 +198,13 @@ export const RDSDBInstance = ({ compare }) => ({
         switchCase(
           isInCluster,
           undefined,
-          findDependenciesSecret({
-            secretField: "username",
-            rdsUsernameField: "MasterUsername",
-          })({ lives, config })
+          pipe(
+            { lives, config },
+            findDependenciesSecret({
+              secretField: "username",
+              rdsUsernameField: "MasterUsername",
+            })
+          )
         ),
     },
     kmsKey: {
@@ -365,10 +368,13 @@ export const RDSDBInstance = ({ compare }) => ({
                 port: Port,
               }),
             }),
-            createEndpoint({
-              packageName: "secrets-manager",
-              entryPoint: "SecretsManager",
-            })(config)().putSecretValue
+            pipe(
+              config,
+              createEndpoint({
+                packageName: "secrets-manager",
+                entryPoint: "SecretsManager",
+              })
+            )().putSecretValue
           )
         )
       ),

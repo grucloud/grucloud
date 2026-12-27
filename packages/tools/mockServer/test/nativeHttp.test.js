@@ -15,11 +15,14 @@ const request = (options) => (path) =>
 const read = request();
 const remove = request({ method: "DELETE" });
 const post = (body) =>
-  request({
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-  })("/other");
+  pipe(
+    "/other",
+    request({
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    })
+  );
 const expectStatus = (expected) =>
   tap(({ status }) => {
     assert.equal(status, expected);

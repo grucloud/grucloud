@@ -288,10 +288,13 @@ export const RDSDBCluster = ({ compare }) => ({
                 port: Port,
               }),
             }),
-            createEndpoint({
-              packageName: "secrets-manager",
-              entryPoint: "SecretsManager",
-            })(config)().putSecretValue
+            pipe(
+              config,
+              createEndpoint({
+                packageName: "secrets-manager",
+                entryPoint: "SecretsManager",
+              })
+            )().putSecretValue
           )
         )
       ),

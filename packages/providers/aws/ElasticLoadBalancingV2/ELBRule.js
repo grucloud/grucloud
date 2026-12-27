@@ -246,10 +246,13 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
           () => live,
           when(
             () =>
-              hasDependency({
-                type: "TargetGroup",
-                group: "ElasticLoadBalancingV2",
-              })(resource),
+              pipe(
+                resource,
+                hasDependency({
+                  type: "TargetGroup",
+                  group: "ElasticLoadBalancingV2",
+                })
+              ),
             omit(["Actions"])
           ),
           pick(["Priority", "Conditions", "Actions"]),

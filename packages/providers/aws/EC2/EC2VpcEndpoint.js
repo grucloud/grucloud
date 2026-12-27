@@ -56,9 +56,10 @@ const findName =
         isEmpty,
         pipe(
           () => live,
-          findNameInTagsOrId({
-            findId: () => get("ServiceName"),
-          })({ lives, config }),
+          findNameInTagsOrId({ findId: () => get("ServiceName") })({
+            lives,
+            config,
+          }),
           (name) =>
             pipe(
               () => live.VpcId,

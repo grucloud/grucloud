@@ -338,10 +338,7 @@ export const EC2Route = ({ compare }) => ({
   isDefault,
   managedByOther: isDefault,
   cannotBeDeleted: isDefault,
-  compare: compareAws({
-    getTargetTags: () => [],
-    getLiveTags: () => [],
-  })({
+  compare: compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
     filterAll: () =>
       pipe(
         omit(["Origin", "State", "DestinationPrefixListId", "InstanceOwnerId"]),

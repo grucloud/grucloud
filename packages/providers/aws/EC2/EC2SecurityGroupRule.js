@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   and,
   append,
+  applyTo,
   assign,
   callProp,
   defaultsDeep,
@@ -611,17 +612,18 @@ export const EC2SecurityGroupRuleEgress = ({ spec, config }) => ({
   isDefault: isDefault({ IsEgress: true }),
 });
 
-const compareSecurityGroupRule = compareAws({
-  getTargetTags: () => [],
-  getLiveTags: () => [],
-})({
-  filterAll: () =>
-    pipe(omit(["UserIdGroupPairs", "SecurityGroupRuleId", "GroupName"])),
-  filterTarget: () =>
-    pipe(({ GroupId, PrefixListIds, IpPermissions }) => ({
-      GroupId,
-      PrefixListIds,
-      ...IpPermissions[0],
-    })),
-  filterLive: () => pipe(omit(["UserIdGroupPairs", "Tags"])),
-});
+const compareSecurityGroupRule = pipe(
+  { getTargetTags: () => [], getLiveTags: () => [] },
+  compareAws,
+  applyTo({
+    filterAll: () =>
+      pipe(omit(["UserIdGroupPairs", "SecurityGroupRuleId", "GroupName"])),
+    filterTarget: () =>
+      pipe(({ GroupId, PrefixListIds, IpPermissions }) => ({
+        GroupId,
+        PrefixListIds,
+        ...IpPermissions[0],
+      })),
+    filterLive: () => pipe(omit(["UserIdGroupPairs", "Tags"])),
+  })
+);

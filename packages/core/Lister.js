@@ -103,10 +103,13 @@ const makeOnEnd =
               entry.dependsOn = updatedDependsOn;
             }),
             tap.if(isEmpty, () =>
-              runItem({
-                inputsFiltered,
-                onEnd: makeOnEnd({ runItem, resultMap }),
-              })(entry)
+              pipe(
+                entry,
+                runItem({
+                  inputsFiltered,
+                  onEnd: makeOnEnd({ runItem, resultMap }),
+                })
+              )
             )
           )()
         ),

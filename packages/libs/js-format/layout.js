@@ -1133,14 +1133,9 @@ const joinArguments = (emptyLine) => (args) =>
   ]);
 
 const printOnePerLine = pipe(
-  joinArguments(hardline),
-  (contents) =>
-    enclose({
-      open: "(",
-      close: ")",
-      space: line,
-      comma: getHardCallComma(),
-    })(contents),
+  all({ contents: joinArguments(hardline), comma: getHardCallComma }),
+  ({ contents, comma }) =>
+    pipe(contents, enclose({ open: "(", close: ")", space: line, comma })),
   brokenGroup
 );
 

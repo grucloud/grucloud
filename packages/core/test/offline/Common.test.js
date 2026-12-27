@@ -10,12 +10,10 @@ import {
 import { hasTag } from "../../TagName.js";
 describe("Common", function () {
   it("flattenObject", function () {
-    const result = flattenObject({
-      filterKey: eq("c"),
-    })({
-      a: true,
-      b: { c: "toto" },
-    });
+    const result = pipe(
+      { a: true, b: { c: "toto" } },
+      flattenObject({ filterKey: eq("c") })
+    );
     assert.equal(result[0], "toto");
   });
 

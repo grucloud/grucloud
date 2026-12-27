@@ -3,6 +3,7 @@ import {
   all,
   and,
   append,
+  applyTo,
   assign,
   callProp,
   defaultsDeep,
@@ -89,6 +90,10 @@ export { createSpecsOveride };
 const removeBracket = callProp("replace", "[]", "");
 const hasBracket = includes("[]");
 
+// Only once it gets a value: assignDeep calls itself with the other keys
+const assignRest = (options) => (live) =>
+  pipe(options, assignDeep, applyTo(live));
+
 const assignDeep = ({
   providerConfig,
   lives,
@@ -113,23 +118,11 @@ const assignDeep = ({
               providerConfig,
               lives,
             }),
-            switchCase(
-              () => hasBracket(key),
-              map((live) =>
-                assignDeep({
-                  providerConfig,
-                  lives,
-                  groupType,
-                  keys: otherKey,
-                })(live)
-              ),
-              (live) =>
-                assignDeep({
-                  providerConfig,
-                  lives,
-                  groupType,
-                  keys: otherKey,
-                })(live)
+            pipe(
+              { providerConfig, lives, groupType, keys: otherKey },
+              assignRest,
+              (assignLive) =>
+                switchCase(() => hasBracket(key), map(assignLive), assignLive)
             )
           )
         ),

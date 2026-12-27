@@ -41,12 +41,15 @@ const replaceDimension =
         isEmpty,
         () => ({ Value }),
         ({ type, group }) => ({
-          Value: replaceWithName({
-            groupType: `${group}::${type}`,
-            providerConfig,
-            lives,
-            path: "id",
-          })(Value),
+          Value: pipe(
+            Value,
+            replaceWithName({
+              groupType: `${group}::${type}`,
+              providerConfig,
+              lives,
+              path: "id",
+            })
+          ),
         })
       ),
       defaultsDeep({ Name, ...other })
