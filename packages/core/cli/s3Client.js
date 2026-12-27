@@ -28,7 +28,7 @@ const explainError = (error) =>
 // Loaded on demand: most of the commands do not upload anything.
 const createClient = ({ region, credentials, fetch }) =>
   pipe(
-    () => import("@grucloud/aws-client-s3"),
+    () => import("@grucloud/aws-client-s3/all"),
     ({ s3 }) => s3({ region, credentials, fetch })
   )();
 

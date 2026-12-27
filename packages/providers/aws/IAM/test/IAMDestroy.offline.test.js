@@ -73,7 +73,7 @@ const run = ({ preDestroy, live, onDelete = () => undefined }) =>
 const user = { preDestroy: userPreDestroy, live: { UserName: "alice" } };
 const role = { preDestroy: iamRolePreDestroy, live: { RoleName: "my-role" } };
 
-// Rejects as aws-client does
+// Rejects as the AWS SDK does
 const failWith = (name) => () => pipe({ name, message: name }, reject);
 
 describe("IAM destroy", () => {
@@ -104,7 +104,7 @@ describe("IAM destroy", () => {
     pipe(
       [user, role],
       map((resource) =>
-        run({ ...resource, onDelete: failWith("NoSuchEntity") })
+        run({ ...resource, onDelete: failWith("NoSuchEntityException") })
       ),
       assertEqual([{}, {}])
     ));

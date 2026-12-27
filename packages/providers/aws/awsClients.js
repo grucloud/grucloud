@@ -1,8 +1,8 @@
 import { all, applyTo, filterOut, find, get, pipe } from "riocuru";
-import { account } from "@grucloud/aws-client-account";
-import { ec2 } from "@grucloud/aws-client-ec2";
-import { iam } from "@grucloud/aws-client-iam";
-import { sts } from "@grucloud/aws-client-sts";
+import { account } from "@grucloud/aws-client-account/all";
+import { ec2 } from "@grucloud/aws-client-ec2/all";
+import { iam } from "@grucloud/aws-client-iam/all";
+import { sts } from "@grucloud/aws-client-sts/all";
 import {
   findProfile,
   loadFiles,

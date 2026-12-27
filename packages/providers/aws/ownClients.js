@@ -1,70 +1,69 @@
-import { identity, isPlainObject, map, omit, pipe, switchCase } from "riocuru";
-import * as iam from "@grucloud/aws-client-iam";
-import * as s3 from "@grucloud/aws-client-s3";
-import { callAwsClient, withCredentials } from "./callAwsClient.js";
+import { createRequire } from "node:module";
+import {
+  applyTo,
+  filterOut,
+  first,
+  get,
+  identity,
+  isPlainObject,
+  map,
+  or,
+  pipe,
+  prepend,
+  switchCase,
+  tryCatch,
+} from "riocuru";
 
-const toMethodName = (action) => action[0].toLowerCase() + action.slice(1);
+const require = createRequire(import.meta.url);
 
-// "GetBucketAcl" => ["getBucketAcl", (input) => output]
-const toMethod =
-  ({ name, client, onOutput }) =>
-  (action) => [
-    toMethodName(action),
-    pipe(callAwsClient({ name, client, action }), onOutput),
-  ];
+// The fields that the version of the AWS SDK which gc used did not give: they would be
+// differences in a plan. "Subnets.Type" is only the Type of Subnets.
+const NEW_FIELDS = require("./newFields.json");
 
-// The options of a client => an object with a function for each operation, as the AWS SDK
-const createOwnClient = ({ name, client, operations, onOutput = identity }) =>
+const toPackage = (service) => `@grucloud/aws-client-${service}/v3`;
+
+// "sns" => true when @grucloud/aws-client-sns is installed: it replaces @aws-sdk/client-sns.
+export const hasOwnClient = tryCatch(
+  pipe(toPackage, require.resolve, Boolean),
+  () => false
+);
+
+// "sns" => the package with the classes of the client
+export const findClientPackage = switchCase(
+  hasOwnClient,
+  toPackage,
+  prepend("@aws-sdk/client-")
+);
+
+const isNew = ({ fields, parent }) =>
   pipe(
-    withCredentials,
-    client,
-    (client) => pipe(operations, map(toMethod({ name, client, onOutput }))),
-    Object.fromEntries
-  );
-
-// The fields that the previous client did not have: they would be differences in a plan.
-const NEW_IAM_FIELDS = [
-  "AssertionEncryptionMode",
-  "ContextProvider",
-  "IdentityCenterInstanceArn",
-  "IdentityStoreArn",
-  "IsTrustedIdentityPropagationEnabled",
-  "MaxSigninSessionDuration",
-  "PrivateKeyList",
-  "SAMLKeyHashes",
-  "SAMLProviderUUID",
-  "SourceRoleTemplate",
-];
-
-const omitNewFields = (value) =>
-  pipe(
-    value,
-    switchCase(
-      Array.isArray,
-      map(omitNewFields),
-      isPlainObject,
-      pipe(omit(NEW_IAM_FIELDS), map(omitNewFields)),
-      identity
+    first,
+    or(
+      (name) => fields.has(name),
+      (name) => fields.has(`${parent}.${name}`)
     )
   );
 
-// By name of package: @aws-sdk/client-iam is not used
-export const OWN_CLIENTS = {
-  iam: {
-    name: "IAM",
-    create: createOwnClient({
-      name: "IAM",
-      client: iam.iam,
-      operations: iam.operations,
-      onOutput: omitNewFields,
-    }),
-  },
-  s3: {
-    name: "S3",
-    create: createOwnClient({
-      name: "S3",
-      client: s3.s3,
-      operations: s3.operations,
-    }),
-  },
-};
+const omitFields = (fields) => (parent) =>
+  switchCase(
+    Array.isArray,
+    map((value) => omitFields(fields)(parent)(value)),
+    isPlainObject,
+    pipe(
+      Object.entries,
+      filterOut(isNew({ fields, parent })),
+      map(([name, value]) => [name, omitFields(fields)(name)(value)]),
+      Object.fromEntries
+    ),
+    identity
+  );
+
+// "sns" => the output of an operation => the output without the new fields
+export const omitNewFields = (service) =>
+  pipe(
+    NEW_FIELDS,
+    get([service], []),
+    (names) => new Set(names),
+    omitFields,
+    applyTo()
+  );

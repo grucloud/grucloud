@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { before, describe, it, mock } from "node:test";
 import { callProp, get, pipe, tap } from "riocuru";
 import { AwsProvider } from "../AwsProvider.js";
+import { mockRequests } from "./mockAws.js";
 
 // These tests need no AWS account: the answers of STS are mocked, and no profile is read.
 const setEnv = () => {
@@ -42,7 +43,7 @@ const REQUESTS = [
 
 const toParams = (body) => new URLSearchParams(body);
 
-const readRequest = (...[url, { body, headers }]) =>
+const readRequest = ({ url, body, headers }) =>
   pipe(body, toParams, (params) => ({
     host: url.host,
     action: params.get("Action"),
@@ -60,7 +61,7 @@ const answerSts = pipe(
   ({ action }) => new Response(ANSWERS[action])
 );
 
-const mockSts = () => mock.method(globalThis, "fetch", answerSts);
+const mockSts = () => mockRequests({ t: { mock }, answer: answerSts });
 
 describe("AWS start", function () {
   before(setEnv);

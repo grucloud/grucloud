@@ -14,6 +14,7 @@ import {
   pipe,
   switchCase,
 } from "riocuru";
+import { mockRequests } from "../../test/mockAws.js";
 import { AwsS3Bucket } from "../AwsS3Bucket.js";
 import { createS3, createSignObjectUrl } from "../AwsS3Common.js";
 
@@ -28,14 +29,8 @@ const Bucket = "my-bucket";
 
 const equalTo = (expected) => (actual) => assert.deepEqual(actual, expected);
 
-const mockFetch = ({ t, answer }) => t.mock.method(globalThis, "fetch", answer);
-
-const networkError = (code) => () =>
-  Promise.reject(
-    new TypeError("fetch failed", {
-      cause: Object.assign(new Error("reason"), { code }),
-    })
-  );
+const networkError = (error) => () =>
+  Promise.reject(Object.assign(new Error("reason"), error));
 
 const status = (status) => () => new Response("", { status });
 
@@ -50,17 +45,17 @@ const getTags = (input) => createS3()(config)().getBucketTagging(input);
 const callWith = ({ t, answers }) =>
   pipe(
     { t, answer: () => answers.shift()() },
-    mockFetch,
-    all({ fetch: identity, output: pipe(() => ({ Bucket }), getTags) }),
-    ({ fetch, output }) => ({ output, calls: fetch.mock.callCount() })
+    mockRequests,
+    all({ handle: identity, output: pipe(() => ({ Bucket }), getTags) }),
+    ({ handle, output }) => ({ output, calls: handle.mock.callCount() })
   );
 
 const ATTEMPTS = [
   ["one answer", [tags], 1],
   ["a busy server", [status(503), tags], 2],
-  ["a cut connection", [networkError("ECONNRESET"), tags], 2],
-  ["a closed connection", [networkError("UND_ERR_SOCKET"), tags], 2],
-  ["no connection", [networkError("UND_ERR_CONNECT_TIMEOUT"), tags], 2],
+  ["a cut connection", [networkError({ code: "ECONNRESET" }), tags], 2],
+  ["a closed connection", [networkError({ code: "EPIPE" }), tags], 2],
+  ["no connection", [networkError({ name: "TimeoutError" }), tags], 2],
 ];
 
 describe("the client of S3", () => {
@@ -83,10 +78,13 @@ describe("the client of S3", () => {
     }));
 
   it("gives the code of a network error", (t) =>
-    assert.rejects(callWith({ t, answers: [networkError("EACCES")] }), {
-      code: "EACCES",
-      message: "fetch failed: reason",
-    }));
+    assert.rejects(
+      callWith({ t, answers: [networkError({ code: "EACCES" })] }),
+      {
+        code: "EACCES",
+        message: "reason",
+      }
+    ));
 });
 
 it("signs the URL of an object", () =>
@@ -129,7 +127,7 @@ const HEADERS = {
   "x-amz-transition-default-minimum-object-size": "all_storage_classes_128K",
 };
 
-const answerOf = ({ search }) =>
+const answerOf = ({ url: { search } }) =>
   pipe(
     ANSWERS,
     find(eq(first, search)),
@@ -140,7 +138,7 @@ const answerOf = ({ search }) =>
 it("a bucket does not have the defaults that S3 adds", (t) =>
   pipe(
     { t, answer: answerOf },
-    mockFetch,
+    mockRequests,
     () => ({ spec: { type: "Bucket" }, config }),
     AwsS3Bucket,
     callProp("getByName", { name: Bucket, getTags: false }),
@@ -167,7 +165,7 @@ const BUCKETS =
   "<ListAllMyBucketsResult><Buckets><Bucket><Name>a</Name><BucketRegion>eu-west-2</BucketRegion><BucketArn>arn:aws:s3:::a</BucketArn></Bucket></Buckets></ListAllMyBucketsResult>";
 
 const listAnswer = pipe(
-  get("search"),
+  get("url.search"),
   switchCase(eq("?x-id=ListBuckets"), BUCKETS, TAGS),
   (body) => new Response(body)
 );
@@ -175,7 +173,7 @@ const listAnswer = pipe(
 it("the list only has the fields of the resources", (t) =>
   pipe(
     { t, answer: listAnswer },
-    mockFetch,
+    mockRequests,
     () => ({ spec: { type: "Bucket" }, config }),
     AwsS3Bucket,
     callProp("getList", { deep: false }),

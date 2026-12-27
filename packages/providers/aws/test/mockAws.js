@@ -1,0 +1,28 @@
+import { NodeHttpHandler } from "@grucloud/node-http-handler";
+import { all, assign, get, objOf, pipe } from "riocuru";
+
+const toUrl = ({ hostname, path }) => new URL(`https://${hostname}${path}`);
+
+const toResponse = pipe(
+  all({
+    statusCode: get("status"),
+    headers: ({ headers }) => Object.fromEntries(headers),
+    body: get("body"),
+  }),
+  objOf("response")
+);
+
+// Answers the requests of the clients of AWS, without network.
+// answer: { url, headers, body } => a Response
+export const mockRequests = ({ t, answer }) =>
+  t.mock.method(
+    NodeHttpHandler.prototype,
+    "handle",
+    pipe(assign({ url: toUrl }), answer, toResponse)
+  );
+
+// The same answer to all the requests: { status, body }
+export const mockAnswer =
+  (t) =>
+  ({ body, ...options }) =>
+    mockRequests({ t, answer: () => new Response(body, options) });
