@@ -2,7 +2,6 @@
   "name": "@grucloud/docker-client",
   "version": "14.0.0",
   "description": "Docker client for Node",
-  "private": true,
   "type": "module",
   "main": "dockerClient.js",
   "files": [
@@ -21,6 +20,9 @@
   "dependencies": {
     "@grucloud/http-client": "^14.0.0",
     "riocuru": "0.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "repository": {
     "type": "git",
