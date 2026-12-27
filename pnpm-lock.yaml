@@ -9702,8 +9702,8 @@ importers:
   packages/core:
     dependencies:
       '@grucloud/aws-client-s3':
-        specifier: link:../../../aws-client/clients/s3
-        version: link:../../../aws-client/clients/s3
+        specifier: ^0.1.1
+        version: 0.1.1
       '@grucloud/change-case':
         specifier: ^14.0.0
         version: link:../libs/change-case
@@ -10096,27 +10096,24 @@ importers:
       '@aws-sdk/client-iam':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/credential-providers':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/node-http-handler':
         specifier: 3.329.0
         version: 3.329.0
-      '@aws-sdk/s3-request-presigner':
-        specifier: 3.332.0
-        version: 3.332.0
       '@grucloud/aws-client-account':
-        specifier: link:../../../../aws-client/clients/account
-        version: link:../../../../aws-client/clients/account
+        specifier: ^0.1.0
+        version: 0.1.0
       '@grucloud/aws-client-ec2':
-        specifier: link:../../../../aws-client/clients/ec2
-        version: link:../../../../aws-client/clients/ec2
+        specifier: ^0.1.0
+        version: 0.1.0
       '@grucloud/aws-client-iam':
-        specifier: link:../../../../aws-client/clients/iam
-        version: link:../../../../aws-client/clients/iam
+        specifier: ^0.1.0
+        version: 0.1.0
+      '@grucloud/aws-client-s3':
+        specifier: ^0.1.1
+        version: 0.1.1
       '@grucloud/aws-client-sts':
-        specifier: link:../../../../aws-client/clients/sts
-        version: link:../../../../aws-client/clients/sts
+        specifier: ^0.1.0
+        version: 0.1.0
       '@grucloud/change-case':
         specifier: ^14.0.0
         version: link:../../libs/change-case
@@ -10130,14 +10127,14 @@ importers:
         specifier: ^14.0.0
         version: link:../../core
       '@grucloud/credential-providers':
-        specifier: link:../../../../aws-client/credential-providers
-        version: link:../../../../aws-client/credential-providers
+        specifier: ^0.1.1
+        version: 0.1.1
       '@grucloud/diff':
         specifier: ^14.0.0
         version: link:../../libs/diff
       '@grucloud/node-config-provider':
-        specifier: link:../../../../aws-client/node-config-provider
-        version: link:../../../../aws-client/node-config-provider
+        specifier: ^0.1.0
+        version: 0.1.0
       '@grucloud/yaml':
         specifier: ^14.0.0
         version: link:../../libs/yaml
@@ -10539,9 +10536,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-rum':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-s3-control':
@@ -11104,9 +11098,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-rum':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-s3-control':
@@ -12002,10 +11993,6 @@ packages:
     resolution: {integrity: sha512-Oj6eiT3q+Jn685yvUrfRi8PhB3fb81hasJqdrsEivA8IP8qAgnVUTJzXsh8O2UX8UM2MF6A1gTgToSgneJuw2Q==}
     engines: {node: '>=14.0.0'}
 
-  '@aws-sdk/credential-provider-cognito-identity@3.332.0':
-    resolution: {integrity: sha512-FJI936QVSFd49PWOgTlW7e8rKO/6Y8sMnkvTJ/APQ1K8em+jWkaAMFBl15NrpOo/jlZCzhkkQDatDHAlbSUXGw==}
-    engines: {node: '>=14.0.0'}
-
   '@aws-sdk/credential-provider-env@3.329.0':
     resolution: {integrity: sha512-B4orC9hMt9hG82vAR0TAnQqjk6cFDbO2S14RdzUj2n2NPlGWW4Blkv3NTo86K0lq011VRhtqaLcuTwn5EJD5Sg==}
     engines: {node: '>=14.0.0'}
@@ -12032,10 +12019,6 @@ packages:
 
   '@aws-sdk/credential-provider-web-identity@3.329.0':
     resolution: {integrity: sha512-lcEibZD7AlutCacpQ6DyNUqElZJDq+ylaIo5a8MH9jGh7Pg2WpDg0Sy+B6FbGCkVn4eIjdHxeX54JM245nhESg==}
-    engines: {node: '>=14.0.0'}
-
-  '@aws-sdk/credential-providers@3.332.0':
-    resolution: {integrity: sha512-UZM8hCJqBBI4yEopVnfQ7HgUCuiYuWJziPFovQpbwvZKadibzo332/n6e5IsQbJxPjymqFLgTn3PQds/+1FOlQ==}
     engines: {node: '>=14.0.0'}
 
   '@aws-sdk/endpoint-cache@3.310.0':
@@ -12217,10 +12200,6 @@ packages:
 
   '@aws-sdk/querystring-parser@3.329.0':
     resolution: {integrity: sha512-9mkK+FB7snJ2G7H3CqtprDwYIRhzm6jEezffCwUWrC+lbqHBbErbhE9IeU/MKxILmf0RbC2riXEY1MHGspjRrQ==}
-    engines: {node: '>=14.0.0'}
-
-  '@aws-sdk/s3-request-presigner@3.332.0':
-    resolution: {integrity: sha512-+gqb/Ce9LNCdwsUvZYyge382WX+l4qUPRmOiEx6tSorKcfHSA8259AN5obeg/6b+YjUhqQaQlB85ed8kd9m6zQ==}
     engines: {node: '>=14.0.0'}
 
   '@aws-sdk/service-error-classification@3.329.0':
@@ -12506,6 +12485,34 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  '@grucloud/aws-client-account@0.1.0':
+    resolution: {integrity: sha512-pLw8NrLhb50oZ6hLDPyL0KIdV8oaXn7Yp0+SzFp0rOcdOVxxlnO5fdo/dbYo/mFf8tADoZ5vV4/gpnhe4+GwpQ==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-core@0.1.0':
+    resolution: {integrity: sha512-R7yWIsjR/8OCQ4RfcM15/l2ipzQ6XehJk5ywgg7Ugx5O7G6KqutXAvwws0dkHCjwCziVmOSPEAiqtjkJfB2F9A==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-core@0.1.1':
+    resolution: {integrity: sha512-6JDtZ6uHulnAFNi+lmn18yVQG41KC6T5o8l37b4n7WXaj90lJGxk7C89y80TL2Z0ZbYx+YKk9nZ9PQ5FtfOqRw==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-ec2@0.1.0':
+    resolution: {integrity: sha512-f5lv5gtevCb9wMfwpOF9nII+1p+fbhmUeE+1nCdsknexdA1ZIhwYme3oClHqY/qI82tGFog5PAKPH6ooXdsP9Q==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-iam@0.1.0':
+    resolution: {integrity: sha512-Kcm7PmEDTyBPuEmdP+AsN1bXJtSy8mycYML+V4A64FAyDoTVmRlKx/TTn41X24bw/FHMqbdIv366qLgI08D9Fw==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-s3@0.1.1':
+    resolution: {integrity: sha512-xwNldiRrGqAXuKiVYoUOTNMmzjVB0lq3ck4GQ2A8IyYsn/pHE3tDGHR+K5W16jLgtoPWLJL/0OV9f1BXDAnSSg==}
+    engines: {node: '>=26'}
+
+  '@grucloud/aws-client-sts@0.1.0':
+    resolution: {integrity: sha512-QZNafkNNNLNJgtiQyCPFrdtZisfT3U2WcCBqu59bPABB88CIGgof91VYFAq/m4/VHwisgOOH8BUMk1SQduFT8w==}
+    engines: {node: '>=26'}
+
   '@grucloud/bau-css@0.407.0':
     resolution: {integrity: sha512-pYPqZw2kkU031GSBytkf1AHzeWfFMqajEPbidSKJDFwaljY+chB+zNQ09CWVDKbvVB1pwlAgvkMITfOj8mmRFg==}
 
@@ -12528,10 +12535,18 @@ packages:
   '@grucloud/commander@13.2.5':
     resolution: {integrity: sha512-VHiTkAHToGphXRPyFcJlyg/RFK4eAXZUsCp2HIKBZi8VF79gT0OnF1Hf6OFdU+BKkjhhfyyaJER5UJE07Dau3g==}
 
+  '@grucloud/credential-providers@0.1.1':
+    resolution: {integrity: sha512-i4bgjok35/82S7H9d/8JSUjRld38bgAG9obCuV8B1Z19ThMk9lB+x9rQEKlcpMU2ni17Wp14ufuMd32gPO6FUw==}
+    engines: {node: '>=26'}
+
   '@grucloud/mindmap@0.4.0':
     resolution: {integrity: sha512-jYdpMdMRNmL6HAYFqCyFkWG78kww3/iUn9EDdtLhP0ep1YlK4UG4tF9cRAOirnN0Bf5KHfGfxhHWP6csUR65sg==}
     engines: {node: '>=22.12'}
     hasBin: true
+
+  '@grucloud/node-config-provider@0.1.0':
+    resolution: {integrity: sha512-IBWo4dcIAtX8G+f9GznL0NE2/mRkHJzEg1XcfpBiTvIP9wPpKIZQ73D8xie9kepQkEQQ7w9g5EK1PUDGrgRmyg==}
+    engines: {node: '>=26'}
 
   '@grucloud/ssh@0.1.0':
     resolution: {integrity: sha512-i/W33tifsB8b3988kKCNJMiqm3eiI2ARDvTH1m8DZvMaXVTQVbtSiBWoG3+Gg89pGhj7KQpoHTtDeerlgRUGYw==}
@@ -21379,15 +21394,6 @@ snapshots:
       '@aws-sdk/util-middleware': 3.329.0
       tslib: 2.9.1
 
-  '@aws-sdk/credential-provider-cognito-identity@3.332.0':
-    dependencies:
-      '@aws-sdk/client-cognito-identity': 3.332.0
-      '@aws-sdk/property-provider': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - aws-crt
-
   '@aws-sdk/credential-provider-env@3.329.0':
     dependencies:
       '@aws-sdk/property-provider': 3.329.0
@@ -21454,25 +21460,6 @@ snapshots:
       '@aws-sdk/property-provider': 3.329.0
       '@aws-sdk/types': 3.329.0
       tslib: 2.9.1
-
-  '@aws-sdk/credential-providers@3.332.0':
-    dependencies:
-      '@aws-sdk/client-cognito-identity': 3.332.0
-      '@aws-sdk/client-sso': 3.332.0
-      '@aws-sdk/client-sts': 3.332.0
-      '@aws-sdk/credential-provider-cognito-identity': 3.332.0
-      '@aws-sdk/credential-provider-env': 3.329.0
-      '@aws-sdk/credential-provider-imds': 3.329.0
-      '@aws-sdk/credential-provider-ini': 3.332.0
-      '@aws-sdk/credential-provider-node': 3.332.0
-      '@aws-sdk/credential-provider-process': 3.329.0
-      '@aws-sdk/credential-provider-sso': 3.332.0
-      '@aws-sdk/credential-provider-web-identity': 3.329.0
-      '@aws-sdk/property-provider': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - aws-crt
 
   '@aws-sdk/endpoint-cache@3.310.0':
     dependencies:
@@ -21775,18 +21762,6 @@ snapshots:
     dependencies:
       '@aws-sdk/types': 3.329.0
       tslib: 2.9.1
-
-  '@aws-sdk/s3-request-presigner@3.332.0':
-    dependencies:
-      '@aws-sdk/middleware-endpoint': 3.329.0
-      '@aws-sdk/protocol-http': 3.329.0
-      '@aws-sdk/signature-v4-multi-region': 3.329.0
-      '@aws-sdk/smithy-client': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      '@aws-sdk/util-format-url': 3.329.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - '@aws-sdk/signature-v4-crt'
 
   '@aws-sdk/service-error-classification@3.329.0': {}
 
@@ -22227,6 +22202,41 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
+  '@grucloud/aws-client-account@0.1.0':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.0
+      riocuru: 0.12.1
+
+  '@grucloud/aws-client-core@0.1.0':
+    dependencies:
+      riocuru: 0.12.1
+      saxes: 6.0.0
+
+  '@grucloud/aws-client-core@0.1.1':
+    dependencies:
+      riocuru: 0.12.1
+      saxes: 6.0.0
+
+  '@grucloud/aws-client-ec2@0.1.0':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.0
+      riocuru: 0.12.1
+
+  '@grucloud/aws-client-iam@0.1.0':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.0
+      riocuru: 0.12.1
+
+  '@grucloud/aws-client-s3@0.1.1':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.1
+      riocuru: 0.12.1
+
+  '@grucloud/aws-client-sts@0.1.0':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.0
+      riocuru: 0.12.1
+
   '@grucloud/bau-css@0.407.0': {}
 
   '@grucloud/bau-ui@0.407.0':
@@ -22284,7 +22294,18 @@ snapshots:
     dependencies:
       riocuru: 0.10.2
 
+  '@grucloud/credential-providers@0.1.1':
+    dependencies:
+      '@grucloud/aws-client-core': 0.1.1
+      '@grucloud/aws-client-sts': 0.1.0
+      '@grucloud/node-config-provider': 0.1.0
+      riocuru: 0.12.1
+
   '@grucloud/mindmap@0.4.0': {}
+
+  '@grucloud/node-config-provider@0.1.0':
+    dependencies:
+      riocuru: 0.12.1
 
   '@grucloud/ssh@0.1.0(riocuru@0.11.0)':
     dependencies:

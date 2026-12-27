@@ -15,6 +15,7 @@ import {
   isIn,
   last,
   map,
+  or,
   pipe,
   prepend,
   switchCase,
@@ -377,6 +378,23 @@ const excludeResources = ({ config }) =>
     )
   );
 
+const hasSdkClient = ({ group }) =>
+  pipe(
+    GROUPS,
+    find(eq(first, group)),
+    last,
+    tap((packageName) => {
+      assert(packageName, `no packageName for ${group}`);
+    }),
+    prepend("@aws-sdk/client-"),
+    tryCatch(require, () => false)
+  );
+
+// The groups which use the clients of @grucloud, always installed with the provider
+const OWN_CLIENTS = ["S3"];
+
+const hasClient = or(pipe(get("group"), isIn(OWN_CLIENTS)), hasSdkClient);
+
 export const fnSpecs = (config) =>
   pipe(
     tap(() => {
@@ -408,18 +426,7 @@ export const fnSpecs = (config) =>
         ),
 
         filterOut(isEmpty),
-        filter(({ group }) =>
-          pipe(
-            () => GROUPS,
-            find(eq(first, group)),
-            last,
-            tap((packageName) => {
-              assert(packageName, `no packageName for ${group}`);
-            }),
-            prepend("@aws-sdk/client-"),
-            tryCatch(require, (error) => false)
-          )()
-        ),
+        filter(hasClient),
 
         map(
           assign({

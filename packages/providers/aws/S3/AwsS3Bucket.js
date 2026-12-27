@@ -220,6 +220,8 @@ const s3BucketGetServerSideEncryptionConfiguration =
             get("Rules"),
             map(
               pipe(
+                // S3 blocks SSE-C by default.
+                omit(["BlockedEncryptionTypes"]),
                 when(
                   eq(get("BucketKeyEnabled"), false),
                   omit(["BucketKeyEnabled"])
@@ -237,7 +239,12 @@ const s3BucketGetLifecycleConfiguration =
   ({ s3 }) =>
   ({}) =>
     tryCatch(
-      pipe(s3().getBucketLifecycleConfiguration, when(isEmpty, undefined)),
+      pipe(
+        s3().getBucketLifecycleConfiguration,
+        // S3 always gives its default.
+        omit(["TransitionDefaultMinimumObjectSize"]),
+        when(isEmpty, undefined)
+      ),
       throwIfNotAwsError("NoSuchLifecycleConfiguration")
     );
 
@@ -254,7 +261,8 @@ const s3BucketGetBucketLoggingStatus =
     tryCatch(
       pipe(
         s3().getBucketLogging,
-
+        // Not supported yet
+        omit(["LoggingEnabled.TargetObjectKeyFormat"]),
         omitIfEmpty(["LoggingEnabled"]),
         when(isEmpty, undefined)
       ),
@@ -390,6 +398,8 @@ const s3BucketGetList =
       () => ({}),
       s3().listBuckets,
       get("Buckets", []),
+      // The other fields would be differences with the resources.
+      map(pick(["Name", "CreationDate"])),
       filterOut(ignorePrefixes),
       tap((Buckets) => {
         logger.info(`getList #s3Bucket ${size(Buckets)}`);
