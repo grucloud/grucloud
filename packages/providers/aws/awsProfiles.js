@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createRequire } from "node:module";
 import { fromIni } from "@aws-sdk/credential-providers";
-import { loadConfig } from "@aws-sdk/node-config-provider";
+import { loadConfig } from "@smithy/node-config-provider";
 import { get, isEmpty, pipe, tryCatch, when, reject } from "riocuru";
 import {
   createCheckProfiles,
