@@ -19,9 +19,9 @@ import {
   pipe,
   reduce,
   reduceRight,
-  set,
   size,
   switchCase,
+  tap,
 } from "riocuru";
 import { line } from "./doc.js";
 import { lazy } from "./lazy.js";
@@ -44,7 +44,7 @@ const pushAll = (stack) =>
   pipe(
     stack,
     get("doc"),
-    reduceRight((next, doc) => ({ ...stack, doc, next }), stack.next),
+    reduceRight((next, doc) => ({ ...stack, doc, next }), stack.next)
   );
 
 // The documents that are printed the same way everywhere
@@ -55,13 +55,25 @@ const EXPAND = {
     indent: ({ indent }) => indent + INDENT,
   }),
   indentAt: assign({ doc: contentsOf, indent: get("doc.column") }),
-  trailingComma: switchCase(get("isFlat"), get("next"), set("doc", ",")),
+  indentWith: assign({
+    doc: contentsOf,
+    indent: switchCase(
+      ({ doc, brokenGroups }) => brokenGroups.has(doc.reference),
+      ({ indent }) => indent + INDENT,
+      get("indent")
+    ),
+  }),
+  either: assign({
+    doc: switchCase(get("isFlat"), get("doc.flat"), get("doc.broken")),
+  }),
+  breakParent: get("next"),
 };
 
 // What comes on the current line
 const EXPAND_LINE = {
   ...EXPAND,
   text: get("next"),
+  lineSuffix: get("next"),
   line: assign({ doc: get("doc.flat") }),
   group: assign({
     doc: contentsOf,
@@ -71,7 +83,7 @@ const EXPAND_LINE = {
     doc: switchCase(
       get("isFlat"),
       pipe(get("doc.choices"), first),
-      pipe(get("doc.choices"), last),
+      pipe(get("doc.choices"), last)
     ),
   }),
   afterSpace: assign({ doc: pipe(contentsOf, (doc) => [" ", doc]) }),
@@ -82,7 +94,7 @@ const expandLine = (stack) => EXPAND_LINE[typeOf(stack.doc)](stack);
 
 const isLineEnd = or(
   get("doc.isHard"),
-  and(not(get("isFlat")), pipe(get("doc.type"), isIn(["line", "afterSpace"]))),
+  and(not(get("isFlat")), pipe(get("doc.type"), isIn(["line", "afterSpace"])))
 );
 
 const widthOf = switchCase(isString, textWidth, 0);
@@ -98,11 +110,12 @@ const fits = switchCase(
       stack: pipe(get("stack"), expandLine),
       width: ({ stack, width }) => width - widthOf(stack.doc),
     }),
-    lazy(() => fits),
-  ),
+    lazy(() => fits)
+  )
 );
 
-// The state is { stack, column, margin, mustMeasure, text }
+// The state is { stack, column, margin, mustMeasure, suffixes, text }
+// - suffixes: what to print at the end of the line, the last one first
 // - margin: the spaces to print before the next text, so that the empty lines have none
 // - mustMeasure: a line has been broken in a flat document, so what follows has to be measured
 // - text: the text of this step
@@ -116,22 +129,26 @@ const fitsIn = ({ stack, column }) =>
       stack: { ...stack, doc, isFlat: true },
       width: WIDTH - column,
     }),
-    fits,
+    fits
   );
 
 const canBeFlat = (state) => or(() => staysFlat(state), fitsIn(state));
 
-const printText = ({ stack, column, margin }) => ({
-  stack: stack.next,
-  text: `${" ".repeat(margin)}${stack.doc}`,
-  column: column + textWidth(stack.doc),
-  margin: 0,
-});
+const printText = switchCase(
+  get("stack.doc"),
+  ({ stack, column, margin }) => ({
+    stack: stack.next,
+    text: `${" ".repeat(margin)}${stack.doc}`,
+    column: column + textWidth(stack.doc),
+    margin: 0,
+  }),
+  all({ stack: get("stack.next") })
+);
 
 const nextIndent = switchCase(
   get("stack.doc.isLiteral"),
   0,
-  get("stack.indent"),
+  get("stack.indent")
 );
 
 const breakLine = all({
@@ -142,25 +159,45 @@ const breakLine = all({
   mustMeasure: or(get("mustMeasure"), get("stack.isFlat")),
 });
 
+const pushSuffix = ({ stack, suffixes }) => ({
+  stack: stack.next,
+  suffixes: { doc: contentsOf(stack), indent: stack.indent, next: suffixes },
+});
+
+// Puts the suffixes before what remains to print
+const flushSuffixes = ({ stack, suffixes: { doc, indent, next } }) => ({
+  stack: { ...stack, doc, indent, isFlat: false, next: stack },
+  suffixes: next,
+});
+
 const printLine = switchCase(
-  pipe(get("stack"), isLineEnd),
-  breakLine,
+  not(pipe(get("stack"), isLineEnd)),
   all({ stack: pipe(get("stack"), EXPAND_LINE.line) }),
+  get("suffixes"),
+  flushSuffixes,
+  breakLine
 );
 
 const isGroupFlat = (state) =>
   pipe(
     state,
     get("stack.doc"),
-    and(not(get("isBroken")), pipe(get("contents"), canBeFlat(state))),
+    and(not(get("isBroken")), pipe(get("contents"), canBeFlat(state)))
   );
 
 const printGroup = pipe(
   all({ stack: get("stack"), isFlat: isGroupFlat }),
+  tap(
+    switchCase(
+      get("isFlat"),
+      ({ stack }) => stack.brokenGroups.delete(stack.doc),
+      ({ stack }) => stack.brokenGroups.add(stack.doc)
+    )
+  ),
   ({ stack, isFlat }) => ({
     stack: { ...stack, doc: stack.doc.contents, isFlat },
     mustMeasure: false,
-  }),
+  })
 );
 
 const printFirstFit = (state) =>
@@ -175,7 +212,7 @@ const printFirstFit = (state) =>
         isFlat: Boolean(choice),
       },
       mustMeasure: false,
-    }),
+    })
   );
 
 const startsOnSameLine = pipe(
@@ -184,7 +221,7 @@ const startsOnSameLine = pipe(
       next: { ...stack, doc: contentsOf(stack) },
     })),
   }),
-  (state) => fitsIn(state)(" "),
+  (state) => fitsIn(state)(" ")
 );
 
 const printAfterSpace = pipe(
@@ -197,10 +234,10 @@ const printAfterSpace = pipe(
       assign({
         doc: pipe(contentsOf, (doc) => [line, doc]),
         indent: ({ indent }) => indent + INDENT,
-      }),
-    ),
+      })
+    )
   ),
-  objOf("stack"),
+  objOf("stack")
 );
 
 const addWord = ({ line: { text, column }, word, indent }) =>
@@ -214,8 +251,8 @@ const addWord = ({ line: { text, column }, word, indent }) =>
       () => ({
         text: `${text}\n${" ".repeat(indent)}${word}`,
         column: indent + size(word),
-      }),
-    ),
+      })
+    )
   );
 
 const printWords = ({ stack, stack: { indent }, margin }) =>
@@ -229,17 +266,18 @@ const printWords = ({ stack, stack: { indent }, margin }) =>
         reduce((line, word) => addWord({ line, word, indent }), {
           text: `${" ".repeat(margin)}${word}`,
           column: margin + size(word),
-        }),
+        })
       ),
-    assign({ stack: () => stack.next, margin: 0 }),
+    assign({ stack: () => stack.next, margin: 0 })
   );
 
 const PRINT = {
   ...pipe(
     EXPAND,
-    map((expand) => pipe(get("stack"), expand, objOf("stack"))),
+    map((expand) => pipe(get("stack"), expand, objOf("stack")))
   ),
   text: printText,
+  lineSuffix: pushSuffix,
   line: printLine,
   group: printGroup,
   firstFit: printFirstFit,
@@ -247,9 +285,17 @@ const PRINT = {
   fill: switchCase(
     get("stack.isFlat"),
     pipe(get("stack"), EXPAND_LINE.fill, objOf("stack")),
-    printWords,
+    printWords
   ),
 };
+
+// brokenGroups: the groups printed on several lines
+const rootOf = (doc) => ({
+  doc,
+  isFlat: false,
+  indent: 0,
+  brokenGroups: new WeakSet(),
+});
 
 const printNext = switchCase(
   get("stack"),
@@ -258,7 +304,7 @@ const printNext = switchCase(
     text: "",
     ...PRINT[typeOf(state.stack.doc)](state),
   }),
-  undefined,
+  undefined
 );
 
 // A loop, because recursion would overflow the stack on long files
@@ -269,8 +315,8 @@ function* printSteps(state) {
   }
 }
 
-const startOf = (doc) => ({
-  stack: { doc, isFlat: false, indent: 0 },
+const startOf = all({
+  stack: rootOf,
   column: 0,
   margin: 0,
   mustMeasure: false,
@@ -281,5 +327,5 @@ export const printDoc = pipe(
   startOf,
   printSteps,
   Array.from,
-  callProp("join", ""),
+  callProp("join", "")
 );

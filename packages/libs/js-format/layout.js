@@ -7,8 +7,10 @@ import {
   every,
   filter,
   find,
+  findIndex,
   first,
   flatMap,
+  flatten,
   get,
   gt,
   gte,
@@ -24,6 +26,7 @@ import {
   or,
   pipe,
   pluck,
+  prepend,
   reduce,
   set,
   size,
@@ -34,6 +37,7 @@ import {
 } from "riocuru";
 import {
   afterSpace,
+  breakParent,
   brokenGroup,
   fill,
   firstFit,
@@ -42,12 +46,16 @@ import {
   hasLine,
   indent,
   indentAt,
+  indentWith,
   isBroken,
   joinLines,
   line,
+  lineSuffix,
   softline,
   toFlatText,
   trailingComma,
+  whenBroken,
+  whenFlat,
 } from "./doc.js";
 import { lazy } from "./lazy.js";
 import {
@@ -68,40 +76,37 @@ const printLeadingComment = switchCase(
     pipe(get("text"), toLines),
     hardline,
     switchCase(get("isBeforeEmptyLine"), hardline, ""),
-  ]),
+  ])
 );
 
-const printTrailingComment = all([
-  switchCase(get("isEndOfLine"), " ", hardline),
-  pipe(get("text"), toLines),
-  switchCase(get("isBlock"), "", hardline),
-]);
-
-const printTrailingAfterPunct = all([
-  switchCase(get("isEndOfLine"), " ", hardline),
-  pipe(get("text"), toLines),
-]);
+// The comments after a node are printed at the end of the line, after the commas and the brackets.
+const printTrailingComment = switchCase(
+  not(get("isEndOfLine")),
+  all([
+    pipe(
+      all([
+        hardline,
+        switchCase(get("isAfterEmptyLine"), hardline, ""),
+        pipe(get("text"), toLines),
+      ]),
+      lineSuffix
+    ),
+    breakParent,
+  ]),
+  get("isBlock"),
+  all([" ", pipe(get("text"), toLines)]),
+  all([pipe(get("text"), (text) => [" ", text], lineSuffix), breakParent])
+);
 
 const leadingOf = pipe(
   get("leadingComments"),
-  when(Boolean, map(printLeadingComment)),
+  when(Boolean, map(printLeadingComment))
 );
 
 const trailingCommentsOf = pipe(
   get("trailingComments"),
-  when(Boolean, map(printTrailingComment)),
+  when(Boolean, map(printTrailingComment))
 );
-
-const withLeading = ({ node, doc }) =>
-  pipe(
-    node,
-    leadingOf,
-    switchCase(
-      Boolean,
-      (leading) => [leading, doc],
-      () => doc,
-    ),
-  );
 
 const withComments = ({ node, doc }) =>
   pipe(
@@ -110,8 +115,8 @@ const withComments = ({ node, doc }) =>
     switchCase(
       or(get("leading"), get("trailing")),
       ({ leading, trailing }) => [leading ?? "", doc, trailing ?? ""],
-      () => doc,
-    ),
+      () => doc
+    )
   );
 
 const commaConfig = new Map([
@@ -128,45 +133,40 @@ const setCommaConfig = pipe(
   switchCase(
     Boolean,
     tap(() =>
-      commaConfig.set("callTrailingComma", "").set("hardCallComma", ""),
+      commaConfig.set("callTrailingComma", "").set("hardCallComma", "")
     ),
     tap(() =>
-      commaConfig.set("callTrailingComma", trailingComma).set(
-        "hardCallComma",
-        ",",
-      ),
-    ),
-  ),
+      commaConfig
+        .set("callTrailingComma", trailingComma)
+        .set("hardCallComma", ",")
+    )
+  )
 );
 
 export const printNode = switchCase(
   Boolean,
   pipe(
     all({ node: identity, doc: (node) => PRINT[node.type](node) }),
-    withComments,
+    assign({
+      doc: switchCase(
+        pipe(
+          get("node"),
+          lazy(() => or(isLikeBlock, isLikeDeclaration))
+        ),
+        pipe(get("doc"), (doc) => ["(", doc, ")"]),
+        get("doc")
+      ),
+    }),
+    withComments
   ),
-  "",
+  ""
 );
 
 export const printRoot = (options = {}) =>
   pipe(
     tap(() => setCommaConfig(options)),
-    printNode,
+    printNode
   );
-
-const printNodeNoTrailing = switchCase(
-  Boolean,
-  pipe(
-    all({ node: identity, doc: (node) => PRINT[node.type](node) }),
-    withLeading,
-  ),
-  "",
-);
-
-const trailingOf = pipe(
-  get("trailingComments"),
-  switchCase(Boolean, map(printTrailingAfterPunct), ""),
-);
 
 const isType = (types) => pipe(get("type"), isIn(types));
 
@@ -217,98 +217,102 @@ const LOWER_THAN_BINARY = [
   "SequenceExpression",
 ];
 
-const BITWISE_OPS = ["&", "|", "^"];
-const SHIFT_OPS = ["<<", ">>", ">>>"];
-
 const isBinaryOrLogical = isType(["BinaryExpression", "LogicalExpression"]);
 
-const needsBinaryParens = pipe(
-  assign({
-    childPrec: ({ child }) => PRECEDENCE[child?.operator],
-    parentPrec: ({ parentOp }) => PRECEDENCE[parentOp],
-  }),
-  switchCase(
-    not(get("child")),
-    false,
-    pipe(get("child"), isType(LOWER_THAN_BINARY)),
-    true,
-    not(pipe(get("child"), isBinaryOrLogical)),
-    false,
-    ({ childPrec, parentPrec }) => lt(childPrec, parentPrec)(),
-    true,
-    and(
-      eq(get("parentOp"), "??"),
-      pipe(get("child.operator"), isIn(["&&", "||"])),
-    ),
-    true,
-    and(
-      pipe(get("parentOp"), isIn(["&&", "||"])),
-      eq(get("child.operator"), "??"),
-    ),
-    true,
-    and(
-      pipe(get("parentOp"), isIn(BITWISE_OPS)),
-      pipe(get("child.operator"), isIn(SHIFT_OPS)),
-    ),
-    true,
-    and(
-      pipe(get("parentOp"), isIn(SHIFT_OPS)),
-      pipe(get("child.operator"), isIn(BITWISE_OPS)),
-    ),
-    true,
-    and(eq(get("parentOp"), "||"), eq(get("child.operator"), "&&")),
-    false,
-    and(get("isRight"), eq(get("childPrec"), get("parentPrec"))),
-    true,
-    false,
-  ),
+const isBitwise = isIn(["|", "^", "&", "<<", ">>", ">>>"]);
+const isShift = isIn(["<<", ">>", ">>>"]);
+const isEquality = isIn(["==", "===", "!=", "!=="]);
+const isMultiplicative = isIn(["*", "/", "%"]);
+
+const precedenceOf = (operator) => pipe(PRECEDENCE, get([operator]));
+
+const hasSamePrecedence = eq(
+  pipe(get("operator"), precedenceOf),
+  pipe(get("childOperator"), precedenceOf)
+);
+
+// Can a + b + c be on the same level ? Then the operands have the same indentation.
+const canFlatten = and(
+  hasSamePrecedence,
+  not(eq(get("operator"), "**")),
+  not(pipe(get("operator"), isEquality)),
+  not(pipe(get("operator"), isShift)),
+  or(
+    eq(get("operator"), get("childOperator")),
+    not(pipe(get("operator"), isMultiplicative))
+  )
+);
+
+const isLogical = isIn(["&&", "||", "??"]);
+
+// (a && b) || c
+const isMixedLogical = and(
+  pipe(get("operator"), isLogical),
+  pipe(get("childOperator"), isLogical),
+  not(eq(get("operator"), get("childOperator")))
+);
+
+const hasLowerPrecedence = lt(
+  pipe(get("childOperator"), precedenceOf),
+  pipe(get("operator"), precedenceOf)
+);
+
+const needsOperatorParens = switchCase(
+  or(hasLowerPrecedence, isMixedLogical),
+  true,
+  hasSamePrecedence,
+  or(get("isRight"), not(canFlatten)),
+  eq(get("childOperator"), "%"),
+  pipe(get("operator"), isIn(["+", "-"])),
+  pipe(get("operator"), isBitwise)
+);
+
+// a && { b }
+const inlinesRight = and(
+  isType(["LogicalExpression"]),
+  pipe(
+    get("right"),
+    or(
+      and(isType(["ObjectExpression"]), pipe(get("properties"), not(isEmpty))),
+      and(isType(["ArrayExpression"]), pipe(get("elements"), not(isEmpty)))
+    )
+  )
+);
+
+const needsBinaryParens = switchCase(
+  pipe(get("child"), isType(LOWER_THAN_BINARY)),
+  true,
+  pipe(get("child"), isBinaryOrLogical),
+  needsOperatorParens,
+  and(eq(get("operator"), "**"), not(get("isRight"))),
+  pipe(get("child"), isType(["UnaryExpression", "AwaitExpression"])),
+  false
 );
 
 const printChild = switchCase(
   get("needsParen"),
   pipe(get("node"), printNode, parenthesize),
-  pipe(get("node"), printNode),
+  pipe(get("node"), printNode)
 );
-
-const isLineComment = not(get("isBlock"));
-
-const hasTrailingComments = pipe(get("trailingComments"), not(isEmpty));
 
 const hasLineTrailingComment = pipe(
   get("trailingComments", []),
-  some(isLineComment),
+  some(not(get("isBlock")))
 );
-
-const printItemBody = switchCase(Boolean, pipe(printNodeNoTrailing, group), "");
 
 // The items and their commas. The empty line after an item is kept, unlike the other line breaks of the code.
 const joinItems = (emptyLine) => (items) =>
-  items.flatMap((item, idx) =>
+  items.flatMap((item, idx) => [
+    pipe(item, printNode, group),
     pipe(
-      item,
-      all({
-        item: identity,
-        isLast: eq(idx, items.length - 1),
-        body: printItemBody,
-        trail: trailingOf,
-      }),
-      switchCase(
-        get("isLast"),
-        switchCase(
-          pipe(get("item"), hasTrailingComments),
-          ({ body, trail }) => [body, trailingComma, trail],
-          ({ body }) => [body],
-        ),
-        all([
-          get("body"),
-          ",",
-          get("trail"),
-          switchCase(pipe(get("item"), hasLineTrailingComment), hardline, line),
-          switchCase(get("item.isBeforeEmptyLine"), emptyLine, ""),
-        ]),
-      ),
+      idx,
+      switchCase(eq(items.length - 1), "", () => [
+        ",",
+        line,
+        pipe(item, switchCase(get("isBeforeEmptyLine"), emptyLine, "")),
+      ])
     ),
-  );
+  ]);
 
 // The arrays
 
@@ -317,21 +321,21 @@ const isNumber = or(
   and(
     isType(["UnaryExpression"]),
     eq(get("operator"), "-"),
-    pipe(get("argument"), isType(["NumericLiteral"])),
-  ),
+    pipe(get("argument"), isType(["NumericLiteral"]))
+  )
 );
 
 const hasNoComments = and(
   pipe(get("leadingComments"), isEmpty),
-  pipe(get("trailingComments"), isEmpty),
+  pipe(get("trailingComments"), isEmpty)
 );
 
 const isListOfNumbers = and(
   isType(["ArrayExpression"]),
   pipe(
     get("elements"),
-    and(hasSeveral, every(and(Boolean, isNumber, hasNoComments))),
-  ),
+    and(hasSeveral, every(and(Boolean, isNumber, hasNoComments)))
+  )
 );
 
 const isListOfCollections = pipe(
@@ -340,14 +344,9 @@ const isListOfCollections = pipe(
     hasSeveral,
     or(
       every(and(Boolean, pipe(get("properties", []), hasSeveral))),
-      every(and(Boolean, pipe(get("elements", []), hasSeveral))),
-    ),
-  ),
-);
-
-const hasLastTrailingLineComment = and(
-  not(isEmpty),
-  pipe(last, hasTrailingComments),
+      every(and(Boolean, pipe(get("elements", []), hasSeveral)))
+    )
+  )
 );
 
 const hasTrailingHole = and(not(isEmpty), pipe(last, eq(null)));
@@ -358,7 +357,7 @@ const arrayParts = switchCase(
     get("elements"),
     map(pipe(printNode, toFlatText)),
     fill,
-    enclose({ open: "[", close: "]", comma: "" }),
+    enclose({ open: "[", close: "]", comma: "" })
   ),
   (node) =>
     pipe(
@@ -371,16 +370,10 @@ const arrayParts = switchCase(
         comma: pipe(
           node,
           get("elements"),
-          switchCase(
-            hasLastTrailingLineComment,
-            "",
-            hasTrailingHole,
-            ",",
-            trailingComma,
-          ),
+          switchCase(hasTrailingHole, ",", trailingComma)
         ),
-      }),
-    ),
+      })
+    )
 );
 
 const formatDanglingComments = map((c, i) => [
@@ -397,17 +390,15 @@ const printDangling = ({ open, close }) =>
       hardline,
       close,
     ]),
-    `${open}${close}`,
+    `${open}${close}`
   );
-
-const hasAnyLineTrailingComment = and(Boolean, some(hasLineTrailingComment));
 
 const printArray = switchCase(
   pipe(get("elements"), isEmpty),
   printDangling({ open: "[", close: "]" }),
-  or(isListOfCollections, pipe(get("elements"), hasAnyLineTrailingComment)),
+  isListOfCollections,
   pipe(arrayParts, brokenGroup),
-  pipe(arrayParts, group),
+  pipe(arrayParts, group)
 );
 
 // The objects
@@ -429,22 +420,46 @@ const objectParts = switchCase(
         comma: pipe(
           node,
           get("properties"),
-          switchCase(
-            or(hasRestLast, hasLastTrailingLineComment),
-            "",
-            trailingComma,
-          ),
+          switchCase(hasRestLast, "", trailingComma)
         ),
-      }),
-    ),
+      })
+    )
+);
+
+// const { a: { b } } = c;
+const hasNestedPattern = and(
+  not(
+    pipe(
+      get("parent"),
+      isType([
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "ArrowFunctionExpression",
+        "ObjectMethod",
+        "MethodDefinition",
+        "AssignmentPattern",
+        "TryStatement",
+        "CatchClause",
+      ])
+    )
+  ),
+  pipe(
+    get("properties"),
+    some(
+      and(
+        get("value"),
+        pipe(get("value"), isType(["ObjectPattern", "ArrayPattern"]))
+      )
+    )
+  )
 );
 
 const printObject = switchCase(
   pipe(get("properties"), isEmpty),
   objectParts,
-  or(get("isExpanded"), pipe(get("properties"), hasAnyLineTrailingComment)),
+  get("isExpanded"),
   pipe(objectParts, brokenGroup),
-  pipe(objectParts, group),
+  pipe(objectParts, group)
 );
 
 const printKey = switchCase(
@@ -452,7 +467,7 @@ const printKey = switchCase(
   pipe(get("key"), printNode, (key) => ["[", key, "]"]),
   pipe(get("key"), isType(["StringLiteral"])),
   pipe(get("key.raw"), printKeyString),
-  pipe(get("key"), printNode),
+  pipe(get("key"), printNode)
 );
 
 const isShortKey = and(not(hasLine), pipe(toFlatText, textWidth, gt(5)));
@@ -466,7 +481,7 @@ const isShortArgument = and(
     "NullLiteral",
     "UnaryExpression",
   ]),
-  pipe(printNode, toFlatText, size, gte(20)),
+  pipe(printNode, toFlatText, size, gte(20))
 );
 
 // a.b.c() and a.b(c) have no good place for a line break.
@@ -476,53 +491,102 @@ const isPlainChain = switchCase(
   isType(["MemberExpression"]),
   pipe(
     get("object"),
-    lazy(() => isPlainChain),
+    lazy(() => isPlainChain)
   ),
   isType(["CallExpression"]),
   and(
     pipe(get("arguments"), or(isEmpty, and(hasOne, every(isShortArgument)))),
     pipe(
       get("callee"),
-      lazy(() => isPlainChain),
-    ),
+      lazy(() => isPlainChain)
+    )
   ),
-  false,
+  false
 );
 
 const hasComplexParam = pipe(get("params"), some(not(isType(["Identifier"]))));
 
-const hasComplexArrowInChain = switchCase(
-  not(isType(["ArrowFunctionExpression"])),
-  false,
-  hasComplexParam,
-  true,
+const isArrow = isType(["ArrowFunctionExpression"]);
+
+const isCurried = and(isArrow, pipe(get("body"), isArrow));
+
+const isBrokenOperation = and(isBinaryOrLogical, not(inlinesRight));
+
+const hasLeadingLine = pipe(
+  get("leadingComments", []),
+  some(not(get("isInlineBlock")))
+);
+
+// Whatever the length of the name
+const alwaysStartsOnNextLine = or(
+  hasLeadingLine,
+  isBrokenOperation,
+  isType(["SequenceExpression"]),
+  and(isType(["ConditionalExpression"]), pipe(get("test"), isBrokenOperation))
+);
+
+const startsOnNextLine = switchCase(
+  isType(["UnaryExpression", "AwaitExpression"]),
   pipe(
-    get("body"),
-    lazy(() => hasComplexArrowInChain),
+    get("argument"),
+    lazy(() => startsOnNextLine)
   ),
-);
-
-const hasComplexCurriedArrow = and(
-  isType(["ArrowFunctionExpression"]),
-  pipe(get("body"), isType(["ArrowFunctionExpression"])),
-  hasComplexArrowInChain,
-);
-
-const startsOnNextLine = or(
-  isType(["StringLiteral"]),
-  hasComplexCurriedArrow,
-  and(isType(["MemberExpression", "CallExpression"]), isPlainChain),
-);
-
-const staysOnSameLine = and(
-  not(pipe(get("left"), hasLine)),
   or(
-    get("isShort"),
-    pipe(
-      get("right"),
-      isType(["TemplateLiteral", "BooleanLiteral", "NumericLiteral"]),
-    ),
-  ),
+    isType(["StringLiteral"]),
+    and(isType(["MemberExpression", "CallExpression"]), isPlainChain)
+  )
+);
+
+const isRequire = and(
+  isType(["CallExpression"]),
+  eq(get("callee.name"), "require")
+);
+
+// const { a, b: c, d = 1 } = e: the names break before the value.
+const isComplexDestructuring = and(
+  isType(["ObjectPattern"]),
+  pipe(get("properties"), size, lt(2)),
+  pipe(
+    get("properties"),
+    some(
+      and(
+        isType(["ObjectProperty"]),
+        or(
+          not(get("shorthand")),
+          pipe(get("value"), isType(["AssignmentPattern"]))
+        )
+      )
+    )
+  )
+);
+
+const hasComplexTarget = pipe(
+  get("right.parent"),
+  ({ id, left }) => id ?? left,
+  and(Boolean, isComplexDestructuring)
+);
+
+const staysOnSameLine = or(
+  hasComplexTarget,
+  and(
+    not(pipe(get("left"), hasLine)),
+    or(
+      get("isShort"),
+      pipe(
+        get("right"),
+        or(
+          isRequire,
+          isType([
+            "TemplateLiteral",
+            "TaggedTemplateExpression",
+            "BooleanLiteral",
+            "NumericLiteral",
+            "ClassExpression",
+          ])
+        )
+      )
+    )
+  )
 );
 
 const nextLine = pipe((doc) => [line, doc], indent, group);
@@ -537,22 +601,26 @@ const printAssignment = pipe(
         node: identity,
         needsParen: isType(["SequenceExpression"]),
       }),
-      printChild,
+      printChild
     ),
-    startsOnNextLine: and(
-      not(get("isShort")),
-      pipe(get("right"), startsOnNextLine),
+    isCurried: pipe(get("right"), isCurried),
+    hasComplexTarget,
+    startsOnNextLine: or(
+      pipe(get("right"), alwaysStartsOnNextLine),
+      and(not(get("isShort")), pipe(get("right"), startsOnNextLine))
     ),
     staysOnSameLine,
   }),
   switchCase(
-    get("startsOnNextLine"),
+    get("isCurried"),
+    ({ name, value }) => [name, value],
+    and(get("startsOnNextLine"), not(get("hasComplexTarget"))),
     ({ name, value }) => [name, nextLine(value)],
     get("staysOnSameLine"),
     ({ name, value }) => [name, " ", value],
-    ({ name, value }) => [name, afterSpace(value)],
+    ({ name, value }) => [name, afterSpace(value)]
   ),
-  group,
+  group
 );
 
 const printProperty = switchCase(
@@ -560,7 +628,7 @@ const printProperty = switchCase(
   switchCase(
     pipe(get("value"), isType(["AssignmentPattern"])),
     pipe(get("value"), printNode),
-    pipe(get("key"), printNode),
+    pipe(get("key"), printNode)
   ),
   pipe(
     all({ key: printKey, right: get("value") }),
@@ -569,8 +637,8 @@ const printProperty = switchCase(
       right: get("right"),
       isShort: pipe(get("key"), isShortKey),
     }),
-    printAssignment,
-  ),
+    printAssignment
+  )
 );
 
 const printObjectMethod = all([
@@ -579,14 +647,14 @@ const printObjectMethod = all([
     switchCase(
       pipe(get("kind"), isIn(["get", "set"])),
       ({ kind }) => `${kind} `,
-      "",
+      ""
     ),
     switchCase(get("generator"), "*", ""),
   ]),
   printKey,
   pipe(
     lazy(() => printParameters),
-    group,
+    group
   ),
   " ",
   pipe(get("body"), printNode),
@@ -603,21 +671,22 @@ const isAtom = isType([
 ]);
 
 const isSimple = or(
-  isAtom,
+  and(isAtom, hasNoComments),
   and(
+    hasNoComments,
     isType(["MemberExpression"]),
     pipe(get("property"), isAtom),
     pipe(
       get("object"),
-      lazy(() => isSimple),
-    ),
-  ),
+      lazy(() => isSimple)
+    )
+  )
 );
 
 const hasOnlySimpleExpressions = pipe(
   pluck("expression"),
   filter(identity),
-  every(isSimple),
+  every(isSimple)
 );
 
 const isMultiline = includes("\n");
@@ -633,40 +702,46 @@ const addPreviousText = reduce(
         switchCase(
           pipe(get("text"), isMultiline),
           get("text"),
-          () => last(parts)?.previousText ?? "",
-        ),
+          () => last(parts)?.previousText ?? ""
+        )
       ),
     },
   ],
-  [],
+  []
 );
 
 const indentOfLastLine = pipe(
   callProp("match", /(?<=\n)[\t ]*(?=[^\n]*$)/),
   get("0", ""),
   callProp("replaceAll", "\t", "  "),
-  size,
+  size
 );
 
 const alignExpression = switchCase(
   or(
     pipe(get("text"), callProp("endsWith", "\n")),
-    pipe(get("previousText"), indentOfLastLine),
+    pipe(get("previousText"), indentOfLastLine)
   ),
   pipe(
     all({
       column: pipe(get("previousText"), indentOfLastLine),
       contents: get("contents"),
     }),
-    indentAt,
+    indentAt
   ),
-  get("contents"),
+  get("contents")
+);
+
+const breaksInTemplate = or(
+  not(hasNoComments),
+  isBinaryOrLogical,
+  isType(["MemberExpression", "ConditionalExpression", "SequenceExpression"])
 );
 
 const printExpression = switchCase(
-  isType(["MemberExpression"]),
+  breaksInTemplate,
   pipe(printNode, enclose({ open: "", close: "", comma: "" })),
-  printNode,
+  printNode
 );
 
 const printInterpolation = (contents) => group(["${", contents, "}"]);
@@ -688,40 +763,63 @@ const printTemplate = pipe(
         printPart(
           pipe(
             assign({ contents: pipe(get("expression"), printExpression) }),
-            alignExpression,
-          ),
-        ),
-      ),
-    ),
+            alignExpression
+          )
+        )
+      )
+    )
   ),
-  (parts) => ["`", parts, "`"],
+  (parts) => ["`", parts, "`"]
 );
 
 // The functions. The one that is the last argument of a call has isLastArgument.
 
+// f(({ a }) => b): the brackets of the only parameter are next to the parentheses.
+const isHugged = or(
+  isType(["ObjectPattern", "ArrayPattern"]),
+  and(
+    isType(["AssignmentPattern"]),
+    pipe(get("left"), isType(["ObjectPattern"])),
+    pipe(
+      get("right"),
+      or(
+        isType(["Identifier"]),
+        and(isType(["ObjectExpression"]), pipe(get("properties"), isEmpty))
+      )
+    )
+  )
+);
+
+const printListOfParameters = (node) =>
+  pipe(
+    node,
+    get("params"),
+    joinItems(""),
+    enclose({
+      open: "(",
+      close: ")",
+      comma: pipe(
+        node,
+        get("params"),
+        switchCase(hasRestLast, "", getCallTrailingComma)
+      ),
+    })
+  );
+
 const printParameters = switchCase(
   pipe(get("params"), isEmpty),
-  "()",
+  lazy(() => printEmptyArguments),
   and(
     pipe(get("params"), hasOne),
-    pipe(get("params"), first, isType(["ObjectPattern"])),
+    pipe(get("params"), first, and(isHugged, hasNoComments))
   ),
-  pipe(get("params"), first, objectParts, parenthesize),
-  (node) =>
-    pipe(
-      node,
-      get("params"),
-      joinItems(""),
-      enclose({
-        open: "(",
-        close: ")",
-        comma: pipe(
-          node,
-          get("params"),
-          switchCase(hasRestLast, "", getCallTrailingComma),
-        ),
-      }),
-    ),
+  pipe(get("params"), first, printNode, parenthesize),
+  pipe(
+    get("parent"),
+    lazy(() => isTestCall)
+  ),
+  pipe(printListOfParameters, toFlatText),
+  printListOfParameters
 );
 
 const printSignature = pipe(
@@ -730,15 +828,16 @@ const printSignature = pipe(
     switchCase(
       get("isLastArgument"),
       pipe(printParameters, toFlatText),
-      printParameters,
+      printParameters
     ),
   ]),
-  group,
+  group
 );
 
 const isTextOnLines = and(
   isType(["TemplateLiteral"]),
-  pipe(get("parts"), some(pipe(get("text"), isMultiline))),
+  not(get("isLineStart")),
+  pipe(get("parts"), some(pipe(get("text"), isMultiline)))
 );
 
 const isBodyOnSameLine = and(
@@ -747,85 +846,170 @@ const isBodyOnSameLine = and(
     get("body"),
     or(
       isType(["ArrayExpression", "ObjectExpression", "BlockStatement"]),
-      isTextOnLines,
-    ),
-  ),
+      isTextOnLines
+    )
+  )
 );
 
-const startsWithObject = switchCase(
-  not(Boolean),
-  false,
+// The roles of the nodes at the start of their parent: a in a.b, a(b), a + b and a ? b : c
+const START_ROLES = {
+  MemberExpression: "object",
+  CallExpression: "callee",
+  TaggedTemplateExpression: "tag",
+  BinaryExpression: "left",
+  LogicalExpression: "left",
+  AssignmentExpression: "left",
+  ConditionalExpression: "test",
+};
+
+const isStartOfParent = eq(
+  ({ parent }) => START_ROLES[parent?.type],
+  get("role")
+);
+
+// Is the node at the start of the result of an arrow function, or of a statement ?
+const isAtStartOf = (types) =>
+  switchCase(
+    isStartOfParent,
+    pipe(
+      get("parent"),
+      lazy(() => isAtStartOf(types))
+    ),
+    and(
+      get("parent"),
+      eq(({ parent }) => types[parent.type], get("role"))
+    )
+  );
+
+// Without parentheses, the brackets would be the ones of a block.
+const isLikeBlock = and(
   isType(["ObjectExpression"]),
-  true,
-  isType(["MemberExpression"]),
-  pipe(
-    get("object"),
-    lazy(() => startsWithObject),
-  ),
-  isType(["CallExpression"]),
-  pipe(
-    get("callee"),
-    lazy(() => startsWithObject),
-  ),
-  isType(["TaggedTemplateExpression"]),
-  pipe(
-    get("tag"),
-    lazy(() => startsWithObject),
-  ),
-  isType(["BinaryExpression", "LogicalExpression", "AssignmentExpression"]),
-  pipe(
-    get("left"),
-    lazy(() => startsWithObject),
-  ),
-  isType(["ConditionalExpression"]),
-  pipe(
-    get("test"),
-    lazy(() => startsWithObject),
-  ),
-  false,
+  // The whole assignment ({ a } = b) has parentheses.
+  not(eq(get("parent.left.type"), "ObjectExpression")),
+  isAtStartOf({
+    ArrowFunctionExpression: "body",
+    ExpressionStatement: "expression",
+  })
+);
+
+const isLikeDeclaration = and(
+  isType(["FunctionExpression", "ClassExpression"]),
+  // These already have parentheses.
+  not(pipe(get("role"), isIn(["callee", "object"]))),
+  isAtStartOf({
+    ExpressionStatement: "expression",
+    ExportDefaultDeclaration: "declaration",
+  })
 );
 
 const printBody = pipe(
   get("body"),
   switchCase(
-    or(isType(["ObjectExpression", "SequenceExpression"]), startsWithObject),
+    isType(["SequenceExpression", "AssignmentExpression"]),
     pipe(printNode, parenthesize),
-    printNode,
-  ),
+    printNode
+  )
 );
 
 const lastArgComma = switchCase(
   get("isLastArgument"),
   () => [getCallTrailingComma(), softline],
-  "",
+  ""
+);
+
+// The parentheses of a ? b : c are only there on one line.
+const printBodyOnNextLine = pipe(
+  switchCase(
+    pipe(get("body"), isType(["ConditionalExpression"])),
+    all([line, whenFlat("("), printBody, whenFlat(")")]),
+    all([line, printBody])
+  ),
+  indent
 );
 
 const printBodyAfterArrow = switchCase(
-  pipe(get("body"), isType(["ConditionalExpression"])),
-  pipe(
-    all({
-      doc: pipe(get("body"), printNode),
-      suffix: lastArgComma,
-    }),
-    ({ doc, suffix }) => [
-      [" ", parenthesize(doc)],
-      [indent([line, doc]), suffix],
-    ],
-    firstFit,
-  ),
-  and(
-    pipe(get("body"), isType(["ArrowFunctionExpression"])),
-    pipe(get("body"), hasNoComments),
-  ),
-  all([switchCase(hasComplexCurriedArrow, hardline, " "), printBody]),
   isBodyOnSameLine,
   all([" ", printBody]),
-  all([pipe(printBody, (body) => [line, body], indent), lastArgComma]),
+  and(isCurried, pipe(get("body"), hasNoComments)),
+  all([
+    " ",
+    ({ body, isLastArgument }) => printNode({ ...body, isLastArgument }),
+  ]),
+  all([printBodyOnNextLine, lastArgComma])
 );
 
-const printFunction = pipe(
-  all([printSignature, " =>", pipe(printBodyAfterArrow, group)]),
-  group,
+const arrowsOf = switchCase(
+  isCurried,
+  (node) => [node, ...arrowsOf(node.body)],
+  (node) => [node]
+);
+
+const isAssigned = or(
+  and(
+    pipe(get("parent"), isType(["ObjectProperty", "PropertyDefinition"])),
+    eq(get("role"), "value")
+  ),
+  and(
+    pipe(get("parent"), isType(["VariableDeclarator"])),
+    eq(get("role"), "init")
+  ),
+  and(
+    pipe(get("parent"), isType(["AssignmentExpression"])),
+    eq(get("role"), "right")
+  )
+);
+
+const joinSignatures = flatMap((arrow, idx) =>
+  pipe(
+    idx,
+    switchCase(
+      eq(0),
+      () => [printSignature(arrow)],
+      () => [" =>", line, leadingOf(arrow) ?? "", printSignature(arrow)]
+    )
+  )
+);
+
+const groupWhen = (condition) =>
+  switchCase(() => condition, brokenGroup, group);
+
+// Either all the parameters are on one line, or there is one line for each function.
+const printSignatures = ({ arrows, isAssigned }) =>
+  pipe(
+    arrows,
+    joinSignatures,
+    when(() => isAssigned, prepend(line)),
+    indent,
+    groupWhen(arrows.some(hasComplexParam))
+  );
+
+const printCurried = pipe(
+  all({ arrows: arrowsOf, isAssigned }),
+  assign({
+    signatures: printSignatures,
+    body: pipe(
+      get("arrows"),
+      last,
+      switchCase(isBodyOnSameLine, all([" ", printBody]), printBodyOnNextLine)
+    ),
+    trailing: pipe(
+      get("arrows"),
+      callProp("slice", 1),
+      map((arrow) => trailingCommentsOf(arrow) ?? "")
+    ),
+  }),
+  ({ signatures, body, trailing }) => [
+    signatures,
+    " =>",
+    indentWith(signatures)([body, trailing]),
+  ],
+  group
+);
+
+const printFunction = switchCase(
+  and(isCurried, not(get("isLastArgument"))),
+  printCurried,
+  pipe(all([printSignature, " =>", pipe(printBodyAfterArrow, group)]), group)
 );
 
 const printFunctionDecl = all([
@@ -840,8 +1024,7 @@ const printFunctionDecl = all([
 
 const joinStatements = (stmts) =>
   stmts.flatMap((stmt, idx) => [
-    printNodeNoTrailing(stmt),
-    trailingOf(stmt),
+    printNode(stmt),
     pipe(
       idx,
       switchCase(
@@ -850,8 +1033,8 @@ const joinStatements = (stmts) =>
           hardline,
           pipe(stmt, switchCase(get("isBeforeEmptyLine"), hardline, "")),
         ],
-        "",
-      ),
+        ""
+      )
     ),
   ]);
 
@@ -861,8 +1044,8 @@ const printBlock = switchCase(
   pipe(
     get("body"),
     joinStatements,
-    enclose({ open: "{", close: "}", space: hardline, comma: "" }),
-  ),
+    enclose({ open: "{", close: "}", space: hardline, comma: "" })
+  )
 );
 
 // The calls
@@ -874,7 +1057,7 @@ const hasFunction = pipe(get("arguments", []), some(isFunction));
 // pipe(() => a, find(() => b)) has one argument on each line.
 const isComposition = and(
   hasSeveral,
-  or(pipe(filter(isFunction), hasSeveral), some(hasFunction)),
+  or(pipe(filter(isFunction), hasSeveral), some(hasFunction))
 );
 
 const isCollectionWithItems = or(
@@ -882,107 +1065,89 @@ const isCollectionWithItems = or(
     isType(["ObjectExpression"]),
     or(
       not(pipe(get("properties"), isEmpty)),
-      pipe(get("danglingComments", []), not(isEmpty)),
-    ),
+      pipe(get("danglingComments", []), not(isEmpty))
+    )
   ),
   and(
     isType(["ArrayExpression"]),
     or(
       not(pipe(get("elements"), isEmpty)),
-      pipe(get("danglingComments", []), not(isEmpty)),
-    ),
-  ),
+      pipe(get("danglingComments", []), not(isEmpty))
+    )
+  )
 );
 
-const isExpandableBody = or(
-  isType(["BlockStatement", "ObjectExpression", "ArrayExpression"]),
-  and(
-    isFunction,
-    pipe(
-      get("body"),
-      lazy(() => isExpandableBody),
-    ),
-  ),
-);
+const isExpandableIn = (isNested) =>
+  or(
+    isCollectionWithItems,
+    isType(["FunctionExpression"]),
+    and(
+      isArrow,
+      pipe(
+        get("body"),
+        or(
+          isType(["BlockStatement", "ObjectExpression", "ArrayExpression"]),
+          and(
+            isArrow,
+            lazy(() => isExpandableIn(true))
+          ),
+          and(
+            not(() => isNested),
+            isType(["CallExpression", "ConditionalExpression"])
+          )
+        )
+      )
+    )
+  );
 
-const isExpandable = or(
-  isCollectionWithItems,
-  and(
-    isFunction,
-    pipe(get("body"), or(isType(["CallExpression"]), isExpandableBody)),
-  ),
-);
+const isExpandable = isExpandableIn(false);
 
 const previousToLast = callProp("at", -2);
 
 // Can the brackets of the last argument be on the lines of the ones of the call ? As in f({ and })
 const isLastExpandable = and(
   pipe(last, isExpandable),
+  pipe(last, hasNoComments),
   not(eq(pipe(last, get("type")), pipe(previousToLast, get("type")))),
   not(
     and(
       pipe(size, eq(2)),
-      pipe(first, isFunction),
-      pipe(last, isType(["ArrayExpression"])),
-    ),
+      pipe(first, isArrow),
+      pipe(last, isType(["ArrayExpression"]))
+    )
   ),
-  not(and(hasSeveral, pipe(last, isListOfNumbers))),
+  not(and(hasSeveral, pipe(last, isListOfNumbers)))
 );
 
-const joinArgumentNodes = ({ args, docs, commaOnLast, emptyLine }) =>
-  args.flatMap((arg, idx) =>
+const joinArguments = (emptyLine) => (args) =>
+  args.flatMap((arg, idx) => [
+    printNode(arg),
     pipe(
-      arg,
-      all({
-        arg: identity,
-        isLast: eq(idx, args.length - 1),
-        body: () => docs[idx],
-        trail: trailingOf,
-      }),
-      switchCase(
-        get("isLast"),
-        switchCase(
-          pipe(get("arg"), hasLineTrailingComment),
-          ({ body, trail }) => [body, commaOnLast, trail],
-          ({ body, trail }) => [body, trail],
-        ),
-        all([
-          get("body"),
-          ",",
-          get("trail"),
-          switchCase(pipe(get("arg"), hasLineTrailingComment), hardline, line),
-          switchCase(get("arg.isBeforeEmptyLine"), emptyLine, ""),
-        ]),
-      ),
+      idx,
+      switchCase(eq(args.length - 1), "", () => [
+        ",",
+        line,
+        pipe(arg, switchCase(get("isBeforeEmptyLine"), emptyLine, "")),
+      ])
     ),
-  );
+  ]);
 
-const printOnePerLine = (args) =>
-  pipe(
-    args,
-    all({
-      args: identity,
-      docs: map(printNodeNoTrailing),
-      commaOnLast: getHardCallComma,
-      emptyLine: hardline,
-    }),
-    joinArgumentNodes,
+const printOnePerLine = pipe(
+  joinArguments(hardline),
+  (contents) =>
     enclose({
       open: "(",
       close: ")",
       space: line,
-      comma: pipe(
-        args,
-        switchCase(hasLastTrailingLineComment, "", getHardCallComma),
-      ),
-    }),
-    brokenGroup,
-  );
+      comma: getHardCallComma(),
+    })(contents),
+  brokenGroup
+);
 
 const printLastArgument = switchCase(
   pipe(get("args"), last, isType(["ArrowFunctionExpression"])),
   pipe(get("args"), last, set("isLastArgument", true), printNode),
-  pipe(get("docs"), last),
+  pipe(get("docs"), last)
 );
 
 const withLastArgument = ({ docs, doc }) =>
@@ -991,12 +1156,8 @@ const withLastArgument = ({ docs, doc }) =>
     callProp("with", -1, doc),
     flatMap((d) => [d, ", "]),
     callProp("slice", 0, -1),
-    parenthesize,
+    parenthesize
   );
-
-const hasExpandedBlockingComment = some(
-  or(pipe(get("leadingComments"), not(isEmpty)), hasLineTrailingComment),
-);
 
 const printExpanded = pipe(
   all({
@@ -1007,10 +1168,7 @@ const printExpanded = pipe(
     lastArgument: printLastArgument,
   }),
   switchCase(
-    or(
-      pipe(get("docs"), callProp("slice", 0, -1), some(isBroken)),
-      pipe(get("args"), hasExpandedBlockingComment),
-    ),
+    pipe(get("docs"), callProp("slice", 0, -1), some(isBroken)),
     pipe(get("args"), printOnePerLine),
     pipe(
       ({ args, docs, lastArgument }) => [
@@ -1018,63 +1176,111 @@ const printExpanded = pipe(
         withLastArgument({ docs, doc: brokenGroup(lastArgument) }),
         printOnePerLine(args),
       ],
-      firstFit,
-    ),
-  ),
+      firstFit
+    )
+  )
 );
 
 const isFirstExpandable = and(
   pipe(size, eq(2)),
-  pipe(first, isFunction),
-  pipe(first, get("body"), isType(["BlockStatement"])),
   pipe(first, hasNoComments),
-  pipe(last, hasNoComments),
-  pipe(last, isSimple),
+  pipe(
+    first,
+    or(
+      isType(["FunctionExpression"]),
+      and(isArrow, pipe(get("body"), isType(["BlockStatement"])))
+    )
+  ),
+  not(
+    pipe(last, or(isFunction, isType(["ConditionalExpression"]), isExpandable))
+  )
 );
 
-const printDefaultArguments = (args) =>
+const printFirstExpanded = (args) =>
   pipe(
     args,
-    all({
-      args: identity,
-      docs: map(printNodeNoTrailing),
-      commaOnLast: getCallTrailingComma,
-      emptyLine: softline,
-    }),
-    joinArgumentNodes,
-    enclose({
-      open: "(",
-      close: ")",
-      comma: pipe(
-        args,
-        switchCase(hasLastTrailingLineComment, "", getCallTrailingComma),
-      ),
-    }),
-    switchCase(() => hasAnyLineTrailingComment(args), brokenGroup, group),
+    map(printNode),
+    switchCase(
+      pipe(last, isBroken),
+      () => printOnePerLine(args),
+      pipe(
+        ([head, second]) => [
+          ["(", head, ", ", second, ")"],
+          ["(", brokenGroup(head), ", ", second, ")"],
+          printOnePerLine(args),
+        ],
+        firstFit
+      )
+    )
   );
 
-const printArguments = pipe(
-  get("arguments"),
+// useEffect(() => { ... }, [a, b])
+const hasDependencies = and(
+  pipe(size, eq(2)),
+  every(hasNoComments),
+  pipe(first, isArrow),
+  pipe(first, get("params"), Boolean),
+  pipe(first, get("params"), isEmpty),
+  pipe(first, get("body"), isType(["BlockStatement"])),
+  pipe(last, isType(["ArrayExpression"]))
+);
+
+const hasEmptyLine = pipe(
+  callProp("slice", 0, -1),
+  some(get("isBeforeEmptyLine"))
+);
+
+// f(a, b)(c) breaks the brackets of (a, b) with the ones of (c).
+const isLongCurriedCall = and(
+  eq(get("role"), "callee"),
+  pipe(get("parent"), isType(["CallExpression"])),
+  pipe(get("parent.arguments"), not(isEmpty)),
+  gt(pipe(get("arguments"), size), pipe(get("parent.arguments"), size))
+);
+
+const printDefaultArguments = pipe(joinArguments(softline), (contents) =>
+  enclose({ open: "(", close: ")", comma: getCallTrailingComma() })(contents)
+);
+
+const printEmptyArguments = pipe(
+  get("danglingComments", []),
   switchCase(
     isEmpty,
     "()",
-    and(
-      hasOne,
-      pipe(first, isTextOnLines),
-      pipe(first, not(hasTrailingComments)),
-    ),
+    every(get("isBlock")),
+    pipe(formatDanglingComments, parenthesize),
+    (comments) => [
+      "(",
+      indent([hardline, formatDanglingComments(comments)]),
+      hardline,
+      ")",
+    ]
+  )
+);
+
+const printFilledArguments = pipe(
+  get("arguments"),
+  switchCase(
+    and(hasOne, pipe(first, and(isTextOnLines, hasNoComments))),
     pipe(first, printNode, parenthesize),
-    isFirstExpandable,
-    pipe(
-      all([pipe(first, printNode), ", ", pipe(last, printNode)]),
-      parenthesize,
-    ),
-    isComposition,
+    hasDependencies,
+    pipe(map(printNode), ([head, second]) => ["(", head, ", ", second, ")"]),
+    or(hasEmptyLine, isComposition),
     printOnePerLine,
+    isFirstExpandable,
+    printFirstExpanded,
     isLastExpandable,
     printExpanded,
-    printDefaultArguments,
-  ),
+    printDefaultArguments
+  )
+);
+
+const printArguments = switchCase(
+  pipe(get("arguments"), isEmpty),
+  printEmptyArguments,
+  isLongCurriedCall,
+  printFilledArguments,
+  pipe(printFilledArguments, group)
 );
 
 const optionalDot = switchCase(get("optional"), "?.", "");
@@ -1093,9 +1299,9 @@ const printLookup = switchCase(
       get("property"),
       printNode,
       enclose({ open: "[", close: "]", comma: "" }),
-      group,
+      group
     ),
-  ]),
+  ])
 );
 
 const isMember = isType(["MemberExpression"]);
@@ -1113,40 +1319,43 @@ const CALLEE_NEEDS_PARENS = [
   "AwaitExpression",
   "YieldExpression",
   "SequenceExpression",
-  "NewExpression",
 ];
 
 // The names before a call have no line break.
-const printCallee = switchCase(
-  isMember,
-  all([
-    pipe(
-      get("object"),
-      lazy(() => printCallee),
-    ),
-    printLookup,
-  ]),
-  pipe(
-    all({
-      node: identity,
-      needsParen: isType(CALLEE_NEEDS_PARENS),
-    }),
-    printChild,
-  ),
+const TEST_CALLS =
+  /^(?:it|test|describe)(?:\.(?:only|skip))?$|^test\.(?:step|describe(?:\.(?:only|parallel|serial)(?:\.only)?)?)$|^(?:skip|xit|xdescribe|xtest|fit|fdescribe|ftest)$/;
+
+const nameOf = switchCase(
+  isType(["Identifier"]),
+  get("name"),
+  and(isMember, not(get("computed"))),
+  ({ object, property }) => `${nameOf(object)}.${property.name}`,
+  ""
 );
 
-const TEST_CALLS = ["test", "it", "describe"];
-
 const isTestCall = and(
-  pipe(get("callee"), isType(["Identifier"])),
-  pipe(get("callee.name"), isIn(TEST_CALLS)),
-  pipe(get("arguments"), size, and(lte(2), gte(3))),
-  pipe(get("arguments"), first, isType(["StringLiteral", "TemplateLiteral"])),
+  isType(["CallExpression"]),
+  pipe(get("callee"), nameOf, callProp("match", TEST_CALLS)),
   pipe(
     get("arguments"),
-    callProp("at", 1),
-    isType(["ArrowFunctionExpression", "FunctionExpression"]),
+    first,
+    and(Boolean, isType(["StringLiteral", "TemplateLiteral"]))
   ),
+  switchCase(
+    pipe(get("arguments"), size, eq(2)),
+    pipe(get("arguments"), last, isFunction),
+    pipe(get("arguments"), size, eq(3)),
+    pipe(
+      get("arguments"),
+      and(
+        pipe(get(1), isFunction),
+        pipe(get([1, "body"]), isType(["BlockStatement"])),
+        pipe(get([1, "params"]), not(hasSeveral)),
+        pipe(last, isType(["NumericLiteral"]))
+      )
+    ),
+    false
+  )
 );
 
 const joinWithCommaSpace = flatMap((d, i) =>
@@ -1155,37 +1364,355 @@ const joinWithCommaSpace = flatMap((d, i) =>
     switchCase(
       lt(0),
       () => [", ", d],
-      () => [d],
+      () => [d]
+    )
+  )
+);
+
+// The chains: a.b().c().d()
+// The parts of a chain are its first value, then the lookups and the calls.
+
+const isCall = isType(["CallExpression"]);
+
+const needsCalleeParens = isType(CALLEE_NEEDS_PARENS);
+
+const partsOf = switchCase(
+  and(isCall, pipe(get("callee"), or(isMember, isCall))),
+  (node) => [...partsOf(node.callee), node],
+  isMember,
+  (node) => [...partsOf(node.object), node],
+  (node) => [node]
+);
+
+const isIndex = and(
+  isMember,
+  get("computed"),
+  pipe(get("property"), isType(["NumericLiteral"]))
+);
+
+// this.a.b in this.a.b.c(), a() in a().b()
+// A chain has a lookup, and ends with a call: something else always follows.
+const countCalls = findIndex(not(or(isCall, isIndex)));
+
+// The last lookup is the one of the first call.
+const countLookups = pipe(findIndex(not(isMember)), (count) =>
+  Math.max(0, count - 1)
+);
+
+const sizeOfFirstGroup = pipe(
+  all({ head: first, rest: callProp("slice", 1) }),
+  assign({ calls: pipe(get("rest"), countCalls) }),
+  assign({
+    lookups: switchCase(
+      pipe(get("head"), isCall),
+      0,
+      pipe(({ rest, calls }) => rest.slice(calls), countLookups)
     ),
-  ),
+  }),
+  ({ calls, lookups }) => 1 + calls + lookups
+);
+
+// A group is some lookups, then some calls: .a.b()(), .c()
+const startsGroup = (part) =>
+  or(
+    not(Boolean),
+    and(
+      some(isCall),
+      () => isMember(part),
+      not(() => isIndex(part))
+    ),
+    pipe(last, get("trailingComments"))
+  );
+
+// eslint-disable-next-line riocuru/no-multiple-params -- the function of reduce
+const addToGroups = (groups, part) =>
+  pipe(
+    groups,
+    switchCase(
+      pipe(last, startsGroup(part)),
+      (list) => [...list, [part]],
+      (list) => [...list.slice(0, -1), [...last(list), part]]
+    )
+  );
+
+const groupsOf = pipe(
+  partsOf,
+  all({ parts: identity, count: sizeOfFirstGroup }),
+  ({ parts, count }) => [
+    parts.slice(0, count),
+    ...parts.slice(count).reduce(addToGroups, []),
+  ]
+);
+
+const isFactory = callProp("match", /^[A-Z]|^[$_]+$/);
+
+const TAB_WIDTH = 2;
+
+const isComputed = get("second.computed");
+
+const isMergedName = and(
+  pipe(get("part"), isType(["Identifier"])),
+  or(
+    pipe(get("part.name"), isFactory),
+    and(
+      eq(get("node.parent.type"), "ExpressionStatement"),
+      pipe(get("part.name"), size, gte(TAB_WIDTH))
+    ),
+    isComputed
+  )
+);
+
+const isMergedLookup = and(
+  pipe(get("part"), isMember),
+  pipe(get("part.property"), isType(["Identifier"])),
+  or(pipe(get("part.property.name"), isFactory), isComputed)
+);
+
+// this.a(), A.b(), $.b() and z.a(): the first call is not on its own line.
+const isMerged = pipe(
+  ({ node, groups: [head, second] }) => ({
+    node,
+    isAlone: hasOne(head),
+    part: last(head),
+    second: second?.[0],
+  }),
+  and(
+    get("second"),
+    not(get("second.leadingComments")),
+    switchCase(
+      get("isAlone"),
+      or(pipe(get("part"), isType(["ThisExpression"])), isMergedName),
+      isMergedLookup
+    )
+  )
+);
+
+const chainOf = pipe(
+  all({ node: identity, groups: groupsOf }),
+  assign({ isMerged }),
+  assign({
+    hasComments: pipe(
+      get("groups"),
+      flatten,
+      or(
+        pipe(callProp("slice", 1, -1), some(get("leadingComments"))),
+        pipe(callProp("slice", 0, -1), some(get("trailingComments")))
+      )
+    ),
+  }),
+  assign({
+    isShort: and(
+      not(get("hasComments")),
+      lte(pipe(get("groups"), size), switchCase(get("isMerged"), 3, 2))
+    ),
+  })
+);
+
+const isLongChain = and(
+  isCall,
+  pipe(get("callee"), isMember),
+  not(pipe(chainOf, get("isShort")))
+);
+
+const isSimpleValue = (depth) => lazy(() => isSimpleArgument(depth + 1));
+
+const isSimpleArgument = (depth) =>
+  switchCase(
+    gte(() => depth, 2),
+    false,
+    isType(["RegExpLiteral"]),
+    pipe(get("raw"), size, gte(7)),
+    or(isAtom, isType(["ThisExpression"])),
+    true,
+    isType(["TemplateLiteral"]),
+    pipe(
+      get("parts"),
+      every(
+        and(
+          pipe(get("text"), not(isMultiline)),
+          pipe(get("expression"), or(not(Boolean), isSimpleValue(depth)))
+        )
+      )
+    ),
+    isType(["ObjectExpression"]),
+    pipe(
+      get("properties"),
+      every(
+        and(
+          not(get("computed")),
+          or(
+            get("shorthand"),
+            pipe(get("value"), and(Boolean, isSimpleValue(depth)))
+          )
+        )
+      )
+    ),
+    isType(["ArrayExpression"]),
+    pipe(get("elements"), every(or(not(Boolean), isSimpleValue(depth)))),
+    isType(["CallExpression", "NewExpression"]),
+    and(
+      ({ callee }) => isSimpleArgument(depth)(callee),
+      pipe(get("arguments"), every(isSimpleValue(depth)))
+    ),
+    isType(["ImportExpression"]),
+    pipe(get("source"), isSimpleValue(depth)),
+    isMember,
+    and(
+      ({ object }) => isSimpleArgument(depth)(object),
+      ({ property }) => isSimpleArgument(depth)(property)
+    ),
+    or(
+      and(
+        isType(["UnaryExpression"]),
+        pipe(get("operator"), isIn(["!", "-", "+", "~"]))
+      ),
+      isType(["UpdateExpression"])
+    ),
+    ({ argument }) => isSimpleArgument(depth)(argument),
+    false
+  );
+
+const hasManyCalls = pipe(
+  filter(isCall),
+  and(
+    pipe(size, lt(2)),
+    some(pipe(get("arguments"), not(every(isSimpleArgument(0)))))
+  )
+);
+
+const printPartOfChain = switchCase(
+  isCall,
+  all([optionalDot, printArguments]),
+  printLookup
+);
+
+const printFirstPart = pipe(
+  all({ node: identity, needsParen: needsCalleeParens }),
+  printChild
+);
+
+// The comments of the whole chain are printed with it.
+const printLink = (chain) =>
+  switchCase(
+    eq(() => chain.groups[0][0]),
+    printFirstPart,
+    eq(() => chain.node),
+    printPartOfChain,
+    pipe(all({ node: identity, doc: printPartOfChain }), withComments)
+  );
+
+const printGroups = (chain) =>
+  pipe(chain, get("groups"), map(map(printLink(chain))));
+
+const joinWithHardline = flatMap((doc) => [hardline, doc]);
+
+const printExpandedChain = pipe(
+  assign({ count: switchCase(get("isMerged"), 2, 1) }),
+  ({ count, docs }) => [
+    docs.slice(0, count),
+    pipe(docs, callProp("slice", count), joinWithHardline, group, indent),
+  ]
+);
+
+const isBrokenAtTheEnd = and(
+  pipe(get("docs"), last, isBroken),
+  pipe(get("groups"), last, last, isCall),
+  pipe(
+    get("groups"),
+    flatten,
+    filter(isCall),
+    callProp("slice", 0, -1),
+    some(hasFunction)
+  )
+);
+
+const breaksChain = or(
+  get("hasComments"),
+  pipe(get("groups"), flatten, hasManyCalls),
+  pipe(get("docs"), callProp("slice", 0, -1), some(isBroken)),
+  isBrokenAtTheEnd
+);
+
+const printChain = pipe(
+  chainOf,
+  assign({ docs: printGroups }),
+  switchCase(
+    and(get("isShort"), pipe(get("node"), isLongCurriedCall)),
+    get("docs"),
+    get("isShort"),
+    pipe(get("docs"), group),
+    breaksChain,
+    pipe(printExpandedChain, brokenGroup),
+    pipe(all([get("docs"), printExpandedChain]), firstFit)
+  )
 );
 
 const printCall = switchCase(
-  isTestCall,
+  or(
+    isTestCall,
+    and(
+      isRequire,
+      pipe(get("arguments"), hasOne),
+      pipe(get("arguments"), first, isType(["StringLiteral"]))
+    ),
+    and(
+      pipe(get("arguments"), hasOne),
+      pipe(get("arguments"), first, isTextOnLines)
+    )
+  ),
   all([
-    pipe(get("callee"), printNode),
+    pipe(get("callee"), printFirstPart),
     optionalDot,
     pipe(get("arguments"), map(printNode), joinWithCommaSpace, parenthesize),
   ]),
-  pipe(get("callee"), isType(["Identifier"])),
-  all([pipe(get("callee"), printNode), optionalDot, printArguments]),
+  pipe(get("callee"), isMember),
+  printChain,
+  pipe(get("callee"), isCall),
   pipe(
-    all([pipe(get("callee"), printCallee), optionalDot, printArguments]),
-    group,
+    all([pipe(get("callee"), printNode), optionalDot, printArguments]),
+    group
   ),
+  all([pipe(get("callee"), printFirstPart), optionalDot, printArguments])
+);
+
+const objectNeedsMemberParens = or(
+  needsCalleeParens,
+  isType(["NumericLiteral"])
+);
+
+const firstNotMember = switchCase(
+  isMember,
+  pipe(
+    get("parent"),
+    lazy(() => firstNotMember)
+  ),
+  identity
 );
 
 const isLookupInline = or(
   get("computed"),
-  and(
-    not(get("isInMember")),
-    pipe(get("object"), isType(["Identifier", "ThisExpression"])),
+  pipe(
+    firstNotMember,
+    or(
+      isType(["NewExpression"]),
+      and(
+        isType(["AssignmentExpression"]),
+        not(pipe(get("left"), isType(["Identifier"])))
+      )
+    )
   ),
-);
-
-const objectNeedsMemberParens = or(
-  and(isType(CALLEE_NEEDS_PARENS), not(isType(["NewExpression"]))),
-  isType(["NumericLiteral"]),
+  and(
+    pipe(get("object"), isType(["Identifier"])),
+    pipe(get("property"), isType(["Identifier"])),
+    not(pipe(get("parent"), isMember))
+  ),
+  and(
+    pipe(get("parent"), isType(["AssignmentExpression", "VariableDeclarator"])),
+    pipe(
+      get("object"),
+      or(and(isCall, pipe(get("arguments"), not(isEmpty))), isLongChain)
+    )
+  )
 );
 
 const printMember = all([
@@ -1194,57 +1721,162 @@ const printMember = all([
     switchCase(
       objectNeedsMemberParens,
       pipe(printNode, parenthesize),
-      pipe(set("isInMember", true), printNode),
-    ),
+      printNode
+    )
   ),
   switchCase(
     isLookupInline,
     printLookup,
-    pipe(printLookup, (lookup) => [softline, lookup], indent, group),
+    pipe(printLookup, (lookup) => [softline, lookup], indent, group)
   ),
 ]);
 
 // Binary, Logical, Conditional, Unary, Assignment, New
 
-const printBinary = pipe(
-  all([
+const printOperand = (role) =>
+  pipe(
+    all({
+      node: get(role),
+      needsParen: pipe(
+        all({
+          child: get(role),
+          childOperator: get([role, "operator"]),
+          operator: get("operator"),
+          isRight: eq(() => role, "right"),
+        }),
+        needsBinaryParens
+      ),
+    }),
+    printChild
+  );
+
+const isFlattened = and(
+  pipe(get("left"), isBinaryOrLogical),
+  pipe(
+    all({ operator: get("operator"), childOperator: get("left.operator") }),
+    canFlatten
+  )
+);
+
+const printRightOperand = switchCase(
+  inlinesRight,
+  all([get("operator"), " ", printOperand("right")]),
+  all([get("operator"), line, printOperand("right")])
+);
+
+const isTestRole = and(
+  pipe(get("role"), isIn(["test", "discriminant"])),
+  pipe(
+    get("parent"),
+    isType([
+      "IfStatement",
+      "WhileStatement",
+      "DoWhileStatement",
+      "SwitchStatement",
+    ])
+  )
+);
+
+// a + b in f(a + b < c), but not a && b in a && b && c
+const isAlone = and(
+  not(
+    or(
+      eq(get("type"), get("parent.type")),
+      eq(get("type"), get("left.type")),
+      eq(get("type"), get("right.type"))
+    )
+  ),
+  not(and(isTestRole, isType(["LogicalExpression"])))
+);
+
+const addComments = ({ node, parts: [head, ...rest] }) => [
+  [leadingOf(node) ?? "", head],
+  ...rest,
+  trailingCommentsOf(node) ?? "",
+];
+
+// [the first operand, " ", the operator and the next operand, ...]
+const operandsOf = (node) => [
+  ...pipe(
+    node,
+    switchCase(
+      isFlattened,
+      pipe(
+        get("left"),
+        all({ node: identity, parts: lazy(() => operandsOf) }),
+        addComments
+      ),
+      pipe(printOperand("left"), group, (doc) => [doc])
+    )
+  ),
+  " ",
+  pipe(
+    node,
+    switchCase(
+      pipe(get("left"), hasLineTrailingComment),
+      pipe(printRightOperand, brokenGroup),
+      isAlone,
+      pipe(printRightOperand, group),
+      printRightOperand
+    )
+  ),
+];
+
+const isInBrackets = or(
+  pipe(get("parent"), isType(["UnaryExpression"])),
+  eq(get("role"), "callee"),
+  and(
+    eq(get("role"), "object"),
+    pipe(get("parent"), isType(["MemberExpression"]))
+  )
+);
+
+const isConditionalOutOfCall = and(
+  pipe(get("parent"), isType(["ConditionalExpression"])),
+  not(
     pipe(
-      all({
-        node: get("left"),
-        needsParen: pipe(
-          all({
-            child: get("left"),
-            parentOp: get("operator"),
-            isRight: false,
-          }),
-          needsBinaryParens,
-        ),
-      }),
-      printChild,
-    ),
-    " ",
-    get("operator"),
+      get("parent.parent"),
+      isType(["ReturnStatement", "ThrowStatement", "CallExpression"])
+    )
+  )
+);
+
+const hasOwnIndent = or(
+  pipe(get("parent"), isType(["ReturnStatement", "ThrowStatement"])),
+  and(
+    eq(get("role"), "body"),
+    pipe(get("parent"), isType(["ArrowFunctionExpression"]))
+  ),
+  pipe(get("parent"), isType(["ForStatement", "TemplatePart"])),
+  isConditionalOutOfCall,
+  and(inlinesRight, not(isFlattened)),
+  and(
+    not(inlinesRight),
     pipe(
-      all({
-        node: get("right"),
-        needsParen: pipe(
-          all({
-            child: get("right"),
-            parentOp: get("operator"),
-            isRight: true,
-          }),
-          needsBinaryParens,
-        ),
-      }),
-      printChild,
-      (rightDoc) => [line, rightDoc],
-      indent,
-    ),
-  ]),
-  group,
+      get("parent"),
+      isType([
+        "AssignmentExpression",
+        "VariableDeclarator",
+        "PropertyDefinition",
+        "ObjectProperty",
+      ])
+    )
+  )
+);
+
+const printBinary = switchCase(
+  isTestRole,
+  operandsOf,
+  isInBrackets,
+  pipe(operandsOf, (parts) => [indent([softline, parts]), softline], group),
+  hasOwnIndent,
+  pipe(operandsOf, group),
+  pipe(operandsOf, ([head, ...rest]) => [head, indent(rest)], group)
 );
 
 const CONDITIONAL_TEST_PARENS = [
+  "AwaitExpression",
+  "YieldExpression",
   "ConditionalExpression",
   "AssignmentExpression",
   "ArrowFunctionExpression",
@@ -1256,7 +1888,7 @@ const printConditionalTest = pipe(
     node: identity,
     needsParen: isType(CONDITIONAL_TEST_PARENS),
   }),
-  printChild,
+  printChild
 );
 
 const printConditionalBranch = pipe(
@@ -1264,12 +1896,12 @@ const printConditionalBranch = pipe(
     node: identity,
     needsParen: isType(["SequenceExpression"]),
   }),
-  printChild,
+  printChild
 );
 
 const printConditionalBranches = pipe(
   all({
-    consequent: pipe(get("consequent"), printConditionalBranch),
+    consequent: pipe(get("consequent"), printConditionalBranch, indent),
     alternate: get("alternate"),
   }),
   switchCase(
@@ -1289,9 +1921,9 @@ const printConditionalBranches = pipe(
       consequent,
       line,
       ": ",
-      printConditionalBranch(alternate),
-    ],
-  ),
+      indent(printConditionalBranch(alternate)),
+    ]
+  )
 );
 
 const printConditional = pipe(
@@ -1299,10 +1931,11 @@ const printConditional = pipe(
     pipe(get("test"), printConditionalTest),
     pipe(printConditionalBranches, indent),
   ]),
-  group,
+  group
 );
 
 const UNARY_ARG_PARENS = [
+  "AwaitExpression",
   "BinaryExpression",
   "LogicalExpression",
   "ConditionalExpression",
@@ -1319,14 +1952,15 @@ const unaryArgNeedsParens = or(
   and(
     not(isWordOperator),
     pipe(get("argument"), isType(["UnaryExpression"])),
-    eq(get("argument.operator"), get("operator")),
+    pipe(get("operator"), isIn(["+", "-"])),
+    eq(get("argument.operator"), get("operator"))
   ),
   and(
     not(isWordOperator),
     pipe(get("argument"), isType(["UpdateExpression"])),
     get("argument.prefix"),
-    eq(pipe(get("argument.operator"), first), get("operator")),
-  ),
+    eq(pipe(get("argument.operator"), first), get("operator"))
+  )
 );
 
 const printUnary = all([
@@ -1337,7 +1971,7 @@ const printUnary = all([
       node: get("argument"),
       needsParen: unaryArgNeedsParens,
     }),
-    printChild,
+    printChild
   ),
 ]);
 
@@ -1346,9 +1980,12 @@ const printAwait = all([
   pipe(
     all({
       node: get("argument"),
-      needsParen: pipe(get("argument"), isType(UNARY_ARG_PARENS)),
+      needsParen: pipe(
+        get("argument"),
+        and(isType(UNARY_ARG_PARENS), not(isType(["AwaitExpression"])))
+      ),
     }),
-    printChild,
+    printChild
   ),
 ]);
 
@@ -1358,7 +1995,7 @@ const printYield = switchCase(
   all([
     switchCase(get("delegate"), "yield* ", "yield "),
     pipe(get("argument"), printNode),
-  ]),
+  ])
 );
 
 const printAssignExpr = pipe(
@@ -1367,7 +2004,7 @@ const printAssignExpr = pipe(
     right: get("right"),
     isShort: false,
   }),
-  printAssignment,
+  printAssignment
 );
 
 const containsCall = switchCase(
@@ -1378,9 +2015,9 @@ const containsCall = switchCase(
   isType(["MemberExpression"]),
   pipe(
     get("object"),
-    lazy(() => containsCall),
+    lazy(() => containsCall)
   ),
-  false,
+  false
 );
 
 const printNew = all([
@@ -1390,81 +2027,70 @@ const printNew = all([
       node: get("callee"),
       needsParen: pipe(
         get("callee"),
-        or(isType(CALLEE_NEEDS_PARENS), containsCall),
+        or(isType(CALLEE_NEEDS_PARENS), containsCall)
       ),
     }),
-    printChild,
+    printChild
   ),
   printArguments,
 ]);
 
 // Declarations, Imports, Exports, Statements
 
-const printDeclarator = switchCase(
-  get("init"),
+const printComments = (commentsOf) => (node) => commentsOf(node) ?? "";
+
+// The prefix is const, let or var, for the first name.
+const printDeclarator = (prefix) =>
   pipe(
     all({
-      left: all([pipe(get("id"), printNode), " ="]),
-      right: get("init"),
-      isShort: false,
+      node: identity,
+      name: all([
+        () => prefix,
+        printComments(leadingOf),
+        pipe(get("id"), printNode),
+      ]),
     }),
-    printAssignment,
-  ),
-  pipe(get("id"), printNode),
+    all([
+      switchCase(
+        get("node.init"),
+        pipe(
+          all({
+            left: ({ name }) => [name, " ="],
+            right: get("node.init"),
+            isShort: false,
+          }),
+          printAssignment
+        ),
+        get("name")
+      ),
+      pipe(get("node"), printComments(trailingCommentsOf)),
+    ])
+  );
+
+const printOtherDeclarators = pipe(
+  all({
+    separator: switchCase(some(get("init")), hardline, line),
+    others: callProp("slice", 1),
+  }),
+  ({ separator, others }) =>
+    others.map((node) => [",", separator, printDeclarator("")(node)]),
+  indent
 );
 
 const printVariableDeclaration = (semi) =>
-  switchCase(
-    pipe(get("declarations"), hasOne),
-    switchCase(
-      pipe(get("declarations"), first, not(get("init"))),
-      all([
-        get("kind"),
-        " ",
-        pipe(get("declarations"), first, get("id"), printNode),
-        semi,
-      ]),
-      all([
-        pipe(
-          all({
-            left: all([
-              get("kind"),
-              " ",
-              pipe(get("declarations"), first, get("id"), printNode),
-              " =",
-            ]),
-            right: pipe(get("declarations"), first, get("init")),
-            isShort: false,
-          }),
-          printAssignment,
-        ),
-        semi,
-      ]),
-    ),
-    all([
-      pipe(
-        all([
-          get("kind"),
-          " ",
-          pipe(get("declarations"), first, printDeclarator),
-          pipe(
-            all({
-              sep: switchCase(
-                pipe(get("declarations"), some(get("init"))),
-                hardline,
-                line,
-              ),
-              rest: pipe(get("declarations"), callProp("slice", 1)),
-            }),
-            ({ sep, rest }) => rest.map((d) => [",", sep, printDeclarator(d)]),
-            indent,
-          ),
-        ]),
-        group,
-      ),
+  pipe(
+    ({ kind, declarations }) => [
+      pipe(declarations, first, printDeclarator(`${kind} `)),
+      printOtherDeclarators(declarations),
       semi,
-    ]),
+    ],
+    group
   );
+
+const printLoopVariable = pipe(
+  all({ node: identity, doc: printVariableDeclaration("") }),
+  withComments
+);
 
 const joinWithCommaLine = (items) =>
   items.flatMap((it, i) =>
@@ -1473,18 +2099,28 @@ const joinWithCommaLine = (items) =>
       switchCase(
         gt(items.length - 1),
         () => [it, ",", line],
-        () => [it],
-      ),
-    ),
+        () => [it]
+      )
+    )
   );
 
 const formatSpecifier = ({ getFirst, getSecond }) =>
   pipe(
     all({
-      a: pipe(getFirst, get("name")),
-      b: pipe(getSecond, get("name")),
+      node: identity,
+      doc: pipe(
+        all({
+          a: pipe(getFirst, get("name")),
+          b: pipe(getSecond, get("name")),
+        }),
+        switchCase(
+          eq(get("a"), get("b")),
+          get("a"),
+          ({ a, b }) => `${a} as ${b}`
+        )
+      ),
     }),
-    switchCase(eq(get("a"), get("b")), get("a"), ({ a, b }) => `${a} as ${b}`),
+    withComments
   );
 
 const printNamedSpecifiers = ({ getFirst, getSecond }) =>
@@ -1494,15 +2130,15 @@ const printNamedSpecifiers = ({ getFirst, getSecond }) =>
     pipe(
       map(formatSpecifier({ getFirst, getSecond })),
       switchCase(
-        hasOne,
-        (items) => `{ ${first(items)} }`,
+        and(hasOne, not(isBroken)),
+        (items) => ["{ ", items, " }"],
         pipe(
           joinWithCommaLine,
           enclose({ open: "{", close: "}", space: line }),
-          group,
-        ),
-      ),
-    ),
+          group
+        )
+      )
+    )
   );
 
 const printImportParts = pipe(
@@ -1510,11 +2146,11 @@ const printImportParts = pipe(
   all([
     pipe(
       find(isType(["ImportDefaultSpecifier"])),
-      when(Boolean, get("local.name")),
+      when(Boolean, get("local.name"))
     ),
     pipe(
       find(isType(["ImportNamespaceSpecifier"])),
-      when(Boolean, ({ local }) => `* as ${local.name}`),
+      when(Boolean, ({ local }) => `* as ${local.name}`)
     ),
     pipe(
       filter(isType(["ImportSpecifier"])),
@@ -1524,18 +2160,18 @@ const printImportParts = pipe(
           getFirst: get("imported"),
           getSecond: get("local"),
         }),
-        null,
-      ),
+        null
+      )
     ),
   ]),
   filter(Boolean),
-  joinWithCommaSpace,
+  joinWithCommaSpace
 );
 
 const printImportAttrs = switchCase(
   get("attributes"),
   all([" with ", pipe(get("attributes"), printNode)]),
-  "",
+  ""
 );
 
 const printImport = switchCase(
@@ -1548,7 +2184,7 @@ const printImport = switchCase(
     pipe(get("source.raw"), printString),
     printImportAttrs,
     ";",
-  ]),
+  ])
 );
 
 const printExportNamed = switchCase(
@@ -1561,15 +2197,15 @@ const printExportNamed = switchCase(
       printNamedSpecifiers({
         getFirst: get("local"),
         getSecond: get("exported"),
-      }),
+      })
     ),
     switchCase(
       get("source"),
       all([" from ", pipe(get("source.raw"), printString)]),
-      "",
+      ""
     ),
     ";",
-  ]),
+  ])
 );
 
 const printExportDefault = all([
@@ -1578,10 +2214,10 @@ const printExportDefault = all([
   switchCase(
     pipe(
       get("declaration"),
-      isType(["FunctionDeclaration", "ClassDeclaration"]),
+      isType(["FunctionDeclaration", "ClassDeclaration"])
     ),
     "",
-    ";",
+    ";"
   ),
 ]);
 
@@ -1596,17 +2232,48 @@ const printExportAll = all([
 const printStatementBody = switchCase(
   isType(["BlockStatement"]),
   all([" ", printNode]),
-  pipe(printNode, (doc) => [line, doc], indent),
+  pipe(printNode, (doc) => [line, doc], indent)
+);
+
+const printTest = (role) =>
+  pipe(
+    get(role),
+    printNode,
+    (doc) => [indent([softline, doc]), softline],
+    group
+  );
+
+// return (
+//   a && b
+// );
+const printReturned = pipe(
+  get("argument"),
+  switchCase(
+    hasLeadingLine,
+    pipe(printNode, (doc) => ["(", indent([hardline, doc]), hardline, ")"]),
+    or(isBinaryOrLogical, isType(["SequenceExpression"])),
+    pipe(
+      printNode,
+      (doc) => [
+        whenBroken("("),
+        indent([softline, doc]),
+        softline,
+        whenBroken(")"),
+      ],
+      group
+    ),
+    printNode
+  )
 );
 
 const printIfHead = pipe(
   all([
     "if (",
-    pipe(get("test"), printNode, group),
+    printTest("test"),
     ")",
     pipe(get("consequent"), printStatementBody),
   ]),
-  group,
+  group
 );
 
 const printElseBranch = pipe(
@@ -1617,11 +2284,11 @@ const printElseBranch = pipe(
       switchCase(
         isType(["IfStatement", "BlockStatement"]),
         all([" ", printNode]),
-        pipe(printNode, (doc) => [line, doc], indent),
-      ),
+        pipe(printNode, (doc) => [line, doc], indent)
+      )
     ),
   ]),
-  group,
+  group
 );
 
 const printIf = switchCase(
@@ -1630,20 +2297,20 @@ const printIf = switchCase(
   all([
     printIfHead,
     switchCase(
-      pipe(get("consequent"), isType(["BlockStatement"])),
+      pipe(get("consequent"), and(isType(["BlockStatement"]), hasNoComments)),
       " ",
-      hardline,
+      hardline
     ),
     printElseBranch,
-  ]),
+  ])
 );
 
 const printForInit = switchCase(
   not(Boolean),
   "",
   isType(["VariableDeclaration"]),
-  printVariableDeclaration(""),
-  printNode,
+  printLoopVariable,
+  printNode
 );
 
 const printFor = pipe(
@@ -1658,15 +2325,15 @@ const printFor = pipe(
         switchCase(
           get("update"),
           all([line, pipe(get("update"), printNode)]),
-          "",
+          ""
         ),
       ]),
-      group,
+      group
     ),
     ")",
     pipe(get("body"), printStatementBody),
   ]),
-  group,
+  group
 );
 
 const printForOfIn = (kw) =>
@@ -1679,16 +2346,16 @@ const printForOfIn = (kw) =>
         get("left"),
         switchCase(
           isType(["VariableDeclaration"]),
-          printVariableDeclaration(""),
-          printNode,
-        ),
+          printLoopVariable,
+          printNode
+        )
       ),
       ` ${kw} `,
       pipe(get("right"), printNode),
       ")",
       pipe(get("body"), printStatementBody),
     ]),
-    group,
+    group
   );
 
 const printTry = all([
@@ -1703,18 +2370,18 @@ const printTry = all([
         switchCase(
           get("param"),
           all([" (", pipe(get("param"), printNode), ")"]),
-          "",
+          ""
         ),
         " ",
         pipe(get("body"), printNode),
-      ]),
+      ])
     ),
-    "",
+    ""
   ),
   switchCase(
     get("finalizer"),
     all([" finally ", pipe(get("finalizer"), printNode)]),
-    "",
+    ""
   ),
 ]);
 
@@ -1724,17 +2391,17 @@ const printClass = all([
   switchCase(
     get("superClass"),
     all([" extends ", pipe(get("superClass"), printNode)]),
-    "",
+    ""
   ),
   " ",
   switchCase(
     pipe(get("body"), isEmpty),
-    "{}",
+    printDangling({ open: "{", close: "}" }),
     pipe(
       get("body"),
       joinStatements,
-      enclose({ open: "{", close: "}", space: hardline, comma: "" }),
-    ),
+      enclose({ open: "{", close: "}", space: hardline, comma: "" })
+    )
   ),
 ]);
 
@@ -1742,18 +2409,23 @@ const printSwitchCase = all([
   switchCase(
     get("test"),
     all(["case ", pipe(get("test"), printNode), ":"]),
-    "default:",
+    "default:"
   ),
   switchCase(
+    and(
+      pipe(get("consequent"), hasOne),
+      pipe(get("consequent"), first, isType(["BlockStatement"]))
+    ),
+    all([" ", pipe(get("consequent"), first, printNode)]),
     pipe(get("consequent"), not(isEmpty)),
     pipe(get("consequent"), joinStatements, (body) => [hardline, body], indent),
-    "",
+    ""
   ),
 ]);
 
 const printSwitch = all([
   "switch (",
-  pipe(get("discriminant"), printNode, group),
+  printTest("discriminant"),
   ") ",
   switchCase(
     pipe(get("cases"), isEmpty),
@@ -1761,8 +2433,8 @@ const printSwitch = all([
     pipe(
       get("cases"),
       joinStatements,
-      enclose({ open: "{", close: "}", space: hardline, comma: "" }),
-    ),
+      enclose({ open: "{", close: "}", space: hardline, comma: "" })
+    )
   ),
 ]);
 
@@ -1771,12 +2443,12 @@ const printExpressionStatement = all([
     get("expression"),
     all({
       node: identity,
-      needsParen: or(
-        isType(["ObjectExpression", "FunctionExpression", "ClassExpression"]),
-        startsWithObject,
+      needsParen: and(
+        isType(["AssignmentExpression"]),
+        pipe(get("left"), isType(["ObjectExpression", "ObjectPattern"]))
       ),
     }),
-    printChild,
+    printChild
   ),
   ";",
 ]);
@@ -1790,16 +2462,32 @@ const printProgram = all([
         get("text"),
         hardline,
         switchCase(get("isBeforeEmptyLine"), hardline, ""),
-      ]),
+      ])
     ),
-    "",
+    ""
   ),
   switchCase(
     pipe(get("body"), not(isEmpty)),
     all([pipe(get("body"), joinStatements), hardline]),
     pipe(get("danglingComments"), not(isEmpty)),
-    all([pipe(get("danglingComments"), formatDanglingComments), hardline]),
-    "",
+    all([
+      pipe(
+        get("danglingComments"),
+        map((comment, idx) => [
+          pipe(
+            idx,
+            switchCase(
+              and(lt(0), () => comment.isAfterEmptyLine),
+              hardline,
+              ""
+            )
+          ),
+          toLines(comment.text),
+          hardline,
+        ])
+      ),
+    ]),
+    ""
   ),
 ]);
 
@@ -1826,19 +2514,19 @@ const PRINT = {
   EmptyStatement: () => ";",
   ReturnStatement: switchCase(
     get("argument"),
-    all(["return ", pipe(get("argument"), printNode), ";"]),
-    "return;",
+    all(["return ", printReturned, ";"]),
+    "return;"
   ),
-  ThrowStatement: all(["throw ", pipe(get("argument"), printNode), ";"]),
+  ThrowStatement: all(["throw ", printReturned, ";"]),
   BreakStatement: switchCase(
     get("label"),
     all(["break ", get("label.name"), ";"]),
-    "break;",
+    "break;"
   ),
   ContinueStatement: switchCase(
     get("label"),
     all(["continue ", get("label.name"), ";"]),
-    "continue;",
+    "continue;"
   ),
   IfStatement: printIf,
   SwitchStatement: printSwitch,
@@ -1849,17 +2537,17 @@ const PRINT = {
   WhileStatement: pipe(
     all([
       "while (",
-      pipe(get("test"), printNode, group),
+      printTest("test"),
       ")",
       pipe(get("body"), printStatementBody),
     ]),
-    group,
+    group
   ),
   DoWhileStatement: all([
     "do",
     pipe(get("body"), printStatementBody),
     " while (",
-    pipe(get("test"), printNode, group),
+    printTest("test"),
     ");",
   ]),
   TryStatement: printTry,
@@ -1874,7 +2562,7 @@ const PRINT = {
   UpdateExpression: switchCase(
     get("prefix"),
     all([get("operator"), pipe(get("argument"), printNode)]),
-    all([pipe(get("argument"), printNode), get("operator")]),
+    all([pipe(get("argument"), printNode), get("operator")])
   ),
   AwaitExpression: printAwait,
   YieldExpression: printYield,
@@ -1886,7 +2574,7 @@ const PRINT = {
     get("expressions"),
     map(printNode),
     joinWithCommaLine,
-    group,
+    group
   ),
   NewExpression: printNew,
   MetaProperty: all([get("meta.name"), ".", get("property.name")]),
@@ -1902,7 +2590,7 @@ const PRINT = {
         node: get("argument"),
         needsParen: pipe(get("argument"), isType(UNARY_ARG_PARENS)),
       }),
-      printChild,
+      printChild
     ),
   ]),
   RestElement: all(["...", pipe(get("argument"), printNode)]),
@@ -1922,16 +2610,20 @@ const PRINT = {
         comma: pipe(
           node,
           get("elements"),
-          switchCase(hasRestLast, "", trailingComma),
+          switchCase(hasRestLast, "", trailingComma)
         ),
       }),
-      group,
-    ),
+      group
+    )
   ),
   TemplateLiteral: printTemplate,
   ArrayExpression: printArray,
   ObjectExpression: printObject,
-  ObjectPattern: pipe(objectParts, group),
+  ObjectPattern: switchCase(
+    hasNestedPattern,
+    pipe(objectParts, brokenGroup),
+    pipe(objectParts, group)
+  ),
   ObjectProperty: printProperty,
   ObjectMethod: printObjectMethod,
   ArrowFunctionExpression: printFunction,

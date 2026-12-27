@@ -28,6 +28,7 @@ import {
   hasNewlineNext,
   isAt,
   isAtEnd,
+  isAtLineStart,
   restore,
   save,
   skipSpaces,
@@ -133,7 +134,8 @@ const NOT_MODIFIER_NEXT = ["(", ":", ",", "}", "="];
 
 const startsWithAt =
   (str) =>
-  ({ text, position }) => text.startsWith(str, position);
+  ({ text, position }) =>
+    text.startsWith(str, position);
 
 const advance = (n) =>
   tap((cursor) => {
@@ -142,7 +144,7 @@ const advance = (n) =>
 
 const peekChar = pipe(
   tap(skipSpaces),
-  ({ text, position }) => text[position] ?? "",
+  ({ text, position }) => text[position] ?? ""
 );
 
 const peekWord = pipe(tap(skipSpaces), ({ text, position }) =>
@@ -152,8 +154,8 @@ const peekWord = pipe(tap(skipSpaces), ({ text, position }) =>
       re.lastIndex = position;
     }),
     callProp("exec", text),
-    switchCase(Boolean, first, ""),
-  ),
+    switchCase(Boolean, first, "")
+  )
 );
 
 const takeKeyword = (word) => (cursor) =>
@@ -168,10 +170,10 @@ const takeKeyword = (word) => (cursor) =>
         pipe(
           () => cursor,
           restore(mark),
-          () => null,
-        ),
-      ),
-    ),
+          () => null
+        )
+      )
+    )
   );
 
 const takeToken = (regex) => (cursor) =>
@@ -185,13 +187,16 @@ const takeToken = (regex) => (cursor) =>
         pipe(
           () => cursor,
           restore(mark),
-          () => null,
-        ),
-      ),
-    ),
+          () => null
+        )
+      )
+    )
   );
 
-const isEmptyLineAfter = isAt(/[^\S\n]*\n[^\S\n]*\n/y);
+// The comments at the end of the line do not count.
+const isEmptyLineAfter = isAt(
+  /(?:[^\S\n]*\/\*[^\n]*?\*\/)*(?:[^\S\n]*\/\/[^\n]*)?[^\S\n]*\n[^\S\n]*\n/y
+);
 
 const markEmptyLine = (cursor) =>
   tap((node) => {
@@ -206,7 +211,7 @@ const located = (fn) =>
       node: fn,
       end: get("position"),
     }),
-    ({ start, node, end }) => ({ ...node, start, end: node.end ?? end }),
+    ({ start, node, end }) => ({ ...node, start, end: node.end ?? end })
   );
 
 const expectPunct = (ch) =>
@@ -215,8 +220,8 @@ const expectPunct = (ch) =>
     switchCase(
       startsWithAt(ch),
       pipe(advance(ch.length), () => ch),
-      fail(`expected ${ch}`),
-    ),
+      fail(`expected ${ch}`)
+    )
   );
 
 const takePunct = (ch) => (cursor) =>
@@ -227,9 +232,9 @@ const takePunct = (ch) => (cursor) =>
       switchCase(
         startsWithAt(ch),
         pipe(advance(ch.length), () => ch),
-        pipe(restore(mark), () => null),
-      ),
-    ),
+        pipe(restore(mark), () => null)
+      )
+    )
   );
 
 const isSpreadStart = and(pipe(peekChar, eq(".")), startsWithAt("..."));
@@ -242,10 +247,12 @@ function* commaListSteps({
   trackEmptyLine,
   state,
 }) {
-  while (pipe(
-    cursor,
-    and(() => pipe(state, get("done"), not(Boolean)), not(takePunct(close))),
-  )) {
+  while (
+    pipe(
+      cursor,
+      and(() => pipe(state, get("done"), not(Boolean)), not(takePunct(close)))
+    )
+  ) {
     yield pipe(
       cursor,
       switchCase(
@@ -257,7 +264,7 @@ function* commaListSteps({
             takePunct(","),
             tap.if(
               () => trackEmptyLine,
-              pipe(() => item, markEmptyLine(cursor)),
+              pipe(() => item, markEmptyLine(cursor))
             ),
             tap.if(
               not(Boolean),
@@ -266,13 +273,13 @@ function* commaListSteps({
                 expectPunct(close),
                 tap(() => {
                   state.done = true;
-                }),
-              ),
+                })
+              )
             ),
-            () => item,
-          ),
-        ),
-      ),
+            () => item
+          )
+        )
+      )
     );
   }
 }
@@ -290,7 +297,7 @@ const readCommaList =
         state: { done: false },
       },
       commaListSteps,
-      Array.from,
+      Array.from
     );
 
 function* doWhileComma({ cursor, readItem }) {
@@ -313,13 +320,13 @@ const readIdentifier = located((cursor) =>
     take(IDENT_RE),
     when(
       eq(null),
-      pipe(() => cursor, fail("expected a name or a value")),
+      pipe(() => cursor, fail("expected a name or a value"))
     ),
     tap.if(isIn(RESERVED), (name) =>
-      fail(`unexpected keyword ${name}`)(cursor),
+      fail(`unexpected keyword ${name}`)(cursor)
     ),
-    (name) => ({ type: "Identifier", name }),
-  ),
+    (name) => ({ type: "Identifier", name })
+  )
 );
 
 const readString = located((cursor) => ({
@@ -332,13 +339,13 @@ const readNumber = located(
     tap.if(
       ({ text, position }) =>
         /^0[0-7]/.test(text.slice(position, position + 2)),
-      fail("expected a decimal number"),
+      fail("expected a decimal number")
     ),
     (cursor) => ({
       type: "NumericLiteral",
       raw: expect({ regex: NUMBER_RE, name: "a decimal number" })(cursor),
-    }),
-  ),
+    })
+  )
 );
 
 const readRegExp = located((cursor) => ({
@@ -349,14 +356,16 @@ const readRegExp = located((cursor) => ({
 // Templates
 
 function* templateParts(cursor) {
-  while (pipe(
-    cursor,
-    and(
-      ({ position, text }) => lt(position, text.length)(),
-      ({ position, text }) =>
-        pipe(text, callProp("at", position), not(eq("`"))),
-    ),
-  )) {
+  while (
+    pipe(
+      cursor,
+      and(
+        ({ position, text }) => lt(position, text.length)(),
+        ({ position, text }) =>
+          pipe(text, callProp("at", position), not(eq("`")))
+      )
+    )
+  ) {
     yield pipe(
       cursor,
       all({
@@ -368,11 +377,11 @@ function* templateParts(cursor) {
             advance(2),
             lazy(() => readExpression()),
             (expression) =>
-              pipe(cursor, tap(expectPunct("}")), () => expression),
+              pipe(cursor, tap(expectPunct("}")), () => expression)
           ),
-          undefined,
+          undefined
         ),
-      }),
+      })
     );
   }
 }
@@ -382,18 +391,22 @@ const readTemplate = located(
     tap(expectPunct("`")),
     all({
       type: () => "TemplateLiteral",
+      isLineStart: pipe(
+        ({ text, position }) => ({ text, position: position - 1 }),
+        isAtLineStart
+      ),
       parts: pipe(templateParts, Array.from),
       closing: pipe(
         tap.if(
           ({ text, position }) =>
             pipe(text, callProp("at", position), not(eq("`"))),
-          fail("expected `"),
+          fail("expected `")
         ),
-        advance(1),
+        advance(1)
       ),
     }),
-    pick(["type", "parts"]),
-  ),
+    pick(["type", "parts", "isLineStart"])
+  )
 );
 
 // Patterns (parameters & destructuring)
@@ -403,7 +416,7 @@ const readPattern = switchCase(
   lazy(() => readObjectPattern),
   pipe(peekChar, eq("[")),
   lazy(() => readArrayPattern),
-  readIdentifier,
+  readIdentifier
 );
 
 const readPatternWithDefault = (cursor) =>
@@ -427,11 +440,11 @@ const readPatternWithDefault = (cursor) =>
               right,
               start,
               end: cursor.position,
-            }),
+            })
           ),
-          () => left,
-        ),
-      ),
+          () => left
+        )
+      )
   );
 
 const readParameter = switchCase(
@@ -440,9 +453,9 @@ const readParameter = switchCase(
     pipe(tap(expectPunct("...")), readPattern, (argument) => ({
       type: "RestElement",
       argument,
-    })),
+    }))
   ),
-  readPatternWithDefault,
+  readPatternWithDefault
 );
 
 const readPropertyKey = (c) =>
@@ -453,15 +466,14 @@ const readPropertyKey = (c) =>
       pipe(
         tap(expectPunct("[")),
         lazy(() => readAssignment()),
-        (key) =>
-          pipe(c, tap(expectPunct("]")), () => ({ computed: true, key })),
+        (key) => pipe(c, tap(expectPunct("]")), () => ({ computed: true, key }))
       ),
       pipe(peekChar, isIn(QUOTES)),
       pipe(readString, (key) => ({ computed: false, key })),
       pipe(peekChar, (ch) => /\d/.test(ch)),
       pipe(readNumber, (key) => ({ computed: false, key })),
-      pipe(readPropertyName, (key) => ({ computed: false, key })),
-    ),
+      pipe(readPropertyName, (key) => ({ computed: false, key }))
+    )
   );
 
 const readObjectPatternItem = located(
@@ -495,9 +507,9 @@ const readObjectPatternItem = located(
                     right,
                     start: key.start,
                     end: c.position,
-                  }),
+                  })
                 ),
-                () => key,
+                () => key
               ),
               (value) => ({
                 type: "ObjectProperty",
@@ -505,12 +517,12 @@ const readObjectPatternItem = located(
                 computed: false,
                 key,
                 value,
-              }),
-            ),
-          ),
-        ),
-      ),
-  ),
+              })
+            )
+          )
+        )
+      )
+  )
 );
 
 const readObjectPattern = located(
@@ -521,8 +533,8 @@ const readObjectPattern = located(
       readItem: readObjectPatternItem,
       trackEmptyLine: true,
     }),
-    (properties) => ({ type: "ObjectPattern", properties }),
-  ),
+    (properties) => ({ type: "ObjectPattern", properties })
+  )
 );
 
 const readArrayPattern = located(
@@ -534,8 +546,8 @@ const readArrayPattern = located(
       allowHoles: true,
       trackEmptyLine: true,
     }),
-    (elements) => ({ type: "ArrayPattern", elements }),
-  ),
+    (elements) => ({ type: "ArrayPattern", elements })
+  )
 );
 
 const readParamList = pipe(
@@ -544,7 +556,7 @@ const readParamList = pipe(
     close: ")",
     readItem: readParameter,
     trackEmptyLine: true,
-  }),
+  })
 );
 
 // Objects & Arrays
@@ -565,11 +577,11 @@ const readObjectModifiers = (c) =>
               switchCase(
                 and(
                   not(hasNewlineNext),
-                  pipe(peekChar, not(isIn(NOT_MODIFIER_NEXT))),
+                  pipe(peekChar, not(isIn(NOT_MODIFIER_NEXT)))
                 ),
                 () => ({ async: true, kind: "init" }),
-                pipe(restore(mark), () => ({ async: false, kind: "init" })),
-              ),
+                pipe(restore(mark), () => ({ async: false, kind: "init" }))
+              )
             ),
             isIn(["get", "set"]),
             (word) =>
@@ -579,16 +591,16 @@ const readObjectModifiers = (c) =>
                 switchCase(
                   pipe(peekChar, not(isIn(NOT_MODIFIER_NEXT))),
                   () => ({ async: false, kind: word }),
-                  pipe(restore(mark), () => ({ async: false, kind: "init" })),
-                ),
+                  pipe(restore(mark), () => ({ async: false, kind: "init" }))
+                )
               ),
-            () => ({ async: false, kind: "init" }),
-          ),
-        ),
+            () => ({ async: false, kind: "init" })
+          )
+        )
       ),
       generator: pipe(takePunct("*"), Boolean),
     }),
-    ({ prefix, generator }) => ({ ...prefix, generator }),
+    ({ prefix, generator }) => ({ ...prefix, generator })
   );
 
 const readObjectItem = located(
@@ -597,7 +609,7 @@ const readObjectItem = located(
     pipe(
       tap(expectPunct("...")),
       lazy(() => readAssignment()),
-      (argument) => ({ type: "SpreadElement", argument }),
+      (argument) => ({ type: "SpreadElement", argument })
     ),
     (c) =>
       pipe(
@@ -634,7 +646,7 @@ const readObjectItem = located(
                   key: () => key,
                   value: identity,
                   end: get("end"),
-                }),
+                })
               ),
               () => ({
                 type: "ObjectProperty",
@@ -643,11 +655,11 @@ const readObjectItem = located(
                 key,
                 value: key,
                 end: key.end,
-              }),
-            ),
-          ),
-      ),
-  ),
+              })
+            )
+          )
+      )
+  )
 );
 
 const readObject = located(
@@ -660,9 +672,9 @@ const readObject = located(
         close: "}",
         readItem: readObjectItem,
         trackEmptyLine: true,
-      }),
+      })
     ),
-  }),
+  })
 );
 
 const readSpreadOrAssignment = switchCase(
@@ -671,10 +683,10 @@ const readSpreadOrAssignment = switchCase(
     pipe(
       tap(expectPunct("...")),
       lazy(() => readAssignment()),
-      (argument) => ({ type: "SpreadElement", argument }),
-    ),
+      (argument) => ({ type: "SpreadElement", argument })
+    )
   ),
-  lazy(() => readAssignment()),
+  lazy(() => readAssignment())
 );
 
 const readArray = located(
@@ -686,8 +698,8 @@ const readArray = located(
       allowHoles: true,
       trackEmptyLine: true,
     }),
-    (elements) => ({ type: "ArrayExpression", elements }),
-  ),
+    (elements) => ({ type: "ArrayExpression", elements })
+  )
 );
 
 // Functions & Classes
@@ -706,12 +718,12 @@ const readClassKind = (c) =>
             switchCase(
               pipe(peekChar, not(eq("("))),
               () => w,
-              pipe(restore(mark), () => "method"),
-            ),
-          ),
+              pipe(restore(mark), () => "method")
+            )
+          )
         ),
-      "method",
-    ),
+      "method"
+    )
   );
 
 const readClassKey = (c) =>
@@ -722,13 +734,12 @@ const readClassKey = (c) =>
       pipe(
         tap(expectPunct("[")),
         lazy(() => readAssignment()),
-        (key) =>
-          pipe(c, tap(expectPunct("]")), () => ({ computed: true, key })),
+        (key) => pipe(c, tap(expectPunct("]")), () => ({ computed: true, key }))
       ),
       pipe(peekChar, isIn(QUOTES)),
       pipe(readString, (key) => ({ computed: false, key })),
-      pipe(readPropertyName, (key) => ({ computed: false, key })),
-    ),
+      pipe(readPropertyName, (key) => ({ computed: false, key }))
+    )
   );
 
 const readClassMember = located((c) =>
@@ -755,7 +766,7 @@ const readClassMember = located((c) =>
               pipe(
                 key,
                 get("name"),
-                switchCase(eq("constructor"), "constructor", () => kind),
+                switchCase(eq("constructor"), "constructor", () => kind)
               ),
             computed: () => computed,
             key: () => key,
@@ -771,19 +782,19 @@ const readClassMember = located((c) =>
               value: switchCase(
                 takeToken(/=(?!=)/y),
                 lazy(() => readAssignment()),
-                null,
+                null
               ),
             }),
             tap(
               pipe(
                 () => c,
-                lazy(() => consumeSemicolon),
-              ),
-            ),
-          ),
-        ),
-      ),
-  ),
+                lazy(() => consumeSemicolon)
+              )
+            )
+          )
+        )
+      )
+  )
 );
 
 function* classMembers(cursor) {
@@ -800,26 +811,26 @@ const readClass = (isDecl) =>
         type: () =>
           pipe(
             isDecl,
-            switchCase(Boolean, "ClassDeclaration", "ClassExpression"),
+            switchCase(Boolean, "ClassDeclaration", "ClassExpression")
           ),
         id: switchCase(
           and(pipe(peekChar, not(eq("{"))), pipe(peekWord, not(eq("extends")))),
           readIdentifier,
-          null,
+          null
         ),
         superClass: switchCase(
           takeKeyword("extends"),
           lazy(() => readCallMember),
-          null,
+          null
         ),
         body: pipe(
           tap(expectPunct("{")),
           classMembers,
           Array.from,
-          filter(Boolean),
+          filter(Boolean)
         ),
-      }),
-    ),
+      })
+    )
   );
 
 const isAsyncFunctionAhead = (cursor) =>
@@ -828,8 +839,8 @@ const isAsyncFunctionAhead = (cursor) =>
       cursor,
       tap(takeKeyword("async")),
       and(not(hasNewlineNext), pipe(peekWord, eq("function"))),
-      tap(pipe(() => cursor, restore(mark))),
-    ),
+      tap(pipe(() => cursor, restore(mark)))
+    )
   );
 
 const readFunction = (isDecl) =>
@@ -838,34 +849,25 @@ const readFunction = (isDecl) =>
       type: () =>
         pipe(
           isDecl,
-          switchCase(Boolean, "FunctionDeclaration", "FunctionExpression"),
+          switchCase(Boolean, "FunctionDeclaration", "FunctionExpression")
         ),
       async: pipe(takeKeyword("async"), Boolean),
       fn: switchCase(
         takeKeyword("function"),
         identity,
-        fail("expected function"),
+        fail("expected function")
       ),
       generator: pipe(takePunct("*"), Boolean),
       id: switchCase(pipe(peekChar, not(eq("("))), readIdentifier, null),
       params: readParamList,
       body: lazy(() => readBlock),
-    }),
+    })
   );
 
 const readFunctionNode = (isDecl) =>
   pipe(
     readFunction(isDecl),
-    pick([
-      "type",
-      "id",
-      "async",
-      "generator",
-      "params",
-      "body",
-      "start",
-      "end",
-    ]),
+    pick(["type", "id", "async", "generator", "params", "body", "start", "end"])
   );
 
 const tryReadArrow = (cursor) =>
@@ -891,26 +893,26 @@ const tryReadArrow = (cursor) =>
                       switchCase(
                         and(not(hasNewlineNext), pipe(peekChar, not(eq("=")))),
                         true,
-                        pipe(restore(m2), () => false),
-                      ),
-                    ),
+                        pipe(restore(m2), () => false)
+                      )
+                    )
                 ),
-                false,
-              ),
+                false
+              )
             ),
             params: switchCase(
               pipe(peekChar, eq("(")),
               readParamList,
               pipe(peekWord, and(Boolean, not(isIn(RESERVED)))),
               pipe(readIdentifier, (id) => [id]),
-              null,
+              null
             ),
           }),
           switchCase(
             and(
               get("params"),
               () => pipe(cursor, not(hasNewlineNext)),
-              () => Boolean(takePunct("=>")(cursor)),
+              () => Boolean(takePunct("=>")(cursor))
             ),
             ({ start, async, params }) =>
               pipe(
@@ -918,7 +920,7 @@ const tryReadArrow = (cursor) =>
                 switchCase(
                   pipe(peekChar, eq("{")),
                   lazy(() => readBlock),
-                  lazy(() => readAssignment()),
+                  lazy(() => readAssignment())
                 ),
                 (body) => ({
                   type: "ArrowFunctionExpression",
@@ -927,22 +929,22 @@ const tryReadArrow = (cursor) =>
                   body,
                   start,
                   end: cursor.position,
-                }),
+                })
               ),
             pipe(
               () => cursor,
               restore(mark),
-              () => null,
-            ),
-          ),
+              () => null
+            )
+          )
         ),
         pipe(
           () => cursor,
           restore(mark),
-          () => null,
-        ),
-      ),
-    ),
+          () => null
+        )
+      )
+    )
   );
 
 // Primary & Call/Member expressions
@@ -953,14 +955,14 @@ const readArguments = pipe(
     close: ")",
     readItem: readSpreadOrAssignment,
     trackEmptyLine: true,
-  }),
+  })
 );
 
 const isNumberStart = or(
   pipe(peekChar, (ch) => /\d/.test(ch)),
   and(pipe(peekChar, eq(".")), ({ text, position }) =>
-    /\d/.test(text[position + 1]),
-  ),
+    /\d/.test(text[position + 1])
+  )
 );
 
 const readPrimary = (cursor) =>
@@ -976,7 +978,7 @@ const readPrimary = (cursor) =>
           pipe(
             tap(expectPunct("(")),
             lazy(() => readExpression()),
-            (expr) => pipe(cursor, tap(expectPunct(")")), () => expr),
+            (expr) => pipe(cursor, tap(expectPunct(")")), () => expr)
           ),
           pipe(peekChar, eq("{")),
           readObject,
@@ -1006,7 +1008,7 @@ const readPrimary = (cursor) =>
           })),
           pipe(peekWord, eq("this")),
           located(
-            pipe(tap(takeKeyword("this")), () => ({ type: "ThisExpression" })),
+            pipe(tap(takeKeyword("this")), () => ({ type: "ThisExpression" }))
           ),
           pipe(peekWord, eq("import")),
           located(
@@ -1026,19 +1028,19 @@ const readPrimary = (cursor) =>
                     pipe(cursor, tap(expectPunct(")")), () => ({
                       type: "ImportExpression",
                       source,
-                    })),
-                ),
-              ),
-            ),
+                    }))
+                )
+              )
+            )
           ),
           pipe(peekWord, eq("class")),
           readClass(false),
           pipe(peekWord, eq("new")),
           lazy(() => readNew),
-          readIdentifier,
-        ),
-      ),
-    ),
+          readIdentifier
+        )
+      )
+    )
   );
 
 const readNewMember = (cursor) => (callee) =>
@@ -1057,7 +1059,7 @@ const readNewMember = (cursor) => (callee) =>
           start: callee.start,
           end: cursor.position,
         }),
-        readNewMember(cursor),
+        readNewMember(cursor)
       ),
       pipe(peekChar, eq("[")),
       pipe(
@@ -1073,10 +1075,10 @@ const readNewMember = (cursor) => (callee) =>
             start: callee.start,
             end: cursor.position,
           })),
-        readNewMember(cursor),
+        readNewMember(cursor)
       ),
-      () => callee,
-    ),
+      () => callee
+    )
   );
 
 const readNew = located(
@@ -1098,12 +1100,12 @@ const readNew = located(
             arguments: switchCase(
               pipe(peekChar, eq("(")),
               readArguments,
-              () => [],
+              () => []
             ),
-          }),
-        ),
-    ),
-  ),
+          })
+        )
+    )
+  )
 );
 
 const readCallMemberTail = (cursor) => (node) =>
@@ -1127,7 +1129,7 @@ const readCallMemberTail = (cursor) => (node) =>
                   optional: true,
                   start: node.start,
                   end: cursor.position,
-                })),
+                }))
             ),
             pipe(peekChar, eq("(")),
             pipe(readArguments, (args) => ({
@@ -1146,9 +1148,9 @@ const readCallMemberTail = (cursor) => (node) =>
               optional: true,
               start: node.start,
               end: cursor.position,
-            })),
+            }))
           ),
-          readCallMemberTail(cursor),
+          readCallMemberTail(cursor)
         ),
         takePunct("."),
         pipe(
@@ -1162,7 +1164,7 @@ const readCallMemberTail = (cursor) => (node) =>
             start: node.start,
             end: cursor.position,
           }),
-          readCallMemberTail(cursor),
+          readCallMemberTail(cursor)
         ),
         pipe(peekChar, eq("[")),
         pipe(
@@ -1178,7 +1180,7 @@ const readCallMemberTail = (cursor) => (node) =>
               start: node.start,
               end: cursor.position,
             })),
-          readCallMemberTail(cursor),
+          readCallMemberTail(cursor)
         ),
         pipe(peekChar, eq("(")),
         pipe(
@@ -1191,7 +1193,7 @@ const readCallMemberTail = (cursor) => (node) =>
             start: node.start,
             end: cursor.position,
           }),
-          readCallMemberTail(cursor),
+          readCallMemberTail(cursor)
         ),
         pipe(peekChar, eq("`")),
         pipe(
@@ -1203,11 +1205,11 @@ const readCallMemberTail = (cursor) => (node) =>
             start: node.start,
             end: cursor.position,
           }),
-          readCallMemberTail(cursor),
+          readCallMemberTail(cursor)
         ),
-        pipe(restore(mark), () => node),
-      ),
-    ),
+        pipe(restore(mark), () => node)
+      )
+    )
   );
 
 const readCallMember = (cursor) =>
@@ -1234,7 +1236,7 @@ const readUpdate = (cursor) =>
             prefix: true,
             start,
             end: cursor.position,
-          }),
+          })
         ),
       pipe(
         () => cursor,
@@ -1256,14 +1258,14 @@ const readUpdate = (cursor) =>
                     start: node.start,
                     end: cursor.position,
                   }),
-                  () => node,
-                ),
+                  () => node
+                )
               ),
-              () => node,
-            ),
-          ),
-      ),
-    ),
+              () => node
+            )
+          )
+      )
+    )
   );
 
 const readUnary = (cursor) =>
@@ -1290,7 +1292,7 @@ const readUnary = (cursor) =>
             argument,
             start,
             end: cursor.position,
-          }),
+          })
         ),
         pipe(
           takeToken(/[+!~-](?![+=-])/y),
@@ -1304,11 +1306,11 @@ const readUnary = (cursor) =>
                 start,
                 end: cursor.position,
               })),
-            pipe(() => cursor, readUpdate),
-          ),
-        ),
-      ),
-    ),
+            pipe(() => cursor, readUpdate)
+          )
+        )
+      )
+    )
   );
 
 const BINARY_OP_RE =
@@ -1321,19 +1323,19 @@ const peekBinaryOp = (noIn) => (cursor) =>
       tap(skipSpaces),
       (c) =>
         take(BINARY_OP_RE)(c) ??
-          pipe(
-            c,
-            take(IDENT_RE),
-            unless(
-              or(
-                eq("instanceof"),
-                and(eq("in"), () => pipe(noIn, not(Boolean))),
-              ),
-              null,
+        pipe(
+          c,
+          take(IDENT_RE),
+          unless(
+            or(
+              eq("instanceof"),
+              and(eq("in"), () => pipe(noIn, not(Boolean)))
             ),
-          ),
-      tap(pipe(() => cursor, restore(mark))),
-    ),
+            null
+          )
+        ),
+      tap(pipe(() => cursor, restore(mark)))
+    )
   );
 
 const takeBinaryOp = (expected) =>
@@ -1357,8 +1359,8 @@ const readBinaryTail =
                 switchCase(
                   eq("**"),
                   () => BINARY_PRECEDENCE[op],
-                  () => BINARY_PRECEDENCE[op] + 1,
-                ),
+                  () => BINARY_PRECEDENCE[op] + 1
+                )
               ),
               noIn,
             }),
@@ -1368,8 +1370,8 @@ const readBinaryTail =
                 switchCase(
                   isIn(["&&", "||", "??"]),
                   "LogicalExpression",
-                  "BinaryExpression",
-                ),
+                  "BinaryExpression"
+                )
               ),
               operator: op,
               left,
@@ -1377,10 +1379,10 @@ const readBinaryTail =
               start: left.start,
               end: cursor.position,
             }),
-            readBinaryTail({ cursor, minPrec, noIn }),
+            readBinaryTail({ cursor, minPrec, noIn })
           ),
-        () => left,
-      ),
+        () => left
+      )
     );
 
 const readBinary =
@@ -1402,14 +1404,14 @@ const readConditional =
             consequent: lazy(() => readAssignment()),
             alternate: pipe(
               tap(expectPunct(":")),
-              lazy(() => readAssignment(noIn)),
+              lazy(() => readAssignment(noIn))
             ),
             start: () => test.start,
             end: get("position"),
           }),
-          () => test,
-        ),
-      ),
+          () => test
+        )
+      )
     );
 
 const ASSIGN_OP_RE =
@@ -1428,7 +1430,7 @@ const readYield =
         start: get("position"),
         delegate: pipe(
           tap(takeKeyword("yield")),
-          and(not(hasNewlineNext), pipe(takePunct("*"), Boolean)),
+          and(not(hasNewlineNext), pipe(takePunct("*"), Boolean))
         ),
       }),
       ({ type, start, delegate }) =>
@@ -1439,11 +1441,11 @@ const readYield =
               () => delegate,
               and(
                 not(hasNewlineNext),
-                pipe(peekChar, not(isIn(YIELD_END_CHARS))),
-              ),
+                pipe(peekChar, not(isIn(YIELD_END_CHARS)))
+              )
             ),
             readAssignment(noIn),
-            null,
+            null
           ),
           (argument) => ({
             type,
@@ -1451,8 +1453,8 @@ const readYield =
             argument,
             start,
             end: cursor.position,
-          }),
-        ),
+          })
+        )
     );
 
 const readAssignment =
@@ -1490,15 +1492,15 @@ const readAssignment =
                       pipe(
                         () => cursor,
                         restore(mark),
-                        () => left,
-                      ),
-                    ),
-                  ),
-                ),
-            ),
-          ),
-        ),
-      ),
+                        () => left
+                      )
+                    )
+                  )
+                )
+            )
+          )
+        )
+      )
     );
 
 const readExpression =
@@ -1518,11 +1520,11 @@ const readExpression =
               expressions: [firstExpr, ...rest],
               start: firstExpr.start,
               end: cursor.position,
-            }),
+            })
           ),
-          () => firstExpr,
-        ),
-      ),
+          () => firstExpr
+        )
+      )
     );
 
 // Statements & Declarations
@@ -1532,7 +1534,7 @@ const consumeSemicolon = switchCase(
   undefined,
   or(isAtEnd, hasNewlineNext, pipe(peekChar, eq("}"))),
   undefined,
-  fail("expected ;"),
+  fail("expected ;")
 );
 
 const readDeclarator = (noIn) =>
@@ -1541,7 +1543,7 @@ const readDeclarator = (noIn) =>
       type: () => "VariableDeclarator",
       id: readPattern,
       init: switchCase(takeToken(/=(?!=)/y), readAssignment(noIn), null),
-    }),
+    })
   );
 
 const readVariableDeclaration = (noIn = false) =>
@@ -1549,14 +1551,15 @@ const readVariableDeclaration = (noIn = false) =>
     all({
       type: () => "VariableDeclaration",
       kind: (cursor) =>
-        takeKeyword("const")(cursor) ?? takeKeyword("let")(cursor) ??
-          takeKeyword("var")(cursor),
+        takeKeyword("const")(cursor) ??
+        takeKeyword("let")(cursor) ??
+        takeKeyword("var")(cursor),
       declarations: pipe(
         (cursor) => ({ cursor, readItem: readDeclarator(noIn) }),
         doWhileComma,
-        Array.from,
+        Array.from
       ),
-    }),
+    })
   );
 
 const readImportSpecifier = located(
@@ -1564,7 +1567,7 @@ const readImportSpecifier = located(
     type: () => "ImportSpecifier",
     imported: readPropertyName,
     local: switchCase(takeKeyword("as"), readIdentifier, null),
-  }),
+  })
 );
 
 const normalizeImportSpecifier = ({ type, imported, local, start, end }) => ({
@@ -1591,9 +1594,9 @@ const readImportSpecifiers = (cursor) =>
               start: local.start,
               end: local.end,
             },
-          ],
+          ]
         ),
-        () => [],
+        () => []
       ),
       restSpecs: switchCase(
         takePunct("*"),
@@ -1610,17 +1613,17 @@ const readImportSpecifiers = (cursor) =>
               start,
               end: local.end,
             },
-          ],
+          ]
         ),
         takePunct("{"),
         readCommaList({
           close: "}",
           readItem: pipe(readImportSpecifier, normalizeImportSpecifier),
         }),
-        () => [],
+        () => []
       ),
     }),
-    ({ defaultSpec, restSpecs }) => [...defaultSpec, ...restSpecs],
+    ({ defaultSpec, restSpecs }) => [...defaultSpec, ...restSpecs]
   );
 
 const readImportStmt = located((cursor) =>
@@ -1635,7 +1638,7 @@ const readImportStmt = located((cursor) =>
           specifiers: () => [],
           source: readString,
         }),
-        tap(pipe(() => cursor, consumeSemicolon)),
+        tap(pipe(() => cursor, consumeSemicolon))
       ),
       pipe(
         all({
@@ -1644,20 +1647,20 @@ const readImportStmt = located((cursor) =>
           fromKw: switchCase(
             takeKeyword("from"),
             identity,
-            fail("expected from"),
+            fail("expected from")
           ),
           source: readString,
           attributes: switchCase(
             or(takeKeyword("with"), takeKeyword("assert")),
             readObject,
-            undefined,
+            undefined
           ),
         }),
         tap(pipe(() => cursor, consumeSemicolon)),
-        pick(["type", "specifiers", "source", "attributes"]),
-      ),
-    ),
-  ),
+        pick(["type", "specifiers", "source", "attributes"])
+      )
+    )
+  )
 );
 
 const readExportSpecifier = pipe(
@@ -1666,7 +1669,7 @@ const readExportSpecifier = pipe(
       type: () => "ExportSpecifier",
       local: readPropertyName,
       exported: switchCase(takeKeyword("as"), readPropertyName, null),
-    }),
+    })
   ),
   ({ type, local, exported, start, end }) => ({
     type,
@@ -1674,7 +1677,7 @@ const readExportSpecifier = pipe(
     exported: exported ?? local,
     start,
     end,
-  }),
+  })
 );
 
 const readExport = located((cursor) =>
@@ -1688,10 +1691,10 @@ const readExport = located((cursor) =>
         declaration: switchCase(
           or(
             pipe(peekWord, eq("function")),
-            and(pipe(peekWord, eq("async")), isAsyncFunctionAhead),
+            and(pipe(peekWord, eq("async")), isAsyncFunctionAhead)
           ),
           readFunctionNode(true),
-          pipe(readAssignment(), tap(pipe(() => cursor, consumeSemicolon))),
+          pipe(readAssignment(), tap(pipe(() => cursor, consumeSemicolon)))
         ),
       }),
       takePunct("*"),
@@ -1702,12 +1705,12 @@ const readExport = located((cursor) =>
           fromKw: switchCase(
             takeKeyword("from"),
             identity,
-            fail("expected from"),
+            fail("expected from")
           ),
           source: readString,
         }),
         tap(pipe(() => cursor, consumeSemicolon)),
-        pick(["type", "exported", "source"]),
+        pick(["type", "exported", "source"])
       ),
       takePunct("{"),
       pipe(
@@ -1720,7 +1723,7 @@ const readExport = located((cursor) =>
           }),
           source: switchCase(takeKeyword("from"), readString, null),
         }),
-        tap(pipe(() => cursor, consumeSemicolon)),
+        tap(pipe(() => cursor, consumeSemicolon))
       ),
       pipe(peekWord, isIn(VAR_KINDS)),
       pipe(
@@ -1730,16 +1733,16 @@ const readExport = located((cursor) =>
           specifiers: () => [],
           source: () => null,
         }),
-        tap(pipe(() => cursor, consumeSemicolon)),
+        tap(pipe(() => cursor, consumeSemicolon))
       ),
       all({
         type: () => "ExportNamedDeclaration",
         declaration: readFunctionNode(true),
         specifiers: () => [],
         source: () => null,
-      }),
-    ),
-  ),
+      })
+    )
+  )
 );
 
 function* blockStatements(cursor) {
@@ -1752,7 +1755,7 @@ const readBlock = located(
   pipe(tap(expectPunct("{")), blockStatements, Array.from, (body) => ({
     type: "BlockStatement",
     body,
-  })),
+  }))
 );
 
 const readFor = located((cursor) =>
@@ -1768,10 +1771,10 @@ const readFor = located((cursor) =>
           switchCase(
             pipe(peekWord, isIn(VAR_KINDS)),
             readVariableDeclaration(true),
-            readExpression(true),
+            readExpression(true)
           ),
-          null,
-        ),
+          null
+        )
       ),
     }),
     ({ awaitFor, init }) =>
@@ -1786,7 +1789,7 @@ const readFor = located((cursor) =>
             right: readAssignment(),
             body: pipe(
               tap(expectPunct(")")),
-              lazy(() => readStatement),
+              lazy(() => readStatement)
             ),
           }),
           takeKeyword("in"),
@@ -1796,7 +1799,7 @@ const readFor = located((cursor) =>
             right: readExpression(),
             body: pipe(
               tap(expectPunct(")")),
-              lazy(() => readStatement),
+              lazy(() => readStatement)
             ),
           }),
           pipe(
@@ -1807,25 +1810,21 @@ const readFor = located((cursor) =>
               test: switchCase(
                 pipe(peekChar, not(eq(";"))),
                 readExpression(),
-                null,
+                null
               ),
               update: pipe(
                 tap(expectPunct(";")),
-                switchCase(
-                  pipe(peekChar, not(eq(")"))),
-                  readExpression(),
-                  null,
-                ),
+                switchCase(pipe(peekChar, not(eq(")"))), readExpression(), null)
               ),
               body: pipe(
                 tap(expectPunct(")")),
-                lazy(() => readStatement),
+                lazy(() => readStatement)
               ),
-            }),
-          ),
-        ),
-      ),
-  ),
+            })
+          )
+        )
+      )
+  )
 );
 
 const isImportDeclAhead = (cursor) =>
@@ -1835,14 +1834,14 @@ const isImportDeclAhead = (cursor) =>
       tap(takeKeyword("import")),
       peekChar,
       not(isIn(["(", "."])),
-      tap(pipe(() => cursor, restore(mark))),
-    ),
+      tap(pipe(() => cursor, restore(mark)))
+    )
   );
 
 const hasSameLineArg = and(
   not(hasNewlineNext),
   not(isAtEnd),
-  pipe(peekChar, not(isIn([";", "}"]))),
+  pipe(peekChar, not(isIn([";", "}"])))
 );
 
 const readCatchClause = switchCase(
@@ -1856,13 +1855,13 @@ const readCatchClause = switchCase(
         param: switchCase(
           takePunct("("),
           pipe(readPattern, (p) => pipe(c, tap(expectPunct(")")), () => p)),
-          null,
+          null
         ),
         body: readBlock,
         end: get("position"),
-      }),
+      })
     ),
-  null,
+  null
 );
 
 const readBreakOrContinue = (word) =>
@@ -1874,23 +1873,25 @@ const readBreakOrContinue = (word) =>
         type: () =>
           pipe(
             word,
-            switchCase(eq("break"), "BreakStatement", "ContinueStatement"),
+            switchCase(eq("break"), "BreakStatement", "ContinueStatement")
           ),
         label: switchCase(hasSameLineArg, readIdentifier, null),
       }),
-      tap(pipe(() => c, consumeSemicolon)),
-    ),
+      tap(pipe(() => c, consumeSemicolon))
+    )
   );
 
 function* switchCaseBody(cursor) {
-  while (pipe(
-    cursor,
-    and(
-      not(isAtEnd),
-      pipe(peekChar, not(eq("}"))),
-      pipe(peekWord, not(isIn(["case", "default"]))),
-    ),
-  )) {
+  while (
+    pipe(
+      cursor,
+      and(
+        not(isAtEnd),
+        pipe(peekChar, not(eq("}"))),
+        pipe(peekWord, not(isIn(["case", "default"])))
+      )
+    )
+  ) {
     yield readStatement(cursor);
   }
 }
@@ -1901,10 +1902,10 @@ const readSwitchCase = located(
     test: switchCase(
       takeKeyword("case"),
       readExpression(),
-      pipe(tap(takeKeyword("default")), () => null),
+      pipe(tap(takeKeyword("default")), () => null)
     ),
     consequent: pipe(tap(expectPunct(":")), switchCaseBody, Array.from),
-  }),
+  })
 );
 
 function* switchCases(cursor) {
@@ -1927,11 +1928,11 @@ const readStatementBody = switchCase(
     pipe(
       cursor,
       readVariableDeclaration(),
-      tap(pipe(() => cursor, consumeSemicolon)),
+      tap(pipe(() => cursor, consumeSemicolon))
     ),
   or(
     pipe(peekWord, eq("function")),
-    and(pipe(peekWord, eq("async")), isAsyncFunctionAhead),
+    and(pipe(peekWord, eq("async")), isAsyncFunctionAhead)
   ),
   readFunctionNode(true),
   pipe(peekWord, eq("return")),
@@ -1943,8 +1944,8 @@ const readStatementBody = switchCase(
         type: () => "ReturnStatement",
         argument: switchCase(hasSameLineArg, readExpression(), null),
       }),
-      tap(pipe(() => c, consumeSemicolon)),
-    ),
+      tap(pipe(() => c, consumeSemicolon))
+    )
   ),
   pipe(peekWord, eq("throw")),
   located((c) =>
@@ -1955,8 +1956,8 @@ const readStatementBody = switchCase(
         type: () => "ThrowStatement",
         argument: readExpression(),
       }),
-      tap(pipe(() => c, consumeSemicolon)),
-    ),
+      tap(pipe(() => c, consumeSemicolon))
+    )
   ),
   pipe(peekWord, eq("switch")),
   located(
@@ -1970,10 +1971,10 @@ const readStatementBody = switchCase(
           tap(expectPunct(")")),
           tap(expectPunct("{")),
           switchCases,
-          Array.from,
+          Array.from
         ),
-      }),
-    ),
+      })
+    )
   ),
   pipe(peekWord, eq("if")),
   located(
@@ -1985,15 +1986,15 @@ const readStatementBody = switchCase(
         test: readExpression(),
         consequent: pipe(
           tap(expectPunct(")")),
-          lazy(() => readStatement),
+          lazy(() => readStatement)
         ),
         alternate: switchCase(
           takeKeyword("else"),
           lazy(() => readStatement),
-          null,
+          null
         ),
-      }),
-    ),
+      })
+    )
   ),
   pipe(peekWord, eq("for")),
   readFor,
@@ -2009,15 +2010,15 @@ const readStatementBody = switchCase(
         body: readStatement,
         test: pipe(
           tap(
-            switchCase(takeKeyword("while"), identity, fail("expected while")),
+            switchCase(takeKeyword("while"), identity, fail("expected while"))
           ),
           tap(expectPunct("(")),
           readExpression(),
-          tap(pipe(() => c, expectPunct(")"))),
+          tap(pipe(() => c, expectPunct(")")))
         ),
       }),
-      tap(pipe(() => c, consumeSemicolon)),
-    ),
+      tap(pipe(() => c, consumeSemicolon))
+    )
   ),
   pipe(peekWord, eq("while")),
   located(
@@ -2029,10 +2030,10 @@ const readStatementBody = switchCase(
         test: readExpression(),
         body: pipe(
           tap(expectPunct(")")),
-          lazy(() => readStatement),
+          lazy(() => readStatement)
         ),
-      }),
-    ),
+      })
+    )
   ),
   pipe(peekWord, eq("try")),
   located(
@@ -2043,8 +2044,8 @@ const readStatementBody = switchCase(
         block: readBlock,
         handler: readCatchClause,
         finalizer: switchCase(takeKeyword("finally"), readBlock, null),
-      }),
-    ),
+      })
+    )
   ),
   pipe(peekWord, eq("break")),
   readBreakOrContinue("break"),
@@ -2057,9 +2058,9 @@ const readStatementBody = switchCase(
         type: () => "ExpressionStatement",
         expression: readExpression(),
       }),
-      tap(pipe(() => c, consumeSemicolon)),
-    ),
-  ),
+      tap(pipe(() => c, consumeSemicolon))
+    )
+  )
 );
 
 const readStatement = (cursor) =>
@@ -2083,15 +2084,15 @@ const readHashbang = (text) => (cursor) =>
             isBeforeEmptyLine: () =>
               pipe(
                 end,
-                and(not(eq(-1)), (e) => /^[^\S\n]*\n/.test(text.slice(e + 1))),
+                and(not(eq(-1)), (e) => /^[^\S\n]*\n/.test(text.slice(e + 1)))
               ),
             start: () => 0,
             end: identity,
-          }),
-        ),
+          })
+        )
       ),
-      null,
-    ),
+      null
+    )
   );
 
 function* programStatements(cursor) {
@@ -2112,5 +2113,5 @@ export const parse = (text) =>
       comments: pipe(tap(skipSpaces), get("comments")),
       start: () => 0,
       end: () => text.length,
-    }),
+    })
   );

@@ -5,8 +5,8 @@
   "private": true,
   "homepage": "https://www.grucloud.com",
   "scripts": {
-    "format": "node packages/libs/js-format/bin.js --write",
-    "format:check": "node packages/libs/js-format/bin.js --check",
+    "format": "node packages/libs/js-format/bin.js --trailing-comma es5 --write",
+    "format:check": "node packages/libs/js-format/bin.js --trailing-comma es5 --check",
     "lint": "eslint packages scripts",
     "release:version": "node scripts/version.mjs",
     "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
