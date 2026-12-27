@@ -10,8 +10,8 @@ const IGNORED = ["node_modules/**", "**/test/**", "scripts/**"];
 
 const findFiles = () => glob("**/*.js", { cwd: ROOT, exclude: IGNORED });
 
-// The client of STS comes with @aws-sdk/client-iam. gc does not use the last file.
-const IMPORT = /^(import|\}).* from "@aws-sdk\/client-(?!sts")/m;
+// gc does not use the last file.
+const IMPORT = /^(import|\}).* from "@aws-sdk\/client-/m;
 const NOT_LOADED = "AwsServiceAvailability.js";
 
 const inRoot = (file) => path.join(ROOT, file);

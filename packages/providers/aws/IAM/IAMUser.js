@@ -88,7 +88,7 @@ const fetchLoginProfile = ({ endpoint }) =>
       endpoint().getLoginProfile,
       get("LoginProfile")
     ),
-    throwIfNotAwsError("NoSuchEntityException")
+    throwIfNotAwsError("NoSuchEntity")
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#attachUserPolicy-property
@@ -202,7 +202,7 @@ const deleteLoginProfile = ({ endpoint }) =>
       pickId,
       endpoint().deleteLoginProfile
     ),
-    throwIfNotAwsError("NoSuchEntityException")
+    throwIfNotAwsError("NoSuchEntity")
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteUserPolicy-property

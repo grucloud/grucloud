@@ -115,11 +115,11 @@ const STOP = new Error("stop");
 
 const rejectAll = () => Promise.reject(STOP);
 
-const createListRoles = pipe(
+const createListStateMachines = pipe(
   () => config,
-  createEndpoint({ packageName: "iam", entryPoint: "IAM" }),
+  createEndpoint({ packageName: "sfn", entryPoint: "SFN" }),
   applyTo(),
-  (client) => () => client.listRoles({})
+  (client) => () => client.listStateMachines({})
 );
 
 describe("the connection timeout of the AWS clients", () => {
@@ -148,7 +148,7 @@ describe("the connection timeout of the AWS clients", () => {
         handle: () =>
           t.mock.method(NodeHttpHandler.prototype, "handle", rejectAll),
       }),
-      tap(() => assert.rejects(createListRoles(), STOP)),
+      tap(() => assert.rejects(createListStateMachines(), STOP)),
       get("handle.mock.calls[0].this.config.connectionTimeout"),
       assertEqual(30e3)
     ));

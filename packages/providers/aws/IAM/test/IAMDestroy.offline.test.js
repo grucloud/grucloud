@@ -31,17 +31,16 @@ const deletions = [
 // Slower than the lists, and recorded only when it is complete
 const createDeletion =
   ({ calls, onDelete }) =>
-  (method) =>
-    [
-      method,
-      pipe(
-        tap(pipe(() => 20, setTimeout)),
-        tap(onDelete),
-        tap((params) => {
-          calls[method] = params;
-        })
-      ),
-    ];
+  (method) => [
+    method,
+    pipe(
+      tap(pipe(() => 20, setTimeout)),
+      tap(onDelete),
+      tap((params) => {
+        calls[method] = params;
+      })
+    ),
+  ];
 
 const createEndpoint = ({ calls, onDelete }) =>
   pipe(
@@ -74,7 +73,7 @@ const run = ({ preDestroy, live, onDelete = () => undefined }) =>
 const user = { preDestroy: userPreDestroy, live: { UserName: "alice" } };
 const role = { preDestroy: iamRolePreDestroy, live: { RoleName: "my-role" } };
 
-// Rejects as the AWS SDK does
+// Rejects as aws-client does
 const failWith = (name) => () => pipe({ name, message: name }, reject);
 
 describe("IAM destroy", () => {
@@ -105,7 +104,7 @@ describe("IAM destroy", () => {
     pipe(
       [user, role],
       map((resource) =>
-        run({ ...resource, onDelete: failWith("NoSuchEntityException") })
+        run({ ...resource, onDelete: failWith("NoSuchEntity") })
       ),
       assertEqual([{}, {}])
     ));

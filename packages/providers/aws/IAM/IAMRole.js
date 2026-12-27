@@ -331,7 +331,7 @@ const iamRoleGetList = ({ client }) =>
         )
       )
     ),
-    ignoreErrorCodes: ["NoSuchEntityException"],
+    ignoreErrorCodes: ["NoSuchEntity"],
     decorate: decorateRole,
   });
 
@@ -486,7 +486,7 @@ const iamRoleDestroy = ({ client, getById, config }) =>
     preDestroy: iamRolePreDestroy,
     method: "deleteRole",
     ignoreErrorCodes,
-    shouldRetryOnExceptionCodes: ["DeleteConflictException"],
+    shouldRetryOnExceptionCodes: ["DeleteConflict"],
     getById,
     config,
   });

@@ -76,7 +76,7 @@ export const IAMVirtualMFADevice = () => ({
         assert(id);
       })
     ),
-  ignoreErrorCodes: ["NoSuchEntityException"],
+  ignoreErrorCodes: ["NoSuchEntity"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getVirtualMFADevice-property
   getById: {
     method: "listVirtualMFADevices",
