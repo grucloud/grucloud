@@ -5,6 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "init": "gc init",
     "tree": "gc tree",
     "graph": "gc graph",
     "gencode": "gc gencode",
