@@ -731,7 +731,7 @@ const clientDestroy =
     shouldRetryOnExceptionMessages = [],
     shouldRetryOnException = pipe(
       get("error.name"),
-      isIn(["ResourceInUseException", "DeleteConflict", "DependencyViolation"])
+      isIn(["ResourceInUseException", "DependencyViolation"])
     ),
     isExpectedResult,
     configIsDown,

@@ -10093,9 +10093,6 @@ importers:
       '@aws-sdk/client-cloudwatch-logs':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-iam':
-        specifier: 3.332.0
-        version: 3.332.0
       '@grucloud/aws-client-account':
         specifier: ^0.1.0
         version: 0.1.0
@@ -10921,9 +10918,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-guardduty':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-iam':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-identitystore':

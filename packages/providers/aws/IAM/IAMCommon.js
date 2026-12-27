@@ -41,12 +41,12 @@ import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "IamCommon" });
 
-export const ignoreErrorCodes = ["NoSuchEntity", "NoSuchEntityException"];
+export const ignoreErrorCodes = ["NoSuchEntity"];
 
 // For the deletions which precede the one of a user or a role: another resource
 // may have deleted the entity already
 export const ignoreNotFound = (method) =>
-  tryCatch(method, throwIfNotAwsError("NoSuchEntityException"));
+  tryCatch(method, throwIfNotAwsError("NoSuchEntity"));
 
 const dependenciesFromPolicies = {
   apiGatewayAuthorizers: {

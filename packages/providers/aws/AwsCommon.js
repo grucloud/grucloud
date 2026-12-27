@@ -49,6 +49,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCall } from "@grucloud/core/Retry.js";
+import { OWN_CLIENTS } from "./ownClients.js";
 import { createRequestHandler } from "./requestHandler.js";
 import {
   configProviderDefault,
@@ -580,7 +581,7 @@ export const createEndpointProxy = (regionForce) => (client) =>
 // The AWS SDK client of a group is loaded on demand.
 const require = createRequire(import.meta.url);
 
-const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
+const createSdkEndpoint = ({ packageName, entryPoint, regionForce }) =>
   pipe(
     tap((params) => {
       assert(packageName);
@@ -595,7 +596,20 @@ const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
     createEndpointProxy(regionForce)
   )();
 
-export { createEndpoint };
+// { packageName: "ec2", entryPoint: "EC2" } => (config) => (options) => the client
+export const createEndpoint = (options) =>
+  pipe(
+    OWN_CLIENTS,
+    get(options.packageName),
+    switchCase(
+      Boolean,
+      pipe(
+        assign({ regionForce: () => options.regionForce }),
+        createClientProxy
+      ),
+      () => createSdkEndpoint(options)
+    )
+  );
 
 export const DecodeUserData = when(
   get("UserData"),
@@ -1033,7 +1047,7 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
     ),
     switchCase(
       //TODO use throwIfNotAwsError
-      isAwsError("NoSuchEntityException"),
+      isAwsError("NoSuchEntity"),
       undefined,
       pipe(
         tap((error) => {

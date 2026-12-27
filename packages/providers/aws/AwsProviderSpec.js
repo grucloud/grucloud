@@ -391,9 +391,9 @@ const hasSdkClient = ({ group }) =>
   );
 
 // The groups which use the clients of @grucloud, always installed with the provider
-const OWN_CLIENTS = ["S3"];
+const OWN_GROUPS = ["IAM", "S3"];
 
-const hasClient = or(pipe(get("group"), isIn(OWN_CLIENTS)), hasSdkClient);
+const hasClient = or(pipe(get("group"), isIn(OWN_GROUPS)), hasSdkClient);
 
 export const fnSpecs = (config) =>
   pipe(
