@@ -6,6 +6,7 @@ import {
   flatMap,
   get,
   identity,
+  isIn,
   isString,
   map,
   or,
@@ -26,7 +27,7 @@ export const isBroken = switchCase(
   false,
   Array.isArray,
   some(lazy(() => isBroken)),
-  get("isBroken", false),
+  get("isBroken", false)
 );
 
 // A space, or a line break when the group around it is broken
@@ -40,8 +41,25 @@ export const hardline = { type: "line", isHard: true, isBroken: true };
 // A line break without indentation, for the texts with several lines
 const literalLine = { ...hardline, isLiteral: true };
 
+// One text when the group around it is broken, another one when it is flat
+const either = ({ broken = "", flat = "" }) => ({
+  type: "either",
+  broken,
+  flat,
+});
+
+export const whenBroken = (broken) => either({ broken });
+
+export const whenFlat = (flat) => either({ flat });
+
 // A comma that is only there when the group around it is broken
-export const trailingComma = { type: "trailingComma" };
+export const trailingComma = whenBroken(",");
+
+// Breaks the groups around it
+export const breakParent = { type: "breakParent", isBroken: true };
+
+// What goes at the end of the line, after all the rest: the comments
+export const lineSuffix = (contents) => ({ type: "lineSuffix", contents });
 
 const documentOf = (type) => all({ type, contents: identity, isBroken });
 
@@ -55,6 +73,15 @@ export const brokenGroup = all({
   contents: identity,
   isBroken: true,
 });
+
+// The contents, with an indentation when another group, printed before, is broken
+export const indentWith = (reference) =>
+  all({
+    type: "indentWith",
+    reference: () => reference,
+    contents: identity,
+    isBroken,
+  });
 
 // The contents after a space, or on the next line when their start does not fit
 export const afterSpace = documentOf("afterSpace");
@@ -79,7 +106,7 @@ export const fill = (words) => ({ type: "fill", words });
 
 export const joinLines = pipe(
   flatMap((text) => [literalLine, text]),
-  callProp("slice", 1),
+  callProp("slice", 1)
 );
 
 export const hasLine = switchCase(
@@ -88,8 +115,8 @@ export const hasLine = switchCase(
   Array.isArray,
   some(lazy(() => hasLine)),
   or(eq(get("type"), "line"), ({ contents, choices = [] }) =>
-    hasLine(contents ?? choices),
-  ),
+    hasLine(contents ?? choices)
+  )
 );
 
 // The document on one line
@@ -100,12 +127,14 @@ export const toFlatText = switchCase(
   pipe(map(lazy(() => toFlatText)), callProp("join", "")),
   eq(get("type"), "line"),
   get("flat"),
-  eq(get("type"), "trailingComma"),
+  eq(get("type"), "either"),
+  get("flat"),
+  pipe(get("type"), isIn(["breakParent", "lineSuffix"])),
   "",
   eq(get("type"), "afterSpace"),
   ({ contents }) => ` ${toFlatText(contents)}`,
   pipe(
     get("contents"),
-    lazy(() => toFlatText),
-  ),
+    lazy(() => toFlatText)
+  )
 );

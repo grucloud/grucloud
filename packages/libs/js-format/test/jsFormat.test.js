@@ -9,14 +9,14 @@ const equalTo = (expected) => (actual) => assert.equal(actual, expected);
 const formatsTo = (expected) => forEach(pipe(format, equalTo(expected)));
 
 const testCases = forEach(([name, code, expected]) =>
-  it(name, () => pipe([code, expected], formatsTo(expected))),
+  it(name, () => pipe([code, expected], formatsTo(expected)))
 );
 
 const linesOf = pipe(
   format,
   callProp("trimEnd"),
   callProp("split", "\n"),
-  size,
+  size
 );
 
 const LONG = "a-long-name-that-takes-a-lot-of-space-on-the-line";
@@ -93,7 +93,7 @@ describe("format, the objects", () => {
       "a long chain on the next line",
       `f({\ndescription: config.${"a".repeat(40)}(b).${"c".repeat(20)} });`,
       `f({\n  description:\n    config.${"a".repeat(40)}(b).${"c".repeat(
-        20,
+        20
       )},\n});\n`,
     ],
     [
@@ -238,7 +238,7 @@ describe("format, the calls", () => {
       "a long name",
       `f(${"a".repeat(40)}.${"b".repeat(20)}.${"c".repeat(20)});`,
       `f(\n  ${"a".repeat(40)}.${"b".repeat(20)}\n    .${"c".repeat(
-        20,
+        20
       )},\n);\n`,
     ],
     [
@@ -293,8 +293,8 @@ describe("format, the width", () => {
       it(name, () => {
         assert.equal(linesOf(`f(["${text.repeat(count)}"]);`), 1);
         assert.equal(linesOf(`f(["${text.repeat(count)}a"]);`), 3);
-      }),
-    ),
+      })
+    )
   );
 });
 
@@ -433,12 +433,12 @@ describe("format, full JavaScript", () => {
     [
       "hashbang and comments",
       "#!/usr/bin/env node\n\n/* @__PURE__ */ f(1); // end\nconst empty = [\n  // only\n];",
-      "#!/usr/bin/env node\n\n/* @__PURE__ */\nf(1); // end\nconst empty = [\n  // only\n];\n",
+      "#!/usr/bin/env node\n\n/* @__PURE__ */ f(1); // end\nconst empty = [\n  // only\n];\n",
     ],
     [
       "curried arrows and test call hugging",
       'const curried = ({ a }) => (b) => a + b;\ntest("a test description that is quite long to verify hugging", () => {\n  f(1);\n});',
-      'const curried =\n  ({ a }) =>\n  (b) => a + b;\ntest("a test description that is quite long to verify hugging", () => {\n  f(1);\n});\n',
+      'const curried =\n  ({ a }) =>\n  (b) =>\n    a + b;\ntest("a test description that is quite long to verify hugging", () => {\n  f(1);\n});\n',
     ],
     [
       "first-arg function hugging and multi-declarator",
@@ -448,17 +448,17 @@ describe("format, full JavaScript", () => {
     [
       "arrow returning object member and chained ternary",
       "const f = (k) => ({ a: 1 })[k];\nconst g = (x) => (x === 1 ? 1 : x === 2 ? 2 : 3);",
-      "const f = (k) => ({ a: 1 }[k]);\nconst g = (x) => (x === 1 ? 1 : x === 2 ? 2 : 3);\n",
+      "const f = (k) => ({ a: 1 })[k];\nconst g = (x) => (x === 1 ? 1 : x === 2 ? 2 : 3);\n",
     ],
     [
       "inline block comments, trailing call comment, and single import",
       'import { a } from "m";\nconst v = /* c */ 1;\nconst w = 1 // t\n+ 2;\nf(a, b // trailing\n);',
-      'import { a } from "m";\nconst v = /* c */ 1;\nconst w = 1 // t\n +\n  2;\nf(\n  a,\n  b, // trailing\n);\n',
+      'import { a } from "m";\nconst v = /* c */ 1;\nconst w =\n  1 + // t\n  2;\nf(\n  a,\n  b, // trailing\n);\n',
     ],
     [
       "arrow returning tagged template or conditional starting with object",
       "const a = () => ({ x: 1 })`hi`;\nconst b = () => ({ x: 1 } ? 1 : 2) + 1;",
-      "const a = () => ({ x: 1 }`hi`);\nconst b = () => (({ x: 1 } ? 1 : 2) + 1);\n",
+      "const a = () => ({ x: 1 })`hi`;\nconst b = () => (({ x: 1 }) ? 1 : 2) + 1;\n",
     ],
     [
       "new with member, computed member, call member, and no parens",
@@ -486,8 +486,408 @@ describe("format, full JavaScript", () => {
   it("supports trailingComma: es5 via formatWith", () =>
     assert.equal(
       formatWith({ trailingComma: "es5" })("pipe(\n  () => a,\n  () => b,\n);"),
-      "pipe(\n  () => a,\n  () => b\n);\n",
+      "pipe(\n  () => a,\n  () => b\n);\n"
     ));
+});
+
+describe("format, the comments", () => {
+  testCases([
+    ["in a template", "f(`${a /* b */}`);", "f(`${a /* b */}`);\n"],
+    [
+      "at the end of a line in a template",
+      "f(`${a // b\n}`);",
+      "f(\n  `${\n    a // b\n  }`,\n);\n",
+    ],
+    [
+      "between two arguments",
+      "f(a /* b */, c);\nf(a, /* b */ c);",
+      "f(a /* b */, c);\nf(a, /* b */ c);\n",
+    ],
+    [
+      "at the end of the line of an argument",
+      "f(a, // b\nc);",
+      "f(\n  a, // b\n  c,\n);\n",
+    ],
+    [
+      "in empty parentheses",
+      "f(/* a */);\nconst g = (/* b */) => c;\nnew A(/* d */);",
+      "f(/* a */);\nconst g = (/* b */) => c;\nnew A(/* d */);\n",
+    ],
+    ["in an empty class", "class A {\n// b\n}", "class A {\n  // b\n}\n"],
+    [
+      "in a class",
+      "class A {\n// b\nc() {}\n// d\n}",
+      "class A {\n  // b\n  c() {}\n  // d\n}\n",
+    ],
+    [
+      "in imports and exports",
+      "import { a, // b\nc } from 'd';\nimport { /* e */ f } from 'g';\nexport { a, // h\nc };",
+      'import {\n  a, // b\n  c,\n} from "d";\nimport { /* e */ f } from "g";\nexport {\n  a, // h\n  c,\n};\n',
+    ],
+    [
+      "around else",
+      "if (a) { b(); } // c\nelse { d(); }\nif (e) {\nf();\n}\n// g\nelse { h(); }",
+      "if (a) {\n  b();\n} // c\nelse {\n  d();\n}\nif (e) {\n  f();\n}\n// g\nelse {\n  h();\n}\n",
+    ],
+    [
+      "after the name of a key",
+      "const a = { b: // c\n d };",
+      "const a = {\n  // c\n  b: d,\n};\n",
+    ],
+    [
+      "before a value",
+      "const a = { b: /* c */ d };",
+      "const a = { b: /* c */ d };\n",
+    ],
+    ["in a chain", "a.b()\n// c\n.d();", "a.b()\n  // c\n  .d();\n"],
+    [
+      "at the end of the line in a chain",
+      "a() // b\n.c()\n.d();",
+      "a() // b\n  .c()\n  .d();\n",
+    ],
+    [
+      "in an operation",
+      "const a = b + // c\nd;",
+      "const a =\n  b + // c\n  d;\n",
+    ],
+    [
+      "do not count in the width",
+      'f([\n{ a: "aaaaaaaaaaaaaaaaaaaa", b: "bbbbbbbbbbbbbbbbbbbb" }, // aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n{ c }]);',
+      'f([\n  { a: "aaaaaaaaaaaaaaaaaaaa", b: "bbbbbbbbbbbbbbbbbbbb" }, // aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  { c },\n]);\n',
+    ],
+    [
+      "with empty lines, after the code",
+      "f();\n\n// a\n\n// b",
+      "f();\n\n// a\n\n// b\n",
+    ],
+    ["with empty lines, without code", "// a\n\n// b", "// a\n\n// b\n"],
+    [
+      "before a returned value",
+      "function f() {\nreturn ( // a\nb);\n}",
+      "function f() {\n  return (\n    // a\n    b\n  );\n}\n",
+    ],
+    [
+      "between curried functions",
+      "const f = (a) =>\n// b\n(c) => d;",
+      "const f =\n  (a) =>\n  // b\n  (c) =>\n    d;\n",
+    ],
+  ]);
+});
+
+describe("format, the comment after the name of a loop", () => {
+  testCases([
+    ["for", "for (const a /* b */ of c) {}", "for (const a /* b */ of c) {}\n"],
+  ]);
+});
+
+describe("format, the comments in empty parentheses", () => {
+  testCases([["at the end of the line", "f(// a\n);", "f(\n  // a\n);\n"]]);
+});
+
+describe("format, the operators", () => {
+  testCases([
+    [
+      "on several lines",
+      "const a = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb && c;",
+      "const a =\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa &&\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb &&\n  c;\n",
+    ],
+    [
+      "with different precedences",
+      "const a = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa * 2 + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb * 3;",
+      "const a =\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa * 2 +\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb * 3;\n",
+    ],
+    [
+      "with parentheses",
+      "f((a + b) * c, a - (b - c), (a * b) % c, a % b + c, (a && b) || c, (a ?? b) || c, 2 ** (3 - a), (-a) ** b, a == b == c, a << 1 << 2);",
+      "f(\n  (a + b) * c,\n  a - (b - c),\n  (a * b) % c,\n  (a % b) + c,\n  (a && b) || c,\n  (a ?? b) || c,\n  2 ** (3 - a),\n  (-a) ** b,\n  (a == b) == c,\n  (a << 1) << 2,\n);\n",
+    ],
+    [
+      "an object after &&",
+      "f({ ...(a && {\nb: 1 }) });",
+      "f({\n  ...(a && {\n    b: 1,\n  }),\n});\n",
+    ],
+    [
+      "an operation, then an object",
+      "f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbb && {\nc: 1 });",
+      "f(\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa &&\n    bbbbbbbbbbbbbbbbbbbb && {\n      c: 1,\n    },\n);\n",
+    ],
+    [
+      "an argument",
+      "f(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, c);",
+      "f(\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa +\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,\n  c,\n);\n",
+    ],
+    [
+      "a condition",
+      "if (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) c();",
+      "if (\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa &&\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n)\n  c();\n",
+    ],
+    [
+      "a returned value",
+      "function f() { return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; }",
+      "function f() {\n  return (\n    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa &&\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n  );\n}\n",
+    ],
+    [
+      "in brackets",
+      "const c = !(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "const c = !(\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa &&\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n);\n",
+    ],
+    [
+      "in a call of the result",
+      "const c = (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa || bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb).d();",
+      "const c = (\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ||\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n).d();\n",
+    ],
+    ["in a template", "f(`a\n${b + c}`);", "f(`a\n${b + c}`);\n"],
+    [
+      "the test of a conditional",
+      "const c = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa === bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ? d : e;",
+      "const c =\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa === bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n    ? d\n    : e;\n",
+    ],
+    [
+      "double negation and signs",
+      "f(!!a, -(-a), +(+b), typeof typeof a, (await b).c, !(await b));",
+      "f(!!a, -(-a), +(+b), typeof typeof a, (await b).c, !(await b));\n",
+    ],
+  ]);
+});
+
+describe("format, the functions of functions", () => {
+  testCases([
+    [
+      "with an object",
+      "const f = ({ a }) => (b) => (c) => d;",
+      "const f =\n  ({ a }) =>\n  (b) =>\n  (c) =>\n    d;\n",
+    ],
+    [
+      "in a key",
+      "f({ a: ({ b }) => () => [c, d] });",
+      "f({\n  a:\n    ({ b }) =>\n    () => [c, d],\n});\n",
+    ],
+    [
+      "too long",
+      "const f = (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) => (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) => c;",
+      "const f =\n  (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) =>\n  (bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) =>\n    c;\n",
+    ],
+    [
+      "as the last argument",
+      "f(a, (b) => ({ c }) => { d(); });",
+      "f(a, (b) => ({ c }) => {\n  d();\n});\n",
+    ],
+    [
+      "as a default value",
+      "function g({ f = ({}) => (a) => b(a) }) {}",
+      "function g({\n  f = ({}) =>\n    (a) =>\n      b(a),\n}) {}\n",
+    ],
+    [
+      "with a conditional",
+      "const f = ({ a }) => (b) => b ? c : d;",
+      "const f =\n  ({ a }) =>\n  (b) =>\n    b ? c : d;\n",
+    ],
+    [
+      "with a list",
+      "const f = ([, a, b]) => a;",
+      "const f = ([, a, b]) => a;\n",
+    ],
+    ["with an assignment", "f((a) => (a.b = c));", "f((a) => (a.b = c));\n"],
+  ]);
+});
+
+describe("format, the values of the names", () => {
+  testCases([
+    [
+      "complex names",
+      "const { a, b: c, d = 1 } = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa();",
+      "const {\n  a,\n  b: c,\n  d = 1,\n} = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa();\n",
+    ],
+    [
+      "nested names",
+      "const { a: { b } } = c;",
+      "const {\n  a: { b },\n} = c;\n",
+    ],
+    [
+      "an awaited value",
+      "const a = await aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;",
+      "const a =\n  await aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;\n",
+    ],
+    [
+      "require",
+      'const a = require("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");',
+      'const a = require("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");\n',
+    ],
+    ["a tagged template", "const a = b`c`;", "const a = b`c`;\n"],
+    ["a sequence", "const a = (b, c);", "const a = (b, c);\n"],
+  ]);
+});
+
+describe("format, the chains", () => {
+  testCases([
+    [
+      "two calls",
+      "const c = a.b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).c(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "const c = a\n  .b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n  .c(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n",
+    ],
+    [
+      "many calls",
+      "const c = a.b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).c((d) => e).f(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "const c = a\n  .b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n  .c((d) => e)\n  .f(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n",
+    ],
+    [
+      "many calls with functions",
+      "a.b(() => c).d(() => e).f(() => g);",
+      "a.b(() => c)\n  .d(() => e)\n  .f(() => g);\n",
+    ],
+    [
+      "this",
+      "this.a.b.c().d().e((f) => g);",
+      "this.a.b\n  .c()\n  .d()\n  .e((f) => g);\n",
+    ],
+    [
+      "a class",
+      "A.b(() => { c(); }).d(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).e(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "A.b(() => {\n  c();\n})\n  .d(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n  .e(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n",
+    ],
+    [
+      "a short name",
+      "z.a(() => { c(); }).d(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).e(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "z.a(() => {\n  c();\n})\n  .d(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n  .e(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n",
+    ],
+    [
+      "indexes and brackets",
+      "a.b()[0].c()[d].e()()();",
+      "a.b()[0].c()[d].e()()();\n",
+    ],
+    [
+      "simple arguments",
+      "a.b(1).c(-d).e({ f, g: [h, , i] }).j(`k${l}`, /m/, n.o, p(q), import(r));",
+      "a.b(1)\n  .c(-d)\n  .e({ f, g: [h, , i] })\n  .j(`k${l}`, /m/, n.o, p(q), import(r));\n",
+    ],
+    [
+      "a long regular expression",
+      "a.b(1).c(2).d(/a long regular expression/);",
+      "a.b(1)\n  .c(2)\n  .d(/a long regular expression/);\n",
+    ],
+    [
+      "a curried call",
+      "const c = d(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, e)(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "const c = d(\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n  e,\n)(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n",
+    ],
+    [
+      "a chain in a member",
+      "const c = a.b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).c(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb).d(e).f;",
+      "const c = a\n  .b(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n  .c(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n  .d(e).f;\n",
+    ],
+    [
+      "new",
+      "new A().b();\nnew (a())();\nnew (a.b())();",
+      "new A().b();\nnew (a())();\nnew (a.b())();\n",
+    ],
+    [
+      "a last call with several lines",
+      "a.b(() => c).d(() => { e(); });",
+      "a.b(() => c).d(() => {\n  e();\n});\n",
+    ],
+  ]);
+});
+
+describe("format, the arguments", () => {
+  testCases([
+    [
+      "hooks",
+      "useEffect(() => { a(); }, [b, c]);",
+      "useEffect(() => {\n  a();\n}, [b, c]);\n",
+    ],
+    [
+      "a first function",
+      "setTimeout(() => { a(); }, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);",
+      "setTimeout(() => {\n  a();\n}, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);\n",
+    ],
+    [
+      "a first function, then an object",
+      "f(function () { a(); }, { b: 1 });",
+      "f(\n  function () {\n    a();\n  },\n  { b: 1 },\n);\n",
+    ],
+    [
+      "a first function and a value with several lines",
+      "f(() => { a(); }, b(`c\nd`, e));",
+      "f(\n  () => {\n    a();\n  },\n  b(\n    `c\nd`,\n    e,\n  ),\n);\n",
+    ],
+    ["empty lines", "f(a,\n\nb);", "f(\n  a,\n\n  b,\n);\n"],
+    [
+      "tests",
+      'it.skip("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", async (t) => { b(); });\ntest("a", (t) => { b(); }, 100);',
+      'it.skip("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", async (t) => {\n  b();\n});\ntest("a", (t) => {\n  b();\n}, 100);\n',
+    ],
+    [
+      "require with a function",
+      "describe(a, () => {});",
+      "describe(a, () => {});\n",
+    ],
+    ["a template on its line", "f(\n`a\nb`);", "f(\n  `a\nb`,\n);\n"],
+    [
+      "spread",
+      "f(...(await a), ...(b || c));",
+      "f(...(await a), ...(b || c));\n",
+    ],
+    [
+      "a conditional in the last function",
+      "f((a) => b ? aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);",
+      "f((a) =>\n  b\n    ? aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,\n);\n",
+    ],
+  ]);
+});
+
+describe("format, the statements with blocks", () => {
+  testCases([
+    [
+      "a block in a case",
+      "switch (a) { case 1: { b(); } case 2: { c(); } d(); }",
+      "switch (a) {\n  case 1: {\n    b();\n  }\n  case 2:\n    {\n      c();\n    }\n    d();\n}\n",
+    ],
+    [
+      "a thrown operation",
+      "throw aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;",
+      "throw (\n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa +\n  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n);\n",
+    ],
+    [
+      "functions and classes at the start",
+      "(function () {})();\n(class {}).a;\nexport default (function () {})();",
+      "(function () {})();\n(class {}).a;\nexport default (function () {})();\n",
+    ],
+    [
+      "conditionals",
+      "const a = b ? { c: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, d: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb } : [e];",
+      "const a = b\n  ? {\n      c: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n      d: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,\n    }\n  : [e];\n",
+    ],
+    [
+      "awaited conditions",
+      "const a = (await b) ? c : d;",
+      "const a = (await b) ? c : d;\n",
+    ],
+  ]);
+});
+
+describe("format, the names and the chains with comments", () => {
+  testCases([
+    [
+      "after the value of a variable",
+      "const a = b /* c */;\nlet d /* e */, f = 1 /* g */;",
+      "const a = b; /* c */\nlet d /* e */,\n  f = 1; /* g */\n",
+    ],
+    [
+      "before the name of a variable",
+      "const /* a */ b = c;",
+      "const /* a */ b = c;\n",
+    ],
+    [
+      "members and calls as simple arguments",
+      "a.b(c.d).e(f(g)).h(new I(j), !k, l++);",
+      "a.b(c.d).e(f(g)).h(new I(j), !k, l++);\n",
+    ],
+    [
+      "conditional arguments",
+      "a.b(1).c(d ? e : f).g(h);",
+      "a.b(1)\n  .c(d ? e : f)\n  .g(h);\n",
+    ],
+  ]);
 });
 
 describe("format, what is not supported", () => {
@@ -521,15 +921,20 @@ describe("format, what is not supported", () => {
         "expected a name or a value at line 1, column 12",
       ],
       ["missing property name", "a.;", "expected a name at line 1, column 3"],
+      [
+        "a comment without a place",
+        "for (;;) { break /* a */; }",
+        "a comment would be lost",
+      ],
     ],
     forEach(([name, code, message]) =>
       it(name, () =>
         assert.throws(() => format(code), {
           name: "SyntaxError",
           message: `JavaScript: ${message}`,
-        }),
-      ),
-    ),
+        })
+      )
+    )
   );
 });
 
@@ -542,7 +947,7 @@ describe("parse", () => {
       ({ type, key, start, end }) =>
         assert.deepEqual(
           { type, name: key.name, start, end },
-          { type: "ObjectProperty", name: "a", start: 5, end: 10 },
-        ),
+          { type: "ObjectProperty", name: "a", start: 5, end: 10 }
+        )
     ));
 });

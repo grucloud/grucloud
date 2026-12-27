@@ -12,8 +12,10 @@ import {
   map,
   not,
   pipe,
+  reject,
   switchCase,
   tap,
+  tryCatch,
 } from "riocuru";
 import { formatWith } from "./jsFormat.js";
 
@@ -28,6 +30,10 @@ const parsed = parseArgs({
 
 const readUtf8 = (file) => fs.readFile(file, "utf8");
 
+// The message of the error starts with the file.
+const failIn = (file) =>
+  pipe(({ message }) => new SyntaxError(`${file}: ${message}`), reject);
+
 const formatFile = (format) => (file) =>
   pipe(
     file,
@@ -35,8 +41,8 @@ const formatFile = (format) => (file) =>
     all({
       file: () => file,
       source: identity,
-      formatted: format,
-    }),
+      formatted: tryCatch(format, failIn(file)),
+    })
   );
 
 const isChanged = not(eq(get("formatted"), get("source")));
@@ -45,7 +51,7 @@ const runAction = ({ values, positionals }) =>
   pipe(
     positionals,
     map.series(
-      formatFile(formatWith({ trailingComma: values["trailing-comma"] })),
+      formatFile(formatWith({ trailingComma: values["trailing-comma"] }))
     ),
     switchCase(
       () => values.check,
@@ -55,25 +61,25 @@ const runAction = ({ values, positionals }) =>
           forEach(
             tap(({ file }) => {
               console.log(file);
-            }),
-          ),
+            })
+          )
         ),
         tap.if(not(isEmpty), () => {
           process.exit(1);
-        }),
+        })
       ),
       () => values.write,
       forEach.series(
         tap.if(isChanged, ({ file, formatted }) =>
-          fs.writeFile(file, formatted),
-        ),
+          fs.writeFile(file, formatted)
+        )
       ),
       forEach(
         tap(({ formatted }) => {
           process.stdout.write(formatted);
-        }),
-      ),
-    ),
+        })
+      )
+    )
   );
 
 pipe(
@@ -82,10 +88,10 @@ pipe(
     pipe(get("positionals"), isEmpty),
     tap(() => {
       console.error(
-        "Usage: js-format [--write | --check] [--trailing-comma es5|all] <files...>",
+        "Usage: js-format [--write | --check] [--trailing-comma es5|all] <files...>"
       );
       process.exit(1);
     }),
-    runAction,
-  ),
+    runAction
+  )
 );

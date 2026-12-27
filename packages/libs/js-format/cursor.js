@@ -6,8 +6,6 @@ import {
   eq,
   first,
   get,
-  gte,
-  identity,
   includes,
   isString,
   last,
@@ -15,7 +13,6 @@ import {
   or,
   pipe,
   size,
-  switchCase,
   tap,
   unless,
 } from "riocuru";
@@ -38,17 +35,17 @@ export const restore = (mark) =>
 
 const linesBefore = pipe(
   ({ text, position }) => text.slice(0, position),
-  callProp("split", "\n"),
+  callProp("split", "\n")
 );
 
 const describePlace = pipe(
   linesBefore,
-  (lines) => `line ${size(lines)}, column ${size(last(lines)) + 1}`,
+  (lines) => `line ${size(lines)}, column ${size(last(lines)) + 1}`
 );
 
 export const fail = (message) => (cursor) =>
   assert.fail(
-    new SyntaxError(`JavaScript: ${message} at ${describePlace(cursor)}`),
+    new SyntaxError(`JavaScript: ${message} at ${describePlace(cursor)}`)
   );
 
 const moveTo = (position) =>
@@ -58,11 +55,13 @@ const moveTo = (position) =>
 
 export const isAt =
   (regex) =>
-  ({ text, position }) => pipe(regex, moveTo(position), callProp("test", text));
+  ({ text, position }) =>
+    pipe(regex, moveTo(position), callProp("test", text));
 
 const match =
   (regex) =>
-  ({ text, position }) => pipe(regex, moveTo(position), callProp("exec", text));
+  ({ text, position }) =>
+    pipe(regex, moveTo(position), callProp("exec", text));
 
 // Reads what matches, and goes after it. Returns null when nothing matches.
 export const take = (regex) => (cursor) =>
@@ -72,14 +71,19 @@ export const take = (regex) => (cursor) =>
     unless(eq(null), first),
     tap.if(isString, ({ length }) => {
       cursor.position += length;
-    }),
+    })
   );
 
 const isCommentStart = isAt(/\/[/*]/y);
 const isLineBreakBefore = isAt(/[^\S\n]*\n/y);
 const isEmptyLineAfter = isAt(/[^\S\n]*\n[^\S\n]*\n/y);
 
-const isAtLineStart = ({ text, position }) =>
+const isAfterEmptyLine = ({ text, position }) =>
+  /\n[^\S\n]*\n[^\S\n]*$/.test(
+    text.slice(Math.max(0, position - 200), position)
+  );
+
+export const isAtLineStart = ({ text, position }) =>
   pipe(
     position,
     or(
@@ -87,9 +91,9 @@ const isAtLineStart = ({ text, position }) =>
       pipe(
         (start) => text.slice(text.lastIndexOf("\n", start - 1) + 1, start),
         callProp("match", /^[^\S\n]*$/),
-        Boolean,
-      ),
-    ),
+        Boolean
+      )
+    )
   );
 
 const readInlineComment = (cursor) =>
@@ -98,28 +102,37 @@ const readInlineComment = (cursor) =>
     all({
       start: get("position"),
       isLineStart: isAtLineStart,
+      isAfterEmptyLine,
       raw: pipe(
         take(/\/\/[^\n]*|\/\*[^]*?\*\//y),
         unless(
           isString,
-          pipe(() => cursor, fail("expected the end of the comment")),
-        ),
+          pipe(() => cursor, fail("expected the end of the comment"))
+        )
       ),
       end: get("position"),
       isBeforeEmptyLine: isEmptyLineAfter,
     }),
-    ({ start, isLineStart, raw, end, isBeforeEmptyLine }) => ({
+    ({
+      start,
+      isLineStart,
+      isAfterEmptyLine,
+      raw,
+      end,
+      isBeforeEmptyLine,
+    }) => ({
       type: "Comment",
       text: raw.trimEnd(),
       isBlock: raw.startsWith("/*"),
       isLineStart,
+      isAfterEmptyLine,
       isBeforeEmptyLine,
       start,
       end,
     }),
     tap((comment) => {
       cursor.comments.push(comment);
-    }),
+    })
   );
 
 const hasLineBreak = and(isString, includes("\n"));
@@ -140,8 +153,8 @@ export const hasNewlineNext = (cursor) =>
     pipe(
       cursor,
       or(skipSpaces, isLineBreakBefore),
-      tap(pipe(() => cursor, restore(mark))),
-    ),
+      tap(pipe(() => cursor, restore(mark)))
+    )
   );
 
 export const isAtEnd = (cursor) =>
@@ -150,8 +163,8 @@ export const isAtEnd = (cursor) =>
       cursor,
       tap(skipSpaces),
       ({ position, text }) => pipe(position, lte(size(text))),
-      tap(pipe(() => cursor, restore(mark))),
-    ),
+      tap(pipe(() => cursor, restore(mark)))
+    )
   );
 
 // Like take, but skips trivia first and fails when nothing matches.
@@ -164,6 +177,6 @@ export const expect =
       take(regex),
       unless(
         isString,
-        pipe(() => cursor, fail(`expected ${name}`)),
-      ),
+        pipe(() => cursor, fail(`expected ${name}`))
+      )
     );
