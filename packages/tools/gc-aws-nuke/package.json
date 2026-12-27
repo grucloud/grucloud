@@ -29,7 +29,6 @@
   ],
   "dependencies": {
     "@aws-sdk/client-accessanalyzer": "3.332.0",
-    "@aws-sdk/client-account": "3.332.0",
     "@aws-sdk/client-acm": "3.332.0",
     "@aws-sdk/client-acm-pca": "3.332.0",
     "@aws-sdk/client-amp": "3.332.0",
@@ -83,7 +82,6 @@
     "@aws-sdk/client-docdb": "3.332.0",
     "@aws-sdk/client-docdb-elastic": "3.332.0",
     "@aws-sdk/client-dynamodb": "3.332.0",
-    "@aws-sdk/client-ec2": "3.332.0",
     "@aws-sdk/client-ecr": "3.332.0",
     "@aws-sdk/client-ecs": "3.332.0",
     "@aws-sdk/client-efs": "3.332.0",
@@ -173,7 +171,6 @@
     "@aws-sdk/client-sfn": "3.332.0",
     "@aws-sdk/client-shield": "3.332.0",
     "@aws-sdk/client-signer": "3.332.0",
-    "@aws-sdk/client-sns": "3.332.0",
     "@aws-sdk/client-sqs": "3.332.0",
     "@aws-sdk/client-ssm": "3.332.0",
     "@aws-sdk/client-ssm-contacts": "3.332.0",

@@ -49,7 +49,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCall } from "@grucloud/core/Retry.js";
-import { OWN_CLIENTS } from "./ownClients.js";
+import { findClientPackage, omitNewFields } from "./ownClients.js";
 import { createRequestHandler } from "./requestHandler.js";
 import {
   configProviderDefault,
@@ -414,7 +414,7 @@ export const compareAws =
       assignHasDiff
     );
 
-const proxyHandler = ({ endpointName, endpoint }) => ({
+const proxyHandler = ({ endpointName, endpoint, convert }) => ({
   get: (target, name, receiver) =>
     switchCase(eq(name, "then"), undefined, () =>
       pipe(
@@ -431,7 +431,8 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
               fn: pipe(
                 () => endpoint[name](...args),
 
-                omit(["$metadata"])
+                omit(["$metadata"]),
+                convert
               ),
               isExpectedResult: () => true,
               config: { retryDelay: 30e3 },
@@ -546,14 +547,16 @@ const requestHandlerOptions = switchCase(
   () => ({ requestHandler: createRequestHandler() })
 );
 
-// create: the options of a client => an object with a function for each operation
-export const createClientProxy =
-  ({ name, create, regionForce }) =>
+// client: a class of the AWS SDK, or of aws-client
+// convert: applied to the output of each operation
+export const createEndpointProxy =
+  (regionForce, convert = identity) =>
+  (client) =>
   (config) =>
   (configOverride = {}) =>
     pipe(
       tap((params) => {
-        assert(create);
+        assert(client);
         assert(config);
         assert(config.region);
         assert(configOverride);
@@ -563,53 +566,37 @@ export const createClientProxy =
       tap(({ region }) => {
         assert(region);
       }),
-      (options) => ({ ...options, ...configOverride }),
-      create,
+      (options) =>
+        new client({
+          ...requestHandlerOptions(client),
+          ...options,
+          ...configOverride,
+        }),
       (endpoint) =>
-        new Proxy({}, proxyHandler({ endpointName: name, endpoint }))
+        new Proxy(
+          {},
+          proxyHandler({ endpointName: client.name, endpoint, convert })
+        )
     )();
 
-// client: a class of the AWS SDK
-export const createEndpointProxy = (regionForce) => (client) =>
-  createClientProxy({
-    name: client.name,
-    regionForce,
-    create: (options) =>
-      new client({ ...requestHandlerOptions(client), ...options }),
-  });
-
-// The AWS SDK client of a group is loaded on demand.
+// The client of a group is loaded on demand.
 const require = createRequire(import.meta.url);
 
-const createSdkEndpoint = ({ packageName, entryPoint, regionForce }) =>
+// { packageName: "ec2", entryPoint: "EC2" } => (config) => (options) => the client
+export const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
   pipe(
     tap((params) => {
       assert(packageName);
     }),
-    () => `@aws-sdk/client-${packageName}`,
+    () => packageName,
+    findClientPackage,
     require,
-
     get(entryPoint),
     tap((endpoint) => {
       assert(endpoint, `no endpoint ${packageName}:${entryPoint}`);
     }),
-    createEndpointProxy(regionForce)
+    createEndpointProxy(regionForce, omitNewFields(packageName))
   )();
-
-// { packageName: "ec2", entryPoint: "EC2" } => (config) => (options) => the client
-export const createEndpoint = (options) =>
-  pipe(
-    OWN_CLIENTS,
-    get(options.packageName),
-    switchCase(
-      Boolean,
-      pipe(
-        assign({ regionForce: () => options.regionForce }),
-        createClientProxy
-      ),
-      () => createSdkEndpoint(options)
-    )
-  );
 
 export const DecodeUserData = when(
   get("UserData"),
@@ -1047,7 +1034,7 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
     ),
     switchCase(
       //TODO use throwIfNotAwsError
-      isAwsError("NoSuchEntity"),
+      isAwsError("NoSuchEntityException"),
       undefined,
       pipe(
         tap((error) => {

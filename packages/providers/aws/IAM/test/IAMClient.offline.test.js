@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe, tap } from "riocuru";
+import { NodeHttpHandler } from "@grucloud/node-http-handler";
+import { mockAnswer } from "../../test/mockAws.js";
 import { createIAM } from "../IAMCommon.js";
 
 const config = {
@@ -20,13 +22,10 @@ const ROLE = `<GetRoleResponse><GetRoleResult><Role>
 const failure = (code) =>
   `<ErrorResponse><Error><Code>${code}</Code><Message>reason</Message></Error></ErrorResponse>`;
 
-// The client keeps the fetch of its creation: the mock comes first.
 const getRole = ({ t, status, body }) =>
   pipe(
     config,
-    tap(() =>
-      t.mock.method(globalThis, "fetch", () => new Response(body, { status }))
-    ),
+    tap(() => pipe({ status, body }, mockAnswer(t))),
     createIAM,
     (createClient) => createClient().getRole({ RoleName: "my-role" })
   );
@@ -48,9 +47,9 @@ describe("the client of IAM", () => {
       })
     ));
 
-  it("names the errors with the codes of AWS", (t) =>
+  it("names the errors as the AWS SDK does", (t) =>
     assert.rejects(getRole({ t, status: 404, body: failure("NoSuchEntity") }), {
-      name: "NoSuchEntity",
+      name: "NoSuchEntityException",
       message: "reason",
     }));
 
@@ -63,8 +62,8 @@ describe("the client of IAM", () => {
     pipe(
       { t, status: 200, body: ROLE },
       getRole,
-      () => globalThis.fetch.mock.calls[0].arguments[0],
-      get("host"),
+      () => NodeHttpHandler.prototype.handle.mock.calls[0].arguments[0],
+      get("hostname"),
       equalTo("iam.amazonaws.com")
     ));
 });

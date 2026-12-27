@@ -1,8 +1,8 @@
 import { eq, get, pipe } from "riocuru";
-import { sts } from "@grucloud/aws-client-sts";
+import { STS } from "@grucloud/aws-client-sts/v3";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { createEndpointOption } from "./AwsCommon.js";
-import { callAwsClient, withCredentials } from "./callAwsClient.js";
+import { createRequestHandler } from "./requestHandler.js";
 
 // Only a connection which is dropped: without network, gc must fail at once.
 const isReset = eq(get("error.code"), "ECONNRESET");
@@ -15,14 +15,11 @@ export const fetchAccountId =
   (config) =>
     pipe(
       createEndpointOption(config),
-      withCredentials,
-      sts,
+      (options) =>
+        new STS({ requestHandler: createRequestHandler(), ...options }),
       (client) => ({
         name: `fetchAccountId ${name}`,
-        fn: pipe(
-          () => ({}),
-          callAwsClient({ name: "STS", client, action: "GetCallerIdentity" })
-        ),
+        fn: () => client.getCallerIdentity(),
         shouldRetryOnException: isReset,
         config: RETRY,
       }),

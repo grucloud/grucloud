@@ -1,10 +1,15 @@
-import { pipe } from "riocuru";
-import { s3Presigner } from "@grucloud/aws-client-s3";
-import { createClientProxy, createEndpointOption } from "../AwsCommon.js";
-import { withCredentials } from "../callAwsClient.js";
-import { OWN_CLIENTS } from "../ownClients.js";
+import { assign, get, pipe, unless } from "riocuru";
+import { s3Presigner } from "@grucloud/aws-client-s3/all";
+import { fromNodeProviderChain } from "@grucloud/credential-providers";
+import { createEndpoint, createEndpointOption } from "../AwsCommon.js";
 
-export const createS3 = () => createClientProxy(OWN_CLIENTS.s3);
+export const createS3 = () =>
+  createEndpoint({ packageName: "s3", entryPoint: "S3" });
+
+const withCredentials = unless(
+  get("credentials"),
+  assign({ credentials: () => fromNodeProviderChain() })
+);
 
 // config => ({ Bucket, Key }) => a URL to download the object, for 15 minutes
 export const createSignObjectUrl = (config) => (input) =>

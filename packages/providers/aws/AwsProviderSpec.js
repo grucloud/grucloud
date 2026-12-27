@@ -28,6 +28,7 @@ import {
 
 import assert from "node:assert";
 import { createRequire } from "node:module";
+import { hasOwnClient } from "./ownClients.js";
 
 // The groups and their AWS SDK clients are loaded on demand.
 const require = createRequire(import.meta.url);
@@ -378,22 +379,22 @@ const excludeResources = ({ config }) =>
     )
   );
 
-const hasSdkClient = ({ group }) =>
+const findPackageName = ({ group }) =>
   pipe(
     GROUPS,
     find(eq(first, group)),
     last,
     tap((packageName) => {
       assert(packageName, `no packageName for ${group}`);
-    }),
-    prepend("@aws-sdk/client-"),
-    tryCatch(require, () => false)
+    })
   );
 
-// The groups which use the clients of @grucloud, always installed with the provider
-const OWN_GROUPS = ["IAM", "S3"];
+const hasSdkClient = pipe(
+  prepend("@aws-sdk/client-"),
+  tryCatch(require, () => false)
+);
 
-const hasClient = or(pipe(get("group"), isIn(OWN_GROUPS)), hasSdkClient);
+const hasClient = pipe(findPackageName, or(hasOwnClient, hasSdkClient));
 
 export const fnSpecs = (config) =>
   pipe(
