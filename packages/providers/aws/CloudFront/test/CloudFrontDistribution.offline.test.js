@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import { describe, it } from "node:test";
-import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
+import { NodeHttpHandler } from "@grucloud/node-http-handler";
 import { assign, get, noop, pipe, pluck, tap } from "riocuru";
 import { CloudFrontDistribution } from "../CloudFrontDistribution.js";
 

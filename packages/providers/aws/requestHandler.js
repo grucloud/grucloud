@@ -1,6 +1,6 @@
 import http from "node:http";
 import https from "node:https";
-import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
+import { NodeHttpHandler } from "@grucloud/node-http-handler";
 import {
   eq,
   first,

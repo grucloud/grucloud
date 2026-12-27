@@ -10096,9 +10096,6 @@ importers:
       '@aws-sdk/client-iam':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/node-http-handler':
-        specifier: 3.329.0
-        version: 3.329.0
       '@grucloud/aws-client-account':
         specifier: ^0.1.0
         version: 0.1.0
@@ -10133,8 +10130,11 @@ importers:
         specifier: ^14.0.0
         version: link:../../libs/diff
       '@grucloud/node-config-provider':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
+      '@grucloud/node-http-handler':
+        specifier: ^0.1.1
+        version: 0.1.1
       '@grucloud/yaml':
         specifier: ^14.0.0
         version: link:../../libs/yaml
@@ -12489,12 +12489,8 @@ packages:
     resolution: {integrity: sha512-pLw8NrLhb50oZ6hLDPyL0KIdV8oaXn7Yp0+SzFp0rOcdOVxxlnO5fdo/dbYo/mFf8tADoZ5vV4/gpnhe4+GwpQ==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-core@0.1.0':
-    resolution: {integrity: sha512-R7yWIsjR/8OCQ4RfcM15/l2ipzQ6XehJk5ywgg7Ugx5O7G6KqutXAvwws0dkHCjwCziVmOSPEAiqtjkJfB2F9A==}
-    engines: {node: '>=26'}
-
-  '@grucloud/aws-client-core@0.1.1':
-    resolution: {integrity: sha512-6JDtZ6uHulnAFNi+lmn18yVQG41KC6T5o8l37b4n7WXaj90lJGxk7C89y80TL2Z0ZbYx+YKk9nZ9PQ5FtfOqRw==}
+  '@grucloud/aws-client-core@0.1.2':
+    resolution: {integrity: sha512-yav/H0Xl8LAmy2o94kqZUF2EBTYxzCoxH2cfXM+pYyNt7f6sxxvJInhXEAz92HOtlyaDu0ZlNcJzXazvdOHh8A==}
     engines: {node: '>=26'}
 
   '@grucloud/aws-client-ec2@0.1.0':
@@ -12544,8 +12540,12 @@ packages:
     engines: {node: '>=22.12'}
     hasBin: true
 
-  '@grucloud/node-config-provider@0.1.0':
-    resolution: {integrity: sha512-IBWo4dcIAtX8G+f9GznL0NE2/mRkHJzEg1XcfpBiTvIP9wPpKIZQ73D8xie9kepQkEQQ7w9g5EK1PUDGrgRmyg==}
+  '@grucloud/node-config-provider@0.1.1':
+    resolution: {integrity: sha512-lBVIaj7wBiNDx+oVprjwNGl74nLY8hJWKMvZE6hrGlHgzTnHKNyDzRJhAplDRcEvdtjkSgghXJH04E9n5OVxkA==}
+    engines: {node: '>=26'}
+
+  '@grucloud/node-http-handler@0.1.1':
+    resolution: {integrity: sha512-EGPjPVHMIyA6aduXk6RIaKN3nZCRlz+Q0PqSW88AIx34T80nWQMGbTEmaFGD5lKoEEqpYmaQBlBC3xkEWZ5YAw==}
     engines: {node: '>=26'}
 
   '@grucloud/ssh@0.1.0':
@@ -22204,37 +22204,32 @@ snapshots:
 
   '@grucloud/aws-client-account@0.1.0':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.0
+      '@grucloud/aws-client-core': 0.1.2
       riocuru: 0.12.1
 
-  '@grucloud/aws-client-core@0.1.0':
-    dependencies:
-      riocuru: 0.12.1
-      saxes: 6.0.0
-
-  '@grucloud/aws-client-core@0.1.1':
+  '@grucloud/aws-client-core@0.1.2':
     dependencies:
       riocuru: 0.12.1
       saxes: 6.0.0
 
   '@grucloud/aws-client-ec2@0.1.0':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.0
+      '@grucloud/aws-client-core': 0.1.2
       riocuru: 0.12.1
 
   '@grucloud/aws-client-iam@0.1.0':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.0
+      '@grucloud/aws-client-core': 0.1.2
       riocuru: 0.12.1
 
   '@grucloud/aws-client-s3@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.1
+      '@grucloud/aws-client-core': 0.1.2
       riocuru: 0.12.1
 
   '@grucloud/aws-client-sts@0.1.0':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.0
+      '@grucloud/aws-client-core': 0.1.2
       riocuru: 0.12.1
 
   '@grucloud/bau-css@0.407.0': {}
@@ -22296,14 +22291,18 @@ snapshots:
 
   '@grucloud/credential-providers@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.1
+      '@grucloud/aws-client-core': 0.1.2
       '@grucloud/aws-client-sts': 0.1.0
-      '@grucloud/node-config-provider': 0.1.0
+      '@grucloud/node-config-provider': 0.1.1
       riocuru: 0.12.1
 
   '@grucloud/mindmap@0.4.0': {}
 
-  '@grucloud/node-config-provider@0.1.0':
+  '@grucloud/node-config-provider@0.1.1':
+    dependencies:
+      riocuru: 0.12.1
+
+  '@grucloud/node-http-handler@0.1.1':
     dependencies:
       riocuru: 0.12.1
 
