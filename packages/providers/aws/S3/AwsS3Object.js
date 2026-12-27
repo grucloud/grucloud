@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import {
@@ -24,8 +25,6 @@ import {
 } from "riocuru";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
-
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "S3Object" });
 import { compareAws } from "../AwsCommon.js";
@@ -39,6 +38,14 @@ import { tos } from "@grucloud/core/tos.js";
 import { md5FileBase64, md5FileHex } from "@grucloud/core/utils/md5.js";
 import { convertError } from "@grucloud/core/Common.js";
 import { createS3 } from "./AwsS3Common.js";
+
+// Loaded on demand: the project may not have the client of S3.
+const require = createRequire(import.meta.url);
+
+const signUrl = (config) => (input) =>
+  pipe("@aws-sdk/client-s3", require, ({ S3Client, GetObjectCommand }) =>
+    getSignedUrl(new S3Client(config), new GetObjectCommand(input), {})
+  );
 
 const tagsSerialize = pipe(
   map(({ Key, Value }) => `${Key}=${Value}`),
@@ -134,27 +141,19 @@ const s3ObjectGetByKey =
         pipe(
           all({
             ACL: pipe(s3().getObjectAcl, pick(["Grants", "Owner"])),
-            signedUrl: tryCatch(
-              pipe((input) =>
-                getSignedUrl(
-                  new S3Client(config),
-                  new GetObjectCommand(input),
-                  {}
-                )
-              ),
-              (error, bucket) =>
-                pipe(
-                  // error happens when using AWS profile
-                  tap((params) => {
-                    logger.error(
-                      `getSignedUrl error for ${JSON.stringify(bucket)}`
-                    );
-                    logger.error(error);
-                  }),
-                  () => ({
-                    error,
-                  })
-                )()
+            signedUrl: tryCatch(signUrl(config), (error, bucket) =>
+              pipe(
+                // error happens when using AWS profile
+                tap((params) => {
+                  logger.error(
+                    `getSignedUrl error for ${JSON.stringify(bucket)}`
+                  );
+                  logger.error(error);
+                }),
+                () => ({
+                  error,
+                })
+              )()
             ),
             content: pipe(s3().headObject),
             Tags: pipe(
