@@ -67,9 +67,7 @@ export const EC2TransitGatewayRoute = ({ compare }) => ({
           assert(live.DestinationCidrBlock);
         }),
         () => live,
-        findNameRouteTableArm({
-          prefix: "tgw-route",
-        })({ lives, config }),
+        findNameRouteTableArm({ prefix: "tgw-route" })({ lives, config }),
         append(`::${live.DestinationCidrBlock}`)
       )(),
   findId,

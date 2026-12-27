@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { isEmpty, or, pipe, tap } from "riocuru";
+import { applyTo, isEmpty, or, pipe, tap } from "riocuru";
 import os from "os";
 import { injectAnswers } from "@grucloud/prompts";
 import path from "path";
@@ -13,12 +13,9 @@ const runProject = ({ injects, commandOptions = {} }) =>
     tap(() => injectAnswers(injects)),
     () => path.join(os.tmpdir(), "gc-"),
     mkdtemp,
-    (tempPath) =>
-      createProject({
-        programOptions: {
-          workingDirectory: tempPath,
-        },
-      })(commandOptions)
+    (workingDirectory) => ({ programOptions: { workingDirectory } }),
+    createProject,
+    applyTo(commandOptions)
   )();
 
 const envValue = (key) => process.env[key]?.trim() ?? "";

@@ -206,15 +206,18 @@ export const fnSpecs = pipe(
       type: "CustomResourceDefinition",
       inferName: inferNameNamespaceLess,
       Client: ({ config, spec }) =>
-        createResourceNamespaceless({
-          baseUrl: ({ apiVersion }) =>
-            `/apis/${apiVersion}/customresourcedefinitions`,
-          configKey: "customResourceDefinition",
-          apiVersion: "apiextensions.k8s.io/v1",
-          kind: "CustomResourceDefinition",
-          cannotBeDeleted: cannotBeDeletedDefault,
-          isInstanceUp: K8sUtils({ config }).isUpByCrd,
-        })({ config, spec }),
+        pipe(
+          { config, spec },
+          createResourceNamespaceless({
+            baseUrl: ({ apiVersion }) =>
+              `/apis/${apiVersion}/customresourcedefinitions`,
+            configKey: "customResourceDefinition",
+            apiVersion: "apiextensions.k8s.io/v1",
+            kind: "CustomResourceDefinition",
+            cannotBeDeleted: cannotBeDeletedDefault,
+            isInstanceUp: K8sUtils({ config }).isUpByCrd,
+          })
+        ),
     },
     // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#daemonset-v1-apps
     {
@@ -371,26 +374,29 @@ export const fnSpecs = pipe(
           }),
       }),
       Client: ({ config, spec }) =>
-        createResourceNamespace({
-          baseUrl: ({ namespace, apiVersion }) =>
-            `/apis/${apiVersion}/namespaces/${namespace}/deployments`,
-          pathList: ({ apiVersion }) => `/apis/${apiVersion}/deployments`,
-          configKey: "deployment",
-          apiVersion: "apps/v1",
-          kind: "Deployment",
-          cannotBeDeleted: cannotBeDeletedDefault,
-          isInstanceUp: K8sUtils({ config }).isUpByPod,
-          findDependencies: ({ live, lives }) => [
-            {
-              type: "Service",
-              ids: findDependenciesService({ live, lives, config }),
-            },
-            {
-              type: "ConfigMap",
-              ids: findDependenciesConfig({ live, lives }),
-            },
-          ],
-        })({ config, spec }),
+        pipe(
+          { config, spec },
+          createResourceNamespace({
+            baseUrl: ({ namespace, apiVersion }) =>
+              `/apis/${apiVersion}/namespaces/${namespace}/deployments`,
+            pathList: ({ apiVersion }) => `/apis/${apiVersion}/deployments`,
+            configKey: "deployment",
+            apiVersion: "apps/v1",
+            kind: "Deployment",
+            cannotBeDeleted: cannotBeDeletedDefault,
+            isInstanceUp: K8sUtils({ config }).isUpByPod,
+            findDependencies: ({ live, lives }) => [
+              {
+                type: "Service",
+                ids: findDependenciesService({ live, lives, config }),
+              },
+              {
+                type: "ConfigMap",
+                ids: findDependenciesConfig({ live, lives }),
+              },
+            ],
+          })
+        ),
     },
     {
       type: "Ingress",
@@ -893,26 +899,29 @@ export const fnSpecs = pipe(
       },
       inferName: inferNameNamespace,
       Client: ({ config, spec }) =>
-        createResourceNamespace({
-          baseUrl: ({ namespace, apiVersion }) =>
-            `/apis/${apiVersion}/namespaces/${namespace}/statefulsets`,
-          pathList: ({ apiVersion }) => `/apis/${apiVersion}/statefulsets`,
-          configKey: "statefulSets",
-          apiVersion: "apps/v1",
-          kind: "StatefulSet",
-          cannotBeDeleted: cannotBeDeletedDefault,
-          isInstanceUp: K8sUtils({ config }).isUpByPod,
-          findDependencies: ({ live, lives }) => [
-            {
-              type: "Service",
-              ids: findDependenciesService({ live, lives, config }),
-            },
-            {
-              type: "ConfigMap",
-              ids: findDependenciesConfig({ live }),
-            },
-          ],
-        })({ config, spec }),
+        pipe(
+          { config, spec },
+          createResourceNamespace({
+            baseUrl: ({ namespace, apiVersion }) =>
+              `/apis/${apiVersion}/namespaces/${namespace}/statefulsets`,
+            pathList: ({ apiVersion }) => `/apis/${apiVersion}/statefulsets`,
+            configKey: "statefulSets",
+            apiVersion: "apps/v1",
+            kind: "StatefulSet",
+            cannotBeDeleted: cannotBeDeletedDefault,
+            isInstanceUp: K8sUtils({ config }).isUpByPod,
+            findDependencies: ({ live, lives }) => [
+              {
+                type: "Service",
+                ids: findDependenciesService({ live, lives, config }),
+              },
+              {
+                type: "ConfigMap",
+                ids: findDependenciesConfig({ live }),
+              },
+            ],
+          })
+        ),
     },
     {
       type: "StorageClass",

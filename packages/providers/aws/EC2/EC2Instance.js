@@ -3,6 +3,7 @@ import {
   all,
   and,
   append,
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -362,51 +363,55 @@ export const isOurMinionEC2Instance =
 
 const compare = pipe(
   identity,
-  compareAws({
-    getTargetTags: pipe(get("TagSpecifications"), first, get("Tags")),
-    omitTargetKey: "TagSpecifications",
-  })({
-    filterAll: () =>
-      pipe(
-        omit([
-          "Tags",
-          "NetworkInterfaces",
-          "TagSpecifications",
-          "SubnetId",
-          "SecurityGroupIds",
-          "Image",
-        ])
-      ),
-    //TODO
-    filterTarget: ({ propertiesDefault }) =>
-      pipe(defaultsDeep(propertiesDefault), omit(["LaunchTemplate"])),
-    filterLive: ({ propertiesDefault, lives, config }) =>
-      pipe(
-        tap((params) => {
-          assert(propertiesDefault);
-          assert(lives);
-          assert(config);
-        }),
-        omit(["StateReason"]),
-        defaultsDeep(propertiesDefault),
-        when(getLaunchTemplateIdFromTags, (live) =>
-          pipe(
-            () => live,
-            getLaunchTemplateIdFromTags,
-            lives.getById({
-              type: "LaunchTemplate",
-              group: "EC2",
-              providerName: config.providerName,
-            }),
-            get("live.LaunchTemplateData"),
-            pick(["InstanceType", "UserData", "KeyName", "ImageId"]),
-            keys,
-            (omitProps) => pipe(() => live, omit(omitProps))()
-          )()
+  pipe(
+    {
+      getTargetTags: pipe(get("TagSpecifications"), first, get("Tags")),
+      omitTargetKey: "TagSpecifications",
+    },
+    compareAws,
+    applyTo({
+      filterAll: () =>
+        pipe(
+          omit([
+            "Tags",
+            "NetworkInterfaces",
+            "TagSpecifications",
+            "SubnetId",
+            "SecurityGroupIds",
+            "Image",
+          ])
         ),
-        omitIfEmpty(["UserData"])
-      ),
-  }),
+      //TODO
+      filterTarget: ({ propertiesDefault }) =>
+        pipe(defaultsDeep(propertiesDefault), omit(["LaunchTemplate"])),
+      filterLive: ({ propertiesDefault, lives, config }) =>
+        pipe(
+          tap((params) => {
+            assert(propertiesDefault);
+            assert(lives);
+            assert(config);
+          }),
+          omit(["StateReason"]),
+          defaultsDeep(propertiesDefault),
+          when(getLaunchTemplateIdFromTags, (live) =>
+            pipe(
+              () => live,
+              getLaunchTemplateIdFromTags,
+              lives.getById({
+                type: "LaunchTemplate",
+                group: "EC2",
+                providerName: config.providerName,
+              }),
+              get("live.LaunchTemplateData"),
+              pick(["InstanceType", "UserData", "KeyName", "ImageId"]),
+              keys,
+              (omitProps) => pipe(() => live, omit(omitProps))()
+            )()
+          ),
+          omitIfEmpty(["UserData"])
+        ),
+    })
+  ),
 
   assign({
     updateNeedDestroy: pipe(

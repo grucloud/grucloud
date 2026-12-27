@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { all, forEach, pipe } from "riocuru";
+import { all, applyTo, forEach, pipe } from "riocuru";
 import { createSortAsTarget, sortKeysAs } from "../../keyOrder.js";
 
 // deepEqual ignores the order of the keys
@@ -14,10 +14,14 @@ const createProvider = (properties) => ({
 });
 
 const sortWith = ({ provider, name = "my-queue" }) =>
-  createSortAsTarget({
-    provider,
-    config: { region: "us-east-1", accountId: () => "123456789012" },
-  })({ resource: { groupType, name } });
+  pipe(
+    {
+      provider,
+      config: { region: "us-east-1", accountId: () => "123456789012" },
+    },
+    createSortAsTarget,
+    applyTo({ resource: { groupType, name } })
+  );
 
 const LIVE = { a: 1, b: 2 };
 

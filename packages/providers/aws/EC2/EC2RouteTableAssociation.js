@@ -95,10 +95,7 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
   findName,
   findId,
   ignoreErrorCodes: ["InvalidAssociationID.NotFound"],
-  compare: compareAws({
-    getTargetTags: () => [],
-    getLiveTags: () => [],
-  })({
+  compare: compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
     filterLive: () => pipe(pick(["RouteTableId", "SubnetId"])),
   }),
   filterLive: () => pick([]),

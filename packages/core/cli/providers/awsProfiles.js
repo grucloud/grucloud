@@ -4,6 +4,7 @@ import { platform } from "node:process";
 import { text } from "node:stream/consumers";
 import {
   all,
+  applyTo,
   assign,
   callProp,
   eq,
@@ -179,12 +180,19 @@ export const createCheckProfiles = ({ send, concurrency }) =>
 
 export const isWorking = eq(get("status"), OK);
 
+const toSpinnerTexts = (profiles) => ({
+  textStart: `Checking ${size(profiles)} AWS profiles`,
+  textEnd: ({ textStart, result }) =>
+    `${textStart}: ${pipe(result, filter(isWorking), size)} working`,
+});
+
 export const createCheckWithSpinner = (checkProfiles) => (profiles) =>
-  execCommand({
-    textStart: `Checking ${size(profiles)} AWS profiles`,
-    textEnd: ({ textStart, result }) =>
-      `${textStart}: ${pipe(result, filter(isWorking), size)} working`,
-  })(() => checkProfiles(profiles));
+  pipe(
+    profiles,
+    toSpinnerTexts,
+    execCommand,
+    applyTo(() => checkProfiles(profiles))
+  );
 
 const COMMANDS = {
   identity: ["sts", "get-caller-identity"],
