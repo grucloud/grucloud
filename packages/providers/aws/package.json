@@ -298,7 +298,6 @@
     "@aws-sdk/client-ssm-incidents": "3.332.0",
     "@aws-sdk/client-sso-admin": "3.332.0",
     "@aws-sdk/client-storage-gateway": "3.332.0",
-    "@aws-sdk/client-sts": "3.332.0",
     "@aws-sdk/client-synthetics": "3.332.0",
     "@aws-sdk/client-transfer": "3.332.0",
     "@aws-sdk/client-vpc-lattice": "3.332.0",

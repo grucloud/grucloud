@@ -10595,9 +10595,6 @@ importers:
       '@aws-sdk/client-storage-gateway':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-sts':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-synthetics':
         specifier: 3.332.0
         version: 3.332.0
@@ -11155,9 +11152,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-storage-gateway':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-sts':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-synthetics':
