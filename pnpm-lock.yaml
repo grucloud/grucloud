@@ -9702,8 +9702,8 @@ importers:
   packages/core:
     dependencies:
       '@grucloud/aws-client-s3':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.1.2
+        version: 0.1.2
       '@grucloud/change-case':
         specifier: ^14.1.0
         version: link:../libs/change-case
@@ -10094,20 +10094,20 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/aws-client-account':
-        specifier: ^0.1.0
-        version: 0.1.0
-      '@grucloud/aws-client-ec2':
-        specifier: ^0.1.0
-        version: 0.1.0
-      '@grucloud/aws-client-iam':
-        specifier: ^0.1.0
-        version: 0.1.0
-      '@grucloud/aws-client-s3':
         specifier: ^0.1.1
         version: 0.1.1
+      '@grucloud/aws-client-ec2':
+        specifier: ^0.1.1
+        version: 0.1.1
+      '@grucloud/aws-client-iam':
+        specifier: ^0.1.1
+        version: 0.1.1
+      '@grucloud/aws-client-s3':
+        specifier: ^0.1.2
+        version: 0.1.2
       '@grucloud/aws-client-sts':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@grucloud/change-case':
         specifier: ^14.1.0
         version: link:../../libs/change-case
@@ -12470,28 +12470,28 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@grucloud/aws-client-account@0.1.0':
-    resolution: {integrity: sha512-pLw8NrLhb50oZ6hLDPyL0KIdV8oaXn7Yp0+SzFp0rOcdOVxxlnO5fdo/dbYo/mFf8tADoZ5vV4/gpnhe4+GwpQ==}
+  '@grucloud/aws-client-account@0.1.1':
+    resolution: {integrity: sha512-y8eKu2fKF5i4dqqWGZphfOVCvup6RlJlgvyChKLyYhSHVl4uJ0zjLpiIMg19lGJwnDYNE9b/fz0LnMWtFcabSQ==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-core@0.1.2':
-    resolution: {integrity: sha512-yav/H0Xl8LAmy2o94kqZUF2EBTYxzCoxH2cfXM+pYyNt7f6sxxvJInhXEAz92HOtlyaDu0ZlNcJzXazvdOHh8A==}
+  '@grucloud/aws-client-core@0.1.3':
+    resolution: {integrity: sha512-+wsU8Y5UV7sPqjHkKTI9BHUu5tZF5T7M/P0ObwhXRMT1BSad0NdZlEY/5TqmWnboa8J6wI4xU5ewDq6XjRYX+A==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-ec2@0.1.0':
-    resolution: {integrity: sha512-f5lv5gtevCb9wMfwpOF9nII+1p+fbhmUeE+1nCdsknexdA1ZIhwYme3oClHqY/qI82tGFog5PAKPH6ooXdsP9Q==}
+  '@grucloud/aws-client-ec2@0.1.1':
+    resolution: {integrity: sha512-Msf1q+Mt53Uy61jwcbueqgG7lm88xXcnKCPkMciYKHnGnyI+Ktr9Vw8a4Z3tXEtDM6D/dElsA0WK18FAWnHQEQ==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-iam@0.1.0':
-    resolution: {integrity: sha512-Kcm7PmEDTyBPuEmdP+AsN1bXJtSy8mycYML+V4A64FAyDoTVmRlKx/TTn41X24bw/FHMqbdIv366qLgI08D9Fw==}
+  '@grucloud/aws-client-iam@0.1.1':
+    resolution: {integrity: sha512-xrrQBp3qP72KoFvRWdJsOHSGPnuMtJB7PeKnUvkqVaYqGXaF7lhDKwMKCIKZwTRWonEqYxpk4gw3OG66gJ5gyQ==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-s3@0.1.1':
-    resolution: {integrity: sha512-xwNldiRrGqAXuKiVYoUOTNMmzjVB0lq3ck4GQ2A8IyYsn/pHE3tDGHR+K5W16jLgtoPWLJL/0OV9f1BXDAnSSg==}
+  '@grucloud/aws-client-s3@0.1.2':
+    resolution: {integrity: sha512-vF5ah2kioUHTsrM1zD7eBWRKd18mMlbNFjfG8hD5Kgk47gJv3z/+vfb0nKC7yKTNi+ajTYgRutw/pEFll37kNA==}
     engines: {node: '>=26'}
 
-  '@grucloud/aws-client-sts@0.1.0':
-    resolution: {integrity: sha512-QZNafkNNNLNJgtiQyCPFrdtZisfT3U2WcCBqu59bPABB88CIGgof91VYFAq/m4/VHwisgOOH8BUMk1SQduFT8w==}
+  '@grucloud/aws-client-sts@0.1.1':
+    resolution: {integrity: sha512-XgJ/M0+4ktHYF3IYYDim8xNvMsC020cTHeMlsNMFUlgx7nU4bmN1UagXVez4iIH+XSF1CxUD6ZvpMYc84mRjqQ==}
     engines: {node: '>=26'}
 
   '@grucloud/bau-css@0.407.0':
@@ -22175,34 +22175,34 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@grucloud/aws-client-account@0.1.0':
+  '@grucloud/aws-client-account@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
+      '@grucloud/aws-client-core': 0.1.3
       riocuru: 0.12.1
 
-  '@grucloud/aws-client-core@0.1.2':
+  '@grucloud/aws-client-core@0.1.3':
     dependencies:
       riocuru: 0.12.1
       saxes: 6.0.0
 
-  '@grucloud/aws-client-ec2@0.1.0':
+  '@grucloud/aws-client-ec2@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
+      '@grucloud/aws-client-core': 0.1.3
       riocuru: 0.12.1
 
-  '@grucloud/aws-client-iam@0.1.0':
+  '@grucloud/aws-client-iam@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
+      '@grucloud/aws-client-core': 0.1.3
       riocuru: 0.12.1
 
-  '@grucloud/aws-client-s3@0.1.1':
+  '@grucloud/aws-client-s3@0.1.2':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
+      '@grucloud/aws-client-core': 0.1.3
       riocuru: 0.12.1
 
-  '@grucloud/aws-client-sts@0.1.0':
+  '@grucloud/aws-client-sts@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
+      '@grucloud/aws-client-core': 0.1.3
       riocuru: 0.12.1
 
   '@grucloud/bau-css@0.407.0': {}
@@ -22264,8 +22264,8 @@ snapshots:
 
   '@grucloud/credential-providers@0.1.1':
     dependencies:
-      '@grucloud/aws-client-core': 0.1.2
-      '@grucloud/aws-client-sts': 0.1.0
+      '@grucloud/aws-client-core': 0.1.3
+      '@grucloud/aws-client-sts': 0.1.1
       '@grucloud/node-config-provider': 0.1.1
       riocuru: 0.12.1
 
