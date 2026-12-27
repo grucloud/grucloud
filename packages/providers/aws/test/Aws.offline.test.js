@@ -1,10 +1,9 @@
 import assert from "node:assert";
 import { before, describe, it, mock } from "node:test";
-import { STSClient } from "@aws-sdk/client-sts";
-import { callProp, eq, get, pipe, switchCase, tap } from "riocuru";
+import { callProp, get, pipe, tap } from "riocuru";
 import { AwsProvider } from "../AwsProvider.js";
 
-// These tests need no AWS account: the STS client is a mock, and no profile is read.
+// These tests need no AWS account: the answers of STS are mocked, and no profile is read.
 const setEnv = () => {
   process.env = {
     ...process.env,
@@ -18,30 +17,50 @@ const setEnv = () => {
   };
 };
 
-const mockSts = () =>
-  mock.method(
-    STSClient.prototype,
-    "send",
-    pipe(
-      switchCase(
-        eq(get("constructor.name"), "AssumeRoleWithWebIdentityCommand"),
-        pipe(
-          tap(({ input }) => {
-            assert.equal(input.WebIdentityToken, "my-web-identity-token");
-          }),
-          () => ({
-            Credentials: {
-              AccessKeyId: "my-key-id",
-              SecretAccessKey: "my-secret",
-              SessionToken: "my-session",
-            },
-          })
-        ),
-        { Account: "123456789012" }
-      ),
-      (result) => Promise.resolve(result)
-    )
-  );
+const ANSWERS = {
+  AssumeRoleWithWebIdentity:
+    "<AssumeRoleWithWebIdentityResponse><AssumeRoleWithWebIdentityResult><Credentials><AccessKeyId>my-key-id</AccessKeyId><SecretAccessKey>my-secret</SecretAccessKey><SessionToken>my-session</SessionToken></Credentials></AssumeRoleWithWebIdentityResult></AssumeRoleWithWebIdentityResponse>",
+  GetCallerIdentity:
+    "<GetCallerIdentityResponse><GetCallerIdentityResult><Account>123456789012</Account></GetCallerIdentityResult></GetCallerIdentityResponse>",
+};
+
+// The role is assumed without a signature, then its credentials sign the next request.
+const REQUESTS = [
+  {
+    host: "sts.us-east-1.amazonaws.com",
+    action: "AssumeRoleWithWebIdentity",
+    token: "my-web-identity-token",
+    key: undefined,
+  },
+  {
+    host: "sts.us-east-1.amazonaws.com",
+    action: "GetCallerIdentity",
+    token: null,
+    key: "my-key-id",
+  },
+];
+
+const toParams = (body) => new URLSearchParams(body);
+
+const readRequest = (...[url, { body, headers }]) =>
+  pipe(body, toParams, (params) => ({
+    host: url.host,
+    action: params.get("Action"),
+    token: params.get("WebIdentityToken"),
+    key: headers.authorization?.match(/Credential=([^/]+)/)[1],
+  }));
+
+const requests = [];
+
+const answerSts = pipe(
+  readRequest,
+  tap((request) => {
+    requests.push(request);
+  }),
+  ({ action }) => new Response(ANSWERS[action])
+);
+
+const mockSts = () => mock.method(globalThis, "fetch", answerSts);
 
 describe("AWS start", function () {
   before(setEnv);
@@ -65,6 +84,7 @@ describe("AWS start", function () {
           secretAccessKey: "my-secret",
           sessionToken: "my-session",
         });
+        assert.deepEqual(requests, REQUESTS);
       })
     )
   );

@@ -24,17 +24,14 @@ import {
 import { loadConfig } from "@grucloud/node-config-provider";
 import path from "node:path";
 
-import {
-  AssumeRoleWithWebIdentityCommand,
-  STSClient,
-} from "@aws-sdk/client-sts";
+import { sts } from "@grucloud/aws-client-sts";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
 import { emulatorOptions } from "./AwsCommon.js";
+import { callAwsClient } from "./callAwsClient.js";
 import { fetchAccountId } from "./fetchAccountId.js";
-import { createRequestHandler } from "./requestHandler.js";
 import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
@@ -103,13 +100,11 @@ const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
       RoleSessionName,
       RoleArn,
     }),
-    (input) => new AssumeRoleWithWebIdentityCommand(input),
-    (command) =>
-      new STSClient({
-        region: "us-east-1",
-        ...emulatorOptions(),
-        requestHandler: createRequestHandler(),
-      }).send(command),
+    callAwsClient({
+      name: "STS",
+      client: sts({ region: "us-east-1", ...emulatorOptions() }),
+      action: "AssumeRoleWithWebIdentity",
+    }),
     get("Credentials"),
     all({
       accessKeyId: get("AccessKeyId"),

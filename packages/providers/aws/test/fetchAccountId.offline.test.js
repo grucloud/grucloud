@@ -81,7 +81,7 @@ const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
 
 describe("fetchAccountId", () => {
-  // The AWS SDK gives up after 4 requests
+  // A call gives up after 3 requests
   it("tries again when the connections are dropped", () =>
     pipe(
       { resets: 6 },
