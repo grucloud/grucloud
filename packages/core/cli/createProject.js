@@ -1,25 +1,27 @@
 import assert from "assert";
 import {
   all,
+  applyTo,
   assign,
   eq,
+  find,
   get,
   isEmpty,
+  map,
   not,
+  pick,
   pipe,
+  reject,
   switchCase,
   tap,
-  when,
+  tryCatch,
 } from "riocuru";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import { promises as fs } from "fs";
 import { runLive } from "../utils/shellRun.js";
 import createLogger from "../logger.js";
 import { promptOrExit } from "./providers/createProjectCommon.js";
-import { createProjectAws } from "./providers/createProjectAws.js";
-import { createProjectGoogle } from "./providers/createProjectGoogle.js";
-import { createProjectAzure } from "./providers/createProjectAzure.js";
-import { createProjectK8s } from "./providers/createProjectK8s.js";
 const logger = createLogger({ prefix: "Infra" });
 
 // NPM removes the .gitignore file when publishing the package
@@ -30,29 +32,38 @@ const GitIgnoreContent = `
 node_modules
 `;
 
+// The code of each provider is not in gc, it is in the package of the provider.
+const PROVIDERS = [
+  {
+    title: "AWS",
+    description: "Amazon Web Service",
+    value: "aws",
+    factory: "createProjectAws",
+  },
+  {
+    title: "Azure",
+    description: "Microsoft Azure",
+    value: "azure",
+    factory: "createProjectAzure",
+  },
+  {
+    title: "GCP",
+    description: "Google Cloud Platform",
+    value: "google",
+    factory: "createProjectGoogle",
+  },
+  {
+    title: "K8s",
+    description: "Kubernetes",
+    value: "k8s",
+    factory: "createProjectK8s",
+  },
+];
+
 const promptProvider = pipe(
-  () => ({
-    type: "select",
-    message: "Cloud Provider",
-    choices: [
-      { title: "AWS", description: "Amazon Web Service", value: "aws" },
-      {
-        title: "Azure",
-        description: "Microsoft Azure",
-        value: "azure",
-      },
-      {
-        title: "GCP",
-        description: "Google Cloud Platform",
-        value: "google",
-      },
-      {
-        title: "K8s",
-        description: "Kubernetes",
-        value: "k8s",
-      },
-    ],
-  }),
+  () => PROVIDERS,
+  map(pick(["title", "description", "value"])),
+  (choices) => ({ type: "select", message: "Cloud Provider", choices }),
   promptOrExit
 );
 
@@ -164,8 +175,64 @@ const writeGitIgnore = ({ dirs: { destination } }) =>
     writeFileContent(GitIgnoreContent)
   )();
 
+// The providers of the grucloud repo, when gc runs from it
+const REPO_PROVIDERS = path.resolve(import.meta.dirname, "../../providers");
+
+const access = (file) => fs.access(file);
+
+const fileExists = tryCatch(
+  pipe(access, () => true),
+  () => false
+);
+
+const missingFactory = ({ packageName, factory }) =>
+  reject(
+    new Error(
+      `${packageName} has no ${factory}.js, a more recent version is required`
+    )
+  );
+
+// npm install downloads the provider in the project, with the code which creates the project.
+const createWithProvider = (repoProviders) => (context) =>
+  pipe(
+    PROVIDERS,
+    find(eq(get("value"), context.provider)),
+    ({ factory, value }) => ({
+      factory,
+      packageName: `@grucloud/provider-${value}`,
+      directories: [
+        path.resolve(repoProviders, value),
+        path.resolve(
+          context.dirs.destination,
+          `node_modules/@grucloud/provider-${value}`
+        ),
+      ],
+    }),
+    assign({
+      file: ({ directories, factory }) =>
+        pipe(
+          directories,
+          map((directory) => path.join(directory, `${factory}.js`)),
+          find(fileExists)
+        ),
+    }),
+    switchCase(
+      get("file"),
+      ({ file, factory }) =>
+        pipe(
+          file,
+          pathToFileURL,
+          (url) => import(url),
+          get(factory),
+          applyTo({}),
+          applyTo(context)
+        ),
+      missingFactory
+    )
+  );
+
 export const createProject =
-  ({ programOptions }) =>
+  ({ programOptions, repoProviders = REPO_PROVIDERS }) =>
   (commandOptions) =>
     pipe(
       () => ({}),
@@ -179,14 +246,11 @@ export const createProject =
         dirs: writeDirectory({ commandOptions, programOptions }),
         profile: () => commandOptions.profile ?? "",
       }),
-      when(eq(get("provider"), "aws"), createProjectAws({})),
-      when(eq(get("provider"), "google"), createProjectGoogle({})),
-      when(eq(get("provider"), "azure"), createProjectAzure({})),
-      when(eq(get("provider"), "k8s"), createProjectK8s({})),
       tap(updatePackageJson),
-      tap(writeConfigToFile),
       tap(writeGitIgnore),
       tap(npmInstall),
+      createWithProvider(repoProviders),
+      tap(writeConfigToFile),
       tap(displayGuide)
     )();
 

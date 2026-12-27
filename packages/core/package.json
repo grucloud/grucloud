@@ -28,6 +28,7 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "dependencies": {
+    "@grucloud/aws-client-s3": "^0.1.1",
     "@grucloud/change-case": "^14.0.0",
     "@grucloud/cli-table": "^14.0.0",
     "@grucloud/commander": "^14.0.0",

@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { connect, Socket } from "node:net";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { setImmediate, setTimeout } from "node:timers/promises";
-import { NodeHttpHandler } from "@aws-sdk/node-http-handler";
+import { NodeHttpHandler } from "@grucloud/node-http-handler";
 import {
   all,
   applyTo,
@@ -149,8 +149,7 @@ describe("the connection timeout of the AWS clients", () => {
           t.mock.method(NodeHttpHandler.prototype, "handle", rejectAll),
       }),
       tap(() => assert.rejects(createListRoles(), STOP)),
-      ({ handle }) => handle.mock.calls[0].this.configProvider,
-      get("connectionTimeout"),
+      get("handle.mock.calls[0].this.config.connectionTimeout"),
       assertEqual(30e3)
     ));
 

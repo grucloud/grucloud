@@ -3,7 +3,9 @@ id: New
 title: gc new
 ---
 
-The **new** commands create an empty project for AWS, Azure and GCP.
+The **new** command creates an empty project for AWS, Azure, GCP and Kubernetes.
+
+It asks for the cloud provider and the name of the project, then runs `npm install` in the new project. This downloads the package of the provider, `@grucloud/provider-aws` for instance, which has the code for the next questions: the account, the region, etc.
 
 ## Command Options
 

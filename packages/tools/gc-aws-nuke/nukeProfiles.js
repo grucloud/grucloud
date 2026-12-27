@@ -20,15 +20,13 @@ import {
   reject,
 } from "riocuru";
 import {
+  checkWithSpinner,
   displayTable,
+  findRegion,
   isWorking,
   onePerAccount,
-} from "@grucloud/core/cli/providers/awsProfiles.js";
-import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
-import {
-  checkWithSpinner,
-  findRegion,
 } from "@grucloud/provider-aws/awsProfiles.js";
+import { readProfilesFile } from "@grucloud/provider-aws/awsProfilesFile.js";
 import { nukeTargets, toTargets } from "./nukeTargets.js";
 
 const failWith = pipe(Error, reject);

@@ -23,6 +23,7 @@ import {
   get,
   includes,
   map,
+  or,
   pipe,
   pluck,
   prepend,
@@ -31,25 +32,11 @@ import {
   tryCatch,
   unless,
 } from "riocuru";
+import { CREDENTIALS, startFakeAws } from "./fakeAws.js";
 
 const APP = path.join(import.meta.dirname, "../TestRunnerApp.js");
 
 const PREFIX = path.join(tmpdir(), "test-runner-");
-
-// No AWS account is used: this aws command knows the profiles below.
-// The ones which are named in the "revoked" file stop working.
-const AWS = `#!/bin/sh
-if [ "$2" = list-profiles ]; then printf 'default\\ne2e-a\\ne2e-b\\ne2e-same-as-a\\ne2e-old\\n'; exit; fi
-case "$1 $*" in
-  sts*e2e-old*) echo "InvalidClientTokenId" >&2; exit 254;;
-  sts*e2e-same-as-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/other"}';;
-  sts*e2e-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/a"}';;
-  sts*e2e-b*)
-    if [ -f "$ROOT/revoked" ]; then echo "ExpiredToken" >&2; exit 254; fi
-    echo '{"Account":"2","Arn":"arn:aws:iam::2:user/b"}';;
-  *) echo '{}';;
-esac
-`;
 
 // Records its calls, and does what the test wants.
 const GC = `#!/bin/sh
@@ -82,7 +69,7 @@ const ALL_PROFILES = ["e2e-a", "e2e-b", "e2e-same-as-a", "e2e-old"];
 
 const toConfig = (profiles) => JSON.stringify({ profiles });
 
-// { names } => the directory with the examples, the aws and gc commands, and the config file
+// { names } => the directory with the examples, the gc command, and the config file
 const createRoot = ({
   names,
   configText = toConfig(ALL_PROFILES),
@@ -90,12 +77,10 @@ const createRoot = ({
 }) =>
   pipe(
     () => mkdtemp(PREFIX),
-    tap(writeTo("aws")(AWS)),
+    tap(writeTo("credentials")(CREDENTIALS)),
     tap(writeTo("gc")(GC)),
     tap(writeTo("config.json")(configText)),
-    tap((root) =>
-      pipe(["aws", "gc"], map(joinTo(root)), forEach(makeExecutable))
-    ),
+    tap((root) => pipe("gc", joinTo(root), makeExecutable)),
     tap((root) => pipe("examples", joinTo(root), createDirectory)),
     tap((root) =>
       pipe(
@@ -117,6 +102,7 @@ const toInput = switchCase(
 // Never the config.json of the developer
 const spawnApp = ({
   root,
+  endpoint,
   command,
   input = "examples",
   config = "config.json",
@@ -139,7 +125,8 @@ const spawnApp = ({
         ON_CLEANUP: onCleanup,
         PATH: `${root}${path.delimiter}${process.env.PATH}`,
         AWS_CONFIG_FILE: "/dev/null",
-        AWS_SHARED_CREDENTIALS_FILE: "/dev/null",
+        AWS_SHARED_CREDENTIALS_FILE: `${root}/credentials`,
+        AWS_ENDPOINT_URL: endpoint,
       },
     }
   );
@@ -180,6 +167,7 @@ const readReport = readLogs("results.json");
 
 const start = pipe(
   assign({ root: createRoot }),
+  assign({ endpoint: pipe(get("root"), startFakeAws) }),
   assign({ child: spawnApp, output: () => "" }),
   tap(collectOutput)
 );
@@ -188,9 +176,10 @@ const isClosed = pipe(get("child.exitCode"), Number.isInteger);
 
 const pause = () => sleep(20);
 
+// The app may end before the condition: the assertions show its output.
 const waitUntil = (condition) =>
   unless(
-    condition,
+    or(condition, isClosed),
     pipe(tap(pause), (app) => waitUntil(condition)(app))
   );
 

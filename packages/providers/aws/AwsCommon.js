@@ -43,7 +43,7 @@ import {
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 import { diffJson } from "@grucloud/diff";
-import { fromIni } from "@aws-sdk/credential-providers";
+import { fromIni } from "@grucloud/credential-providers";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
@@ -545,35 +545,37 @@ const requestHandlerOptions = switchCase(
   () => ({ requestHandler: createRequestHandler() })
 );
 
-export const createEndpointProxy =
-  (regionForce) =>
-  (client) =>
+// create: the options of a client => an object with a function for each operation
+export const createClientProxy =
+  ({ name, create, regionForce }) =>
   (config) =>
   (configOverride = {}) =>
     pipe(
       tap((params) => {
-        assert(client);
+        assert(create);
         assert(config);
         assert(config.region);
         assert(configOverride);
-        // logger.debug(
-        //   `createEndpointProxy ${client.name}, region: ${config.region}`
-        // );
       }),
       () => regionForce,
       createEndpointOption(config),
       tap(({ region }) => {
         assert(region);
       }),
-      (options) =>
-        new client({
-          ...options,
-          ...requestHandlerOptions(client),
-          ...configOverride,
-        }),
+      (options) => ({ ...options, ...configOverride }),
+      create,
       (endpoint) =>
-        new Proxy({}, proxyHandler({ endpointName: client.name, endpoint }))
+        new Proxy({}, proxyHandler({ endpointName: name, endpoint }))
     )();
+
+// client: a class of the AWS SDK
+export const createEndpointProxy = (regionForce) => (client) =>
+  createClientProxy({
+    name: client.name,
+    regionForce,
+    create: (options) =>
+      new client({ ...requestHandlerOptions(client), ...options }),
+  });
 
 // The AWS SDK client of a group is loaded on demand.
 const require = createRequire(import.meta.url);

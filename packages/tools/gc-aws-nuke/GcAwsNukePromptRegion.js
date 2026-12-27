@@ -8,35 +8,17 @@ import {
   get,
   identity,
   isEmpty,
-  includes,
   map,
   pipe,
   pluck,
   set,
   switchCase,
   tap,
-  tryCatch,
   when,
 } from "riocuru";
-import { EOL } from "node:os";
-import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
+import { findProfileRegion } from "@grucloud/provider-aws/awsClients.js";
+import { describeRegions } from "@grucloud/provider-aws/createProjectAws.js";
 import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
-
-// The region configured for { profile }, or undefined
-export const getCurrentRegion = pipe(
-  tryCatch(
-    pipe(
-      tap(({ profile }) => {
-        assert(profile);
-      }),
-      ({ profile }) => `configure get region --profile ${profile}`,
-      awsExecCommand(),
-      callProp("replace", EOL, ""),
-      when(includes("undefined"), undefined)
-    ),
-    () => undefined
-  )
-);
 
 const confirmMoreRegion = pipe(
   tap(({ currentRegion }) => {
@@ -50,14 +32,12 @@ const confirmMoreRegion = pipe(
   promptOrExit
 );
 
-const describeRegions = pipe(
+const listRegions = pipe(
   tap(({ profile }) => {
     assert(profile);
   }),
-  ({ profile }) =>
-    `ec2 describe-regions --region us-east-1 --profile ${profile}`,
-  awsExecCommand(),
-  get("Regions"),
+  all({ profile: get("profile"), regionMain: "us-east-1" }),
+  describeRegions,
   pluck("RegionName"),
   callProp("sort", (a, b) => a.localeCompare(b))
 );
@@ -89,7 +69,7 @@ const askRegions = ({ regionsAvailable, currentRegion }) =>
 const promptRegion = pipe(
   defaultsDeep({ profile: "default" }),
   assign({
-    currentRegion: getCurrentRegion,
+    currentRegion: findProfileRegion,
   }),
   switchCase(
     get("currentRegion"),
@@ -105,7 +85,7 @@ const promptRegion = pipe(
     // Select more regions
     pipe(
       assign({
-        regionsAvailable: describeRegions,
+        regionsAvailable: listRegions,
       }),
       askRegions
     ),
