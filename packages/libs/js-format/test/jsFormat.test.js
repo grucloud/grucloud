@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { callProp, forEach, get, pipe, size } from "riocuru";
-import { format, parse } from "../jsFormat.js";
+import { format, formatWith, parse } from "../jsFormat.js";
 
 const equalTo = (expected) => (actual) => assert.equal(actual, expected);
 
@@ -9,14 +9,14 @@ const equalTo = (expected) => (actual) => assert.equal(actual, expected);
 const formatsTo = (expected) => forEach(pipe(format, equalTo(expected)));
 
 const testCases = forEach(([name, code, expected]) =>
-  it(name, () => pipe([code, expected], formatsTo(expected)))
+  it(name, () => pipe([code, expected], formatsTo(expected))),
 );
 
 const linesOf = pipe(
   format,
   callProp("trimEnd"),
   callProp("split", "\n"),
-  size
+  size,
 );
 
 const LONG = "a-long-name-that-takes-a-lot-of-space-on-the-line";
@@ -93,7 +93,7 @@ describe("format, the objects", () => {
       "a long chain on the next line",
       `f({\ndescription: config.${"a".repeat(40)}(b).${"c".repeat(20)} });`,
       `f({\n  description:\n    config.${"a".repeat(40)}(b).${"c".repeat(
-        20
+        20,
       )},\n});\n`,
     ],
     [
@@ -238,7 +238,7 @@ describe("format, the calls", () => {
       "a long name",
       `f(${"a".repeat(40)}.${"b".repeat(20)}.${"c".repeat(20)});`,
       `f(\n  ${"a".repeat(40)}.${"b".repeat(20)}\n    .${"c".repeat(
-        20
+        20,
       )},\n);\n`,
     ],
     [
@@ -293,8 +293,8 @@ describe("format, the width", () => {
       it(name, () => {
         assert.equal(linesOf(`f(["${text.repeat(count)}"]);`), 1);
         assert.equal(linesOf(`f(["${text.repeat(count)}a"]);`), 3);
-      })
-    )
+      }),
+    ),
   );
 });
 
@@ -346,15 +346,154 @@ export const createResources = ({ riocuru: { pipe } }) => [
   ]);
 });
 
+describe("format, full JavaScript", () => {
+  testCases([
+    [
+      "imports and exports",
+      `import def,{b as c,a} from 'mod';export * from "other";export default def;`,
+      `import def, { b as c, a } from "mod";\nexport * from "other";\nexport default def;\n`,
+    ],
+    [
+      "operators and precedence",
+      "const x = (a + b) * c - d / e; const y = a ?? (b || c);",
+      "const x = (a + b) * c - d / e;\nconst y = a ?? (b || c);\n",
+    ],
+    [
+      "ternary in arrow",
+      "const f = (x) => (x ? 1 : 2);",
+      "const f = (x) => (x ? 1 : 2);\n",
+    ],
+    [
+      "statements and control flow",
+      "if (a) return 1; else return 2;",
+      "if (a) return 1;\nelse return 2;\n",
+    ],
+    [
+      "loops and try/catch",
+      "for (const x of xs) { try { f(x); } catch (e) { throw e; } }",
+      "for (const x of xs) {\n  try {\n    f(x);\n  } catch (e) {\n    throw e;\n  }\n}\n",
+    ],
+    [
+      "functions, async, spread, rest, defaults",
+      "export async function run(a = 1, ...rest) { return await f(...rest); }",
+      "export async function run(a = 1, ...rest) {\n  return await f(...rest);\n}\n",
+    ],
+    [
+      "optional chaining, regex, new, class",
+      "const ok = a?.b?.[0]?.(/x/i); const inst = new (class A {})();",
+      "const ok = a?.b?.[0]?.(/x/i);\nconst inst = new (class A {})();\n",
+    ],
+    ["code in a function", "f(() => { a(); });", "f(() => {\n  a();\n});\n"],
+    ["comment in an object", "f({ // a\n});", "f({\n  // a\n});\n"],
+    [
+      "trailing comment in array",
+      'const xs = ["a", "b" // todo\n];',
+      'const xs = [\n  "a",\n  "b", // todo\n];\n',
+    ],
+    [
+      "side-effect, namespace, and attributed imports",
+      `import "side";import * as ns from "m";import d, * as a from "x";import j from "./a.json" with { type: "json" };`,
+      `import "side";\nimport * as ns from "m";\nimport d, * as a from "x";\nimport j from "./a.json" with { type: "json" };\n`,
+    ],
+    [
+      "named, re-export, namespace, and default function exports",
+      `export { a, b as c } from "m";export * as ns from "m";export default function () {}export function* gen() { yield; yield* xs; yield 1; }`,
+      `export { a, b as c } from "m";\nexport * as ns from "m";\nexport default function () {}\nexport function* gen() {\n  yield;\n  yield* xs;\n  yield 1;\n}\n`,
+    ],
+    [
+      "meta properties, dynamic import, tagged templates, this",
+      "const u = import.meta.url; const t = new.target; const m = import(p); const s = tag`a${this.x}`;",
+      "const u = import.meta.url;\nconst t = new.target;\nconst m = import(p);\nconst s = tag`a${this.x}`;\n",
+    ],
+    [
+      "loops, do-while, for-in, for-await, break, continue, empty",
+      "for (let i = 0; i < 3; i++) { if (i) continue; break; } for (const k in obj) ; for await (const v of xs) {} while (ok) --n; do { x(); } while (y);",
+      "for (let i = 0; i < 3; i++) {\n  if (i) continue;\n  break;\n}\nfor (const k in obj) ;\nfor await (const v of xs) {}\nwhile (ok) --n;\ndo {\n  x();\n} while (y);\n",
+    ],
+    [
+      "try without catch param and with finally",
+      "try { a(); } catch { b(); } finally { c(); }",
+      "try {\n  a();\n} catch {\n  b();\n} finally {\n  c();\n}\n",
+    ],
+    [
+      "class declaration with extends, static, getters, setters, fields",
+      "class Child extends Base { static n = 1; field; get x() { return 1; } set x(v) {} async *run() {} constructor() {} }",
+      "class Child extends Base {\n  static n = 1;\n  field;\n  get x() {\n    return 1;\n  }\n  set x(v) {}\n  async *run() {}\n  constructor() {}\n}\n",
+    ],
+    [
+      "object methods, getters, setters, spread, and destructuring patterns",
+      "const o = { async m(a) {}, get p() { return 1; }, ...x, ...(a && b) }; const [h, , t = 1, ...rest] = arr; const { a: b = 2, ...more } = o;",
+      "const o = {\n  async m(a) {},\n  get p() {\n    return 1;\n  },\n  ...x,\n  ...(a && b),\n};\nconst [h, , t = 1, ...rest] = arr;\nconst { a: b = 2, ...more } = o;\n",
+    ],
+    [
+      "unary, update, bitwise, shift, exponentiation, assignment, sequence",
+      "const r = typeof x; const b = (a & (c << 1)) ** 2; x ||= 1; const q = (f(), g());",
+      "const r = typeof x;\nconst b = (a & (c << 1)) ** 2;\nx ||= 1;\nconst q = (f(), g());\n",
+    ],
+    [
+      "hashbang and comments",
+      "#!/usr/bin/env node\n\n/* @__PURE__ */ f(1); // end\nconst empty = [\n  // only\n];",
+      "#!/usr/bin/env node\n\n/* @__PURE__ */\nf(1); // end\nconst empty = [\n  // only\n];\n",
+    ],
+    [
+      "curried arrows and test call hugging",
+      'const curried = ({ a }) => (b) => a + b;\ntest("a test description that is quite long to verify hugging", () => {\n  f(1);\n});',
+      'const curried =\n  ({ a }) =>\n  (b) => a + b;\ntest("a test description that is quite long to verify hugging", () => {\n  f(1);\n});\n',
+    ],
+    [
+      "first-arg function hugging and multi-declarator",
+      "setTimeout(() => {\n  run();\n}, 10);\nlet a = 1, b = 2;",
+      "setTimeout(() => {\n  run();\n}, 10);\nlet a = 1,\n  b = 2;\n",
+    ],
+    [
+      "arrow returning object member and chained ternary",
+      "const f = (k) => ({ a: 1 })[k];\nconst g = (x) => (x === 1 ? 1 : x === 2 ? 2 : 3);",
+      "const f = (k) => ({ a: 1 }[k]);\nconst g = (x) => (x === 1 ? 1 : x === 2 ? 2 : 3);\n",
+    ],
+    [
+      "inline block comments, trailing call comment, and single import",
+      'import { a } from "m";\nconst v = /* c */ 1;\nconst w = 1 // t\n+ 2;\nf(a, b // trailing\n);',
+      'import { a } from "m";\nconst v = /* c */ 1;\nconst w = 1 // t\n +\n  2;\nf(\n  a,\n  b, // trailing\n);\n',
+    ],
+    [
+      "arrow returning tagged template or conditional starting with object",
+      "const a = () => ({ x: 1 })`hi`;\nconst b = () => ({ x: 1 } ? 1 : 2) + 1;",
+      "const a = () => ({ x: 1 }`hi`);\nconst b = () => (({ x: 1 } ? 1 : 2) + 1);\n",
+    ],
+    [
+      "new with member, computed member, call member, and no parens",
+      "const a = new ns.Foo(); const b = new ns[k](); const c = new (require(p)[k])(); const d = new Bar;",
+      "const a = new ns.Foo();\nconst b = new ns[k]();\nconst c = new (require(p)[k])();\nconst d = new Bar();\n",
+    ],
+    [
+      "shorthand pattern default, modifier-named props, and class keys",
+      'const { a = 1 } = o;\nconst m = { async: 1, get: 2 };\nclass C { get() {} [k]() {} "s"() {} }',
+      "const { a = 1 } = o;\nconst m = { async: 1, get: 2 };\nclass C {\n  get() {}\n  [k]() {}\n  s() {}\n}\n",
+    ],
+    [
+      "async function expression, async arrows, decimal, in, newline update",
+      'const f = async function () {};\nconst g = async (x) => x;\nconst h = async => async;\nconst n = .5;\nconst ok = "a" in obj;\nvar v = 1;\nx\n++y;',
+      'const f = async function () {};\nconst g = async (x) => x;\nconst h = (async) => async;\nconst n = .5;\nconst ok = "a" in obj;\nvar v = 1;\nx;\n++y;\n',
+    ],
+    ["hashbang only file", "#!/usr/bin/env node", "#!/usr/bin/env node\n"],
+    [
+      "switch statement and destructuring assignment statement",
+      "switch (x) { case 1: case 2: f(); break; default: g(); }\nswitch (y) {}\n({ a, b } = o);",
+      "switch (x) {\n  case 1:\n  case 2:\n    f();\n    break;\n  default:\n    g();\n}\nswitch (y) {}\n({ a, b } = o);\n",
+    ],
+  ]);
+
+  it("supports trailingComma: es5 via formatWith", () =>
+    assert.equal(
+      formatWith({ trailingComma: "es5" })("pipe(\n  () => a,\n  () => b,\n);"),
+      "pipe(\n  () => a,\n  () => b\n);\n",
+    ));
+});
+
 describe("format, what is not supported", () => {
   pipe(
     [
-      ["an operator", "f(a + b);", "expected a comma at line 1, column 4"],
-      [
-        "a missing bracket",
-        "f(\n  [1, 2);",
-        "expected a name or a value at line 2, column 8",
-      ],
+      ["a missing bracket", "f(\n  [1, 2);", "expected ] at line 2, column 8"],
       [
         "a missing value",
         "const a = ;",
@@ -371,36 +510,26 @@ describe("format, what is not supported", () => {
         "f(017);",
         "expected a decimal number at line 1, column 3",
       ],
-      ["a statement", "if (a) {}", "expected ; at line 1, column 7"],
       [
         "an open comment",
         "/* a",
         "expected the end of the comment at line 1, column 1",
       ],
       [
-        "a comment in an object",
-        "f({ // a\n});",
-        "expected a name or a value at line 1, column 5",
-      ],
-      [
-        "code in a function",
-        "f(() => { a(); });",
-        "expected } at line 1, column 10",
-      ],
-      [
         "parameters without a function",
         "const a = ();",
         "expected a name or a value at line 1, column 12",
       ],
+      ["missing property name", "a.;", "expected a name at line 1, column 3"],
     ],
     forEach(([name, code, message]) =>
       it(name, () =>
         assert.throws(() => format(code), {
           name: "SyntaxError",
           message: `JavaScript: ${message}`,
-        })
-      )
-    )
+        }),
+      ),
+    ),
   );
 });
 
@@ -413,7 +542,7 @@ describe("parse", () => {
       ({ type, key, start, end }) =>
         assert.deepEqual(
           { type, name: key.name, start, end },
-          { type: "ObjectProperty", name: "a", start: 5, end: 10 }
-        )
+          { type: "ObjectProperty", name: "a", start: 5, end: 10 },
+        ),
     ));
 });

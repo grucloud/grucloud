@@ -23,9 +23,6 @@ importers:
       jscpd:
         specifier: 3.5.4
         version: 3.5.4
-      prettier:
-        specifier: 2.8.8
-        version: 2.8.8
       riocuru:
         specifier: 0.12.1
         version: 0.12.1
@@ -10099,9 +10096,6 @@ importers:
       '@aws-sdk/credential-providers':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/node-config-provider':
-        specifier: 3.329.0
-        version: 3.329.0
       '@aws-sdk/node-http-handler':
         specifier: 3.329.0
         version: 3.329.0
@@ -10123,6 +10117,9 @@ importers:
       '@grucloud/yaml':
         specifier: ^14.0.0
         version: link:../../libs/yaml
+      '@smithy/node-config-provider':
+        specifier: 4.6.2
+        version: 4.6.2
       riocuru:
         specifier: 0.12.1
         version: 0.12.1
@@ -11206,12 +11203,12 @@ importers:
       '@grucloud/commander':
         specifier: ^14.0.0
         version: link:../../libs/commander
+      '@grucloud/js-format':
+        specifier: ^14.0.0
+        version: link:../../libs/js-format
       '@grucloud/yaml':
         specifier: ^14.0.0
         version: link:../../libs/yaml
-      prettier:
-        specifier: 2.8.8
-        version: 2.8.8
       riocuru:
         specifier: 0.12.1
         version: 0.12.1
@@ -12694,6 +12691,10 @@ packages:
     resolution: {integrity: sha512-wRlta7GuLWpTqtFfGo+nZyOO1vEvewdNR1R4rTxpC8XU6vG/NDyrFBhwLZsqg1NUoR1noVaXJPC/7ZK47QCySw==}
     engines: {node: '>=14.0.0'}
 
+  '@smithy/core@3.43.3':
+    resolution: {integrity: sha512-rCI4izVySauHo8TDsINIL/iaNoobsAG3jDJC+7+vDv7z1m5RCDaVR7kD5LbACVAG6f2Q62O6D5YOPYQsIUputw==}
+    engines: {node: '>=18.0.0'}
+
   '@smithy/fetch-http-handler@2.5.0':
     resolution: {integrity: sha512-BOWEBeppWhLn/no/JxUL/ghTfANTjT7kg3Ww2rPqTUY9R4yHPXxJ9JhMe3Z03LN3aPwiwlpDIUcVw1xDyHqEhw==}
 
@@ -12716,6 +12717,10 @@ packages:
   '@smithy/node-config-provider@2.3.0':
     resolution: {integrity: sha512-0elK5/03a1JPWMDPaS726Iw6LpQg80gFut1tNpPfxFuChEEklo2yL823V94SpTZTxmKlXFtFgsP55uh3dErnIg==}
     engines: {node: '>=14.0.0'}
+
+  '@smithy/node-config-provider@4.6.2':
+    resolution: {integrity: sha512-zMrXu/O5tPa7GLtra8L4wFG6DACcXT9QV4Ay+WEAjUhXm1dVq7c/q9Qv9gkJZNLY8hmQKg08778kDcxpKNMqOA==}
+    engines: {node: '>=18.0.0'}
 
   '@smithy/node-http-handler@2.5.0':
     resolution: {integrity: sha512-mVGyPBzkkGQsPoxQUbxlEfRjrj6FPyA3u3u2VXGr9hT8wilsoQdZdvKpMBFMB8Crfhv5dNkKHIW0Yyuc7eABqA==}
@@ -12748,6 +12753,10 @@ packages:
   '@smithy/types@2.12.0':
     resolution: {integrity: sha512-QwYgloJ0sVNBeBuBs65cIkTbfzV/Q6ZNPCJ99EICFEdJYG50nGIY/uYXp+TbsdJReIuPr0a0kXmCvren3MbRRw==}
     engines: {node: '>=14.0.0'}
+
+  '@smithy/types@4.21.0':
+    resolution: {integrity: sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g==}
+    engines: {node: '>=18.0.0'}
 
   '@smithy/url-parser@2.2.0':
     resolution: {integrity: sha512-hoA4zm61q1mNTpksiSWp2nEl1dt3j726HdRhiNgVJQMj7mLp7dprtF57mOB6JvEk/x9d2bsuL5hlqZbBuHQylQ==}
@@ -13796,11 +13805,6 @@ packages:
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
-
-  prettier@2.8.8:
-    resolution: {integrity: sha512-tdN8qQGvNjw4CHbY+XXk0JgCXn9QiF21a55rBe5LJAU+kDyC4WQn4+awm2Xfk2lQMk5fKup9XgzTZtGkjBdP9Q==}
-    engines: {node: '>=10.13.0'}
-    hasBin: true
 
   priorityqueuejs@1.0.0:
     resolution: {integrity: sha512-lg++21mreCEOuGWTbO5DnJKAdxfjrdN0S9ysoW9SzdSJvbkWpkaDdpG/cdsPCsEnoLUwmd9m3WcZhngW7yKA2g==}
@@ -22395,6 +22399,11 @@ snapshots:
       '@smithy/types': 2.12.0
       tslib: 2.9.1
 
+  '@smithy/core@3.43.3':
+    dependencies:
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@smithy/fetch-http-handler@2.5.0':
     dependencies:
       '@smithy/protocol-http': 3.3.0
@@ -22432,6 +22441,11 @@ snapshots:
       '@smithy/property-provider': 2.2.0
       '@smithy/shared-ini-file-loader': 2.4.0
       '@smithy/types': 2.12.0
+      tslib: 2.9.1
+
+  '@smithy/node-config-provider@4.6.2':
+    dependencies:
+      '@smithy/core': 3.43.3
       tslib: 2.9.1
 
   '@smithy/node-http-handler@2.5.0':
@@ -22478,6 +22492,10 @@ snapshots:
       tslib: 2.9.1
 
   '@smithy/types@2.12.0':
+    dependencies:
+      tslib: 2.9.1
+
+  '@smithy/types@4.21.0':
     dependencies:
       tslib: 2.9.1
 
@@ -23538,8 +23556,6 @@ snapshots:
   postgres@3.3.5: {}
 
   prelude-ls@1.2.1: {}
-
-  prettier@2.8.8: {}
 
   priorityqueuejs@1.0.0: {}
 

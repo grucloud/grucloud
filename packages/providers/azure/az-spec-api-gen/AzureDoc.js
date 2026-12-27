@@ -16,7 +16,7 @@ import {
 } from "riocuru";
 import path from "node:path";
 import fse from "fs-extra";
-import prettier from "prettier";
+import { format } from "@grucloud/js-format";
 import util from "node:util";
 import { createSpecsOveride, findByGroupAndType } from "../AzureSpec.js";
 
@@ -31,7 +31,7 @@ const createHeader = ({ type }) =>
 id: ${type}
 title: ${type}
 ---
-`
+`,
   )();
 
 const createSummary = ({ type, group }) =>
@@ -52,8 +52,8 @@ const buildProperties = ({ example }) =>
     switchCase(
       isEmpty,
       "",
-      pipe(JSON.stringify, prepend("properties: () => ("), append("),\n"))
-    )
+      pipe(JSON.stringify, prepend("properties: () => ("), append("),\n")),
+    ),
   )();
 
 //TODO search for deps in example
@@ -73,8 +73,8 @@ const buildDependencies = ({ example, dependencies }) =>
         switchCase(
           () => list,
           () => `${dependencyName}: ["my${type}"]`,
-          () => `${dependencyName}: "my${type}"`
-        )
+          () => `${dependencyName}: "my${type}"`,
+        ),
       )(),
     ]),
     values,
@@ -82,21 +82,20 @@ const buildDependencies = ({ example, dependencies }) =>
     switchCase(
       isEmpty,
       "",
-      pipe(prepend("dependencies:({}) => ({"), append("})\n"))
-    )
+      pipe(prepend("dependencies:({}) => ({"), append("})\n")),
+    ),
   )();
 
 const prettierMakeResource = ({ group, type, example, dependencies }) =>
   pipe(
-    () =>
-      `exports.createResources = () => [{ type: "${type}", group: "${group}",
+    () => `export const createResources = () => [{ type: "${type}", group: "${group}",
         name: "my${type}",
         ${buildProperties({ example })}${buildDependencies({
-        example,
-        dependencies,
-      })}}]`,
+          example,
+          dependencies,
+        })}}];`,
 
-    (content) => prettier.format(content, { parser: "babel" })
+    format,
   )();
 
 const createExampleSection = ({ type, group, name, example, dependencies }) =>
@@ -113,7 +112,7 @@ ${prettierMakeResource({
   example,
   dependencies,
 })}
-\`\`\`\n`)
+\`\`\`\n`),
   )();
 
 const createExamplesSection = ({ methods, type, group, dependencies }) =>
@@ -128,7 +127,7 @@ const createExamplesSection = ({ methods, type, group, dependencies }) =>
     ]),
     values,
     callProp("join", "\n"),
-    prepend("## Examples\n")
+    prepend("## Examples\n"),
   )();
 
 const createSchemaSection = ({ methods }) =>
@@ -146,7 +145,7 @@ const createSchemaSection = ({ methods }) =>
 ${content}
 \`\`\`
 `,
-    prepend("## Swagger Schema\n")
+    prepend("## Swagger Schema\n"),
   )();
 
 const createDependenciesSection = ({ dependencies }) =>
@@ -156,7 +155,7 @@ const createDependenciesSection = ({ dependencies }) =>
     values,
     callProp("join", "\n"),
     prepend("## Dependencies\n"),
-    append("\n")
+    append("\n"),
   )();
 
 const createMisc = ({ dir, apiVersion }) =>
@@ -164,8 +163,8 @@ const createMisc = ({ dir, apiVersion }) =>
     () => "## Misc\n",
     append(`The resource version is \`${apiVersion}\`.\n\n`),
     append(
-      `The Swagger schema used to generate this documentation can be found [here](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/${dir}).\n`
-    )
+      `The Swagger schema used to generate this documentation can be found [here](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/${dir}).\n`,
+    ),
   )();
 
 const createDocContent =
@@ -183,7 +182,7 @@ const createDocContent =
       append(createExamplesSection({ methods, type, group, dependencies })),
       append(createDependenciesSection({ dependencies })),
       append(createSchemaSection({ methods, type, group, dependencies })),
-      append(createMisc({ dir, apiVersion }))
+      append(createMisc({ dir, apiVersion })),
     )();
 
 const writeDocResource =
@@ -199,9 +198,9 @@ const writeDocResource =
       tap((content) =>
         fse.outputFile(
           buildDocResourceFilename({ directoryDoc })(resource),
-          content
-        )
-      )
+          content,
+        ),
+      ),
     )();
 
 export const writeDoc = ({ directoryDoc }) =>
@@ -215,9 +214,9 @@ export const writeDoc = ({ directoryDoc }) =>
         createSpecsOveride,
         findByGroupAndType(specGen),
 
-        (specOveride) => ({ ...specGen, ...specOveride })
-      )()
+        (specOveride) => ({ ...specGen, ...specOveride }),
+      )(),
     ),
 
-    map(writeDocResource({ directoryDoc }))
+    map(writeDocResource({ directoryDoc })),
   );

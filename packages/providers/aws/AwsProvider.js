@@ -21,7 +21,7 @@ import {
   when,
 } from "riocuru";
 
-import { loadConfig } from "@aws-sdk/node-config-provider";
+import { loadConfig } from "@smithy/node-config-provider";
 import path from "node:path";
 
 import {
