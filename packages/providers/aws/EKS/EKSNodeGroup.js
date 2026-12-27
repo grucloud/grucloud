@@ -327,8 +327,8 @@ export const EKSNodeGroup = ({ compare }) => ({
               id: getField(launchTemplate, "LaunchTemplateId"),
             },
           }),
+          // Without amiType, EKS chooses the image for the version of the cluster.
           () => ({
-            amiType: "AL2_x86_64",
             instanceTypes: ["t3.medium"],
             diskSize: 20,
           })
