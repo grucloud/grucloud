@@ -22,8 +22,8 @@ import {
   displayTable,
   isWorking,
   listProfiles,
-} from "@grucloud/core/cli/providers/awsProfiles.js";
-import { checkWithSpinner } from "@grucloud/provider-aws/awsProfiles.js";
+  checkWithSpinner,
+} from "@grucloud/provider-aws/awsProfiles.js";
 
 const DEFAULT_PROFILE = "default";
 

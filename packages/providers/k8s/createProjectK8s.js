@@ -1,5 +1,8 @@
 import { assign, pipe, tap, tryCatch } from "riocuru";
-import { execCommandShell, createConfig } from "./createProjectCommon.js";
+import {
+  execCommandShell,
+  createConfig,
+} from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 const k8sExecCommand =
   ({ displayText } = {}) =>

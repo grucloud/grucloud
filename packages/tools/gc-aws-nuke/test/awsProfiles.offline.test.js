@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
 import { before, describe, it } from "node:test";
 import {
   callProp,
@@ -15,14 +16,6 @@ import { injectAnswers } from "@grucloud/prompts";
 import { selectRegions } from "../GcAwsNukePromptRegion.js";
 import { displayProfiles, selectProfile } from "../awsProfiles.js";
 import { startFakeAws } from "./fakeAws.js";
-
-// The aws command only lists the profiles, and gives the region of one of them
-const AWS = `#!/bin/sh
-case "$2 $4" in
-  "list-profiles "*) printf "$PROFILES";;
-  *) echo eu-west-2;;
-esac
-`;
 
 const CREDENTIALS = `
 [default]
@@ -72,13 +65,26 @@ const ACCOUNTS = {
   BROKEN: { code: "Unknown", message: "last line" },
 };
 
-const ALL = "default\\nwith space\\nold\\nsso\\nmfa\\nempty\\nbroken\\n";
-const NONE_WORKING = "old\\nsso\\n";
+const ALL = { config: CONFIG, credentials: CREDENTIALS };
+const NONE = { config: "", credentials: "" };
+const ONLY_DEFAULT = {
+  config: "[default]\nregion = us-east-1\n",
+  credentials: "",
+};
+const NONE_WORKING = {
+  config:
+    "[profile sso]\nsso_region = us-east-1\n[profile empty]\nregion = us-east-1\n",
+  credentials: "",
+};
 
-const setProfiles = (profiles) =>
-  tap(() => {
-    process.env.PROFILES = profiles;
-  });
+// The profiles of this machine
+const setProfiles = ({ config, credentials }) =>
+  tap(() =>
+    Promise.all([
+      writeFile(process.env.AWS_CONFIG_FILE, config),
+      writeFile(process.env.AWS_SHARED_CREDENTIALS_FILE, credentials),
+    ])
+  );
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
@@ -126,7 +132,6 @@ describe("awsProfiles", () => {
   before(() =>
     startFakeAws({
       accounts: ACCOUNTS,
-      aws: AWS,
       config: CONFIG,
       credentials: CREDENTIALS,
     })
@@ -138,7 +143,7 @@ describe("awsProfiles", () => {
     "no profiles",
     pipe(
       captureTable,
-      setProfiles(""),
+      setProfiles(NONE),
       tap(displayProfiles),
       firstText,
       assertMatch(/There are no AWS profiles/)
@@ -158,7 +163,7 @@ describe("awsProfiles", () => {
   it("the default profile when there is only one", () =>
     pipe(
       { isInteractive },
-      setProfiles("default\\n"),
+      setProfiles(ONLY_DEFAULT),
       selectProfile,
       assertEqual("default")
     ));
@@ -189,6 +194,7 @@ describe("awsProfiles", () => {
   it("the current region is the one of the profile", () =>
     pipe(
       { profile: "old" },
+      setProfiles(ALL),
       answerNo,
       selectRegions,
       assertEqual({ profile: "old", regions: ["eu-west-2"] })

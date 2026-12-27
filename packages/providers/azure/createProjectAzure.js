@@ -22,8 +22,11 @@ import {
 import path from "path";
 import os from "os";
 import { promises as fs } from "fs";
-import { runShellCommands } from "../runShellCommands.js";
-import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
+import { runShellCommands } from "@grucloud/core/cli/runShellCommands.js";
+import {
+  execCommandShell,
+  promptOrExit,
+} from "@grucloud/core/cli/providers/createProjectCommon.js";
 //const logger = require("../../logger")({ prefix: "Azure" });
 
 assert(runShellCommands);

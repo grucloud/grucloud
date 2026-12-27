@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { consentPermission } from "../../providers/createProjectAzure.js";
+import { consentPermission } from "../createProjectAzure.js";
 describe("createProjectAzure", function () {
   it.skip("consentPermission", () =>
     consentPermission({

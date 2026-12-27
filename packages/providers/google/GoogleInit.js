@@ -17,7 +17,7 @@ import {
 
 import { convertError } from "@grucloud/core/Common.js";
 import * as YAML from "@grucloud/core/cli/json2yaml.js";
-import { createProjectGoogle } from "@grucloud/core/cli/providers/createProjectGoogle.js";
+import { createProjectGoogle } from "./createProjectGoogle.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleInit" });
 

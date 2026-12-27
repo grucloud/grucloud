@@ -21,7 +21,10 @@ import {
   when,
   reject,
 } from "riocuru";
-import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
+import {
+  execCommandShell,
+  promptOrExit,
+} from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 const gcloudExecCommand =
   ({} = {}) =>

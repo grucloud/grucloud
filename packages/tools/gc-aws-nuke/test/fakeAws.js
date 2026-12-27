@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import http from "node:http";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
@@ -103,13 +103,9 @@ const writeFiles = ({ directory, files }) =>
     forEach(([name, content]) => writeFile(path.join(directory, name), content))
   );
 
-const makeExecutable = ({ directory }) =>
-  chmod(path.join(directory, "aws"), 0o755);
-
 const setEnvironment = pipe(
   ({ directory, url }) => ({
     HOME: directory,
-    PATH: `${directory}:/usr/bin:/bin`,
     AWS_CONFIG_FILE: path.join(directory, "config"),
     AWS_SHARED_CREDENTIALS_FILE: path.join(directory, "credentials"),
     AWS_ENDPOINT_URL: url,
@@ -119,15 +115,14 @@ const setEnvironment = pipe(
 );
 
 // No AWS account is used: starts a server for the AWS SDK, which only knows these accounts,
-// and writes the AWS config files, and the aws command, in a new directory => the directory
+// and writes the AWS config files in a new directory => the directory
 export const startFakeAws = pipe(
   assign({
     url: startServer,
     directory: createDirectory,
-    files: pick(["aws", "config", "credentials"]),
+    files: pick(["config", "credentials"]),
   }),
   tap(writeFiles),
-  tap(makeExecutable),
   tap(setEnvironment),
   get("directory")
 );

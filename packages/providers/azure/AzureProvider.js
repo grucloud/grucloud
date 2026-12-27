@@ -29,7 +29,7 @@ import { plural } from "@grucloud/pluralize";
 
 import path from "node:path";
 import CoreProvider from "@grucloud/core/CoreProvider.js";
-import { createProjectAzure } from "@grucloud/core/cli/providers/createProjectAzure.js";
+import { createProjectAzure } from "./createProjectAzure.js";
 import { writeConfigToFile } from "@grucloud/core/cli/createProject.js";
 
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";

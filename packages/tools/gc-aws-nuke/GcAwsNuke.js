@@ -11,10 +11,7 @@ import {
   reject,
 } from "riocuru";
 import { AwsProvider } from "@grucloud/provider-aws";
-import {
-  isAwsPresent,
-  isAuthenticated,
-} from "@grucloud/core/cli/providers/createProjectAws.js";
+import { isAuthenticated } from "@grucloud/provider-aws/createProjectAws.js";
 
 import { createRequire } from "node:module";
 
@@ -49,15 +46,12 @@ const nukeProfile = ({ programOptions }) =>
   )();
 
 const commands = {
-  destroyResources: pipe(
-    tap(isAwsPresent),
-    switchCase(
-      get("programOptions.config"),
-      pipe(get("programOptions"), nukeProfiles),
-      nukeProfile
-    )
+  destroyResources: switchCase(
+    get("programOptions.config"),
+    pipe(get("programOptions"), nukeProfiles),
+    nukeProfile
   ),
-  listProfiles: () => pipe({}, isAwsPresent, displayProfiles),
+  listProfiles: displayProfiles,
   listGroups: ({ commandOptions }) =>
     pipe(
       () => ({

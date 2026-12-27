@@ -37,7 +37,7 @@ import {
   isWorking,
   listProfiles,
   onePerAccount,
-} from "@grucloud/core/cli/providers/awsProfiles.js";
+} from "@grucloud/provider-aws/awsProfiles.js";
 import {
   readConfigExclude,
   readConfigProfiles,

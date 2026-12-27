@@ -133,10 +133,17 @@
     "@aws-sdk/credential-providers": "3.332.0",
     "@aws-sdk/node-http-handler": "3.329.0",
     "@aws-sdk/s3-request-presigner": "3.332.0",
+    "@grucloud/aws-client-account": "link:../../../../aws-client/clients/account",
+    "@grucloud/aws-client-ec2": "link:../../../../aws-client/clients/ec2",
+    "@grucloud/aws-client-iam": "link:../../../../aws-client/clients/iam",
+    "@grucloud/aws-client-sts": "link:../../../../aws-client/clients/sts",
     "@grucloud/change-case": "^14.0.0",
     "@grucloud/cidr": "^14.0.0",
+    "@grucloud/cli-table": "^14.0.0",
     "@grucloud/core": "^14.0.0",
+    "@grucloud/credential-providers": "link:../../../../aws-client/credential-providers",
     "@grucloud/diff": "^14.0.0",
+    "@grucloud/node-config-provider": "link:../../../../aws-client/node-config-provider",
     "@grucloud/yaml": "^14.0.0",
     "@smithy/node-config-provider": "4.6.2",
     "riocuru": "0.12.1"
@@ -301,7 +308,8 @@
     "@aws-sdk/client-wafv2": "3.332.0",
     "@aws-sdk/client-workspaces": "3.332.0",
     "@aws-sdk/client-workspaces-web": "3.332.0",
-    "@aws-sdk/client-xray": "3.332.0"
+    "@aws-sdk/client-xray": "3.332.0",
+    "@grucloud/prompts": "^14.0.0"
   },
   "repository": {
     "type": "git",

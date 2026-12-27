@@ -21,7 +21,7 @@ import {
   when,
   reject,
 } from "riocuru";
-import { readProfilesFile } from "@grucloud/core/cli/providers/awsProfilesFile.js";
+import { readProfilesFile } from "@grucloud/provider-aws/awsProfilesFile.js";
 import { exists } from "./exists.js";
 
 // { "profiles": ["e2e-alpha", "e2e-bravo"], "services": ["EC2", "S3"] }

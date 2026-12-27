@@ -39,7 +39,7 @@ import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
-import { createProjectAws } from "@grucloud/core/cli/providers/createProjectAws.js";
+import { createProjectAws } from "./createProjectAws.js";
 
 import { generateCode } from "./Aws2gc.js";
 import { fnSpecs } from "./AwsProviderSpec.js";

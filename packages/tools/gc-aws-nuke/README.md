@@ -7,8 +7,7 @@
 Ensure the following are installed and configured properly:
 
 - [Node.js](https://nodejs.org)
-- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-- [AWS Secret and Access Key](https://console.aws.amazon.com/iam/home#/security_credentials)
+- [AWS Secret and Access Key](https://console.aws.amazon.com/iam/home#/security_credentials), or an SSO profile. Only `aws sso login` needs the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
 ## Installation
 

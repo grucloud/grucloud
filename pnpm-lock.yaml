@@ -10102,18 +10102,39 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/aws-client-account':
+        specifier: link:../../../../aws-client/clients/account
+        version: link:../../../../aws-client/clients/account
+      '@grucloud/aws-client-ec2':
+        specifier: link:../../../../aws-client/clients/ec2
+        version: link:../../../../aws-client/clients/ec2
+      '@grucloud/aws-client-iam':
+        specifier: link:../../../../aws-client/clients/iam
+        version: link:../../../../aws-client/clients/iam
+      '@grucloud/aws-client-sts':
+        specifier: link:../../../../aws-client/clients/sts
+        version: link:../../../../aws-client/clients/sts
       '@grucloud/change-case':
         specifier: ^14.0.0
         version: link:../../libs/change-case
       '@grucloud/cidr':
         specifier: ^14.0.0
         version: link:../../libs/cidr
+      '@grucloud/cli-table':
+        specifier: ^14.0.0
+        version: link:../../libs/cli-table
       '@grucloud/core':
         specifier: ^14.0.0
         version: link:../../core
+      '@grucloud/credential-providers':
+        specifier: link:../../../../aws-client/credential-providers
+        version: link:../../../../aws-client/credential-providers
       '@grucloud/diff':
         specifier: ^14.0.0
         version: link:../../libs/diff
+      '@grucloud/node-config-provider':
+        specifier: link:../../../../aws-client/node-config-provider
+        version: link:../../../../aws-client/node-config-provider
       '@grucloud/yaml':
         specifier: ^14.0.0
         version: link:../../libs/yaml
@@ -10604,6 +10625,9 @@ importers:
       '@aws-sdk/client-xray':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/prompts':
+        specifier: ^14.0.0
+        version: link:../../libs/prompts
 
   packages/providers/azure:
     dependencies:
@@ -11233,6 +11257,9 @@ importers:
       '@grucloud/docker-client':
         specifier: ^14.0.0
         version: link:../../libs/docker-client
+      '@grucloud/provider-aws':
+        specifier: ^14.0.0
+        version: link:../../providers/aws
       '@grucloud/spinnies':
         specifier: ^14.0.0
         version: link:../../libs/spinnies
