@@ -13,6 +13,7 @@ import {
   map,
   not,
   pipe,
+  set,
   switchCase,
   tap,
   values,
@@ -35,7 +36,7 @@ const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
 
 export { buildDependenciesObject };
 
-const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
+const buildDependenciesArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
@@ -46,12 +47,7 @@ const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
       // array of objects
       pipe(
         get("properties"),
-        buildDependencies({
-          key: `${key}[]`,
-          inventory,
-          parentPath,
-          accumulator,
-        })
+        pipe(options, set("key", `${options.key}[]`), buildDependencies)
       ),
       // array of simple types
       pipe(() => [])

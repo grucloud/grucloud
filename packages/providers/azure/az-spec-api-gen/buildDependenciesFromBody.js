@@ -13,6 +13,7 @@ import {
   map,
   or,
   pipe,
+  set,
   switchCase,
   tap,
   values,
@@ -84,12 +85,7 @@ const buildDependenciesFromBodyObject = ({
 
 export { buildDependenciesFromBodyObject };
 
-const buildDependenciesFromBodyArray = ({
-  key,
-  swagger,
-  parentPath,
-  accumulator,
-}) =>
+const buildDependenciesFromBodyArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
@@ -98,12 +94,11 @@ const buildDependenciesFromBodyArray = ({
     switchCase(
       isSwaggerObject,
       // array of objects
-      buildDependenciesFromBodyObject({
-        key: `${key}[]`,
-        swagger,
-        parentPath,
-        accumulator,
-      }),
+      pipe(
+        options,
+        set("key", `${options.key}[]`),
+        buildDependenciesFromBodyObject
+      ),
       // array of simple types
       pipe(() => [])
     )

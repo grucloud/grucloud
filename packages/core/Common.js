@@ -691,7 +691,7 @@ export const replaceWithName =
     )();
 
 const flattenObject =
-  ({ filterKey = () => true, parentPath = [], accumulator = [] }) =>
+  (options) =>
   (properties = {}) =>
     pipe(
       () => properties,
@@ -702,19 +702,19 @@ const flattenObject =
           switchCase(
             isObject,
             pipe(
-              flattenObject({
-                filterKey,
-                parentPath: [...parentPath, key],
-                accumulator,
-              })
+              options,
+              assign({
+                parentPath: pipe(get("parentPath", []), append([key])),
+              }),
+              flattenObject
             ),
-            pipe(() => filterKey(key)),
+            pipe(() => (options.filterKey ?? (() => true))(key)),
             pipe(() => [value]),
             pipe(() => [])
           )
         )()
       ),
-      (results) => [...accumulator, results],
+      (results) => [...(options.accumulator ?? []), results],
       flatten,
       uniq
     )();

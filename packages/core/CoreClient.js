@@ -201,10 +201,11 @@ const CoreClient = ({
     assign({
       create:
         ({ isUpById }) =>
-        ({ name, payload, dependencies = () => ({}) }) =>
+        (params) =>
           tryCatch(
             pipe(
-              tap(() => {
+              () => params,
+              tap(({ name, payload }) => {
                 // logger.debug(
                 //   `create ${type}/${name}, payload: ${tos(payload)}`
                 // );
@@ -213,21 +214,25 @@ const CoreClient = ({
                 assert(!spec.singleton);
                 assert(!spec.listOnly);
               }),
-              all({ dependencies: () => dependencies(), name, payload }),
+              assign({
+                dependencies: ({ dependencies = () => ({}) }) => dependencies(),
+              }),
               pathCreate,
               tap((path) => {
-                logger.info(`create ${spec.groupType}/${name}, path: ${path}`);
+                logger.info(
+                  `create ${spec.groupType}/${params.name}, path: ${path}`
+                );
               }),
               (path) =>
                 pipe(
                   () => ({
-                    name: `create ${spec.type}/${name}`,
+                    name: `create ${spec.type}/${params.name}`,
                     isExpectedException: onCreateExpectedException,
                     shouldRetryOnException: shouldRetryOnExceptionCreate,
                     fn: () =>
                       httpClient.request(path, {
                         method: verbCreate,
-                        data: onCreateFilterPayload(payload),
+                        data: onCreateFilterPayload(params.payload),
                       }),
                     config: { ...config, repeatCount: 0 },
                   }),
@@ -236,7 +241,7 @@ const CoreClient = ({
                     eq(get("response.status"), 409),
                     () => {
                       logger.error(
-                        `create: already created ${type}/${name}, 409`
+                        `create: already created ${type}/${params.name}, 409`
                       );
                       //TODO get by id ?
                     },
@@ -245,14 +250,18 @@ const CoreClient = ({
                         assert(result);
                       }),
                       get("data"),
-                      onResponseCreate({ name, payload, httpClient }),
+                      onResponseCreate({
+                        name: params.name,
+                        payload: params.payload,
+                        httpClient,
+                      }),
                       (data) =>
                         pipe(
                           () => data,
                           findTargetId({ path }),
                           tap((id) => {
                             logger.debug(
-                              `create: ${spec.type}/${name} findTargetId ${id}`
+                              `create: ${spec.type}/${params.name} findTargetId ${id}`
                             );
                             assert(
                               id,
@@ -262,9 +271,13 @@ const CoreClient = ({
                           (id) =>
                             pipe(
                               () => ({
-                                name: `create isUpById ${spec.type}/${name}, id: ${id}`,
+                                name: `create isUpById ${spec.type}/${params.name}, id: ${id}`,
                                 fn: pipe(
-                                  () => ({ type: spec.type, name, id }),
+                                  () => ({
+                                    type: spec.type,
+                                    name: params.name,
+                                    id,
+                                  }),
                                   isUpById
                                 ),
                                 config,
@@ -272,9 +285,11 @@ const CoreClient = ({
                               retryCall,
                               () => data,
                               spec.create.postCreate({
-                                name,
+                                name: params.name,
                                 id,
-                                dependencies: dependencies(),
+                                dependencies: (
+                                  params.dependencies ?? (() => ({}))
+                                )(),
                                 // TODO
                                 //config,
                               })
@@ -284,24 +299,27 @@ const CoreClient = ({
                   )
                 )()
             ),
-            rejectHttpError({ prefix: `create ${type}/${name}` })
+            rejectHttpError({ prefix: `create ${type}/${params.name}` })
           )(),
       update:
         ({ isUpById }) =>
-        ({ id, name, payload, dependencies = () => ({}) }) =>
+        (params) =>
           tryCatch(
             pipe(
-              tap(() => {
+              () => params,
+              tap(({ id, name }) => {
                 logger.info(`update ${tos({ type, name, id })}`);
               }),
-              all({ id, name, payload, dependencies: () => dependencies() }),
+              assign({
+                dependencies: ({ dependencies = () => ({}) }) => dependencies(),
+              }),
               pathUpdate,
               (path) => ({
                 name: `update type ${spec.type}, path: ${path}`,
                 fn: () =>
                   httpClient.request(path, {
                     method: verbUpdate,
-                    data: payload,
+                    data: params.payload,
                   }),
                 isExpectedResult: () => true,
                 config: { ...config, repeatCount: 0 },
@@ -312,32 +330,40 @@ const CoreClient = ({
               tap(
                 pipe(
                   () => ({
-                    name: `update type: ${spec.type}, name: ${name}, isDownById`,
-                    fn: pipe(() => ({ id, name }), isUpById),
+                    name: `update type: ${spec.type}, name: ${params.name}, isDownById`,
+                    fn: pipe(
+                      () => ({ id: params.id, name: params.name }),
+                      isUpById
+                    ),
                     config,
                   }),
                   retryCall
                 )
               ),
-              spec.destroy.postDestroy({ name, id }),
+              spec.destroy.postDestroy({ name: params.name, id: params.id }),
               tap((data) => {
-                logger.info(`update ${tos({ name, type, id, data })} updated`);
+                logger.info(
+                  `update ${tos({ name: params.name, type, id: params.id, data })} updated`
+                );
               })
             ),
-            rejectHttpError({ prefix: `update ${type}/${name}` })
+            rejectHttpError({ prefix: `update ${type}/${params.name}` })
           )(),
       destroy:
         ({ isDownById }) =>
-        ({ id, name, dependencies = () => ({}) }) =>
+        (params) =>
           tryCatch(
             pipe(
-              tap(() => {
+              () => params,
+              tap(({ id }) => {
                 //logger.info(`destroy ${tos({ type, name, id })}`);
                 assert(!spec.singleton);
                 assert(!spec.listOnly);
                 assert(!isEmpty(id), `destroy ${type}: invalid id`);
               }),
-              all({ id, name, dependencies: () => dependencies() }),
+              assign({
+                dependencies: ({ dependencies = () => ({}) }) => dependencies(),
+              }),
               pathDelete,
               (path) => ({
                 name: `destroy type ${spec.groupType}, path: ${path}`,
@@ -353,15 +379,18 @@ const CoreClient = ({
               tap(
                 pipe(
                   () => ({
-                    name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
-                    fn: pipe(() => ({ id, name }), isDownById),
+                    name: `destroy type: ${spec.type}, name: ${params.name}, isDownById`,
+                    fn: pipe(
+                      () => ({ id: params.id, name: params.name }),
+                      isDownById
+                    ),
                     config,
                   }),
                   retryCall
                 )
               )
             ),
-            rejectHttpError({ prefix: `delete ${type}/${name}` })
+            rejectHttpError({ prefix: `delete ${type}/${params.name}` })
           )(),
     })
   )();

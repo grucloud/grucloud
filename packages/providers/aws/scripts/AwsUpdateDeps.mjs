@@ -31,7 +31,7 @@ const ExcludeFiles = ["node_modules", "docker", "kops", "cloudwan"];
 const { GROUPS } = await import("../AwsProviderSpec.js");
 
 const walkDirectory =
-  ({ includePattern = "package.json", onFile, pathsNested = [] }) =>
+  (options) =>
   (directory) =>
     pipe(
       () => Path.resolve(directory),
@@ -40,7 +40,10 @@ const walkDirectory =
       filter(
         or(
           callProp("isDirectory"),
-          pipe(get("name"), callProp("endsWith", includePattern))
+          pipe(
+            get("name"),
+            callProp("endsWith", options.includePattern ?? "package.json")
+          )
         )
       ),
       flatMap(
@@ -50,15 +53,18 @@ const walkDirectory =
             ({ name }) =>
               pipe(
                 () => Path.resolve(directory, name),
-                walkDirectory({
-                  includePattern,
-                  onFile,
-                  pathsNested: [...pathsNested, name],
-                })
+                pipe(
+                  options,
+                  set("pathsNested", [...(options.pathsNested ?? []), name]),
+                  walkDirectory
+                )
               )(),
             pipe(
-              (dirent) => ({ dirent, pathsNested }),
-              onFile,
+              (dirent) => ({
+                dirent,
+                pathsNested: options.pathsNested ?? [],
+              }),
+              options.onFile,
               (result) => [result]
             )
           )

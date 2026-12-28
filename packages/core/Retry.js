@@ -1,6 +1,7 @@
 import assert from "assert";
 import {
   and,
+  assign,
   get,
   identity,
   isIn,
@@ -152,31 +153,28 @@ const shouldRetryOnExceptionDefault = pipe(
   ])
 );
 
-export const retryCallOnError = ({
-  name,
-  fn,
-  config,
-  isExpectedException = () => false,
-  shouldRetryOnException = () => false,
-  isExpectedResult = pipe(
-    tap((result) => {
-      assert(result.status, `no status in result`);
-      logger.debug(`${name} status: ${result.status}`);
+export const retryCallOnError = (options) =>
+  pipe(
+    options,
+    assign({
+      isExpectedException: () => options.isExpectedException ?? (() => false),
+      shouldRetryOnException: () =>
+        or(
+          options.shouldRetryOnException ?? (() => false),
+          shouldRetryOnExceptionDefault
+        ),
+      isExpectedResult: () =>
+        options.isExpectedResult ??
+        pipe(
+          tap((result) => {
+            assert(result.status, `no status in result`);
+            logger.debug(`${options.name} status: ${result.status}`);
+          }),
+          get("status"),
+          isIn([200, 201, 202, 204])
+        ),
     }),
-    get("status"),
-    isIn([200, 201, 202, 204])
-  ),
-}) =>
-  retryCall({
-    name,
-    fn,
-    shouldRetryOnException: or(
-      shouldRetryOnException,
-      shouldRetryOnExceptionDefault
-    ),
-    isExpectedResult,
-    isExpectedException,
-    config,
-  });
+    retryCall
+  );
 
 export { retryCall };
