@@ -215,12 +215,14 @@ const setGains = (item) =>
       )
     ),
     tap(({ siblings, index }) =>
-      siblings
-        .slice(index + 1)
-        .reduce(
+      pipe(
+        siblings,
+        callProp("slice", index + 1),
+        reduce(
           (gain, below) => (below.gain = gain + gainOf({ above: item, below })),
           0
         )
+      )
     )
   );
 
