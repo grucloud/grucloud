@@ -21,12 +21,12 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-cloudwatch-logs": "^0.1.0",
-    "@grucloud/aws-client-ec2": "^0.2.1",
-    "@grucloud/aws-client-ecr": "^0.1.0",
-    "@grucloud/aws-client-elastic-load-balancing-v2": "^0.1.0",
-    "@grucloud/aws-client-rds": "^0.1.0",
-    "@grucloud/aws-client-secrets-manager": "^0.1.0",
+    "@grucloud/aws-client-cloudwatch-logs": "^0.1.1",
+    "@grucloud/aws-client-ec2": "^0.2.2",
+    "@grucloud/aws-client-ecr": "^0.1.1",
+    "@grucloud/aws-client-elastic-load-balancing-v2": "^0.1.1",
+    "@grucloud/aws-client-rds": "^0.1.1",
+    "@grucloud/aws-client-secrets-manager": "^0.1.1",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }
