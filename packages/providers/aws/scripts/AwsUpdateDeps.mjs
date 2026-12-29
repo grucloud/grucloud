@@ -104,10 +104,10 @@ const findConfig = ({ dirent, packageJson }) => {
                     ),
                     () => acc
                   ),
-                  pipe(prepend("@aws-sdk/client-"), (pkg) =>
+                  pipe(prepend("@grucloud/aws-client-"), (pkg) =>
                     pipe(
                       () => acc,
-                      set(pkg, "3.332.0"),
+                      set(pkg, "^0.1.0"),
                       tap((params) => {
                         assert(params);
                       })

@@ -10,9 +10,7 @@ const IGNORED = ["node_modules/**", "**/test/**", "scripts/**"];
 
 const findFiles = () => glob("**/*.js", { cwd: ROOT, exclude: IGNORED });
 
-// gc does not use the last file.
 const IMPORT = /^(import|\}).* from "@aws-sdk\/client-/m;
-const NOT_LOADED = "AwsServiceAvailability.js";
 
 const inRoot = (file) => path.join(ROOT, file);
 
@@ -25,12 +23,12 @@ const importsClient = pipe(
   Boolean
 );
 
-// A project only installs the clients of the services it uses, the other groups are left out.
-it("the clients of the AWS SDK are loaded on demand", () =>
+// No provider file imports the legacy AWS SDK clients.
+it("no file imports @aws-sdk/client-*", () =>
   pipe(
     {},
     findFiles,
     Array.fromAsync,
     filter((file) => importsClient(file)),
-    (files) => assert.deepEqual(files, [NOT_LOADED])
+    (files) => assert.deepEqual(files, [])
   ));

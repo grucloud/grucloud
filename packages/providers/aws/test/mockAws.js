@@ -1,7 +1,26 @@
 import { NodeHttpHandler } from "@grucloud/node-http-handler";
-import { all, assign, get, objOf, pipe } from "riocuru";
+import {
+  all,
+  assign,
+  callProp,
+  get,
+  isEmpty,
+  objOf,
+  pipe,
+  prepend,
+  unless,
+} from "riocuru";
 
-const toUrl = ({ hostname, path }) => new URL(`https://${hostname}${path}`);
+// { acl: "" } => "?acl"
+const toSearch = pipe(
+  (query) => new URLSearchParams(query),
+  String,
+  callProp("replace", /=(?=&|$)/g, ""),
+  unless(isEmpty, prepend("?"))
+);
+
+const toUrl = ({ hostname, path, query }) =>
+  new URL(`https://${hostname}${path}${toSearch(query)}`);
 
 const toResponse = pipe(
   all({

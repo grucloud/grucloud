@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { SSM } from "@aws-sdk/client-ssm";
+import { SSM } from "@grucloud/aws-client-ssm/v3";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { assign, callProp, map, pipe, pluck, tap, when } from "riocuru";

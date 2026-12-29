@@ -537,15 +537,9 @@ const createEndpointOption = (config) =>
 
 export { createEndpointOption };
 
-// Kinesis uses HTTP/2, with its own handler. The AWS Emulator only supports HTTP/1.1.
-const requestHandlerOptions = switchCase(
-  and(
-    eq(get("name"), "Kinesis"),
-    not(() => process.env.AWS_ENDPOINT_URL)
-  ),
-  () => ({}),
-  () => ({ requestHandler: createRequestHandler() })
-);
+const requestHandlerOptions = () => ({
+  requestHandler: createRequestHandler(),
+});
 
 // client: a class of the AWS SDK, or of aws-client
 // convert: applied to the output of each operation

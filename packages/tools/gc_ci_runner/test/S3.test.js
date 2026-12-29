@@ -2,7 +2,7 @@ import assert from "assert";
 import { describe, it } from "node:test";
 import Stream from "node:stream";
 import { pipe, tap } from "riocuru";
-import { ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { ListObjectsV2Command } from "@grucloud/aws-client-s3/v3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
 const send = (s3Client) => (cmd) => s3Client.send(cmd);

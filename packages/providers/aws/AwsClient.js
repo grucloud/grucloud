@@ -204,7 +204,11 @@ const clientGetById =
                     pipe(() => message, includes(ignoreMessage))()
                   )
                 )(),
-              ({ name }) => pipe(() => ignoreErrorCodes, includes(name))()
+              ({ name, code }) =>
+                pipe(
+                  () => ignoreErrorCodes,
+                  or(includes(name), includes(code))
+                )()
             ),
             undefined,
             pipe(
@@ -318,7 +322,11 @@ const clientGetList =
         ),
         pipe(
           switchCase(
-            (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
+            (error) =>
+              pipe(
+                () => ignoreErrorCodes,
+                or(includes(error.name), includes(error.code))
+              )(),
             pipe(() => []),
             reject
           )
@@ -820,7 +828,12 @@ const clientDestroy =
               shouldRetryOnException,
               and(
                 get("error.isUnsuccessful"),
-                not(pipe(get("error.name"), isIn(ignoreErrorCodes)))
+                not(
+                  or(
+                    pipe(get("error.name"), isIn(ignoreErrorCodes)),
+                    pipe(get("error.code"), isIn(ignoreErrorCodes))
+                  )
+                )
               ),
               shouldRetryOnExceptionDefault({
                 shouldRetryOnExceptionCodes,
@@ -844,7 +857,10 @@ const clientDestroy =
             switchCase(
               or(
                 ignoreError,
-                pipe(() => ignoreErrorCodes, includes(error.name)),
+                pipe(
+                  () => ignoreErrorCodes,
+                  or(includes(error.name), includes(error.code))
+                ),
                 pipe(
                   () => ignoreErrorMessages,
                   some((message) =>

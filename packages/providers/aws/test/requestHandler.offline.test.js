@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { Agent, createServer } from "node:http";
-import { createRequire } from "node:module";
 import { connect, Socket } from "node:net";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { setImmediate, setTimeout } from "node:timers/promises";
@@ -210,13 +209,6 @@ describe("the connections of the AWS clients", () => {
     ));
 });
 
-const require = createRequire(import.meta.url);
-
-// The handlers that the Kinesis client uses by default
-const { NodeHttp2Handler } = createRequire(
-  require.resolve("@aws-sdk/client-kinesis")
-)("@aws-sdk/node-http-handler");
-
 const clearVariable = () =>
   Reflect.deleteProperty(process.env, "AWS_ENDPOINT_URL");
 
@@ -236,14 +228,13 @@ const mockHandler = (Handler) => (t) =>
 
 const countCalls = (name) => pipe(get(`${name}.mock.calls`), size);
 
-// How many requests go through each handler
+// How many requests go through NodeHttpHandler
 const countRequests = pipe(
   all({
     http1: mockHandler(NodeHttpHandler),
-    http2: mockHandler(NodeHttp2Handler),
   }),
   tap(() => assert.rejects(listStreams(), STOP)),
-  all({ http1: countCalls("http1"), http2: countCalls("http2") })
+  all({ http1: countCalls("http1") })
 );
 
 describe("the requests of Kinesis", () => {
@@ -251,13 +242,12 @@ describe("the requests of Kinesis", () => {
   afterEach(clearVariable);
 
   it(
-    "use HTTP/2 on AWS",
-    pipe(countRequests, assertEqual({ http1: 0, http2: 1 }))
+    "use HTTP/1.1 on AWS",
+    pipe(countRequests, assertEqual({ http1: 1 }))
   );
 
-  // It does not support HTTP/2: each request would time out
   it(
     "use HTTP/1.1 on the emulator",
-    pipe(tap(useEmulator), countRequests, assertEqual({ http1: 1, http2: 0 }))
+    pipe(tap(useEmulator), countRequests, assertEqual({ http1: 1 }))
   );
 });
