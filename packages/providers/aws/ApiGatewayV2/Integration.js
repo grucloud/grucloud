@@ -215,12 +215,7 @@ export const ApiGatewayV2Integration = ({}) => ({
       })
     ),
   ignoreErrorCodes,
-  propertiesDefault: {
-    TimeoutInMillis: 30e3,
-    Description: "",
-    IntegrationResponseSelectionExpression:
-      "${integration.response.statuscode}",
-  },
+  propertiesDefault: { TimeoutInMillis: 30e3, Description: "" },
   omitProperties: [
     "ApiGatewayManaged",
     "RouteId",
@@ -230,6 +225,7 @@ export const ApiGatewayV2Integration = ({}) => ({
     "RequestParameters.EventBusName",
     "CredentialsArn",
     "ApiId",
+    "IntegrationResponseSelectionExpression",
   ],
   managedByOther,
   cannotBeDeleted: managedByOther,

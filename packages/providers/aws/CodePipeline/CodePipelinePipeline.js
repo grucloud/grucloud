@@ -156,10 +156,9 @@ export const CodePipelinePipeline = ({}) => ({
     "pipeline.roleArn",
     "pipeline.artifactStore.encryptionKey",
     "pipeline.executionMode",
+    "pipeline.pipelineType",
   ],
-  propertiesDefault: {
-    pipeline: { pipelineType: "V2" },
-  },
+  propertiesDefault: {},
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       assign({

@@ -249,13 +249,6 @@ export const RDSDBInstance = ({ compare }) => ({
     AssociatedRoles: [],
     CustomerOwnedIpEnabled: false,
     BackupTarget: "region",
-    DatabaseInsightsMode: "standard",
-    DedicatedLogVolume: false,
-    EngineLifecycleSupport: "open-source-rds-extended-support",
-    MultiTenant: false,
-    StorageEncryptionType: "sse-kms",
-    UpgradeRolloutOrder: "second",
-    VPCNetworkingEnabled: true,
   },
   omitProperties: [
     "PromotionTier", //TODO check
@@ -289,6 +282,13 @@ export const RDSDBInstance = ({ compare }) => ({
     "CertificateDetails",
     "DBInstanceAutomatedBackupsReplications",
     "IsStorageConfigUpgradeAvailable",
+    "DatabaseInsightsMode",
+    "DedicatedLogVolume",
+    "EngineLifecycleSupport",
+    "MultiTenant",
+    "StorageEncryptionType",
+    "UpgradeRolloutOrder",
+    "VPCNetworkingEnabled",
   ],
   compare: compare({
     filterAll: () =>
