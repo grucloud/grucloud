@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   differenceWith,
   eq,
@@ -15,6 +14,7 @@ import {
   reduce,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 const resourceTypesAll = ["EC2", "ECR", "LAMBDA"];
@@ -51,7 +51,7 @@ export const Inspector2Enabler = ({ compare }) => ({
                 get(type.toLowerCase()),
                 get("status"),
                 switchCase(
-                  callProp("startsWith", "ENA"),
+                  startsWith("ENA"),
                   () => [...acc, type],
                   () => acc
                 )

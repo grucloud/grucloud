@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   filter,
   get,
@@ -11,6 +10,7 @@ import {
   pluck,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -35,7 +35,7 @@ const decorate = ({ endpoint }) =>
   );
 
 const managedByOther = () =>
-  pipe(get("SecretId"), callProp("startsWith", "rds!"));
+  pipe(get("SecretId"), startsWith("rds!"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
 export const SecretsManagerSecretRotation = ({ compare }) => ({

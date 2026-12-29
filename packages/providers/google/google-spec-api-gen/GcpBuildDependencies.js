@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   and,
-  callProp,
   eq,
   filterOut,
   flatten,
@@ -13,9 +12,11 @@ import {
   map,
   not,
   pipe,
+  set,
   switchCase,
   tap,
   values,
+  join,
 } from "riocuru";
 
 import { getAllProperties, buildParentPath } from "./GcpApiSpecCommon.js";
@@ -35,7 +36,7 @@ const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
 
 export { buildDependenciesObject };
 
-const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
+const buildDependenciesArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
@@ -46,12 +47,7 @@ const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
       // array of objects
       pipe(
         get("properties"),
-        buildDependencies({
-          key: `${key}[]`,
-          inventory,
-          parentPath,
-          accumulator,
-        })
+        pipe(options, set("key", `${options.key}[]`), buildDependencies)
       ),
       // array of simple types
       pipe(() => [])
@@ -85,7 +81,7 @@ const buildDependencies =
             ),
             pipe(
               () => [...parentPath, key, "selfLink"],
-              callProp("join", "."),
+              join("."),
               (pathId) => [
                 {
                   pathId,
@@ -107,7 +103,7 @@ const buildDependencies =
                     () => [...parentPath, `${key}[]`],
                     () => [...parentPath, key]
                   ),
-                  callProp("join", ".")
+                  join(".")
                 ),
                 depId: pipe(() => key),
               }),

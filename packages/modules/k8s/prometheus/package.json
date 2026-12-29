@@ -16,7 +16,7 @@
     "@grucloud/k8s-manifest2code": "^12.14.1",
     "@grucloud/provider-k8s": "^14.1.0",
     "@grucloud/yaml": "^14.1.0",
-    "riocuru": "0.12.1"
+    "riocuru": "0.22.0"
   },
   "keywords": [
     "kubernetes",

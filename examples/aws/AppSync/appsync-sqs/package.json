@@ -20,8 +20,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-appsync": "3.332.0",
-    "@aws-sdk/client-sqs": "3.332.0",
+    "@grucloud/aws-client-appsync": "^0.1.1",
+    "@grucloud/aws-client-sqs": "^0.1.1",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }

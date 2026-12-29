@@ -18,6 +18,7 @@ import {
   identity,
   isEmpty,
   isFunction,
+  join,
   map,
   memoize,
   noop,
@@ -499,13 +500,13 @@ const makeResourcesList =
               map((spec) => `[${spec.type}](${docPrefix(spec)})`),
               switchCase(
                 () => isEmpty(key),
-                pipe(map(prepend("* ")), callProp("join", "\n")),
-                pipe(callProp("join", ", "), prepend(`* ${key}: \n`))
+                pipe(map(prepend("* ")), join("\n")),
+                pipe(join(", "), prepend(`* ${key}: \n`))
               )
             )(),
           ]),
           values,
-          callProp("join", "\n")
+          join("\n")
         ),
       }),
       ({ resourcesCount, servicesCount, content }) => `---
@@ -687,7 +688,7 @@ const CoreProvider = ({
       servicesList:
         ({ getSpecs }) =>
         ({}) =>
-          pipe(getSpecs, pluck("group"), uniq, callProp("join", EOL))(),
+          pipe(getSpecs, pluck("group"), uniq, join(EOL))(),
       resourcesList: makeResourcesList,
     }),
     assign({

@@ -199,7 +199,7 @@ const GROUPS = [
   ["DynamoDB", "dynamodb"],
   ["EC2", "ec2"],
   ["ECR", "ecr"],
-  ["ECS", "ecr"],
+  ["ECS", "ecs"],
   ["EFS", "efs"],
   ["EKS", "eks"],
   ["ElasticBeanstalk", "elasticbeanstalk", "elastic-beanstalk"],

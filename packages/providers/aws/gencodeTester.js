@@ -73,7 +73,7 @@ export const createDirectory = () => mkdtemp(PREFIX);
 // targets: the resources of the existing resources.js, [{ groupType, name, properties }]
 export const generateCode = pipe(
   assign({
-    directory: ({ directory }) => directory ?? createDirectory(),
+    directory: get("directory", createDirectory),
     inventory: toInventory,
   }),
   tap(writeInventory),

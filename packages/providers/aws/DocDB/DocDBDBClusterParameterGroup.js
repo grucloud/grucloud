@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -18,7 +18,7 @@ import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const isDefaultParameterGroup = pipe(
   get("DBClusterParameterGroupName"),
-  callProp("startsWith", "default.")
+  startsWith("default.")
 );
 
 const managedByOther = () => pipe(isDefaultParameterGroup);

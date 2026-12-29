@@ -16,6 +16,8 @@ import {
   pipe,
   switchCase,
   tap,
+  match,
+  split,
 } from "riocuru";
 import { injectAnswers, prompt } from "../prompts.js";
 
@@ -52,10 +54,10 @@ const createTerminal = ({ columns = 60, rows = 20, isTTY = true }) => ({
 const readFrame = pipe(
   get("stdout"),
   callProp("read"),
-  callProp("split", "\r"),
+  split("\r"),
   last,
   stripVTControlCharacters,
-  callProp("split", "\n")
+  split("\n")
 );
 
 const type =
@@ -425,7 +427,7 @@ describe("multiselect", () => {
 const cursorMoves = pipe(
   get("stdout"),
   callProp("read"),
-  callProp("match", /(?:\x1b\[(?:A|\d+G|\?25h))+$/),
+  match(/(?:\x1b\[(?:A|\d+G|\?25h))+$/),
   first
 );
 

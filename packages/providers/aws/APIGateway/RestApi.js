@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  pluck,
   all,
   and,
   assign,
@@ -32,6 +33,9 @@ import {
   unless,
   values,
   when,
+  replace,
+  split,
+  toLowerCase,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -47,7 +51,6 @@ import {
   omitIfEmpty,
 } from "@grucloud/core/Common.js";
 
-import { flattenObject } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion, sortObject } from "../AwsCommon.js";
 
 import { omitUnusedDefaultModels } from "./restApiDefaultModels.js";
@@ -125,7 +128,7 @@ const findName = () => get("name");
 
 const pickId = pipe(({ id }) => ({ restApiId: id }));
 
-const buildName = pipe(callProp("split", "."), last);
+const buildName = pipe(split("."), last);
 
 const buildRequestParameters = ({ requestParameters, extra }) =>
   pipe(
@@ -136,10 +139,10 @@ const buildRequestParameters = ({ requestParameters, extra }) =>
         name: buildName(key),
         in: pipe(
           () => key,
-          callProp("replace", "method.request.", ""),
-          callProp("split", "."),
+          replace("method.request.", ""),
+          split("."),
           first,
-          callProp("replace", "querystring", "query")
+          replace("querystring", "query")
         )(),
         required: value,
         ...extra,
@@ -159,10 +162,10 @@ const buildIntegrationRequestParameters = ({ integrationRequestParameters }) =>
         name: buildName(key),
         in: pipe(
           () => key,
-          callProp("replace", "integration.request.", ""),
-          callProp("split", "."),
+          replace("integration.request.", ""),
+          split("."),
           first,
-          callProp("replace", "querystring", "query")
+          replace("querystring", "query")
         )(),
         required: true,
         schema: {
@@ -345,7 +348,7 @@ const buildOpenApiMethodResponses = ({ method }) =>
           headers: pipe(
             () => responseParameters,
             map.entries(([key, value]) => [
-              pipe(() => key, callProp("split", "."), last)(),
+              pipe(() => key, split("."), last)(),
               { schema: { type: "string" } },
             ])
           )(),
@@ -457,7 +460,7 @@ const buildHttpMethod = pipe(
   switchCase(
     eq(get("httpMethod"), "ANY"),
     "x-amazon-apigateway-any-method",
-    pipe(get("httpMethod"), callProp("toLowerCase"))
+    pipe(get("httpMethod"), toLowerCase)
   )
 );
 
@@ -549,11 +552,7 @@ const buildModelSchema = ({ models, refPrefix }) =>
                       () => value,
                       when(
                         eq(() => key, "$ref"),
-                        pipe(
-                          callProp("split", "/"),
-                          last,
-                          prepend(`#/${refPrefix}/`)
-                        )
+                        pipe(split("/"), last, prepend(`#/${refPrefix}/`))
                       )
                     )()
                   )
@@ -1093,7 +1092,8 @@ export const RestApi = ({ compare }) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("schema.paths"),
-          flattenObject({ filterKey: eq("credentials") }),
+          pluck.deep("credentials"),
+          uniq,
           map(
             pipe(
               lives.getById({
@@ -1104,7 +1104,6 @@ export const RestApi = ({ compare }) => ({
               get("id")
             )
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },

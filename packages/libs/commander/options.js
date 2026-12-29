@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   eq,
   filterOut,
   get,
@@ -10,6 +9,7 @@ import {
   pipe,
   switchCase,
   tap,
+  replace,
 } from "riocuru";
 
 // An option is { flags, description, default, isMany, isRequired }, its flags being one of:
@@ -18,7 +18,7 @@ import {
 const FLAGS =
   /^(?:(?<short>-\w), )?(?<long>--(?<no>no-)?(?<name>[\w-]+))(?<value> <[\w-]+(?<variadic>\.\.\.)?>)?$/;
 
-const toCamelCase = callProp("replace", /-(\w)/g, (...[, letter]) =>
+const toCamelCase = replace(/-(\w)/g, (...[, letter]) =>
   letter.toUpperCase()
 );
 

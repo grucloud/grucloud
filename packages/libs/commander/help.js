@@ -19,6 +19,7 @@ import {
   size,
   switchCase,
   unless,
+  join,
 } from "riocuru";
 
 // The text of the help
@@ -57,7 +58,7 @@ const toItem =
       }),
       wrap,
       map(callProp("trimEnd")),
-      callProp("join", layout.newLine),
+      join(layout.newLine),
       prepend(`${INDENT}${term.padEnd(layout.termWidth)}${INDENT}`)
     );
 
@@ -77,7 +78,7 @@ const optionItem = all({ term: get("flags"), description: describeOption });
 
 // The name and the first alias
 const nameOf = ({ name, aliases: [alias] = [] }) =>
-  pipe([name, alias], filter(Boolean), callProp("join", "|"));
+  pipe([name, alias], filter(Boolean), join("|"));
 
 const commandTerm = switchCase(
   pipe(get("options"), isEmpty),
@@ -111,7 +112,7 @@ const commandSection = all({
 const drawSection =
   (layout) =>
   ({ title, items }) =>
-    pipe(items, map(toItem(layout)), prepend([title]), callProp("join", "\n"));
+    pipe(items, map(toItem(layout)), prepend([title]), join("\n"));
 
 const widestTerm = pipe(
   flatMap(get("items")),
@@ -132,7 +133,7 @@ const drawHelp = ({ usage, description, sections }) =>
     drawSections,
     prepend([usage, description]),
     filter(Boolean),
-    callProp("join", "\n\n")
+    join("\n\n")
   );
 
 export const commandHelp = pipe(

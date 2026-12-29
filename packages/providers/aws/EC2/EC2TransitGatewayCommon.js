@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   append,
-  callProp,
   find,
   get,
   isEmpty,
@@ -15,6 +14,7 @@ import {
   tap,
   unless,
   when,
+  join,
 } from "riocuru";
 
 export const findDependenciesTransitGateway = ({ live }) => ({
@@ -89,7 +89,7 @@ export const findNameRouteTableArm =
         pipe(get("TransitGatewayAttachmentId"), findNameAttachment(context)),
         pipe(get("TransitGatewayRouteTableId"), findNameRouteTable(context)),
       ]),
-      callProp("join", "::")
+      join("::")
     );
 
 export const inferNameRouteTableArm =

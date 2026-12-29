@@ -17,6 +17,7 @@ import {
   switchCase,
   tap,
   when,
+  join,
 } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -140,7 +141,7 @@ const deleteNotification = ({ endpoint, live }) =>
 const sortBy = (toKey) =>
   callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
 
-const keyOf = (getters) => pipe(all(getters), callProp("join", "::"));
+const keyOf = (getters) => pipe(all(getters), join("::"));
 
 const sortSubscribers = when(
   get("Subscribers"),

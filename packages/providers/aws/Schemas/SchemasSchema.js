@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   pick,
   pipe,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -17,7 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe(get("SchemaName", ""), callProp("startsWith", "aws"));
+  pipe(get("SchemaName", ""), startsWith("aws"));
 
 const buildArn = () =>
   pipe(

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { all, forEach, identity, map, noop, pipe, set, tap } from "riocuru";
+import { all, forEach, identity, map, noop, objOf, pipe, set, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { RestApi } from "../RestApi.js";
@@ -193,7 +193,7 @@ describe("RestApi", () => {
   it("updates for a default model which is used", () =>
     pipe(
       { target: { Empty: EMPTY }, live: {} },
-      map((models) => createApiWithModels({ models })),
+      map(pipe(objOf("models"), createApiWithModels)),
       map(addResponseModel("Empty")),
       hasDiff,
       (actual) => {

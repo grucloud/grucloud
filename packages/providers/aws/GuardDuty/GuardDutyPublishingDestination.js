@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -11,6 +10,8 @@ import {
   pipe,
   tap,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -39,7 +40,7 @@ const findDestinationName = pipe(
   tap((DestinationArn) => {
     assert(DestinationArn);
   }),
-  callProp("replace", "arn:aws:s3:::", "")
+  replace("arn:aws:s3:::", "")
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
@@ -111,7 +112,7 @@ export const GuardDutyPublishingDestination = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe(findDestinationName, callProp("split", "/"), first),
+        pipe(findDestinationName, split("/"), first),
     },
   },
   ignoreErrorCodes: ["BadRequestException"],

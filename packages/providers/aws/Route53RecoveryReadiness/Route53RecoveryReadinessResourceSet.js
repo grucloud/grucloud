@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -15,6 +14,8 @@ import {
   pluck,
   switchCase,
   tap,
+  replace,
+  toLowerCase,
 } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -64,7 +65,7 @@ const ResourceSetDependencies = {
 const isSameType = ({ group, resourceSetType }) =>
   pipe(
     get("ResourceSetType"),
-    callProp("toLowerCase"),
+    toLowerCase,
     eq(`AWS::${group}::${resourceSetType}`.toLowerCase())
   );
 
@@ -133,7 +134,7 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
                   replaceWithName({
                     groupType: pipe(
                       () => live.ResourceSetType,
-                      callProp("replace", "AWS::", "")
+                      replace("AWS::", "")
                     )(),
                     providerConfig,
                     lives,

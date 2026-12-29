@@ -13,8 +13,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-s3": "3.332.0",
-    "@aws-sdk/client-s3-control": "3.332.0",
+    "@grucloud/aws-client-s3": "^0.2.2",
+    "@grucloud/aws-client-s3-control": "^0.1.1",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }

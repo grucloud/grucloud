@@ -3,7 +3,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -16,6 +15,7 @@ import {
   tap,
   unless,
   when,
+  split,
 } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
@@ -113,12 +113,12 @@ export const SNSSubscription = () => ({
   findName: () =>
     pipe(
       all({
-        topic: pipe(get("TopicArn"), callProp("split", ":"), last),
+        topic: pipe(get("TopicArn"), split(":"), last),
         endpoint: pipe(
           get("Endpoint"),
-          callProp("split", ":"),
+          split(":"),
           last,
-          callProp("split", "/"),
+          split("/"),
           last
         ),
         protocol: get("Protocol"),

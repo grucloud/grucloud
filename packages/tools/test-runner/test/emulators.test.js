@@ -23,6 +23,7 @@ import {
   tap,
   tryCatch,
   unless,
+  startsWith,
 } from "riocuru";
 import {
   choosePorts,
@@ -387,7 +388,7 @@ describe("emulator.js", () => {
       map(
         all({
           code: get("code"),
-          usage: pipe(get("stderr"), callProp("startsWith", "usage: ")),
+          usage: pipe(get("stderr"), startsWith("usage: ")),
         })
       ),
       assertEqual(Array(3).fill({ code: 1, usage: true }))

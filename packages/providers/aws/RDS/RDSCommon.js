@@ -1,6 +1,5 @@
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -11,13 +10,14 @@ import {
   pipe,
   tryCatch,
   when,
+  startsWith,
 } from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
-const isAuroraEngine = pipe(get("Engine"), callProp("startsWith", "aurora"));
+const isAuroraEngine = pipe(get("Engine"), startsWith("aurora"));
 export { isAuroraEngine };
 
-const isNeptune = pipe(get("Engine"), callProp("startsWith", "neptune"));
+const isNeptune = pipe(get("Engine"), startsWith("neptune"));
 export { isNeptune };
 
 export const assignManageMasterUserPassword = pipe(
@@ -42,7 +42,7 @@ export const omitDBClusterParameterGroupDefault = pipe(
   when(
     pipe(
       get("DBClusterParameterGroup", ""),
-      callProp("startsWith", "default.")
+      startsWith("default.")
     ),
     omit(["DBClusterParameterGroup"])
   )

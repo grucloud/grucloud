@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -17,6 +16,8 @@ import {
   tap,
   unless,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -32,7 +33,7 @@ const pickId = pipe(
   })
 );
 
-const managedByOther = () => pipe(get("Name"), callProp("startsWith", "AWS-"));
+const managedByOther = () => pipe(get("Name"), startsWith("AWS-"));
 
 const omitDefaultBaseline = when(
   eq(get("DefaultBaseline"), false),
@@ -55,7 +56,7 @@ const decorate = ({ endpoint, live }) =>
       assign({
         Tags: pipe(
           get("BaselineId"),
-          callProp("split", "/"),
+          split("/"),
           last,
           (ResourceId) => ({
             ResourceId,

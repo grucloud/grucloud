@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -15,6 +14,7 @@ import {
   tap,
   unless,
   when,
+  toLowerCase,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -57,7 +57,7 @@ const decorate = ({ endpoint }) =>
   pipe(
     toName,
     assignTags({ endpoint }),
-    assign({ DNSName: pipe(get("DNSName", ""), callProp("toLowerCase")) })
+    assign({ DNSName: pipe(get("DNSName", ""), toLowerCase) })
   );
 
 const managedByOther = () =>

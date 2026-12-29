@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -20,6 +19,9 @@ import {
   tap,
   unless,
   when,
+  replace,
+  split,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -117,11 +119,11 @@ const EventTargetDependencies = {
   logGroup: {
     type: "LogGroup",
     group: "CloudWatchLogs",
-    buildArn: () => pipe(get("arn", ""), callProp("replace", ":*", "")),
+    buildArn: () => pipe(get("arn", ""), replace(":*", "")),
     dependencyId: ({ config, lives }) =>
       pipe(
         get("Arn"),
-        callProp("replace", ":*", ""),
+        replace(":*", ""),
         lives.getById({
           type: "LogGroup",
           group: "CloudWatchLogs",
@@ -291,7 +293,7 @@ export const CloudWatchEventTarget = () => ({
   filterLive: () =>
     pipe(
       unless(
-        pipe(get("Arn"), callProp("startsWith", "arn:aws:autoscaling")),
+        pipe(get("Arn"), startsWith("arn:aws:autoscaling")),
         omit(["Arn"])
       )
     ),
@@ -395,7 +397,7 @@ export const CloudWatchEventTarget = () => ({
           assert(rule);
         }),
         () => name,
-        callProp("split", "::"),
+        split("::"),
         tap(([target, Rule, Id]) => {
           assert(Rule);
           assert(Id);

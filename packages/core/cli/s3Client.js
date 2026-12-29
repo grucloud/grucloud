@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, assign, callProp, get, lte, pipe, tryCatch } from "riocuru";
+import { all, assign, get, lte, pipe, tryCatch, join } from "riocuru";
 import { retryCall } from "../Retry.js";
 import { findAwsCredentials } from "./awsCredentials.js";
 
@@ -21,7 +21,7 @@ const explainError = (error) =>
   pipe(
     error,
     all([get("name"), get("message")]),
-    callProp("join", " "),
+    join(" "),
     (message) => Promise.reject(new Error(message, { cause: error }))
   );
 
@@ -51,8 +51,8 @@ const sendWithRetries = (request) =>
 // The region and the credentials come from env.
 export const putObject = pipe(
   assign({
-    env: ({ env }) => env ?? process.env,
-    retryDelay: ({ retryDelay }) => retryDelay ?? 1e3,
+    env: get("env", () => process.env),
+    retryDelay: get("retryDelay", 1e3),
   }),
   assign({
     region: pipe(get("env"), regionOf),

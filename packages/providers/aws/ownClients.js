@@ -65,5 +65,6 @@ export const omitNewFields = (service) =>
     get([service], []),
     (names) => new Set(names),
     omitFields,
-    applyTo()
+    // The fields of the output itself have no parent: ".ConfigSha256"
+    applyTo("")
   );

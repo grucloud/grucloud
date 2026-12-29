@@ -20,6 +20,8 @@ import {
   tap,
   tryCatch,
   when,
+  join,
+  split,
 } from "riocuru";
 import HttpClient from "@grucloud/core/HttpClient.js";
 
@@ -29,8 +31,8 @@ const modified = new Date(2000, 0, 1);
 const entryName = (root) => (item) =>
   pipe(
     () => path.relative(root, path.join(item.parentPath, item.name)),
-    callProp("split", path.sep),
-    callProp("join", "/"),
+    split(path.sep),
+    join("/"),
     when(() => item.isDirectory(), append("/"))
   )();
 

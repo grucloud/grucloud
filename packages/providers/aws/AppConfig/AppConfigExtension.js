@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   flatMap,
   get,
@@ -13,6 +12,7 @@ import {
   tap,
   values,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -22,7 +22,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () =>
-  pipe(get("ExtensionIdentifier"), callProp("startsWith", "AWS."));
+  pipe(get("ExtensionIdentifier"), startsWith("AWS."));
 
 const buildArn = () =>
   pipe(
@@ -54,7 +54,7 @@ const decorate = ({ endpoint, config }) =>
     when(get("Arn"), assignTags({ buildArn: buildArn(config), endpoint }))
   );
 
-const isOfArn = (arnType) => pipe(get("Uri"), callProp("startsWith", arnType));
+const isOfArn = (arnType) => pipe(get("Uri"), startsWith(arnType));
 
 const assignUri = ({ groupType, providerConfig, lives }) =>
   assign({

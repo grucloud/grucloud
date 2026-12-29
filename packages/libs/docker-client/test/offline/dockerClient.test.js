@@ -7,7 +7,6 @@ import path from "node:path";
 import { text } from "node:stream/consumers";
 import {
   all,
-  callProp,
   forEach,
   get,
   last,
@@ -15,6 +14,8 @@ import {
   pipe,
   prepend,
   tap,
+  join,
+  startsWith,
 } from "riocuru";
 import { DockerClient } from "../../dockerClient.js";
 import { findDocker } from "../../findDocker.js";
@@ -217,7 +218,7 @@ describe("DockerClient", function () {
         image.build({ options: { t: "my-image" }, body: createTar(FILES) }),
       () => requests,
       last,
-      callProp("startsWith", BUILD),
+      startsWith(BUILD),
       assertEqual(true)
     ));
 
@@ -265,7 +266,7 @@ describe("DockerClient", function () {
         ),
       tap(assertEqual("hello\r\n")),
       () => requests.slice(-2),
-      callProp("join", "\n"),
+      join("\n"),
       assertEqual(
         `POST /v1.41/containers/test/exec {"Cmd":["echo","hello"],"Tty":true}
 POST /v1.41/exec/e1/start {"Tty":true}`

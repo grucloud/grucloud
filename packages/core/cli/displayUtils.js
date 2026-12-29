@@ -7,7 +7,6 @@ import {
   and,
   append,
   applyTo,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -33,6 +32,9 @@ import {
   unless,
   when,
   reject,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
@@ -91,7 +93,7 @@ const listSummaryRow = ({ groupType, resources }) =>
     }),
     filterOut((resource) => resource.hideResource?.()),
     pluck("displayName"),
-    callProp("join", "\n"),
+    join("\n"),
     (content) => [groupType, content]
   );
 
@@ -130,7 +132,7 @@ const resourcesPerTypeRow = ({ colorName }) =>
     pipe(
       get("resources"),
       pluck("displayName"),
-      callProp("join", ", "),
+      join(", "),
       style(colorName)
     ),
   ]);
@@ -285,12 +287,12 @@ const MaxLine = 400;
 const stringifyLimit = tryCatch(
   pipe(
     stringify,
-    callProp("split", "\n"),
+    split("\n"),
     when(
       gt(size, MaxLine),
-      pipe(callProp("slice", 0, MaxLine), append("[TRUNCATED]"))
+      pipe(slice(0, MaxLine), append("[TRUNCATED]"))
     ),
-    callProp("join", "\n")
+    join("\n")
   ),
   (error, toFormat) =>
     pipe(
@@ -326,9 +328,9 @@ const liveItemRow = ({ tableDefinitions }) =>
 const addSymbol = ({ symbol, color }) =>
   pipe(
     get("value", ""),
-    callProp("split", "\n"),
+    split("\n"),
     map(prepend(`${symbol} `)),
-    callProp("join", "\n"),
+    join("\n"),
     style(color)
   );
 
@@ -342,7 +344,7 @@ const contentFromChange = pipe(
   )
 );
 
-const jsonDiffRow = pipe(map(contentFromChange), callProp("join", ""), wideRow);
+const jsonDiffRow = pipe(map(contentFromChange), join(""), wideRow);
 
 const updateRows = ({ diff, resource, id, action }) => [
   wideRow(green(`${action}: name: ${resource.displayName}, id: ${id}`)),

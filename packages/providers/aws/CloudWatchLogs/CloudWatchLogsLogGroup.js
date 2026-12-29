@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -16,6 +15,7 @@ import {
   tryCatch,
   unless,
   when,
+  replace,
 } from "riocuru";
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import {
@@ -26,7 +26,7 @@ import {
 } from "./CloudWatchLogsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const findId = () => pipe(get("arn"), callProp("replace", ":*", ""));
+const findId = () => pipe(get("arn"), replace(":*", ""));
 
 const pickId = pick(["logGroupName"]);
 const findName = () => get("logGroupName");

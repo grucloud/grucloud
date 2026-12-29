@@ -19,6 +19,7 @@ import {
   pipe,
   tap,
   tryCatch,
+  join,
 } from "riocuru";
 import { createNodeFetch } from "../httpClient.js";
 
@@ -69,7 +70,7 @@ const echo = (...[message, response]) =>
       get("headers.content-length", ""),
       text,
     ]),
-    callProp("join", ","),
+    join(","),
     end(response)
   );
 

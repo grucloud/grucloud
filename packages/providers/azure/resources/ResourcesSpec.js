@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   eq,
   filterOut,
   get,
@@ -9,10 +8,11 @@ import {
   pipe,
   some,
   tap,
+  startsWith,
 } from "riocuru";
 
 const isDefaultResourceGroup = () =>
-  pipe(get("name"), callProp("startsWith", "DefaultResourceGroup"));
+  pipe(get("name"), startsWith("DefaultResourceGroup"));
 
 export const fnSpecs = ({ config }) =>
   pipe(() => [
@@ -29,7 +29,7 @@ export const fnSpecs = ({ config }) =>
             assert(params.name);
           }),
           get("name"),
-          callProp("startsWith", "DefaultResourceGroup")
+          startsWith("DefaultResourceGroup")
         ),
       methods: {
         get: {

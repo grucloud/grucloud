@@ -20,6 +20,7 @@ import {
   reduce,
   switchCase,
   tap,
+  slice,
 } from "riocuru";
 import { setColumns } from "./columns.js";
 import { measure, measureBold } from "./measure.js";
@@ -165,7 +166,7 @@ const createPoints = pipe(
   all({
     start: pipe(get("route"), first),
     end: pipe(get("route"), last),
-    waypoints: pipe(get("route"), callProp("slice", 1, -1)),
+    waypoints: pipe(get("route"), slice(1, -1)),
     isBack: get("isBack"),
   }),
   assign({
@@ -262,9 +263,17 @@ const surroundFrames = (frame) =>
   );
 
 const setItems = ({ frames, columns }) =>
-  innerFrames(frames).forEach((frame, index) => {
-    frame.items = columns.flat().filter(eq(get("frame"), index));
-  });
+  pipe(
+    frames,
+    innerFrames,
+    forEach((frame, index) => {
+      frame.items = pipe(
+        columns,
+        callProp("flat"),
+        filter(eq(get("frame"), index))
+      );
+    })
+  );
 
 // { frames, arrows } => the same with their places
 export const layout = pipe(

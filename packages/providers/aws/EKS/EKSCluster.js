@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -19,6 +18,7 @@ import {
   when,
   all,
   identity,
+  split,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -61,7 +61,7 @@ const decorate = ({ endpoint, config }) =>
       get("identity.oidc.issuer"),
       set(
         "identity.oidc.clientId",
-        pipe(get("identity.oidc.issuer"), callProp("split", "/id/"), last)
+        pipe(get("identity.oidc.issuer"), split("/id/"), last)
       )
     )
   );

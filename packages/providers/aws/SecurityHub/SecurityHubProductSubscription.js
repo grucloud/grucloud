@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   eq,
   find,
   get,
@@ -16,6 +15,7 @@ import {
   prepend,
   tap,
   unless,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -24,7 +24,7 @@ import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const subscriptionToProduct = ({ config }) =>
   pipe(
-    callProp("split", "product-subscription/"),
+    split("product-subscription/"),
     last,
     prepend(`arn:${config.partition}:securityhub:${config.region}::product/`)
   );

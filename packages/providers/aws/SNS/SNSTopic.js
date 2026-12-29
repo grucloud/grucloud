@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -15,6 +14,7 @@ import {
   tap,
   when,
   reject,
+  split,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import {
@@ -89,7 +89,7 @@ export const SNSTopic = ({ compare }) => ({
   findName: () =>
     pipe(
       get("Attributes.TopicArn"),
-      callProp("split", ":"),
+      split(":"),
       last,
       tap((name) => {
         assert(name);

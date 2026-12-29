@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node --env-file env src/index.js",
+    "test:offline": "node --test './test/*.offline.test.js'",
     "test": "node --env-file env --test test/**.js",
     "docker:build": "docker build  -t grucloud/grucloud-cli .",
     "docker:login": "aws ecr-public get-login-password --region us-east-1 --profile console-demo | docker login --username AWS --password-stdin public.ecr.aws",
@@ -37,9 +38,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud/packages/tools/gc_ci_runner",
   "dependencies": {
-    "@aws-sdk/client-s3": "3.332.0",
-    "@aws-sdk/lib-storage": "3.451.0",
+    "@grucloud/aws-client-s3": "^0.2.2",
     "postgres": "3.3.5",
-    "riocuru": "0.12.1"
+    "riocuru": "0.22.0"
   }
 }

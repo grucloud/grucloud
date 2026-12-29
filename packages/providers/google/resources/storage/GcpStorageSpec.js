@@ -1,4 +1,4 @@
-import { all, assign, callProp, get, map, pick, pipe, tap } from "riocuru";
+import { all, assign, get, map, pick, pipe, tap, toUpperCase } from "riocuru";
 import path from "node:path";
 import assert from "node:assert";
 import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
@@ -26,7 +26,7 @@ export default pipe(
       compare: compareGoogle({
         filterTarget: () =>
           assign({
-            location: pipe(get("location"), callProp("toUpperCase")),
+            location: pipe(get("location"), toUpperCase),
           }),
       }),
     },

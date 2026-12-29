@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   every,
   filterOut,
@@ -22,6 +21,8 @@ import {
   tryCatch,
   unless,
   reject,
+  join,
+  slice,
 } from "riocuru";
 import util from "node:util";
 import createLogger from "./logger.js";
@@ -172,7 +173,7 @@ const runUpdateStep = (options) => (step) =>
   )();
 
 const runUpdateSteps = ({ steps, ...options }) =>
-  pipe(() => steps, callProp("slice", 1), map.series(runUpdateStep(options)))();
+  pipe(() => steps, slice(1), map.series(runUpdateStep(options)))();
 
 // AWS and the others add new properties over time: gencode writes them in resources.js,
 // and the next run has an empty plan. Without new code, running again does not help.
@@ -182,7 +183,7 @@ const reportPlans = ({ plansEmpty, generated }) =>
     Object.entries,
     filterOut(get("[1]")),
     map(([index]) => Number(index) + 1),
-    callProp("join", ", "),
+    join(", "),
     prepend("the plan is not empty after being deployed, step(s): "),
     switchCase(
       pipe(() => generated, some(get("resources.doSave"))),

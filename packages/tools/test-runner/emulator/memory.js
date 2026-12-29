@@ -13,6 +13,7 @@ import {
   tap,
   tryCatch,
   unless,
+  join,
 } from "riocuru";
 
 const MIB = 1024 ** 2;
@@ -67,7 +68,7 @@ export const toMemoryText = unless(
       emulators: pipe(
         get("peaks"),
         map(({ port, peak }) => `${port} ${toMib(peak)}`),
-        callProp("join", ", ")
+        join(", ")
       ),
       used: pipe(get("peaks"), reduce(addPeak, 0)),
       total: get("total"),

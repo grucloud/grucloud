@@ -8,6 +8,7 @@ import {
   tap,
   tryCatch,
   reject,
+  split,
 } from "riocuru";
 import path from "node:path";
 import { run } from "@grucloud/commander";
@@ -16,7 +17,7 @@ import { main } from "./k8s-manifest2code.js";
 const defautFullYamlFile = pipe(
   process,
   callProp("cwd"),
-  callProp("split", path.sep),
+  split(path.sep),
   last,
   append(".yaml")
 );

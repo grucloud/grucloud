@@ -10,6 +10,8 @@ import {
   pipe,
   pluck,
   switchCase,
+  join,
+  slice,
 } from "riocuru";
 import { openFile } from "./file.js";
 
@@ -21,10 +23,10 @@ const PREFIX_WIDTH = 12;
 // The local time: 09:07:28.864
 const formatTime = pipe(
   all([
-    pipe(callProp("toTimeString"), callProp("slice", 0, 8)),
+    pipe(callProp("toTimeString"), slice(0, 8)),
     pipe(callProp("getMilliseconds"), String, callProp("padStart", 3, "0")),
   ]),
-  callProp("join", ".")
+  join(".")
 );
 
 const toWriter = switchCase(

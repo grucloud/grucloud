@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   objOf,
   pick,
   pipe,
   tap,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -37,7 +37,7 @@ const decorate = ({ endpoint, config }) =>
     }),
     assignTags({ buildArn: buildArn({ config }), endpoint }),
     assign({
-      ViewName: pipe(get("ViewArn"), callProp("split", "/"), (arr) => arr[1]),
+      ViewName: pipe(get("ViewArn"), split("/"), (arr) => arr[1]),
     })
   );
 

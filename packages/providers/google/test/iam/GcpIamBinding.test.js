@@ -1,4 +1,4 @@
-import { callProp, pipe, prepend, tap, tryCatch } from "riocuru";
+import { callProp, pipe, prepend, tap, tryCatch, slice } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
 import { randomUUID } from "node:crypto";
@@ -14,7 +14,7 @@ describe.skip("GcpIamBinding", function () {
 
   const createSaName = pipe(
     randomUUID,
-    callProp("slice", 0, 15),
+    slice(0, 15),
     prepend("sa-")
   );
 

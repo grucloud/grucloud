@@ -40,6 +40,10 @@ import {
   values,
   when,
   reject,
+  replaceAll,
+  split,
+  startsWith,
+  trim,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 import { diffJson } from "@grucloud/diff";
@@ -182,13 +186,7 @@ export const buildDependenciesFromEnv = ({ pathEnvironment }) =>
     map(buildDependencyFromEnv({ pathEnvironment }))
   )();
 
-const sortObject = pipe(
-  Object.entries,
-  callProp("sort", (a, b) => a[0].localeCompare(b[0])),
-  Object.fromEntries
-);
-
-export { sortObject };
+export { sortKeys as sortObject } from "riocuru";
 
 export const arnFromId = ({ config, service }) =>
   pipe(
@@ -274,7 +272,7 @@ export const replaceRegion = ({ providerConfig }) =>
     when(
       includes(providerConfig.region),
       pipe(
-        callProp("replaceAll", providerConfig.region, "${config.region}"),
+        replaceAll(providerConfig.region, "${config.region}"),
         (resource) => () => "`" + resource + "`"
       )
     )
@@ -310,13 +308,13 @@ const filterTags = pipe(
     filterOut(
       pipe(
         switchCase(get("Key"), get("Key"), get("key"), get("key"), ""),
-        callProp("startsWith", "aws")
+        startsWith("aws")
       )
     ),
     isObject,
     pipe(
       Object.entries,
-      filterOut(pipe(first, callProp("startsWith", "aws:"))),
+      filterOut(pipe(first, startsWith("aws:"))),
       Object.fromEntries
     ),
     () => {
@@ -537,15 +535,9 @@ const createEndpointOption = (config) =>
 
 export { createEndpointOption };
 
-// Kinesis uses HTTP/2, with its own handler. The AWS Emulator only supports HTTP/1.1.
-const requestHandlerOptions = switchCase(
-  and(
-    eq(get("name"), "Kinesis"),
-    not(() => process.env.AWS_ENDPOINT_URL)
-  ),
-  () => ({}),
-  () => ({ requestHandler: createRequestHandler() })
-);
+const requestHandlerOptions = () => ({
+  requestHandler: createRequestHandler(),
+});
 
 // client: a class of the AWS SDK, or of aws-client
 // convert: applied to the output of each operation
@@ -879,16 +871,16 @@ export const isOurMinion = isOurMinionFactory({});
 
 export const tagsExtractFromDescription = pipe(
   get("Description", ""),
-  callProp("split", "tags:"),
+  split("tags:"),
   last,
   tryCatch(JSON.parse, () => ({}))
 );
 
 export const tagsRemoveFromDescription = pipe(
   get("Description", ""),
-  callProp("split", "tags:"),
+  split("tags:"),
   first,
-  callProp("trim")
+  trim
 );
 //TODO
 const findNamespaceInTags =
@@ -1126,8 +1118,7 @@ export const destroyNetworkInterfaces =
       )
     )();
 
-export const ignoreResourceCdk = () =>
-  pipe(get("name"), callProp("startsWith", "cdk-"));
+export const ignoreResourceCdk = () => pipe(get("name"), startsWith("cdk-"));
 
 const replaceArnWithAccountAndRegion =
   ({ providerConfig, lives }) =>
@@ -1212,7 +1203,7 @@ const replaceArnWithAccountAndRegion =
         pipe(
           () => Id,
           replaceAccountId({ providerConfig }),
-          callProp("replaceAll", providerConfig.region, "${config.region}"),
+          replaceAll(providerConfig.region, "${config.region}"),
           when(not(eq(Id)), (resource) => () => "`" + resource + "`")
         )
       )
@@ -1226,7 +1217,7 @@ const replaceAccountAndRegion =
     pipe(
       () => prop,
       replaceAccountId({ providerConfig }),
-      callProp("replaceAll", providerConfig.region, "${config.region}"),
+      replaceAll(providerConfig.region, "${config.region}"),
       unless(eq(prop), (resource) => () => "`" + resource + "`")
     )();
 

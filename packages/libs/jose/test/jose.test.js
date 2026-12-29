@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createPublicKey, generateKeyPair, verify } from "node:crypto";
 import { describe, it } from "node:test";
 import { promisify } from "node:util";
-import { callProp, forEach, get, map, pipe, tap } from "riocuru";
+import { callProp, forEach, get, map, pipe, tap, slice, split } from "riocuru";
 import { decodeJwt, signJwt } from "../jose.js";
 
 const generate = promisify(generateKeyPair);
@@ -22,7 +22,7 @@ const checkEqual = (expected) => (actual) => {
 };
 
 const checkSignature = (privateKey) =>
-  pipe(callProp("split", "."), ([header, payload, signature]) => {
+  pipe(split("."), ([header, payload, signature]) => {
     assert(
       verify(
         "sha256",
@@ -52,8 +52,8 @@ describe("signJwt", () => {
         signJwt({ privateKey }),
         tap(checkSignature(privateKey)),
         tap(pipe(decodeJwt, checkEqual(claims))),
-        callProp("split", "."),
-        callProp("slice", 0, 2),
+        split("."),
+        slice(0, 2),
         map(decodePart),
         checkEqual([{ alg: "RS256" }, claims])
       )

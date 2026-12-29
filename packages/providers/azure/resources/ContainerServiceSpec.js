@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -13,6 +12,7 @@ import {
   pipe,
   tap,
   when,
+  split,
 } from "riocuru";
 import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
@@ -31,7 +31,7 @@ const kubeConfigUpdate = ({ id, name }) =>
       not(() => process.env.CONTINUOUS_INTEGRATION),
       pipe(
         () => id,
-        callProp("split", "/"),
+        split("/"),
         all({
           resourceGroup: (ids) => ids[4],
         }),

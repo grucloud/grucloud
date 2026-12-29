@@ -3,7 +3,6 @@ import {
   all,
   applyTo,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -17,6 +16,7 @@ import {
   last,
   map,
   not,
+  objOf,
   pipe,
   pluck,
   reduce,
@@ -25,11 +25,14 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
+  split,
+  trim,
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
 import { findProfileRegion, send } from "./awsClients.js";
-import { execCommand } from "@grucloud/core/cli/providers/createProjectCommon.js";
+import { withSpinner } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 export { listProfiles } from "./awsClients.js";
 
@@ -64,8 +67,8 @@ const ERRORS = [
 ];
 
 const toLines = pipe(
-  callProp("split", /\r?\n/),
-  map(callProp("trim")),
+  split(/\r?\n/),
+  map(trim),
   filterOut(isEmpty)
 );
 
@@ -123,8 +126,8 @@ const getContactName = (send) =>
 // arn:aws:iam::123456789012:user/admin => user/admin
 // arn:aws:sts::123456789012:assumed-role/admin/my-session => role/admin
 const arnToUser = pipe(
-  callProp("replace", /^([^:]*:){5}/, ""),
-  callProp("replace", /^assumed-role\/([^/]+).*/, "role/$1")
+  replace(/^([^:]*:){5}/, ""),
+  replace(/^assumed-role\/([^/]+).*/, "role/$1")
 );
 
 const checkProfile = (send) => (profile) =>
@@ -182,13 +185,13 @@ export const checkWithSpinner = (profiles) =>
   pipe(
     profiles,
     toSpinnerTexts,
-    execCommand,
+    withSpinner,
     applyTo(() => checkProfiles(profiles))
   );
 
 const DEFAULT_PROFILE = "default";
 
-const readRegion = (profile) => findProfileRegion({ profile });
+const readRegion = pipe(objOf("profile"), findProfileRegion);
 
 // The region which gc uses for this profile: its own one, or the one of the default profile
 export const findRegion = pipe(

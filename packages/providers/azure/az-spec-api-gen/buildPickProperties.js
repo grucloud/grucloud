@@ -10,6 +10,7 @@ import {
   map,
   or,
   pipe,
+  set,
   switchCase,
   tap,
   values,
@@ -96,7 +97,7 @@ const buildPickPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
 
 export { buildPickPropertiesObject };
 
-const buildPickPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
+const buildPickPropertiesArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
@@ -105,14 +106,9 @@ const buildPickPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
     switchCase(
       isSwaggerObject,
       // array of objects
-      buildPickPropertiesObject({
-        key: `${key}[]`,
-        swagger,
-        parentPath,
-        accumulator,
-      }),
+      pipe(options, set("key", `${options.key}[]`), buildPickPropertiesObject),
       // array of simple types
-      pipe(() => [buildParentPath(key)(parentPath)])
+      pipe(() => [buildParentPath(options.key)(options.parentPath)])
     )
   );
 

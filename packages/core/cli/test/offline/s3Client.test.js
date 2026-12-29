@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  callProp,
   eq,
   forEach,
   get,
@@ -13,6 +12,7 @@ import {
   pluck,
   size,
   switchCase,
+  startsWith,
 } from "riocuru";
 import { putObject } from "../../s3Client.js";
 
@@ -26,7 +26,7 @@ const REGION = { S3_AWS_REGION: "eu-west-2" };
 
 const isRoleRequest = pipe(
   String,
-  callProp("startsWith", "http://169.254.170.2/")
+  startsWith("http://169.254.170.2/")
 );
 
 const readRole = () =>

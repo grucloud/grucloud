@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   find,
   flatMap,
@@ -14,6 +13,7 @@ import {
   prepend,
   tap,
   unless,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -29,9 +29,7 @@ const pickId = pipe(
 
 const healthCheckIdToArn = prepend("arn:aws:route53:::healthcheck/");
 
-const healthCheckArnToId = callProp(
-  "replace",
-  "arn:aws:route53:::healthcheck/",
+const healthCheckArnToId = replace("arn:aws:route53:::healthcheck/",
   ""
 );
 

@@ -5,7 +5,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   eq,
   every,
   filter,
@@ -28,6 +27,10 @@ import {
   unless,
   when,
   reject,
+  match,
+  replaceAll,
+  slice,
+  startsWith,
 } from "riocuru";
 import { run } from "@grucloud/commander";
 import {
@@ -119,7 +122,7 @@ const selectExamples = pipe(
 
 const listTestProfiles = pipe(
   listProfiles,
-  filter(callProp("startsWith", TEST_PROFILES)),
+  filter(startsWith(TEST_PROFILES)),
   failWhen({
     condition: isEmpty,
     message: () =>
@@ -150,8 +153,8 @@ const checkProfile = pipe(
 // "2026-12-25T12-30-00.123"
 const runName = pipe(
   () => new Date().toISOString(),
-  callProp("slice", 0, 23),
-  callProp("replaceAll", ":", "-")
+  slice(0, 23),
+  replaceAll(":", "-")
 );
 
 const createLogs = pipe(
@@ -167,7 +170,7 @@ const IS_TEST = /^(npm|pnpm|yarn) (run )?(t|test)( |$)/;
 const CLEANUP = "gc destroy -f";
 
 const selectCleanup = switchCase(
-  and(get("cleanup"), pipe(get("command"), callProp("match", IS_TEST))),
+  and(get("cleanup"), pipe(get("command"), match(IS_TEST))),
   CLEANUP,
   undefined
 );

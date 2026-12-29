@@ -14,6 +14,8 @@ import {
   pipe,
   tap,
   when,
+  replaceAll,
+  toLowerCase,
 } from "riocuru";
 import path from "node:path";
 
@@ -107,14 +109,12 @@ const replaceLocation = (providerConfig) =>
           pipe(
             () => location,
             // "UK West" => "ukwest"
-            callProp("toLowerCase"),
-            callProp("replaceAll", " ", ""),
+            toLowerCase,
+            replaceAll(" ", ""),
             when(
               includes(providerConfig.location),
               pipe(
-                callProp(
-                  "replaceAll",
-                  providerConfig.location,
+                replaceAll(providerConfig.location,
                   "config.location"
                 ),
                 (resource) => () => resource

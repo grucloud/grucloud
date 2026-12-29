@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, first, flatMap, get, map, pipe, size } from "riocuru";
+import { callProp, first, flatMap, get, map, pipe, size, slice, split } from "riocuru";
 import {
   displayListSummary,
   displayLive,
@@ -47,12 +47,12 @@ const printed = () =>
   pipe(
     console,
     get("log.mock.calls"),
-    flatMap(pipe(get("arguments"), first, callProp("split", "\n"))),
+    flatMap(pipe(get("arguments"), first, split("\n"))),
     map(pipe(stripVTControlCharacters, callProp("trimEnd")))
   );
 
 // The printed lines without the outer table
-const printedItem = pipe(printed, callProp("slice", 3, -3));
+const printedItem = pipe(printed, slice(3, -3));
 
 describe("displayUtils", () => {
   before(() => {
@@ -255,6 +255,6 @@ describe("displayUtils", () => {
       { providerName: "aws", resultCreate: [create], resultDestroy: [] },
     ]);
     process.stdout.columns = 40;
-    assert.deepEqual(printed().map(size), Array(7).fill(137));
+    assert.deepEqual(pipe(printed, map(size))(), Array(7).fill(137));
   });
 });

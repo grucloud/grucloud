@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -18,6 +17,7 @@ import {
   switchCase,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -305,7 +305,7 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
           filter(
             pipe(
               get("URI", ""),
-              callProp("startsWith", "arn:aws:secretsmanager:")
+              startsWith("arn:aws:secretsmanager:")
             )
           ),
           pluck("URI")

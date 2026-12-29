@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   assign,
-  callProp,
   filterOut,
   first,
   get,
@@ -11,6 +10,7 @@ import {
   pipe,
   set,
   tap,
+  startsWith,
 } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { RestApi } from "../RestApi.js";
@@ -103,7 +103,7 @@ const API = { id: "my-id", name: "my-api", schema: live };
 const compareWithLive = (payload) =>
   spec.compare({ ...spec, target: payload, live: API, lives: [], config: {} });
 
-const isRead = pipe(first, callProp("startsWith", "get"));
+const isRead = pipe(first, startsWith("get"));
 
 // Returns the calls which change the API
 const updateTo = (schema) =>

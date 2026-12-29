@@ -31,6 +31,7 @@ import {
   tap,
   tryCatch,
   unless,
+  endsWith,
 } from "riocuru";
 import { CREDENTIALS, startFakeAws } from "./fakeAws.js";
 
@@ -148,7 +149,7 @@ const readText = (file) => readFile(file, "utf-8");
 const findFile = (name) =>
   pipe(
     (logs) => readdir(logs, { recursive: true }),
-    find(callProp("endsWith", name))
+    find(endsWith(name))
   );
 
 // The content of a file of the logs, or undefined when nothing was run

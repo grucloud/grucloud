@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -24,6 +23,7 @@ import {
   tap,
   unless,
   when,
+  startsWith,
 } from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
@@ -320,7 +320,7 @@ export default pipe(
           unless(
             pipe(
               get("AliasTarget.DNSName", ""),
-              callProp("startsWith", "s3-website")
+              startsWith("s3-website")
             ),
             omit(["AliasTarget.DNSName", "AliasTarget.HostedZoneId"])
           ),

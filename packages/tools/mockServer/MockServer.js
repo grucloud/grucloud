@@ -23,6 +23,7 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
 } from "riocuru";
 import Logger from "./logger.js";
 
@@ -41,7 +42,7 @@ const save = (resources) => (body) =>
     all({ id: get("id"), data: identity })
   )();
 
-const normalize = callProp("replace", /\/+$/, "");
+const normalize = replace(/\/+$/, "");
 
 const createRoute = (route) =>
   pipe(route, normalize, (path) => ({
@@ -140,7 +141,7 @@ const routeRequest = (routes) => (request) =>
     get("url"),
     (url) => new URL(url, "http://localhost"),
     get("pathname"),
-    callProp("replace", /\/{2,}/g, "/"),
+    replace(/\/{2,}/g, "/"),
     (pathname) =>
       pipe(
         routes,

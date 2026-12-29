@@ -3,7 +3,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -21,6 +20,7 @@ import {
   tap,
   unless,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore, differenceObject } from "@grucloud/core/Common.js";
@@ -122,7 +122,7 @@ const cannotBeDeleted = () =>
 const managedByOther = ({ lives, config }) =>
   or(
     cannotBeDeleted({ lives, config }),
-    pipe(get("ServiceName"), callProp("startsWith", "com.amazonaws.vpce")),
+    pipe(get("ServiceName"), startsWith("com.amazonaws.vpce")),
     get("RequesterManaged")
   );
 

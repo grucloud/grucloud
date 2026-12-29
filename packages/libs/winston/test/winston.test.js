@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { callProp, forEach, get, map, pipe, tap } from "riocuru";
+import { forEach, get, map, pipe, tap, replaceAll } from "riocuru";
 import { createLogger } from "../winston.js";
 
 const checkEqual = (expected) => (actual) => {
@@ -12,7 +12,7 @@ const checkEqual = (expected) => (actual) => {
 
 const failure = Error("boom");
 
-const removeTimes = callProp("replaceAll", /^\d\d:\d\d:\d\d\.\d{3} /gm, "");
+const removeTimes = replaceAll(/^\d\d:\d\d:\d\d\.\d{3} /gm, "");
 
 const createOutput = ({ level }) =>
   pipe([], (texts) => ({

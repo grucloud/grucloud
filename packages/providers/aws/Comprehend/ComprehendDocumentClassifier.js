@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -11,6 +10,8 @@ import {
   pipe,
   tap,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -40,7 +41,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       DocumentClassifierName: pipe(
         get("DocumentClassifierArn"),
-        callProp("split", "document-classifier/"),
+        split("document-classifier/"),
         last
       ),
     }),
@@ -132,7 +133,7 @@ export const ComprehendDocumentClassifier = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("InputDataConfig.S3Uri", ""),
-          callProp("replace", "s3://", ""),
+          replace("s3://", ""),
           lives.getByName({
             type: "Bucket",
             group: "S3",
@@ -147,7 +148,7 @@ export const ComprehendDocumentClassifier = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("OutputDataConfig.S3Uri", ""),
-          callProp("replace", "s3://", ""),
+          replace("s3://", ""),
           lives.getByName({
             type: "Bucket",
             group: "S3",

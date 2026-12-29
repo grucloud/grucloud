@@ -20,9 +20,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-cloudfront": "3.332.0",
-    "@aws-sdk/client-ec2": "3.332.0",
-    "@aws-sdk/client-internetmonitor": "3.332.0",
+    "@grucloud/aws-client-cloudfront": "^0.1.1",
+    "@grucloud/aws-client-ec2": "^0.2.2",
+    "@grucloud/aws-client-internetmonitor": "^0.1.1",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }

@@ -17,6 +17,10 @@ import {
   size,
   switchCase,
   tap,
+  join,
+  match,
+  split,
+  trim,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
 import { toDurations } from "./durations.js";
@@ -26,8 +30,8 @@ import { readLog } from "./log.js";
 const GC_ERROR = /^[\d:.]+ error: \S+ +(\S.*)$/m;
 
 const lastLine = pipe(
-  callProp("split", /\r?\n/),
-  map(callProp("trim")),
+  split(/\r?\n/),
+  map(trim),
   filterOut(isEmpty),
   last
 );
@@ -36,7 +40,7 @@ const lastLine = pipe(
 const readReason = pipe(
   get("log"),
   readLog,
-  all({ error: pipe(callProp("match", GC_ERROR), get("1")), lastLine }),
+  all({ error: pipe(match(GC_ERROR), get("1")), lastLine }),
   ({ error, lastLine }) => error ?? lastLine
 );
 
@@ -120,7 +124,7 @@ export const report = ({ logs, ...outcome }) =>
       )
     ),
     toLines,
-    callProp("join", "\n"),
+    join("\n"),
     tap(console.log),
     tap(() => console.log(`Logs: ${logs}`))
   );

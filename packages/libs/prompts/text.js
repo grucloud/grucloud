@@ -2,7 +2,6 @@ import { styleText } from "node:util";
 import {
   all,
   assign,
-  callProp,
   eq,
   get,
   identity,
@@ -13,11 +12,14 @@ import {
   set,
   switchCase,
   when,
+  join,
+  replace,
+  slice,
 } from "riocuru";
 
 // A question answered by a line of text: its characters, and the position of the cursor
 
-const joinCharacters = callProp("join", "");
+const joinCharacters = join("");
 
 const isBlank = pipe(get("characters"), isEmpty);
 
@@ -28,10 +30,10 @@ const toValue = switchCase(
 );
 
 const beforeCursor = ({ characters, position }) =>
-  pipe(characters, callProp("slice", 0, position), joinCharacters);
+  pipe(characters, slice(0, position), joinCharacters);
 
 const afterCursor = ({ characters, position }) =>
-  pipe(characters, callProp("slice", position), joinCharacters);
+  pipe(characters, slice(position), joinCharacters);
 
 const isAfterStart = lt(0, get("position"));
 const isBeforeEnd = lt(get("position"), get("characters.length"));
@@ -131,4 +133,4 @@ const createText = ({ show }) => ({
 
 export const text = createText({ show: identity });
 
-export const password = createText({ show: callProp("replace", /./gsu, "*") });
+export const password = createText({ show: replace(/./gsu, "*") });

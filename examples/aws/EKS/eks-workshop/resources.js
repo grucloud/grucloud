@@ -1106,7 +1106,6 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     group: "EKS",
     properties: ({}) => ({
       addonName: "vpc-cni",
-      addonVersion: "v1.12.5-eksbuild.1",
       configurationValues:
         '{"env":{"ENABLE_PREFIX_DELEGATION":"true", "ENABLE_POD_ENI":"true"}}',
     }),
@@ -1185,7 +1184,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 2,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       labels: {
         blocker: "acaf0e72cf9fe0ad11bb06e0fc612de9cf50054d",
         "workshop-default": "yes",
@@ -1220,7 +1219,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 0,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       labels: {
         blocker: "acaf0e72cf9fe0ad11bb06e0fc612de9cf50054d",
         tainted: "yes",
@@ -1256,7 +1255,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 1,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       labels: {
         blocker: "acaf0e72cf9fe0ad11bb06e0fc612de9cf50054d",
         "workshop-system": "yes",

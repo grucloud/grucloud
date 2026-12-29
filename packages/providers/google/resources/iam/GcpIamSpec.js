@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   eq,
   every,
   filter,
@@ -18,6 +17,9 @@ import {
   prepend,
   switchCase,
   tap,
+  replace,
+  split,
+  startsWith,
 } from "riocuru";
 import { camelCase } from "@grucloud/change-case";
 import { compareGoogle } from "../../GoogleCommon.js";
@@ -56,7 +58,7 @@ export default pipe(
       resourceVarName: pipe(prepend("sa_"), camelCase),
       filterLive: () =>
         pipe(({ email, description, displayName }) => ({
-          accountId: pipe(() => email, callProp("split", "@"), first)(),
+          accountId: pipe(() => email, split("@"), first)(),
           serviceAccount: { displayName, description },
         })),
       compare: compareGoogle({
@@ -104,9 +106,9 @@ export default pipe(
               pipe(and(eq(get("role"), "roles/owner"))),
               pipe(
                 get("members"),
-                filter(callProp("startsWith", "serviceAccount:")),
+                filter(startsWith("serviceAccount:")),
                 every(
-                  pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+                  pipe(replace("serviceAccount:", ""), (email) =>
                     pipe(
                       () => lives,
                       find(

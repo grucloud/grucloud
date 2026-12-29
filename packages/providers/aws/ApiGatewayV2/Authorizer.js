@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -13,6 +12,8 @@ import {
   switchCase,
   tap,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -58,7 +59,7 @@ export const ApiGatewayV2Authorizer = () => ({
       when(
         pipe(
           get("JwtConfiguration.Issuer", ""),
-          callProp("startsWith", "https://cognito-idp")
+          startsWith("https://cognito-idp")
         ),
         omit(["JwtConfiguration.Issuer"])
       )
@@ -76,7 +77,7 @@ export const ApiGatewayV2Authorizer = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("JwtConfiguration.Issuer", ""),
-          callProp("split", "/"),
+          split("/"),
           last,
           switchCase(isEmpty, undefined, (Id) =>
             pipe(

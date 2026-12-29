@@ -2,12 +2,12 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   get,
   pick,
   pipe,
   tap,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -75,7 +75,7 @@ export const Route53QueryLog = () => ({
             tap((CloudWatchLogsLogGroupArn) => {
               assert(CloudWatchLogsLogGroupArn);
             }),
-            callProp("replace", ":*", ""),
+            replace(":*", ""),
             lives.getById({
               type: "LogGroup",
               group: "CloudWatchLogs",
@@ -131,7 +131,7 @@ export const Route53QueryLog = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("CloudWatchLogsLogGroupArn"),
-          callProp("replace", ":*", ""),
+          replace(":*", ""),
           tap((CloudWatchLogsLogGroupArn) => {
             assert(CloudWatchLogsLogGroupArn);
           })

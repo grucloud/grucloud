@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   flatMap,
@@ -17,6 +16,7 @@ import {
   tap,
   tryCatch,
   when,
+  split,
 } from "riocuru";
 
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -42,7 +42,7 @@ const queueUrlToName = pipe(
   tap((QueueUrl) => {
     assert(QueueUrl);
   }),
-  callProp("split", "/"),
+  split("/"),
   last,
   tap((name) => {
     assert(name);

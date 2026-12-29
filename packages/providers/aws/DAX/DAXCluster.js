@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -13,6 +12,7 @@ import {
   pluck,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -38,7 +38,7 @@ const buildArn = () =>
 
 const SSEDescriptionToSpecification = pipe(
   get("Status"),
-  callProp("startsWith", "ENA")
+  startsWith("ENA")
 );
 
 const decorate = ({ endpoint, config }) =>

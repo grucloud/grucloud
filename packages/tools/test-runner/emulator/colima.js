@@ -2,7 +2,6 @@ import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { promisify } from "node:util";
 import {
-  callProp,
   eq,
   filterOut,
   find,
@@ -16,6 +15,7 @@ import {
   tryCatch,
   unless,
   reject,
+  split,
 } from "riocuru";
 
 // The virtual machine of Docker on macOS: https://github.com/abiosoft/colima
@@ -32,7 +32,7 @@ const listMachines = () => execute("colima", ["list", "--json"]);
 const readMemory = pipe(
   listMachines,
   get("stdout"),
-  callProp("split", "\n"),
+  split("\n"),
   filterOut(isEmpty),
   map(JSON.parse),
   find(eq(get("name"), "default")),

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   flatMap,
@@ -13,6 +12,7 @@ import {
   pipe,
   switchCase,
   tap,
+  split,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -66,7 +66,7 @@ const findDependencyId =
         eq(get("ServiceNamespace"), ServiceNamespace),
         pipe(
           get("ResourceId"),
-          callProp("split", "/"),
+          split("/"),
           last,
           // TODO always getByName ?
           lives.getByName({

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { before, describe, it } from "node:test";
 import {
-  callProp,
   find,
   forEach,
   get,
@@ -11,6 +10,8 @@ import {
   noop,
   pipe,
   tap,
+  split,
+  trim,
 } from "riocuru";
 import { injectAnswers } from "@grucloud/prompts";
 import { selectRegions } from "../GcAwsNukePromptRegion.js";
@@ -110,10 +111,10 @@ const testRow = ([profile, ...cells]) =>
       setProfiles(ALL),
       tap(displayProfiles),
       firstText,
-      callProp("split", "\n"),
+      split("\n"),
       find(includes(`│ ${profile} `)),
-      callProp("split", "│"),
-      map(callProp("trim")),
+      split("│"),
+      map(trim),
       assertEqual(["", profile, ...cells, ""])
     )
   );

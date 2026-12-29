@@ -1,7 +1,6 @@
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   get,
@@ -13,6 +12,7 @@ import {
   or,
   pipe,
   switchCase,
+  join,
 } from "riocuru";
 
 const both = (predicate) =>
@@ -44,7 +44,7 @@ const toItems = ({ live, target, ...other }) =>
 const isInTarget = pipe(get("target"), not(eq(undefined)));
 
 const isRemovable = ({ path, propertiesRemovable }) =>
-  pipe(path, callProp("join", "."), isIn(propertiesRemovable));
+  pipe(path, join("."), isIn(propertiesRemovable));
 
 const visit = ({ isUserKey }) =>
   switchCase(

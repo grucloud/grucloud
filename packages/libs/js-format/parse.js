@@ -19,6 +19,8 @@ import {
   tryCatch,
   unless,
   when,
+  at,
+  startsWith,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 import {
@@ -362,7 +364,7 @@ function* templateParts(cursor) {
       and(
         ({ position, text }) => lt(position, text.length)(),
         ({ position, text }) =>
-          pipe(text, callProp("at", position), not(eq("`")))
+          pipe(text, at(position), not(eq("`")))
       )
     )
   ) {
@@ -399,7 +401,7 @@ const readTemplate = located(
       closing: pipe(
         tap.if(
           ({ text, position }) =>
-            pipe(text, callProp("at", position), not(eq("`"))),
+            pipe(text, at(position), not(eq("`"))),
           fail("expected `")
         ),
         advance(1)
@@ -2070,7 +2072,7 @@ const readHashbang = (text) => (cursor) =>
   pipe(
     text,
     switchCase(
-      callProp("startsWith", "#!"),
+      startsWith("#!"),
       pipe(callProp("indexOf", "\n"), (end) =>
         pipe(
           end,

@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   get,
   last,
   objOf,
   pipe,
   tap,
   tryCatch,
+  split,
 } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
@@ -33,4 +33,4 @@ export const assignTags = ({ buildArn, endpoint }) =>
 export const ignoreErrorCodes = ["ResourceNotFound"];
 
 export const arnToId = (service) =>
-  pipe(callProp("split", `${service}/`), last);
+  pipe(split(`${service}/`), last);

@@ -1,4 +1,5 @@
 import {
+  omit,
   assign,
   defaultsDeep,
   eq,
@@ -14,7 +15,6 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { envVarName } from "@grucloud/core/generatorUtils.js";
-import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
 import { Tagger } from "./MQCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -82,7 +82,7 @@ export const MQBroker = ({ compare }) => ({
     },
   },
   compare: compare({
-    filterTarget: () => pipe(deepOmit(["Users[].Password"])),
+    filterTarget: () => omit("Users[].Password"),
   }),
   environmentVariables: [
     {

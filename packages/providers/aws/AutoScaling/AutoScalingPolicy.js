@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -10,6 +9,7 @@ import {
   pipe,
   tap,
   unless,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -27,7 +27,7 @@ const pickId = pipe(
 const managedByOther = () =>
   pipe(
     get("PolicyName"),
-    callProp("startsWith", "ECSManagedAutoScalingPolicy-")
+    startsWith("ECSManagedAutoScalingPolicy-")
   );
 
 const decorate = ({ endpoint, config }) =>

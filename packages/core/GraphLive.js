@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   every,
   filter,
@@ -27,6 +26,8 @@ import {
   switchCase,
   tap,
   unless,
+  startsWith,
+  toUpperCase,
 } from "riocuru";
 import createLogger from "./logger.js";
 import {
@@ -81,10 +82,10 @@ const matchId = (idToMatch) =>
     tap((id) => {
       assert(id);
     }),
-    eq(callProp("toUpperCase"), idToMatch.toUpperCase())
+    eq(toUpperCase, idToMatch.toUpperCase())
   );
 
-const nodeNameFromResource = (resource) => resource.name ?? resource.id;
+const nodeNameFromResource = get("name", get("id"));
 
 const buildBox = ({ namespace }) =>
   pipe(
@@ -114,7 +115,7 @@ const resourceNameFilterDefault = pipe(
   }),
   and(
     //({ name }) => !name.startsWith("kube"),
-    not(callProp("startsWith", "system"))
+    not(startsWith("system"))
     //({ name }) => !name.startsWith("default"),
   )
 );

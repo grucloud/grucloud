@@ -16,6 +16,6 @@
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0",
     "@grucloud/provider-k8s": "^14.1.0",
-    "riocuru": "0.12.1"
+    "riocuru": "0.22.0"
   }
 }

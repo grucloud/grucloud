@@ -20,6 +20,7 @@ import {
   tap,
   values,
   when,
+  toLowerCase,
 } from "riocuru";
 import createLogger from "./logger.js";
 const logger = createLogger({ prefix: "Lives" });
@@ -109,7 +110,7 @@ const makeGetById =
       () => ({ group, type }),
       toGroupType,
       getMapByIdByGroupType,
-      (mapById) => pipe(id, callProp("toLowerCase"), getMapValue(mapById))
+      (mapById) => pipe(id, toLowerCase, getMapValue(mapById))
     )();
 
 const makeGetByName =
@@ -194,7 +195,7 @@ export const createLives = pipe(
           pipe(
             resource,
             get("id"),
-            callProp("toLowerCase"),
+            toLowerCase,
             setMapValue(mapById, resource)
           )
         ),
@@ -230,7 +231,7 @@ export const createLives = pipe(
                     tap((id) => {
                       assert(id);
                     }),
-                    callProp("toLowerCase"),
+                    toLowerCase,
                     tap.if(
                       (id) => mapById.get(id),
                       (id) => {

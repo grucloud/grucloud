@@ -1,6 +1,5 @@
 import {
   append,
-  callProp,
   eq,
   filterOut,
   flatten,
@@ -15,6 +14,7 @@ import {
   switchCase,
   unless,
   values,
+  join,
 } from "riocuru";
 
 const buildParentPath = (key) =>
@@ -45,7 +45,7 @@ const getResourcesDeep =
                 gte(size, 2),
                 pipe(
                   () => parentPath,
-                  callProp("join", "."),
+                  join("."),
                   (typeFull) => [{ typeFull, methods: obj }]
                 ),
                 () => []

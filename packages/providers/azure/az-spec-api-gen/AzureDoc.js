@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  callProp,
   eq,
   find,
   get,
@@ -13,6 +12,7 @@ import {
   switchCase,
   tap,
   values,
+  join,
 } from "riocuru";
 import path from "node:path";
 import fse from "fs-extra";
@@ -78,7 +78,7 @@ const buildDependencies = ({ example, dependencies }) =>
       )(),
     ]),
     values,
-    callProp("join", ","),
+    join(","),
     switchCase(
       isEmpty,
       "",
@@ -126,7 +126,7 @@ const createExamplesSection = ({ methods, type, group, dependencies }) =>
       createExampleSection({ name, example, type, group, dependencies }),
     ]),
     values,
-    callProp("join", "\n"),
+    join("\n"),
     prepend("## Examples\n"),
   )();
 
@@ -153,7 +153,7 @@ const createDependenciesSection = ({ dependencies }) =>
     () => dependencies,
     map(({ group, type }) => `- [${type}](../${group}/${type}.md)`),
     values,
-    callProp("join", "\n"),
+    join("\n"),
     prepend("## Dependencies\n"),
     append("\n"),
   )();

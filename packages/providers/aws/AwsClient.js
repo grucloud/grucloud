@@ -1,5 +1,7 @@
 import assert from "node:assert";
 import {
+  compose,
+  sortKeys,
   all,
   and,
   assign,
@@ -34,8 +36,7 @@ import util from "node:util";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsClient" });
-import { deepReject } from "@grucloud/core/utils/deepReject.js";
-import { deepSortKey } from "@grucloud/core/utils/deepSortKey.js";
+import { formatDates } from "@grucloud/core/utils/deepReject.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
 import { createWaitLogger } from "./waitLogger.js";
@@ -50,8 +51,8 @@ const omitRepeatOnEmulator = when(
 const shouldRetryOnExceptionMessagesDefaults = [
   "Service Unavailable. Please try again later",
 ];
-const myDeepSortKey = deepSortKey({
-  keysExclude: [
+const sortResponse = sortKeys.deep({
+  exclude: [
     "policy",
     "Policy",
     "AssumeRolePolicyDocument",
@@ -102,12 +103,14 @@ const shouldRetryOnExceptionDefault = ({
     ])
   );
 
-const myDeepReject = deepReject(
-  or(
-    ([, value]) => value == null,
-    ([key]) => key.startsWith("__")
+const keepResponseFields = filter.deep(
+  and(
+    (value) => value != null,
+    not((value, key) => key.startsWith("__"))
   )
 );
+
+const cleanResponse = compose(formatDates, keepResponseFields);
 
 // Lists every page: calls list with the NextToken and Marker of the previous page until there are none,
 // and concatenates the items found at getParam, or the results themselves.
@@ -187,8 +190,8 @@ const clientGetById =
                 config,
                 endpointConfig: getEndpointConfig(getContext()),
               }),
-              myDeepReject,
-              when(() => sortKey, myDeepSortKey),
+              cleanResponse,
+              when(() => sortKey, sortResponse),
               assignTagsSort
             )
           )
@@ -204,7 +207,11 @@ const clientGetById =
                     pipe(() => message, includes(ignoreMessage))()
                   )
                 )(),
-              ({ name }) => pipe(() => ignoreErrorCodes, includes(name))()
+              ({ name, code }) =>
+                pipe(
+                  () => ignoreErrorCodes,
+                  or(includes(name), includes(code))
+                )()
             ),
             undefined,
             pipe(
@@ -298,9 +305,9 @@ const clientGetList =
                 config,
               }),
 
-              unless(() => noSortKey, myDeepSortKey),
+              unless(() => noSortKey, sortResponse),
 
-              myDeepReject
+              cleanResponse
             )()
           ),
           transformListPost({ lives, endpoint }),
@@ -318,7 +325,11 @@ const clientGetList =
         ),
         pipe(
           switchCase(
-            (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
+            (error) =>
+              pipe(
+                () => ignoreErrorCodes,
+                or(includes(error.name), includes(error.code))
+              )(),
             pipe(() => []),
             reject
           )
@@ -417,8 +428,8 @@ const clientGetListWithParent =
         )()
       ),
       filterOut(isEmpty),
-      unless(() => noSortKey, map(myDeepSortKey)),
-      map(myDeepReject),
+      unless(() => noSortKey, map(sortResponse)),
+      map(cleanResponse),
       tap((items) => {
         logger.debug(`getListWithParent ${type} #items ${size(items)}`);
       })
@@ -820,7 +831,12 @@ const clientDestroy =
               shouldRetryOnException,
               and(
                 get("error.isUnsuccessful"),
-                not(pipe(get("error.name"), isIn(ignoreErrorCodes)))
+                not(
+                  or(
+                    pipe(get("error.name"), isIn(ignoreErrorCodes)),
+                    pipe(get("error.code"), isIn(ignoreErrorCodes))
+                  )
+                )
               ),
               shouldRetryOnExceptionDefault({
                 shouldRetryOnExceptionCodes,
@@ -844,7 +860,10 @@ const clientDestroy =
             switchCase(
               or(
                 ignoreError,
-                pipe(() => ignoreErrorCodes, includes(error.name)),
+                pipe(
+                  () => ignoreErrorCodes,
+                  or(includes(error.name), includes(error.code))
+                ),
                 pipe(
                   () => ignoreErrorMessages,
                   some((message) =>

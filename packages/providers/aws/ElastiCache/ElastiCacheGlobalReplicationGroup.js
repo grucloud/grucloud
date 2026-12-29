@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -15,6 +14,9 @@ import {
   pipe,
   tap,
   unless,
+  join,
+  split,
+  trim,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -45,15 +47,15 @@ const decorate = ({ endpoint, config, lives }) =>
     assign({
       GlobalReplicationGroupIdSuffix: pipe(
         get("GlobalReplicationGroupId"),
-        callProp("split", "-"),
+        split("-"),
         ([prefix, ...other]) => other,
-        callProp("join", "-")
+        join("-")
       ),
     }),
     assign({
       GlobalReplicationGroupDescription: pipe(
         get("GlobalReplicationGroupDescription"),
-        callProp("trim")
+        trim
       ),
     }),
     omitIfEmpty(["GlobalReplicationGroupDescription"]),

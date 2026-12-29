@@ -26,6 +26,11 @@ import {
   tap,
   unless,
   values,
+  join,
+  match,
+  replace,
+  split,
+  startsWith,
 } from "riocuru";
 import { pascalCase } from "@grucloud/change-case";
 import { singular } from "@grucloud/pluralize";
@@ -50,7 +55,7 @@ const assignAdditionalProperties = assign({
         pipe(
           get("get.response"),
           buildOmitPropertiesObject({ inventory: {} }),
-          map(callProp("join", ".")),
+          map(join(".")),
           callProp("sort")
         ),
         pipe(() => [])
@@ -125,7 +130,7 @@ const processRest = (inventory) =>
       assign({
         type: pipe(
           get("typeFull"),
-          callProp("split", "."),
+          split("."),
           last,
           singular,
           pascalCase
@@ -180,9 +185,9 @@ const dependenciesFromName = ({ specs, list }) =>
       assert(depName);
       assert(list);
     }),
-    callProp("replace", "{", ""),
-    callProp("replace", "}", ""),
-    callProp("replace", /Id$/, ""),
+    replace("{", ""),
+    replace("}", ""),
+    replace(/Id$/, ""),
     singular,
     (resourceName) =>
       pipe(
@@ -190,7 +195,7 @@ const dependenciesFromName = ({ specs, list }) =>
         find(
           pipe(
             get("type"),
-            callProp("match", new RegExp(`^${resourceName}$`, "i"))
+            match(new RegExp(`^${resourceName}$`, "i"))
           )
         ),
         switchCase(
@@ -220,10 +225,10 @@ const buildDependenciesFromPath = ({ specs }) =>
         tap((path) => {
           assert(path);
         }),
-        callProp("split", "/"),
+        split("/"),
         filter(
           and(
-            callProp("startsWith", "{"),
+            startsWith("{"),
             not(
               isIn([
                 "{project}",
@@ -266,7 +271,7 @@ const buildDependenciesFromBody = ({ specs }) =>
           find(
             pipe(
               get("type"),
-              callProp("match", new RegExp(`^${dep.depId}$`, "ig"))
+              match(new RegExp(`^${dep.depId}$`, "ig"))
             )
           ),
           get("group"),

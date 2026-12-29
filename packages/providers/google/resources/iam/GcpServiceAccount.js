@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -13,6 +12,8 @@ import {
   pipe,
   tap,
   pick,
+  endsWith,
+  split,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -24,7 +25,7 @@ import GoogleClient from "../../GoogleClient.js";
 import { createHttpClientGoogle } from "../../GoogleCommon.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const findName = () => pipe(get("email"), callProp("split", "@"), first);
+const findName = () => pipe(get("email"), split("@"), first);
 
 const isOurMinionServiceAccount =
   ({ config }) =>
@@ -49,7 +50,7 @@ const managedByGoogle =
       }),
       () => live,
       get("name"),
-      callProp("endsWith", "-compute@developer.gserviceaccount.com")
+      endsWith("-compute@developer.gserviceaccount.com")
     )();
 
 export { isOurMinionServiceAccount };

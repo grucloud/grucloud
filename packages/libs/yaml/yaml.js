@@ -12,6 +12,7 @@ import {
   switchCase,
   tap,
   unless,
+  replace,
 } from "riocuru";
 import { readAfter, readLines, skipEmptyLines } from "./block.js";
 import { createCursor, expect, fail, isAt, take } from "./cursor.js";
@@ -19,9 +20,9 @@ import { toValue } from "./node.js";
 import { DEFAULT_SCHEMA, JSON_SCHEMA } from "./schema.js";
 
 const normalize = pipe(
-  callProp("replace", /^\ufeff/, ""),
-  callProp("replace", /\r\n?/g, "\n"),
-  callProp("replace", /[^\n]$/, "$&\n")
+  replace(/^\ufeff/, ""),
+  replace(/\r\n?/g, "\n"),
+  replace(/[^\n]$/, "$&\n")
 );
 
 const NOT_PRINTABLE =

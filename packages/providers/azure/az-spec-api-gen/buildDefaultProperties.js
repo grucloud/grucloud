@@ -11,6 +11,7 @@ import {
   map,
   or,
   pipe,
+  set,
   switchCase,
   tap,
   values,
@@ -75,28 +76,18 @@ const buildDefaultPropertiesObject = ({
 
 export { buildDefaultPropertiesObject };
 
-const buildDefaultPropertiesArray = ({
-  key,
-  swagger,
-  parentPath,
-  accumulator,
-}) =>
+const buildDefaultPropertiesArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
       assert(items);
     }),
     switchCase(
-      isPreviousProperties({ parentPath, key }),
+      isPreviousProperties(options),
       pipe(() => []),
       isSwaggerObject,
       // array of objects
-      buildDefaultPropertiesObject({
-        key: `${key}[]`,
-        swagger,
-        parentPath,
-        accumulator,
-      }),
+      pipe(options, set("key", `${options.key}[]`), buildDefaultPropertiesObject),
       // array of simple types
       pipe(() => [])
     )

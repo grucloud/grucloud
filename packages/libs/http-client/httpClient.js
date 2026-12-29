@@ -19,12 +19,15 @@ import {
   tryCatch,
   when,
   reject,
+  match,
+  replace,
+  startsWith,
 } from "riocuru";
 
-const isAbsoluteUrl = callProp("match", /^([a-z][a-z\d+\-.]*:)?\/\//i);
+const isAbsoluteUrl = match(/^([a-z][a-z\d+\-.]*:)?\/\//i);
 
-const stripTrailingSlash = callProp("replace", /\/+$/, "");
-const stripLeadingSlash = callProp("replace", /^\/+/, "");
+const stripTrailingSlash = replace(/\/+$/, "");
+const stripLeadingSlash = replace(/^\/+/, "");
 
 const buildFullUrl = ({ baseURL = "", url = "" }) =>
   pipe(
@@ -34,7 +37,7 @@ const buildFullUrl = ({ baseURL = "", url = "" }) =>
       () => baseURL,
       or(isAbsoluteUrl, () => isEmpty(baseURL)),
       () => url,
-      or(callProp("startsWith", ":"), callProp("startsWith", "?")),
+      or(startsWith(":"), startsWith("?")),
       () => `${stripTrailingSlash(baseURL)}${url}`,
       () => `${stripTrailingSlash(baseURL)}/${stripLeadingSlash(url)}`
     )

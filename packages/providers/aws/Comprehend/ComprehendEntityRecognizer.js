@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -11,6 +10,8 @@ import {
   pipe,
   tap,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -39,7 +40,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       RecognizerName: pipe(
         get("EntityRecognizerArn"),
-        callProp("split", "entity-recognizer/"),
+        split("entity-recognizer/"),
         last
       ),
     }),
@@ -131,7 +132,7 @@ export const ComprehendEntityRecognizer = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("InputDataConfig.Annotations.S3Uri"),
-          callProp("replace", "s3://", ""),
+          replace("s3://", ""),
           lives.getByName({
             type: "Bucket",
             group: "S3",
@@ -146,7 +147,7 @@ export const ComprehendEntityRecognizer = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("InputDataConfig.Documents.S3Uri"),
-          callProp("replace", "s3://", ""),
+          replace("s3://", ""),
           lives.getByName({
             type: "Bucket",
             group: "S3",

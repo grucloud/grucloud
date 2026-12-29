@@ -49,10 +49,7 @@ const readEntry = (cursor) =>
     pipe(cursor, readValue, objOf("value"), (value) => ({ ...entry, ...value }))
   );
 
-const readMappingItem = pipe(
-  readEntry,
-  assign({ value: ({ value }) => value ?? EMPTY })
-);
+const readMappingItem = pipe(readEntry, assign({ value: get("value", EMPTY) }));
 
 // [a, b: c] is [a, { b: c }]
 const readSequenceItem = (cursor) =>

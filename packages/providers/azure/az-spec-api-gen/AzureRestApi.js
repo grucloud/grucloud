@@ -35,6 +35,14 @@ import {
   unless,
   values,
   when,
+  endsWith,
+  join,
+  match,
+  replace,
+  slice,
+  split,
+  startsWith,
+  toUpperCase,
 } from "riocuru";
 
 import path from "node:path";
@@ -75,12 +83,12 @@ const OpertionIdReplaceMap = {
 };
 
 const findGroupInPath = pipe(
-  callProp("split", "/"),
-  find(callProp("startsWith", "Microsoft.")),
+  split("/"),
+  find(startsWith("Microsoft.")),
   tap((path) => {
     assert(path);
   }),
-  callProp("split", "."),
+  split("."),
   last
 );
 
@@ -102,10 +110,10 @@ const resourceNameFromOperationId = ({ operationId }) =>
     }),
     () => OpertionIdReplaceMap[operationId],
     when(isEmpty, () => operationId),
-    callProp("split", "_"),
+    split("_"),
     all({
       parentName: pipe(first, singular),
-      subName: pipe(last, callProp("replace", "Get", "")),
+      subName: pipe(last, replace("Get", "")),
     }),
     tap(({ parentName, subName }) => {
       assert(parentName);
@@ -213,7 +221,7 @@ const findGetAllOnSubscription =
         assert(names);
       }),
       () => methods.get.path,
-      callProp("split", "/"),
+      split("/"),
       (pathArray) =>
         pipe(
           () => pathArray,
@@ -221,9 +229,9 @@ const findGetAllOnSubscription =
           (index) =>
             pipe(
               () => pathArray,
-              callProp("slice", index, index + 3),
+              slice(index, index + 3),
 
-              callProp("join", "/"),
+              join("/"),
 
               prepend("/subscriptions/{subscriptionId}/"),
               (path) =>
@@ -234,7 +242,7 @@ const findGetAllOnSubscription =
                     filter(
                       pipe(
                         get("get.path", ""),
-                        callProp("match", new RegExp(`^${path}$`, "ig"))
+                        match(new RegExp(`^${path}$`, "ig"))
                       )
                     ),
                     values,
@@ -255,14 +263,14 @@ const findGetAllByOperationId =
         assert(paths);
       }),
       () => methods.get.operationId,
-      callProp("replace", "Get", "List"),
+      replace("Get", "List"),
       (operationId) =>
         pipe(
           () => paths,
           filter(
             pipe(
               get("get.operationId", ""),
-              callProp("match", new RegExp(`^${operationId}$`, "ig"))
+              match(new RegExp(`^${operationId}$`, "ig"))
             )
           ),
           tap.if(gte(size, 2), (results) => {
@@ -273,7 +281,7 @@ const findGetAllByOperationId =
                 values,
                 pluck("get.operationId"),
 
-                callProp("join", ", ")
+                join(", ")
               )()}`
             );
           }),
@@ -298,12 +306,12 @@ const findGetAllByParentPath =
         assert(paths);
       }),
       () => methods.get.path,
-      callProp("split", "/"),
+      split("/"),
       switchCase(
         pipe(last, isSubstituable),
         pipe(
-          callProp("slice", 0, -1), // Remove the last one
-          callProp("join", "/"),
+          slice(0, -1), // Remove the last one
+          join("/"),
           (getAllPath) =>
             pipe(
               () => paths,
@@ -321,7 +329,7 @@ const findGetAllByParentPath =
     )();
 
 const makeResourceDir = ({ filename }) =>
-  pipe(() => filename, callProp("replace", /^(.+)specification\//, ""))();
+  pipe(() => filename, replace(/^(.+)specification\//, ""))();
 
 const findResources = ({
   filename,
@@ -416,7 +424,7 @@ const walkDir = () => (dir) =>
           )
         ),
         // is json ?
-        pipe(get("name"), callProp("endsWith", ".json")),
+        pipe(get("name"), endsWith(".json")),
         pipe(({ name }) => [path.resolve(dir, name)]),
         undefined
       )
@@ -481,16 +489,16 @@ const findIndexOfParams = ({ name }) =>
       assert(path);
       assert(name);
     }),
-    callProp("split", "/"),
+    split("/"),
     findIndex(includes(`{${name}}`))
   );
 
 const findResourcesByParentPath = ({ path, resources, index }) =>
   pipe(
     () => path,
-    callProp("split", "/"),
-    callProp("slice", 0, index + 1),
-    callProp("join", "/"),
+    split("/"),
+    slice(0, index + 1),
+    join("/"),
 
     (pathParent) =>
       pipe(() => resources, find(eq(get("methods.get.path"), pathParent)))()
@@ -503,7 +511,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
       //console.log(`findResourcesByParameterType ${path}`);
     }),
     () => path,
-    callProp("split", "/"),
+    split("/"),
     (arr) => arr[index - 1], //TODO use slice or at ?
 
     unless(
@@ -515,7 +523,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
             and(
               pipe(
                 get("parentName", ""),
-                callProp("match", new RegExp(paramType, "gi"))
+                match(new RegExp(paramType, "gi"))
               ),
               eq(get("group"), group)
             )
@@ -556,7 +564,7 @@ const findParameterTypeFromPath =
 const isParamLastOfUrl =
   ({ path }) =>
   (name) =>
-    pipe(() => path, callProp("split", "/"), last, includes(name))();
+    pipe(() => path, split("/"), last, includes(name))();
 
 const addDependencyFromPath = ({
   resources,
@@ -601,7 +609,7 @@ const addDependencyFromPath = ({
                 assert(parameterType, `no parameterType ${name}`);
               }),
               () => name,
-              callProp("replace", "Name", ""),
+              replace("Name", ""),
               (varName) => ({
                 ...acc,
                 [varName]: {
@@ -674,9 +682,9 @@ const microsoftTypeToGruCloud = pipe(
   tap((type) => {
     assert(type);
   }),
-  callProp("split", "/"),
+  split("/"),
   all({
-    group: pipe(first, callProp("split", "."), last),
+    group: pipe(first, split("."), last),
     type: pipe(last, singular, pascalCase),
   })
 );
@@ -711,9 +719,9 @@ const findDependenciesFromResources = ({
       ),
       pipe(
         () => depId,
-        callProp("replace", /Id$/gi, ""),
-        callProp("replace", /Resource$/i, ""),
-        callProp("replace", "[]", ""),
+        replace(/Id$/gi, ""),
+        replace(/Resource$/i, ""),
+        replace("[]", ""),
         singular,
 
         unless(isEmpty, (depName) =>
@@ -964,7 +972,7 @@ const pickPropertiesGet =
               `not an array:${JSON.stringify(params)}`
             );
           }),
-          callProp("join", ".")
+          join(".")
         )
       )
     )();
@@ -997,7 +1005,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           parentPath: [],
           accumulator: [],
         }),
-        map(callProp("join", ".")),
+        map(join(".")),
         uniq
       ),
       //pickProperties: pickPropertiesGet({ swagger }),
@@ -1019,7 +1027,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
                 parentPath: [],
                 accumulator: [],
               }),
-              map(callProp("join", "."))
+              map(join("."))
             )
           ),
           uniq
@@ -1029,8 +1037,8 @@ const pickResourceInfo = ({ swagger, ...other }) =>
         buildEnvironmentVariables({}),
         map(
           all({
-            path: pipe(callProp("join", ".")),
-            suffix: pipe(last, snakeCase, callProp("toUpperCase")),
+            path: pipe(join(".")),
+            suffix: pipe(last, snakeCase, toUpperCase),
           })
         )
       ),
@@ -1069,7 +1077,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           map(([keys, defaultValue]) =>
             pipe(
               () => keys,
-              callProp("join", "."),
+              join("."),
               (path) => [path, defaultValue]
             )()
           )
@@ -1136,7 +1144,7 @@ const filterNoSubscription = ({ methods }) =>
       assert(methods);
     }),
     get("get.path", ""),
-    callProp("startsWith", "/subscription/")
+    startsWith("/subscription/")
   )();
 
 const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);

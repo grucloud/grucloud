@@ -28,7 +28,7 @@ import {
 import { findProfileRegion, findSettings, send } from "./awsClients.js";
 import { openTarget } from "@grucloud/core/utils/shellRun.js";
 import {
-  execCommand,
+  withSpinner,
   promptOrExit,
 } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
@@ -142,7 +142,7 @@ export const credentialsOf = memoize()(
 export const describeRegions = ({ profile = "", regionMain }) =>
   pipe(
     { textStart: "List the AWS regions" },
-    execCommand,
+    withSpinner,
     applyTo(() =>
       send({
         service: "EC2",
@@ -214,7 +214,7 @@ const getIdentity = ({ profile, regionMain }) =>
       textStart: "Get the AWS account",
       textEnd: ({ result }) => `AWS Account is ${result.Account}`,
     },
-    execCommand,
+    withSpinner,
     applyTo(() =>
       send({
         service: "STS",
@@ -288,7 +288,6 @@ export const isAuthenticated = pipe(
         (error, context) => ({ ...context, error: toError(error) }),
         switchCase(
           canAskKeys,
-          // eslint-disable-next-line riocuru/no-passthrough-wrapper -- isAuthenticated is being defined.
           pipe(tap(configureKeys), (context) => isAuthenticated(context)),
           toMessage
         )

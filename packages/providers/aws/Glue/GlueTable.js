@@ -2,13 +2,13 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   get,
   pick,
   pipe,
   tap,
   unless,
+  replace,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -110,7 +110,7 @@ export const GlueTable = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("StorageDescriptor.Location"),
-          callProp("replace", "s3://", ""),
+          replace("s3://", ""),
           lives.getById({
             type: "Bucket",
             group: "S3",

@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   append,
   assign,
-  callProp,
   find,
   get,
   identity,
@@ -10,6 +9,7 @@ import {
   pick,
   pipe,
   tap,
+  slice,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -116,7 +116,7 @@ export const SSMActivation = () => ({
       assign({
         IamRole: pipe(
           () => getField(iamRole, "Path"),
-          callProp("slice", 1),
+          slice(1),
           append(getField(iamRole, "RoleName"))
         ),
       })

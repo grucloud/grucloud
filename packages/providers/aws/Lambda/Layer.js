@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -17,6 +16,7 @@ import {
   tap,
   tryCatch,
   when,
+  startsWith,
 } from "riocuru";
 
 import path from "node:path";
@@ -112,7 +112,7 @@ const deletePreviousVersions = ({ endpoint }) =>
 
 //CloudWatch Synthetics
 const managedByOther = ({ lives, config }) =>
-  pipe(get("LayerName"), callProp("startsWith", "cwsyn"));
+  pipe(get("LayerName"), startsWith("cwsyn"));
 
 export const LambdaLayer = () => ({
   type: "Layer",

@@ -46,6 +46,9 @@ describe("without the AWS SDK", () => {
     [
       ["IAM", "IAM::Role"],
       ["EC2", "EC2::Vpc"],
+      ["DynamoDB", "DynamoDB::Table"],
+      ["ECS", "ECS::Cluster"],
+      ["Lambda", "Lambda::Function"],
     ],
     forEach(([group, type]) =>
       it(group, () =>
@@ -133,4 +136,46 @@ it("EC2 keeps a field which is only new elsewhere", (t) =>
     ({ describeInstances }) => describeInstances({}),
     get("Reservations[0].Instances"),
     equalTo([{ SubnetId: "subnet-1" }])
+  ));
+
+const FUNCTION = {
+  FunctionName: "my-function",
+  ConfigSha256: "new",
+  // The names of the variables are the ones of the user.
+  Environment: { Variables: { ConfigSha256: "mine", TagsError: "mine" } },
+};
+
+const FUNCTION_ANSWER = {
+  packageName: "lambda",
+  entryPoint: "Lambda",
+  body: JSON.stringify(FUNCTION),
+};
+
+it("Lambda omits the new fields, not the variables of the user", (t) =>
+  pipe(
+    { t, ...FUNCTION_ANSWER },
+    createClient,
+    ({ getFunctionConfiguration }) =>
+      getFunctionConfiguration({ FunctionName: "my-function" }),
+    equalTo({
+      FunctionName: "my-function",
+      Environment: FUNCTION.Environment,
+    })
+  ));
+
+it("ECS gives the name of the error of the AWS SDK", (t) =>
+  pipe(
+    {
+      t,
+      packageName: "ecs",
+      entryPoint: "ECS",
+      status: 400,
+      body: '{"__type":"ClusterNotFoundException","message":"reason"}',
+    },
+    createClient,
+    ({ describeServices }) =>
+      assert.rejects(describeServices({ services: ["my-service"] }), {
+        name: "ClusterNotFoundException",
+        message: "reason",
+      })
   ));

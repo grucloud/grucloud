@@ -17,6 +17,7 @@ import {
   prepend,
   tap,
   tryCatch,
+  join,
 } from "riocuru";
 import assert from "node:assert";
 
@@ -43,7 +44,7 @@ const createGetPods =
       () => labels,
       map.entries(([key, value]) => [`labelSelector=${key}%3D${value}`]),
       keys,
-      callProp("join", "&"),
+      join("&"),
       prepend(`/api/v1/namespaces/${namespace}/pods?`),
       joinServerUrl(config.kubeConfig),
       (fullPath) => ({

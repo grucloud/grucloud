@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   identity,
   pick,
   pipe,
   tap,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -53,7 +53,7 @@ export const LakeFormationResource = () => ({
         tap((id) => {
           assert(id);
         }),
-        callProp("replace", "arn:aws:s3:::", ""),
+        replace("arn:aws:s3:::", ""),
         lives.getById({
           type: "Bucket",
           group: "S3",
@@ -96,7 +96,7 @@ export const LakeFormationResource = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("ResourceArn"),
-          callProp("replace", "arn:aws:s3:::", ""),
+          replace("arn:aws:s3:::", ""),
           lives.getById({
             type: "Bucket",
             group: "S3",

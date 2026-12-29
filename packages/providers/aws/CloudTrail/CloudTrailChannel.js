@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -13,6 +12,7 @@ import {
   tap,
   tryCatch,
   when,
+  startsWith,
 } from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
@@ -90,7 +90,7 @@ const deleteResourcePolicy = ({ endpoint, live }) =>
   );
 
 const cannotBeDeleted = () =>
-  pipe(get("Name", ""), callProp("startsWith", "aws-service-channel/"));
+  pipe(get("Name", ""), startsWith("aws-service-channel/"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrailChannel = ({}) => ({

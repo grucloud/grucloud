@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { applyTo, pipe, tap } from "riocuru";
 import { send } from "@grucloud/provider-aws/awsClients.js";
 import { credentialsOf } from "@grucloud/provider-aws/createProjectAws.js";
-import { execCommand } from "@grucloud/core/cli/providers/createProjectCommon.js";
+import { withSpinner } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 export const getContactInformation = pipe(
   tap(({ profile }) => {
@@ -15,7 +15,7 @@ export const getContactInformation = pipe(
         textEnd: ({ result }) =>
           `Full name: ${result.ContactInformation.FullName}`,
       },
-      execCommand,
+      withSpinner,
       applyTo(() =>
         send({
           service: "ACCOUNT",

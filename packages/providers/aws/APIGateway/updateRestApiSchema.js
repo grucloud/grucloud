@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -21,6 +20,8 @@ import {
   switchCase,
   tap,
   unless,
+  startsWith,
+  toUpperCase,
 } from "riocuru";
 
 // Updates the schema of an existing API.
@@ -38,7 +39,7 @@ import {
 const toHttpMethod = switchCase(
   eq("x-amazon-apigateway-any-method"),
   "ANY",
-  callProp("toUpperCase")
+  toUpperCase
 );
 
 const pathsOf = get("paths", {});
@@ -91,7 +92,7 @@ const deleteChangedMethods = ({
     map.series(endpoint().deleteMethod)
   );
 
-const isUnder = (parent) => callProp("startsWith", `${parent}/`);
+const isUnder = (parent) => startsWith(`${parent}/`);
 
 // "/pets" is needed by "/pets/{petId}"
 const isNeededBy = (paths) => (path) =>

@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   append,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -17,6 +16,7 @@ import {
   reduce,
   tap,
   unless,
+  startsWith,
 } from "riocuru";
 
 export const isSwaggerObject = pipe(
@@ -97,7 +97,7 @@ export const isOmit = ({ key, obj }) =>
           pipe(
             () => obj,
             get("description", ""),
-            callProp("startsWith", "Name")
+            startsWith("Name")
           )
         )
       ),

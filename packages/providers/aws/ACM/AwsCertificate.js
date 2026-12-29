@@ -24,6 +24,8 @@ import {
   switchCase,
   tap,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 import fs from "node:fs";
 
@@ -61,12 +63,12 @@ const getCommonNameFromCertificate = pipe(
   switchCase(
     isString,
     pipe(
-      callProp("split", "\n"),
-      find(callProp("startsWith", "CN")),
+      split("\n"),
+      find(startsWith("CN")),
       tap((CN) => {
         assert(CN);
       }),
-      callProp("split", "="),
+      split("="),
       last,
       tap((CN) => {
         assert(CN);

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  startsWith,
 } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
@@ -25,7 +25,7 @@ const pickId = pipe(
 
 const isDefaultParameterGroup = pipe(
   get("ParameterGroupName"),
-  callProp("startsWith", "default")
+  startsWith("default")
 );
 
 const managedByOther = () => pipe(isDefaultParameterGroup);

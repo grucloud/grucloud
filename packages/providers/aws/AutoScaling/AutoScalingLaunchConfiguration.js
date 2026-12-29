@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   isEmpty,
@@ -11,6 +10,7 @@ import {
   pipe,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -110,7 +110,7 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
           switchCase(
             isEmpty,
             undefined,
-            callProp("startsWith", "arn"),
+            startsWith("arn"),
             pipe(
               lives.getById({
                 type: "InstanceProfile",

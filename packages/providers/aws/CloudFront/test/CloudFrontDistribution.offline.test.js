@@ -63,7 +63,10 @@ describe("CloudFrontDistribution onDeployed", () => {
     pipe({ t, results: updated }, requestsOf, ([request, ...others]) => {
       assert.deepEqual(others, []);
       assert.match(request.path, /\/distribution\/DISTRIBUTION\/invalidation$/);
-      assert.match(request.body, /<Path>\/site\/index.html<\/Path>/);
+      assert.match(
+        Buffer.from(request.body).toString(),
+        /<Path>\/site\/index.html<\/Path>/
+      );
     }));
 
   it("sends nothing when no S3 object is updated", (t) =>

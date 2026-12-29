@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   isIn,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -38,7 +38,7 @@ const assignSubscriptionName = assign({
     tap((EventSubscriptionArn) => {
       assert(EventSubscriptionArn);
     }),
-    callProp("split", ":es:"),
+    split(":es:"),
     last
   ),
 });

@@ -897,7 +897,6 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     group: "EKS",
     properties: ({}) => ({
       addonName: "vpc-cni",
-      addonVersion: "v1.12.2-eksbuild.1",
       configurationValues: '{"env":{"ENABLE_POD_ENI":"true"}}',
     }),
     dependencies: ({}) => ({
@@ -947,7 +946,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 1,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       diskSize: 50,
       tags: {
         "managed-by": "terraform-aws-eks-blueprints",
@@ -974,7 +973,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 1,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       diskSize: 50,
       tags: {
         "managed-by": "terraform-aws-eks-blueprints",
@@ -1001,7 +1000,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
         minSize: 1,
       },
       instanceTypes: ["m5.large"],
-      amiType: "AL2_x86_64",
+      amiType: "AL2023_x86_64_STANDARD",
       diskSize: 50,
       tags: {
         "managed-by": "terraform-aws-eks-blueprints",

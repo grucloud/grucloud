@@ -10,6 +10,7 @@ import {
   map,
   or,
   pipe,
+  set,
   switchCase,
   tap,
   values,
@@ -37,7 +38,7 @@ const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
 
 export { buildOmitPropertiesObject };
 
-const buildOmitPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
+const buildOmitPropertiesArray = (options) =>
   pipe(
     get("items"),
     tap((items) => {
@@ -46,12 +47,7 @@ const buildOmitPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
     switchCase(
       isSwaggerObject,
       // array of objects
-      buildOmitPropertiesObject({
-        key: `${key}[]`,
-        swagger,
-        parentPath,
-        accumulator,
-      }),
+      pipe(options, set("key", `${options.key}[]`), buildOmitPropertiesObject),
       // array of simple types
       pipe(() => [])
     )

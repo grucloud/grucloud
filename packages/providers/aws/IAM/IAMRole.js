@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -29,6 +28,7 @@ import {
   tryCatch,
   when,
   lt,
+  startsWith,
 } from "riocuru";
 import querystring from "node:querystring";
 import Logger from "@grucloud/core/logger.js";
@@ -95,7 +95,7 @@ const cannotBeDeleted = () =>
         or(
           includes("cdk-"),
           //callProp("startsWith", "AWS"),
-          callProp("startsWith", "stacksets-exec-"),
+          startsWith("stacksets-exec-"),
           eq("OrganizationAccountAccessRole")
         )
       ),

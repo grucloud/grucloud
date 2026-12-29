@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -13,6 +12,7 @@ import {
   switchCase,
   tap,
   unless,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -69,7 +69,7 @@ export const ServiceCatalogTagOptionResourceAssociation = () => ({
           resourceName: pipe(
             switchCase(
               // Portfolio
-              pipe(get("ResourceId"), callProp("startsWith", "port-")),
+              pipe(get("ResourceId"), startsWith("port-")),
               pipe(
                 get("ResourceId"),
                 tap((id) => {
@@ -83,7 +83,7 @@ export const ServiceCatalogTagOptionResourceAssociation = () => ({
                 get("name", live.ResourceId)
               ),
               // Product
-              pipe(get("ResourceId"), callProp("startsWith", "prod-")),
+              pipe(get("ResourceId"), startsWith("prod-")),
               pipe(
                 get("ResourceId"),
                 tap((id) => {

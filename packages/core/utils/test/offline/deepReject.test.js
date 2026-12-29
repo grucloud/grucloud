@@ -3,6 +3,16 @@ import assert from "assert";
 import { isDeepEqual, isEmpty } from "riocuru";
 import { deepReject } from "../../deepReject.js";
 describe("deepReject", function () {
+  it("converts retained dates after applying the predicate", function () {
+    const date = new Date("2025-01-01T00:00:00Z");
+    const clean = deepReject(([key]) => key.startsWith("__"));
+    assert.deepEqual(
+      clean({ records: [{ created: date, __internal: date }] }),
+      {
+        records: [{ created: date.toUTCString() }],
+      }
+    );
+  });
   it("deepReject simple", function () {
     const obj = {
       a: 1,

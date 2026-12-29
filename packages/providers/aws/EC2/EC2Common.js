@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   find,
   first,
@@ -22,6 +21,7 @@ import {
   tap,
   unless,
   when,
+  replace,
 } from "riocuru";
 import createLogger from "@grucloud/core/logger.js";
 import {
@@ -134,9 +134,7 @@ export const destroyAfterNetworkUsers = ["ECS::Service", "EKS::NodeGroup"];
 const imageOwners = ["self", "amazon", "099720109477"];
 
 // "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
-const replaceImageVersion = callProp(
-  "replace",
-  /(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
+const replaceImageVersion = replace(/(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
   "*"
 );
 

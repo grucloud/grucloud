@@ -41,6 +41,9 @@ import {
   lte,
   lt,
   reject,
+  join,
+  slice,
+  toUpperCase,
 } from "riocuru";
 import { envLoader } from "./EnvLoader.js";
 import createLogger from "../logger.js";
@@ -479,10 +482,10 @@ const planQuery = ({
 
 const commandToFunction = pipe(
   all([
-    pipe(callProp("charAt", 0), callProp("toUpperCase")),
-    callProp("slice", 1),
+    pipe(callProp("charAt", 0), toUpperCase),
+    slice(1),
   ]),
-  callProp("join", ""),
+  join(""),
   prepend("run")
 );
 

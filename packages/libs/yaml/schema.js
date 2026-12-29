@@ -1,4 +1,4 @@
-import { callProp, get, identity, not, pipe, switchCase } from "riocuru";
+import { callProp, get, identity, not, pipe, switchCase, match, replace, replaceAll, slice, startsWith } from "riocuru";
 
 // The value of a text without quotes
 
@@ -42,11 +42,11 @@ const isFloat = matches(
   /^(?:[-+]?\d[\d_]*(?:\.[\d_]*)?(?:[eE][-+]?\d+)?|\.[\d_]+(?:[eE][-+]?\d+)?)(?<!_)$/
 );
 
-const isNegative = callProp("startsWith", "-");
-const removeSign = callProp("replace", /^[-+]/, "");
+const isNegative = startsWith("-");
+const removeSign = replace(/^[-+]/, "");
 
 const toNumber = pipe(
-  callProp("replaceAll", "_", ""),
+  replaceAll("_", ""),
   switchCase(
     isNegative,
     pipe(removeSign, Number, (number) => -number),
@@ -62,12 +62,12 @@ const TIME =
   /^(\d{4})-(\d\d?)-(\d\d?)(?:[Tt]|[ \t]+)(\d\d?):(\d\d):(\d\d)(?:\.(\d*))?(?:[ \t]*(?:Z|([-+]\d\d?)(?::(\d\d))?))?$/;
 
 const toDay = pipe(
-  callProp("match", DATE),
+  match(DATE),
   ([, year, month, day]) => new Date(Date.UTC(year, month - 1, day))
 );
 
 const toMilliseconds = pipe(
-  callProp("slice", 0, 3),
+  slice(0, 3),
   callProp("padEnd", 3, "0")
 );
 
@@ -77,7 +77,7 @@ const toOffset = ({ hours, minutes }) =>
   (Number(hours.slice(1)) * 60 + Number(minutes));
 
 const toTime = pipe(
-  callProp("match", TIME),
+  match(TIME),
   ([
     ,
     year,

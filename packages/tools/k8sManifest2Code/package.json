@@ -18,7 +18,7 @@
     "@grucloud/commander": "^14.1.0",
     "@grucloud/js-format": "^14.1.0",
     "@grucloud/yaml": "^14.1.0",
-    "riocuru": "0.12.1"
+    "riocuru": "0.22.0"
   },
   "keywords": [
     "iac",

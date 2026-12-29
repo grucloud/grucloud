@@ -4,7 +4,9 @@ import {
   applyTo,
   callProp,
   eq,
+  every,
   filter,
+  find,
   flatMap,
   flatten,
   forEach,
@@ -26,6 +28,7 @@ import {
   unless,
   values,
   when,
+  slice,
 } from "riocuru";
 import { endsOf } from "./columns.js";
 
@@ -53,7 +56,11 @@ const columnsBetween = ({ start, end }) =>
   );
 
 const pairsOf = (items) =>
-  items.slice(1).map((item, index) => [items[index], item]);
+  pipe(
+    items,
+    slice(1),
+    map((item, index) => [items[index], item])
+  );
 
 const linkItems = pipe(
   pairsOf,
@@ -67,7 +74,7 @@ const createRoute = pipe(
   endsOf,
   ([start, end]) => [
     start,
-    ...columnsBetween({ start, end }).map(createWaypoint(start)),
+    ...pipe({ start, end }, columnsBetween, map(createWaypoint(start))),
     end,
   ],
   tap(linkItems)
@@ -165,7 +172,13 @@ const KEYS = ["frame", "component", "value", "position"];
 // The items of a frame stay together, and so do the ones of a component.
 const sortColumn = pipe(
   tap(
-    callProp("sort", (a, b) => KEYS.map((key) => a[key] - b[key]).find(Boolean))
+    callProp("sort", (a, b) =>
+      pipe(
+        KEYS,
+        map((key) => a[key] - b[key]),
+        find(Boolean)
+      )
+    )
   ),
   setPositions
 );
@@ -207,7 +220,7 @@ const setGains = (item) =>
     tap(({ siblings, index }) =>
       pipe(
         siblings,
-        callProp("slice", 0, index),
+        slice(0, index),
         reduceRight(
           (gain, above) => (above.gain = gain + gainOf({ above, below: item })),
           0
@@ -215,12 +228,14 @@ const setGains = (item) =>
       )
     ),
     tap(({ siblings, index }) =>
-      siblings
-        .slice(index + 1)
-        .reduce(
+      pipe(
+        siblings,
+        slice(index + 1),
+        reduce(
           (gain, below) => (below.gain = gain + gainOf({ above: item, below })),
           0
         )
+      )
     )
   );
 
@@ -257,16 +272,19 @@ const siftColumn = (column) => [...column].map(siftItem(column)).includes(true);
 const siftColumns = (columns) => columns.map(siftColumn).includes(true);
 
 // Stops when nothing moves
-const sift = (columns) => Array(ROUNDS).fill(columns).every(siftColumns);
+const sift = (columns) =>
+  pipe(() => Array(ROUNDS).fill(columns), every(siftColumns))();
 
 // The crossings of the links between a column and the next one
 const countCrossings = (column) =>
   pipe(
     column,
     flatMap((above) =>
-      column
-        .slice(above.position + 1)
-        .map((below) => countOnRight({ above, below }))
+      pipe(
+        column,
+        slice(above.position + 1),
+        map((below) => countOnRight({ above, below }))
+      )
     ),
     sum
   );

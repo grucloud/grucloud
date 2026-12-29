@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   find,
   get,
@@ -13,6 +12,7 @@ import {
   set,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -157,7 +157,7 @@ export const ServiceCatalogProvisioningArtifact = () => ({
               find(
                 pipe(
                   get("live.signedUrl"),
-                  callProp("startsWith", LoadTemplateFromURL)
+                  startsWith(LoadTemplateFromURL)
                 )
               ),
               get("id")

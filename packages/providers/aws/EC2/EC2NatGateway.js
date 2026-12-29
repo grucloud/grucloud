@@ -1,6 +1,5 @@
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -16,6 +15,7 @@ import {
   tap,
   unless,
   when,
+  split,
 } from "riocuru";
 import assert from "node:assert";
 
@@ -35,7 +35,7 @@ const findId = () => get("NatGatewayId");
 const pickId = pick(["NatGatewayId"]);
 const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
-const getBaseIpFromCidr = pipe(callProp("split", "/"), first);
+const getBaseIpFromCidr = pipe(split("/"), first);
 
 const indexOfIpAddress =
   (cidrBlock = "") =>

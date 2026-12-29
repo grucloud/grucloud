@@ -3,6 +3,7 @@ import {
   all,
   and,
   callProp,
+  match as matchRe,
   eq,
   first,
   get,
@@ -15,6 +16,7 @@ import {
   size,
   tap,
   unless,
+  split,
 } from "riocuru";
 
 // The place in the text: { text, position, comments }
@@ -35,7 +37,7 @@ export const restore = (mark) =>
 
 const linesBefore = pipe(
   ({ text, position }) => text.slice(0, position),
-  callProp("split", "\n")
+  split("\n")
 );
 
 const describePlace = pipe(
@@ -90,7 +92,7 @@ export const isAtLineStart = ({ text, position }) =>
       eq(0),
       pipe(
         (start) => text.slice(text.lastIndexOf("\n", start - 1) + 1, start),
-        callProp("match", /^[^\S\n]*$/),
+        matchRe(/^[^\S\n]*$/),
         Boolean
       )
     )

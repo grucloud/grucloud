@@ -4,7 +4,6 @@ import {
   append,
   applyTo,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -29,6 +28,8 @@ import {
   tryCatch,
   when,
   reject,
+  endsWith,
+  startsWith,
 } from "riocuru";
 import util from "node:util";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -206,16 +207,16 @@ const isDefault =
       () => live,
       or(
         // Elastic Beanstalk
-        pipe(get("GroupName"), callProp("startsWith", "awseb-")),
+        pipe(get("GroupName"), startsWith("awseb-")),
         // Directory Service
         pipe(
           get("GroupName"),
           and(
-            callProp("startsWith", "d-"),
-            callProp("endsWith", "_controllers")
+            startsWith("d-"),
+            endsWith("_controllers")
           )
         ),
-        pipe(get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")),
+        pipe(get("GroupName"), startsWith("cloudhsm-cluster-")),
         and(
           pipe(
             get("UserIdGroupPairs"),

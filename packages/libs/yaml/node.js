@@ -15,6 +15,8 @@ import {
   pipe,
   switchCase,
   tap,
+  slice,
+  startsWith,
 } from "riocuru";
 import { fail, isAt, take } from "./cursor.js";
 
@@ -83,7 +85,7 @@ const PROPERTY =
 
 export const hasProperties = isAt(/[&!]/y);
 
-const firstCharacter = callProp("slice", 0, 1);
+const firstCharacter = slice(0, 1);
 
 // An anchor and a tag, in any order: { anchor, tag }
 const readProperties = (cursor) =>
@@ -94,8 +96,8 @@ const readProperties = (cursor) =>
     map(callProp("trimEnd")),
     tap.if(isEmpty, () => pipe(cursor, fail("a wrong anchor or tag"))),
     all({
-      anchor: find(callProp("startsWith", "&")),
-      tag: find(callProp("startsWith", "!")),
+      anchor: find(startsWith("&")),
+      tag: find(startsWith("!")),
     })
   );
 
@@ -134,7 +136,7 @@ export const readAlias = (cursor) =>
   pipe(
     cursor,
     take(/\*[^ \t\n,[\]{}]+/y),
-    callProp("slice", 1),
+    slice(1),
     checkAlias(cursor),
     objOf("value")
   );

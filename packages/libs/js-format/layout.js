@@ -34,6 +34,12 @@ import {
   switchCase,
   tap,
   when,
+  at,
+  endsWith,
+  match,
+  replaceAll,
+  slice,
+  split,
 } from "riocuru";
 import {
   afterSpace,
@@ -67,7 +73,7 @@ import {
 
 // Turns the nodes of the code into documents, with the rules of Prettier.
 
-const toLines = pipe(callProp("split", "\n"), joinLines);
+const toLines = pipe(split("\n"), joinLines);
 
 const printLeadingComment = switchCase(
   get("isInlineBlock"),
@@ -711,15 +717,15 @@ const addPreviousText = reduce(
 );
 
 const indentOfLastLine = pipe(
-  callProp("match", /(?<=\n)[\t ]*(?=[^\n]*$)/),
+  match(/(?<=\n)[\t ]*(?=[^\n]*$)/),
   get("0", ""),
-  callProp("replaceAll", "\t", "  "),
+  replaceAll("\t", "  "),
   size
 );
 
 const alignExpression = switchCase(
   or(
-    pipe(get("text"), callProp("endsWith", "\n")),
+    pipe(get("text"), endsWith("\n")),
     pipe(get("previousText"), indentOfLastLine)
   ),
   pipe(
@@ -994,7 +1000,7 @@ const printCurried = pipe(
     ),
     trailing: pipe(
       get("arrows"),
-      callProp("slice", 1),
+      slice(1),
       map((arrow) => trailingCommentsOf(arrow) ?? "")
     ),
   }),
@@ -1102,7 +1108,7 @@ const isExpandableIn = (isNested) =>
 
 const isExpandable = isExpandableIn(false);
 
-const previousToLast = callProp("at", -2);
+const previousToLast = at(-2);
 
 // Can the brackets of the last argument be on the lines of the ones of the call ? As in f({ and })
 const isLastExpandable = and(
@@ -1150,7 +1156,7 @@ const withLastArgument = ({ docs, doc }) =>
     docs,
     callProp("with", -1, doc),
     flatMap((d) => [d, ", "]),
-    callProp("slice", 0, -1),
+    slice(0, -1),
     parenthesize
   );
 
@@ -1163,7 +1169,7 @@ const printExpanded = pipe(
     lastArgument: printLastArgument,
   }),
   switchCase(
-    pipe(get("docs"), callProp("slice", 0, -1), some(isBroken)),
+    pipe(get("docs"), slice(0, -1), some(isBroken)),
     pipe(get("args"), printOnePerLine),
     pipe(
       ({ args, docs, lastArgument }) => [
@@ -1221,7 +1227,7 @@ const hasDependencies = and(
 );
 
 const hasEmptyLine = pipe(
-  callProp("slice", 0, -1),
+  slice(0, -1),
   some(get("isBeforeEmptyLine"))
 );
 
@@ -1330,7 +1336,7 @@ const nameOf = switchCase(
 
 const isTestCall = and(
   isType(["CallExpression"]),
-  pipe(get("callee"), nameOf, callProp("match", TEST_CALLS)),
+  pipe(get("callee"), nameOf, match(TEST_CALLS)),
   pipe(
     get("arguments"),
     first,
@@ -1395,7 +1401,7 @@ const countLookups = pipe(findIndex(not(isMember)), (count) =>
 );
 
 const sizeOfFirstGroup = pipe(
-  all({ head: first, rest: callProp("slice", 1) }),
+  all({ head: first, rest: slice(1) }),
   assign({ calls: pipe(get("rest"), countCalls) }),
   assign({
     lookups: switchCase(
@@ -1419,7 +1425,6 @@ const startsGroup = (part) =>
     pipe(last, get("trailingComments"))
   );
 
-// eslint-disable-next-line riocuru/no-multiple-params -- the function of reduce
 const addToGroups = (groups, part) =>
   pipe(
     groups,
@@ -1435,11 +1440,11 @@ const groupsOf = pipe(
   all({ parts: identity, count: sizeOfFirstGroup }),
   ({ parts, count }) => [
     parts.slice(0, count),
-    ...parts.slice(count).reduce(addToGroups, []),
+    ...pipe(parts, slice(count), reduce(addToGroups, [])),
   ]
 );
 
-const isFactory = callProp("match", /^[A-Z]|^[$_]+$/);
+const isFactory = match(/^[A-Z]|^[$_]+$/);
 
 const TAB_WIDTH = 2;
 
@@ -1490,8 +1495,8 @@ const chainOf = pipe(
       get("groups"),
       flatten,
       or(
-        pipe(callProp("slice", 1, -1), some(get("leadingComments"))),
-        pipe(callProp("slice", 0, -1), some(get("trailingComments")))
+        pipe(slice(1, -1), some(get("leadingComments"))),
+        pipe(slice(0, -1), some(get("trailingComments")))
       )
     ),
   }),
@@ -1605,7 +1610,7 @@ const printExpandedChain = pipe(
   assign({ count: switchCase(get("isMerged"), 2, 1) }),
   ({ count, docs }) => [
     docs.slice(0, count),
-    pipe(docs, callProp("slice", count), joinWithHardline, group, indent),
+    pipe(docs, slice(count), joinWithHardline, group, indent),
   ]
 );
 
@@ -1616,7 +1621,7 @@ const isBrokenAtTheEnd = and(
     get("groups"),
     flatten,
     filter(isCall),
-    callProp("slice", 0, -1),
+    slice(0, -1),
     some(hasFunction)
   )
 );
@@ -1624,7 +1629,7 @@ const isBrokenAtTheEnd = and(
 const breaksChain = or(
   get("hasComments"),
   pipe(get("groups"), flatten, hasManyCalls),
-  pipe(get("docs"), callProp("slice", 0, -1), some(isBroken)),
+  pipe(get("docs"), slice(0, -1), some(isBroken)),
   isBrokenAtTheEnd
 );
 
@@ -2065,7 +2070,7 @@ const printDeclarator = (prefix) =>
 const printOtherDeclarators = pipe(
   all({
     separator: switchCase(some(get("init")), hardline, line),
-    others: callProp("slice", 1),
+    others: slice(1),
   }),
   ({ separator, others }) =>
     others.map((node) => [",", separator, printDeclarator("")(node)]),

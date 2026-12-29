@@ -32,6 +32,9 @@ import {
   uniq,
   unless,
   reject,
+  replace,
+  replaceAll,
+  startsWith,
 } from "riocuru";
 import { findDocker } from "@grucloud/docker-client/findDocker.js";
 import { createTar } from "@grucloud/docker-client/tar.js";
@@ -73,8 +76,8 @@ const toMachineMemory = (count) => Math.ceil(count / 2) + 2;
 const listRunning = pipe(
   (docker) => docker.container.list({}),
   flatMap(get("Names")),
-  map(callProp("replace", "/", "")),
-  filter(callProp("startsWith", PREFIX))
+  map(replace("/", "")),
+  filter(startsWith(PREFIX))
 );
 
 // The emulators which run once these ones are started
@@ -182,7 +185,7 @@ const readLogs = pipe(
     docker.container.log({ name: toContainer(port), options: LOG_OPTIONS }),
   buffer,
   callProp("toString", "latin1"),
-  callProp("replaceAll", FRAME, "")
+  replaceAll(FRAME, "")
 );
 
 const failWithLogs = pipe(

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   first,
   get,
   identity,
@@ -10,6 +9,7 @@ import {
   pluck,
   tap,
   unless,
+  split,
 } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
@@ -79,9 +79,9 @@ export const dependencyTaskDefinition = {
       unless(
         isEmpty,
         pipe(
-          callProp("split", "/"),
+          split("/"),
           last,
-          callProp("split", ":"),
+          split(":"),
           first,
           tap((name) => {
             assert(name);

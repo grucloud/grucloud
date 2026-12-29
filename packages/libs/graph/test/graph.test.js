@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   first,
@@ -14,6 +13,9 @@ import {
   lt,
   map,
   pipe,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import { renderGraph } from "../graph.js";
 import { layout } from "../layout.js";
@@ -27,7 +29,7 @@ const createFrame = ({ title = "", ids }) => ({
 
 // "a-b" is an arrow from a to b
 const createArrows = map(
-  pipe(callProp("split", "-"), all({ from: first, to: last }))
+  pipe(split("-"), all({ from: first, to: last }))
 );
 
 const createGraph = ({ ids, links = [] }) => ({
@@ -43,7 +45,7 @@ const place = pipe(createGraph, layout);
 const columnsOf = pipe(
   get("boxes"),
   map(({ id, column }) => `${id}${column}`),
-  callProp("join", " ")
+  join(" ")
 );
 
 const count = ({ svg, text }) => svg.split(text).length - 1;
@@ -65,16 +67,24 @@ const isOver = and(
 );
 
 const segmentsOf = ({ points }) =>
-  points.slice(1).map(([toX, toY], index) => ({
-    left: Math.min(points[index][0], toX),
-    right: Math.max(points[index][0], toX),
-    top: Math.min(points[index][1], toY),
-    bottom: Math.max(points[index][1], toY),
-  }));
+  pipe(
+    points,
+    slice(1),
+    map(([toX, toY], index) => ({
+      left: Math.min(points[index][0], toX),
+      right: Math.max(points[index][0], toX),
+      top: Math.min(points[index][1], toY),
+      bottom: Math.max(points[index][1], toY),
+    }))
+  );
 
 const pairsOf = (values) =>
   values.flatMap((one, index) =>
-    values.slice(index + 1).map((other) => [one, other])
+    pipe(
+      values,
+      slice(index + 1),
+      map((other) => [one, other])
+    )
   );
 
 // Always the same graph: every box has arrows to a few of the next ones
@@ -218,7 +228,7 @@ describe("places", () => {
     const { boxes, arrows } = place(createLarge(60));
     const sides = boxes.map(sidesOf);
     assert.equal(boxes.length, 60);
-    assert.deepEqual(pairsOf(sides).filter(isOver), []);
+    assert.deepEqual(pipe(sides, pairsOf, filter(isOver)), []);
     const hidden = pipe(
       arrows,
       flatMap(segmentsOf),

@@ -28,6 +28,12 @@ import {
   switchCase,
   unless,
   when,
+  endsWith,
+  join,
+  match,
+  replace,
+  slice,
+  startsWith,
 } from "riocuru";
 import { shortestEdit } from "./shortestEdit.js";
 
@@ -70,11 +76,11 @@ export const diffArrays = ({ from, to }) =>
 
 // Each line keeps its line break.
 const toLines = pipe(
-  callProp("match", /[^\n]*\n|[^\n]+$/g),
+  match(/[^\n]*\n|[^\n]+$/g),
   when(eq(null), () => [])
 );
 
-const joinItems = (sides) => pipe(itemsOf(sides), callProp("join", ""));
+const joinItems = (sides) => pipe(itemsOf(sides), join(""));
 
 const sortKeys = (record) =>
   pipe(
@@ -95,7 +101,7 @@ const toJson = unless(isString, (value) =>
   )
 );
 
-const withoutComma = callProp("replace", /,(?=[\r\n])/g, "");
+const withoutComma = replace(/,(?=[\r\n])/g, "");
 
 // A line of the new text, or the old line when only that one ends with a comma
 const joinLongest = ({ from, to }) =>
@@ -117,7 +123,7 @@ const joinLongest = ({ from, to }) =>
         get("line")
       )
     ),
-    callProp("join", "")
+    join("")
   );
 
 // diffJson({ from, to }) => [{ value, removed: true } | { value, added: true } | { value }]
@@ -162,8 +168,8 @@ const NO_NEWLINE = "\\ No newline at end of file";
 const withSign = (sign) =>
   flatMap(
     switchCase(
-      callProp("endsWith", "\n"),
-      pipe(callProp("slice", 0, -1), prepend(sign), (line) => [line]),
+      endsWith("\n"),
+      pipe(slice(0, -1), prepend(sign), (line) => [line]),
       pipe(prepend(sign), (line) => [line, NO_NEWLINE])
     )
   );
@@ -182,12 +188,12 @@ const contextParts = pipe(
       switchCase(
         get("isFirst"),
         () => [],
-        pipe(get("lines"), callProp("slice", 0, CONTEXT))
+        pipe(get("lines"), slice(0, CONTEXT))
       ),
       switchCase(
         get("isLast"),
         () => [],
-        pipe(get("lines"), callProp("slice", -CONTEXT))
+        pipe(get("lines"), slice(-CONTEXT))
       ),
     ])
   ),
@@ -227,7 +233,7 @@ const joinParts = reduce(
 );
 
 const isNewLine = not(
-  or(callProp("startsWith", "-"), callProp("startsWith", "\\"))
+  or(startsWith("-"), startsWith("\\"))
 );
 
 // diffHunks({ from, to }) => [{ lines, newLines }]

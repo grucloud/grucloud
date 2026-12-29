@@ -20,11 +20,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-apprunner": "3.332.0",
-    "@aws-sdk/client-ec2": "3.332.0",
-    "@aws-sdk/client-rds": "3.332.0",
-    "@aws-sdk/client-secrets-manager": "3.332.0",
-    "@aws-sdk/client-ssm": "3.332.0",
+    "@grucloud/aws-client-apprunner": "^0.1.1",
+    "@grucloud/aws-client-ec2": "^0.2.2",
+    "@grucloud/aws-client-rds": "^0.1.1",
+    "@grucloud/aws-client-secrets-manager": "^0.1.1",
+    "@grucloud/aws-client-ssm": "^0.1.1",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }

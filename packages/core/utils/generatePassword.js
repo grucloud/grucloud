@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { and, callProp, get, isObject, pipe, unless, lte } from "riocuru";
+import { and, get, isObject, pipe, unless, lte, join } from "riocuru";
 
 export const minPasswordLength = 8;
 const alphabet =
@@ -22,5 +22,5 @@ export const generatePassword = (options = {}) =>
       )
     ),
     (length) => Array.from({ length }, randomCharacter),
-    callProp("join", "")
+    join("")
   );

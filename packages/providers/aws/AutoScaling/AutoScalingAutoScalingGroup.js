@@ -15,6 +15,8 @@ import {
   prepend,
   tap,
   unless,
+  join,
+  split,
 } from "riocuru";
 
 import {
@@ -77,9 +79,9 @@ const decorate = () =>
     assign({
       VPCZoneIdentifier: pipe(
         get("VPCZoneIdentifier"),
-        callProp("split", ","),
+        split(","),
         callProp("sort"),
-        callProp("join", ",")
+        join(",")
       ),
     }),
     omitIfEmpty(["TrafficSources"])
@@ -99,7 +101,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("VPCZoneIdentifier"), callProp("split", ",")),
+        pipe(get("VPCZoneIdentifier"), split(",")),
     },
     launchTemplate: {
       type: "LaunchTemplate",
@@ -279,7 +281,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
           () => subnets,
           map((subnet) => getField(subnet, "SubnetId")),
           callProp("sort"),
-          callProp("join", ",")
+          join(",")
         )(),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
       })

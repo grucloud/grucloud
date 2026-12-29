@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   filterOut,
   get,
@@ -8,6 +7,7 @@ import {
   pick,
   pipe,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -29,7 +29,7 @@ const decorate = ({ endpoint, config }) =>
 const managedByOther = () =>
   pipe(
     get("deploymentConfigName"),
-    callProp("startsWith", "CodeDeployDefault.")
+    startsWith("CodeDeployDefault.")
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
@@ -73,7 +73,7 @@ export const CodeDeployDeploymentConfig = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentConfigs-property
   getList: {
     transformListPre: () =>
-      filterOut(pipe(callProp("startsWith", "CodeDeployDefault."))),
+      filterOut(pipe(startsWith("CodeDeployDefault."))),
     method: "listDeploymentConfigs",
     getParam: "deploymentConfigsList",
     decorate: ({ getById }) => pipe(objOf("deploymentConfigName"), getById),

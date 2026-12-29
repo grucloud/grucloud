@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -30,6 +29,7 @@ import {
   uniq,
   unless,
   when,
+  startsWith,
 } from "riocuru";
 import os from "node:os";
 import path from "node:path";
@@ -502,8 +502,8 @@ export const fnSpecs = pipe(
           pipe(
             get("metadata.name", ""),
             or(
-              callProp("startsWith", "default"),
-              callProp("startsWith", "kube")
+              startsWith("default"),
+              startsWith("kube")
             )
           ),
       }),

@@ -28,6 +28,9 @@ import {
   tryCatch,
   when,
   reject,
+  endsWith,
+  replaceAll,
+  startsWith,
 } from "riocuru";
 
 import { AwsClient } from "../AwsClient.js";
@@ -61,14 +64,14 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const isCreatedByCloudMap = pipe(
   get("HostedZoneConfig.Comment", ""),
-  callProp("startsWith", "Created by AWS Cloud Map namespace with ARN")
+  startsWith("Created by AWS Cloud Map namespace with ARN")
 );
 
 const managedByOther = () =>
   pipe(
     or(
       //
-      pipe(get("Name"), callProp("endsWith", ".aoss.amazonaws.com.")),
+      pipe(get("Name"), endsWith(".aoss.amazonaws.com.")),
       isCreatedByCloudMap
     )
   );
@@ -81,7 +84,7 @@ const cannotBeDeleted = () =>
     )
   );
 
-const octalReplace = pipe(callProp("replaceAll", "\\052", "*"));
+const octalReplace = pipe(replaceAll("\\052", "*"));
 
 //Check for the final dot
 const findName = () =>

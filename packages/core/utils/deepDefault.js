@@ -9,8 +9,10 @@ import {
   set,
   switchCase,
   unless,
+  replace,
+  split,
 } from "riocuru";
-const removeKeyBracket = pipe(callProp("replace", "[]", ""));
+const removeKeyBracket = pipe(replace("[]", ""));
 const hasKeyBracket = pipe(includes("[]"));
 
 const deepDefaultByPath =
@@ -79,7 +81,7 @@ export const deepDefaults = (defaultValues) => (source) =>
                 ([path, defaultValue]) =>
                   pipe(
                     () => path,
-                    callProp("split", "."),
+                    split("."),
                     (keys) => [keys, defaultValue]
                   )()
               )()

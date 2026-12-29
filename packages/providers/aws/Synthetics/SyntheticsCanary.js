@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -18,6 +17,8 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
+  split,
 } from "riocuru";
 import path from "node:path";
 
@@ -186,8 +187,8 @@ export const SyntheticsCanary = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("ArtifactS3Location"),
-          callProp("replace", "s3://", ""),
-          callProp("split", "/"),
+          replace("s3://", ""),
+          split("/"),
           first,
           tap((ArtifactS3Location) => {
             assert(ArtifactS3Location);

@@ -8,7 +8,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   forEach,
   get,
@@ -20,6 +19,7 @@ import {
   tap,
   tryCatch,
   when,
+  join,
 } from "riocuru";
 
 const isPosix = not(eq(platform, "win32"))();
@@ -66,7 +66,7 @@ const openLog = pipe(tap(createParent), openForWriting);
 const searchPath = pipe(
   append("/node_modules/.bin"),
   (bin) => [bin, process.env.PATH],
-  callProp("join", path.delimiter)
+  join(path.delimiter)
 );
 
 const start = ({ command, directory, env, file }) =>

@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { applyTo, callProp, map, pipe, tap } from "riocuru";
+import { applyTo, map, pipe, tap, join } from "riocuru";
 import { injectAnswers } from "@grucloud/prompts";
 import { createProject } from "../../createProject.js";
 
@@ -100,7 +100,7 @@ describe("createProject", () => {
       newProject,
       () => ["package.json", ".gitignore"],
       map((file) => readProject("my-files")(file)),
-      callProp("join", "\n"),
+      join("\n"),
       match(/"name": "my-files"[^]*"@grucloud\/provider-aws"[^]*\*\.env/)
     ));
 

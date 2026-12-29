@@ -1,5 +1,5 @@
 import { extname } from "node:path";
-import { callProp, get, pipe } from "riocuru";
+import { get, pipe, toLowerCase } from "riocuru";
 
 const TYPES = {
   // Web pages
@@ -110,6 +110,6 @@ const TYPES = {
 };
 
 // lookup("site/index.html") => "text/html", or undefined when the extension is not known
-export const lookup = pipe(extname, callProp("toLowerCase"), (extension) =>
+export const lookup = pipe(extname, toLowerCase, (extension) =>
   pipe(TYPES, get([extension]))
 );

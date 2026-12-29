@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -22,6 +21,11 @@ import {
   tryCatch,
   unless,
   when,
+  join,
+  replace,
+  slice,
+  split,
+  toUpperCase,
 } from "riocuru";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -125,9 +129,7 @@ const filterVirtualMachineProperties =
                   assign({
                     id: pipe(
                       get("id"),
-                      callProp(
-                        "replace",
-                        config.subscriptionId,
+                      replace(config.subscriptionId,
                         "${config.subscriptionId}"
                       ),
                       (id) => () => "`" + id + "`"
@@ -468,8 +470,8 @@ export const fnSpecs = ({ config }) =>
               }),
               get("live.properties.storageProfile.osDisk.managedDisk.id", ""),
               eq(
-                callProp("toUpperCase"),
-                pipe(() => live, get("id"), callProp("toUpperCase"))()
+                toUpperCase,
+                pipe(() => live, get("id"), toUpperCase)()
               )
             )(),
       },
@@ -642,9 +644,9 @@ export const fnSpecs = ({ config }) =>
               filterOut(isEmpty),
               map(
                 pipe(
-                  callProp("split", "/"),
-                  callProp("slice", 0, -2),
-                  callProp("join", "/")
+                  split("/"),
+                  slice(0, -2),
+                  join("/")
                 )
               )
             )(),
@@ -667,9 +669,9 @@ export const fnSpecs = ({ config }) =>
               filterOut(isEmpty),
               map(
                 pipe(
-                  callProp("split", "/"),
-                  callProp("slice", 0, -2),
-                  callProp("join", "/")
+                  split("/"),
+                  slice(0, -2),
+                  join("/")
                 )
               )
             )(),

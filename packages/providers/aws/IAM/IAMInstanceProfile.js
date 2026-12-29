@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -17,6 +16,7 @@ import {
   prepend,
   tap,
   unless,
+  startsWith,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -85,8 +85,8 @@ const managedByOther =
       get("InstanceProfileName"),
       or(
         //
-        callProp("startsWith", "eks-"),
-        callProp("startsWith", "AWSCloud9")
+        startsWith("eks-"),
+        startsWith("AWSCloud9")
       )
     )();
 

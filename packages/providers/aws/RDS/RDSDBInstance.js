@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -17,6 +16,7 @@ import {
   switchCase,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -107,7 +107,7 @@ const assignOptionGroup = pipe(
   }),
   omitIfEmpty(["OptionGroupName"]),
   when(
-    pipe(get("OptionGroupName"), callProp("startsWith", "default:")),
+    pipe(get("OptionGroupName"), startsWith("default:")),
     omit(["OptionGroupName"])
   )
 );

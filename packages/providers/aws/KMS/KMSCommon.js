@@ -20,6 +20,7 @@ import {
   tap,
   tryCatch,
   when,
+  startsWith,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -61,8 +62,8 @@ export const ignoreErrorCodes = ["NotFoundException"];
 const cannotBeDeleted = () =>
   or(
     isInstanceDown,
-    pipe(get("Alias", ""), callProp("startsWith", "alias/aws/")),
-    pipe(get("Description", ""), callProp("startsWith", "Default "))
+    pipe(get("Alias", ""), startsWith("alias/aws/")),
+    pipe(get("Description", ""), startsWith("Default "))
   );
 export { cannotBeDeleted };
 

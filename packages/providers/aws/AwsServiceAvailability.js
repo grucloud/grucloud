@@ -1,29 +1,26 @@
 import assert from "node:assert";
-import { SSM } from "@aws-sdk/client-ssm";
+import { SSM } from "@grucloud/aws-client-ssm/v3";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { callProp, map, pipe, pluck, tap, when } from "riocuru";
+import { assign, callProp, map, pipe, pluck, tap, when } from "riocuru";
 
 const ssm = new SSM({});
 
 // Lists every page, following NextToken.
-const listPages = ({ client, method, property, payload, NextToken, data }) =>
+const listPages = (state) =>
   pipe(
-    () => client[method]({ NextToken, ...payload }),
+    () => state.client[state.method]({ NextToken: state.NextToken, ...state.payload }),
     (result) =>
       pipe(
-        [...data, ...result[property]],
+        [...state.data, ...result[state.property]],
         when(
           () => result.NextToken,
           pipe(
-            (data) => ({
-              client,
-              method,
-              property,
-              payload,
-              NextToken: result.NextToken,
-              data,
-            }),
+            (data) =>
+              pipe(
+                state,
+                assign({ NextToken: () => result.NextToken, data: () => data })
+              ),
             listPages
           )
         )

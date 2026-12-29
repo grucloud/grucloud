@@ -2,7 +2,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -22,6 +21,7 @@ import {
   switchCase,
   tap,
   uniq,
+  join,
 } from "riocuru";
 import { configProviderDefault } from "./Common.js";
 
@@ -85,7 +85,7 @@ const logSkipped = ({ others, skipped }) =>
       others,
       pluck("taggedProject"),
       uniq,
-      callProp("join", ", ")
+      join(", ")
     )}.`
   );
 

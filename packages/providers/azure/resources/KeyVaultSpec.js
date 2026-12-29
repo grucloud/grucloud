@@ -17,6 +17,7 @@ import {
   tap,
   tryCatch,
   when,
+  toLowerCase,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -223,7 +224,7 @@ export const fnSpecs = ({ config }) =>
                       map((subnet) =>
                         pipe(
                           () => getField(subnet, "id"),
-                          callProp("toLowerCase"),
+                          toLowerCase,
                           objOf("id")
                         )()
                       )

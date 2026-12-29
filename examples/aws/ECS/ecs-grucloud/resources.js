@@ -16,8 +16,7 @@ export const createResources = () => [
     properties: ({ config, getId }) => ({
       EbsOptimized: true,
       Image: {
-        Description:
-          "Canonical, Ubuntu, 22.04 LTS, arm64 jammy image build on 2024-11-20",
+        Description: "Canonical, Ubuntu, 24.04, arm64 noble image*",
       },
       InstanceType: "t4g.small",
       NetworkInterfaces: [

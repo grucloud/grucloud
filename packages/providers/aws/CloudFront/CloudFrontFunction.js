@@ -15,6 +15,7 @@ import {
   switchCase,
   tap,
   when,
+  split,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -176,7 +177,7 @@ export const CloudFrontFunction = ({ compare }) => ({
   }) =>
     pipe(
       () => name,
-      callProp("split", "::"),
+      split("::"),
       first,
       (Name) => ({
         Name,

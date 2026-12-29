@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -20,6 +19,7 @@ import {
   switchCase,
   tap,
   when,
+  replace,
 } from "riocuru";
 import {
   buildTags,
@@ -33,7 +33,7 @@ import { Tagger, assignTags } from "./FirehoseCommon.js";
 
 const pickId = pipe(pick(["DeliveryStreamName"]));
 
-const bucketArnToId = pipe(callProp("replace", "arn:aws:s3:::", ""));
+const bucketArnToId = pipe(replace("arn:aws:s3:::", ""));
 
 const buildArn = () =>
   pipe(
@@ -285,7 +285,7 @@ export const FirehoseDeliveryStream = ({}) => ({
           flatten,
           filter(eq(get("ParameterName"), "LambdaArn")),
           pluck("ParameterValue"),
-          map(callProp("replace", ":$LATEST", ""))
+          map(replace(":$LATEST", ""))
         ),
     },
     cloudWatchLogStreams: {

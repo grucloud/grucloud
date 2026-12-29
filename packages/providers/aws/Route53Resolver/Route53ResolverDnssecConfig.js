@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -31,7 +31,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       Validation: pipe(
         get("ValidationStatus"),
-        callProp("startsWith", "ENABL"),
+        startsWith("ENABL"),
         () => "ENABLE",
         () => "DISABLE"
       ),

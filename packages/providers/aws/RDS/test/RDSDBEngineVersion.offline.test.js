@@ -4,7 +4,6 @@ import {
   all,
   applyTo,
   assign,
-  callProp,
   eq,
   every,
   get,
@@ -12,6 +11,7 @@ import {
   pipe,
   pluck,
   switchCase,
+  startsWith,
 } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { RDSDBEngineVersion } from "../RDSDBEngineVersion.js";
@@ -92,7 +92,7 @@ describe("RDS DBEngineVersion", () => {
       get("engines"),
       all({
         withSqlServer: includes("custom-sqlserver-ee"),
-        onlyCustom: every(callProp("startsWith", "custom-")),
+        onlyCustom: every(startsWith("custom-")),
       }),
       assertEqual({ withSqlServer: true, onlyCustom: true })
     )

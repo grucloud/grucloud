@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -9,6 +8,8 @@ import {
   or,
   pipe,
   tap,
+  split,
+  startsWith,
 } from "riocuru";
 
 const group = "DBforPostgreSQL";
@@ -26,9 +27,9 @@ export const fnSpecs = ({ config }) =>
         ignoreResource: () =>
           pipe(
             get("name"),
-            callProp("split", "::"),
+            split("::"),
             last,
-            or(callProp("startsWith", "azure_"), eq("postgres"))
+            or(startsWith("azure_"), eq("postgres"))
           ),
         cannotBeDeleted: () => pipe(() => true),
       },
