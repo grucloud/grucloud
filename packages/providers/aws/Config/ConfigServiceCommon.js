@@ -1,6 +1,9 @@
 import assert from "node:assert";
 
 import {
+  eq,
+  replace,
+  map,
   all,
   assign,
   defaultsDeep,
@@ -14,8 +17,6 @@ import {
   when,
 } from "riocuru";
 import * as Json2yaml from "@grucloud/core/cli/json2yaml.js";
-
-import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -80,15 +81,11 @@ export const conformanceDecorate =
             providerName: config.providerName,
           }),
           get("live.TemplateBody"),
-          // When creating the conformance pack, the resulting ConfigRuleName property value is suffixed the the ConformancePackId
-          // This code the suffix from the response
-          deepMap(
+          // CloudFormation appends the conformance pack ID to rule names.
+          map.deep(
             when(
-              ([key, value]) => key == "ConfigRuleName",
-              ([key, value]) => [
-                key,
-                value.replace(`-${live.ConformancePackId}`, ""),
-              ]
+              eq((value, key) => key, "ConfigRuleName"),
+              replace(`-${live.ConformancePackId}`, "")
             )
           )
         ),

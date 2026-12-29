@@ -28,6 +28,6 @@
     "@grucloud/aws-client-route-53-domains": "^0.1.0",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0",
-    "riocuru": "0.21.0"
+    "riocuru": "0.22.0"
   }
 }

@@ -11,7 +11,6 @@ import {
   find,
   first,
   flatMap,
-  flatten,
   get,
   groupBy,
   gte,
@@ -51,7 +50,6 @@ import {
 } from "riocuru";
 import { deepDiff } from "@grucloud/deep-object-diff";
 import { diffJson } from "@grucloud/diff";
-import { deepOmit } from "./utils/deepOmit.js";
 import { deepPick } from "./utils/deepPick.js";
 import { omitLiveOnly } from "./utils/omitLiveOnly.js";
 import { deepDefaults } from "./utils/deepDefault.js";
@@ -492,14 +490,7 @@ const removeOurTagObject = ({ tags = "tags" }) =>
           pipe(
             Object.entries,
             filterOut(
-              pipe(
-                first,
-                or(
-                  startsWith("gc-"),
-                  startsWith("aws:"),
-                  eq("Name")
-                )
-              )
+              pipe(first, or(startsWith("gc-"), startsWith("aws:"), eq("Name")))
             ),
             Object.fromEntries
           )
@@ -559,8 +550,8 @@ export const compare = ({
           filterTarget(input),
           filterAll(input),
           filterTargetDefault,
-          deepOmit(input.omitProperties),
-          deepOmit(input.omitPropertiesDiff)
+          omit(input.omitProperties ?? []),
+          omit(input.omitPropertiesDiff ?? [])
         )(),
       live: ({ live = {}, ...input }) =>
         pipe(
@@ -572,9 +563,9 @@ export const compare = ({
           filterAll(input),
           filterLiveDefault,
           deepPick(input.pickPropertiesCreate),
-          deepOmit(input.omitProperties),
-          deepOmit(input.omitPropertiesExtra),
-          deepOmit(input.omitPropertiesDiff)
+          omit(input.omitProperties ?? []),
+          omit(input.omitPropertiesExtra ?? []),
+          omit(input.omitPropertiesDiff ?? [])
         )(),
     }),
     assign({
@@ -603,9 +594,7 @@ export const isPartOf = (text) => (part) => text.includes(part);
 
 const startPattern = (id) => new RegExp(`^${id}`, "i");
 
-const replaceId = pipe(startPattern, (pattern) =>
-  replace(pattern, "")
-);
+const replaceId = pipe(startPattern, (pattern) => replace(pattern, ""));
 
 const buildGetId =
   ({ id = "", path = "id", providerConfig } = {}) =>
@@ -693,34 +682,31 @@ export const replaceWithName =
       )
     )();
 
-const flattenObject =
-  (options) =>
-  (properties = {}) =>
-    pipe(
-      () => properties,
-      Object.entries,
-      flatMap(([key, value]) =>
-        pipe(
-          () => value,
-          switchCase(
-            isObject,
-            pipe(
-              options,
-              assign({
-                parentPath: pipe(get("parentPath", []), append([key])),
-              }),
-              flattenObject
-            ),
-            pipe(() => (options.filterKey ?? (() => true))(key)),
-            pipe(() => [value]),
-            pipe(() => [])
-          )
-        )()
-      ),
-      (results) => [...(options.accumulator ?? []), results],
-      flatten,
-      uniq
-    )();
+// Legacy predicates also see the index of a scalar array element as a key.
+const matchingValues = (filterKey) =>
+  pipe(
+    Object.entries,
+    flatMap(([key, value]) =>
+      pipe(
+        value,
+        switchCase(
+          isObject,
+          matchingValues(filterKey),
+          () => filterKey(key),
+          () => [value],
+          () => []
+        )
+      )
+    )
+  );
+
+const flattenObject = ({ filterKey, accumulator = [] } = {}) =>
+  pipe(
+    (properties = {}) => properties,
+    switchCase(() => filterKey, matchingValues(filterKey), values.deep()),
+    prepend(accumulator),
+    uniq
+  );
 
 const cidrToSubnetMaskLength = pipe(
   split("/"),

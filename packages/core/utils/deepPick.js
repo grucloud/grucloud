@@ -1,82 +1,10 @@
-import {
-  defaultsDeep,
-  get,
-  identity,
-  includes,
-  isEmpty,
-  map,
-  not,
-  or,
-  pick,
-  pipe,
-  reduce,
-  switchCase,
-  unless,
-  when,
-  replace,
-  split,
-} from "riocuru";
-const removeKeyBracket = replace("[]", "");
-const hasKeyBracket = includes("[]");
+import { isEmpty, or, pick, unless } from "riocuru";
 
-const deepPickByPath =
-  ([firstKey, ...remainingKeys]) =>
-  (source) =>
-    pipe(
-      () => source,
-      switchCase(
-        isEmpty,
-        identity,
-        () => hasKeyBracket(firstKey),
-        // Deal with array
-        pipe(
-          get(removeKeyBracket(firstKey)),
-          switchCase(
-            isEmpty,
-            () => ({}),
-            pipe(map(pipe(deepPickByPath(remainingKeys))), (results) => ({
-              [removeKeyBracket(firstKey)]: results,
-            }))
-          )
-        ),
-        // No array
-        pipe(
-          pick([firstKey]),
-          when(
-            not(() => isEmpty(remainingKeys)),
-            // has remaining keys
-            pipe(
-              get(firstKey),
-              deepPickByPath(remainingKeys),
-              switchCase(
-                isEmpty,
-                () => ({}),
-                (objNested) => ({ [firstKey]: objNested })
-              )
-            )
-          )
-        )
-      )
-    )();
+// An absent selection means that the provider accepts all properties.
+export const deepPick = (paths) =>
+  unless(
+    or(isEmpty, () => paths == null),
+    pick(paths ?? [])
+  );
 
-const deepPick = (paths) => (source) =>
-  pipe(
-    () => source,
-    unless(
-      or(isEmpty, () => paths == undefined),
-      pipe(
-        () => paths,
-        reduce(
-          (acc, path) =>
-            pipe(
-              () => source,
-              deepPickByPath(pipe(() => path, split("."))()),
-              (obj) => pipe(() => acc, defaultsDeep(obj))()
-            )(),
-          {}
-        )
-      )
-    )
-  )();
-
-export { deepPickByPath, deepPick };
+export const deepPickByPath = (path) => deepPick([path]);

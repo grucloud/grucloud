@@ -3,6 +3,7 @@ import {
   all,
   assign,
   callProp,
+  match,
   eq,
   filter,
   filterOut,
@@ -24,7 +25,7 @@ const VERSION =
 const parseVersion = (version) =>
   pipe(
     version,
-    callProp("match", VERSION),
+    match(VERSION),
     tap((match) => {
       assert(match, `"${version}" is not major, minor, patch or x.y.z`);
     }),

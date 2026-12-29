@@ -40,6 +40,6 @@
   "dependencies": {
     "@grucloud/aws-client-s3": "^0.2.1",
     "postgres": "3.3.5",
-    "riocuru": "0.21.0"
+    "riocuru": "0.22.0"
   }
 }

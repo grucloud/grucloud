@@ -20,7 +20,8 @@ import { parseArgs, promisify } from "node:util";
 import {
   all,
   assign,
-  callProp,
+  slice,
+  split,
   filterOut,
   forEach,
   get,
@@ -56,7 +57,7 @@ const readCurrent = pipe(
 const readManifests = pipe(
   () => ["ls-files", "-z", "package.json", "**/package.json"],
   git,
-  callProp("split", "\0"),
+  split("\0"),
   filterOut(isEmpty),
   map(all({ file: identity, text: readText }))
 );
@@ -129,4 +130,4 @@ const main = tryCatch(release, ({ message, stdout = "" }) => {
   process.exitCode = 1;
 });
 
-pipe(process.argv, callProp("slice", 2), main);
+pipe(process.argv, slice(2), main);

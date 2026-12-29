@@ -12,6 +12,6 @@
   "dependencies": {
     "@grucloud/change-case": "^14.1.0",
     "@grucloud/pluralize": "^14.1.0",
-    "riocuru": "0.21.0"
+    "riocuru": "0.22.0"
   }
 }

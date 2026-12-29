@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  pick,
   all,
   and,
   append,
@@ -25,9 +26,7 @@ import {
 
 import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
 
-import { deepPick } from "@grucloud/core/utils/deepPick.js";
 import { deepDefaults } from "@grucloud/core/utils/deepDefault.js";
-import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
 import GoogleClient from "./GoogleClient.js";
 
@@ -122,7 +121,7 @@ const buildDefaultSpec = all({
           assert(providerConfig);
           assert(dependencies);
         }),
-        deepOmit(omitProperties),
+        omit(omitProperties),
         omit(["labelFingerprint", "fingerprint"])
 
         //filterLiveDependencyArray({ dependencies, providerConfig, lives }),
@@ -146,7 +145,7 @@ const buildDefaultSpec = all({
             tap((params) => {
               assert(pickPropertiesCreate);
             }),
-            deepPick(pickPropertiesCreate),
+            pick(pickPropertiesCreate),
             deepDefaults(propertiesDefaultArray),
             omit(omitProperties),
             omit(omitPropertiesExtra),

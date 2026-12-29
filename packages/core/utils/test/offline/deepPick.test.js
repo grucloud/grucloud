@@ -3,6 +3,12 @@ import assert from "assert";
 import { isDeepEqual } from "riocuru";
 import { deepPick, deepPickByPath } from "../../deepPick.js";
 describe("deepPick", function () {
+  it("combines fields from the same array elements", function () {
+    const users = [{ id: 1, name: "Ada", password: "secret" }, { id: 2 }];
+    assert.deepEqual(deepPick(["users[].id", "users[].name"])({ users }), {
+      users: [{ id: 1, name: "Ada" }, { id: 2 }],
+    });
+  });
   it("deepPick ok", function () {
     const obj = { a: [{ b: 1, c: 2 }, { b: 2 }] };
     const expectedResult = { a: [{ b: 1 }, { b: 2 }] };

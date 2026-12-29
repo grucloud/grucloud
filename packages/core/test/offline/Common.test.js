@@ -9,12 +9,18 @@ import {
 } from "../../Common.js";
 import { hasTag } from "../../TagName.js";
 describe("Common", function () {
+  it("flattens nested arrays and keeps unique values in order", function () {
+    assert.deepEqual(
+      flattenObject({ accumulator: [0] })({ data: [1, { id: 2 }, 1] }),
+      [0, 1, 2]
+    );
+  });
   it("flattenObject", function () {
     const result = pipe(
-      { a: true, b: { c: "toto" } },
+      { a: true, b: { c: "toto" }, ids: [1, 2], rows: [{ c: "other" }] },
       flattenObject({ filterKey: eq("c") })
     );
-    assert.equal(result[0], "toto");
+    assert.deepEqual(result, ["toto", "other"]);
   });
 
   // The defaults are added back to resources.js, a list which is written replaces the default one.

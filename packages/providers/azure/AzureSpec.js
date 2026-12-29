@@ -42,7 +42,6 @@ import {
   omitIfEmpty,
   replaceWithName,
 } from "@grucloud/core/Common.js";
-import { deepPick } from "@grucloud/core/utils/deepPick.js";
 import { deepDefaults } from "@grucloud/core/utils/deepDefault.js";
 
 import * as AppSpec from "./resources/AppSpec.js";
@@ -285,7 +284,7 @@ const buildDefaultSpec = all({
           assert(providerConfig);
           assert(dependencies);
         }),
-        deepPick([
+        pick([
           "name",
           "kind",
           ...pickPropertiesCreate,
@@ -324,7 +323,7 @@ const buildDefaultSpec = all({
             tap((params) => {
               assert(pickPropertiesCreate);
             }),
-            deepPick(pickPropertiesCreate),
+            pick(pickPropertiesCreate),
 
             deepDefaults(propertiesDefaultArray),
 

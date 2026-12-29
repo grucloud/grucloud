@@ -4,10 +4,10 @@ import { promises as fs } from "fs";
 import { snakeCase } from "@grucloud/change-case";
 import { format } from "@grucloud/js-format";
 import { prompt } from "@grucloud/prompts";
-import { deepOmit } from "./utils/deepOmit.js";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
 import { differenceObject, omitIfEmpty } from "./Common.js";
 import {
+  omit,
   all,
   and,
   append,
@@ -213,7 +213,7 @@ const omitDependencyIds =
       values,
       filterOut(isEmpty),
       filterOut(includes("[]")),
-      (pathIds) => pipe(() => live, deepOmit(pathIds))()
+      (pathIds) => pipe(() => live, omit(pathIds))()
     )();
 
 const rejectEnvironmentVariable = ({ resource, props, lives }) =>
@@ -322,8 +322,8 @@ const buildProperties = ({
     tap((params) => {
       assert(Array.isArray(omitProperties));
     }),
-    when(() => isEmpty(pickPropertiesCreate), pipe(deepOmit(omitProperties))),
-    deepOmit(omitPropertiesExtra),
+    when(() => isEmpty(pickPropertiesCreate), omit(omitProperties)),
+    omit(omitPropertiesExtra),
     differenceObject(propertiesDefault),
     deepOmitDefaults(propertiesDefaultArray),
     assign({
@@ -763,7 +763,8 @@ const promptSave =
     )();
 
 // Without any helper, the parameter of createResources is not needed.
-const removeEmptyParameter = replace(/^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
+const removeEmptyParameter = replace(
+  /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
   "$1()"
 );
 

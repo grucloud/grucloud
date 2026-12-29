@@ -186,13 +186,7 @@ export const buildDependenciesFromEnv = ({ pathEnvironment }) =>
     map(buildDependencyFromEnv({ pathEnvironment }))
   )();
 
-const sortObject = pipe(
-  Object.entries,
-  callProp("sort", (a, b) => a[0].localeCompare(b[0])),
-  Object.fromEntries
-);
-
-export { sortObject };
+export { sortKeys as sortObject } from "riocuru";
 
 export const arnFromId = ({ config, service }) =>
   pipe(
@@ -1124,8 +1118,7 @@ export const destroyNetworkInterfaces =
       )
     )();
 
-export const ignoreResourceCdk = () =>
-  pipe(get("name"), startsWith("cdk-"));
+export const ignoreResourceCdk = () => pipe(get("name"), startsWith("cdk-"));
 
 const replaceArnWithAccountAndRegion =
   ({ providerConfig, lives }) =>

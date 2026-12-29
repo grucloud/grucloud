@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  pluck,
   all,
   and,
   assign,
@@ -50,7 +51,6 @@ import {
   omitIfEmpty,
 } from "@grucloud/core/Common.js";
 
-import { flattenObject } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion, sortObject } from "../AwsCommon.js";
 
 import { omitUnusedDefaultModels } from "./restApiDefaultModels.js";
@@ -552,11 +552,7 @@ const buildModelSchema = ({ models, refPrefix }) =>
                       () => value,
                       when(
                         eq(() => key, "$ref"),
-                        pipe(
-                          split("/"),
-                          last,
-                          prepend(`#/${refPrefix}/`)
-                        )
+                        pipe(split("/"), last, prepend(`#/${refPrefix}/`))
                       )
                     )()
                   )
@@ -1096,7 +1092,8 @@ export const RestApi = ({ compare }) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("schema.paths"),
-          flattenObject({ filterKey: eq("credentials") }),
+          pluck.deep("credentials"),
+          uniq,
           map(
             pipe(
               lives.getById({
@@ -1107,7 +1104,6 @@ export const RestApi = ({ compare }) => ({
               get("id")
             )
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },

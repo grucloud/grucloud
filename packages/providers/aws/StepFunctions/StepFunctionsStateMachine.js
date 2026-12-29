@@ -13,7 +13,6 @@ import {
   pick,
   pipe,
   pluck,
-  switchCase,
   tap,
   uniq,
   when,
@@ -24,9 +23,6 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, replaceEnv, sortObject } from "../AwsCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
-import { deepMap } from "@grucloud/core/utils/deepMap.js";
-
-import { flattenObject } from "@grucloud/core/Common.js";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { toQueuePath } from "../SQS/SQSCommon.js";
@@ -87,7 +83,8 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq("ApiEndpoint") }),
+          pluck.deep("ApiEndpoint"),
+          uniq,
           map((ApiEndpoint) =>
             pipe(
               lives.getByType({
@@ -109,7 +106,8 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq("ApiEndpoint") }),
+          pluck.deep("ApiEndpoint"),
+          uniq,
           map((ApiEndpoint) =>
             pipe(
               lives.getByType({
@@ -121,7 +119,6 @@ export const StepFunctionsStateMachine = () => ({
               get("id")
             )()
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },
@@ -131,7 +128,8 @@ export const StepFunctionsStateMachine = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq("JobName") }),
+          pluck.deep("JobName"),
+          uniq,
           map(
             pipe(
               lives.getById({
@@ -142,7 +140,6 @@ export const StepFunctionsStateMachine = () => ({
               get("id")
             )
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },
@@ -175,7 +172,8 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq("FunctionName") }),
+          pluck.deep("FunctionName"),
+          uniq,
           map(
             pipe(
               lives.getById({
@@ -186,7 +184,6 @@ export const StepFunctionsStateMachine = () => ({
               get("id")
             )
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },
@@ -204,7 +201,8 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq("QueueUrl") }),
+          pluck.deep("QueueUrl"),
+          uniq,
           map((QueueUrl) =>
             pipe(
               lives.getByType({
@@ -221,7 +219,6 @@ export const StepFunctionsStateMachine = () => ({
               get("id")
             )()
           ),
-          //TODO move uniq to flattenObject
           uniq
         ),
     },
@@ -231,35 +228,28 @@ export const StepFunctionsStateMachine = () => ({
       assign({
         definition: pipe(
           get("definition"),
-          deepMap(([key, value]) =>
-            pipe(
-              () => value,
-              switchCase(
-                and(
-                  isString,
-                  or(
-                    startsWith("https://"),
-                    startsWith("arn:"),
-                    endsWith(".amazonaws.com")
-                  )
-                ),
-                pipe(
-                  replaceEnv({
-                    providerConfig,
-                    lives,
-                    dependenciesOveride: {
-                      apiGatewayRestApis: {
-                        pathLive: "live.endpoint",
-                        type: "RestApi",
-                        group: "APIGateway",
-                      },
-                    },
-                  }),
-                  (newValue) => [key, newValue]
-                ),
-                () => [key, value]
-              )
-            )()
+          map.deep(
+            when(
+              and(
+                isString,
+                or(
+                  startsWith("https://"),
+                  startsWith("arn:"),
+                  endsWith(".amazonaws.com")
+                )
+              ),
+              replaceEnv({
+                providerConfig,
+                lives,
+                dependenciesOveride: {
+                  apiGatewayRestApis: {
+                    pathLive: "live.endpoint",
+                    type: "RestApi",
+                    group: "APIGateway",
+                  },
+                },
+              })
+            )
           )
         ),
       }),
