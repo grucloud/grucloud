@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import {
   all,
   and,
@@ -20,6 +20,7 @@ import {
   or,
   pipe,
   pluck,
+  prepend,
   size,
   switchCase,
   tap,
@@ -60,7 +61,7 @@ import {
 } from "./emulator/emulators.js";
 import { showMemory } from "./emulator/memory.js";
 import { findExamples } from "./findExamples.js";
-import { report } from "./report.js";
+import { FAILED_FILE, report } from "./report.js";
 import { createTestRunner } from "./TestRunner.js";
 
 const MINUTE = 60e3;
@@ -246,13 +247,33 @@ const stopStarted = tap.if(
     )
 );
 
+const readUtf8 = (file) => readFile(file, "utf-8");
+
+const readFailedFile = (file) =>
+  pipe(
+    file,
+    tryCatch(
+      pipe(readUtf8, JSON.parse),
+      pipe(get("message"), prepend(`cannot read ${file}: `), rejectWith)
+    ),
+    failWhen({
+      condition: isEmpty,
+      message: () => `no failed examples in ${file}`,
+    })
+  );
+
+const selectFailedExamples = pipe(
+  ({ logs }) => path.resolve(logs, FAILED_FILE),
+  readFailedFile
+);
+
 const main = pipe(
   (options) =>
     pipe(options, selectInput, (input) => ({ ...options, ...input })),
   assign({ exclude: readConfigExclude }),
   assign({
     timeout: toMilliseconds,
-    examples: selectExamples,
+    examples: switchCase(get("failed"), selectFailedExamples, selectExamples),
     cleanup: selectCleanup,
     isKept: not(get("cleanup")),
   }),
@@ -339,6 +360,10 @@ const program = {
     {
       flags: "--no-cleanup",
       description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}", and the emulators which hold them`,
+    },
+    {
+      flags: "--failed",
+      description: `only run the examples which failed in the previous run (from ${FAILED_FILE} in --logs)`,
     },
     {
       flags: "--logs <directory>",
