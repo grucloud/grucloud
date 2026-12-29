@@ -8,7 +8,6 @@
     "CodeCommit/codecommit-simple",
     "Comprehend/comprehend-simple",
     "ControlTower/control-tower-simple",
-    "DMS/dms-event-subscription",
     "DMS/dms-replication-instance",
     "DataSync/datasync-fsxopenzfs",
     "DataSync/datasync-fsxwindows",
