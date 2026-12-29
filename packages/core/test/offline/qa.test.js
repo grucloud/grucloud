@@ -223,8 +223,6 @@ describe("testEnd2End", { concurrency: true }, () => {
   );
 });
 
-const assertMatch = (pattern) => (value) => assert.match(value, pattern);
-
 const restoreEnv = (previous) =>
   pipe(
     tap(() => {
@@ -237,7 +235,7 @@ const restoreEnv = (previous) =>
   );
 
 describe("testEnd2End on emulator", () => {
-  it("writes gencode to a temp directory when AWS_ENDPOINT_URL is set", () =>
+  it("writes gencode to artifacts when AWS_ENDPOINT_URL is set", () =>
     pipe(
       () => process.env.AWS_ENDPOINT_URL,
       (previous) =>
@@ -252,7 +250,7 @@ describe("testEnd2End on emulator", () => {
             tap(
               pipe(
                 get("calls[6].params.commandOptions.outputDir"),
-                assertMatch(/grucloud-emulator\/my-example$/)
+                assertDeepEqual("artifacts")
               )
             )
           ),

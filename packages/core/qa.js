@@ -1,6 +1,5 @@
 import assert from "assert";
-import { mkdir } from "node:fs/promises";
-import os from "node:os";
+import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import {
   all,
@@ -121,7 +120,24 @@ const listAfterUpdate = ({ cli }) =>
     cli.list
   )();
 
-const generateCode = ({ cli, outputDir, commandOptions }) =>
+// Seed outputDir with the current resources.js so gencode still compares against it
+// and sets doSave=false when nothing changed (failing non-empty plans as expected).
+const prepareOutputDir = ({ outputDir, programOptions }) =>
+  pipe(
+    () => programOptions?.workingDirectory ?? process.cwd(),
+    (baseDir) => ({
+      source: path.resolve(baseDir, "resources.js"),
+      targetDir: path.resolve(baseDir, outputDir),
+    }),
+    tap(({ targetDir }) => mkdir(targetDir, { recursive: true })),
+    ({ source, targetDir }) =>
+      tryCatch(
+        () => copyFile(source, path.join(targetDir, "resources.js")),
+        () => undefined
+      )()
+  );
+
+const generateCode = ({ cli, outputDir, programOptions, commandOptions }) =>
   pipe(
     () => ({
       commandOptions: {
@@ -137,7 +153,7 @@ const generateCode = ({ cli, outputDir, commandOptions }) =>
     }),
     tap.if(
       () => outputDir,
-      () => mkdir(outputDir, { recursive: true })
+      prepareOutputDir({ outputDir, programOptions })
     ),
     cli.genCode
   )();
@@ -220,8 +236,7 @@ const logError =
 
 const defaultOutputDir = switchCase(
   () => process.env.AWS_ENDPOINT_URL,
-  ({ title = "example" }) =>
-    path.join(os.tmpdir(), "grucloud-emulator", title.replaceAll("/", "_")),
+  "artifacts",
   ""
 );
 

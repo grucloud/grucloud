@@ -1,12 +1,24 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, map, pick, pipe, tap, when } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  includes,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
 
-import { Tagger } from "./OpenSearchServerlessCommon.js";
+import { Tagger, assignTags } from "./OpenSearchServerlessCommon.js";
 
 const buildArn = () =>
   pipe(
@@ -27,7 +39,8 @@ const decorate = ({ endpoint }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
@@ -35,7 +48,9 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
   type: "Collection",
   package: "opensearchserverless",
   client: "OpenSearchServerless",
-  propertiesDefault: {},
+  propertiesDefault: {
+    standbyReplicas: "ENABLED",
+  },
   omitProperties: [
     "id",
     "arn",
@@ -45,6 +60,8 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
     "createdDate",
     "collectionEndpoint",
     "dashboardEndpoint",
+    "deletionProtection",
+    "fipsEndpoints",
   ],
   inferName: () => pipe(get("name")),
   findName: () => pipe(get("name")),
@@ -62,6 +79,29 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
       group: "KMS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) => get("kmsKeyArn"),
+    },
+    securityPolicies: {
+      type: "SecurityPolicy",
+      group: "OpenSearchServerless",
+      list: true,
+      dependencyIds:
+        ({ lives, config }) =>
+        ({ name }) =>
+          pipe(
+            lives.getByType({
+              type: "SecurityPolicy",
+              group: "OpenSearchServerless",
+              providerName: config.providerName,
+            }),
+            filter(
+              pipe(
+                get("live.policy"),
+                JSON.stringify,
+                includes(`collection/${name}`)
+              )
+            ),
+            pluck("id")
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#batchGetCollection-property

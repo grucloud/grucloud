@@ -41,7 +41,6 @@ export const assignTags = ({ findId, endpoint }) =>
   pipe(
     assign({
       Tags: pipe(
-        objOf("live"),
         findId,
         objOf("ResourceArn"),
         endpoint().listTagsForResource,

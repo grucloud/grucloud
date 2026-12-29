@@ -62,6 +62,7 @@ import {
 import { showMemory } from "./emulator/memory.js";
 import { findExamples } from "./findExamples.js";
 import { FAILED_FILE, report } from "./report.js";
+import { showGencodeDiffs } from "./gencodeDiff.js";
 import { createTestRunner } from "./TestRunner.js";
 
 const MINUTE = 60e3;
@@ -310,6 +311,7 @@ const main = pipe(
       report
     )
   ),
+  tap.if(get("emulator"), showGencodeDiffs),
   tap.if(get("memories"), pipe(get("memories"), showMemory)),
   get("outcome"),
   setExitCode

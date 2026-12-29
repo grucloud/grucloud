@@ -76,7 +76,7 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
         method: "listControlPanels",
         getParam: "ControlPanels",
         decorate: ({ lives, parent }) =>
-          pipe(assignTags({ findId, endpoint }), ({ Name, ...other }) => ({
+          pipe(assignTags({ findId: findId(), endpoint }), ({ Name, ...other }) => ({
             ControlPanelName: Name,
             ...other,
           })),

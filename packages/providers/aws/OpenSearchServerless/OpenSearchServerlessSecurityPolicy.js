@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  filter,
   filterOut,
   flatMap,
   get,
@@ -9,6 +10,7 @@ import {
   map,
   pick,
   pipe,
+  switchCase,
   tap,
   tryCatch,
 } from "riocuru";
@@ -56,7 +58,14 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
       group: "OpenSearchServerless",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("policy"), flatMap(get("SourceVPCEs.SourceVPCEs"))),
+        pipe(
+          get("policy"),
+          switchCase(
+            Array.isArray,
+            pipe(flatMap(get("SourceVPCEs", [])), filter(Boolean)),
+            []
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#getSecurityPolicy-property
