@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -35,6 +34,7 @@ import {
   values,
   when,
   applyTo,
+  join,
 } from "riocuru";
 import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
@@ -416,7 +416,7 @@ const makeResolveDependencies =
           all({
             message: pipe(
               pluck("error.message"),
-              callProp("join", "\n"),
+              join("\n"),
               tap((message) => {
                 logger.debug(
                   `resolveDependencies ${toString()}, error message: ${message}`

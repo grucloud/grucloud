@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   and,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -21,6 +20,8 @@ import {
   switchCase,
   tap,
   when,
+  match,
+  toUpperCase,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -33,7 +34,7 @@ const roleAssignmentFilterDep =
     pipe(
       () => dependency,
       get("id"),
-      callProp("match", new RegExp(`^${resource.live.properties.scope}$`, "ig"))
+      match(new RegExp(`^${resource.live.properties.scope}$`, "ig"))
     )();
 
 const roleAssignmentManagedByOther = ({ lives, config }) =>
@@ -54,12 +55,12 @@ const roleAssignmentManagedByOther = ({ lives, config }) =>
         get("id"),
         includes("resourceGroups/MC_")
       ),
-      pipe(get("properties.scope"), callProp("toUpperCase"), (scope) =>
+      pipe(get("properties.scope"), toUpperCase, (scope) =>
         pipe(
           () => lives.getByProvider(config),
           pluck("resources"),
           flatten,
-          not(some(eq(pipe(get("id"), callProp("toUpperCase")), scope)))
+          not(some(eq(pipe(get("id"), toUpperCase), scope)))
         )()
       )
     )
@@ -196,9 +197,7 @@ export const fnSpecs = ({ config }) =>
               or(
                 pipe(
                   get("id", ""),
-                  callProp(
-                    "match",
-                    new RegExp(`^${live.properties.scope}$`, "ig")
+                  match(new RegExp(`^${live.properties.scope}$`, "ig")
                   )
                 ),
                 eq(

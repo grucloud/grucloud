@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
@@ -49,7 +49,7 @@ const decorate = ({ endpoint }) =>
 
 const isDefaultParameterGroup = pipe(
   get("DBClusterParameterGroupName"),
-  callProp("startsWith", "default.")
+  startsWith("default.")
 );
 
 const managedByOther = () => pipe(isDefaultParameterGroup);

@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -32,6 +31,7 @@ import {
   tap,
   unless,
   when,
+  split,
 } from "riocuru";
 import {
   getByNameCore,
@@ -501,7 +501,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
           filterOut(isEmpty),
           map(
             pipe(
-              callProp("split", "/"),
+              split("/"),
               last,
               lives.getById({
                 type: "OriginAccessIdentity",

@@ -5,7 +5,6 @@ import path from "path";
 import {
   all,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -24,6 +23,8 @@ import {
   unless,
   when,
   reject,
+  join,
+  split,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { tos } from "../tos.js";
@@ -271,7 +272,7 @@ const displayProviderList = pipe(
   tap((list) => {
     assert(list[0]);
   }),
-  callProp("join", ", ")
+  join(", ")
 );
 
 const filterProvider =
@@ -364,7 +365,7 @@ export const defaultTitle = pipe(
     assert(programOptions);
   }),
   get("workingDirectory", process.cwd()),
-  callProp("split", path.sep),
+  split(path.sep),
   last
 );
 

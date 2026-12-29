@@ -14,6 +14,9 @@ import {
   pipe,
   tap,
   tryCatch,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import {
   BlobServiceClient,
@@ -22,16 +25,16 @@ import {
 } from "@azure/storage-blob";
 
 const getStorageAccountName = pipe(
-  callProp("split", "::"),
-  callProp("slice", 0, 2),
-  callProp("join", "::")
+  split("::"),
+  slice(0, 2),
+  join("::")
 );
 export { getStorageAccountName };
 
 const getContainerName = (fullName) =>
   pipe(
     () => fullName,
-    callProp("split", "::"),
+    split("::"),
     (arr) => arr[2],
     tap((containerName) => {
       assert(containerName);
@@ -40,12 +43,12 @@ const getContainerName = (fullName) =>
 
 export { getContainerName };
 
-const getBlobName = pipe(callProp("split", "::"), last);
+const getBlobName = pipe(split("::"), last);
 export { getBlobName };
 
 const storageAccountNameFromId = pipe(
   get("id"),
-  callProp("split", "/"),
+  split("/"),
   (ids) => `${ids[4]}::${ids[8]}`
 );
 

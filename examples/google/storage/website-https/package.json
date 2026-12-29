@@ -25,6 +25,6 @@
     "@grucloud/core": "^14.1.0",
     "@grucloud/mime-types": "^14.1.0",
     "@grucloud/provider-google": "^14.1.0",
-    "riocuru": "0.20.0"
+    "riocuru": "0.21.0"
   }
 }

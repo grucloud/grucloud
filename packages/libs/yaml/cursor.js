@@ -8,6 +8,7 @@ import {
   size,
   tap,
   unless,
+  split,
 } from "riocuru";
 
 // The place in the text: { text, schema, position, anchors }
@@ -22,7 +23,7 @@ export const createCursor = ({ text, schema }) => ({
 
 const lineNumber = pipe(
   ({ text, position }) => text.slice(0, position),
-  callProp("split", "\n"),
+  split("\n"),
   size
 );
 

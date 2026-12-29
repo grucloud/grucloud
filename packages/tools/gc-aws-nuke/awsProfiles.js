@@ -1,7 +1,6 @@
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -16,6 +15,7 @@ import {
   size,
   switchCase,
   tap,
+  join,
 } from "riocuru";
 import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 import {
@@ -44,7 +44,7 @@ const toChoice = ({ profile, account, user, name }) => ({
   description: pipe(
     [account, name, user],
     filterOut(isEmpty),
-    callProp("join", " ")
+    join(" ")
   ),
   value: profile,
 });

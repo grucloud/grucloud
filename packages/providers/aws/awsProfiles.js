@@ -3,7 +3,6 @@ import {
   all,
   applyTo,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -25,6 +24,9 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
+  split,
+  trim,
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
@@ -64,8 +66,8 @@ const ERRORS = [
 ];
 
 const toLines = pipe(
-  callProp("split", /\r?\n/),
-  map(callProp("trim")),
+  split(/\r?\n/),
+  map(trim),
   filterOut(isEmpty)
 );
 
@@ -123,8 +125,8 @@ const getContactName = (send) =>
 // arn:aws:iam::123456789012:user/admin => user/admin
 // arn:aws:sts::123456789012:assumed-role/admin/my-session => role/admin
 const arnToUser = pipe(
-  callProp("replace", /^([^:]*:){5}/, ""),
-  callProp("replace", /^assumed-role\/([^/]+).*/, "role/$1")
+  replace(/^([^:]*:){5}/, ""),
+  replace(/^assumed-role\/([^/]+).*/, "role/$1")
 );
 
 const checkProfile = (send) => (profile) =>

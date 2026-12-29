@@ -1,6 +1,5 @@
 import {
   all,
-  callProp,
   filter,
   forEach,
   get,
@@ -17,6 +16,8 @@ import {
   tryCatch,
   unless,
   reject,
+  join,
+  split,
 } from "riocuru";
 import * as emulatorEnv from "./emulatorEnv.js";
 import { startEmulators, stopEmulators } from "./emulators.js";
@@ -27,7 +28,7 @@ import { startEmulators, stopEmulators } from "./emulators.js";
 const PREFIX = "emulator:";
 
 // "emulator:9297" => "9297"
-const toPort = pipe(callProp("split", ":"), last);
+const toPort = pipe(split(":"), last);
 
 // The variables which would select an account of AWS are emptied, they may come from the shell
 // or from the env files of the example.
@@ -85,7 +86,7 @@ const checkEmulators = pipe(
     isEmpty,
     pipe(
       map(({ name, reason }) => `${name} does not answer: ${reason}`),
-      callProp("join", "\n"),
+      join("\n"),
       rejectWith
     )
   )

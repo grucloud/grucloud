@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import {
-  callProp,
   filter,
   forEach,
   get,
@@ -11,6 +10,9 @@ import {
   pluck,
   prepend,
   tap,
+  replaceAll,
+  slice,
+  split,
 } from "riocuru";
 import { parse, run } from "../commander.js";
 
@@ -58,7 +60,7 @@ const program = {
 };
 
 const toArgv = pipe(
-  callProp("split", " "),
+  split(" "),
   filter(Boolean),
   prepend(["node", "gc.js"])
 );
@@ -198,7 +200,7 @@ Options:
   -j, --json <file>     inventory file
   -h, --help            display help for command`;
 
-const trimLines = callProp("replaceAll", / +$/gm, "");
+const trimLines = replaceAll(/ +$/gm, "");
 
 const testOutput = ([line, output]) =>
   it(`gc ${line}`, () => {
@@ -220,8 +222,8 @@ const optionHelp = pipe(
   parse,
   (parseArgv) => parseArgv(["", "", "--help"]),
   get("output"),
-  callProp("split", "\n"),
-  callProp("slice", 4, -1)
+  split("\n"),
+  slice(4, -1)
 );
 
 const testWidth = ({ name, columns, description, lines }) =>

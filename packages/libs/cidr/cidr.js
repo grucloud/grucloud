@@ -14,13 +14,18 @@ import {
   pipe,
   reduce,
   tap,
+  join,
+  match,
+  replace,
+  slice,
+  split,
 } from "riocuru";
 
 // The sizes go up to 2 ** 32: they are computed with * and /, because << and >> are limited to 32 bits.
 
 // "10.0.0.1" => 167772161
 export const ipToInt32 = pipe(
-  callProp("split", "."),
+  split("."),
   reduce((acc, value) => acc * 256 + Number(value), 0)
 );
 
@@ -31,7 +36,7 @@ export const ipDotFromInt32 = (ip) =>
   pipe(
     OCTET_SIZES,
     map((octetSize) => Math.floor(ip / octetSize) % 256),
-    callProp("join", ".")
+    join(".")
   );
 
 const OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
@@ -40,7 +45,7 @@ const CIDR_V4 = new RegExp(`^(${OCTET}(?:\\.${OCTET}){3})/(3[0-2]|[12]?\\d)$`);
 const matchCidr = (regex) => (cidr) =>
   pipe(
     cidr,
-    callProp("match", regex),
+    match(regex),
     tap((found) => assert(found, `${cidr} is not a valid CIDR`))
   );
 
@@ -127,7 +132,7 @@ const parseV6 = pipe(
   matchCidr(CIDR_V6),
   all({
     groups: pipe(
-      callProp("slice", 1, 5),
+      slice(1, 5),
       map((group) => fromHex(group))
     ),
     prefixLength: get(5),
@@ -150,9 +155,9 @@ const checkVpcV6 = ({ prefixLength }) =>
 
 const toCidrV6 = pipe(
   map(callProp("toString", 16)),
-  callProp("join", ":"),
+  join(":"),
   // 2600:1f18:0:0:: is written 2600:1f18::
-  callProp("replace", /(?::0)+$/, ""),
+  replace(/(?::0)+$/, ""),
   append("::/64")
 );
 

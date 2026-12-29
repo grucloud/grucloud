@@ -1,6 +1,5 @@
 import {
   all,
-  callProp,
   eq,
   first,
   flatMap,
@@ -13,6 +12,8 @@ import {
   pipe,
   some,
   switchCase,
+  join,
+  slice,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 
@@ -106,7 +107,7 @@ export const fill = (words) => ({ type: "fill", words });
 
 export const joinLines = pipe(
   flatMap((text) => [literalLine, text]),
-  callProp("slice", 1)
+  slice(1)
 );
 
 export const hasLine = switchCase(
@@ -124,7 +125,7 @@ export const toFlatText = switchCase(
   isString,
   identity,
   Array.isArray,
-  pipe(map(lazy(() => toFlatText)), callProp("join", "")),
+  pipe(map(lazy(() => toFlatText)), join("")),
   eq(get("type"), "line"),
   get("flat"),
   eq(get("type"), "either"),

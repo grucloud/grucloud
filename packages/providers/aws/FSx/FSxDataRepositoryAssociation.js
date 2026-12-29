@@ -9,6 +9,7 @@ import {
   pipe,
   tap,
   when,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -85,7 +86,7 @@ export const FSxDataRepositoryAssociation = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("DataRepositoryPath"),
-          callProp("replace", "s3://"),
+          replace("s3://"),
           callProp("spit", "/"),
           first
         ),

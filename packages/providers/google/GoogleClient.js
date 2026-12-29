@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -25,6 +24,8 @@ import {
   unless,
   values,
   when,
+  replace,
+  startsWith,
 } from "riocuru";
 import util from "node:util";
 
@@ -54,14 +55,14 @@ const substituteProjectRegionZone = ({ config }) =>
       assert(config.region);
       assert(config.zone);
     }),
-    callProp("replace", "{project}", config.projectId),
-    callProp("replace", "{projectId}", config.projectId),
-    callProp("replace", "{projectsId}", config.projectId),
-    callProp("replace", "{region}", config.region),
-    callProp("replace", "{zone}", config.zone),
+    replace("{project}", config.projectId),
+    replace("{projectId}", config.projectId),
+    replace("{projectsId}", config.projectId),
+    replace("{region}", config.region),
+    replace("{zone}", config.zone),
     // Google Cloud Run
-    callProp("replace", "{namespacesId}", config.projectId),
-    callProp("replace", "{locationsId}", config.region)
+    replace("{namespacesId}", config.projectId),
+    replace("{locationsId}", config.region)
   );
 
 const substitutePathId = ({ id }) =>
@@ -70,7 +71,7 @@ const substitutePathId = ({ id }) =>
       assert(id);
       assert(path);
     }),
-    callProp("replace", /({.*})/, id)
+    replace(/({.*})/, id)
   );
 
 const getMethodPath = pipe(
@@ -256,7 +257,7 @@ const isDefaultDefault = () =>
       assert(live);
     }),
     get("name", ""),
-    callProp("startsWith", "default")
+    startsWith("default")
   );
 
 const cannotBeDeletedDefault =

@@ -18,6 +18,8 @@ import {
   tap,
   unless,
   when,
+  join,
+  split,
 } from "riocuru";
 import { toAction } from "./keys.js";
 import { textWidth, truncate } from "./width.js";
@@ -42,7 +44,7 @@ const SYMBOLS = {
 // 0 and undefined are not a size.
 const sizeOf = (field) => pipe(get(field), unless(lt(0), Infinity));
 
-const splitLines = callProp("split", "\n");
+const splitLines = split("\n");
 
 const lineCount = ({ columns }) =>
   pipe(
@@ -69,7 +71,7 @@ const headerOf = ({ message, status }) =>
       ({ delimiter }) => styleText("gray", delimiter),
       "",
     ]),
-    callProp("join", " ")
+    join(" ")
   );
 
 // Writes the question and the lines below, then goes back to the place of the cursor in the question.
@@ -86,7 +88,7 @@ const askingFrame = ({ prompt, state, message, columns }) =>
     assign({
       text: pipe(
         ({ start, after, below }) => [`${start}${after}`, ...below],
-        callProp("join", "\n")
+        join("\n")
       ),
       row: pipe(get("start"), lineCount({ columns })),
       column: pipe(get("start"), lastColumn({ columns })),

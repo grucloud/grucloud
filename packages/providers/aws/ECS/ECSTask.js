@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, tap, startsWith } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
@@ -16,7 +16,7 @@ const buildArn = () =>
   );
 
 const managedByOther = () =>
-  pipe(get("group"), callProp("startsWith", "service:"));
+  pipe(get("group"), startsWith("service:"));
 
 const pickId = pipe(
   tap(({ taskArn, clusterArn }) => {

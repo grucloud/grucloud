@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -18,6 +17,8 @@ import {
   tap,
   uniq,
   when,
+  endsWith,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -237,9 +238,9 @@ export const StepFunctionsStateMachine = () => ({
                 and(
                   isString,
                   or(
-                    callProp("startsWith", "https://"),
-                    callProp("startsWith", "arn:"),
-                    callProp("endsWith", ".amazonaws.com")
+                    startsWith("https://"),
+                    startsWith("arn:"),
+                    endsWith(".amazonaws.com")
                   )
                 ),
                 pipe(

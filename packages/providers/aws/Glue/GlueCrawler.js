@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -9,6 +8,7 @@ import {
   pick,
   pipe,
   tap,
+  replace,
 } from "riocuru";
 
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -138,7 +138,7 @@ export const GlueCrawler = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("Role"),
-          callProp("replace", "service-role/", ""),
+          replace("service-role/", ""),
           lives.getByName({
             type: "Role",
             group: "IAM",
@@ -157,7 +157,7 @@ export const GlueCrawler = () => ({
           map(
             pipe(
               get("Path"),
-              callProp("replace", "s3://", ""),
+              replace("s3://", ""),
               lives.getById({
                 type: "Bucket",
                 group: "S3",

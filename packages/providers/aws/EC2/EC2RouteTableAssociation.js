@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -15,6 +14,7 @@ import {
   some,
   switchCase,
   tap,
+  split,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -31,7 +31,7 @@ import {
   destroyAfterNetworkUsers,
 } from "./EC2Common.js";
 
-const extractRouteTableName = pipe(callProp("split", "::"), last);
+const extractRouteTableName = pipe(split("::"), last);
 
 const findId = () =>
   pipe(

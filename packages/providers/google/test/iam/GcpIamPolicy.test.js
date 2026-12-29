@@ -9,6 +9,7 @@ import {
   pipe,
   prepend,
   tap,
+  slice,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 import { before, describe, it } from "node:test";
@@ -26,7 +27,7 @@ describe.skip("GcpIamPolicy", function () {
     members: ["serviceAccount:grucloud@grucloud-test.iam.gserviceaccount.com"],
   };
   before(function () {
-    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
+    const saName = pipe(randomUUID, slice(0, 15), prepend("sa-"))();
     state.provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",

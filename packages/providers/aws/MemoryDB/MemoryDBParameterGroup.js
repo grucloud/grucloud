@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   differenceWith,
   eq,
@@ -19,6 +18,8 @@ import {
   tap,
   tryCatch,
   unless,
+  replaceAll,
+  startsWith,
 } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
@@ -357,7 +358,7 @@ const managedByOther = () =>
     tap((ParameterGroupName) => {
       assert(ParameterGroupName);
     }),
-    callProp("startsWith", "default")
+    startsWith("default")
   );
 
 const buildArn = () =>
@@ -379,7 +380,7 @@ const readParameters = ({ endpoint }) =>
 
 // "memorydb_redis7" => "default.memorydb-redis7"
 const toDefaultGroupName = pipe(
-  callProp("replaceAll", "_", "-"),
+  replaceAll("_", "-"),
   prepend("default.")
 );
 
@@ -465,7 +466,7 @@ export const MemoryDBParameterGroup = ({}) => ({
             tap((Name) => {
               assert(Name);
             }),
-            callProp("startsWith", "default")
+            startsWith("default")
           )
         )
       ),

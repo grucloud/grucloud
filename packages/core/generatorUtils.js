@@ -51,6 +51,12 @@ import {
   when,
   applyTo,
   reject,
+  join,
+  replace,
+  replaceAll,
+  startsWith,
+  toUpperCase,
+  trim,
 } from "riocuru";
 import { addTaggedProject, omitOtherProjects } from "./otherProjects.js";
 import { diffHunks } from "@grucloud/diff";
@@ -183,8 +189,8 @@ const envVarName = ({ name, suffix }) =>
       assert(name);
     }),
     () => [name, suffix],
-    map(pipe(snakeCase, callProp("toUpperCase"))),
-    callProp("join", "_")
+    map(pipe(snakeCase, toUpperCase)),
+    join("_")
   )();
 
 const isNotOurTagKey = not(
@@ -360,15 +366,15 @@ const buildProperties = ({
   )();
 
 const isNumeric = and(
-  or(Number.isFinite, and(isString, pipe(callProp("trim"), not(isEmpty)))),
+  or(Number.isFinite, and(isString, pipe(trim, not(isEmpty)))),
   not(pipe(Number, Number.isNaN))
 );
 
 // "name-123456789012" => `name-${config.accountId()}`
 const printWithAccountId = (accountId) =>
   pipe(
-    callProp("replace", /[\\`]|\$\{/g, "\\$&"),
-    callProp("replaceAll", accountId, "${config.accountId()}"),
+    replace(/[\\`]|\$\{/g, "\\$&"),
+    replaceAll(accountId, "${config.accountId()}"),
     (text) => `\`${text}\``
   );
 
@@ -382,7 +388,7 @@ const printProperties = ({ accountId }) =>
       and(includes("\n"), includes("${"), not(includes("/**"))),
       (value) => `multiline(()=>{/*\n${value}\n*/})`,
       includes("\n"),
-      pipe(callProp("replaceAll", "`", "\\`"), (value) => `\`${value}\``),
+      pipe(replaceAll("`", "\\`"), (value) => `\`${value}\``),
       and(() => accountId, includes(accountId)),
       printWithAccountId(accountId),
       // One value only: switchCase gets the value alone, so no replacer or space reaches JSON.stringify.
@@ -393,7 +399,7 @@ const printProperties = ({ accountId }) =>
     Array.isArray,
     pipe(
       map((value) => printProperties({ accountId })(value)),
-      callProp("join", ","),
+      join(","),
       (result) => `[${result}]`
     ),
     isObject,
@@ -402,13 +408,13 @@ const printProperties = ({ accountId }) =>
       map(([key, value]) =>
         pipe(
           () => key,
-          switchCase(callProp("startsWith", "`"), () => `[${key}]`, `"${key}"`),
+          switchCase(startsWith("`"), () => `[${key}]`, `"${key}"`),
           append(": "),
           append(`${printProperties({ accountId })(value)}`),
           append(",")
         )()
       ),
-      callProp("join", "\n"),
+      join("\n"),
       (result) => `{\n${result}}`
     ),
     identity
@@ -468,7 +474,7 @@ const envTpl = ({ resource, environmentVariables = [], lives }) =>
       )
     ),
     map(({ suffix }) => `${envVarName({ name: resource.name, suffix })}=\n`),
-    callProp("join", "")
+    join("")
   )();
 
 const replaceRegion = ({ providerConfig, asFunction = true }) =>
@@ -487,8 +493,8 @@ const replaceRegionWith = ({ providerConfig, asFunction, accountId }) =>
       or(includes(providerConfig.region), includes(accountId))
     ),
     pipe(
-      callProp("replaceAll", providerConfig.region, "${config.region}"),
-      callProp("replaceAll", accountId, "${config.accountId()}"),
+      replaceAll(providerConfig.region, "${config.region}"),
+      replaceAll(accountId, "${config.accountId()}"),
       switchCase(
         () => asFunction,
         (resource) => () => "`" + resource + "`",
@@ -757,9 +763,7 @@ const promptSave =
     )();
 
 // Without any helper, the parameter of createResources is not needed.
-const removeEmptyParameter = callProp(
-  "replace",
-  /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
+const removeEmptyParameter = replace(/^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
   "$1()"
 );
 
@@ -1190,7 +1194,7 @@ const writeResourcesToFile =
       filter(eq(get("providerName"), providerName)),
       all({
         resourcesVarNames: pluck("resourceVarName"),
-        resourcesCode: pipe(pluck("code"), callProp("join", "\n")),
+        resourcesCode: pipe(pluck("code"), join("\n")),
       }),
       pick(["resourcesCode"]),
       resourcesTpl,
@@ -1223,7 +1227,7 @@ const writeEnv =
               () => resources,
               pluck("env"),
               filterOut(isEmpty),
-              unless(isEmpty, pipe(callProp("join", "\n")))
+              unless(isEmpty, pipe(join("\n")))
             )()
           ),
           filterOut(isEmpty)
@@ -1231,7 +1235,7 @@ const writeEnv =
       ),
       filterOut(isEmpty),
       flatten,
-      callProp("join", "\n"),
+      join("\n"),
       unless(isEmpty, (formatted) =>
         pipe(
           tap(() => {
@@ -1253,7 +1257,7 @@ const matchId = (idToMatch) =>
     () => isString(idToMatch),
     pipe(
       all({
-        id: pipe(get("id"), callProp("toUpperCase")),
+        id: pipe(get("id"), toUpperCase),
         idToMatchUC: pipe(() => idToMatch.toUpperCase()),
       }),
       ({ id, idToMatchUC }) => eq(id, idToMatchUC)()
@@ -1304,7 +1308,7 @@ const ignoreDefault =
           or(get("managedByOther") /*, get("cannotBeDeleted")*/),
           pipe(get("usedBy", []), not(find(eq(get("managedByOther"), false))))
         ),
-        pipe(get("name"), callProp("startsWith", "mc_"))
+        pipe(get("name"), startsWith("mc_"))
       )
       // tap.if(identity, (xxx) => {
       //   console.log(

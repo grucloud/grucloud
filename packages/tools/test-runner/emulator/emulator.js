@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import {
   and,
-  callProp,
   every,
   forEach,
   get,
@@ -14,6 +13,9 @@ import {
   unless,
   when,
   reject,
+  join,
+  match,
+  slice,
 } from "riocuru";
 import { toEmulatorEnv, toUrl } from "./emulatorEnv.js";
 import { startEmulators, stopEmulators, updateEmulator } from "./emulators.js";
@@ -60,13 +62,13 @@ const env = ({ ports: [port] }) =>
     prepend([
       "unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE",
     ]),
-    callProp("join", "\n"),
+    join("\n"),
     print
   );
 
 const COMMANDS = { start, stop, env, update: updateEmulator };
 
-const isPort = callProp("match", /^[1-9]\d*$/);
+const isPort = match(/^[1-9]\d*$/);
 
 const fail = pipe(Error, reject);
 
@@ -78,7 +80,7 @@ const parse = ([command, ...ports]) => ({
 });
 
 const main = pipe(
-  callProp("slice", 2),
+  slice(2),
   parse,
   unless(
     and(get("run"), pipe(get("ports"), every(isPort))),

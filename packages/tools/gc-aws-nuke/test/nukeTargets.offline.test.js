@@ -28,6 +28,7 @@ import {
   pluck,
   switchCase,
   tap,
+  split,
 } from "riocuru";
 import { injectAnswers } from "@grucloud/prompts";
 import { nukeTargets, toTargets } from "../nukeTargets.js";
@@ -65,7 +66,7 @@ const toKey = pipe(
 // "Logs_20140328.DeleteLogGroup" => "DeleteLogGroup"
 const toAction = pipe(
   get("headers.x-amz-target", ""),
-  callProp("split", "."),
+  split("."),
   last
 );
 

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   filterOut,
   get,
@@ -16,6 +15,8 @@ import {
   pluck,
   tap,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
@@ -54,11 +55,11 @@ const objectFileNameFromLive = ({
 
 //TODO
 const ignoreBuckets = or(
-  callProp("startsWith", "cdk-"),
-  callProp("startsWith", "aws-sam-cli")
+  startsWith("cdk-"),
+  startsWith("aws-sam-cli")
 );
 
-const ignoreObjects = or(callProp("startsWith", "AWSLogs"));
+const ignoreObjects = or(startsWith("AWSLogs"));
 
 export default pipe(
   () => [
@@ -79,7 +80,7 @@ export default pipe(
               filterOut(isEmpty),
               map(
                 pipe(
-                  callProp("split", " "),
+                  split(" "),
                   last,
                   lives.getById({
                     type: "OriginAccessIdentity",

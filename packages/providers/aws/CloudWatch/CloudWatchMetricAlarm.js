@@ -18,6 +18,8 @@ import {
   unless,
   values,
   when,
+  endsWith,
+  startsWith,
 } from "riocuru";
 
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
@@ -69,7 +71,7 @@ const findDependencyDimension =
             group,
             providerName: config.providerName,
           }),
-          find(pipe(get("id"), callProp("endsWith", id))),
+          find(pipe(get("id"), endsWith(id))),
           get("id")
         )()
       )
@@ -113,9 +115,9 @@ const managedByOther = () =>
     or(
       pipe(
         get("AlarmDescription", ""),
-        callProp("startsWith", "DO NOT EDIT OR DELETE")
+        startsWith("DO NOT EDIT OR DELETE")
       ),
-      pipe(get("AlarmName", ""), callProp("startsWith", "awseb-"))
+      pipe(get("AlarmName", ""), startsWith("awseb-"))
     )
   );
 

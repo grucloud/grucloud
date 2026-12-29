@@ -20,6 +20,7 @@ import {
   tap,
   unless,
   when,
+  startsWith,
 } from "riocuru";
 import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
@@ -30,7 +31,7 @@ import { Tagger, assignTags } from "./RDSCommon.js";
 
 const isDefaultParameterGroup = pipe(
   get("OptionGroupName"),
-  callProp("startsWith", "default:")
+  startsWith("default:")
 );
 
 const managedByOther = () => pipe(isDefaultParameterGroup);

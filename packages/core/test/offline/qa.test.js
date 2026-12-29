@@ -2,7 +2,6 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
   assign,
-  callProp,
   get,
   identity,
   map,
@@ -11,6 +10,7 @@ import {
   tap,
   tryCatch,
   reject,
+  slice,
 } from "riocuru";
 import { testEnd2End } from "../../qa.js";
 
@@ -100,7 +100,7 @@ const assertFails = (pattern) =>
 const assertDestroyedThenGenerated = tap(
   pipe(
     get("names"),
-    callProp("slice", -2),
+    slice(-2),
     assertDeepEqual(["planDestroy", "genCode"])
   )
 );

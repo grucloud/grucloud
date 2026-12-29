@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -9,6 +8,7 @@ import {
   pipe,
   tap,
   when,
+  split,
 } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
@@ -130,7 +130,7 @@ export const RDSDBProxyTargetGroup = () => ({
   getByName: ({ getById }) =>
     pipe(
       get("name"),
-      callProp("split", "::"),
+      split("::"),
       ([DBProxyName, TargetGroupName]) => ({ DBProxyName, TargetGroupName }),
       getById({})
     ),

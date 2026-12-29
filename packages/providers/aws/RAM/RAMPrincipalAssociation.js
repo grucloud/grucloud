@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -18,6 +17,7 @@ import {
   tap,
   values,
   when,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -156,7 +156,7 @@ export const RAMPrincipalAssociation = ({}) => ({
       switchCase(
         pipe(
           get("associatedEntity"),
-          callProp("startsWith", "arn:aws:organizations")
+          startsWith("arn:aws:organizations")
         ),
         omit(["associatedEntity"]),
         assignValueFromConfig({ providerConfig, key: "associatedEntity" })

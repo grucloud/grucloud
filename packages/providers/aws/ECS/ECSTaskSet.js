@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -16,6 +15,7 @@ import {
   pluck,
   tap,
   when,
+  split,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -42,7 +42,7 @@ const buildArn = () =>
 const renameKeys = pipe(
   assign({
     // The ARN is service/<service>, or service/<cluster>/<service>
-    service: pipe(get("serviceArn"), callProp("split", "/"), last),
+    service: pipe(get("serviceArn"), split("/"), last),
   }),
   ({ clusterArn, taskDefinitionArn, id, ...other }) => ({
     taskSet: id,

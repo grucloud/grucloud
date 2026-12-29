@@ -3,6 +3,7 @@ import {
   append,
   assign,
   callProp,
+  match as matchRe,
   eq,
   get,
   gt,
@@ -18,6 +19,11 @@ import {
   tap,
   unless,
   when,
+  replace,
+  replaceAll,
+  slice,
+  split,
+  startsWith,
 } from "riocuru";
 import { expect, fail, isAt, match, take } from "./cursor.js";
 
@@ -25,12 +31,12 @@ import { expect, fail, isAt, match, take } from "./cursor.js";
 
 // One new line is a space. With empty lines, only these are kept.
 const toBreaks = pipe(
-  callProp("replace", /[^\n]/g, ""),
-  callProp("slice", 1),
+  replace(/[^\n]/g, ""),
+  slice(1),
   when(isEmpty, " ")
 );
 
-const foldLines = callProp("replace", /(?<![ \t])[ \t]*\n[ \t\n]*/g, toBreaks);
+const foldLines = replace(/(?<![ \t])[ \t]*\n[ \t\n]*/g, toBreaks);
 
 // A word stops before ": " and " #".
 const WORD = String.raw`(?:[^ \t\n:#]|:(?=[^ \t\n])|(?<=[^ \t\n])#)+`;
@@ -39,7 +45,7 @@ const START = String.raw`(?=[^ \t\n?:,\-[\]{}#&*!|>'"%@${"`"}]|[-?:][^ \t\n])`;
 const DOCUMENT_MARKER = String.raw`(?:---|\.\.\.)[ \t\n]`;
 
 const hasMarker = pipe(
-  callProp("match", new RegExp(`\\n${DOCUMENT_MARKER}`)),
+  matchRe(new RegExp(`\\n${DOCUMENT_MARKER}`)),
   Boolean
 );
 
@@ -75,7 +81,7 @@ export const isKey = isAt(
   )
 );
 
-const removeColon = callProp("replace", /(?<![ \t])[ \t]*:$/, "");
+const removeColon = replace(/(?<![ \t])[ \t]*:$/, "");
 
 export const readPlainKey = pipe(
   expect({ regex: new RegExp(PLAIN_KEY, "y"), message: "a missing key" }),
@@ -102,7 +108,7 @@ const readBetween =
     pipe(
       cursor,
       expect({ regex, message }),
-      callProp("slice", 1, -1),
+      slice(1, -1),
       tap.if(hasMarker, () => fail("a document marker in quotes")(cursor))
     );
 
@@ -111,7 +117,7 @@ const toQuoted = (text) => ({ text, isPlain: false });
 export const readSingleQuoted = pipe(
   readBetween({ regex: /'[^']*(?:''[^']*)*'/y, message: "a missing '" }),
   foldLines,
-  callProp("replaceAll", "''", "'"),
+  replaceAll("''", "'"),
   toQuoted
 );
 
@@ -156,14 +162,14 @@ const replaceEscape =
         () => readEscape(escape),
         eq("\\"),
         () => pipe(cursor, fail("unknown escape")),
-        callProp("startsWith", "\\"),
+        startsWith("\\"),
         "",
         toBreaks
       )
     );
 
 const readEscapes = pipe(replaceEscape, (replacer) =>
-  callProp("replace", ESCAPES_AND_BREAKS, replacer)
+  replace(ESCAPES_AND_BREAKS, replacer)
 );
 
 export const readDoubleQuoted = (cursor) =>
@@ -198,7 +204,7 @@ const detectWidth = ({ cursor, indent }) =>
     ([, blanks, { length }, next]) => ({
       next,
       width: length,
-      blankWidth: Math.max(...pipe(blanks, callProp("split", "\n"), map(size))),
+      blankWidth: Math.max(...pipe(blanks, split("\n"), map(size))),
     }),
     switchCase(
       or(lte(get("width"), indent), eq(get("next"), "")),
@@ -212,7 +218,7 @@ const detectWidth = ({ cursor, indent }) =>
 const toWidth = ({ cursor, indent, header }) =>
   pipe(
     header,
-    callProp("match", /^.[-+]?([1-9])/),
+    matchRe(/^.[-+]?([1-9])/),
     switchCase(
       Boolean,
       ([, digit]) => indent + Number(digit),
@@ -221,16 +227,14 @@ const toWidth = ({ cursor, indent, header }) =>
   );
 
 const removeIndent = (width) =>
-  callProp("replace", new RegExp(`^ {0,${width}}`, "gm"), "");
+  replace(new RegExp(`^ {0,${width}}`, "gm"), "");
 
 // The lines that start with a space are not folded.
-const foldBlock = callProp(
-  "replace",
-  /(?<=(?:^|\n)[^ \t\n][^\n]*)\n(\n*)(?=[^ \t\n])/g,
+const foldBlock = replace(/(?<=(?:^|\n)[^ \t\n][^\n]*)\n(\n*)(?=[^ \t\n])/g,
   (...[, breaks]) => pipe(breaks, when(isEmpty, " "))
 );
 
-const removeLastBreaks = callProp("replace", /(?<!\n)\n+$/, "");
+const removeLastBreaks = replace(/(?<!\n)\n+$/, "");
 
 // "-" removes the last new lines, "+" keeps them, and otherwise there is one.
 const chomp = ({ header }) =>

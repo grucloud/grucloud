@@ -1,6 +1,5 @@
 import {
   all,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -16,6 +15,7 @@ import {
   tap,
   uniq,
   when,
+  startsWith,
 } from "riocuru";
 import HttpClient from "@grucloud/core/HttpClient.js";
 
@@ -87,7 +87,7 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
         members: pipe(
           get("members"),
           filter((member) => member != memberToRemove),
-          filterOut(callProp("startsWith", "deleted:"))
+          filterOut(startsWith("deleted:"))
         ),
       })
     ),

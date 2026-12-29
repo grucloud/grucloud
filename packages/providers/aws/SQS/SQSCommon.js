@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   filter,
   get,
@@ -10,6 +9,9 @@ import {
   set,
   tap,
   tryCatch,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import { throwIfNotAwsError } from "../AwsCommon.js";
 
@@ -19,9 +21,9 @@ import { createTagger } from "../AwsTagger.js";
 // the AWS Emulator.
 // "https://sqs.us-east-1.amazonaws.com/123456789012/my-queue" => "123456789012/my-queue"
 export const toQueuePath = pipe(
-  callProp("split", "/"),
-  callProp("slice", -2),
-  callProp("join", "/")
+  split("/"),
+  slice(-2),
+  join("/")
 );
 
 export const Tagger = createTagger({

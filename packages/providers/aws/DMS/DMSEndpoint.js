@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -12,6 +11,7 @@ import {
   switchCase,
   tap,
   when,
+  toLowerCase,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -42,7 +42,7 @@ const decorate = ({ endpoint, config }) =>
     }),
     omit(["ExtraConnectionAttributes"]),
     assign({
-      EndpointType: pipe(get("EndpointType"), callProp("toLowerCase")),
+      EndpointType: pipe(get("EndpointType"), toLowerCase),
     }),
     listTagsForResource({ endpoint, buildArn: buildArn() })
   );

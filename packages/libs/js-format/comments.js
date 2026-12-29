@@ -26,6 +26,8 @@ import {
   tap,
   unless,
   when,
+  match,
+  slice,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 
@@ -85,24 +87,24 @@ const findEnclosing = (comment) => (node) =>
     switchCase(Boolean, findEnclosing(comment), () => node)
   );
 
-const isBlank = callProp("match", /^(?:[^\S\n]|\()*$/);
+const isBlank = match(/^(?:[^\S\n]|\()*$/);
 
 const isOnSameLine = ({ text, comment, following }) =>
   pipe(
     text,
-    callProp("slice", comment.end, following.start),
+    slice(comment.end, following.start),
     not(includes("\n"))
   );
 
 // The comment between the two nodes is after a comma, or there is none.
 const isNextToFollowing = ({ text, comment, following }) =>
-  pipe(text, callProp("slice", comment.end, following.start), isBlank);
+  pipe(text, slice(comment.end, following.start), isBlank);
 
 // f(/* a */), (/* a */) => b and class A { /* a */ }
 const isBefore = (regex) =>
   pipe(
     ({ text, comment }) => text.slice(comment.end),
-    callProp("match", regex)
+    match(regex)
   );
 
 const isInEmptyBrackets = or(
@@ -182,7 +184,7 @@ const attachOne = (root) => (text) => (comment) =>
         not(isAfterKey),
         pipe(
           get("preceding.end"),
-          (from) => pipe(text, callProp("slice", from, comment.start)),
+          (from) => pipe(text, slice(from, comment.start)),
           not(includes("\n"))
         ),
         or(

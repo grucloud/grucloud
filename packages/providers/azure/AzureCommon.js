@@ -24,6 +24,12 @@ import {
   unless,
   values,
   when,
+  join,
+  replace,
+  slice,
+  split,
+  startsWith,
+  toUpperCase,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildGetId } from "@grucloud/core/Common.js";
@@ -52,19 +58,19 @@ export const createHttpClientAzure = ({ baseURL, bearerToken }) =>
   )();
 
 export const shortName = pipe(
-  callProp("split", "::"),
+  split("::"),
   last
   //TODO
   //callProp("toLowerCase"),
 );
 
-export const isSubstituable = callProp("startsWith", "{");
+export const isSubstituable = startsWith("{");
 
 export const replaceSubscription = ({ providerConfig }) =>
   pipe(
-    callProp("split", "/"),
+    split("/"),
     callProp("with", 2, "${config.subscriptionId}"),
-    callProp("join", "/"),
+    join("/"),
 
     (resource) => () => "`" + resource + "`"
   );
@@ -82,11 +88,11 @@ const findResourceById =
       find(
         and(
           eq(get("groupType"), groupType),
-          pipe(get("id"), callProp("toUpperCase"), (id) =>
+          pipe(get("id"), toUpperCase, (id) =>
             pipe(
               () => idToMatch,
-              callProp("toUpperCase"),
-              switchCase(() => withSuffix, callProp("startsWith", id), eq(id))
+              toUpperCase,
+              switchCase(() => withSuffix, startsWith(id), eq(id))
             )()
           )
         )
@@ -148,10 +154,10 @@ export const findDependenciesResourceGroup = ({ live, lives, config }) => ({
     pipe(
       () => live,
       get("id"),
-      callProp("split", "/"),
-      callProp("slice", 0, 5),
-      callProp("join", "/"),
-      callProp("replace", "resourcegroups", "resourceGroups")
+      split("/"),
+      slice(0, 5),
+      join("/"),
+      replace("resourcegroups", "resourceGroups")
     )(),
   ],
 });

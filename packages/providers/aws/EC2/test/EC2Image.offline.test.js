@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
-  callProp,
   eq,
   every,
   filter,
@@ -13,6 +12,7 @@ import {
   pipe,
   tap,
   unless,
+  split,
 } from "riocuru";
 import { isPartOf } from "@grucloud/core/Common.js";
 import { fetchImageIdFromDescription } from "../EC2Common.js";
@@ -54,7 +54,7 @@ const lookalike = {
 
 // '*' is the wildcard of the EC2 filters
 const matches = (pattern) => (value) =>
-  pipe(pattern, callProp("split", "*"), every(isPartOf(value)));
+  pipe(pattern, split("*"), every(isPartOf(value)));
 
 const describeImages =
   (images) =>

@@ -2,7 +2,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   eq,
   first,
   get,
@@ -14,6 +13,9 @@ import {
   prepend,
   reduce,
   switchCase,
+  join,
+  replace,
+  slice,
 } from "riocuru";
 import { measureBold } from "./measure.js";
 import {
@@ -43,7 +45,7 @@ const COLORS = {
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 
-const escapeXml = callProp("replace", /[&<>"]/g, (character) =>
+const escapeXml = replace(/[&<>"]/g, (character) =>
   pipe(ENTITIES, get([character]))
 );
 
@@ -52,7 +54,7 @@ const round = (value) => Math.round(value * 100) / 100;
 const formatAttributes = pipe(
   Object.entries,
   map(([name, value]) => ` ${name}="${value}"`),
-  callProp("join", "")
+  join("")
 );
 
 const element = ({ tag, attributes = {}, children = [] }) =>
@@ -156,7 +158,7 @@ const drawBox = ({ id, type, name, x, y, width, height }) =>
 
 const formatPoints = pipe(
   map(([x, y]) => `${round(x)},${round(y)}`),
-  callProp("join", " ")
+  join(" ")
 );
 
 const middleOf = ([[fromX], [toX]]) => (fromX + toX) / 2;
@@ -173,7 +175,7 @@ const drawCurve = pipe(
   prepend("C")
 );
 
-const drawLine = pipe(callProp("slice", 1), formatPoints, prepend("L"));
+const drawLine = pipe(slice(1), formatPoints, prepend("L"));
 
 const isFlat = eq(
   ([[, fromY]]) => round(fromY),
@@ -183,14 +185,14 @@ const isFlat = eq(
 const pairsOf = (points) =>
   pipe(
     points,
-    callProp("slice", 1),
+    slice(1),
     map((point, index) => [points[index], point])
   );
 
 const drawSegments = pipe(
   pairsOf,
   map(switchCase(isFlat, drawLine, drawCurve)),
-  callProp("join", "")
+  join("")
 );
 
 const directionOf = ([[fromX], [toX]]) => Math.sign(toX - fromX);

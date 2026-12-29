@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   first,
   get,
@@ -11,6 +10,7 @@ import {
   pipe,
   tap,
   when,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -36,7 +36,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       EndpointDomainPrefix: pipe(
         get("EndpointDomain"),
-        callProp("split", "."),
+        split("."),
         first
       ),
     })

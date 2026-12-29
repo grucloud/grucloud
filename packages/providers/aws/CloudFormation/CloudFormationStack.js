@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -13,6 +12,7 @@ import {
   pipe,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 import { loadJson } from "@grucloud/yaml";
 
@@ -45,9 +45,9 @@ const managedByOther = () =>
   pipe(
     get("StackName"),
     or(
-      callProp("startsWith", "awsconfigconforms-"),
-      callProp("startsWith", "CDK"),
-      callProp("startsWith", "Infra-ECS-Cluster")
+      startsWith("awsconfigconforms-"),
+      startsWith("CDK"),
+      startsWith("Infra-ECS-Cluster")
     )
   );
 

@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -32,6 +31,7 @@ import {
   uniq,
   unless,
   when,
+  join,
 } from "riocuru";
 import createLogger from "./logger.js";
 const logger = createLogger({ prefix: "ProviderCommon" });
@@ -210,7 +210,7 @@ const filterByType =
       )
     )();
 
-const displayClientsType = pipe(map(displayType), callProp("join", ", "));
+const displayClientsType = pipe(map(displayType), join(", "));
 
 const findClientByGroupType = (specs) => (groupType) =>
   pipe(

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   first,
   get,
@@ -12,6 +11,9 @@ import {
   switchCase,
   tap,
   unless,
+  replace,
+  split,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -95,7 +97,7 @@ export const Route53ResolverQueryLogConfig = () => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       unless(
-        pipe(get("DestinationArn"), callProp("startsWith", "arn:aws:s3:::")),
+        pipe(get("DestinationArn"), startsWith("arn:aws:s3:::")),
         omit(["DestinationArn"])
       )
     ),
@@ -118,8 +120,8 @@ export const Route53ResolverQueryLogConfig = () => ({
         pipe(
           // arn:aws:s3:::gc-dns-query-config/my-prefix => gc-dns-query-config
           get("DestinationArn", ""),
-          callProp("replace", "arn:aws:s3:::", ""),
-          callProp("split", "/"),
+          replace("arn:aws:s3:::", ""),
+          split("/"),
           first
         ),
     },

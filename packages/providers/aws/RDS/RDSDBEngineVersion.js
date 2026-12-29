@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   flatMap,
@@ -15,6 +14,7 @@ import {
   tryCatch,
   when,
   reject,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -79,7 +79,7 @@ const ENGINES = [
 // What AWS answers for an engine without a custom version
 const isUnrecognizedEngine = and(
   eq(get("name"), "InvalidParameterValue"),
-  pipe(get("message"), callProp("startsWith", "Unrecognized engine name"))
+  pipe(get("message"), startsWith("Unrecognized engine name"))
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html

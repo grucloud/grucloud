@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   first,
   get,
@@ -12,6 +11,7 @@ import {
   pipe,
   tap,
   when,
+  replaceAll,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -34,7 +34,7 @@ const assignPolicy = () =>
         assign({
           policy: pipe(
             get("policy"),
-            callProp("replaceAll", "\\", ""),
+            replaceAll("\\", ""),
             JSON.parse,
             sortStatements
           ),

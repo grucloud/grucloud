@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -24,6 +23,7 @@ import {
   unless,
   when,
   reject,
+  startsWith,
 } from "riocuru";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
@@ -128,11 +128,11 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
           pipe(
             get("Bucket"),
             or(
-              callProp("startsWith", "cdk-"),
-              callProp("startsWith", "aws-sam")
+              startsWith("cdk-"),
+              startsWith("aws-sam")
             )
           ),
-          pipe(get("Key"), or(callProp("startsWith", "AWSLogs")))
+          pipe(get("Key"), or(startsWith("AWSLogs")))
         )
       )
     ),

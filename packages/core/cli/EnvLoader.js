@@ -1,5 +1,4 @@
 import {
-  callProp,
   filterOut,
   first,
   forEach,
@@ -16,6 +15,8 @@ import {
   unless,
   when,
   reject,
+  match,
+  split,
 } from "riocuru";
 import assert from "assert";
 import npath from "path";
@@ -49,11 +50,11 @@ const envFromFile = (envFile) =>
     () => envFile,
     checkFileExist,
     () => readFile(envFile, "utf8"),
-    callProp("split", /\r?\n/),
-    filterOut(callProp("match", /^\s*#/)),
+    split(/\r?\n/),
+    filterOut(match(/^\s*#/)),
     map(
       pipe(
-        callProp("match", /^(?<key>[^=]+)=(?<value>.+)/),
+        match(/^(?<key>[^=]+)=(?<value>.+)/),
         get("groups", {}),
         ({ key, value }) => [key, value]
       )

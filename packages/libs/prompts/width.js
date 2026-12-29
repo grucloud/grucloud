@@ -1,7 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import {
   append,
-  callProp,
   filter,
   flatMap,
   get,
@@ -14,6 +13,8 @@ import {
   reduce,
   switchCase,
   unless,
+  join,
+  split,
 } from "riocuru";
 
 // The width of a text in columns of the terminal
@@ -44,7 +45,7 @@ const isColor = (text) => /^\x1b\[[\d;]*m$/.test(text);
 
 // The colors and the visible characters
 const toTokens = pipe(
-  callProp("split", /(\x1b\[[\d;]*m)/),
+  split(/(\x1b\[[\d;]*m)/),
   flatMap(switchCase(isColor, (color) => [color], toGraphemes))
 );
 
@@ -64,7 +65,7 @@ const takeWidth = (width) =>
     Array.from,
     filter(or(pipe(get("token"), isColor), lte(get("end"), width))),
     pluck("token"),
-    callProp("join", "")
+    join("")
   );
 
 // Cuts the text that doesn't fit, and ends it with an ellipsis.

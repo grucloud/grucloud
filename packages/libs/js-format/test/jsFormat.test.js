@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { callProp, forEach, get, pipe, size } from "riocuru";
+import { callProp, forEach, get, pipe, size, split } from "riocuru";
 import { format, formatWith, parse } from "../jsFormat.js";
 
 const equalTo = (expected) => (actual) => assert.equal(actual, expected);
@@ -15,7 +15,7 @@ const testCases = forEach(([name, code, expected]) =>
 const linesOf = pipe(
   format,
   callProp("trimEnd"),
-  callProp("split", "\n"),
+  split("\n"),
   size
 );
 

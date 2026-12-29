@@ -15,6 +15,8 @@ import {
   switchCase,
   tap,
   tryCatch,
+  join,
+  match,
 } from "riocuru";
 
 // The profiles of the tests, whose access key is the name of the profile
@@ -32,7 +34,7 @@ export const CREDENTIALS = pipe(
   ACCOUNTS,
   keys,
   map(toProfile),
-  callProp("join", "\n")
+  join("\n")
 );
 
 const CREDENTIAL =
@@ -41,7 +43,7 @@ const CREDENTIAL =
 // The access key, and the service which is called
 const readCredential = pipe(
   get("headers.authorization"),
-  callProp("match", CREDENTIAL),
+  match(CREDENTIAL),
   get("groups")
 );
 

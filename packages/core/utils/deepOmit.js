@@ -1,5 +1,4 @@
 import {
-  callProp,
   eq,
   get,
   identity,
@@ -15,8 +14,10 @@ import {
   switchCase,
   unless,
   when,
+  replace,
+  split,
 } from "riocuru";
-const removeKeyBracket = pipe(callProp("replace", "[]", ""));
+const removeKeyBracket = pipe(replace("[]", ""));
 const hasKeyBracket = pipe(includes("[]"));
 
 const deepOmitByPath =
@@ -99,7 +100,7 @@ const deepOmit = (paths) => (source) =>
             pipe(
               () => acc,
               deepOmitByPath(
-                pipe(() => path, when(isString, callProp("split", ".")))()
+                pipe(() => path, when(isString, split(".")))()
               )
             )(),
           source

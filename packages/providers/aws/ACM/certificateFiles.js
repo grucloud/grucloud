@@ -4,7 +4,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   eq,
   filterOut,
   get,
@@ -19,6 +18,7 @@ import {
   tryCatch,
   unless,
   reject,
+  replace,
 } from "riocuru";
 
 // The files of an imported certificate, relative to the directory of the project:
@@ -28,7 +28,7 @@ const DIRECTORY = "pki/";
 // "*.example.com" => "pki/_.example.com"
 const toBaseName = pipe(
   get("DomainName"),
-  callProp("replace", "*", "_"),
+  replace("*", "_"),
   prepend(DIRECTORY)
 );
 

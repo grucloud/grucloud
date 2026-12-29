@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -11,6 +10,7 @@ import {
   pipe,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -47,7 +47,7 @@ const decorate = ({ endpoint }) =>
   );
 const isGitRepo = pipe(
   get("repository"),
-  callProp("startsWith", "https://github.com/")
+  startsWith("https://github.com/")
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html

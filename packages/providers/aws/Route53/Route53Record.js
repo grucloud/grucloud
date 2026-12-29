@@ -33,6 +33,9 @@ import {
   values,
   when,
   reject,
+  endsWith,
+  slice,
+  startsWith,
 } from "riocuru";
 import { compareAws, findFirstName } from "../AwsCommon.js";
 
@@ -52,7 +55,7 @@ const managedByOther = () =>
   pipe(
     or(
       pipe(get("Type"), isIn(["SOA", "NS"])),
-      pipe(get("Name"), callProp("endsWith", ".aoss.amazonaws.com."))
+      pipe(get("Name"), endsWith(".aoss.amazonaws.com."))
     )
   );
 
@@ -83,7 +86,7 @@ const getHostedZone = ({
     )
   )();
 
-const removeLastCharacter = callProp("slice", 0, -1);
+const removeLastCharacter = slice(0, -1);
 export { removeLastCharacter };
 
 const Route53RecordDependencies = {
@@ -311,7 +314,7 @@ const Route53RecordDependencies = {
             pipe(get("live"), ({ ServerId }) =>
               pipe(
                 () => ResourceRecords,
-                some(pipe(get("Value"), callProp("startsWith", ServerId)))
+                some(pipe(get("Value"), startsWith(ServerId)))
               )
             )
           ),
@@ -475,7 +478,7 @@ const route53RecordGetByName =
           }),
           get("RecordSet"),
 
-          find(pipe(buildRecordName, callProp("startsWith", targetRecordName)))
+          find(pipe(buildRecordName, startsWith(targetRecordName)))
         )()
     )();
 

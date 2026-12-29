@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, eq, get, not, pipe, size, tap } from "riocuru";
+import { eq, get, not, pipe, size, tap, replace } from "riocuru";
 import { attachComments, linkParents } from "./comments.js";
 import { printRoot } from "./layout.js";
 import { parse } from "./parse.js";
@@ -17,7 +17,7 @@ const checkComments = (code) =>
     )
   );
 
-const normalizeLineBreaks = callProp("replace", /\r\n?/g, "\n");
+const normalizeLineBreaks = replace(/\r\n?/g, "\n");
 
 const print = (options) =>
   pipe(

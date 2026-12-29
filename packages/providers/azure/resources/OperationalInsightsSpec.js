@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { append, assign, callProp, get, pipe, tap } from "riocuru";
+import { append, assign, get, pipe, tap, startsWith } from "riocuru";
 
 const isDefaultSavedSearch = () =>
   pipe(
@@ -7,7 +7,7 @@ const isDefaultSavedSearch = () =>
       assert(params.name);
     }),
     get("name"),
-    callProp("startsWith", "LogManagement(")
+    startsWith("LogManagement(")
   );
 
 export const fnSpecs = ({ config }) =>

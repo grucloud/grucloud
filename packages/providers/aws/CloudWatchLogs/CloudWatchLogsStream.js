@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   append,
-  callProp,
   defaultsDeep,
   find,
   get,
@@ -14,6 +13,7 @@ import {
   some,
   switchCase,
   tap,
+  split,
 } from "riocuru";
 import { getByNameCore, isPartOf } from "@grucloud/core/Common.js";
 
@@ -27,13 +27,13 @@ const findId = () => pipe(get("arn"));
 
 const logGroupNameFromArn = pipe(
   get("arn"),
-  callProp("split", ":"),
+  split(":"),
   (arr) => arr[6]
 );
 
 const logStreamNameFromArn = pipe(
   get("arn"),
-  callProp("split", ":"),
+  split(":"),
   (arr) => arr[8],
   tap((logStreamName) => {
     assert(logStreamName);

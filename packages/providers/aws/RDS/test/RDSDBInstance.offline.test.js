@@ -4,7 +4,6 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import {
   assign,
-  callProp,
   get,
   identity,
   noop,
@@ -12,6 +11,7 @@ import {
   pipe,
   tap,
   tryCatch,
+  trim,
 } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
@@ -105,7 +105,7 @@ describe("RDS::DBInstance", () => {
       {},
       silence(t),
       generateEnv,
-      callProp("trim"),
+      trim,
       assertEqual("DB_MASTER_USERNAME=\nDB_MASTER_USER_PASSWORD=")
     ));
 
@@ -114,7 +114,7 @@ describe("RDS::DBInstance", () => {
       { DBClusterIdentifier: "my-cluster" },
       silence(t),
       generateEnv,
-      callProp("trim"),
+      trim,
       assertEqual("")
     ));
 

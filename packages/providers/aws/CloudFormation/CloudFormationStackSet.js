@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -9,6 +8,7 @@ import {
   pipe,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -16,7 +16,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 const managedByOther = () =>
-  pipe(get("StackSetName"), callProp("startsWith", "AWS-"));
+  pipe(get("StackSetName"), startsWith("AWS-"));
 
 const pickId = pipe(
   tap(({ StackSetName }) => {

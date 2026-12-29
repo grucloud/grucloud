@@ -14,7 +14,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^14.1.0",
-    "riocuru": "0.20.0"
+    "riocuru": "0.21.0"
   },
   "devDependencies": {
     "@grucloud/prompts": "^14.1.0"

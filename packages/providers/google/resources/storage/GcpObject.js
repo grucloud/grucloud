@@ -5,7 +5,6 @@ import querystring from "node:querystring";
 import {
   and,
   assign,
-  callProp,
   eq,
   find,
   first,
@@ -18,6 +17,7 @@ import {
   tryCatch,
   all,
   reject,
+  split,
 } from "riocuru";
 import {
   logError,
@@ -103,7 +103,7 @@ const getByName =
         assert(properties);
       }),
       () => name,
-      callProp("split", "::"),
+      split("::"),
       all({ bucket: first, name: get(1) }),
       getObject({ httpClient, config }),
       tap((result) => {

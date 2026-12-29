@@ -24,6 +24,8 @@ import {
   values,
   when,
   applyTo,
+  match,
+  toUpperCase,
 } from "riocuru";
 import { plural } from "@grucloud/pluralize";
 
@@ -69,7 +71,7 @@ const filterByResourceGroup = ({ commandOptions }) =>
           some((rg) =>
             pipe(
               () => live.id,
-              callProp("toUpperCase"),
+              toUpperCase,
               includes(`RESOURCEGROUPS/${rg.toUpperCase()}`)
             )()
           )
@@ -144,7 +146,7 @@ const isGroupTypeIncluded = ({ group, type }) =>
           assert(type);
           assert(livesTypes);
         }),
-        some(callProp("match", groupTypeRegExp))
+        some(match(groupTypeRegExp))
       )
   )();
 

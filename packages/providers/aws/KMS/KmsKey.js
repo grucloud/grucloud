@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -19,6 +18,7 @@ import {
   unless,
   when,
   reject,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -45,7 +45,7 @@ import {
   ignoreErrorCodes,
 } from "./KMSCommon.js";
 
-const isServiceKey = pipe(get("name"), callProp("startsWith", "alias/aws/"));
+const isServiceKey = pipe(get("name"), startsWith("alias/aws/"));
 
 const isDefaultAlias = and(get("isDefault"), isServiceKey);
 

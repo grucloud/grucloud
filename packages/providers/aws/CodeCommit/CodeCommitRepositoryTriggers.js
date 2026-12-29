@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   filter,
   filterOut,
@@ -13,6 +12,7 @@ import {
   pluck,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -46,8 +46,8 @@ const findName =
       () => `${repositoryName}`
     )();
 
-const isSNSTopic = callProp("startsWith", "arn:aws:sns");
-const isLambdaFunction = callProp("startsWith", "arn:aws:lambda");
+const isSNSTopic = startsWith("arn:aws:sns");
+const isLambdaFunction = startsWith("arn:aws:lambda");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html
 export const CodeCommitRepositoryTriggers = () => ({

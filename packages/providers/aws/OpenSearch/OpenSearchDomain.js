@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -12,6 +11,7 @@ import {
   pluck,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -65,7 +65,7 @@ const decorate = ({ endpoint }) =>
     assignTags({ endpoint }),
     when(eq(get("CognitoOptions.Enabled"), false), omit(["CognitoOptions"])),
     when(
-      pipe(get("AutoTuneOptions.State"), callProp("startsWith", "ENABLE")),
+      pipe(get("AutoTuneOptions.State"), startsWith("ENABLE")),
       defaultsDeep({ AutoTuneOptions: { DesiredState: "ENABLED" } })
     )
   );

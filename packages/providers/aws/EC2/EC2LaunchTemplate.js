@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   first,
   get,
@@ -18,6 +17,9 @@ import {
   tap,
   unless,
   when,
+  endsWith,
+  match,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -72,9 +74,9 @@ const ec2LaunchTemplateManagedByOther = () =>
     or(
       pipe(get("CreatedBy"), includes("AWSServiceRoleForAmazonEKSNodegroup")),
       // The session of the role that AWS Batch assumes
-      pipe(get("CreatedBy", ""), callProp("endsWith", "/aws-batch")),
-      pipe(get("LaunchTemplateName"), callProp("match", EKS_TEMPLATE_NAME)),
-      pipe(get("LaunchTemplateName"), callProp("startsWith", "AWSEB"))
+      pipe(get("CreatedBy", ""), endsWith("/aws-batch")),
+      pipe(get("LaunchTemplateName"), match(EKS_TEMPLATE_NAME)),
+      pipe(get("LaunchTemplateName"), startsWith("AWSEB"))
     )
   );
 

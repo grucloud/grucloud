@@ -3,7 +3,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   find,
   first,
   get,
@@ -22,6 +21,7 @@ import {
   size,
   switchCase,
   tap,
+  join,
 } from "riocuru";
 import { line } from "./doc.js";
 import { lazy } from "./lazy.js";
@@ -87,7 +87,7 @@ const EXPAND_LINE = {
     ),
   }),
   afterSpace: assign({ doc: pipe(contentsOf, (doc) => [" ", doc]) }),
-  fill: assign({ doc: pipe(get("doc.words"), callProp("join", ", ")) }),
+  fill: assign({ doc: pipe(get("doc.words"), join(", ")) }),
 };
 
 const expandLine = (stack) => EXPAND_LINE[typeOf(stack.doc)](stack);
@@ -327,5 +327,5 @@ export const printDoc = pipe(
   startOf,
   printSteps,
   Array.from,
-  callProp("join", "")
+  join("")
 );

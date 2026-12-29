@@ -1,7 +1,6 @@
 import assert from "assert";
 import {
   all,
-  callProp,
   flatten,
   groupBy,
   isEmpty,
@@ -14,6 +13,7 @@ import {
   tap,
   unless,
   values,
+  join,
 } from "riocuru";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
@@ -98,7 +98,7 @@ const buildPerProvider =
       tap((result) => {
         assert(result);
       }),
-      callProp("join", "\n"),
+      join("\n"),
       prepend(`${repeat({ depth, symbol })} ${provider.name}\n`)
     )();
 
@@ -116,7 +116,7 @@ const doBuildGraphTree = ({ root = "Infra", providers, options }) =>
         )
       ),
     ],
-    callProp("join", "\n")
+    join("\n")
   )();
 
 export const buildGraphTree = ({ providers, options }) =>

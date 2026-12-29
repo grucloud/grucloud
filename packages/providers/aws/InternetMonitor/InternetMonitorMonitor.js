@@ -14,6 +14,7 @@ import {
   switchCase,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -135,7 +136,7 @@ export const InternetMonitorMonitor = ({ compare }) => ({
           map(
             pipe(
               switchCase(
-                callProp("startsWith", "arn:aws:cloudfront"),
+                startsWith("arn:aws:cloudfront"),
                 replaceWithName({
                   groupType: "CloudFront::Distribution",
                   path: "live.VpcArn",
@@ -143,7 +144,7 @@ export const InternetMonitorMonitor = ({ compare }) => ({
                   providerConfig,
                   lives,
                 }),
-                callProp("startsWith", "arn:aws:ec2"),
+                startsWith("arn:aws:ec2"),
                 replaceWithName({
                   groupType: "EC2::Vpc",
                   path: "live.VpcArn",
@@ -151,7 +152,7 @@ export const InternetMonitorMonitor = ({ compare }) => ({
                   providerConfig,
                   lives,
                 }),
-                callProp("startsWith", "arn:aws:workspace"),
+                startsWith("arn:aws:workspace"),
                 replaceWithName({
                   groupType: "Workspaces::Workspace",
                   path: "id",

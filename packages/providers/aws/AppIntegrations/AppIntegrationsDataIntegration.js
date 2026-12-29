@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -10,6 +9,7 @@ import {
   pipe,
   tap,
   when,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -40,7 +40,7 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
-const arnToId = pipe(callProp("split", `/`), last);
+const arnToId = pipe(split(`/`), last);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html
 export const AppIntegrationsDataIntegration = () => ({

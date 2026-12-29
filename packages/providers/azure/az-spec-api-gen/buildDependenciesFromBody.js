@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   eq,
   filterOut,
   flatten,
@@ -18,6 +17,8 @@ import {
   tap,
   values,
   when,
+  join,
+  match,
 } from "riocuru";
 
 import {
@@ -112,7 +113,7 @@ const preDefinedDependenciesPathId = ({ parentPath, key }) =>
         get(`${key}.keyId`, key),
 
         (keyId) => [...parentPath, keyId],
-        callProp("join", ".")
+        join(".")
       ),
       depId: pipe(() => key),
     })
@@ -147,7 +148,7 @@ const buildDependenciesFromBody =
             pipe(get("x-ms-azure-resource")),
             pipe(
               () => [...parentPath, key, "id"],
-              callProp("join", "."),
+              join("."),
               (pathId) => [
                 {
                   pathId,
@@ -158,7 +159,7 @@ const buildDependenciesFromBody =
             pipe(get("x-ms-arm-id-details")),
             pipe(
               () => [...parentPath, key],
-              callProp("join", "."),
+              join("."),
               (pathId) => [
                 {
                   pathId,
@@ -171,7 +172,7 @@ const buildDependenciesFromBody =
             pipe(get("properties.id")),
             pipe(
               () => [...parentPath, key, "id"],
-              callProp("join", "."),
+              join("."),
               (pathId) => [
                 {
                   pathId,
@@ -183,7 +184,7 @@ const buildDependenciesFromBody =
             pipe(eq(() => key, "id")),
             pipe(
               all({
-                pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
+                pathId: pipe(() => [...parentPath, key], join(".")),
                 depId: pipe(() => parentPath, last, when(isEmpty, "id")),
               }),
               (result) => [result]
@@ -191,10 +192,10 @@ const buildDependenciesFromBody =
             pipe(eq(get("type"), "boolean")),
             pipe(() => []),
             // Find MyPropId
-            pipe(() => key, callProp("match", /Id$/gi)),
+            pipe(() => key, match(/Id$/gi)),
             pipe(
               all({
-                pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
+                pathId: pipe(() => [...parentPath, key], join(".")),
                 depId: () => key,
               }),
               (result) => [result]

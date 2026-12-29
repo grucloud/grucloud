@@ -24,6 +24,7 @@ import {
   tap,
   uniq,
   unless,
+  split,
 } from "riocuru";
 import { EXCLUDED, EXPENSIVE } from "./exclusions.js";
 import { exists } from "./exists.js";
@@ -84,7 +85,7 @@ const findIn = pipe(
 
 const isExpensive = pipe(
   get("name"),
-  callProp("split", path.sep),
+  split(path.sep),
   some(isIn(EXPENSIVE))
 );
 
@@ -93,7 +94,7 @@ const relativeTo = (directory) => (parent) => path.relative(parent, directory);
 const isInside = (directory) =>
   pipe(
     relativeTo(directory),
-    callProp("split", path.sep),
+    split(path.sep),
     not(eq(first, ".."))
   );
 

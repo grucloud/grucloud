@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   map,
@@ -10,6 +9,7 @@ import {
   pluck,
   reduce,
   tap,
+  slice,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -210,7 +210,7 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
           (acc) =>
             pipe(
               () => acc,
-              callProp("slice", 0, -1),
+              slice(0, -1),
               (LogDestinationConfigsUpdated) =>
                 pipe(
                   () => ({

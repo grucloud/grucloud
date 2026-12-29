@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -9,6 +8,7 @@ import {
   pipe,
   tap,
   when,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -119,7 +119,7 @@ export const EMRStudio = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe(get("DefaultS3Location"), callProp("replace", "s3://", "")),
+        pipe(get("DefaultS3Location"), replace("s3://", "")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#describeStudio-property

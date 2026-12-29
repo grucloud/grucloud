@@ -3,7 +3,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -25,6 +24,7 @@ import {
   tap,
   unless,
   when,
+  startsWith,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -85,16 +85,16 @@ const findId =
         eq(() => live.GatewayId, "local"),
         append("::local"),
         // VpnGateway
-        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "vgw-")),
+        pipe(() => live, get("GatewayId", ""), startsWith("vgw-")),
         pipe(append("::vgw")),
         // Internet Gateway
-        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "igw-")),
+        pipe(() => live, get("GatewayId", ""), startsWith("igw-")),
         pipe(append("::igw")),
         // Lattice
         pipe(() => live, eq(get("GatewayId"), "VpcLattice")),
         pipe(append("::vpclattice")),
         // Vpc Endpoint
-        pipe(() => live, get("GatewayId", ""), callProp("startsWith", "vpce-")),
+        pipe(() => live, get("GatewayId", ""), startsWith("vpce-")),
         (rt) =>
           pipe(
             () => live,
@@ -146,7 +146,7 @@ const findId =
           () => live,
           and(
             get("DestinationPrefixListId"),
-            not(pipe(get("GatewayId", ""), callProp("startsWith", "vpce")))
+            not(pipe(get("GatewayId", ""), startsWith("vpce")))
           )
         ),
         (id) =>
@@ -466,7 +466,7 @@ export const EC2Route = ({ compare }) => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           unless(
-            pipe(get("GatewayId", ""), callProp("startsWith", "vpce-")),
+            pipe(get("GatewayId", ""), startsWith("vpce-")),
             get("DestinationPrefixListId")
           )
         ),
@@ -629,7 +629,7 @@ export const EC2Route = ({ compare }) => ({
               pipe(
                 () => live,
                 get("GatewayId", ""),
-                callProp("startsWith", "vpce")
+                startsWith("vpce")
               ),
               pipe(
                 () => live,

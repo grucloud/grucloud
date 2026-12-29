@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   and,
-  callProp,
   eq,
   filterOut,
   flatten,
@@ -17,6 +16,7 @@ import {
   switchCase,
   tap,
   values,
+  join,
 } from "riocuru";
 
 import { getAllProperties, buildParentPath } from "./GcpApiSpecCommon.js";
@@ -81,7 +81,7 @@ const buildDependencies =
             ),
             pipe(
               () => [...parentPath, key, "selfLink"],
-              callProp("join", "."),
+              join("."),
               (pathId) => [
                 {
                   pathId,
@@ -103,7 +103,7 @@ const buildDependencies =
                     () => [...parentPath, `${key}[]`],
                     () => [...parentPath, key]
                   ),
-                  callProp("join", ".")
+                  join(".")
                 ),
                 depId: pipe(() => key),
               }),

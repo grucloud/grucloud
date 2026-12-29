@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -12,6 +11,7 @@ import {
   tap,
   tryCatch,
   when,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -67,7 +67,7 @@ export const SSMParameter = () => ({
     ),
   inferName: () => get("Name"),
   ignoreResource: () =>
-    pipe(get("name"), callProp("startsWith", "/cdk-bootstrap/")),
+    pipe(get("name"), startsWith("/cdk-bootstrap/")),
   dependencies: {
     kmsKey: {
       type: "Key",

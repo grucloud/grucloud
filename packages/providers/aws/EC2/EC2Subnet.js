@@ -26,6 +26,8 @@ import {
   tryCatch,
   unless,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -83,7 +85,7 @@ const findCidr = switchCase(
 );
 
 // "100.64.10.0/24" => "100.64.10.0", "2600:1f18:26dd:fe00::/64" => "2600:1f18:26dd:fe00"
-const cidrToSuffix = callProp("replace", /(::)?\/\d+$/, "");
+const cidrToSuffix = replace(/(::)?\/\d+$/, "");
 
 // The order of the addresses, the IPv4 ones first
 const cidrToSortKey = switchCase(
@@ -245,7 +247,7 @@ const findCidrBlockAssociationId =
       get("id")
     )();
 
-const extractSubnetName = pipe(callProp("split", "::"), last);
+const extractSubnetName = pipe(split("::"), last);
 
 const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
   pipe(
@@ -315,7 +317,7 @@ export const EC2Subnet = ({ compare }) => ({
           assert(resourceName);
         }),
         () => resourceName,
-        callProp("split", "::"),
+        split("::"),
         last,
         prepend("::"),
         prepend(vpc)

@@ -40,6 +40,10 @@ import {
   values,
   when,
   reject,
+  replaceAll,
+  split,
+  startsWith,
+  trim,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 import { diffJson } from "@grucloud/diff";
@@ -274,7 +278,7 @@ export const replaceRegion = ({ providerConfig }) =>
     when(
       includes(providerConfig.region),
       pipe(
-        callProp("replaceAll", providerConfig.region, "${config.region}"),
+        replaceAll(providerConfig.region, "${config.region}"),
         (resource) => () => "`" + resource + "`"
       )
     )
@@ -310,13 +314,13 @@ const filterTags = pipe(
     filterOut(
       pipe(
         switchCase(get("Key"), get("Key"), get("key"), get("key"), ""),
-        callProp("startsWith", "aws")
+        startsWith("aws")
       )
     ),
     isObject,
     pipe(
       Object.entries,
-      filterOut(pipe(first, callProp("startsWith", "aws:"))),
+      filterOut(pipe(first, startsWith("aws:"))),
       Object.fromEntries
     ),
     () => {
@@ -873,16 +877,16 @@ export const isOurMinion = isOurMinionFactory({});
 
 export const tagsExtractFromDescription = pipe(
   get("Description", ""),
-  callProp("split", "tags:"),
+  split("tags:"),
   last,
   tryCatch(JSON.parse, () => ({}))
 );
 
 export const tagsRemoveFromDescription = pipe(
   get("Description", ""),
-  callProp("split", "tags:"),
+  split("tags:"),
   first,
-  callProp("trim")
+  trim
 );
 //TODO
 const findNamespaceInTags =
@@ -1121,7 +1125,7 @@ export const destroyNetworkInterfaces =
     )();
 
 export const ignoreResourceCdk = () =>
-  pipe(get("name"), callProp("startsWith", "cdk-"));
+  pipe(get("name"), startsWith("cdk-"));
 
 const replaceArnWithAccountAndRegion =
   ({ providerConfig, lives }) =>
@@ -1206,7 +1210,7 @@ const replaceArnWithAccountAndRegion =
         pipe(
           () => Id,
           replaceAccountId({ providerConfig }),
-          callProp("replaceAll", providerConfig.region, "${config.region}"),
+          replaceAll(providerConfig.region, "${config.region}"),
           when(not(eq(Id)), (resource) => () => "`" + resource + "`")
         )
       )
@@ -1220,7 +1224,7 @@ const replaceAccountAndRegion =
     pipe(
       () => prop,
       replaceAccountId({ providerConfig }),
-      callProp("replaceAll", providerConfig.region, "${config.region}"),
+      replaceAll(providerConfig.region, "${config.region}"),
       unless(eq(prop), (resource) => () => "`" + resource + "`")
     )();
 

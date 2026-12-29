@@ -14,6 +14,8 @@ import {
   switchCase,
   tap,
   tryCatch,
+  endsWith,
+  split,
 } from "riocuru";
 import CoreProvider from "../../CoreProvider.js";
 
@@ -258,7 +260,7 @@ describe("CoreProvider planQuery", function () {
       failingQuery,
       createStartedProvider,
       eventsOf("planQuery", { livesData: { results: [] } }),
-      filter(callProp("endsWith", "ERROR")),
+      filter(endsWith("ERROR")),
       isEqualTo([
         "test::Querying::Compute::Disk ERROR",
         "test::Querying ERROR",
@@ -291,7 +293,7 @@ List of 3 resources in 3 services for provider test:
       { fnSpecs: () => [...specs, { type: "Vm", group: "Compute" }] },
       createProvider,
       callProp("servicesList", {}),
-      callProp("split", /\r?\n/),
+      split(/\r?\n/),
       isEqualTo(["Compute", "Net", ""])
     ));
 });

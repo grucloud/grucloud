@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   find,
   get,
   objOf,
   pipe,
   tap,
   tryCatch,
+  startsWith,
 } from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
@@ -38,13 +38,13 @@ export const dependenciesSnsAlarms = {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe(get("AlarmActions"), find(callProp("startsWith", "arn:aws:sns"))),
+      pipe(get("AlarmActions"), find(startsWith("arn:aws:sns"))),
   },
   snsTopicOKActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe(get("OKActions"), find(callProp("startsWith", "arn:aws:sns"))),
+      pipe(get("OKActions"), find(startsWith("arn:aws:sns"))),
   },
   snsTopicInsufficientDataActions: {
     type: "Topic",
@@ -52,7 +52,7 @@ export const dependenciesSnsAlarms = {
     dependencyId: ({ lives, config }) =>
       pipe(
         get("InsufficientDataActions"),
-        find(callProp("startsWith", "arn:aws:sns"))
+        find(startsWith("arn:aws:sns"))
       ),
   },
 };

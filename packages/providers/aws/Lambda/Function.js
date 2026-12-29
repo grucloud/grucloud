@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -26,6 +25,11 @@ import {
   tryCatch,
   unless,
   when,
+  join,
+  replace,
+  slice,
+  split,
+  startsWith,
 } from "riocuru";
 import path from "node:path";
 
@@ -71,9 +75,9 @@ const pickId = pipe(
 );
 
 const removeVersion = pipe(
-  callProp("split", ":"),
-  callProp("slice", 0, -1),
-  callProp("join", ":")
+  split(":"),
+  slice(0, -1),
+  join(":")
 );
 export { removeVersion };
 
@@ -117,7 +121,7 @@ const managedByOther =
       pipe(
         () => live,
         get("Configuration.FunctionName"),
-        callProp("startsWith", "cwsyn")
+        startsWith("cwsyn")
       ),
       pipe(
         lives.getByType({
@@ -186,8 +190,8 @@ const decorate = ({ endpoint }) =>
           assign({
             DomainName: pipe(
               get("FunctionUrl"),
-              callProp("replace", "https://", ""),
-              callProp("replace", "/", "")
+              replace("https://", ""),
+              replace("/", "")
             ),
           })
         ),

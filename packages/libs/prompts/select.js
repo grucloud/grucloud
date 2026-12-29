@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -23,6 +22,9 @@ import {
   size,
   switchCase,
   unless,
+  join,
+  slice,
+  toLowerCase,
 } from "riocuru";
 
 // A question answered by one or several choices of a list: [{ title, value, description }]
@@ -41,7 +43,7 @@ const matchesOf = ({ choices, query }) =>
   pipe(
     choices,
     filter(
-      pipe(get("title"), callProp("toLowerCase"), includes(query.toLowerCase()))
+      pipe(get("title"), toLowerCase, includes(query.toLowerCase()))
     )
   );
 
@@ -58,8 +60,8 @@ const search = (query) => (state) =>
 
 const removeLast = pipe(
   Array.from,
-  callProp("slice", 0, -1),
-  callProp("join", "")
+  slice(0, -1),
+  join("")
 );
 
 const deleteBackward = (state) => pipe(state, search(removeLast(state.query)));
@@ -130,7 +132,7 @@ const toLines = ({ start, ...state }) =>
   pipe(
     state,
     get("matches"),
-    callProp("slice", start, start + state.limit),
+    slice(start, start + state.limit),
     (choices) =>
       choices.map((choice, offset) => ({
         choice,
@@ -187,7 +189,7 @@ const drawChoice = ({ mark }) =>
       titleOf,
       pipe(get("choice"), descriptionOf),
     ]),
-    callProp("join", "")
+    join("")
   );
 
 const drawChoices = ({ mark }) =>
@@ -253,5 +255,5 @@ export const multiselect = createList({
     submit: () => submit,
   },
   toAnswer: pipe(selectedChoices, pluck("value")),
-  summarize: pipe(selectedChoices, pluck("title"), callProp("join", ", ")),
+  summarize: pipe(selectedChoices, pluck("title"), join(", ")),
 });

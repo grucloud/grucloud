@@ -1,6 +1,6 @@
 import assert from "assert";
 import path from "path";
-import { callProp, get, last, not, objOf, pipe, tap, tryCatch } from "riocuru";
+import { callProp, get, last, not, objOf, pipe, tap, tryCatch, split } from "riocuru";
 import { createRequire } from "node:module";
 import { run } from "@grucloud/commander";
 import { Cli } from "./cliCommands.js";
@@ -67,7 +67,7 @@ const handleError = pipe(
 const defautTitle = pipe(
   process,
   callProp("cwd"),
-  callProp("split", path.sep),
+  split(path.sep),
   last
 );
 

@@ -3,7 +3,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   find,
   first,
@@ -24,6 +23,7 @@ import {
   some,
   switchCase,
   tap,
+  slice,
 } from "riocuru";
 import { commandHelp, programHelp } from "./help.js";
 import { toOptions, withDefaults } from "./options.js";
@@ -244,7 +244,7 @@ const parseProgram = switchCase(
 );
 
 const scanProgram = (argv) => (program) =>
-  pipe(argv, callProp("slice", 2), scan(program), set("program", program));
+  pipe(argv, slice(2), scan(program), set("program", program));
 
 // parse(program)(argv) => { command, run, programOptions, commandOptions },
 // { output } for the help and the version, or { error }

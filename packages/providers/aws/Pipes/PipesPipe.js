@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   find,
   get,
@@ -17,6 +16,11 @@ import {
   tap,
   unless,
   when,
+  join,
+  replace,
+  slice,
+  split,
+  startsWith,
 } from "riocuru";
 import { camelCase } from "@grucloud/change-case";
 
@@ -244,9 +248,9 @@ export const PipesPipe = () => ({
       dependencyId: () =>
         pipe(
           get("Source"),
-          callProp("split", "/"),
-          callProp("slice", 0, -2),
-          callProp("join", "/")
+          split("/"),
+          slice(0, -2),
+          join("/")
         ),
     },
     sqsQueueDeadLetter: {
@@ -273,8 +277,8 @@ export const PipesPipe = () => ({
           get("Target"),
 
           switchCase(
-            callProp("startsWith", "arn:aws:logs"),
-            callProp("replace", ":*", ""),
+            startsWith("arn:aws:logs"),
+            replace(":*", ""),
             undefined
           )
         ),

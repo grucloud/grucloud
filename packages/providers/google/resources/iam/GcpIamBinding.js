@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -18,6 +17,8 @@ import {
   tryCatch,
   uniq,
   when,
+  replace,
+  startsWith,
 } from "riocuru";
 
 import { retryCallOnError } from "@grucloud/core/Retry.js";
@@ -59,9 +60,9 @@ const findDependencies =
         ids: pipe(
           () => live,
           get("members"),
-          filter(callProp("startsWith", "serviceAccount:")),
+          filter(startsWith("serviceAccount:")),
           map(
-            pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+            pipe(replace("serviceAccount:", ""), (email) =>
               pipe(
                 lives.getByType({
                   providerName: config.providerName,

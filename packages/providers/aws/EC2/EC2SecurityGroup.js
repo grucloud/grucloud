@@ -26,6 +26,8 @@ import {
   tap,
   unless,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -89,14 +91,14 @@ const managedByOther = ({ lives, config }) =>
   or(
     pipe(
       get("Description"),
-      callProp("startsWith", "AWS created security group")
+      startsWith("AWS created security group")
     ), // Directory Service
-    pipe(get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")), // CloudHSM
-    pipe(get("GroupName"), callProp("startsWith", "aws-cloud9-")), // Cloud9
+    pipe(get("GroupName"), startsWith("cloudhsm-cluster-")), // CloudHSM
+    pipe(get("GroupName"), startsWith("aws-cloud9-")), // Cloud9
     // WorkSpaces
     pipe(
       get("Description"),
-      callProp("startsWith", "Amazon WorkSpaces Security Group")
+      startsWith("Amazon WorkSpaces Security Group")
     ),
     hasKeyInTags({
       key: "aws:eks:cluster-name",
@@ -167,7 +169,7 @@ const decorate = ({ config }) =>
 //     }),
 //   ])();
 
-const extractGroupName = pipe(callProp("split", "::"), last);
+const extractGroupName = pipe(split("::"), last);
 
 const revokePermissionDelete =
   ({ types, method, endpoint }) =>
@@ -253,7 +255,7 @@ const getIpPermissions =
               pipe(
                 dependencies,
                 get("securityGroup.name"),
-                callProp("split", "::"),
+                split("::"),
                 ([sg, vpcName]) =>
                   pipe(
                     () => vpcName,
@@ -275,7 +277,7 @@ const getIpPermissions =
               pipe(
                 dependencies,
                 get("securityGroup.name"),
-                callProp("split", "::"),
+                split("::"),
                 last
               )(),
             GroupName

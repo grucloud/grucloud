@@ -1,4 +1,4 @@
-import { callProp, forEach, get, isEmpty, pipe, tap, unless } from "riocuru";
+import { forEach, get, isEmpty, pipe, tap, unless, match } from "riocuru";
 
 // Reads the keys pressed on the terminal.
 
@@ -56,7 +56,7 @@ export const listenKeys = ({ input, onKey }) =>
       input,
       onData: pipe(
         String,
-        callProp("match", SEQUENCE),
+        match(SEQUENCE),
         forEach(onSequence({ onKey }))
       ),
       onContinue: () => resetRawMode(input),

@@ -2,20 +2,20 @@ import { NodeHttpHandler } from "@grucloud/node-http-handler";
 import {
   all,
   assign,
-  callProp,
   get,
   isEmpty,
   objOf,
   pipe,
   prepend,
   unless,
+  replace,
 } from "riocuru";
 
 // { acl: "" } => "?acl"
 const toSearch = pipe(
   (query) => new URLSearchParams(query),
   String,
-  callProp("replace", /=(?=&|$)/g, ""),
+  replace(/=(?=&|$)/g, ""),
   unless(isEmpty, prepend("?"))
 );
 

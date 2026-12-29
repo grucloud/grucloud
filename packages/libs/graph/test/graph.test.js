@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   first,
@@ -14,6 +13,9 @@ import {
   lt,
   map,
   pipe,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import { renderGraph } from "../graph.js";
 import { layout } from "../layout.js";
@@ -27,7 +29,7 @@ const createFrame = ({ title = "", ids }) => ({
 
 // "a-b" is an arrow from a to b
 const createArrows = map(
-  pipe(callProp("split", "-"), all({ from: first, to: last }))
+  pipe(split("-"), all({ from: first, to: last }))
 );
 
 const createGraph = ({ ids, links = [] }) => ({
@@ -43,7 +45,7 @@ const place = pipe(createGraph, layout);
 const columnsOf = pipe(
   get("boxes"),
   map(({ id, column }) => `${id}${column}`),
-  callProp("join", " ")
+  join(" ")
 );
 
 const count = ({ svg, text }) => svg.split(text).length - 1;
@@ -67,7 +69,7 @@ const isOver = and(
 const segmentsOf = ({ points }) =>
   pipe(
     points,
-    callProp("slice", 1),
+    slice(1),
     map(([toX, toY], index) => ({
       left: Math.min(points[index][0], toX),
       right: Math.max(points[index][0], toX),
@@ -80,7 +82,7 @@ const pairsOf = (values) =>
   values.flatMap((one, index) =>
     pipe(
       values,
-      callProp("slice", index + 1),
+      slice(index + 1),
       map((other) => [one, other])
     )
   );

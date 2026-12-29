@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, assign, callProp, get, lte, pipe, tryCatch } from "riocuru";
+import { all, assign, get, lte, pipe, tryCatch, join } from "riocuru";
 import { retryCall } from "../Retry.js";
 import { findAwsCredentials } from "./awsCredentials.js";
 
@@ -21,7 +21,7 @@ const explainError = (error) =>
   pipe(
     error,
     all([get("name"), get("message")]),
-    callProp("join", " "),
+    join(" "),
     (message) => Promise.reject(new Error(message, { cause: error }))
   );
 

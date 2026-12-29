@@ -18,6 +18,8 @@ import {
   reduce,
   switchCase,
   unless,
+  join,
+  split,
 } from "riocuru";
 
 // Texts of a terminal: their width in columns, and the escape codes that color them.
@@ -83,14 +85,14 @@ const openStyles = (text) =>
 const closeStyles = pipe(
   all([identity, pipe(openStyles, pluck("closing"))]),
   callProp("flat"),
-  callProp("join", "")
+  join("")
 );
 
 const reopenStyles = pipe(
   openStyles,
   pluck("code"),
   callProp("toReversed"),
-  callProp("join", "")
+  join("")
 );
 
 function* styleEachLine({ lines, prefix }) {
@@ -110,7 +112,7 @@ const isEscapeCode = (text) => /^\x1b\[[\d;]*m$/.test(text);
 
 // The escape codes and the visible characters
 const toTokens = pipe(
-  callProp("split", /(\x1b\[[\d;]*m)/),
+  split(/(\x1b\[[\d;]*m)/),
   flatMap(switchCase(isEscapeCode, (code) => [code], toGraphemes))
 );
 
@@ -129,7 +131,7 @@ const takeWidth = (width) =>
     Array.from,
     filter(lte(get("end"), width)),
     pluck("token"),
-    callProp("join", ""),
+    join(""),
     closeStyles
   );
 
@@ -140,11 +142,11 @@ export const truncate = (width) =>
 export const padEnd = (width) =>
   pipe(
     all([identity, (text) => " ".repeat(Math.max(0, width - textWidth(text)))]),
-    callProp("join", "")
+    join("")
   );
 
 // Each chunk is a word and the spaces before it.
-const toChunks = pipe(callProp("trimEnd"), callProp("split", /(?<=\S)(?=\s)/));
+const toChunks = pipe(callProp("trimEnd"), split(/(?<=\S)(?=\s)/));
 
 // Breaks a line between its words. A word longer than the width has its own line.
 export const wrapLine = (width) =>

@@ -29,6 +29,11 @@ import {
   tap,
   values,
   when,
+  join,
+  replace,
+  slice,
+  split,
+  startsWith,
 } from "riocuru";
 
 import CoreClient from "@grucloud/core/CoreClient.js";
@@ -203,12 +208,12 @@ const pathCreate =
         assert(name);
         assert(path);
       }),
-      callProp("split", "/"),
+      split("/"),
       substituteSubscriptionId(),
       substituteScope({ payload }),
       substitutePath({ dependencies }),
       map(when(isSubstituable, () => shortName(name))),
-      callProp("join", "/"),
+      join("/"),
       append(queryParameters({ apiVersion }))
     )();
 
@@ -241,7 +246,7 @@ const azClientFindIdfromPath = ({ path, id, name, type }) =>
       assert(id);
     }),
     () => path,
-    callProp("split", "/"),
+    split("/"),
     findIndex(eq(`{${name}}`)),
     tap((index) => {
       assert(
@@ -252,10 +257,10 @@ const azClientFindIdfromPath = ({ path, id, name, type }) =>
     (index) =>
       pipe(
         () => id,
-        callProp("split", "/"),
-        callProp("slice", 0, index + 1),
-        callProp("join", "/"),
-        callProp("replace", "resourcegroups", "resourceGroups")
+        split("/"),
+        slice(0, index + 1),
+        join("/"),
+        replace("resourcegroups", "resourceGroups")
       )()
   )();
 
@@ -337,11 +342,9 @@ const azClientGetPathsListNoDeps = ({ methods }) =>
       assert(path);
     }),
     //TODO common
-    callProp("replace", "{subscriptionId}", process.env.AZURE_SUBSCRIPTION_ID),
+    replace("{subscriptionId}", process.env.AZURE_SUBSCRIPTION_ID),
     //TODO wrong
-    callProp(
-      "replace",
-      "{scope}",
+    replace("{scope}",
       `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`
     ),
 
@@ -375,11 +378,11 @@ const azClientGetPathsListWithDeps =
             assert(path, `no getAll or get`);
           }),
           all({
-            segments: callProp("split", "/"),
-            start: pipe(() => id, callProp("split", "/"), size),
+            segments: split("/"),
+            start: pipe(() => id, split("/"), size),
           }),
           ({ segments, start }) => segments.slice(start),
-          callProp("join", "/"),
+          join("/"),
           prepend(`${id}/`)
         )()
       )
@@ -388,7 +391,7 @@ const azClientGetPathsListWithDeps =
 const azClientNumberOfDependenciesInPath = (path = "") =>
   pipe(
     () => path,
-    callProp("split", "/"),
+    split("/"),
     reduce(
       (acc, value) =>
         pipe(
@@ -397,7 +400,7 @@ const azClientNumberOfDependenciesInPath = (path = "") =>
             and(
               not(eq(() => value, "{subscriptionId}")),
               not(eq(() => value, "{scope}")),
-              callProp("startsWith", "{")
+              startsWith("{")
             ),
             () => acc + 1,
             () => acc
@@ -472,7 +475,7 @@ export const AzClient = ({
         get("id"),
         when(
           isEmpty,
-          pipe(() => path, callProp("split", "?api-version"), first)
+          pipe(() => path, split("?api-version"), first)
         )
       )(),
   pathUpdate = pipe(

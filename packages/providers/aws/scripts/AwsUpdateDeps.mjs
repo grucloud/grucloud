@@ -22,6 +22,8 @@ import {
   switchCase,
   tap,
   tryCatch,
+  endsWith,
+  join,
 } from "riocuru";
 import fs from "fs/promises";
 import Path from "path";
@@ -42,7 +44,7 @@ const walkDirectory =
           callProp("isDirectory"),
           pipe(
             get("name"),
-            callProp("endsWith", options.includePattern ?? "package.json")
+            endsWith(options.includePattern ?? "package.json")
           )
         )
       ),
@@ -181,7 +183,7 @@ tryCatch(
       assert(true);
     }),
     walkDirectory({ onFile }),
-    callProp("join", "\n"),
+    join("\n"),
     tap((params) => {
       // console.log(params);
     })

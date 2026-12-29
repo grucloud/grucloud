@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -22,6 +21,7 @@ import {
   some,
   switchCase,
   tap,
+  replace,
 } from "riocuru";
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import * as GoogleTag from "../../GoogleTag.js";
@@ -125,9 +125,7 @@ export default pipe(
           assign({
             type: pipe(
               get("type"),
-              callProp(
-                "replace",
-                `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/diskTypes/`,
+              replace(`${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/diskTypes/`,
                 ""
               )
             ),
@@ -276,7 +274,7 @@ export default pipe(
                   filter(eq(get("groupType"), "compute::Disk")),
                   find(eq(get("live.selfLink"), source)),
                   get("live.sourceImage", ""),
-                  callProp("replace", `${GCP_COMPUTE_BASE_URL}/`, "")
+                  replace(`${GCP_COMPUTE_BASE_URL}/`, "")
                 )()
             ),
           }),
@@ -285,9 +283,7 @@ export default pipe(
           assign({
             machineType: pipe(
               get("machineType"),
-              callProp(
-                "replace",
-                `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/machineTypes/`,
+              replace(`${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/machineTypes/`,
                 ""
               )
             ),

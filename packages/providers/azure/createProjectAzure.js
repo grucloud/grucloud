@@ -18,6 +18,7 @@ import {
   tryCatch,
   unless,
   when,
+  replace,
 } from "riocuru";
 import path from "path";
 import os from "os";
@@ -146,7 +147,7 @@ const fetchServicePrincipalObjectId = pipe(
   }),
   (appId) => `az ad sp show --id ${appId} --query "id" --output tsv`,
   execCommandShell(),
-  callProp("replace", os.EOL, "")
+  replace(os.EOL, "")
 );
 
 const registerNamespaces = pipe(

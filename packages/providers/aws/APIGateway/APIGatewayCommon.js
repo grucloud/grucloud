@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   flatten,
   get,
   isObject,
@@ -11,6 +10,7 @@ import {
   pipe,
   tap,
   values,
+  trim,
 } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
@@ -30,7 +30,7 @@ export const buildPayloadDescriptionTags = pipe(
     description: pipe(
       ({ Description = "", Tags }) =>
         `${Description} tags:${JSON.stringify(Tags)}`,
-      callProp("trim")
+      trim
     ),
   }),
   omit(["tags"])

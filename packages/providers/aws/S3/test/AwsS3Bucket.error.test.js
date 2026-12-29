@@ -1,4 +1,4 @@
-import { callProp, pipe, prepend } from "riocuru";
+import { pipe, prepend, slice } from "riocuru";
 import assert from "node:assert";
 import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -9,7 +9,7 @@ import { before, describe } from "node:test";
 const types = ["Bucket"];
 const bucketPrefix = pipe(
   randomUUID,
-  callProp("slice", 0, 8),
+  slice(0, 8),
   prepend("grucloud-")
 )();
 

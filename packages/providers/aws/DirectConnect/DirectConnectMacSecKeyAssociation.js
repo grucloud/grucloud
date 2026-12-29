@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -15,6 +14,7 @@ import {
   switchCase,
   tap,
   unless,
+  startsWith,
 } from "riocuru";
 
 import { deleteSecret } from "./DirectConnectCommon.js";
@@ -42,13 +42,13 @@ const fetchLagOrConnection = ({ endpoint }) =>
       assert(connectionId);
     }),
     switchCase(
-      pipe(get("connectionId"), callProp("startsWith", "dxcon-")),
+      pipe(get("connectionId"), startsWith("dxcon-")),
       pipe(
         pick(["connectionId"]),
         endpoint().describeConnections,
         get("connections")
       ),
-      pipe(get("connectionId"), callProp("startsWith", "dxlag-")),
+      pipe(get("connectionId"), startsWith("dxlag-")),
       pipe(
         ({ connectionId }) => ({ lagId: connectionId }),
         endpoint().describeLags,

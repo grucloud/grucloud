@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   append,
   assign,
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -12,6 +11,7 @@ import {
   pluck,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -130,21 +130,21 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
               EndpointId: pipe(
                 get("EndpointId"),
                 switchCase(
-                  callProp("startsWith", "arn:aws:elasticloadbalancing"),
+                  startsWith("arn:aws:elasticloadbalancing"),
                   replaceWithName({
                     groupType: "ElasticLoadBalancingV2::LoadBalancer",
                     path: "id",
                     providerConfig,
                     lives,
                   }),
-                  callProp("startsWith", "eipalloc-"),
+                  startsWith("eipalloc-"),
                   replaceWithName({
                     groupType: "EC2::ElasticIpAddress",
                     path: "id",
                     providerConfig,
                     lives,
                   }),
-                  callProp("startsWith", "i-"),
+                  startsWith("i-"),
                   replaceWithName({
                     groupType: "EC2::Instance",
                     path: "id",

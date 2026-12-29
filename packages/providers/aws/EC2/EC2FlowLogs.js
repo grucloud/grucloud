@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -19,6 +18,7 @@ import {
   tap,
   values,
   when,
+  replace,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -193,7 +193,7 @@ export const EC2FlowLogs = ({ compare }) => ({
             eq(get("LogDestinationType"), "s3"),
             pipe(
               get("LogDestination"),
-              callProp("replace", "arn:aws:s3:::", "")
+              replace("arn:aws:s3:::", "")
             ),
             undefined
           )

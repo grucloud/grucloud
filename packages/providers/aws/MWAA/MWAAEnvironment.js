@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   isIn,
@@ -11,6 +10,7 @@ import {
   pipe,
   tap,
   when,
+  replace,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -121,7 +121,7 @@ export const MWAAEnvironment = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe(get("SourceBucketArn"), callProp("replace", "arn:aws:s3:::", "")),
+        pipe(get("SourceBucketArn"), replace("arn:aws:s3:::", "")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>

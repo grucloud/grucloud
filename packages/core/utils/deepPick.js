@@ -1,5 +1,4 @@
 import {
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -14,8 +13,10 @@ import {
   switchCase,
   unless,
   when,
+  replace,
+  split,
 } from "riocuru";
-const removeKeyBracket = callProp("replace", "[]", "");
+const removeKeyBracket = replace("[]", "");
 const hasKeyBracket = includes("[]");
 
 const deepPickByPath =
@@ -69,7 +70,7 @@ const deepPick = (paths) => (source) =>
           (acc, path) =>
             pipe(
               () => source,
-              deepPickByPath(pipe(() => path, callProp("split", "."))()),
+              deepPickByPath(pipe(() => path, split("."))()),
               (obj) => pipe(() => acc, defaultsDeep(obj))()
             )(),
           {}

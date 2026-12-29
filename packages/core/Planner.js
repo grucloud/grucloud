@@ -34,6 +34,7 @@ import {
   uniq,
   values,
   when,
+  split,
 } from "riocuru";
 import { logError, convertError } from "./Common.js";
 const logger = createLogger({ prefix: "Planner" });
@@ -85,7 +86,7 @@ export const mapToGraph = (mapResource) =>
 const parseFullType = (fullType) =>
   pipe(
     () => fullType,
-    callProp("split", "::"),
+    split("::"),
     when(eq(size, 1), (aType) => [undefined, first(aType)])
   )();
 

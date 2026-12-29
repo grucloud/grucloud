@@ -13,6 +13,7 @@ import {
   pipe,
   switchCase,
   tap,
+  match,
 } from "riocuru";
 
 const PREFIX = path.join(tmpdir(), "gc-aws-nuke-");
@@ -51,7 +52,7 @@ const CREDENTIAL =
 // The access key, and the service which is called
 const readCredential = pipe(
   get("headers.authorization"),
-  callProp("match", CREDENTIAL),
+  match(CREDENTIAL),
   get("groups")
 );
 

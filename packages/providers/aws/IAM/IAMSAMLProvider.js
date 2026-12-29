@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   get,
   identity,
@@ -10,6 +9,7 @@ import {
   pick,
   pipe,
   tap,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -52,7 +52,7 @@ const pickId = pipe(
   pick(["SAMLProviderArn"])
 );
 
-const arnToId = pipe(callProp("split", `/`), last);
+const arnToId = pipe(split(`/`), last);
 
 const decorate = ({ endpoint, config, live }) =>
   pipe(

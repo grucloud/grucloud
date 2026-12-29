@@ -20,6 +20,7 @@ import {
   switchCase,
   tap,
   values,
+  replace,
 } from "riocuru";
 
 import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -59,7 +60,7 @@ const buildDefaultSpec = all({
   pathLiveFromParent:
     () =>
     ({ live, id }) =>
-      callProp("replace", /({.*})/, id),
+      replace(/({.*})/, id),
   findName:
     ({ methods, dependencies }) =>
     () =>

@@ -2,13 +2,13 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   get,
   last,
   pipe,
   switchCase,
   tap,
   tryCatch,
+  split,
 } from "riocuru";
 import HttpClient from "@grucloud/core/HttpClient.js";
 import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
@@ -19,7 +19,7 @@ const logger = Logger({ prefix: "MockHttpClient" });
 const BASE_URL = "http://localhost:8089";
 
 // http://localhost:8089/server/123 => 123, http://localhost:8089/server/ => ""
-export const idFromUrl = pipe(callProp("split", "/"), last);
+export const idFromUrl = pipe(split("/"), last);
 
 const ok = (data = {}) => Response.json(data);
 

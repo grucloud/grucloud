@@ -1,5 +1,4 @@
 import {
-  callProp,
   filter,
   flatMap,
   get,
@@ -17,6 +16,9 @@ import {
   size,
   unless,
   when,
+  join,
+  slice,
+  split,
 } from "riocuru";
 import { padEnd, styleLines, truncate, wrapLine } from "./text.js";
 
@@ -62,7 +64,7 @@ const innerWidth = reduce(
 
 const toLines = ({ width, wordWrap }) =>
   pipe(
-    callProp("split", "\n"),
+    split("\n"),
     when(() => wordWrap, flatMap(wrapLine(width))),
     styleLines,
     map(pipe(truncate(width), padEnd(width)))
@@ -71,7 +73,7 @@ const toLines = ({ width, wordWrap }) =>
 const layoutCell =
   ({ colWidths, wordWrap }) =>
   ({ content, start, end }) =>
-    pipe(colWidths, callProp("slice", start, end), innerWidth, (width) => ({
+    pipe(colWidths, slice(start, end), innerWidth, (width) => ({
       end,
       blank: padEnd(width)(""),
       lines: pipe(content, toLines({ width, wordWrap })),
@@ -89,7 +91,7 @@ const drawLine = (cells) => (index) =>
   pipe(
     cells,
     map(lineAt(index)),
-    callProp("join", " │ "),
+    join(" │ "),
     prepend("│ "),
     append(" │")
   );
@@ -118,7 +120,7 @@ const drawCorner =
       ],
       filter(({ isDrawn }) => isDrawn()),
       pluck("direction"),
-      callProp("join", " "),
+      join(" "),
       (directions) => pipe(BOX, get([directions]))
     );
 
@@ -136,7 +138,7 @@ const drawBorder = ({ above, below, colWidths }) =>
         append(line)
       )
     ),
-    callProp("join", "")
+    join("")
   );
 
 const drawRows =
@@ -165,6 +167,6 @@ export const drawTable = ({ colWidths, wordWrap = false }) =>
       pipe(
         map(layoutRow({ colWidths, wordWrap })),
         unless(isEmpty, drawRows({ colWidths })),
-        callProp("join", "\n")
+        join("\n")
       )
   );

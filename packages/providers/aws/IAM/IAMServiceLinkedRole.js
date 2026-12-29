@@ -1,7 +1,7 @@
-import { all, callProp, get, last, pipe, tap, values, every } from "riocuru";
+import { all, get, last, pipe, tap, values, every, match } from "riocuru";
 
 // The first group of the pattern
-const matchFirstGroup = (pattern) => pipe(callProp("match", pattern), last);
+const matchFirstGroup = (pattern) => pipe(match(pattern), last);
 
 // A service with several roles has a suffix in their names. AWS does not create these roles
 // itself, for instance a Lex bot is created with the role AWSServiceRoleForLexV2Bots_Z80NG3D6K5.

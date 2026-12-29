@@ -23,6 +23,9 @@ import {
   switchCase,
   unless,
   when,
+  join,
+  slice,
+  split,
 } from "riocuru";
 
 // Turns the spinners into the text to write on the terminal.
@@ -70,7 +73,7 @@ const layoutSpinner =
         pipe(
           text,
           prepend(prefix),
-          callProp("split", "\n"),
+          split("\n"),
           breakLines,
           ([first, ...others]) => [
             { ...colors, line: first, markEnd: size(prefix) },
@@ -86,12 +89,12 @@ const paintLine =
       line,
       all([
         pipe(
-          callProp("slice", 0, markEnd),
+          slice(0, markEnd),
           paintText({ stream, color: markColor })
         ),
-        pipe(callProp("slice", markEnd), paintText({ stream, color })),
+        pipe(slice(markEnd), paintText({ stream, color })),
       ]),
-      callProp("join", "")
+      join("")
     );
 
 const paint = ({ frame, stream, breakLines, fitLines }) =>
@@ -171,7 +174,7 @@ const summarize = (lines) =>
     })),
     filter(get("count")),
     map(({ count, label }) => `${count} ${label}`),
-    callProp("join", ", ")
+    join(", ")
   );
 
 const toMoreText = ({ canScroll }) =>
@@ -182,7 +185,7 @@ const toMoreText = ({ canScroll }) =>
   );
 
 const toStatusLine = ({ width }) =>
-  pipe(callProp("slice", 0, width), (line) => ({
+  pipe(slice(0, width), (line) => ({
     line,
     markEnd: 0,
     markColor: [],
@@ -277,7 +280,7 @@ export const renderFrame = ({ frame, stream, offset, canScroll }) =>
       (lines) => CURSOR_UP.repeat(size(lines)),
     ]),
     callProp("flat"),
-    callProp("join", "")
+    join("")
   );
 
 // Draws the spinners for the last time, and leaves the cursor below them.
@@ -286,11 +289,11 @@ export const renderEnd = ({ stream }) =>
     paint({ frame: "", stream, breakLines: identity, fitLines: identity }),
     map(append("\n")),
     (lines) => [CLEAR_BELOW, ...lines, SHOW_CURSOR],
-    callProp("join", "")
+    join("")
   );
 
 // Without a terminal, writes the text of each spinner.
 export const renderPlain = pipe(
   map(({ text }) => `- ${text}\n`),
-  callProp("join", "")
+  join("")
 );

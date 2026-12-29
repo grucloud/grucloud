@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { callProp, forEach, pipe } from "riocuru";
+import { forEach, pipe, split } from "riocuru";
 import { drawTable } from "../cliTable.js";
 
 const equalTo = (expected) => (actual) => assert.equal(actual, expected);
@@ -13,7 +13,7 @@ const testCases = forEach(({ name, rows, expected, ...options }) =>
     pipe(
       rows,
       drawTable(options),
-      callProp("split", "\n"),
+      split("\n"),
       deepEqualTo(expected)
     )
   )

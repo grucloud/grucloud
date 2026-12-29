@@ -23,6 +23,7 @@ import {
   tap,
   unless,
   when,
+  split,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -263,7 +264,7 @@ export const SSMMaintenanceWindowTask = () => ({
         }),
         endpoint().describeMaintenanceWindowTasks,
         get("Tasks"),
-        find(eq(get("Name"), pipe(() => name, callProp("split", "::"), last)()))
+        find(eq(get("Name"), pipe(() => name, split("::"), last)()))
       )(),
   configDefault: ({
     name,

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   eq,
   find,
   first,
@@ -12,6 +11,8 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
@@ -42,8 +43,8 @@ export const assignTags = ({ buildArn, endpoint }) =>
 const findS3FromLocationUri = ({ lives, config }) =>
   pipe(
     get("LocationUri"),
-    callProp("replace", "s3://", ""),
-    callProp("split", "/"),
+    replace("s3://", ""),
+    split("/"),
     first,
     tap((bucketName) => {
       assert(bucketName);
@@ -58,8 +59,8 @@ const findEfsFromLocation = ({ lives, config }) =>
     tap((LocationUri) => {
       assert(LocationUri);
     }),
-    callProp("replace", `efs://${config.region}.`, ""),
-    callProp("split", "/"),
+    replace(`efs://${config.region}.`, ""),
+    split("/"),
     first,
     tap((fsId) => {
       assert(fsId);
@@ -83,10 +84,10 @@ const findFsxFromLocation = ({ lives, config }) =>
     tap((LocationUri) => {
       assert(LocationUri);
     }),
-    callProp("replace", `fsxl://${config.region}.`, ""),
-    callProp("replace", `fsxz://${config.region}.`, ""),
-    callProp("replace", `fsxw://${config.region}.`, ""),
-    callProp("split", "/"),
+    replace(`fsxl://${config.region}.`, ""),
+    replace(`fsxz://${config.region}.`, ""),
+    replace(`fsxw://${config.region}.`, ""),
+    split("/"),
     first,
     tap((fsId) => {
       assert(fsId);

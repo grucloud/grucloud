@@ -6,7 +6,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   defaultsDeep,
   get,
   includes,
@@ -21,6 +20,8 @@ import {
   tryCatch,
   unless,
   reject,
+  join,
+  replaceAll,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -39,7 +40,7 @@ import { createS3, createSignObjectUrl } from "./AwsS3Common.js";
 
 const tagsSerialize = pipe(
   map(({ Key, Value }) => `${Key}=${Value}`),
-  callProp("join", "&")
+  join("&")
 );
 
 const buildTagsS3Object = ({
@@ -375,6 +376,6 @@ export const compareS3Object = pipe(
         objOf("ETag")
       ),
     filterLive: () =>
-      pipe(get("ETag"), callProp("replaceAll", '"', ""), objOf("ETag")),
+      pipe(get("ETag"), replaceAll('"', ""), objOf("ETag")),
   })
 );

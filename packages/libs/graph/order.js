@@ -28,6 +28,7 @@ import {
   unless,
   values,
   when,
+  slice,
 } from "riocuru";
 import { endsOf } from "./columns.js";
 
@@ -57,7 +58,7 @@ const columnsBetween = ({ start, end }) =>
 const pairsOf = (items) =>
   pipe(
     items,
-    callProp("slice", 1),
+    slice(1),
     map((item, index) => [items[index], item])
   );
 
@@ -219,7 +220,7 @@ const setGains = (item) =>
     tap(({ siblings, index }) =>
       pipe(
         siblings,
-        callProp("slice", 0, index),
+        slice(0, index),
         reduceRight(
           (gain, above) => (above.gain = gain + gainOf({ above, below: item })),
           0
@@ -229,7 +230,7 @@ const setGains = (item) =>
     tap(({ siblings, index }) =>
       pipe(
         siblings,
-        callProp("slice", index + 1),
+        slice(index + 1),
         reduce(
           (gain, below) => (below.gain = gain + gainOf({ above: item, below })),
           0
@@ -281,7 +282,7 @@ const countCrossings = (column) =>
     flatMap((above) =>
       pipe(
         column,
-        callProp("slice", above.position + 1),
+        slice(above.position + 1),
         map((below) => countOnRight({ above, below }))
       )
     ),

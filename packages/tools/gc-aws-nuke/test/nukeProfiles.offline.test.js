@@ -5,7 +5,6 @@ import { before, describe, it } from "node:test";
 import {
   append,
   assign,
-  callProp,
   filter,
   flatMap,
   get,
@@ -17,6 +16,7 @@ import {
   pluck,
   tap,
   tryCatch,
+  join,
 } from "riocuru";
 import { nukeProfiles } from "../nukeProfiles.js";
 import { startFakeAws } from "./fakeAws.js";
@@ -106,7 +106,7 @@ const errorOf = tryCatch(
 const outputOf = pipe(
   get("log.mock.calls"),
   flatMap(get("arguments")),
-  callProp("join", "\n")
+  join("\n")
 );
 
 // Runs nukeProfiles => { runs: [the options of each one], output, error }
@@ -233,7 +233,7 @@ describe("nukeProfiles", () => {
       get("spy.mock.calls"),
       flatMap(get("arguments")),
       filter(isString),
-      callProp("join", ""),
+      join(""),
       tap(assertMatch(/Checking 2 AWS profiles/)),
       assertNoMatch(/get region/)
     ));

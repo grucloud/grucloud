@@ -20,6 +20,8 @@ import {
   switchCase,
   tap,
   when,
+  replace,
+  toLowerCase,
 } from "riocuru";
 import { once } from "node:events";
 import tls from "node:tls";
@@ -43,8 +45,8 @@ import {
 
 const formatThumbPrint = pipe(
   get("fingerprint"),
-  callProp("replace", /:/g, ""),
-  callProp("toLowerCase")
+  replace(/:/g, ""),
+  toLowerCase
 );
 
 // Walks up the issuers until one is missing or already seen: the chain may loop on the root.
@@ -163,7 +165,7 @@ const findName =
           get("name"),
           switchCase(
             isEmpty,
-            pipe(() => Url, callProp("replace", "https://", "")),
+            pipe(() => Url, replace("https://", "")),
             prepend("eks-cluster::")
           )
         )(),
@@ -214,7 +216,7 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
             tap((Url) => {
               assert(Url);
             }),
-            callProp("replace", "https://", "")
+            replace("https://", "")
           )
         ),
         prepend("oidp::")

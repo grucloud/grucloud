@@ -1,7 +1,6 @@
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   flatMap,
@@ -14,6 +13,7 @@ import {
   some,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 import assert from "node:assert";
 
@@ -36,7 +36,7 @@ const fetchNetworkInterfaceDescription = ({ endpoint }) =>
   );
 
 const isAttachedTo = (prefix) =>
-  pipe(get("NetworkInterfaceDescription", ""), callProp("startsWith", prefix));
+  pipe(get("NetworkInterfaceDescription", ""), startsWith(prefix));
 
 // A network load balancer only gives the AllocationId of the addresses chosen by the user.
 const isChosenByUser =

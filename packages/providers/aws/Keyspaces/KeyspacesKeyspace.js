@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, defaultsDeep, get, isEmpty, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, isEmpty, pick, pipe, tap, startsWith } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -7,7 +7,7 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./KeyspacesCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe(get("keyspaceName"), callProp("startsWith", "system"));
+  pipe(get("keyspaceName"), startsWith("system"));
 
 const buildArn = () =>
   pipe(

@@ -21,6 +21,8 @@ import {
   switchCase,
   tap,
   unless,
+  replace,
+  split,
 } from "riocuru";
 
 import {
@@ -47,7 +49,7 @@ const assignApplicationGatewayDependencyId = ({ config }) =>
       tap((id) => {
         assert(id);
       }),
-      callProp("replace", config.subscriptionId, "${config.subscriptionId}"),
+      replace(config.subscriptionId, "${config.subscriptionId}"),
       (id) => () => "`" + id + "`"
     ),
   });
@@ -1096,7 +1098,7 @@ export const fnSpecs = ({ config }) =>
         onResponseList: ({ path }) =>
           pipe(({ value }) => [
             {
-              id: pipe(() => path, callProp("split", "?"), first)(),
+              id: pipe(() => path, split("?"), first)(),
               value,
             },
           ]),

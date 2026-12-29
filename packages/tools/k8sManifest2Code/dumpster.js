@@ -12,6 +12,7 @@ import {
   or,
   pipe,
   when,
+  replace,
 } from "riocuru";
 
 const exludesFiles = [".DS_Store"];
@@ -44,7 +45,7 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
       )()
     ),
     callProp("flat"),
-    map(callProp("replace", `${dirResolved}/`, ""))
+    map(replace(`${dirResolved}/`, ""))
   )();
 
 export const getFiles = ({ dir, includePattern = /(?:)/ }) =>

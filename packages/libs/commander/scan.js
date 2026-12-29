@@ -2,7 +2,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   find,
   findIndex,
@@ -18,6 +17,8 @@ import {
   size,
   switchCase,
   unless,
+  slice,
+  split,
 } from "riocuru";
 
 // Reads the options among the arguments, one after the other.
@@ -51,7 +52,7 @@ const splitLong = ({ options, arg }) =>
     findOption(arg.replace(/=.*/s, "")),
     switchCase(
       get("hasValue"),
-      () => pipe(arg, callProp("split", /=(.*)/s), callProp("slice", 0, 2)),
+      () => pipe(arg, split(/=(.*)/s), slice(0, 2)),
       () => [arg]
     )
   );
@@ -80,12 +81,12 @@ const isAttached = gt(get("args.length"), get("initial.length"));
 const takeValues = ({ option, args, initial }) =>
   pipe(
     args,
-    callProp("slice", 1),
+    slice(1),
     switchCase(
       and(() => option.isVariadic, eq(size, initial.length - 1)),
       takeMany,
       () => option.hasValue,
-      callProp("slice", 0, 1),
+      slice(0, 1),
       () => []
     )
   );

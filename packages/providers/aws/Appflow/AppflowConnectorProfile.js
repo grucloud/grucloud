@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   flatMap,
@@ -16,6 +15,7 @@ import {
   prepend,
   tap,
   when,
+  toUpperCase,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -90,7 +90,7 @@ const createEnvironmentVariables = pipe(
               prepend("connectorProfileConfig.connectorProfileCredentials.")
             ),
             suffix: pipe(
-              callProp("toUpperCase"),
+              toUpperCase,
               prepend("_"),
               prepend(name.toUpperCase())
             ),

@@ -1,11 +1,11 @@
 import {
   append,
-  callProp,
   eq,
   identity,
   pipe,
   prepend,
   switchCase,
+  replace,
 } from "riocuru";
 
 const matches = (pattern) => (word) => pattern.test(word);
@@ -15,7 +15,7 @@ export const plural = switchCase(
   matches(/data$/i),
   identity,
   matches(/[^aeiou]y$/i),
-  callProp("replace", /y$/i, "ies"),
+  replace(/y$/i, "ies"),
   // address, prefix, patch, hash, status, alias
   matches(/(?:ss|x|ch|sh|[^aou]us|alias)$/i),
   append("es"),
@@ -26,15 +26,15 @@ export const plural = switchCase(
 
 export const singular = switchCase(
   matches(/data$/i),
-  callProp("replace", /a$/i, "um"),
+  replace(/a$/i, "um"),
   matches(/(?:ss|x|ch|sh|[^aou]us|alias)es$/i),
-  callProp("replace", /es$/i, ""),
+  replace(/es$/i, ""),
   // Already singular: address, status, alias
   matches(/(?:ss|[^aou]us|alias)$/i),
   identity,
   matches(/ies$/i),
-  callProp("replace", /ies$/i, "y"),
-  callProp("replace", /s$/i, "")
+  replace(/ies$/i, "y"),
+  replace(/s$/i, "")
 );
 
 // countOf("resource")(2) => "2 resources"

@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   and,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -16,6 +15,7 @@ import {
   switchCase,
   tap,
   when,
+  startsWith,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -124,7 +124,7 @@ const decorate = ({ endpoint }) =>
     ])
   );
 
-const isArn = callProp("startsWith", "arn:");
+const isArn = startsWith("arn:");
 
 // AWS returns the name or the ARN, the one that created the cluster
 const findIamId =

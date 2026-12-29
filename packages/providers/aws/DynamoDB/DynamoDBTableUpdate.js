@@ -1,7 +1,6 @@
 import {
   and,
   assign,
-  callProp,
   defaultsDeep,
   filter,
   filterOut,
@@ -17,6 +16,7 @@ import {
   some,
   tap,
   unless,
+  join,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -42,7 +42,7 @@ const rejectUnsupported = ({ name, changedKeys }) =>
     filterOut(isSupported),
     unless(
       isEmpty,
-      pipe(callProp("join", ", "), (unsupported) =>
+      pipe(join(", "), (unsupported) =>
         Promise.reject(new Error(`${name}: cannot update ${unsupported}`))
       )
     )

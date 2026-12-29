@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { callProp, get, identity, pipe, switchCase, reject } from "riocuru";
+import { get, identity, pipe, switchCase, reject, endsWith } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { RDSDBSubnetGroup } from "../RDSDBSubnetGroup.js";
 
@@ -24,7 +24,7 @@ const response = {
 const createEndpoint = (errorName) => () => ({
   describeDBSubnetGroups: () => Promise.resolve(response),
   listTagsForResource: switchCase(
-    pipe(get("ResourceName"), callProp("endsWith", ":default")),
+    pipe(get("ResourceName"), endsWith(":default")),
     () => pipe(errorName, createError, reject),
     () => Promise.resolve(tags)
   ),

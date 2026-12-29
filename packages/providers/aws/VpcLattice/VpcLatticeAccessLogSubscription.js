@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   filterOut,
   first,
@@ -19,6 +18,9 @@ import {
   tap,
   tryCatch,
   unless,
+  replace,
+  split,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -154,8 +156,8 @@ export const VpcLatticeAccessLogSubscription = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("destinationArn", ""),
-          callProp("replace", "arn:aws:s3:::", ""),
-          callProp("split", "/"),
+          replace("arn:aws:s3:::", ""),
+          split("/"),
           first
         ),
     },
@@ -163,7 +165,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       unless(
-        pipe(get("destinationArn"), callProp("startsWith", "arn:aws:s3:::")),
+        pipe(get("destinationArn"), startsWith("arn:aws:s3:::")),
         omit(["destinationArn"])
       )
     ),

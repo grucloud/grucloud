@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -18,6 +17,8 @@ import {
   unless,
   values,
   when,
+  split,
+  startsWith,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -129,7 +130,7 @@ export const AppRunnerService = ({ compare }) => ({
           unless(
             isEmpty,
             pipe(
-              callProp("split", ":"),
+              split(":"),
               first,
               (repositoryUri) =>
                 pipe(
@@ -155,7 +156,7 @@ export const AppRunnerService = ({ compare }) => ({
             "SourceConfiguration.CodeRepository.CodeConfiguration.CodeConfigurationValues.RuntimeEnvironmentSecrets"
           ),
           values,
-          filter(callProp("startsWith", "arn:aws:secretsmanager"))
+          filter(startsWith("arn:aws:secretsmanager"))
         ),
     },
     ssmParameters: {
@@ -168,7 +169,7 @@ export const AppRunnerService = ({ compare }) => ({
             "SourceConfiguration.CodeRepository.CodeConfiguration.CodeConfigurationValues.RuntimeEnvironmentSecrets"
           ),
           values,
-          filter(callProp("startsWith", "arn:aws:ssm"))
+          filter(startsWith("arn:aws:ssm"))
         ),
     },
     vpcConnector: {

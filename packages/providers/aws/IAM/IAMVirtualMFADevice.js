@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -10,6 +9,7 @@ import {
   pick,
   pipe,
   tap,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -36,7 +36,7 @@ const pickId = pipe(
   pick(["SerialNumber"])
 );
 
-const serialNumberToName = pipe(callProp("split", "mfa/"), last);
+const serialNumberToName = pipe(split("mfa/"), last);
 
 const decorate = ({ endpoint, config }) =>
   pipe(

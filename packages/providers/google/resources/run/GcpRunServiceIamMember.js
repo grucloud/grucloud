@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   filterOut,
   get,
@@ -10,6 +9,7 @@ import {
   pipe,
   tap,
   tryCatch,
+  split,
 } from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
@@ -26,7 +26,7 @@ const findName = () =>
 const getByName = ({ name }) =>
   pipe(
     () => name,
-    callProp("split", "::"),
+    split("::"),
     ([service, location]) => ({ service, location })
   )();
 

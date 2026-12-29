@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -19,6 +18,8 @@ import {
   tap,
   tryCatch,
   when,
+  replace,
+  split,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -42,12 +43,12 @@ import {
 const pickId = pick(["ApiId", "IntegrationId"]);
 
 const integrationUriToName = pipe(
-  callProp("split", ":"),
+  split(":"),
   last,
-  callProp("replace", "/invocations", "")
+  replace("/invocations", "")
 );
 
-const uriToName = pipe(callProp("split", "/"), last);
+const uriToName = pipe(split("/"), last);
 
 const listenerUriToName =
   ({ lives, config }) =>
@@ -90,12 +91,10 @@ const lambdaRemovePermission = ({ endpoint, config }) =>
         assign({
           FunctionName: pipe(
             get("IntegrationUri"),
-            callProp(
-              "replace",
-              `arn:${config.partition}:apigateway:${config.region}:lambda:path/2015-03-31/functions/`,
+            replace(`arn:${config.partition}:apigateway:${config.region}:lambda:path/2015-03-31/functions/`,
               ""
             ),
-            callProp("replace", `/invocations`, "")
+            replace(`/invocations`, "")
           ),
           StatementId: get("IntegrationId"),
         }),
@@ -179,7 +178,7 @@ export const ApiGatewayV2Integration = ({}) => ({
           eq(get("IntegrationSubtype"), "StepFunctions-StartSyncExecution"),
           pipe(
             get("RequestParameters.StateMachineArn", "sfn"),
-            callProp("split", ":"),
+            split(":"),
             last
           ),
           // Eventbridge

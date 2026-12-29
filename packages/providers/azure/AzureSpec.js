@@ -31,6 +31,10 @@ import {
   unless,
   values,
   when,
+  join,
+  replace,
+  split,
+  toLowerCase,
 } from "riocuru";
 
 import {
@@ -87,7 +91,7 @@ const createSpecsOveride = (config) =>
 
 export { createSpecsOveride };
 
-const removeBracket = callProp("replace", "[]", "");
+const removeBracket = replace("[]", "");
 const hasBracket = includes("[]");
 
 // Only once it gets a value: assignDeep calls itself with the other keys
@@ -143,7 +147,7 @@ const filterLiveOneDependency =
       switchCase(
         isEmpty,
         () => live,
-        pipe(callProp("split", "."), (keys) =>
+        pipe(split("."), (keys) =>
           pipe(
             () => live,
             assignDeep({
@@ -192,8 +196,8 @@ const buildDefaultSpec = all({
         }),
         () => live,
         all({
-          path: pipe(() => methods, get("get.path"), callProp("split", "/")),
-          id: pipe(get("id"), callProp("split", "/")),
+          path: pipe(() => methods, get("get.path"), split("/")),
+          id: pipe(get("id"), split("/")),
           lives: () => lives,
         }),
         ({ path, id }) =>
@@ -219,7 +223,7 @@ const buildDefaultSpec = all({
                           () => ["resourceGroup"],
                           some((type) => pipe(() => value, includes(type))())
                         ),
-                        callProp("toLowerCase")
+                        toLowerCase
                       ),
                       (depName) => [...acc, depName]
                     )
@@ -228,7 +232,7 @@ const buildDefaultSpec = all({
               []
             )
           )(),
-        callProp("join", "::"),
+        join("::"),
         tap((name) => {
           assert(name, "missing name");
         })

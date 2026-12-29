@@ -19,6 +19,8 @@ import {
   pipe,
   pluck,
   tap,
+  join,
+  replace,
 } from "riocuru";
 import { createSpinnies } from "../spinnies.js";
 
@@ -30,11 +32,11 @@ const CLEAR = "\x1b[J";
 const frame = (...lines) =>
   pipe(
     [...lines.map(append("\x1b[K\n")), CLEAR, ...lines.map(() => "\x1b[A")],
-    callProp("join", "")
+    join("")
   );
 
 const last = (...lines) =>
-  pipe([CLEAR, ...lines.map(append("\n")), SHOW], callProp("join", ""));
+  pipe([CLEAR, ...lines.map(append("\n")), SHOW], join(""));
 
 // A stream that keeps what is written to it
 const createTerminal = ({ colorDepth = 1, isTTY = true, columns = 20, rows }) =>
@@ -496,7 +498,7 @@ const lastPage = ["* d", "* e", "* f", position("4-6")];
 const readFrame = pipe(
   callProp("read"),
   String,
-  callProp("replace", /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, "*")
+  replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, "*")
 );
 
 const press =

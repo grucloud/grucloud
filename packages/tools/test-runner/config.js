@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   and,
-  callProp,
   every,
   filterOut,
   get,
@@ -20,6 +19,7 @@ import {
   unless,
   when,
   reject,
+  join,
 } from "riocuru";
 import { readProfilesFile } from "@grucloud/provider-aws/awsProfilesFile.js";
 import { exists } from "./exists.js";
@@ -38,7 +38,7 @@ const findFile =
   ({ directory = import.meta.dirname }) =>
     pipe(
       [directory, name],
-      callProp("join", path.sep),
+      join(path.sep),
       unless(exists, undefined)
     );
 
@@ -86,7 +86,7 @@ const checkExist = tap(
     unless(
       isEmpty,
       pipe(
-        callProp("join", ", "),
+        join(", "),
         prepend('"exclude": not in examples/aws: '),
         failWith
       )

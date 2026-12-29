@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, pick, pipe, tap, when, replace } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -85,7 +85,7 @@ export const ApiGatewayV2Route = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("Target", ""),
-          callProp("replace", "integrations/", ""),
+          replace("integrations/", ""),
           tap((id) => {
             assert(id);
           })

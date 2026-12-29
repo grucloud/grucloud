@@ -1,7 +1,6 @@
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   filterOut,
   find,
@@ -15,6 +14,7 @@ import {
   switchCase,
   tap,
   when,
+  split,
 } from "riocuru";
 import { createHttpClient, createNodeFetch } from "@grucloud/http-client";
 import { containersSpec, execSpec, imagesSpec, systemSpec } from "./specs.js";
@@ -28,7 +28,7 @@ const configDefault = {
 // The answer with a single line is already parsed.
 const toLines = switchCase(
   isString,
-  pipe(callProp("split", "\n"), filterOut(isEmpty), map(JSON.parse)),
+  pipe(split("\n"), filterOut(isEmpty), map(JSON.parse)),
   (line) => [line]
 );
 

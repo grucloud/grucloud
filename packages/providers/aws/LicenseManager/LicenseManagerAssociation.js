@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   eq,
   find,
@@ -10,6 +9,7 @@ import {
   pipe,
   switchCase,
   tap,
+  startsWith,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -70,7 +70,7 @@ export const LicenseManagerAssociation = () => ({
           resourceName: pipe(
             switchCase(
               // EC2 Instance
-              pipe(get("ResourceArn"), callProp("startsWith", "arn:aws:ec")),
+              pipe(get("ResourceArn"), startsWith("arn:aws:ec")),
               pipe(
                 get("ResourceArn"),
                 tap((id) => {

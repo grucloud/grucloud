@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { glob, readFile } from "node:fs/promises";
 import path from "node:path";
 import { it } from "node:test";
-import { callProp, filter, pipe } from "riocuru";
+import { filter, pipe, match } from "riocuru";
 
 const ROOT = path.join(import.meta.dirname, "..");
 
@@ -19,7 +19,7 @@ const readText = (encoding) => (file) => readFile(file, encoding);
 const importsClient = pipe(
   inRoot,
   readText("utf8"),
-  callProp("match", IMPORT),
+  match(IMPORT),
   Boolean
 );
 

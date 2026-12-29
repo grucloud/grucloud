@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, defaultsDeep, get, identity, pipe, tap } from "riocuru";
+import { defaultsDeep, get, identity, pipe, tap, startsWith } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -28,7 +28,7 @@ const decorate = ({ endpoint, config }) =>
   );
 
 const managedByOther = () =>
-  pipe(get("Name"), callProp("startsWith", "AppConfig."));
+  pipe(get("Name"), startsWith("AppConfig."));
 
 export const AppConfigDeploymentStrategy = () => ({
   type: "DeploymentStrategy",

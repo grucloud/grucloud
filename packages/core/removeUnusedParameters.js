@@ -1,6 +1,5 @@
 import { parse } from "@grucloud/js-format";
 import {
-  callProp,
   eq,
   filter,
   filterOut,
@@ -16,6 +15,7 @@ import {
   uniq,
   unless,
   values,
+  replace,
 } from "riocuru";
 
 const hasType = (type) => eq(get("type"), type);
@@ -63,7 +63,7 @@ const unusedNames = (node) =>
     filterOut(pipe(get("value.name"), isIn(namesUsedIn(node.body))))
   );
 
-const blankComma = callProp("replace", /^(\s*),/, "$1 ");
+const blankComma = replace(/^(\s*),/, "$1 ");
 
 // The generator gives every function all the names that it may need, such as ({ config, getId }) => ...
 // This removes the ones that the function does not use.

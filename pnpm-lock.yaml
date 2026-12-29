@@ -12,8 +12,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(supports-color@7.2.0)
       eslint-plugin-riocuru:
-        specifier: 0.66.0
-        version: 0.66.0(eslint@10.17.0(supports-color@7.2.0))
+        specifier: 0.67.1
+        version: 0.67.1(eslint@10.17.0(supports-color@7.2.0))
       eslint-scope:
         specifier: 7.2.2
         version: 7.2.2
@@ -24,8 +24,8 @@ importers:
         specifier: 3.5.4
         version: 3.5.4
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   bausaurus:
     dependencies:
@@ -484,8 +484,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/AccessAnalyzer/accessanalyzer-simple:
     dependencies:
@@ -910,8 +910,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/ApiGatewayV2/http-lambda:
     dependencies:
@@ -940,8 +940,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/AppConfig/appconfig-feature-flag-sam:
     dependencies:
@@ -1318,8 +1318,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/AppSync/graphql-alarm:
     dependencies:
@@ -1777,8 +1777,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/CloudHSMv2/cloudhsmv2:
     dependencies:
@@ -3164,13 +3164,13 @@ importers:
         version: link:../../../../../packages/providers/aws
       '@grucloud/ssh':
         specifier: 0.3.0
-        version: 0.3.0(riocuru@0.20.0)
+        version: 0.3.0(riocuru@0.21.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/EC2/Instance/instance-security-group:
     dependencies:
@@ -3505,8 +3505,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/EC2/Vpc/vpc-peering:
     dependencies:
@@ -4192,8 +4192,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/EKS/retail-store-sample-app:
     dependencies:
@@ -4243,8 +4243,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/EMR/emr-simple:
     dependencies:
@@ -4570,8 +4570,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/Firehose/firehose-delivery-stream:
     dependencies:
@@ -6417,8 +6417,8 @@ importers:
         specifier: ^8.6.0
         version: 8.23.1
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/RDS/postgres-stateless:
     dependencies:
@@ -6436,10 +6436,10 @@ importers:
         version: link:../../../../packages/providers/aws
       '@grucloud/ssh':
         specifier: 0.3.0
-        version: 0.3.0(riocuru@0.20.0)
+        version: 0.3.0(riocuru@0.21.0)
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/RDS/rds-option-group:
     dependencies:
@@ -7089,8 +7089,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/SNS/sns-platform-application:
     dependencies:
@@ -8166,8 +8166,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/VpcLattice/vpc-lattice-simple:
     dependencies:
@@ -8418,8 +8418,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/aws-samples/aws-network-hub-for-terraform:
     dependencies:
@@ -8457,8 +8457,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/aws-samples/aws-networking-chad:
     dependencies:
@@ -8481,8 +8481,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/aws-samples/aws-route53-recovery-control-config:
     dependencies:
@@ -8520,8 +8520,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/aws-samples/hub-and-spoke-with-inspection-vpc:
     dependencies:
@@ -8544,8 +8544,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/aws-samples/hub-and-spoke-with-shared-services-vpc-terraform:
     dependencies:
@@ -8571,8 +8571,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/docker:
     dependencies:
@@ -9090,8 +9090,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/kops:
     dependencies:
@@ -9102,8 +9102,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/aws/sst/nextjs-sst/next-sst-grucloud:
     dependencies:
@@ -9175,13 +9175,13 @@ importers:
         version: link:../../../../packages/providers/azure
       '@grucloud/ssh':
         specifier: 0.3.0
-        version: 0.3.0(riocuru@0.20.0)
+        version: 0.3.0(riocuru@0.21.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/azure/Compute/vm-ad-login:
     dependencies:
@@ -9276,8 +9276,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/azure
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/azure/KeyVault/vault-access-policies:
     dependencies:
@@ -9384,8 +9384,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/azure
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/azure/Web/appService:
     dependencies:
@@ -9540,8 +9540,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/google
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/google/vm:
     dependencies:
@@ -9586,10 +9586,10 @@ importers:
         version: link:../../../packages/providers/google
       '@grucloud/ssh':
         specifier: 0.3.0
-        version: 0.3.0(riocuru@0.20.0)
+        version: 0.3.0(riocuru@0.21.0)
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/k8s/pod-simple:
     dependencies:
@@ -9612,8 +9612,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/k8s
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/k8s/tuto1:
     dependencies:
@@ -9624,8 +9624,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/k8s
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/mock/mock:
     dependencies:
@@ -9648,8 +9648,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/mock
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   examples/mock/mock-simple:
     dependencies:
@@ -9732,8 +9732,8 @@ importers:
         specifier: ^14.1.0
         version: link:../libs/winston
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/core/template/aws:
     dependencies:
@@ -9778,38 +9778,38 @@ importers:
   packages/libs/change-case:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/cidr:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/cli-table:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/commander:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/deep-object-diff:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/diff:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/docker-client:
     dependencies:
@@ -9817,68 +9817,68 @@ importers:
         specifier: ^14.1.0
         version: link:../http-client
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/graph:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/http-client:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/jose:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/js-format:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/mime-types:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/pluralize:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/prompts:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/spinnies:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/winston:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/libs/yaml:
     dependencies:
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/modules/k8s/aws-load-balancer:
     dependencies:
@@ -9898,8 +9898,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
     devDependencies:
       '@grucloud/k8s-manifest2code':
         specifier: ^12.14.1
@@ -9932,8 +9932,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/modules/k8s/cert-manager/example:
     dependencies:
@@ -10007,8 +10007,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/modules/k8s/prometheus/example:
     dependencies:
@@ -10127,8 +10127,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
     devDependencies:
       '@grucloud/aws-client-accessanalyzer':
         specifier: ^0.1.0
@@ -10605,8 +10605,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/pluralize
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/providers/google:
     dependencies:
@@ -10620,8 +10620,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/jose
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/providers/google/google-spec-api-gen:
     dependencies:
@@ -10632,8 +10632,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../libs/pluralize
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/providers/k8s:
     dependencies:
@@ -10647,8 +10647,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/providers/mock:
     dependencies:
@@ -10656,8 +10656,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../core
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
     devDependencies:
       '@grucloud/prompts':
         specifier: ^14.1.0
@@ -11134,8 +11134,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../providers/aws
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
     devDependencies:
       '@grucloud/prompts':
         specifier: ^14.1.0
@@ -11150,8 +11150,8 @@ importers:
         specifier: 3.3.5
         version: 3.3.5
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/tools/k8sManifest2Code:
     dependencies:
@@ -11165,8 +11165,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/yaml
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/tools/mockServer:
     dependencies:
@@ -11174,8 +11174,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/winston
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
   packages/tools/test-runner:
     dependencies:
@@ -11195,8 +11195,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../libs/spinnies
       riocuru:
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.21.0
+        version: 0.21.0
 
 packages:
 
@@ -13779,8 +13779,8 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  eslint-plugin-riocuru@0.66.0:
-    resolution: {integrity: sha512-b8Kd+4JxCQlk4LOzzm3YvYHP7t3fBhAJgO7egQKvEBS/gw11yZ2ZHM9Y4JlM+g7elFmdaqBlq3U9xa706J2QCQ==}
+  eslint-plugin-riocuru@0.67.1:
+    resolution: {integrity: sha512-DTATIOtx7oyDSEPKXbI8IFT3A8+Fq1ZPLFZ0aje+Tc+6um/zXNSycUbGVQkbh8rOrhr3BcpLVl5HuEsnM1VJvw==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -14609,10 +14609,6 @@ packages:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
 
-  riocuru@0.10.0:
-    resolution: {integrity: sha512-Q10mnF622yUh2oQO7WYZAqPz9yQSUuMolY0HiC2wWE9nJngPLw2w8mQDo3Ko76hiW9zffgtqk15+bUVT85NjZQ==}
-    engines: {node: '>=22'}
-
   riocuru@0.10.2:
     resolution: {integrity: sha512-MwQVzRO3Vmt+rW4dp1UuK39PtUXpsJbOVbFwEGPenbrdgC1KBLSoMi/ZAgcB84GZoxCC130qcLAUiQVYlC0bFg==}
     engines: {node: '>=22'}
@@ -14629,8 +14625,8 @@ packages:
     resolution: {integrity: sha512-a/dXpDliMvIagCip9Q7eQwglW0dPWbEOyH6nYEXu6XfCssbj8H5+TnLawhZ+TQj/tqr7xZ3xue35635DF5v12w==}
     engines: {node: '>=22'}
 
-  riocuru@0.20.0:
-    resolution: {integrity: sha512-miMhjO80TkmwMPDJ7htDdZJBCRTc0jXAlkZWScJeNGzI4woaylRZHW5fQzRAlgwFPOrZX910I4Ujryf+XbCLTg==}
+  riocuru@0.21.0:
+    resolution: {integrity: sha512-SCYHpFjSgIj7muB9c/FBtEunYgznIzGih5Yoc2QLqIi4LuLBARx/nUvJGyFWeIGK4Ze3fjLsLLm7sAWKSxJPGw==}
     engines: {node: '>=22'}
 
   rolldown@1.5.1:
@@ -16421,9 +16417,9 @@ snapshots:
     dependencies:
       riocuru: 0.13.0
 
-  '@grucloud/ssh@0.3.0(riocuru@0.20.0)':
+  '@grucloud/ssh@0.3.0(riocuru@0.21.0)':
     dependencies:
-      riocuru: 0.20.0
+      riocuru: 0.21.0
 
   '@grucloud/yaml@13.2.5':
     dependencies:
@@ -16793,10 +16789,10 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-plugin-riocuru@0.66.0(eslint@10.17.0(supports-color@7.2.0)):
+  eslint-plugin-riocuru@0.67.1(eslint@10.17.0(supports-color@7.2.0)):
     dependencies:
       eslint: 10.17.0(supports-color@7.2.0)
-      riocuru: 0.10.0
+      riocuru: 0.21.0
 
   eslint-scope@7.2.2:
     dependencies:
@@ -17657,8 +17653,6 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  riocuru@0.10.0: {}
-
   riocuru@0.10.2: {}
 
   riocuru@0.10.4: {}
@@ -17667,7 +17661,7 @@ snapshots:
 
   riocuru@0.13.0: {}
 
-  riocuru@0.20.0: {}
+  riocuru@0.21.0: {}
 
   rolldown@1.5.1:
     dependencies:

@@ -4,7 +4,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -45,6 +44,10 @@ import {
   values,
   when,
   reject,
+  replace,
+  split,
+  startsWith,
+  toLowerCase,
 } from "riocuru";
 import { deepDiff } from "@grucloud/deep-object-diff";
 import { diffJson } from "@grucloud/diff";
@@ -180,8 +183,8 @@ const replaceNameWith = ({ region, accountId }) =>
   switchCase(
     or(includes(region), includes(accountId)),
     pipe(
-      callProp("replace", region, "${config.region}"),
-      callProp("replace", accountId, "${config.accountId()}"),
+      replace(region, "${config.region}"),
+      replace(accountId, "${config.accountId()}"),
       (resource) => "`" + resource + "`"
     ),
     (resource) => "'" + resource + "'"
@@ -338,7 +341,7 @@ export const getByNameCore =
           findName({ lives, config }),
           switchCase(
             isString,
-            pipe(eq(callProp("toLowerCase"), name.toLowerCase())),
+            pipe(eq(toLowerCase, name.toLowerCase())),
             (currentName) => isDeepEqual(name)(currentName)
           )
         )
@@ -492,8 +495,8 @@ const removeOurTagObject = ({ tags = "tags" }) =>
               pipe(
                 first,
                 or(
-                  callProp("startsWith", "gc-"),
-                  callProp("startsWith", "aws:"),
+                  startsWith("gc-"),
+                  startsWith("aws:"),
                   eq("Name")
                 )
               )
@@ -601,7 +604,7 @@ export const isPartOf = (text) => (part) => text.includes(part);
 const startPattern = (id) => new RegExp(`^${id}`, "i");
 
 const replaceId = pipe(startPattern, (pattern) =>
-  callProp("replace", pattern, "")
+  replace(pattern, "")
 );
 
 const buildGetId =
@@ -628,7 +631,7 @@ const buildGetId =
       unless(
         or(
           () => isEmpty(id),
-          pipe(() => idResource, eq(callProp("toLowerCase"), id.toLowerCase()))
+          pipe(() => idResource, eq(toLowerCase, id.toLowerCase()))
         ),
         pipe(
           append(", suffix:'"),
@@ -664,7 +667,7 @@ export const replaceWithName =
               () => groupType,
               switchCase(() => withSuffix, includes(id), eq(id)),
               or(
-                callProp("startsWith", id),
+                startsWith(id),
                 pipe(
                   includes(
                     `arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${id}`
@@ -720,7 +723,7 @@ const flattenObject =
     )();
 
 const cidrToSubnetMaskLength = pipe(
-  callProp("split", "/"),
+  split("/"),
   last,
   tap((subnetMaskLength) => {
     assert(Number.isInteger(Number(subnetMaskLength)));
@@ -728,7 +731,7 @@ const cidrToSubnetMaskLength = pipe(
 );
 
 const hasBracket = includes("[]");
-const removeBracket = pipe(callProp("replace", "[]", ""));
+const removeBracket = pipe(replace("[]", ""));
 
 const findIdsByKeys =
   ([key, ...otherKeys]) =>
@@ -762,7 +765,7 @@ export const findIdsByPath =
         assert(pathId);
       }),
       () => pathId,
-      callProp("split", "."),
+      split("."),
       (keys) => findIdsByKeys(keys)(live),
       filterOut(isEmpty)
     )();

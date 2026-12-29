@@ -14,6 +14,9 @@ import {
   prepend,
   switchCase,
   tap,
+  join,
+  slice,
+  split,
 } from "riocuru";
 
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -208,9 +211,9 @@ export const fnSpecs = ({ config }) =>
                 pipe(
                   () => live,
                   get("id"),
-                  callProp("split", "/"),
-                  callProp("slice", 0, -1),
-                  callProp("join", "/")
+                  split("/"),
+                  slice(0, -1),
+                  join("/")
                 )(),
               ],
             },
@@ -232,9 +235,9 @@ export const fnSpecs = ({ config }) =>
                 assert(name);
               }),
               () => name,
-              callProp("split", "::"),
-              callProp("slice", 0, -2),
-              callProp("join", "::"),
+              split("::"),
+              slice(0, -2),
+              join("::"),
               lives.getByName({
                 type: "StorageAccount",
                 group: "Storage",

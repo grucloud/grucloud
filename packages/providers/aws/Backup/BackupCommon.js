@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, callProp, get, objOf, pipe, tap } from "riocuru";
+import { assign, get, objOf, pipe, tap, startsWith } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -13,7 +13,7 @@ export const Tagger = createTagger({
 
 export const managedByEFS = pipe(
   get("CreatorRequestId", "x"),
-  callProp("startsWith", "aws/efs/automatic-backup")
+  startsWith("aws/efs/automatic-backup")
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#tagResource-property

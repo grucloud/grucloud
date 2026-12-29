@@ -17,6 +17,7 @@ import {
   size,
   switchCase,
   tap,
+  slice,
 } from "riocuru";
 
 // Gives its height in the frame to every item: `y`, the middle of the item.
@@ -31,7 +32,7 @@ const sum = reduce((total, value) => total + value, 0);
 const pairsOf = (items) =>
   pipe(
     items,
-    callProp("slice", 1),
+    slice(1),
     map((item, index) => [items[index], item])
   );
 

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, pick, pipe, tap, when, replace } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -82,7 +82,7 @@ export const AthenaDatabase = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("ResultConfiguration.OutputLocation"),
-          callProp("replace", "s3://", "")
+          replace("s3://", "")
         ),
     },
   },

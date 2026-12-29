@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -17,6 +16,7 @@ import {
   tap,
   tryCatch,
   reject,
+  split,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -36,7 +36,7 @@ import {
   findDefaultWithVpcDependency,
 } from "./EC2Common.js";
 
-const extractRouteTableName = pipe(callProp("split", "::"), last);
+const extractRouteTableName = pipe(split("::"), last);
 
 const findId = () => get("RouteTableId");
 const pickId = pick(["RouteTableId"]);
@@ -118,7 +118,7 @@ export const EC2RouteTable = ({ compare }) => ({
           assert(resourceName);
         }),
         () => resourceName,
-        callProp("split", "::"),
+        split("::"),
         last,
         prepend("::"),
         prepend(vpc)

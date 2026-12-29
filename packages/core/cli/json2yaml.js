@@ -15,16 +15,20 @@ import {
   switchCase,
   tap,
   unless,
+  join,
+  slice,
+  split,
+  toLowerCase,
 } from "riocuru";
 import { replacerCredentials } from "../tos.js";
 
 const typeTag = (value) => Object.prototype.toString.call(value);
-const typeOf = pipe(typeTag, callProp("slice", 8, -1), callProp("toLowerCase"));
+const typeOf = pipe(typeTag, slice(8, -1), toLowerCase);
 
 const trimWhitespace = pipe(
-  callProp("split", "\n"),
+  split("\n"),
   map(callProp("trimRight")),
-  callProp("join", "\n")
+  join("\n")
 );
 
 // Each value is printed from its own indentation: nothing is shared between calls.
@@ -87,7 +91,7 @@ const handlers = {
                 indent: `${indent}  `,
               })}`
           ),
-          callProp("join", "")
+          join("")
         )
       )
     ),
@@ -121,7 +125,7 @@ const handlers = {
                 })}`
             )
           ),
-          callProp("join", "")
+          join("")
         )
     ),
   function: () => "[object Function]",

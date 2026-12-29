@@ -13,6 +13,7 @@ import {
   tap,
   unless,
   when,
+  join,
 } from "riocuru";
 
 import { Tagger } from "./APIGatewayCommon.js";
@@ -28,7 +29,7 @@ const buildArn =
 // For gencode, apiId is a function which returns the code to write: getId with the name of the API.
 const toApi = pipe(get("apiId"), when(isFunction, applyTo()));
 
-const toKey = pipe(all([toApi, get("stage")]), callProp("join", ":"));
+const toKey = pipe(all([toApi, get("stage")]), join(":"));
 
 // AWS returns them in any order.
 const sortByApi = callProp("sort", (a, b) => toKey(a).localeCompare(toKey(b)));
