@@ -1611,21 +1611,21 @@ importers:
 
   examples/aws/CloudFront/cloudfront-distribution:
     dependencies:
-      '@aws-sdk/client-acm':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-cloudfront':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-route-53':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-route-53-domains':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
-        specifier: 3.332.0
-        version: 3.332.0
+      '@grucloud/aws-client-acm':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-cloudfront':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-route-53':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-route-53-domains':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-s3':
+        specifier: ^0.2.1
+        version: 0.2.1(@grucloud/credential-providers@0.2.1)
       '@grucloud/core':
         specifier: ^14.1.0
         version: link:../../../../packages/core
@@ -1752,21 +1752,21 @@ importers:
 
   examples/aws/CloudFront/website-https:
     dependencies:
-      '@aws-sdk/client-acm':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-cloudfront':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-route-53':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-route-53-domains':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
-        specifier: 3.332.0
-        version: 3.332.0
+      '@grucloud/aws-client-acm':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-cloudfront':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-route-53':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-route-53-domains':
+        specifier: ^0.1.0
+        version: 0.1.0(@grucloud/credential-providers@0.2.1)
+      '@grucloud/aws-client-s3':
+        specifier: ^0.2.1
+        version: 0.2.1(@grucloud/credential-providers@0.2.1)
       '@grucloud/core':
         specifier: ^14.1.0
         version: link:../../../../packages/core
@@ -3163,8 +3163,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../../packages/providers/aws
       '@grucloud/ssh':
-        specifier: 0.1.0
-        version: 0.1.0(riocuru@0.20.0)
+        specifier: 0.3.0
+        version: 0.3.0(riocuru@0.20.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
@@ -6438,8 +6438,8 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
       '@grucloud/ssh':
-        specifier: 0.1.0
-        version: 0.1.0(riocuru@0.20.0)
+        specifier: 0.3.0
+        version: 0.3.0(riocuru@0.20.0)
       riocuru:
         specifier: 0.20.0
         version: 0.20.0
@@ -9198,11 +9198,14 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/azure
       '@grucloud/ssh':
-        specifier: 0.1.0
-        version: 0.1.0(riocuru@0.20.0)
+        specifier: 0.3.0
+        version: 0.3.0(riocuru@0.20.0)
       ping:
         specifier: 0.4.1
         version: 0.4.1
+      riocuru:
+        specifier: 0.20.0
+        version: 0.20.0
 
   examples/azure/Compute/vm-ad-login:
     dependencies:
@@ -9606,8 +9609,11 @@ importers:
         specifier: ^14.1.0
         version: link:../../../packages/providers/google
       '@grucloud/ssh':
-        specifier: 0.1.0
-        version: 0.1.0(riocuru@0.20.0)
+        specifier: 0.3.0
+        version: 0.3.0(riocuru@0.20.0)
+      riocuru:
+        specifier: 0.20.0
+        version: 0.20.0
 
   examples/k8s/pod-simple:
     dependencies:
@@ -14421,10 +14427,10 @@ packages:
     resolution: {integrity: sha512-Zaj9hE+LxMv3RnCwswS4zip0qhY8QXQ7Om97YJjELBcjb1jP2YrZeH5jR/+FM0d0n/UqVtz41kROirLkpd0FZQ==}
     engines: {node: '>=26'}
 
-  '@grucloud/ssh@0.1.0':
-    resolution: {integrity: sha512-i/W33tifsB8b3988kKCNJMiqm3eiI2ARDvTH1m8DZvMaXVTQVbtSiBWoG3+Gg89pGhj7KQpoHTtDeerlgRUGYw==}
+  '@grucloud/ssh@0.3.0':
+    resolution: {integrity: sha512-ymPDORCY/FyGMmAWMxf5HhlQj2M9wKmQDTF6jPH6LGQ/LMzE4QhrLH0Iu9043e4W5i6QRZXZPdrdXrAFi6GxrA==}
     peerDependencies:
-      riocuru: ^0.10.0 || ^0.11.0
+      riocuru: ^0.20.0
 
   '@grucloud/yaml@13.2.5':
     resolution: {integrity: sha512-/6fv94YpcAparzvvEs6ALxSkGbn9Ptlu1uktee5dUxEhVUsgCuJ3yd1380GeontWzeDkL8+iMWLeHuizDBZ/qA==}
@@ -25160,7 +25166,7 @@ snapshots:
     dependencies:
       riocuru: 0.13.0
 
-  '@grucloud/ssh@0.1.0(riocuru@0.20.0)':
+  '@grucloud/ssh@0.3.0(riocuru@0.20.0)':
     dependencies:
       riocuru: 0.20.0
 
