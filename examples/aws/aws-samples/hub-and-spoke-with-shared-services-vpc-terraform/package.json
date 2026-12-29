@@ -20,11 +20,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-cloudwatch-logs": "3.332.0",
-    "@aws-sdk/client-ec2": "3.332.0",
-    "@aws-sdk/client-kms": "3.332.0",
-    "@aws-sdk/client-route-53": "3.332.0",
-    "@aws-sdk/client-route53resolver": "3.332.0",
+    "@grucloud/aws-client-cloudwatch-logs": "^0.1.0",
+    "@grucloud/aws-client-ec2": "^0.2.1",
+    "@grucloud/aws-client-kms": "^0.1.0",
+    "@grucloud/aws-client-route-53": "^0.1.0",
+    "@grucloud/aws-client-route53resolver": "^0.1.0",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0",
     "riocuru": "0.20.0"

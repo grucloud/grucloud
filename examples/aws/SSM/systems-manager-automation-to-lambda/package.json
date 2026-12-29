@@ -20,9 +20,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "3.332.0",
-    "@aws-sdk/client-lambda": "3.332.0",
-    "@aws-sdk/client-ssm": "3.332.0",
+    "@grucloud/aws-client-dynamodb": "^0.1.0",
+    "@grucloud/aws-client-lambda": "^0.1.0",
+    "@grucloud/aws-client-ssm": "^0.1.0",
     "@grucloud/core": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0"
   }
