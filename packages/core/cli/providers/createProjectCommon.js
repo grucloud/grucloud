@@ -23,7 +23,7 @@ const exitOnCancel = () => {
 // The answer of the question. The process exits when it is cancelled.
 export const promptOrExit = pipe(prompt, when(eq(undefined), exitOnCancel));
 
-const execCommand =
+const withSpinner =
   ({ textStart, textEnd = get("textStart"), textError }) =>
   (asyncCommand) =>
     pipe(createSpinnies, (spinnies) =>
@@ -76,7 +76,7 @@ export const execCommandShell =
           get("stdout"),
           tryCatch(JSON.parse, (error, output) => output)
         ),
-      execCommand({ textStart: command, textEnd })
+      withSpinner({ textStart: command, textEnd })
     )();
 
 export const createConfig = ({}) =>
@@ -88,4 +88,4 @@ module.exports = () => ({
 `
   )();
 
-export { execCommand };
+export { withSpinner };

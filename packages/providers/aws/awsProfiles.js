@@ -31,7 +31,7 @@ import {
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
 import { findProfileRegion, send } from "./awsClients.js";
-import { execCommand } from "@grucloud/core/cli/providers/createProjectCommon.js";
+import { withSpinner } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 export { listProfiles } from "./awsClients.js";
 
@@ -184,7 +184,7 @@ export const checkWithSpinner = (profiles) =>
   pipe(
     profiles,
     toSpinnerTexts,
-    execCommand,
+    withSpinner,
     applyTo(() => checkProfiles(profiles))
   );
 
