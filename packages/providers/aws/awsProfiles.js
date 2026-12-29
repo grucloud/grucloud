@@ -16,6 +16,7 @@ import {
   last,
   map,
   not,
+  objOf,
   pipe,
   pluck,
   reduce,
@@ -190,7 +191,7 @@ export const checkWithSpinner = (profiles) =>
 
 const DEFAULT_PROFILE = "default";
 
-const readRegion = (profile) => findProfileRegion({ profile });
+const readRegion = pipe(objOf("profile"), findProfileRegion);
 
 // The region which gc uses for this profile: its own one, or the one of the default profile
 export const findRegion = pipe(
