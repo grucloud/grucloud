@@ -66,7 +66,6 @@ export const EXCLUDED = [
   "detective-simple",
   "cost-explorer-simple",
   "docker", // TODO move docker dir out of the example
-  "kops",
   "aws-samples",
   "aws-cdk-examples",
   "terraform-backend-s3-dynamodb",
