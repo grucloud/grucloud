@@ -18,13 +18,18 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
-const buildArn = () =>
-  pipe(
-    get("ReplicationSubnetGroupArn"),
-    tap((arn) => {
-      assert(arn);
-    })
-  );
+const buildArn =
+  ({ config }) =>
+  ({ ReplicationSubnetGroupIdentifier }) =>
+    pipe(
+      tap(() => {
+        assert(ReplicationSubnetGroupIdentifier);
+      }),
+      () =>
+        `arn:${config.partition}:dms:${
+          config.region
+        }:${config.accountId()}:subgrp:${ReplicationSubnetGroupIdentifier}`
+    )();
 
 const pickId = pipe(
   tap(({ ReplicationSubnetGroupIdentifier }) => {
@@ -40,7 +45,7 @@ const decorate = ({ endpoint, config }) =>
     }),
     assign({ SubnetIds: pipe(get("Subnets"), pluck("SubnetIdentifier")) }),
     omit(["Subnets"]),
-    listTagsForResource({ endpoint, buildArn: buildArn() })
+    listTagsForResource({ endpoint, buildArn: buildArn({ config }) })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
@@ -54,6 +59,7 @@ export const DMSReplicationSubnetGroup = ({ compare }) => ({
     "VpcId",
     "SubnetGroupStatus",
     "SubnetIds",
+    "IsReadOnly",
   ],
   inferName: () =>
     pipe(
