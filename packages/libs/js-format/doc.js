@@ -8,6 +8,7 @@ import {
   isIn,
   isString,
   map,
+  objOf,
   or,
   pipe,
   some,
@@ -49,9 +50,9 @@ const either = ({ broken = "", flat = "" }) => ({
   flat,
 });
 
-export const whenBroken = (broken) => either({ broken });
+export const whenBroken = pipe(objOf("broken"), either);
 
-export const whenFlat = (flat) => either({ flat });
+export const whenFlat = pipe(objOf("flat"), either);
 
 // A comma that is only there when the group around it is broken
 export const trailingComma = whenBroken(",");

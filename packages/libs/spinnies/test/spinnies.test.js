@@ -298,7 +298,7 @@ describe("createSpinnies", () => {
           run: ({ succeed, tick }) => {
             pipe(
               ["a", "a1", "b1"],
-              forEach((name) => succeed({ name }))
+              forEach(pipe(objOf("name"), succeed))
             );
             tick(300);
           },
