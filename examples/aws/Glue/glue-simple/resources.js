@@ -19,7 +19,6 @@ export const createResources = () => [
       Targets: {
         S3Targets: [
           {
-            Exclusions: [],
             Path: `s3://gc-glue-database-${config.accountId()}`,
           },
         ],

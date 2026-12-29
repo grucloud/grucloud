@@ -52,6 +52,7 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
   omitProperties: [
     "ClusterArn",
     "ControlPanelArn",
+    "Owner",
     "Status",
     "RoutingControlCount",
   ],

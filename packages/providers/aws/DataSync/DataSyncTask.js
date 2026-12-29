@@ -127,6 +127,7 @@ export const DataSyncTask = () => ({
     "ErrorCode",
     "ErrorDetail",
     "CreationTime",
+    "Options.PreserveNfsAcls",
   ],
   inferName: () =>
     pipe(
