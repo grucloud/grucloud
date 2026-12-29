@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$2.25/hr (10Gbps Direct Connect port)",
+  },
+  async function () {
   it.skip("run", async function () {
     await testEnd2End({
       programOptions: { workingDirectory: path.resolve(__dirname, "../") },

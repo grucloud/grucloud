@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.10/run (dms.t3.micro replication instances)",
+  },
+  async function () {
   it(
     "run",
     {

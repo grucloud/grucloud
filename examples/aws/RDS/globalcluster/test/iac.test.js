@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.15-$0.30/run (RDS instances / Aurora Serverless / RDS Proxy)",
+  },
+  async function () {
   it(
     "run",
     {

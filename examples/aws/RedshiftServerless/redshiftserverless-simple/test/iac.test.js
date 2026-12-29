@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$1.50-$4.00/run (128 RPUs @ $48/hr, 60s min)",
+  },
+  async function () {
   it(
     "run",
     {

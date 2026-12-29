@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.35/run (2 vCPUs @ $0.31/hr per shard)",
+  },
+  async function () {
   it(
     "run",
     {

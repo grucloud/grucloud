@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$1.00/run (3 FSx file systems + Managed AD)",
+  },
+  async function () {
   it(
     "run",
     {

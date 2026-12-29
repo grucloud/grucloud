@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe.skip(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$2.50/hr (Recovery Control Cluster, billed hourly)",
+  },
+  async function () {
   it(
     "run",
     {
