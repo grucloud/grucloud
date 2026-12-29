@@ -288,7 +288,6 @@ export const isAuthenticated = pipe(
         (error, context) => ({ ...context, error: toError(error) }),
         switchCase(
           canAskKeys,
-          // eslint-disable-next-line riocuru/no-passthrough-wrapper -- isAuthenticated is being defined.
           pipe(tap(configureKeys), (context) => isAuthenticated(context)),
           toMessage
         )

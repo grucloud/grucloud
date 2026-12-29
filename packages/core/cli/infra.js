@@ -130,7 +130,7 @@ const requireConfig = ({ fileName, stage }) =>
       tap(pipe(objOf("fileName"), checkFileExist)),
       require,
       // An ES module exports its config as default.
-      (config) => config.default ?? config
+      get("default", identity)
     )
   )();
 

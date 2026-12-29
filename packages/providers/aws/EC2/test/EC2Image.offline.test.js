@@ -1,7 +1,9 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
+  callProp,
   eq,
+  every,
   filter,
   find,
   get,
@@ -52,7 +54,7 @@ const lookalike = {
 
 // '*' is the wildcard of the EC2 filters
 const matches = (pattern) => (value) =>
-  pattern.split("*").every(isPartOf(value));
+  pipe(pattern, callProp("split", "*"), every(isPartOf(value)));
 
 const describeImages =
   (images) =>

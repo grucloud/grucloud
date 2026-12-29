@@ -65,16 +65,24 @@ const isOver = and(
 );
 
 const segmentsOf = ({ points }) =>
-  points.slice(1).map(([toX, toY], index) => ({
-    left: Math.min(points[index][0], toX),
-    right: Math.max(points[index][0], toX),
-    top: Math.min(points[index][1], toY),
-    bottom: Math.max(points[index][1], toY),
-  }));
+  pipe(
+    points,
+    callProp("slice", 1),
+    map(([toX, toY], index) => ({
+      left: Math.min(points[index][0], toX),
+      right: Math.max(points[index][0], toX),
+      top: Math.min(points[index][1], toY),
+      bottom: Math.max(points[index][1], toY),
+    }))
+  );
 
 const pairsOf = (values) =>
   values.flatMap((one, index) =>
-    values.slice(index + 1).map((other) => [one, other])
+    pipe(
+      values,
+      callProp("slice", index + 1),
+      map((other) => [one, other])
+    )
   );
 
 // Always the same graph: every box has arrows to a few of the next ones
@@ -218,7 +226,7 @@ describe("places", () => {
     const { boxes, arrows } = place(createLarge(60));
     const sides = boxes.map(sidesOf);
     assert.equal(boxes.length, 60);
-    assert.deepEqual(pairsOf(sides).filter(isOver), []);
+    assert.deepEqual(pipe(sides, pairsOf, filter(isOver)), []);
     const hidden = pipe(
       arrows,
       flatMap(segmentsOf),

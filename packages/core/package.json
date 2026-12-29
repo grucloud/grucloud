@@ -28,7 +28,7 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-s3": "^0.2.0",
+    "@grucloud/aws-client-s3": "^0.2.1",
     "@grucloud/change-case": "^14.1.0",
     "@grucloud/cli-table": "^14.1.0",
     "@grucloud/commander": "^14.1.0",
@@ -44,7 +44,7 @@
     "@grucloud/prompts": "^14.1.0",
     "@grucloud/spinnies": "^14.1.0",
     "@grucloud/winston": "^14.1.0",
-    "riocuru": "0.12.1"
+    "riocuru": "0.20.0"
   },
   "repository": {
     "type": "git",

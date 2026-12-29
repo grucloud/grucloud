@@ -262,9 +262,17 @@ const surroundFrames = (frame) =>
   );
 
 const setItems = ({ frames, columns }) =>
-  innerFrames(frames).forEach((frame, index) => {
-    frame.items = columns.flat().filter(eq(get("frame"), index));
-  });
+  pipe(
+    frames,
+    innerFrames,
+    forEach((frame, index) => {
+      frame.items = pipe(
+        columns,
+        callProp("flat"),
+        filter(eq(get("frame"), index))
+      );
+    })
+  );
 
 // { frames, arrows } => the same with their places
 export const layout = pipe(

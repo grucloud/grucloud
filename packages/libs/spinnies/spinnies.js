@@ -100,7 +100,7 @@ const onKey = (state) => (key) => {
   drawFrame(state);
 };
 
-const inputOf = ({ input }) => input ?? process.stdin;
+const inputOf = get("input", () => process.stdin);
 
 // Reads the keys as soon as there is something to scroll.
 const startKeys = tap.if(

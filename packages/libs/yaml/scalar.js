@@ -9,6 +9,7 @@ import {
   identity,
   isEmpty,
   lte,
+  map,
   memoize,
   or,
   pipe,
@@ -197,7 +198,7 @@ const detectWidth = ({ cursor, indent }) =>
     ([, blanks, { length }, next]) => ({
       next,
       width: length,
-      blankWidth: Math.max(...blanks.split("\n").map(size)),
+      blankWidth: Math.max(...pipe(blanks, callProp("split", "\n"), map(size))),
     }),
     switchCase(
       or(lte(get("width"), indent), eq(get("next"), "")),

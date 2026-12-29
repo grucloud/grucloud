@@ -255,6 +255,6 @@ describe("displayUtils", () => {
       { providerName: "aws", resultCreate: [create], resultDestroy: [] },
     ]);
     process.stdout.columns = 40;
-    assert.deepEqual(printed().map(size), Array(7).fill(137));
+    assert.deepEqual(pipe(printed, map(size))(), Array(7).fill(137));
   });
 });

@@ -4,7 +4,9 @@ import {
   applyTo,
   callProp,
   eq,
+  every,
   filter,
+  find,
   flatMap,
   flatten,
   forEach,
@@ -53,7 +55,11 @@ const columnsBetween = ({ start, end }) =>
   );
 
 const pairsOf = (items) =>
-  items.slice(1).map((item, index) => [items[index], item]);
+  pipe(
+    items,
+    callProp("slice", 1),
+    map((item, index) => [items[index], item])
+  );
 
 const linkItems = pipe(
   pairsOf,
@@ -67,7 +73,7 @@ const createRoute = pipe(
   endsOf,
   ([start, end]) => [
     start,
-    ...columnsBetween({ start, end }).map(createWaypoint(start)),
+    ...pipe({ start, end }, columnsBetween, map(createWaypoint(start))),
     end,
   ],
   tap(linkItems)
@@ -165,7 +171,13 @@ const KEYS = ["frame", "component", "value", "position"];
 // The items of a frame stay together, and so do the ones of a component.
 const sortColumn = pipe(
   tap(
-    callProp("sort", (a, b) => KEYS.map((key) => a[key] - b[key]).find(Boolean))
+    callProp("sort", (a, b) =>
+      pipe(
+        KEYS,
+        map((key) => a[key] - b[key]),
+        find(Boolean)
+      )
+    )
   ),
   setPositions
 );
@@ -259,16 +271,19 @@ const siftColumn = (column) => [...column].map(siftItem(column)).includes(true);
 const siftColumns = (columns) => columns.map(siftColumn).includes(true);
 
 // Stops when nothing moves
-const sift = (columns) => Array(ROUNDS).fill(columns).every(siftColumns);
+const sift = (columns) =>
+  pipe(() => Array(ROUNDS).fill(columns), every(siftColumns))();
 
 // The crossings of the links between a column and the next one
 const countCrossings = (column) =>
   pipe(
     column,
     flatMap((above) =>
-      column
-        .slice(above.position + 1)
-        .map((below) => countOnRight({ above, below }))
+      pipe(
+        column,
+        callProp("slice", above.position + 1),
+        map((below) => countOnRight({ above, below }))
+      )
     ),
     sum
   );

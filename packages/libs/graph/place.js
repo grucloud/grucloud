@@ -29,7 +29,11 @@ const WAYPOINT_GAP = 10;
 const sum = reduce((total, value) => total + value, 0);
 
 const pairsOf = (items) =>
-  items.slice(1).map((item, index) => [items[index], item]);
+  pipe(
+    items,
+    callProp("slice", 1),
+    map((item, index) => [items[index], item])
+  );
 
 const gapBetween = switchCase(
   ([above, below]) => above.isWaypoint ?? below.isWaypoint,
@@ -43,9 +47,13 @@ const distanceBetween = ([above, below]) =>
 // `offset` is the smallest distance to the first item of the column.
 const setOffsets = (column) => {
   column[0].offset = 0;
-  pairsOf(column).forEach(([above, below]) => {
-    below.offset = above.offset + distanceBetween([above, below]);
-  });
+  pipe(
+    column,
+    pairsOf,
+    forEach(([above, below]) => {
+      below.offset = above.offset + distanceBetween([above, below]);
+    })
+  );
 };
 
 const centerColumn = (column) =>
@@ -112,7 +120,6 @@ const joinWithLast = ({ blocks, block }) => ({
 // Two blocks that would overlap become one.
 const addBlock = switchCase(
   isOverlapping,
-  // eslint-disable-next-line riocuru/no-passthrough-wrapper -- addBlock is not defined yet
   pipe(joinWithLast, (params) => addBlock(params)),
   ({ blocks, block }) => [...blocks, block]
 );

@@ -28,6 +28,6 @@
     "@grucloud/core": "^14.1.0",
     "@grucloud/mime-types": "^14.1.0",
     "@grucloud/provider-aws": "^14.1.0",
-    "riocuru": "0.11.0"
+    "riocuru": "0.20.0"
   }
 }

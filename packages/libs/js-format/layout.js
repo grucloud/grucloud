@@ -1419,7 +1419,6 @@ const startsGroup = (part) =>
     pipe(last, get("trailingComments"))
   );
 
-// eslint-disable-next-line riocuru/no-multiple-params -- the function of reduce
 const addToGroups = (groups, part) =>
   pipe(
     groups,
@@ -1435,7 +1434,7 @@ const groupsOf = pipe(
   all({ parts: identity, count: sizeOfFirstGroup }),
   ({ parts, count }) => [
     parts.slice(0, count),
-    ...parts.slice(count).reduce(addToGroups, []),
+    ...pipe(parts, callProp("slice", count), reduce(addToGroups, [])),
   ]
 );
 

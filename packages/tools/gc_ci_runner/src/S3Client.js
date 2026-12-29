@@ -8,6 +8,7 @@ import {
   UploadPartCommand,
 } from "@grucloud/aws-client-s3/v3";
 import {
+  all,
   assign,
   defaultsDeep,
   get,
@@ -20,6 +21,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  unless,
   when,
 } from "riocuru";
 
@@ -43,8 +45,7 @@ export const createS3Client = (env) =>
     (params) => new S3Client(params)
   );
 
-const toBuffer = (chunk) =>
-  Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+const toBuffer = unless(Buffer.isBuffer, (chunk) => Buffer.from(chunk));
 
 const sendPart = ({ s3Client, Bucket, Key, UploadId, PartNumber, Body }) =>
   pipe(
@@ -52,82 +53,67 @@ const sendPart = ({ s3Client, Bucket, Key, UploadId, PartNumber, Body }) =>
       s3Client.send(
         new UploadPartCommand({ Bucket, Key, UploadId, PartNumber, Body })
       ),
-    ({ ETag }) => ({ ETag, PartNumber })
+    all({ ETag: get("ETag"), PartNumber })
   )();
 
-const ensureUploadId = ({ s3Client, Bucket, Key, ContentType, onUploadId }) =>
+const ensureUploadId = (ctx) =>
   when(
     not(get("uploadId")),
     assign({
       uploadId: pipe(
         () =>
-          s3Client.send(
-            new CreateMultipartUploadCommand({ Bucket, Key, ContentType })
+          ctx.s3Client.send(
+            new CreateMultipartUploadCommand({
+              Bucket: ctx.Bucket,
+              Key: ctx.Key,
+              ContentType: ctx.ContentType,
+            })
           ),
         get("UploadId"),
-        tap(onUploadId)
+        tap((id) => {
+          ctx.uploadId = id;
+        })
       ),
     })
   );
 
-const flushParts = ({
-  s3Client,
-  Bucket,
-  Key,
-  ContentType,
-  partSize,
-  onUploadId,
-}) => {
-  const flush = (state) =>
-    pipe(
-      state,
-      when(
-        pipe(get("buffer.length"), lte(partSize)),
-        pipe(
-          ensureUploadId({ s3Client, Bucket, Key, ContentType, onUploadId }),
-          assign({
-            part: ({ uploadId, parts, buffer }) =>
-              sendPart({
-                s3Client,
-                Bucket,
-                Key,
-                UploadId: uploadId,
-                PartNumber: parts.length + 1,
-                Body: buffer.subarray(0, partSize),
-              }),
-          }),
-          assign({
-            parts: ({ parts, part }) => [...parts, part],
-            buffer: ({ buffer }) => buffer.subarray(partSize),
-          }),
-          flush
-        )
-      )
-    );
-  return flush;
-};
+const uploadPart = ({ s3Client, Bucket, Key, partSize }) =>
+  pipe(
+    ({ uploadId, parts, buffer }) => ({
+      s3Client,
+      Bucket,
+      Key,
+      UploadId: uploadId,
+      PartNumber: parts.length + 1,
+      Body: buffer.subarray(0, partSize),
+    }),
+    sendPart
+  );
 
-const finishUpload = ({ s3Client, Bucket, Key, ContentType }) =>
+const flushParts = (ctx) =>
+  when(
+    pipe(get("buffer.length"), lte(ctx.partSize)),
+    pipe(
+      ensureUploadId(ctx),
+      assign({ part: uploadPart(ctx) }),
+      assign({
+        parts: ({ parts, part }) => [...parts, part],
+        buffer: ({ buffer }) => buffer.subarray(ctx.partSize),
+      }),
+      (state) => flushParts(ctx)(state)
+    )
+  );
+
+const finishUpload = ({ s3Client, Bucket, Key, ContentType, partSize }) =>
   switchCase(
     get("uploadId"),
     pipe(
       when(
-        pipe(get("buffer.length"), not(isEmpty)),
-        assign({
-          parts: ({ uploadId, parts, buffer }) =>
-            pipe(
-              () =>
-                sendPart({
-                  s3Client,
-                  Bucket,
-                  Key,
-                  UploadId: uploadId,
-                  PartNumber: parts.length + 1,
-                  Body: buffer,
-                }),
-              (part) => [...parts, part]
-            )(),
-        })
+        pipe(get("buffer"), not(isEmpty)),
+        pipe(
+          assign({ part: uploadPart({ s3Client, Bucket, Key, partSize }) }),
+          assign({ parts: ({ parts, part }) => [...parts, part] })
+        )
       ),
       ({ uploadId, parts }) =>
         s3Client.send(
@@ -154,58 +140,25 @@ const abortIfStarted = ({ s3Client, Bucket, Key, uploadId }) =>
       )
   );
 
-export const createUploadStream = ({
-  s3Client,
-  stream,
-  S3_BUCKET_KEY,
-  S3_BUCKET,
-  partSize = DEFAULT_PART_SIZE,
-}) => {
-  assert(s3Client);
-  assert(S3_BUCKET_KEY);
-  assert(S3_BUCKET);
+const appendChunk = (chunk) =>
+  pipe(({ buffer }) => [buffer, toBuffer(chunk)], Buffer.concat);
 
-  const ContentType = "text/plain";
-  let activeUploadId;
-  const ctx = {
-    s3Client,
-    Bucket: S3_BUCKET,
-    Key: S3_BUCKET_KEY,
-    ContentType,
-    partSize,
-    onUploadId: (id) => {
-      activeUploadId = id;
-    },
-  };
+const ignoreAbortError = () => undefined;
 
-  const promise = tryCatch(
+const startUpload = (ctx) =>
+  tryCatch(
     pipe(
-      () => stream,
+      () => ctx.stream,
       reduce(
         (state, chunk) =>
-          pipe(
-            state,
-            assign({
-              buffer: ({ buffer }) => Buffer.concat([buffer, toBuffer(chunk)]),
-            }),
-            flushParts(ctx)
-          ),
+          pipe(state, assign({ buffer: appendChunk(chunk) }), flushParts(ctx)),
         { uploadId: undefined, parts: [], buffer: Buffer.alloc(0) }
       ),
       finishUpload(ctx)
     ),
     (error) =>
       pipe(
-        () =>
-          tryCatch(
-            abortIfStarted({
-              s3Client,
-              Bucket: S3_BUCKET,
-              Key: S3_BUCKET_KEY,
-              uploadId: activeUploadId,
-            }),
-            () => {}
-          )(),
+        () => tryCatch(abortIfStarted(ctx), ignoreAbortError)(),
         tap(() => {
           console.log(error);
         }),
@@ -213,5 +166,27 @@ export const createUploadStream = ({
       )()
   )();
 
-  return { done: () => promise };
-};
+export const createUploadStream = ({
+  s3Client,
+  stream,
+  S3_BUCKET_KEY,
+  S3_BUCKET,
+  partSize = DEFAULT_PART_SIZE,
+}) =>
+  pipe(
+    {
+      s3Client,
+      stream,
+      Bucket: S3_BUCKET,
+      Key: S3_BUCKET_KEY,
+      ContentType: "text/plain",
+      partSize,
+    },
+    tap((ctx) => {
+      assert(s3Client);
+      assert(S3_BUCKET_KEY);
+      assert(S3_BUCKET);
+      ctx.promise = startUpload(ctx);
+    }),
+    ({ promise }) => ({ done: () => promise })
+  );

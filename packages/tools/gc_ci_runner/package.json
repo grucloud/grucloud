@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node --env-file env src/index.js",
+    "test:offline": "node --test './test/*.offline.test.js'",
     "test": "node --env-file env --test test/**.js",
     "docker:build": "docker build  -t grucloud/grucloud-cli .",
     "docker:login": "aws ecr-public get-login-password --region us-east-1 --profile console-demo | docker login --username AWS --password-stdin public.ecr.aws",
@@ -39,6 +40,6 @@
   "dependencies": {
     "@grucloud/aws-client-s3": "^0.2.1",
     "postgres": "3.3.5",
-    "riocuru": "0.12.1"
+    "riocuru": "0.20.0"
   }
 }

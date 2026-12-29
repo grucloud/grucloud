@@ -84,7 +84,7 @@ const matchId = (idToMatch) =>
     eq(callProp("toUpperCase"), idToMatch.toUpperCase())
   );
 
-const nodeNameFromResource = (resource) => resource.name ?? resource.id;
+const nodeNameFromResource = get("name", get("id"));
 
 const buildBox = ({ namespace }) =>
   pipe(

@@ -51,8 +51,8 @@ const sendWithRetries = (request) =>
 // The region and the credentials come from env.
 export const putObject = pipe(
   assign({
-    env: ({ env }) => env ?? process.env,
-    retryDelay: ({ retryDelay }) => retryDelay ?? 1e3,
+    env: get("env", () => process.env),
+    retryDelay: get("retryDelay", 1e3),
   }),
   assign({
     region: pipe(get("env"), regionOf),

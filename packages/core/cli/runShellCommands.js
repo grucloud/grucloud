@@ -30,7 +30,7 @@ const runOne =
               tap(pipe(() => "DONE", notify))
             ),
             pipe(
-              (error) => error.stderr ?? error.message,
+              get("stderr", get("message")),
               tap((stderr) => {
                 logger.error(stderr);
               }),

@@ -181,7 +181,11 @@ const isFlat = eq(
 );
 
 const pairsOf = (points) =>
-  points.slice(1).map((point, index) => [points[index], point]);
+  pipe(
+    points,
+    callProp("slice", 1),
+    map((point, index) => [points[index], point])
+  );
 
 const drawSegments = pipe(
   pairsOf,
