@@ -158,6 +158,12 @@ const generateCode = ({ cli, outputDir, programOptions, commandOptions }) =>
     cli.genCode
   )();
 
+const planRetryConfig = switchCase(
+  () => process.env.AWS_ENDPOINT_URL,
+  assign({ retryCount: 0 }),
+  identity
+);
+
 // false when the plan still has something to deploy after the retries.
 // A plan which cannot be computed is an error.
 const isPlanEmpty =
@@ -165,10 +171,12 @@ const isPlanEmpty =
   ({ cli }) =>
     tryCatch(
       pipe(
-        () => ({
+        () => config,
+        planRetryConfig,
+        (retryConfig) => ({
           name: `planQuery`,
           fn: pipe(() => ({}), cli.planQuery),
-          config,
+          config: retryConfig,
           isExpectedResult: isEmptyPlan,
         }),
         retryCall,
