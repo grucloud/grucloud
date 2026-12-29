@@ -79,7 +79,10 @@ export const GlueJob = () => ({
     "Role",
     "Arn",
   ],
-  propertiesDefault: {},
+  propertiesDefault: {
+    JobMode: "SCRIPT",
+    JobRunQueuingEnabled: false,
+  },
   dependencies: {
     role: {
       type: "Role",

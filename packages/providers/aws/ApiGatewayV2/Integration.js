@@ -215,7 +215,12 @@ export const ApiGatewayV2Integration = ({}) => ({
       })
     ),
   ignoreErrorCodes,
-  propertiesDefault: { TimeoutInMillis: 30e3, Description: "" },
+  propertiesDefault: {
+    TimeoutInMillis: 30e3,
+    Description: "",
+    IntegrationResponseSelectionExpression:
+      "${integration.response.statuscode}",
+  },
   omitProperties: [
     "ApiGatewayManaged",
     "RouteId",

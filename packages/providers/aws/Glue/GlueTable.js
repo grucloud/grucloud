@@ -55,6 +55,8 @@ export const GlueTable = () => ({
       classification: "json",
     },
     TableType: "EXTERNAL_TABLE",
+    IsMaterializedView: false,
+    IsMultiDialectView: false,
   },
   omitProperties: [
     "Arn",

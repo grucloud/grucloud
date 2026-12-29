@@ -157,7 +157,9 @@ export const CodePipelinePipeline = ({}) => ({
     "pipeline.artifactStore.encryptionKey",
     "pipeline.executionMode",
   ],
-  propertiesDefault: {},
+  propertiesDefault: {
+    pipeline: { pipelineType: "V2" },
+  },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       assign({

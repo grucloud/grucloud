@@ -38,7 +38,10 @@ export const DMSEventSubscription = ({ compare }) => ({
   type: "EventSubscription",
   package: "database-migration-service",
   client: "DatabaseMigrationService",
-  propertiesDefault: {},
+  propertiesDefault: {
+    EventCategoriesList: [],
+    SourceIdsList: [],
+  },
   omitProperties: [
     "EventSubscriptionArn",
     "SnsTopicArn",

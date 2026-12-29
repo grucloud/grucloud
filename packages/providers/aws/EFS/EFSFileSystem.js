@@ -52,6 +52,9 @@ export const EFSFileSystem = ({ compare }) => ({
   propertiesDefault: {
     Encrypted: true,
     PerformanceMode: "generalPurpose",
+    FileSystemProtection: {
+      ReplicationOverwriteProtection: "ENABLED",
+    },
     ThroughputMode: "bursting",
   },
   compare: compare({

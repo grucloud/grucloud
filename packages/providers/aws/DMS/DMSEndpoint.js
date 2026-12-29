@@ -104,6 +104,7 @@ export const DMSEndpoint = ({ compare }) => ({
     "ServiceAccessRoleArn",
     "KmsKeyId",
     "Status",
+    "IsReadOnly",
     "S3Settings.ServiceAccessRoleArn",
     "MySQLSettings.SecretsManagerAccessRoleArn",
     "MySQLSettings.SecretsManagerSecretId",

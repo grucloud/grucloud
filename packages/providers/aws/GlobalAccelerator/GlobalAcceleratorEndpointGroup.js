@@ -77,6 +77,7 @@ export const GlobalAcceleratorEndpointGroup = () => ({
     HealthCheckIntervalSeconds: 30,
     ThresholdCount: 3,
     TrafficDialPercentage: 100,
+    PortOverrides: [],
   },
   omitProperties: [
     "ListenerArn",

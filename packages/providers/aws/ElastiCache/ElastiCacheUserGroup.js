@@ -37,6 +37,7 @@ export const ElastiCacheUserGroup = () => ({
     "Status",
     "MinimumEngineVersion",
     "ReplicationGroups",
+    "ServerlessCaches",
   ],
   inferName: () => get("UserGroupId"),
   findName: () => pipe(get("UserGroupId")),

@@ -95,6 +95,7 @@ export const DataSyncTask = () => ({
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {
+    TaskMode: "BASIC",
     Options: {
       Atime: "BEST_EFFORT",
       BytesPerSecond: -1,
