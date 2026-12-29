@@ -11,3 +11,14 @@ The list of AWS resources implemented can be found [here](https://grucloud.com/d
 ### Examples
 
 Explore the numerous AWS examples [here](https://github.com/grucloud/grucloud/tree/main/examples/aws)
+
+### Size
+
+This provider uses [`@grucloud/aws-client-*`](https://github.com/grucloud/aws-client) instead of `@aws-sdk/*`:
+
+| Component | Size |
+|---|---|
+| All 162 `@grucloud/aws-client-*` + core + credential/config/HTTP packages | **14 MB** |
+| Equivalent `@aws-sdk/*` + `@smithy/*` packages | **387 MB** |
+| `@grucloud/provider-aws` source | **13 MB** |
+| **Total AWS provider + all 162 clients** | **~27 MB** *(down from ~400 MB — 96.4% smaller client footprint)* |
