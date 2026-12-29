@@ -65,7 +65,7 @@ export const FSxFileSystem = () => ({
   type: "FileSystem",
   package: "fsx",
   client: "FSx",
-  propertiesDefault: {},
+  propertiesDefault: { NetworkType: "IPV4" },
   omitProperties: [
     "FileSystemId",
     "OwnerId",

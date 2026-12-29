@@ -43,13 +43,20 @@ export const IVSChannel = ({ compare }) => ({
   client: "Ivs",
   propertiesDefault: {
     authorized: false,
+    insecureIngest: false,
     latencyMode: "LOW",
     type: "STANDARD",
   },
   omitProperties: [
+    "adConfigurationArn",
     "arn",
+    "containerFormat",
+    "failoverSlateConfigurationArn",
     "ingestEndpoint",
+    "multitrackInputConfiguration",
+    "playbackRestrictionPolicyArn",
     "playbackUrl",
+    "preset",
     "recordingConfigurationArn",
     "srt", // Has a passphrase, created by AWS
     "streamKeys",

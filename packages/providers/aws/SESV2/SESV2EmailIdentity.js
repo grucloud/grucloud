@@ -64,6 +64,7 @@ export const SESV2EmailIdentity = ({ compare }) => ({
   client: "SESv2",
   propertiesDefault: {},
   omitProperties: [
+    "VerificationInfo",
     "VerificationStatus",
     "ConfigurationSetName",
     "DkimAttributes.Status",

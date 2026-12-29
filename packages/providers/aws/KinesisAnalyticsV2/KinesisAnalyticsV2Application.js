@@ -59,6 +59,9 @@ export const KinesisAnalyticsV2Application = () => ({
     "VpcConfigurationDescriptions",
     "ConditionalToken",
     "ServiceExecutionRole",
+    "ApplicationConfigurationDescription.ApplicationEncryptionConfigurationDescription",
+    "ApplicationConfigurationDescription.ApplicationSystemRollbackConfigurationDescription",
+    "ApplicationConfigurationDescription.FlinkApplicationConfigurationDescription.CheckpointConfigurationDescription.SnapshotMode",
   ],
   inferName: () =>
     pipe(

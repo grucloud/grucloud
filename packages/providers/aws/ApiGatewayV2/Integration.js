@@ -70,12 +70,21 @@ const listenerUriToName =
       })
     )();
 
+const omitDefaultIntegrationResponseSelectionExpression = when(
+  eq(
+    get("IntegrationResponseSelectionExpression"),
+    "${integration.response.statuscode}"
+  ),
+  omit(["IntegrationResponseSelectionExpression"])
+);
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    omitIfEmpty(["RequestTemplates"])
+    omitIfEmpty(["RequestTemplates"]),
+    omitDefaultIntegrationResponseSelectionExpression
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#removePermission-property
@@ -225,7 +234,6 @@ export const ApiGatewayV2Integration = ({}) => ({
     "RequestParameters.EventBusName",
     "CredentialsArn",
     "ApiId",
-    "IntegrationResponseSelectionExpression",
   ],
   managedByOther,
   cannotBeDeleted: managedByOther,
@@ -436,6 +444,7 @@ export const ApiGatewayV2Integration = ({}) => ({
         assert(api, "missing 'api' dependency");
       }),
       () => otherProps,
+      omitDefaultIntegrationResponseSelectionExpression,
       defaultsDeep({
         ApiId: getField(api, "ApiId"),
       }),

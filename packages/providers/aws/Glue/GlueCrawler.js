@@ -58,7 +58,10 @@ const decorate = ({ endpoint, config }) =>
       "Targets.CatalogTargets",
       "Targets.DeltaTargets",
       "Targets.DynamoDBTargets",
+      "Targets.HudiTargets",
+      "Targets.IcebergTargets",
       "Targets.JdbcTargets",
+      "Targets.LineageTargets",
       "Targets.MongoDBTargets",
       "Targets.S3Targets[].Exclusions",
     ])
@@ -87,6 +90,7 @@ export const GlueCrawler = () => ({
   },
   omitProperties: [
     "Arn",
+    "CatalogId",
     "DatabaseName",
     "CreationTime",
     "CrawlElapsedTime",

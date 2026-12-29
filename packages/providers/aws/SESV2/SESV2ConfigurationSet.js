@@ -49,7 +49,7 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
-  omitProperties: ["Arn"],
+  omitProperties: ["Arn", "DeliveryOptions.SharedPoolDeliveryMode"],
   inferName: () =>
     pipe(
       get("ConfigurationSetName"),

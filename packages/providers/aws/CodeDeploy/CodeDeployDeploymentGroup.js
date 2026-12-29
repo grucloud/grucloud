@@ -292,6 +292,7 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   omitProperties: ["deploymentGroupId", "serviceRoleArn"],
   propertiesDefault: {
     outdatedInstancesStrategy: "UPDATE",
+    terminationHookEnabled: false,
     triggerConfigurations: [],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentGroups-property

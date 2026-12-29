@@ -202,6 +202,8 @@ export const BudgetsBudget = ({ compare }) => ({
   propertiesRemovable: ["Actions", "Notifications"],
   omitProperties: [
     "AccountId",
+    "BudgetLimitDimensions",
+    "HealthStatus",
     "LastUpdatedTime",
     "CalculatedSpend",
     "TimePeriod",

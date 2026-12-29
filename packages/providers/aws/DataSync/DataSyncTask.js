@@ -102,6 +102,7 @@ export const DataSyncTask = () => ({
       Gid: "NONE",
       LogLevel: "OFF",
       Mtime: "PRESERVE",
+      ObjectMetadata: "PRESERVE",
       ObjectTags: "PRESERVE",
       OverwriteMode: "ALWAYS",
       PosixPermissions: "NONE",

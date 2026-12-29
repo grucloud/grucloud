@@ -17,7 +17,7 @@ import {
   startsWith,
 } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -42,7 +42,8 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    omitIfEmpty(["InternetMeasurementsLogDelivery"])
   );
 
 const sortResources = when(

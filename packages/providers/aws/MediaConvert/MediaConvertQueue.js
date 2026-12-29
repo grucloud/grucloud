@@ -48,6 +48,7 @@ export const MediaConvertQueue = () => ({
     "Type",
     "ConcurrentJobs",
     "MaximumConcurrentFeeds",
+    "ServiceOverrides",
   ],
   setup,
   inferName: () =>

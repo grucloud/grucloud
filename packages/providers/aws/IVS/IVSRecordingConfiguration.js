@@ -34,8 +34,12 @@ export const IVSRecordingConfiguration = ({ compare }) => ({
   client: "Ivs",
   propertiesDefault: {
     recordingReconnectWindowSeconds: 0,
+    renditionConfiguration: {
+      renditionSelection: "ALL",
+    },
     thumbnailConfiguration: {
       recordingMode: "INTERVAL",
+      storage: ["SEQUENTIAL"],
       targetIntervalSeconds: 60,
     },
   },

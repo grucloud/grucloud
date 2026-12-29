@@ -1,4 +1,7 @@
 import assert from "assert";
+import { mkdir } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import {
   all,
   and,
@@ -132,6 +135,10 @@ const generateCode = ({ cli, outputDir, commandOptions }) =>
         skipAssets: true,
       },
     }),
+    tap.if(
+      () => outputDir,
+      () => mkdir(outputDir, { recursive: true })
+    ),
     cli.genCode
   )();
 
@@ -211,8 +218,16 @@ const logError =
     logger.error(error.stack);
   };
 
+const defaultOutputDir = switchCase(
+  () => process.env.AWS_ENDPOINT_URL,
+  ({ title = "example" }) =>
+    path.join(os.tmpdir(), "grucloud-emulator", title.replaceAll("/", "_")),
+  ""
+);
+
 const assignDefaults = assign({
-  outputDir: get("outputDir", ""),
+  outputDir: ({ outputDir, title }) =>
+    outputDir ?? defaultOutputDir({ title }),
   steps: get("steps", []),
   doGraph: get("doGraph", !process.env.CONTINUOUS_INTEGRATION),
   destroyAll: get("destroyAll", true),

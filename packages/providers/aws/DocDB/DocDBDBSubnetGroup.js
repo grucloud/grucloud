@@ -62,6 +62,7 @@ export const DocDBDBSubnetGroup = () => ({
     "DBSubnetGroupArn",
     "VpcId",
     "SubnetIds", //TODO
+    "SupportedNetworkTypes",
   ],
   inferName: () =>
     pipe(

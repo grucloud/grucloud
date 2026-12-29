@@ -74,9 +74,12 @@ export const Route53ResolverEndpoint = ({}) => ({
       first,
       unless(isEmpty, decorate({ endpoint }))
     ),
-  propertiesDefault: { ResolverEndpointType: "IPV4" },
+  propertiesDefault: { ResolverEndpointType: "IPV4", Protocols: ["Do53"] },
   omitProperties: [
     "Id",
+    "Ipv6InternetAccessEnabled",
+    "RniEnhancedMetricsEnabled",
+    "TargetNameServerMetricsEnabled",
     "CreatorRequestId",
     "SecurityGroupIds",
     "Status",

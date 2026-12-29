@@ -51,6 +51,14 @@ export const EMRServerlessApplication = ({}) => ({
       enabled: true,
       idleTimeoutMinutes: 15,
     },
+    jobLevelCostAllocationConfiguration: {
+      enabled: false,
+    },
+    monitoringConfiguration: {
+      managedPersistenceMonitoringConfiguration: {
+        enabled: true,
+      },
+    },
     initialCapacity: {
       Driver: {
         workerConfiguration: {

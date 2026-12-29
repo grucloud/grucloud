@@ -122,6 +122,7 @@ export const GrafanaWorkspace = () => ({
   omitProperties: [
     "workspaceId",
     "arn",
+    "ipAddressType",
     "modified",
     "endpoint",
     "created",
