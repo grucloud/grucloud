@@ -55,6 +55,7 @@ export const KinesisAnalyticsV2Application = () => ({
     "ApplicationMaintenanceConfigurationDescription",
     "CreateTimestamp",
     "LastUpdateTimestamp",
+    "ApplicationVersionCreateTimestamp",
     "VpcConfigurationDescriptions",
     "ConditionalToken",
     "ServiceExecutionRole",

@@ -184,6 +184,7 @@ export const EC2Volume = () => ({
     "VolumeId",
     "Device",
     "Arn",
+    "FastRestored",
   ],
   propertiesDefault: {
     MultiAttachEnabled: false,

@@ -45,6 +45,8 @@ export const ServiceDiscoveryPublicDnsNamespace = () => ({
     "Properties.DnsProperties.HostedZoneId",
     "Properties.HttpProperties",
     "Type",
+    "ServiceCount",
+    "ResourceOwner",
   ],
   inferName: () =>
     pipe(

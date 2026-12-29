@@ -60,7 +60,9 @@ export const DocDBDBInstance = () => ({
     "KmsKeyId",
     "DbiResourceId",
     "CACertificateIdentifier",
+    "CertificateDetails",
     "DBInstanceArn",
+    "PerformanceInsightsEnabled",
     // Those of the cluster, an instance cannot be created with them
     "BackupRetentionPeriod",
     "EnabledCloudwatchLogsExports",

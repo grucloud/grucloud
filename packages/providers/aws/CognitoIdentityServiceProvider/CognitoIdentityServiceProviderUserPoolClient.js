@@ -85,6 +85,7 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
   propertiesDefault: {
     AccessTokenValidity: 60,
     AllowedOAuthFlowsUserPoolClient: false,
+    ClientType: "REGULAR",
     EnableTokenRevocation: true,
     IdTokenValidity: 60,
     PreventUserExistenceErrors: "ENABLED",
