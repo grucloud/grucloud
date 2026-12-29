@@ -46,6 +46,7 @@ export const LexModelsV2BotLocale = () => ({
     "slotTypesCount",
     "botLocaleHistoryEvents",
     "recommendedActions",
+    "speechDetectionSensitivity",
     "localeName",
   ],
   inferName:
