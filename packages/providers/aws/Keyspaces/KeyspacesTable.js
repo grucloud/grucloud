@@ -6,12 +6,13 @@ import {
   isIn,
   pick,
   pipe,
+  startsWith,
   tap,
   when,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./KeyspacesCommon.js";
@@ -32,10 +33,13 @@ const pickId = pipe(
   pick(["keyspaceName", "tableName"])
 );
 
+const cannotBeDeleted = () =>
+  pipe(get("keyspaceName"), startsWith("system"));
+
 const decorate = ({ endpoint, config }) =>
   pipe(
-    //
-    assignTags({ buildArn: buildArn(config), endpoint })
+    assignTags({ buildArn: buildArn(config), endpoint }),
+    omitIfEmpty(["replicaSpecifications"])
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html
@@ -43,6 +47,8 @@ export const KeyspacesTable = () => ({
   type: "Table",
   package: "keyspaces",
   client: "Keyspaces",
+  cannotBeDeleted,
+  managedByOther: cannotBeDeleted,
   propertiesDefault: {
     comment: {
       message: "",
@@ -56,6 +62,7 @@ export const KeyspacesTable = () => ({
     "status",
     "encryptionSpecification.kmsKeyIdentifier",
     "capacitySpecification.lastUpdateToPayPerRequestTimestamp",
+    "warmThroughputSpecification",
   ],
   inferName:
     ({ dependenciesSpec: { keyspace } }) =>
