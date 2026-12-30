@@ -23,6 +23,9 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
+const sortBy = (toKey) =>
+  callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
+
 const sortJson = pipe(
   callProp("sort", (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
 );
@@ -58,7 +61,7 @@ const decorate = ({ endpoint, config }) =>
               defaultsDeep(pickId(live)),
               endpoint().describeSubscribersForNotification,
               get("Subscribers"),
-              sortJson,
+              sortBy(get("Address")),
               (Subscribers) => ({ ...Notification, Subscribers })
             )()
           )
@@ -137,9 +140,6 @@ const deleteNotification = ({ endpoint, live }) =>
       )()
     )
   );
-
-const sortBy = (toKey) =>
-  callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
 
 const keyOf = (getters) => pipe(all(getters), join("::"));
 
