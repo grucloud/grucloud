@@ -7,6 +7,7 @@ import {
   find,
   get,
   map,
+  omit,
   pipe,
   tap,
   when,
@@ -61,6 +62,16 @@ export default pipe(
       propertiesDefault: {},
       filterLive: ({ lives, providerConfig }) =>
         pipe(
+          when(
+            and(
+              eq(get("SourceBundle.S3Key"), "GenericSampleApplication"),
+              eq(
+                get("SourceBundle.S3Bucket"),
+                `elasticbeanstalk-${providerConfig.region}`
+              )
+            ),
+            omit(["SourceBundle"])
+          ),
           when(
             get("SourceBundle.S3Bucket"),
             assign({

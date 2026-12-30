@@ -41,7 +41,7 @@ export const assignTags = ({ endpoint, buildArn }) =>
         buildArn,
         objOf("ResourceArn"),
         endpoint().listTagsForResource,
-        get("TagList")
+        get("ResourceTags")
       ),
     })
   );
