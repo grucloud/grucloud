@@ -26,15 +26,18 @@ const explainError = (error) =>
   );
 
 // Loaded on demand: most of the commands do not upload anything.
-const createClient = ({ region, credentials, fetch }) =>
+const loadS3 = ({ region, credentials, fetch }) =>
   pipe(
-    () => import("@grucloud/aws-client-s3/all"),
-    ({ s3 }) => s3({ region, credentials, fetch })
+    () => import("@grucloud/aws-client-s3"),
+    ({ s3, PutObject }) => ({
+      client: s3({ region, credentials, fetch }),
+      PutObject,
+    })
   )();
 
-const send = ({ client, bucket, key, body, contentType }) =>
+const send = ({ s3: { client, PutObject }, bucket, key, body, contentType }) =>
   client(
-    "PutObject",
+    PutObject,
     { Bucket: bucket, Key: key, Body: body, ContentType: contentType },
     { abortSignal: AbortSignal.timeout(UPLOAD_TIMEOUT) }
   );
@@ -58,6 +61,6 @@ export const putObject = pipe(
     region: pipe(get("env"), regionOf),
     credentials: findAwsCredentials,
   }),
-  assign({ client: createClient }),
+  assign({ s3: loadS3 }),
   tryCatch(sendWithRetries, explainError)
 );
