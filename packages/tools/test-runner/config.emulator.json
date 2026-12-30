@@ -21,7 +21,6 @@
     "ECS/ecs-grucloud",
     "ECS/ecs-simple",
     "ECS/ecs-taskset",
-    "ElasticBeanstalk/elasticbeanstalk-simple",
     "FSx/fsx-ontap",
     "Glacier/glacier-simple",
     "GuardDuty/guardduty-simple",

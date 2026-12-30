@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
+import { and, defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
@@ -60,6 +60,27 @@ export default pipe(
           group: "S3",
           dependencyId: ({ lives, config }) => get("SourceBundle.S3Bucket"),
         },
+        s3Object: {
+          type: "Object",
+          group: "S3",
+          dependencyId:
+            ({ lives, config }) =>
+            ({ SourceBundle }) =>
+              pipe(
+                lives.getByType({
+                  type: "Object",
+                  group: "S3",
+                  providerName: config.providerName,
+                }),
+                find(
+                  and(
+                    eq(get("live.Bucket"), SourceBundle?.S3Bucket),
+                    eq(get("live.Key"), SourceBundle?.S3Key)
+                  )
+                ),
+                get("id")
+              )(),
+        },
       },
     },
     {
@@ -94,6 +115,27 @@ export default pipe(
           group: GROUP,
           parent: true,
           dependencyId: ({ lives, config }) => get("ApplicationName"),
+        },
+        applicationVersion: {
+          type: "ApplicationVersion",
+          group: GROUP,
+          dependencyId:
+            ({ lives, config }) =>
+            ({ ApplicationName, VersionLabel }) =>
+              pipe(
+                lives.getByType({
+                  type: "ApplicationVersion",
+                  group: GROUP,
+                  providerName: config.providerName,
+                }),
+                find(
+                  and(
+                    eq(get("live.ApplicationName"), ApplicationName),
+                    eq(get("live.VersionLabel"), VersionLabel)
+                  )
+                ),
+                get("id")
+              )(),
         },
       },
     },

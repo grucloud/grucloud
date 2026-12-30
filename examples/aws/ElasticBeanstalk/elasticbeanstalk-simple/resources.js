@@ -12,16 +12,18 @@ export const createResources = () => [
   {
     type: "ApplicationVersion",
     group: "ElasticBeanstalk",
-    properties: ({}) => ({
+    properties: ({ config }) => ({
       ApplicationName: "my-app",
       VersionLabel: "Sample Application",
       SourceBundle: {
-        S3Bucket: "elasticbeanstalk-us-east-1",
-        S3Key: "GenericSampleApplication",
+        S3Bucket: `elasticbeanstalk-${config.region}-${config.accountId()}`,
+        S3Key: "sample.zip",
       },
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       application: "my-app",
+      s3Bucket: `elasticbeanstalk-${config.region}-${config.accountId()}`,
+      s3Object: `elasticbeanstalk-${config.region}-${config.accountId()}/sample.zip`,
     }),
   },
   {
@@ -30,7 +32,7 @@ export const createResources = () => [
     properties: ({}) => ({
       EnvironmentName: "Myapp-env",
       VersionLabel: "Sample Application",
-      SolutionStackName: "64bit Amazon Linux 2 v5.6.0 running Node.js 16",
+      SolutionStackName: "64bit Amazon Linux 2023 v6.7.0 running Node.js 24",
       Tier: {
         Name: "WebServer",
         Type: "Standard",
@@ -40,6 +42,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       application: "my-app",
+      applicationVersion: "my-app::Sample Application",
     }),
   },
   {
@@ -173,6 +176,18 @@ export const createResources = () => [
           },
         ],
       },
+    }),
+  },
+  {
+    type: "Object",
+    group: "S3",
+    properties: ({}) => ({
+      Key: "sample.zip",
+      ContentType: "application/zip",
+      source: "s3/sample.zip",
+    }),
+    dependencies: ({ config }) => ({
+      bucket: `elasticbeanstalk-${config.region}-${config.accountId()}`,
     }),
   },
 ];

@@ -67,7 +67,6 @@ The emulator answers `NotImplemented`.
 | Parameter `action` of the document `AmazonCloudWatch-ManageAgent`                           | `ssm-association`                                                                                                                 |
 | Field `tgw-pair-attachment-id` in the format of the flow logs ([aws-emulator#1124](https://github.com/aws/aws-emulator/issues/1124)) | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
 | Component `amazon-cloudwatch-agent-linux`                                                   | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
-| Solution stack `64bit Amazon Linux 2 v5.6.0 running Node.js 16`, and the sample application | `elasticbeanstalk-simple`                                                                                                         |
 
 ### Accounts and addresses
 
