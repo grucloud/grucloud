@@ -43,7 +43,7 @@ The emulator answers `NotImplemented`.
 | QuickSight     | `DeleteAccountSubscription` ([aws-emulator#1134](https://github.com/aws/aws-emulator/issues/1134))                                      | `quicksight-simple` fails                                |
 | SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration` ([aws-emulator#1138](https://github.com/aws/aws-emulator/issues/1138)) | `securityhub-simple` waits until it is killed            |
 | ServiceCatalog | `DescribeProvisioningArtifact` ([aws-emulator#1139](https://github.com/aws/aws-emulator/issues/1139))                                   | `servicecatalog-simple` waits until it is killed         |
-| VpcLattice     | `ListTargetGroups`                                                                                                                      | `vpc-lattice-simple` and `vpc-lattice-cousous` fail      |
+| VpcLattice     | `ListTargetGroups` ([aws-emulator#1140](https://github.com/aws/aws-emulator/issues/1140))                                               | `vpc-lattice-simple` and `vpc-lattice-cousous` fail      |
 | Glue           | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                      |
 | AppRunner      | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty                      |
 
