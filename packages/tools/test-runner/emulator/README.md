@@ -37,7 +37,7 @@ The emulator answers `NotImplemented`.
 | FSx            | `CreateStorageVirtualMachine` ([aws-emulator#1125](https://github.com/aws/aws-emulator/issues/1125))                                    | `fsx-ontap` fails                                        |
 | Glacier        | `SetVaultAccessPolicy` ([aws-emulator#1126](https://github.com/aws/aws-emulator/issues/1126))                                           | `glacier-simple` fails                                   |
 | Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList` ([aws-emulator#1128](https://github.com/aws/aws-emulator/issues/1128)) | `kendra-simple` fails                                    |
-| Rekognition    | `CreateStreamProcessor`                                                                                                                 | `kinesis-video-rekognition-lambda` fails                 |
+| Rekognition    | `CreateStreamProcessor` ([aws-emulator#1129](https://github.com/aws/aws-emulator/issues/1129))                                          | `kinesis-video-rekognition-lambda` fails                 |
 | WorkSpacesWeb  | `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings`                                                                        | `workspaces-web-simple` is excluded                      |
 | LicenseManager | `AcceptGrant`                                                                                                                           | `licensemanager-simple` fails                            |
 | QuickSight     | `DeleteAccountSubscription`                                                                                                             | `quicksight-simple` fails                                |
