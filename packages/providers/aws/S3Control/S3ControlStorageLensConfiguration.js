@@ -37,7 +37,7 @@ const pickId = pipe(
   pick(["AccountId", "ConfigId"])
 );
 
-const isDefault = () => eq(get("live.ConfigId"), "default-account-dashboard");
+const isDefault = () => eq(get("ConfigId"), "default-account-dashboard");
 
 const decorate = ({ endpoint, config }) =>
   pipe(
