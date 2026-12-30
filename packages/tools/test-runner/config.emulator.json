@@ -17,7 +17,6 @@
     "EC2/Subnet/subnet-ipv6",
     "EC2/flow-logs/flow-logs-tgw",
     "EC2/flow-logs/flow-logs-tgw-vpn",
-    "EC2/placement-group-cluster",
     "ECS/ecs-cli",
     "ECS/ecs-grucloud",
     "ECS/ecs-simple",

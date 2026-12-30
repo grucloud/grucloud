@@ -56,7 +56,7 @@ The emulator answers `NotImplemented`.
 | Aurora MySQL `8.0.mysql_aurora.3.10.6`                                                      | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
 | PostgreSQL `17.12`                                                                          | `postgres`                                                                                                                        |
 | Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0` (missing `LTS Arm64` in description, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
-| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2`                                    | `ecs-simple`, `ecs-cli`                                                                                                           |
+| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2` (description mismatch, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `ecs-simple`, `ecs-cli`                                                                                                           |
 | Policy `AWSLambdaInvocation-DynamoDB`                                                       | `s3-lambda-dynamodb-cdk`                                                                                                          |
 | Policy `AWSTransferFullAccess`                                                              | `transfer-sftp-efs`                                                                                                               |
 | Policy `AmazonWorkSpacesSelfServiceAccess`                                                  | `workspaces-simple`                                                                                                               |
@@ -136,7 +136,6 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 
 | Example                       | Error                                                          | What we know                                                                   |
 | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `placement-group-cluster`     | `r6i.large` is not supported in `us-east-1f`                   | The instance types of a zone may be the same on AWS.                           |
 | `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
 | `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
 | `medialive-simple`            | `audioSelectorName` is required                                | The channel generated on AWS has none, although the documentation requires it. |
