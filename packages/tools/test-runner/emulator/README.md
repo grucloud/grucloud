@@ -34,7 +34,7 @@ The emulator answers `NotImplemented`.
 | DirectConnect  | `CreateLag` ([aws-emulator#1123](https://github.com/aws/aws-emulator/issues/1123))                                                      | `direct-connect-simple` fails                            |
 | Inspector2     | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
 | AuditManager   | the ones that `auditmanager-simple` uses, `ListControls` and `GetSettings` for instance                                                 | `auditmanager-simple` fails, or waits until it is killed |
-| FSx            | `CreateStorageVirtualMachine`                                                                                                           | `fsx-ontap` fails                                        |
+| FSx            | `CreateStorageVirtualMachine` ([aws-emulator#1125](https://github.com/aws/aws-emulator/issues/1125))                                    | `fsx-ontap` fails                                        |
 | Glacier        | `AddTagsToVault`                                                                                                                        | `glacier-simple` fails                                   |
 | Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList`                                                                      | `kendra-simple` fails                                    |
 | Rekognition    | `CreateStreamProcessor`                                                                                                                 | `kinesis-video-rekognition-lambda` fails                 |
