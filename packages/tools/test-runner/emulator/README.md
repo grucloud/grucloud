@@ -74,7 +74,7 @@ The emulator answers `NotImplemented`.
 - **One account, `000000000000`.** An example whose `config.js` names a profile fails, `ecs-grucloud` for instance.
 - **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
-- **The DNS name of a load balancer is local:** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` and `routing-failover-policy` fail.
+- **The DNS name of a load balancer is local ([aws-emulator#418](https://github.com/aws/aws-emulator/issues/418)):** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` and `routing-failover-policy` fail.
 - **The regions are not separate for EC2 ([aws-emulator#1122](https://github.com/aws/aws-emulator/issues/1122)).** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
 - **No organization.** Organizations answers `AWSOrganizationsNotInUseException`, as AWS does for an account without an organization: `gc` takes the lists as empty. `guardduty-simple`, `auditmanager-simple`, `resource-share` and `redshiftserverless-simple` need an organization or its accounts: the last two wait for them until they are killed.
 - **IAM Identity Center is the one of an account**, not of an organization, and refuses some operations: `ssoadmin-simple` waits until it is killed.
