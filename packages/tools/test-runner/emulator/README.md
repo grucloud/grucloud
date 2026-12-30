@@ -69,7 +69,7 @@ The emulator answers `NotImplemented`.
 ### Accounts and addresses
 
 - **One account, `000000000000`.** An example whose `config.js` names a profile fails, `ecs-grucloud` for instance.
-- **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
+- **S3 Control does not work ([aws-emulator#56](https://github.com/aws/aws-emulator/issues/56)).** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
 - **The DNS name of a load balancer is local ([aws-emulator#418](https://github.com/aws/aws-emulator/issues/418)):** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` and `routing-failover-policy` fail.
 - **The regions are not separate for EC2 ([aws-emulator#1122](https://github.com/aws/aws-emulator/issues/1122)).** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
@@ -135,7 +135,7 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
 | `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
-| `resourceexplorer2-simple`    | the view `all-resources` already exists                        | It may be created with the index, on AWS too.                                  |
+| `resourceexplorer2-simple`    | the view `all-resources` already exists                        | Emulator's `CreateIndex` auto-creates `all-resources` unlike AWS ([aws-emulator#1135](https://github.com/aws/aws-emulator/issues/1135)). |
 | `synthetics-simple`           | `MemoryInMB` must be a multiple of 64                          | The value 1000 comes from a `resources.js` generated on AWS.                   |
 
 ## Bugs that the emulator revealed
