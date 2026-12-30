@@ -281,6 +281,14 @@ export const RDSDBInstance = ({ compare }) => ({
     "NetworkType", //TODO
     "CertificateDetails",
     "DBInstanceAutomatedBackupsReplications",
+    "IsStorageConfigUpgradeAvailable",
+    "DatabaseInsightsMode",
+    "DedicatedLogVolume",
+    "EngineLifecycleSupport",
+    "MultiTenant",
+    "StorageEncryptionType",
+    "UpgradeRolloutOrder",
+    "VPCNetworkingEnabled",
   ],
   compare: compare({
     filterAll: () =>

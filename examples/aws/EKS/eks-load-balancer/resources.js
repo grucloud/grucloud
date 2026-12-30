@@ -131,7 +131,7 @@ K8S_CLUSTER_DNS_IP=10.100.0.10
       },
     }),
     dependencies: ({}) => ({
-      securityGroups: ["sg::VPC::eks-cluster-sg-my-cluster-1909614887"],
+      securityGroups: ["sg::VPC::eks-cluster-sg-my-cluster"],
     }),
   },
   {
@@ -261,7 +261,7 @@ K8S_CLUSTER_DNS_IP=10.100.0.10
   {
     type: "SecurityGroup",
     group: "EC2",
-    name: "sg::VPC::eks-cluster-sg-my-cluster-1909614887",
+    name: "sg::VPC::eks-cluster-sg-my-cluster",
     readOnly: true,
     filterLives: ({ resources }) =>
       pipe(
@@ -302,7 +302,7 @@ K8S_CLUSTER_DNS_IP=10.100.0.10
     }),
     dependencies: ({}) => ({
       securityGroup: "sg::VPC::ClusterSharedNodeSecurityGroup",
-      securityGroupFrom: ["sg::VPC::eks-cluster-sg-my-cluster-1909614887"],
+      securityGroupFrom: ["sg::VPC::eks-cluster-sg-my-cluster"],
     }),
   },
   {

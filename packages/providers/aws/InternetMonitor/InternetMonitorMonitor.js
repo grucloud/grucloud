@@ -17,7 +17,7 @@ import {
   startsWith,
 } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -38,17 +38,19 @@ const pickId = pipe(
   pick(["MonitorName"])
 );
 
-const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(endpoint);
-    })
-  );
-
 const sortResources = when(
   get("Resources"),
   assign({ Resources: pipe(get("Resources"), callProp("toSorted")) })
 );
+
+const decorate = ({ endpoint, config }) =>
+  pipe(
+    tap((params) => {
+      assert(endpoint);
+    }),
+    sortResources,
+    omitIfEmpty(["InternetMeasurementsLogDelivery"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
 export const InternetMonitorMonitor = ({ compare }) => ({

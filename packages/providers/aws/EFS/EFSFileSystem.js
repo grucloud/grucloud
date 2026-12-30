@@ -48,6 +48,7 @@ export const EFSFileSystem = ({ compare }) => ({
     "Name",
     "KmsKeyId",
     "AvailabilityZoneId",
+    "FileSystemProtection",
   ],
   propertiesDefault: {
     Encrypted: true,

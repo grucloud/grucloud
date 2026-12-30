@@ -1,4 +1,6 @@
 import assert from "assert";
+import { copyFile, mkdir } from "node:fs/promises";
+import path from "node:path";
 import {
   all,
   and,
@@ -118,7 +120,24 @@ const listAfterUpdate = ({ cli }) =>
     cli.list
   )();
 
-const generateCode = ({ cli, outputDir, commandOptions }) =>
+// Seed outputDir with the current resources.js so gencode still compares against it
+// and sets doSave=false when nothing changed (failing non-empty plans as expected).
+const prepareOutputDir = ({ outputDir, programOptions }) =>
+  pipe(
+    () => programOptions?.workingDirectory ?? process.cwd(),
+    (baseDir) => ({
+      source: path.resolve(baseDir, "resources.js"),
+      targetDir: path.resolve(baseDir, outputDir),
+    }),
+    tap(({ targetDir }) => mkdir(targetDir, { recursive: true })),
+    ({ source, targetDir }) =>
+      tryCatch(
+        () => copyFile(source, path.join(targetDir, "resources.js")),
+        () => undefined
+      )()
+  );
+
+const generateCode = ({ cli, outputDir, programOptions, commandOptions }) =>
   pipe(
     () => ({
       commandOptions: {
@@ -132,6 +151,10 @@ const generateCode = ({ cli, outputDir, commandOptions }) =>
         skipAssets: true,
       },
     }),
+    tap.if(
+      () => outputDir,
+      prepareOutputDir({ outputDir, programOptions })
+    ),
     cli.genCode
   )();
 
@@ -211,8 +234,15 @@ const logError =
     logger.error(error.stack);
   };
 
+const defaultOutputDir = switchCase(
+  () => process.env.AWS_ENDPOINT_URL,
+  "artifacts",
+  ""
+);
+
 const assignDefaults = assign({
-  outputDir: get("outputDir", ""),
+  outputDir: ({ outputDir, title }) =>
+    outputDir ?? defaultOutputDir({ title }),
   steps: get("steps", []),
   doGraph: get("doGraph", !process.env.CONTINUOUS_INTEGRATION),
   destroyAll: get("destroyAll", true),

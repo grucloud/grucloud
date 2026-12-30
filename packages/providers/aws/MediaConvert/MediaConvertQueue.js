@@ -46,6 +46,9 @@ export const MediaConvertQueue = () => ({
     "Status",
     "SubmittedJobsCount",
     "Type",
+    "ConcurrentJobs",
+    "MaximumConcurrentFeeds",
+    "ServiceOverrides",
   ],
   setup,
   inferName: () =>

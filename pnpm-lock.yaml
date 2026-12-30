@@ -2215,18 +2215,6 @@ importers:
         specifier: ^14.1.0
         version: link:../../../../packages/providers/aws
 
-  examples/aws/CloudWatchLogs/log-stream:
-    dependencies:
-      '@grucloud/aws-client-cloudwatch-logs':
-        specifier: ^0.1.1
-        version: 0.1.1(@grucloud/credential-providers@0.2.2)
-      '@grucloud/core':
-        specifier: ^14.1.0
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^14.1.0
-        version: link:../../../../packages/providers/aws
-
   examples/aws/CloudWatchLogs/loggroup-data-protection-policy:
     dependencies:
       '@grucloud/aws-client-cloudwatch-logs':
@@ -9093,18 +9081,6 @@ importers:
         specifier: 0.22.0
         version: 0.22.0
 
-  examples/aws/kops:
-    dependencies:
-      '@grucloud/core':
-        specifier: ^14.1.0
-        version: link:../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^14.1.0
-        version: link:../../../packages/providers/aws
-      riocuru:
-        specifier: 0.22.0
-        version: 0.22.0
-
   examples/aws/sst/nextjs-sst/next-sst-grucloud:
     dependencies:
       '@grucloud/core':
@@ -13329,10 +13305,6 @@ packages:
     engines: {node: '>=22.12'}
     hasBin: true
 
-  '@grucloud/node-config-provider@0.1.1':
-    resolution: {integrity: sha512-lBVIaj7wBiNDx+oVprjwNGl74nLY8hJWKMvZE6hrGlHgzTnHKNyDzRJhAplDRcEvdtjkSgghXJH04E9n5OVxkA==}
-    engines: {node: '>=26'}
-
   '@grucloud/node-config-provider@0.1.2':
     resolution: {integrity: sha512-wHA9Ah48Tczn5stf9SG5CI90uZQIVharOm4CMKJZyWohLSUl6pr6/kf4L5PSQqJuGD5Eh0sfi3NwXhwLXsQZxA==}
     engines: {node: '>=26'}
@@ -14619,10 +14591,6 @@ packages:
 
   riocuru@0.10.4:
     resolution: {integrity: sha512-AmXlHC4WEdGbKyZRoWTWGfXS3RRvCsRvYnhk/EstpZ0+UlV8Gn7XNNT5Zh2v/Js+YDB05uH5Zps/y1yrIyWo+w==}
-    engines: {node: '>=22'}
-
-  riocuru@0.12.1:
-    resolution: {integrity: sha512-OEzC9szkfd9J3mY3mtui6XlwvQZ5rc1cd33M73SjR8cZ+fDQ2li0DW2K+wj1ChyfgS35buTruZ30A7gFXohO+g==}
     engines: {node: '>=22'}
 
   riocuru@0.21.0:
@@ -16281,16 +16249,12 @@ snapshots:
     dependencies:
       '@grucloud/aws-client-core': 0.1.7
       '@grucloud/aws-client-sts': 0.2.2(@grucloud/credential-providers@0.2.2)
-      '@grucloud/node-config-provider': 0.1.1
+      '@grucloud/node-config-provider': 0.1.2
       riocuru: 0.21.0
     transitivePeerDependencies:
       - '@grucloud/aws-client-types'
 
   '@grucloud/mindmap@0.4.0': {}
-
-  '@grucloud/node-config-provider@0.1.1':
-    dependencies:
-      riocuru: 0.12.1
 
   '@grucloud/node-config-provider@0.1.2':
     dependencies:
@@ -17539,8 +17503,6 @@ snapshots:
   riocuru@0.10.2: {}
 
   riocuru@0.10.4: {}
-
-  riocuru@0.12.1: {}
 
   riocuru@0.21.0: {}
 

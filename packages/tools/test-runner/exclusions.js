@@ -66,7 +66,6 @@ export const EXCLUDED = [
   "detective-simple",
   "cost-explorer-simple",
   "docker", // TODO move docker dir out of the example
-  "kops",
   "aws-samples",
   "aws-cdk-examples",
   "terraform-backend-s3-dynamodb",
@@ -79,36 +78,26 @@ export const EXCLUDED = [
   "next-sst-grucloud",
 ];
 
-// The groups of examples which only run with --expensive
+// The groups of examples which only run with --expensive (sorted least -> most expensive per run, > $0.07/run)
 export const EXPENSIVE = [
-  "CloudHSMv2",
-  "DAX",
-  "DMS",
-  "DataSync",
-  "DirectConnect",
-  "DocDB",
-  "DocDBElastic",
-  "EMR",
-  "EMRServerless",
-  "ElastiCache",
-  "FSx",
-  "Kendra",
-  "MQ",
-  "MSK",
-  "MWAA",
-  "MemoryDB",
-  "Neptune",
-  "NetworkFirewall",
-  "OpenSearch",
-  "OpenSearchServerless",
-  "RDS",
-  "Redshift",
-  "RedshiftServerless",
-  "Route53RecoveryControlConfig",
-  "Route53RecoveryReadiness",
-  "SageMaker",
-  "Transfer",
-  "VpcLattice",
-  "WAFv2",
-  "WorkSpaces",
+  "DocDB", // ~$0.08
+  "MWAA", // ~$0.09 (VPC + 2 NAT Gateways)
+  "DMS", // ~$0.10
+  "EMR", // ~$0.15
+  "RDS", // ~$0.15-$0.30
+  "MQ", // ~$0.25
+  "Neptune", // ~$0.25
+  "DocDBElastic", // ~$0.35
+  "FSx", // ~$0.40-$0.60
+  "MSK", // ~$0.50
+  "OpenSearchServerless", // ~$0.50-$0.96
+  "DataSync", // ~$1.00 (3 FSx + Managed AD)
+  "Transfer", // ~$1.00
+  "Kendra", // ~$1.15
+  "CloudHSMv2", // ~$1.50
+  "RedshiftServerless", // ~$1.50-$4.00
+  "Redshift", // ~$2.20/hr (2x ra3.xlplus, redshift-simple in EXCLUDED)
+  "Route53RecoveryControlConfig", // ~$2.50
+  "DirectConnect", // ~$4.50+
+  "WorkSpaces", // ~$7.50+
 ];

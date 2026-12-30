@@ -37,6 +37,7 @@ export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
     "RoutingControlArn",
     "ControlPanelArn",
     "ClusterArn",
+    "Owner",
     "Status",
   ],
   filterLive: ({ lives, providerConfig }) =>

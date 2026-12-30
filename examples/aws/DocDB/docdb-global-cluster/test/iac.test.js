@@ -7,7 +7,14 @@ const { createStack } = require("../iac");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.08/run (db.t4g.medium)",
+  },
+  async function () {
   it(
     "run",
     {

@@ -42,13 +42,5 @@ export const createResources = () => [
       identityStore: "default",
     }),
   },
-  {
-    type: "Instance",
-    group: "SSOAdmin",
-    name: "default",
-    readOnly: true,
-    properties: ({}) => ({
-      Name: "default",
-    }),
-  },
+  { type: "Instance", group: "SSOAdmin", name: "default", readOnly: true },
 ];

@@ -73,6 +73,7 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
     "Properties.HttpProperties",
     "Vpc",
     "Type",
+    "ResourceOwner",
   ],
   inferName: () =>
     pipe(

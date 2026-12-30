@@ -81,6 +81,7 @@ export const MemoryDBCluster = ({}) => ({
   },
   omitProperties: [
     "ARN",
+    "AvailabilityMode",
     "SecurityGroups",
     "EnginePatchVersion",
     "KmsKeyId",

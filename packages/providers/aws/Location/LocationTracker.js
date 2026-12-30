@@ -41,6 +41,7 @@ export const LocationTracker = () => ({
     "PricingPlanDataSource",
     "TrackerArn",
     "UpdateTime",
+    "EventBridgeEnabled",
   ],
   inferName: () =>
     pipe(

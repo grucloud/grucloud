@@ -552,7 +552,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "SecurityGroup",
     group: "EC2",
-    name: "sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399",
+    name: "sg::eks-workshop::eks-cluster-sg-eks-workshop",
     readOnly: true,
     filterLives: ({ resources }) =>
       pipe(
@@ -674,7 +674,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       ToPort: 53,
     }),
     dependencies: ({}) => ({
-      securityGroup: "sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399",
+      securityGroup: "sg::eks-workshop::eks-cluster-sg-eks-workshop",
     }),
   },
   {
@@ -691,7 +691,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       ToPort: 53,
     }),
     dependencies: ({}) => ({
-      securityGroup: "sg::eks-workshop::eks-cluster-sg-eks-workshop-332659399",
+      securityGroup: "sg::eks-workshop::eks-cluster-sg-eks-workshop",
     }),
   },
   {

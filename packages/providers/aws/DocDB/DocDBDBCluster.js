@@ -90,8 +90,15 @@ export const DocDBDBCluster = ({ compare }) => ({
   type: "DBCluster",
   package: "docdb",
   client: "DocDB",
-  propertiesDefault: { BackupRetentionPeriod: 1, Engine: "docdb", Port: 27017 },
+  propertiesDefault: {
+    BackupRetentionPeriod: 1,
+    CopyTagsToSnapshot: false,
+    Engine: "docdb",
+    NetworkType: "IPV4",
+    Port: 27017,
+  },
   omitProperties: [
+    "EnabledCloudwatchLogsExports",
     "VpcSecurityGroups",
     "Status",
     "PercentProgress",

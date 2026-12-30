@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.15/run (m5.xlarge + EMR fee)",
+  },
+  async function () {
   it(
     "run",
     {

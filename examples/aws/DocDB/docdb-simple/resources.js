@@ -30,10 +30,8 @@ export const createResources = () => [
       DBInstanceClass: "db.t4g.medium",
       DBInstanceIdentifier: "docdb",
       EngineVersion: "5.0.0",
-      PreferredBackupWindow: "00:00-00:30",
       PreferredMaintenanceWindow: "thu:08:07-thu:08:37",
       PromotionTier: 1,
-      StorageEncrypted: true,
     }),
     dependencies: ({}) => ({
       dbCluster: "docdb",
@@ -48,12 +46,9 @@ export const createResources = () => [
       CopyTagsToSnapshot: false,
       DBInstanceClass: "db.t4g.medium",
       DBInstanceIdentifier: "docdb2",
-      Engine: "docdb",
       EngineVersion: "5.0.0",
-      PreferredBackupWindow: "00:00-00:30",
       PreferredMaintenanceWindow: "sun:04:46-sun:05:16",
       PromotionTier: 1,
-      StorageEncrypted: true,
     }),
     dependencies: ({}) => ({
       dbCluster: "docdb",

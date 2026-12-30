@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.40-$0.60/run (FSx Lustre / ONTAP / OpenZFS)",
+  },
+  async function () {
   it(
     "run",
     {

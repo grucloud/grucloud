@@ -85,9 +85,13 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
     "Domain",
     "CustomDomain",
     "SchemaAttributes",
+    "AcrConfiguration",
+    "IssuerConfiguration",
+    "KeyConfiguration",
   ],
   propertiesDefault: {
     DeletionProtection: "INACTIVE",
+    UserPoolTier: "ESSENTIALS",
     AccountRecoverySetting: {
       RecoveryMechanisms: [
         {

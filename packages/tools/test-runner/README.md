@@ -28,6 +28,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK        |                                                            |
 | `--timeout <minutes>`        | kill the command of an example after this time                 | 120, or 3 with `--emulator`                                |
 | `--no-cleanup`               | keep the resources of the examples whose tests fail            |                                                            |
+| `--failed`                   | only run the examples which failed in the previous run         |                                                            |
 | `--logs <directory>`         | where to write the logs                                        | `logs`, next to `TestRunnerApp.js`                         |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js). The expensive ones are always run on the emulator, which costs nothing.

@@ -43,7 +43,7 @@ export const createResources = () => [
             Name: "Primary",
             Market: "ON_DEMAND",
             InstanceRole: "MASTER",
-            InstanceType: "m5.xlarge",
+            InstanceType: "m5.large",
             InstanceCount: 1,
             EbsConfiguration: {
               EbsBlockDeviceConfigs: [

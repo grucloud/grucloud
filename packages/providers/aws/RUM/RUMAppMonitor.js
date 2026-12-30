@@ -92,6 +92,8 @@ export const RUMAppMonitor = () => ({
     "AppMonitorConfiguration.GuestRoleArn",
     "AppMonitorConfiguration.IdentityPoolId",
     "Arn",
+    "DeobfuscationConfiguration",
+    "Platform",
   ],
   inferName: () =>
     pipe(

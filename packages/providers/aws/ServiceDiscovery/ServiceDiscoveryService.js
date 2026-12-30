@@ -44,6 +44,8 @@ export const ServiceDiscoveryService = () => ({
     "CreatorRequestId",
     "NamespaceId",
     "DnsConfig.NamespaceId",
+    "CreatedByAccount",
+    "ResourceOwner",
   ],
   inferName: () =>
     pipe(

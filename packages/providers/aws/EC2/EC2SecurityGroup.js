@@ -22,6 +22,7 @@ import {
   pick,
   pipe,
   prepend,
+  replace,
   switchCase,
   tap,
   unless,
@@ -52,6 +53,8 @@ import {
   findDefaultWithVpcDependency,
 } from "./EC2Common.js";
 
+const normalizeEksGroupName = replace(/^(eks-cluster-sg-.+)-\d+$/, "$1");
+
 const findName =
   ({ lives, config }) =>
   (live) =>
@@ -73,7 +76,7 @@ const findName =
         assert(vpcName);
       }),
       append("::"),
-      append(live.GroupName),
+      append(normalizeEksGroupName(live.GroupName)),
       prepend("sg::")
     )();
 

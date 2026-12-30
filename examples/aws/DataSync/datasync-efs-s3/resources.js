@@ -40,7 +40,6 @@ export const createResources = () => [
         Gid: "INT_VALUE",
         LogLevel: "BASIC",
         PosixPermissions: "PRESERVE",
-        PreserveNfsAcls: "NONE",
         Uid: "INT_VALUE",
       },
     }),

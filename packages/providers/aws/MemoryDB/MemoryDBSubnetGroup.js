@@ -33,7 +33,13 @@ export const MemoryDBSubnetGroup = ({}) => ({
   findName: () => pipe(get("Name")),
   findId: () => pipe(get("Name")),
   ignoreErrorCodes: ["SubnetGroupNotFoundFault"],
-  omitProperties: ["ARN", "VpcId", "Subnets", "SubnetIds"],
+  omitProperties: [
+    "ARN",
+    "VpcId",
+    "Subnets",
+    "SubnetIds",
+    "SupportedNetworkTypes",
+  ],
   dependencies: {
     subnets: {
       type: "Subnet",

@@ -192,6 +192,8 @@ export const FisExperimentTemplate = () => ({
     "lastUpdateTime",
     "logConfiguration.cloudWatchLogsConfiguration.logGroupArn",
     "roleArn",
+    "experimentOptions",
+    "targetAccountConfigurationsCount",
   ],
   inferName: () =>
     pipe(

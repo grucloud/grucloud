@@ -37,6 +37,12 @@ export const createResources = () => [
       name: "my-collection",
       type: "SEARCH",
     }),
+    dependencies: ({}) => ({
+      securityPolicies: [
+        "encryption::auto-my-collection",
+        "network::auto-my-collection",
+      ],
+    }),
   },
   {
     type: "SecurityPolicy",
@@ -45,7 +51,13 @@ export const createResources = () => [
       description: "my-collection",
       name: "auto-my-collection",
       policy: {
-        __type: "smithy.api#Document",
+        AWSOwnedKey: true,
+        Rules: [
+          {
+            Resource: ["collection/my-collection"],
+            ResourceType: "collection",
+          },
+        ],
       },
       type: "encryption",
     }),
@@ -56,9 +68,21 @@ export const createResources = () => [
     properties: ({}) => ({
       description: "my-collection",
       name: "auto-my-collection",
-      policy: {
-        __type: "smithy.api#Document",
-      },
+      policy: [
+        {
+          AllowFromPublic: true,
+          Rules: [
+            {
+              Resource: ["collection/my-collection"],
+              ResourceType: "collection",
+            },
+            {
+              Resource: ["collection/my-collection"],
+              ResourceType: "dashboard",
+            },
+          ],
+        },
+      ],
       type: "network",
     }),
   },

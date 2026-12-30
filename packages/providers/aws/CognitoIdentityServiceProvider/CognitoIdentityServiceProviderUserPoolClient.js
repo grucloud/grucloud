@@ -81,6 +81,7 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
     "CreationDate",
     "LastModifiedDate",
     "AnalyticsConfiguration.ApplicationArn",
+    "ClientType",
   ],
   propertiesDefault: {
     AccessTokenValidity: 60,

@@ -143,6 +143,8 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
     "DirectoryId",
     "AccessUrl",
     "DnsIpAddrs",
+    "DnsIpv6Addrs",
+    "NetworkType",
     "Stage",
     "ShareStatus",
     "ShareMethod",

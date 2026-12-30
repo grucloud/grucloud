@@ -36,8 +36,7 @@ export const createResources = () => [
           },
         ],
         Image: {
-          Description:
-            "Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0 arm64 HVM gp2",
+          Description: "Amazon Linux 2 LTS Arm64 AMI * arm64 HVM gp2",
         },
         InstanceType: "t4g.micro",
         Monitoring: {

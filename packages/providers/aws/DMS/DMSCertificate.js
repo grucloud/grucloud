@@ -48,6 +48,7 @@ export const DMSCertificate = ({ compare }) => ({
     "CertificateCreationDate",
     "CertificateArn",
     "CertificateOwner",
+    "KmsKeyId",
     "ValidFromDate",
     "ValidToDate",
     "SigningAlgorithm",

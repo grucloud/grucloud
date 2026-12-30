@@ -745,4 +745,33 @@ describe("gc-test", () => {
         /config\.json: "profiles" must be a list of AWS profile names/
       )
     ));
+
+  it("writes failed.json and re-runs only the failed examples with --failed", () =>
+    pipe(
+      { names: ["a", "b", "c"], command: 'test "$(basename "$PWD")" != b' },
+      runApp,
+      assertCode(1),
+      assertStatuses({ a: "passed", b: "failed", c: "passed" }),
+      tap(pipe(readLogs("failed.json"), pluck("name"), assertEqual(["b"]))),
+      ({ root, endpoint }) => ({
+        root,
+        endpoint,
+        command: "true",
+        args: ["--failed"],
+      }),
+      assign({ child: spawnApp, output: () => "" }),
+      tap(collectOutput),
+      waitForEnd,
+      assertCode(0),
+      assertOutput(/Running "true" in 1 examples/),
+      tap(pipe(readLogs("failed.json"), assertEqual([])))
+    ));
+
+  it("fails when --failed has no failed.json", () =>
+    pipe(
+      { names: ["a"], command: "true", args: ["--failed"] },
+      runApp,
+      assertCode(1),
+      assertOutput(/cannot read .*failed\.json: ENOENT/)
+    ));
 });

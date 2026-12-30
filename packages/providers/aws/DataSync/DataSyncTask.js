@@ -95,12 +95,14 @@ export const DataSyncTask = () => ({
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {
+    TaskMode: "BASIC",
     Options: {
       Atime: "BEST_EFFORT",
       BytesPerSecond: -1,
       Gid: "NONE",
       LogLevel: "OFF",
       Mtime: "PRESERVE",
+      ObjectMetadata: "PRESERVE",
       ObjectTags: "PRESERVE",
       OverwriteMode: "ALWAYS",
       PosixPermissions: "NONE",
@@ -125,6 +127,7 @@ export const DataSyncTask = () => ({
     "ErrorCode",
     "ErrorDetail",
     "CreationTime",
+    "Options.PreserveNfsAcls",
   ],
   inferName: () =>
     pipe(

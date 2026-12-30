@@ -62,9 +62,12 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 // parseInt("052",8) => 42
 // String.fromCharCode(42) => *
 
-const isCreatedByCloudMap = pipe(
-  get("HostedZoneConfig.Comment", ""),
-  startsWith("Created by AWS Cloud Map namespace with ARN")
+const isCreatedByCloudMap = or(
+  pipe(
+    get("HostedZoneConfig.Comment", ""),
+    startsWith("Created by AWS Cloud Map namespace with ARN")
+  ),
+  eq(get("LinkedService.ServicePrincipal"), "servicediscovery.amazonaws.com")
 );
 
 const managedByOther = () =>

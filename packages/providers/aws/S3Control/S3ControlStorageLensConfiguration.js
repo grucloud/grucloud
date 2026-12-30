@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -37,12 +37,15 @@ const pickId = pipe(
   pick(["AccountId", "ConfigId"])
 );
 
+const isDefault = () => eq(get("ConfigId"), "default-account-dashboard");
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toConfigId
+    toConfigId,
+    defaultsDeep({ AccountId: config.accountId() })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
@@ -51,7 +54,9 @@ export const S3ControlStorageLensConfiguration = () => ({
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
-  omitProperties: ["AwsOrg", "ConfigId"],
+  omitProperties: ["AwsOrg", "ConfigId", "AccountId"],
+  isDefault,
+  cannotBeDeleted: isDefault,
   inferName: () =>
     pipe(
       get("ConfigId"),

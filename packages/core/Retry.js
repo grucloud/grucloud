@@ -22,17 +22,39 @@ const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
 // Often, the resource is ready much sooner than retryDelay
 const FIRST_DELAY = 1e3;
+const EMULATOR_DELAY = 100;
+
+const isEmulator = () => process.env.AWS_ENDPOINT_URL;
+
+const firstDelay = switchCase(isEmulator, EMULATOR_DELAY, FIRST_DELAY);
 
 // 1 second, then twice as long after each retry, up to retryDelay
 const delayOf =
   ({ retryDelay }) =>
   (index) =>
-    Math.min(FIRST_DELAY * 2 ** index, retryDelay);
+    Math.min(firstDelay() * 2 ** index, retryDelay);
 
 // The number of delays shorter than retryDelay. They come on top of retryCount,
 // for a resource to have as much time to be ready as with retryDelay only.
 const countShortDelays = (retryDelay) =>
-  Math.max(0, Math.ceil(Math.log2(retryDelay / FIRST_DELAY)));
+  Math.max(0, Math.ceil(Math.log2(retryDelay / firstDelay())));
+
+const forEmulator = switchCase(
+  isEmulator,
+  assign({
+    repeatCount: 0,
+    retryDelay: ({ retryDelay }) => Math.min(retryDelay, EMULATOR_DELAY),
+  }),
+  identity
+);
+
+const toAttemptConfig = pipe(
+  forEmulator,
+  assign({
+    retryCount: ({ retryCount, retryDelay }) =>
+      retryCount + countShortDelays(retryDelay),
+  })
+);
 
 // Tries again after retryDelay, remembering the last error.
 const attempt =
@@ -126,8 +148,7 @@ const retryCall = ({
   } = {},
 }) =>
   pipe(
-    Promise.resolve({ index: 0, lastError: undefined }),
-    attempt({
+    {
       name,
       fn,
       isExpectedResult,
@@ -135,9 +156,12 @@ const retryCall = ({
       shouldRetryOnException,
       repeatCount,
       repeatDelay,
-      retryCount: retryCount + countShortDelays(retryDelay),
+      retryCount,
       retryDelay,
-    })
+    },
+    toAttemptConfig,
+    (params) =>
+      pipe(Promise.resolve({ index: 0, lastError: undefined }), attempt(params))
   );
 
 const shouldRetryOnExceptionDefault = pipe(

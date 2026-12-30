@@ -24,8 +24,6 @@ export const createResources = () => [
     properties: ({ config }) => ({
       ConnectionType: "INTERNET",
       IntegrationMethod: "POST",
-      IntegrationResponseSelectionExpression:
-        "${integration.response.statuscode}",
       IntegrationType: "AWS",
       IntegrationUri: `arn:aws:apigateway:${config.region}:states:action/StartExecution`,
       PassthroughBehavior: "WHEN_NO_MATCH",

@@ -159,7 +159,7 @@ export const createResources = () => [
         },
       ],
       Image: {
-        Description: "Amazon Linux AMI 2018.03.0.20230124.1 x86_64 VPC HVM ebs",
+        Description: "Amazon Linux AMI * x86_64 VPC HVM ebs",
       },
       UserData: "#!/bin/bash",
       CreditSpecification: {

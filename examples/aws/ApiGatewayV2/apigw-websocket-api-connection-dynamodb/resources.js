@@ -24,8 +24,6 @@ export const createResources = () => [
     properties: ({ config }) => ({
       ConnectionType: "INTERNET",
       IntegrationMethod: "POST",
-      IntegrationResponseSelectionExpression:
-        "${integration.response.statuscode}",
       IntegrationType: "AWS",
       IntegrationUri: `arn:aws:apigateway:${config.region}:dynamodb:action/DeleteItem`,
       PassthroughBehavior: "WHEN_NO_MATCH",
@@ -55,8 +53,6 @@ export const createResources = () => [
     properties: ({ config }) => ({
       ConnectionType: "INTERNET",
       IntegrationMethod: "POST",
-      IntegrationResponseSelectionExpression:
-        "${integration.response.statuscode}",
       IntegrationType: "AWS",
       IntegrationUri: `arn:aws:apigateway:${config.region}:dynamodb:action/PutItem`,
       PassthroughBehavior: "WHEN_NO_MATCH",

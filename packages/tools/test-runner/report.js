@@ -12,6 +12,7 @@ import {
   last,
   map,
   not,
+  pick,
   pipe,
   prepend,
   size,
@@ -111,7 +112,15 @@ const writeTo = (file) => (text) => writeFile(file, text);
 
 const writeJson = (file) => pipe(toJson, writeTo(file));
 
-// Writes results.json and durations.json next to the logs, and shows what did not pass.
+export const FAILED_FILE = "failed.json";
+
+const toFailed = pipe(
+  get("results"),
+  filter(eq(get("status"), "failed")),
+  map(pick(["name", "directory"]))
+);
+
+// Writes results.json, durations.json, and failed.json, and shows what did not pass.
 export const report = ({ logs, ...outcome }) =>
   pipe(
     outcome,
@@ -123,6 +132,7 @@ export const report = ({ logs, ...outcome }) =>
         writeJson(path.join(logs, "durations.json"))
       )
     ),
+    tap(pipe(toFailed, writeJson(path.join(path.dirname(logs), FAILED_FILE)))),
     toLines,
     join("\n"),
     tap(console.log),

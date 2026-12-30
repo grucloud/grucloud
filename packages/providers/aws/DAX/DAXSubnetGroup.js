@@ -37,7 +37,7 @@ export const DAXSubnetGroup = ({ compare }) => ({
   package: "dax",
   client: "DAX",
   propertiesDefault: {},
-  omitProperties: ["Arn", "VpcId", "SubnetIds"],
+  omitProperties: ["Arn", "VpcId", "SubnetIds", "SupportedNetworkTypes"],
   inferName: () =>
     pipe(
       get("SubnetGroupName"),

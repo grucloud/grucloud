@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  eq,
   first,
   get,
   isEmpty,
@@ -180,18 +181,21 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
                       TargetGroups: pipe(
                         get("TargetGroups"),
                         map(
-                          assign({
-                            TargetGroupArn: pipe(
-                              get("TargetGroupArn"),
-                              replaceWithName({
-                                groupType:
-                                  "ElasticLoadBalancingV2::TargetGroup",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
+                          pipe(
+                            when(eq(get("Weight"), 1), omit(["Weight"])),
+                            assign({
+                              TargetGroupArn: pipe(
+                                get("TargetGroupArn"),
+                                replaceWithName({
+                                  groupType:
+                                    "ElasticLoadBalancingV2::TargetGroup",
+                                  path: "id",
+                                  providerConfig,
+                                  lives,
+                                })
+                              ),
+                            })
+                          )
                         )
                       ),
                     })

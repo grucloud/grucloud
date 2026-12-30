@@ -84,7 +84,7 @@ export const DAXCluster = ({ compare }) => ({
         assert(id);
       })
     ),
-  propertiesDefault: {},
+  propertiesDefault: { NetworkType: "ipv4" },
   omitProperties: [
     "ClusterArn",
     "TotalNodes",

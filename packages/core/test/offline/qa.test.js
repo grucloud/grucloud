@@ -222,3 +222,40 @@ describe("testEnd2End", { concurrency: true }, () => {
     )
   );
 });
+
+const restoreEnv = (previous) =>
+  pipe(
+    tap(() => {
+      delete process.env.AWS_ENDPOINT_URL;
+    }),
+    () => previous,
+    tap.if(Boolean, (value) => {
+      process.env.AWS_ENDPOINT_URL = value;
+    })
+  );
+
+describe("testEnd2End on emulator", () => {
+  it("writes gencode to artifacts when AWS_ENDPOINT_URL is set", () =>
+    pipe(
+      () => process.env.AWS_ENDPOINT_URL,
+      (previous) =>
+        tryCatch(
+          pipe(
+            tap(() => {
+              process.env.AWS_ENDPOINT_URL = "https://127.0.0.1:9297";
+            }),
+            () => ({ title: "my-example" }),
+            run,
+            assertSucceeds,
+            tap(
+              pipe(
+                get("calls[6].params.commandOptions.outputDir"),
+                assertDeepEqual("artifacts")
+              )
+            )
+          ),
+          undefined,
+          restoreEnv(previous)
+        )()
+    ));
+});

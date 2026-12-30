@@ -43,7 +43,6 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 import {
-  replaceRegion,
   getNewCallerReference,
   buildTags,
   createEndpoint,
@@ -253,7 +252,7 @@ const filterLiveCacheBehavior = ({ providerConfig, lives }) =>
     assign({
       TargetOriginId: pipe(
         get("TargetOriginId"),
-        replaceRegion({ providerConfig })
+        replaceAccountAndRegion({ providerConfig, lives })
       ),
     })
   );
@@ -541,6 +540,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
     //ViewerCertificate: { CloudFrontDefaultCertificate: false },
     DefaultCacheBehavior: {
       FunctionAssociations: { Quantity: 0, Items: [] },
+      GrpcConfig: { Enabled: false },
       LambdaFunctionAssociations: { Quantity: 0, Items: [] },
       TrustedKeyGroups: { Quantity: 0, Items: [] },
       TrustedSigners: { Quantity: 0, Items: [] },
@@ -651,7 +651,10 @@ export const CloudFrontDistribution = ({ compare }) => ({
               map(
                 pipe(
                   assign({
-                    Id: pipe(get("Id"), replaceRegion({ providerConfig })),
+                    Id: pipe(
+                      get("Id"),
+                      replaceAccountAndRegion({ providerConfig, lives })
+                    ),
                     CustomHeaders: pipe(
                       get("CustomHeaders"),
                       omitIfEmpty(["Items"])

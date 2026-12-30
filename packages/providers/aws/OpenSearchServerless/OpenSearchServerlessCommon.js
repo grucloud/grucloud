@@ -1,12 +1,23 @@
-import assert from "node:assert";
-import { assign, get, pipe, tap } from "riocuru";
+import { assign, get, objOf, pipe } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
-  methodTagResource: "addTags",
-  methodUnTagResource: "removeTags",
+  methodTagResource: "tagResource",
+  methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
   TagsKey: "tags",
   UnTagsKey: "tagKeys",
 });
+
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
+    assign({
+      tags: pipe(
+        buildArn,
+        objOf("resourceArn"),
+        endpoint().listTagsForResource,
+        get("tags")
+      ),
+    })
+  );

@@ -11,9 +11,13 @@
     "test": "node --test --test-timeout=300000 './test/*.test.js'",
     "start": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'gc plan'",
     "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'",
+    "aws": "node ./TestRunnerApp.js -c 'npm t'",
+    "aws:failed": "node ./TestRunnerApp.js -c 'npm t' --failed",
     "emulator": "node ./TestRunnerApp.js -c 'npm t' --emulator auto",
+    "emulator:failed": "node ./TestRunnerApp.js -c 'npm t' --emulator auto --failed",
     "emulator:start": "./emulator/emulator.js start",
     "emulator:stop": "./emulator/emulator.js stop",
+    "emulator:update": "./emulator/emulator.js update",
     "nuke": "node ../gc-aws-nuke/gc-aws-nuke.js --config ./config.json"
   },
   "repository": {

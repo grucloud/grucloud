@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$0.25/run (db.t3.medium + Neptune Serverless)",
+  },
+  async function () {
   it(
     "run",
     {

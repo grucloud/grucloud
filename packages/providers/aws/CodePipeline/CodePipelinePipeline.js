@@ -156,6 +156,7 @@ export const CodePipelinePipeline = ({}) => ({
     "pipeline.roleArn",
     "pipeline.artifactStore.encryptionKey",
     "pipeline.executionMode",
+    "pipeline.pipelineType",
   ],
   propertiesDefault: {},
   filterLive: ({ lives, providerConfig }) =>

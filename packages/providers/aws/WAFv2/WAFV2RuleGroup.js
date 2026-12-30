@@ -71,6 +71,7 @@ export const WAFV2RuleGroup = () => ({
     "Id",
     "LockToken",
     "ConsumedLabels",
+    "AvailableLabels",
     "LabelNamespace",
   ],
   inferName: () =>

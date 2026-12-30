@@ -41,7 +41,16 @@ const omitDefaults = pipe(
     eq(get("GlobalWriteForwardingRequested"), false),
     omit(["GlobalWriteForwardingRequested"])
   ),
-  when(eq(get("MonitoringInterval"), 0), omit(["MonitoringInterval"]))
+  when(eq(get("MonitoringInterval"), 0), omit(["MonitoringInterval"])),
+  when(
+    eq(get("ServerlessV2ScalingConfiguration.SecondsUntilAutoPause"), 300),
+    assign({
+      ServerlessV2ScalingConfiguration: pipe(
+        get("ServerlessV2ScalingConfiguration"),
+        omit(["SecondsUntilAutoPause"])
+      ),
+    })
+  )
 );
 
 const ignoreErrorCodes = ["DBClusterNotFoundFault"];
@@ -198,6 +207,17 @@ export const RDSDBCluster = ({ compare }) => ({
     "ReaderEndpoint",
     "ActivityStreamKmsKeyId",
     "PendingModifiedValues",
+    "CertificateDetails",
+    "CustomDataGroupPresent",
+    "LocalWriteForwardingStatus",
+    "ServerlessV2PlatformVersion",
+    "InternetAccessGatewayEnabled",
+    "ClusterScalabilityType",
+    "DatabaseInsightsMode",
+    "EngineLifecycleSupport",
+    "StorageEncryptionType",
+    "UpgradeRolloutOrder",
+    "VPCNetworkingEnabled",
   ],
   propertiesDefault: {
     MultiAZ: false,

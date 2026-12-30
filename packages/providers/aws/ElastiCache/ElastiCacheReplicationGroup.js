@@ -124,6 +124,7 @@ export const ElastiCacheReplicationGroup = () => ({
     "SecurityGroupIds",
     "KmsKeyId",
     "NotificationTopicArn",
+    "StorageEncryptionType",
     "MultiAZ",
     "SnapshotRetentionLimit",
     "GlobalReplicationGroupId",

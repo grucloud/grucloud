@@ -7,7 +7,12 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip: !process.env.AWS_ENDPOINT_URL && "~$2.20/hr (2x ra3.xlplus)",
+  },
+  async function () {
   it(
     "run",
     {

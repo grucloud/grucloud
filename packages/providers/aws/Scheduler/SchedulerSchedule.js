@@ -63,7 +63,7 @@ export const SchedulerSchedule = ({ compare }) => ({
   package: "scheduler",
   client: "Scheduler",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  propertiesDefault: { State: "ENABLED" },
+  propertiesDefault: { State: "ENABLED", ActionAfterCompletion: "NONE" },
   omitProperties: [
     "Arn",
     "CreationDate",

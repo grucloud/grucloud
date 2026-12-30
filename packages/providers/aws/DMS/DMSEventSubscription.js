@@ -6,13 +6,18 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
-const buildArn = () =>
-  pipe(
-    get("EventSubscriptionArn"),
-    tap((arn) => {
-      assert(arn);
-    })
-  );
+const buildArn =
+  ({ config }) =>
+  ({ SubscriptionName }) =>
+    pipe(
+      tap(() => {
+        assert(SubscriptionName);
+      }),
+      () =>
+        `arn:${config.partition}:dms:${
+          config.region
+        }:${config.accountId()}:es:${SubscriptionName}`
+    )();
 
 const pickId = pipe(
   tap(({ SubscriptionName }) => {
@@ -30,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
       SubscriptionName: CustSubscriptionId,
       ...other,
     }),
-    listTagsForResource({ endpoint, buildArn: buildArn() })
+    listTagsForResource({ endpoint, buildArn: buildArn({ config }) })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
@@ -46,6 +51,8 @@ export const DMSEventSubscription = ({ compare }) => ({
     "CustSubscriptionId",
     "SubscriptionCreationTime",
     "Status",
+    "EventCategoriesList",
+    "SourceIdsList",
   ],
   inferName: () =>
     pipe(

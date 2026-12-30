@@ -26,8 +26,6 @@ const generate = pipe(
 
 const silence = (t) => tap(() => t.mock.method(console, "log", noop));
 
-const assertMatch = (regexp) => (code) => assert.match(code, regexp);
-
 const assertNoMatch = (regexp) => (code) => assert.doesNotMatch(code, regexp);
 
 describe("SSOAdmin Instance", () => {
@@ -47,7 +45,6 @@ describe("SSOAdmin Instance", () => {
       },
       silence(t),
       generate,
-      tap(assertNoMatch(/CreatedDate|Arn|OwnerAccountId|Region|State|Status/)),
-      assertMatch(/Name: "my-instance"/)
+      assertNoMatch(/CreatedDate|Arn|Name|OwnerAccountId|Region|State|Status/)
     ));
 });

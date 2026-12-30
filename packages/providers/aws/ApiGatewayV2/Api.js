@@ -144,6 +144,7 @@ export const ApiGatewayV2Api = () => ({
     ApiKeySelectionExpression: "$request.header.x-api-key",
     RouteSelectionExpression: "$request.method $request.path",
     DisableExecuteApiEndpoint: false,
+    IpAddressType: "ipv4",
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(

@@ -201,6 +201,8 @@ export const EMRCluster = ({}) => ({
     "Instances.ServiceAccessSecurityGroup",
     "Instances.RequestedEc2SubnetIds",
     "Instances.RequestedEc2AvailabilityZones",
+    "SessionEnabled",
+    "UnhealthyNodeReplacement",
   ],
   propertiesDefault: {},
   dependencies: {

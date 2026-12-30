@@ -65,6 +65,7 @@ export const StepFunctionsStateMachine = () => ({
   ],
   propertiesDefault: {
     type: "STANDARD",
+    encryptionConfiguration: { type: "AWS_OWNED_KEY" },
     loggingConfiguration: { includeExecutionData: false, level: "OFF" },
     tracingConfiguration: {
       enabled: false,

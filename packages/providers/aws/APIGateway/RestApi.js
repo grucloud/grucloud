@@ -817,9 +817,12 @@ export const RestApi = ({ compare }) => ({
     "version",
     "endpointConfiguration.vpcEndpointIds",
     "policy",
+    "rootResourceId",
+    "apiStatus",
   ],
   propertiesDefault: {
     disableExecuteApiEndpoint: false,
+    securityPolicy: "TLS_1_0",
     endpointConfiguration: {
       ipAddressType: "ipv4",
       ipv6: false,

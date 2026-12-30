@@ -91,7 +91,12 @@ export const CloudFrontFunction = ({ compare }) => ({
         assert(FunctionARN);
       })
     ),
-  omitProperties: ["ContentType", "ETag", "FunctionMetadata"],
+  propertiesDefault: {
+    FunctionConfig: {
+      Comment: "",
+    },
+  },
+  omitProperties: ["ContentType", "ETag", "FunctionMetadata", "Status"],
   //compare: compare,
   //cannotBeDeleted,
   managedByOther,

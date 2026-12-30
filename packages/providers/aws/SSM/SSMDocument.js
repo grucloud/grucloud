@@ -82,6 +82,7 @@ export const SSMDocument = () => ({
     "ReviewStatus",
     "SchemaVersion",
     "Category",
+    "CloudProviders",
     "CategoryEnum",
     "DefaultVersion",
     "Hash",

@@ -44,7 +44,7 @@ export const createResources = () => [
     properties: ({ getId }) => ({
       LaunchTemplateData: {
         Image: {
-          Description: "Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2",
+          Description: "Amazon Linux AMI * x86_64 ECS HVM GP2",
         },
         InstanceType: "t2.small",
         Monitoring: {

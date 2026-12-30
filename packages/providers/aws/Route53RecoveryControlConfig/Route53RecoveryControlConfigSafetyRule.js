@@ -136,8 +136,10 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
     },
   },
   omitProperties: [
+    "AssertionRule.Owner",
     "AssertionRule.SafetyRuleArn",
     "AssertionRule.Status",
+    "GatingRule.Owner",
     "GatingRule.SafetyRuleArn",
     "GatingRule.Status",
   ],

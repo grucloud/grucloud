@@ -7,7 +7,14 @@ const config = require("../config");
 
 const title = pkg.name;
 
-describe(title, async function () {
+describe(
+  title,
+  {
+    skip:
+      !process.env.AWS_ENDPOINT_URL &&
+      "~$1.15/hr (Kendra DEVELOPER_EDITION, $1.125/hr min)",
+  },
+  async function () {
   it(
     "run",
     {

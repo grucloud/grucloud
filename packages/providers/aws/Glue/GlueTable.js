@@ -66,6 +66,8 @@ export const GlueTable = () => ({
     "CreatedBy",
     "DatabaseName",
     "VersionId",
+    "IsMaterializedView",
+    "IsMultiDialectView",
   ],
   inferName: () =>
     pipe(
