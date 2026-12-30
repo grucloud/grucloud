@@ -13,6 +13,7 @@ import {
   pick,
   pipe,
   set,
+  switchCase,
   tap,
   tryCatch,
   unless,
@@ -108,15 +109,19 @@ export const KmsKey = () => ({
     EncryptionAlgorithms: ["SYMMETRIC_DEFAULT"],
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe(
-      //TODO no pick
-      pick(["Enabled", "Description", "Policy", "MultiRegion"]),
-      assign({
-        Policy: pipe(
-          get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
-      })
+    switchCase(
+      eq(get("KeyManager"), "AWS"),
+      () => ({}),
+      pipe(
+        //TODO no pick
+        pick(["Enabled", "Description", "Policy", "MultiRegion"]),
+        assign({
+          Policy: pipe(
+            get("Policy"),
+            assignPolicyAccountAndRegion({ providerConfig, lives })
+          ),
+        })
+      )
     ),
   findName,
   findId,
