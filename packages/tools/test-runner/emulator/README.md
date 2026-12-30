@@ -138,7 +138,6 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 | `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
 | `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
 | `medialive-simple`            | `audioSelectorName` is required                                | The channel generated on AWS has none, although the documentation requires it. |
-| `msk-serverless`              | `zookeeper.session.timeout.ms` is not supported                | The newer versions of Kafka do not use ZooKeeper.                              |
 | `resourceexplorer2-simple`    | the view `all-resources` already exists                        | It may be created with the index, on AWS too.                                  |
 | `synthetics-simple`           | `MemoryInMB` must be a multiple of 64                          | The value 1000 comes from a `resources.js` generated on AWS.                   |
 

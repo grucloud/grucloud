@@ -34,7 +34,6 @@
     "LicenseManager/licensemanager-simple",
     "Location/location-simple",
     "MQ/mq-simple",
-    "MSK/msk-serverless",
     "MediaLive/medialive-simple",
     "QuickSight/quicksight-simple",
     "RAM/resource-share",
