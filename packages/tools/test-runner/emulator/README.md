@@ -66,7 +66,7 @@ The emulator answers `NotImplemented`.
 | Service principal `lexv2.amazonaws.com`                                                     | `lex-simple`                                                                                                                      |
 | Parameter `action` of the document `AmazonCloudWatch-ManageAgent`                           | `ssm-association`                                                                                                                 |
 | Field `tgw-pair-attachment-id` in the format of the flow logs ([aws-emulator#1124](https://github.com/aws/aws-emulator/issues/1124)) | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
-| Component `amazon-cloudwatch-agent-linux`                                                   | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
+| Component `amazon-cloudwatch-agent-linux` ([aws-emulator#1127](https://github.com/aws/aws-emulator/issues/1127)) | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
 
 ### Accounts and addresses
 
