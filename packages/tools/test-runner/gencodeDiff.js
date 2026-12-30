@@ -52,11 +52,8 @@ const saveAndPrint = ({ logs }) =>
       file: () => path.join(logs, DIFF_FILE),
     }),
     tap(({ file, text }) => writeFile(file, text)),
-    tap(({ count, file, text }) => {
-      console.log(
-        `\nGenerated resources.js diffs (${count} example(s), saved to ${file}):\n`
-      );
-      console.log(text);
+    tap(({ count, file }) => {
+      console.log(`Resources diff (${count} example(s)): ${file}`);
     })
   );
 

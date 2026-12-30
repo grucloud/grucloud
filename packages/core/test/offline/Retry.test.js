@@ -265,3 +265,45 @@ describe("Retry", function () {
       )
     ));
 });
+
+const restoreEmulatorEnv = (previous) =>
+  pipe(
+    tap(() => {
+      delete process.env.AWS_ENDPOINT_URL;
+    }),
+    () => previous,
+    tap.if(Boolean, (value) => {
+      process.env.AWS_ENDPOINT_URL = value;
+    })
+  );
+
+describe("Retry on emulator", () => {
+  it("skips repeatCount and caps retryDelay at 100ms when AWS_ENDPOINT_URL is set", (t) =>
+    pipe(
+      () => process.env.AWS_ENDPOINT_URL,
+      (previous) =>
+        tryCatch(
+          pipe(
+            tap(() => {
+              process.env.AWS_ENDPOINT_URL = "https://127.0.0.1:9297";
+            }),
+            () => ({ seq: [{ return: false }, { return: "ready" }] }),
+            assign({ fn: createMock, timer: () => mockTimer(t) }),
+            assign({
+              config: () => ({
+                retryCount: 2,
+                retryDelay: 5e3,
+                repeatCount: 2,
+                repeatDelay: 3e3,
+              }),
+            }),
+            tap(retryCall),
+            get("timer.mock.calls"),
+            pluck("arguments[1]"),
+            assertEqual([100])
+          ),
+          undefined,
+          restoreEmulatorEnv(previous)
+        )()
+    ));
+});
