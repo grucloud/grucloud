@@ -13,6 +13,7 @@ import {
   isEmpty,
   isIn,
   map,
+  not,
   omit,
   pick,
   pipe,
@@ -51,6 +52,9 @@ const pickId = pipe(
   pick(["OptionGroupName"])
 );
 
+const sortBy = (key) =>
+  callProp("toSorted", (a, b) => a[key].localeCompare(b[key]));
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
@@ -62,18 +66,29 @@ const decorate = ({ endpoint, config }) =>
         get("Options"),
         map(
           pipe(
+            omit(["OptionDescription", "Permanent", "Persistent"]),
             omitIfEmpty([
               "DBSecurityGroupMemberships",
               "VpcSecurityGroupMemberships",
             ]),
             assign({
               OptionSettings: pipe(
-                get("OptionSettings"),
-                filter(and(get("Value"), get("IsModifiable")))
+                get("OptionSettings", []),
+                filter(
+                  and(
+                    get("Value"),
+                    get("IsModifiable"),
+                    not(eq(get("Value"), get("DefaultValue")))
+                  )
+                ),
+                map(pick(["Name", "Value"])),
+                sortBy("Name")
               ),
-            })
+            }),
+            omitIfEmpty(["OptionSettings"])
           )
-        )
+        ),
+        sortBy("OptionName")
       ),
     })
   );
@@ -100,9 +115,6 @@ const modifyOptionGroupRemove = ({ endpoint, live }) =>
     }),
     endpoint().modifyOptionGroup
   );
-
-const sortBy = (key) =>
-  callProp("toSorted", (a, b) => a[key].localeCompare(b[key]));
 
 // AWS describes the options and settings: these properties cannot be modified
 const comparableOptions = when(
