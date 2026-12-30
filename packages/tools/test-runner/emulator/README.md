@@ -39,7 +39,7 @@ The emulator answers `NotImplemented`.
 | Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList` ([aws-emulator#1128](https://github.com/aws/aws-emulator/issues/1128)) | `kendra-simple` fails                                    |
 | Rekognition    | `CreateStreamProcessor` ([aws-emulator#1129](https://github.com/aws/aws-emulator/issues/1129))                                          | `kinesis-video-rekognition-lambda` fails                 |
 | WorkSpacesWeb  | `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings`                                                                        | `workspaces-web-simple` is excluded                      |
-| LicenseManager | `AcceptGrant`                                                                                                                           | `licensemanager-simple` fails                            |
+| LicenseManager | `AcceptGrant` ([aws-emulator#1131](https://github.com/aws/aws-emulator/issues/1131))                                                    | `licensemanager-simple` fails                            |
 | QuickSight     | `DeleteAccountSubscription`                                                                                                             | `quicksight-simple` fails                                |
 | SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration`                                                                     | `securityhub-simple` waits until it is killed            |
 | ServiceCatalog | `DescribeProvisioningArtifact`                                                                                                          | `servicecatalog-simple` waits until it is killed         |
