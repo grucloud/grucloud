@@ -136,7 +136,6 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 | `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
 | `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
 | `resourceexplorer2-simple`    | the view `all-resources` already exists                        | Emulator's `CreateIndex` auto-creates `all-resources` unlike AWS ([aws-emulator#1135](https://github.com/aws/aws-emulator/issues/1135)). |
-| `synthetics-simple`           | `MemoryInMB` must be a multiple of 64                          | The value 1000 comes from a `resources.js` generated on AWS.                   |
 
 ## Bugs that the emulator revealed
 

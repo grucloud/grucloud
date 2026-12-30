@@ -46,7 +46,6 @@
     "SSOAdmin/ssoadmin-simple",
     "SecurityHub/securityhub-simple",
     "ServiceCatalog/servicecatalog-simple",
-    "Synthetics/synthetics-simple",
     "Transfer/transfer-sftp-efs",
     "VpcLattice/vpc-lattice-cousous",
     "VpcLattice/vpc-lattice-simple",

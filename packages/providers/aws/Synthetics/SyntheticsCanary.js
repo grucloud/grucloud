@@ -207,15 +207,17 @@ export const SyntheticsCanary = () => ({
           replaceAccountAndRegion({ lives, providerConfig })
         ),
       }),
-      tap(({ Code, Name }) =>
-        pipe(
-          all({
-            zip: pipe(() => Buffer.from(Code.Data, "base64"), openZip),
-            targetPath: () =>
-              path.resolve(programOptions.workingDirectory, Name),
-          }),
-          ({ zip, targetPath }) => zip.extractAllTo(targetPath)
-        )()
+      tap(
+        when(get("Code.Data"), ({ Code, Name }) =>
+          pipe(
+            all({
+              zip: pipe(() => Buffer.from(Code.Data, "base64"), openZip),
+              targetPath: () =>
+                path.resolve(programOptions.workingDirectory, Name),
+            }),
+            ({ zip, targetPath }) => zip.extractAllTo(targetPath)
+          )()
+        )
       )
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#getCanary-property
