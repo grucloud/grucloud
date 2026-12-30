@@ -1,7 +1,18 @@
 import assert from "node:assert";
-import { and, defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
-import { compareAws } from "../AwsCommon.js";
+import { compareAws, replaceAccountAndRegion } from "../AwsCommon.js";
 import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
 import { ElasticBeanstalkApplicationVersion } from "./ElasticBeanstalkApplicationVersion.js";
 import { ElasticBeanstalkEnvironment } from "./ElasticBeanstalkEnvironment.js";
@@ -48,6 +59,23 @@ export default pipe(
         ({ VersionLabel }) =>
           pipe(() => `${application}::${VersionLabel}`)(),
       propertiesDefault: {},
+      filterLive: ({ lives, providerConfig }) =>
+        pipe(
+          when(
+            get("SourceBundle.S3Bucket"),
+            assign({
+              SourceBundle: pipe(
+                get("SourceBundle"),
+                assign({
+                  S3Bucket: pipe(
+                    get("S3Bucket"),
+                    replaceAccountAndRegion({ lives, providerConfig })
+                  ),
+                })
+              ),
+            })
+          )
+        ),
       dependencies: {
         application: {
           type: "Application",

@@ -46,6 +46,14 @@ export const createResources = () => [
     }),
   },
   {
+    type: "InstanceProfile",
+    group: "IAM",
+    name: "aws-elasticbeanstalk-ec2-role",
+    dependencies: ({}) => ({
+      roles: ["aws-elasticbeanstalk-ec2-role"],
+    }),
+  },
+  {
     type: "Role",
     group: "IAM",
     properties: ({}) => ({
@@ -113,14 +121,6 @@ export const createResources = () => [
             "arn:aws:iam::aws:policy/service-role/AWSElasticBeanstalkEnhancedHealth",
         },
       ],
-    }),
-  },
-  {
-    type: "InstanceProfile",
-    group: "IAM",
-    name: "aws-elasticbeanstalk-ec2-role",
-    dependencies: ({}) => ({
-      roles: ["aws-elasticbeanstalk-ec2-role"],
     }),
   },
   {
