@@ -38,18 +38,19 @@ const pickId = pipe(
   pick(["MonitorName"])
 );
 
+const sortResources = when(
+  get("Resources"),
+  assign({ Resources: pipe(get("Resources"), callProp("toSorted")) })
+);
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
     }),
+    sortResources,
     omitIfEmpty(["InternetMeasurementsLogDelivery"])
   );
-
-const sortResources = when(
-  get("Resources"),
-  assign({ Resources: pipe(get("Resources"), callProp("toSorted")) })
-);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
 export const InternetMonitorMonitor = ({ compare }) => ({

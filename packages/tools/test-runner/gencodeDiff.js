@@ -6,6 +6,7 @@ import {
   all,
   eq,
   filter,
+  filterOut,
   get,
   isEmpty,
   join,
@@ -42,7 +43,11 @@ const diffExample = pipe(
   switchCase(pipe(get("generated"), exists), diffFiles, "")
 );
 
-export const collectGencodeDiffs = pipe(map.series(diffExample), filter(Boolean));
+export const collectGencodeDiffs = pipe(
+  filterOut(eq(get("status"), "skipped")),
+  map.series(diffExample),
+  filter(Boolean)
+);
 
 const saveAndPrint = ({ logs }) =>
   pipe(
