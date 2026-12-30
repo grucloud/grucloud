@@ -53,8 +53,6 @@ The emulator answers `NotImplemented`.
 
 | Missing on the emulator                                                                     | Examples                                                                                                                          |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Aurora MySQL `8.0.mysql_aurora.3.10.6`                                                      | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
-| PostgreSQL `17.12`                                                                          | `postgres`                                                                                                                        |
 | Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0` (missing `LTS Arm64` in description, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
 | Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2` (description mismatch, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `ecs-simple`, `ecs-cli`                                                                                                           |
 | Policy `AWSLambdaInvocation-DynamoDB`                                                       | `s3-lambda-dynamodb-cdk`                                                                                                          |

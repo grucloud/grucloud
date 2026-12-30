@@ -627,7 +627,7 @@ export const createResources = () => [
       DeletionProtection: false,
       Engine: "aurora-mysql",
       EngineMode: "provisioned",
-      EngineVersion: "8.0.mysql_aurora.3.10.6",
+      EngineVersion: "8.0.mysql_aurora.3.10.3",
       HttpEndpointEnabled: false,
       IAMDatabaseAuthenticationEnabled: false,
       MasterUsername:
@@ -662,7 +662,7 @@ export const createResources = () => [
       DBInstanceClass: "db.serverless",
       DBInstanceIdentifier: "cdkstack-auroraserverless-instance-1",
       Engine: "aurora-mysql",
-      EngineVersion: "8.0.mysql_aurora.3.10.6",
+      EngineVersion: "8.0.mysql_aurora.3.10.3",
       PreferredMaintenanceWindow: "fri:10:30-fri:11:00",
       PubliclyAccessible: false,
       StorageEncrypted: true,
