@@ -34,7 +34,6 @@
     "LicenseManager/licensemanager-simple",
     "Location/location-simple",
     "MQ/mq-simple",
-    "MediaLive/medialive-simple",
     "QuickSight/quicksight-simple",
     "RAM/resource-share",
     "RDS/apigw-http-api-lambda-rds-proxy",

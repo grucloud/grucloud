@@ -22,6 +22,7 @@ export const createResources = () => [
       EncoderSettings: {
         AudioDescriptions: [
           {
+            AudioSelectorName: "default",
             AudioTypeControl: "FOLLOW_INPUT",
             LanguageCodeControl: "FOLLOW_INPUT",
             Name: "audio_0hmr8r",
