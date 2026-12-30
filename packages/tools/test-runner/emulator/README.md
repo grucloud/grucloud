@@ -27,7 +27,7 @@ The emulator answers `NotImplemented`.
 | Service        | Operations                                                                                                                              | Effect                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | Location       | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                                  |
-| EC2            | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                      |
+| EC2            | `CreateSubnet` for a subnet with IPv6 only ([aws-emulator#292](https://github.com/aws/aws-emulator/issues/292))                         | `subnet-ipv6` fails                                      |
 | EC2            | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                       |
 | Comprehend     | `CreateEntityRecognizer` ([aws-emulator#1119](https://github.com/aws/aws-emulator/issues/1119)) | `comprehend-simple` fails                                |
 | DataSync       | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows` ([aws-emulator#1121](https://github.com/aws/aws-emulator/issues/1121)) | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
