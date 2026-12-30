@@ -41,7 +41,7 @@ The emulator answers `NotImplemented`.
 | WorkSpacesWeb  | `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings`                                                                        | `workspaces-web-simple` is excluded                      |
 | LicenseManager | `AcceptGrant` ([aws-emulator#1131](https://github.com/aws/aws-emulator/issues/1131))                                                    | `licensemanager-simple` fails                            |
 | QuickSight     | `DeleteAccountSubscription` ([aws-emulator#1134](https://github.com/aws/aws-emulator/issues/1134))                                      | `quicksight-simple` fails                                |
-| SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration`                                                                     | `securityhub-simple` waits until it is killed            |
+| SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration` ([aws-emulator#1138](https://github.com/aws/aws-emulator/issues/1138)) | `securityhub-simple` waits until it is killed            |
 | ServiceCatalog | `DescribeProvisioningArtifact`                                                                                                          | `servicecatalog-simple` waits until it is killed         |
 | VpcLattice     | `ListTargetGroups`                                                                                                                      | `vpc-lattice-simple` and `vpc-lattice-cousous` fail      |
 | Glue           | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                      |
