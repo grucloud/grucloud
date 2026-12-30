@@ -317,7 +317,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "SecurityGroup",
     group: "EC2",
-    name: "sg::retail-store::eks-cluster-sg-retail-store-1247604631",
+    name: "sg::retail-store::eks-cluster-sg-retail-store",
     readOnly: true,
     filterLives: ({ resources }) =>
       pipe(
@@ -469,9 +469,9 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       IpProtocol: "-1",
     }),
     dependencies: ({}) => ({
-      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store-1247604631",
+      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store",
       securityGroupFrom: [
-        "sg::retail-store::eks-cluster-sg-retail-store-1247604631",
+        "sg::retail-store::eks-cluster-sg-retail-store",
         "sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0",
       ],
     }),
@@ -490,7 +490,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       ToPort: 53,
     }),
     dependencies: ({}) => ({
-      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store-1247604631",
+      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store",
     }),
   },
   {
@@ -507,7 +507,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       ToPort: 53,
     }),
     dependencies: ({}) => ({
-      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store-1247604631",
+      securityGroup: "sg::retail-store::eks-cluster-sg-retail-store",
     }),
   },
   {

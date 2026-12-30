@@ -35,7 +35,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       },
     }),
     dependencies: ({}) => ({
-      securityGroups: ["sg::VPC::eks-cluster-sg-my-cluster-1909614887"],
+      securityGroups: ["sg::VPC::eks-cluster-sg-my-cluster"],
     }),
   },
   {
@@ -165,7 +165,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "SecurityGroup",
     group: "EC2",
-    name: "sg::VPC::eks-cluster-sg-my-cluster-1909614887",
+    name: "sg::VPC::eks-cluster-sg-my-cluster",
     readOnly: true,
     filterLives: ({ resources }) =>
       pipe(
@@ -195,7 +195,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     }),
     dependencies: ({}) => ({
       securityGroup: "sg::VPC::ClusterSharedNodeSecurityGroup",
-      securityGroupFrom: ["sg::VPC::eks-cluster-sg-my-cluster-1909614887"],
+      securityGroupFrom: ["sg::VPC::eks-cluster-sg-my-cluster"],
     }),
   },
   {
