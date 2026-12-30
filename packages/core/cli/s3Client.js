@@ -18,11 +18,8 @@ const regionOf = ({ S3_AWS_REGION, AWS_REGION }) =>
 
 // The code and the message of S3: AccessDenied Access Denied
 const explainError = (error) =>
-  pipe(
-    error,
-    all([get("name"), get("message")]),
-    join(" "),
-    (message) => Promise.reject(new Error(message, { cause: error }))
+  pipe(error, all([get("name"), get("message")]), join(" "), (message) =>
+    Promise.reject(new Error(message, { cause: error }))
   );
 
 // Loaded on demand: most of the commands do not upload anything.
