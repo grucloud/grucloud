@@ -115,7 +115,7 @@ export const createResources = () => [
       Name: "my-canary",
       RunConfig: {
         ActiveTracing: false,
-        MemoryInMB: 1000,
+        MemoryInMB: 1024,
         TimeoutInSeconds: 300,
       },
       RuntimeVersion: "syn-nodejs-puppeteer-3.9",

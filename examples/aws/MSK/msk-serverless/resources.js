@@ -55,7 +55,6 @@ socket.receive.buffer.bytes=102400
 socket.request.max.bytes=104857600
 socket.send.buffer.bytes=102400
 unclean.leader.election.enable=true
-zookeeper.session.timeout.ms=18000
 `,
     }),
   },

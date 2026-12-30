@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -50,7 +50,7 @@ const model = ({ config }) => ({
   create: {
     method: "createApplicationVersion",
     pickCreated: ({ payload }) => pipe(() => payload),
-    isInstanceUp: pipe(eq(get("Status"), "Ready")),
+    isInstanceUp: pipe(get("Status"), isIn(["PROCESSED", "UNPROCESSED"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateApplicationVersion-property
   update: {

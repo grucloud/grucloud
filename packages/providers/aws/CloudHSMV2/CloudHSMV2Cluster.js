@@ -42,7 +42,12 @@ export const CloudHSMV2Cluster = () => ({
   type: "Cluster",
   package: "cloudhsm-v2",
   client: "CloudHSMV2",
-  propertiesDefault: { BackupPolicy: "DEFAULT", HsmType: "hsm1.medium" },
+  propertiesDefault: {
+    BackupPolicy: "DEFAULT",
+    HsmType: "hsm2m.medium",
+    Mode: "FIPS",
+    NetworkType: "IPV4",
+  },
   omitProperties: [
     "ClusterId",
     "CreateTimestamp",

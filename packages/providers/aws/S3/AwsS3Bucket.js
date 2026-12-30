@@ -1048,6 +1048,10 @@ const s3BucketDestroy =
         () => deleteObjectVersionsAll({ Bucket }),
         throwIfNotAwsError("NoSuchBucket")
       ),
+      tryCatch(
+        () => s3().deleteBucketPolicy({ Bucket }),
+        throwIfNotAwsError("NoSuchBucket")
+      ),
       all({
         name: () => `deleteBucket ${Bucket}`,
         fn: () => pipe(() => ({ Bucket }), s3().deleteBucket),

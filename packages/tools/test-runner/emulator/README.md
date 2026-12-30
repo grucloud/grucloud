@@ -26,24 +26,24 @@ The emulator answers `NotImplemented`.
 
 | Service        | Operations                                                                                                                              | Effect                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Location       | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                                  |
-| EC2            | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                      |
+| Location       | `ListMaps`, `ListPlaceIndexes` ([aws-emulator#1132](https://github.com/aws/aws-emulator/issues/1132))                                   | `location-simple` fails                                  |
+| EC2            | `CreateSubnet` for a subnet with IPv6 only ([aws-emulator#292](https://github.com/aws/aws-emulator/issues/292))                         | `subnet-ipv6` fails                                      |
 | EC2            | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                       |
-| Comprehend     | `CreateEntityRecognizer`                                                                                                                | `comprehend-simple` fails                                |
-| DataSync       | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows`                                                                                  | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
-| DirectConnect  | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                            |
-| Inspector2     | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
+| Comprehend     | `CreateEntityRecognizer` ([aws-emulator#1119](https://github.com/aws/aws-emulator/issues/1119)) | `comprehend-simple` fails                                |
+| DataSync       | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows` ([aws-emulator#1121](https://github.com/aws/aws-emulator/issues/1121)) | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
+| DirectConnect  | `CreateLag` ([aws-emulator#1123](https://github.com/aws/aws-emulator/issues/1123))                                                      | `direct-connect-simple` fails                            |
+| Inspector2     | `DescribeOrganizationConfiguration` ([aws-emulator#393](https://github.com/aws/aws-emulator/issues/393))                              | `inspector2-simple` fails                                |
 | AuditManager   | the ones that `auditmanager-simple` uses, `ListControls` and `GetSettings` for instance                                                 | `auditmanager-simple` fails, or waits until it is killed |
-| FSx            | `CreateStorageVirtualMachine`                                                                                                           | `fsx-ontap` fails                                        |
-| Glacier        | `AddTagsToVault`                                                                                                                        | `glacier-simple` fails                                   |
-| Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList`                                                                      | `kendra-simple` fails                                    |
-| Rekognition    | `CreateStreamProcessor`                                                                                                                 | `kinesis-video-rekognition-lambda` fails                 |
-| WorkSpacesWeb  | `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings`                                                                        | `workspaces-web-simple` is excluded                      |
-| LicenseManager | `AcceptGrant`                                                                                                                           | `licensemanager-simple` fails                            |
-| QuickSight     | `DeleteAccountSubscription`                                                                                                             | `quicksight-simple` fails                                |
-| SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration`                                                                     | `securityhub-simple` waits until it is killed            |
-| ServiceCatalog | `DescribeProvisioningArtifact`                                                                                                          | `servicecatalog-simple` waits until it is killed         |
-| VpcLattice     | `ListTargetGroups`                                                                                                                      | `vpc-lattice-simple` and `vpc-lattice-cousous` fail      |
+| FSx            | `CreateStorageVirtualMachine` ([aws-emulator#1125](https://github.com/aws/aws-emulator/issues/1125))                                    | `fsx-ontap` fails                                        |
+| Glacier        | `SetVaultAccessPolicy` ([aws-emulator#1126](https://github.com/aws/aws-emulator/issues/1126))                                           | `glacier-simple` fails                                   |
+| Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList` ([aws-emulator#1128](https://github.com/aws/aws-emulator/issues/1128)) | `kendra-simple` fails                                    |
+| Rekognition    | `CreateStreamProcessor` ([aws-emulator#1129](https://github.com/aws/aws-emulator/issues/1129))                                          | `kinesis-video-rekognition-lambda` fails                 |
+| WorkSpacesWeb  | `CreateBrowserSettings`, `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings` ([aws-emulator#1141](https://github.com/aws/aws-emulator/issues/1141)) | `workspaces-web-simple` is excluded                      |
+| LicenseManager | `AcceptGrant` ([aws-emulator#1131](https://github.com/aws/aws-emulator/issues/1131))                                                    | `licensemanager-simple` fails                            |
+| QuickSight     | `DeleteAccountSubscription` ([aws-emulator#1134](https://github.com/aws/aws-emulator/issues/1134))                                      | `quicksight-simple` fails                                |
+| SecurityHub    | `EnableImportFindingsForProduct`, `UpdateOrganizationConfiguration` ([aws-emulator#1138](https://github.com/aws/aws-emulator/issues/1138)) | `securityhub-simple` waits until it is killed            |
+| ServiceCatalog | `DescribeProvisioningArtifact` ([aws-emulator#1139](https://github.com/aws/aws-emulator/issues/1139))                                   | `servicecatalog-simple` waits until it is killed         |
+| VpcLattice     | `ListTargetGroups` ([aws-emulator#1140](https://github.com/aws/aws-emulator/issues/1140))                                               | `vpc-lattice-simple` and `vpc-lattice-cousous` fail      |
 | Glue           | `ListDevEndpoints`, `GetUserDefinedFunctions`                                                                                           | none, `gc` takes the lists as empty                      |
 | AppRunner      | `ListAutoScalingConfigurations`, `ListConnections`, `ListObservabilityConfigurations`, `ListVpcConnectors`, `ListVpcIngressConnections` | none, `gc` takes the lists as empty                      |
 
@@ -53,30 +53,26 @@ The emulator answers `NotImplemented`.
 
 | Missing on the emulator                                                                     | Examples                                                                                                                          |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Aurora MySQL `8.0.mysql_aurora.3.10.6`                                                      | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
-| PostgreSQL `17.12`                                                                          | `postgres`                                                                                                                        |
-| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0`                                         | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
-| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2`                                    | `ecs-simple`, `ecs-cli`                                                                                                           |
-| Policy `AWSLambdaInvocation-DynamoDB`                                                       | `s3-lambda-dynamodb-cdk`                                                                                                          |
-| Policy `AWSTransferFullAccess`                                                              | `transfer-sftp-efs`                                                                                                               |
-| Policy `AmazonWorkSpacesSelfServiceAccess`                                                  | `workspaces-simple`                                                                                                               |
-| Policy `AmazonSSMDirectoryServiceAccess`                                                    | `ssm-activation`                                                                                                                  |
-| Layer `AWS-AppConfig-Extension:82`                                                          | `appconfig-feature-flag-sam`                                                                                                      |
-| Layer `LambdaAdapterLayerX86:3`, published by another account                               | `lambda-web-adapter-cdk`                                                                                                          |
-| Service principal `lexv2.amazonaws.com`                                                     | `lex-simple`                                                                                                                      |
-| Parameter `action` of the document `AmazonCloudWatch-ManageAgent`                           | `ssm-association`                                                                                                                 |
-| Field `tgw-pair-attachment-id` in the format of the flow logs                               | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
-| Component `amazon-cloudwatch-agent-linux`                                                   | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
-| HSM type of the example                                                                     | `cloudhsmv2`                                                                                                                      |
-| Solution stack `64bit Amazon Linux 2 v5.6.0 running Node.js 16`, and the sample application | `elasticbeanstalk-simple`                                                                                                         |
+| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0` (missing `LTS Arm64` in description, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
+| Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2` (description mismatch, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `ecs-simple`, `ecs-cli`                                                                                                           |
+| Policy `AWSLambdaInvocation-DynamoDB` ([aws-emulator#1136](https://github.com/aws/aws-emulator/issues/1136))                | `s3-lambda-dynamodb-cdk`                                                                                                          |
+| Policy `AWSTransferFullAccess` ([aws-emulator#1136](https://github.com/aws/aws-emulator/issues/1136))                       | `transfer-sftp-efs`                                                                                                               |
+| Policy `AmazonWorkSpacesSelfServiceAccess` ([aws-emulator#1136](https://github.com/aws/aws-emulator/issues/1136))           | `workspaces-simple`                                                                                                               |
+| Policy `AmazonSSMDirectoryServiceAccess` ([aws-emulator#1136](https://github.com/aws/aws-emulator/issues/1136))             | `ssm-activation`                                                                                                                  |
+| Layer `AWS-AppConfig-Extension:82` ([aws-emulator#887](https://github.com/aws/aws-emulator/issues/887)) | `appconfig-feature-flag-sam`                                                                                                      |
+| Layer `LambdaAdapterLayerX86:3`, published by another account ([aws-emulator#887](https://github.com/aws/aws-emulator/issues/887)) | `lambda-web-adapter-cdk`                                                                                                          |
+| Service principal `lexv2.amazonaws.com` ([aws-emulator#1130](https://github.com/aws/aws-emulator/issues/1130)) | `lex-simple`                                                                                                                      |
+| Parameter `action` of the document `AmazonCloudWatch-ManageAgent` ([aws-emulator#1137](https://github.com/aws/aws-emulator/issues/1137)) | `ssm-association`                                                                                                                 |
+| Field `tgw-pair-attachment-id` in the format of the flow logs ([aws-emulator#1124](https://github.com/aws/aws-emulator/issues/1124)) | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
+| Component `amazon-cloudwatch-agent-linux` ([aws-emulator#1127](https://github.com/aws/aws-emulator/issues/1127)) | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
 
 ### Accounts and addresses
 
 - **One account, `000000000000`.** An example whose `config.js` names a profile fails, `ecs-grucloud` for instance.
-- **S3 Control does not work.** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
+- **S3 Control does not work ([aws-emulator#56](https://github.com/aws/aws-emulator/issues/56)).** The SDK puts the account in the host, `https://000000000000.127.0.0.1:9297`, which is not a valid URL: `s3-accesspoint` and `control-tower-simple` fail.
 - **The URL of a queue is different:** `https://127.0.0.1:9297/<account>/<name>`. `gc` compares the account and the name only.
-- **The DNS name of a load balancer is local:** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` and `routing-failover-policy` fail.
-- **The regions are not separate for EC2.** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
+- **The DNS name of a load balancer is local ([aws-emulator#418](https://github.com/aws/aws-emulator/issues/418)):** `127.0.0.1:<port>`. Route 53 refuses an alias to it: `ecs-taskset` and `routing-failover-policy` fail.
+- **The regions are not separate for EC2 ([aws-emulator#1122](https://github.com/aws/aws-emulator/issues/1122)).** After a request to another region, the default internet gateway and DHCP options of this region are also listed in `us-east-1`, without their VPC. `gc` then fails for all the next examples with EC2: `devicefarm-simple`, in `us-west-2`, is excluded.
 - **No organization.** Organizations answers `AWSOrganizationsNotInUseException`, as AWS does for an account without an organization: `gc` takes the lists as empty. `guardduty-simple`, `auditmanager-simple`, `resource-share` and `redshiftserverless-simple` need an organization or its accounts: the last two wait for them until they are killed.
 - **IAM Identity Center is the one of an account**, not of an organization, and refuses some operations: `ssoadmin-simple` waits until it is killed.
 - **HTTP/1.1 only.** The SDK calls Kinesis with HTTP/2, and each request timed out. `gc` uses HTTP/1.1 when `AWS_ENDPOINT_URL` is set.
@@ -128,8 +124,8 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | ECS `TaskSet`                      | gives the ARN of its service as `service/api`             | gives `service/cluster/api`                                   | reads the last part of the ARN                                         |
 | DocDB `DBSubnetGroup`              | has two subnets at least                                  | lists the group `default`, without subnets                    | a group may have no subnets                                            |
 | ElastiCache `User`                 | accepts `Passwords` next to `AuthenticationMode`          | wants them in it                                              | sends them in `AuthenticationMode`                                     |
-| MQ `Broker`, `Configuration`       | names the engine `ActiveMQ`                               | only accepts `ACTIVEMQ`                                       | not handled, `mq-simple` is excluded                                   |
-| CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it                                                    | not handled, `codecommit-simple` is excluded                           |
+| MQ `Broker`, `Configuration`       | names the engine `ActiveMQ`                               | only accepts `ACTIVEMQ` ([aws-emulator#1133](https://github.com/aws/aws-emulator/issues/1133)) | not handled, `mq-simple` is excluded                                   |
+| CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it ([aws-emulator#1118](https://github.com/aws/aws-emulator/issues/1118)) | not handled, `codecommit-simple` is excluded                           |
 
 ## Failures which are not clear yet
 
@@ -137,13 +133,9 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 
 | Example                       | Error                                                          | What we know                                                                   |
 | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `placement-group-cluster`     | `r6i.large` is not supported in `us-east-1f`                   | The instance types of a zone may be the same on AWS.                           |
-| `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | The example does not create this group.                                        |
-| `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | The value comes from a `resources.js` generated on AWS.                        |
-| `medialive-simple`            | `audioSelectorName` is required                                | The channel generated on AWS has none, although the documentation requires it. |
-| `msk-serverless`              | `zookeeper.session.timeout.ms` is not supported                | The newer versions of Kafka do not use ZooKeeper.                              |
-| `resourceexplorer2-simple`    | the view `all-resources` already exists                        | It may be created with the index, on AWS too.                                  |
-| `synthetics-simple`           | `MemoryInMB` must be a multiple of 64                          | The value 1000 comes from a `resources.js` generated on AWS.                   |
+| `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
+| `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
+| `resourceexplorer2-simple`    | the view `all-resources` already exists                        | Emulator's `CreateIndex` auto-creates `all-resources` unlike AWS ([aws-emulator#1135](https://github.com/aws/aws-emulator/issues/1135)). |
 
 ## Bugs that the emulator revealed
 
