@@ -35,6 +35,7 @@ export const SSOAdminInstance = ({ compare }) => ({
     "InstanceArn",
     "Index",
     "IsDefault",
+    "Name",
     "CreatedDate",
     "IdentityStoreArn",
     "OwnerAccountId",
