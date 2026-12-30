@@ -138,7 +138,7 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `placement-group-cluster`     | `r6i.large` is not supported in `us-east-1f`                   | The instance types of a zone may be the same on AWS.                           |
 | `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
-| `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | The value comes from a `resources.js` generated on AWS.                        |
+| `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | Emulator rejects uppercase `"NONE"`, accepts `"none"` ([aws-emulator#1120](https://github.com/aws/aws-emulator/issues/1120)). |
 | `medialive-simple`            | `audioSelectorName` is required                                | The channel generated on AWS has none, although the documentation requires it. |
 | `msk-serverless`              | `zookeeper.session.timeout.ms` is not supported                | The newer versions of Kafka do not use ZooKeeper.                              |
 | `resourceexplorer2-simple`    | the view `all-resources` already exists                        | It may be created with the index, on AWS too.                                  |
