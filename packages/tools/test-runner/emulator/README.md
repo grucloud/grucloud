@@ -29,7 +29,7 @@ The emulator answers `NotImplemented`.
 | Location       | `ListMaps`, `ListPlaceIndexes`                                                                                                          | `location-simple` fails                                  |
 | EC2            | `CreateSubnet` for a subnet with IPv6 only                                                                                              | `subnet-ipv6` fails                                      |
 | EC2            | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                       |
-| Comprehend     | `CreateEntityRecognizer`                                                                                                                | `comprehend-simple` fails                                |
+| Comprehend     | `CreateEntityRecognizer` ([aws-emulator#1119](https://github.com/aws/aws-emulator/issues/1119)) | `comprehend-simple` fails                                |
 | DataSync       | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows`                                                                                  | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
 | DirectConnect  | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                            |
 | Inspector2     | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
@@ -128,7 +128,7 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | DocDB `DBSubnetGroup`              | has two subnets at least                                  | lists the group `default`, without subnets                    | a group may have no subnets                                            |
 | ElastiCache `User`                 | accepts `Passwords` next to `AuthenticationMode`          | wants them in it                                              | sends them in `AuthenticationMode`                                     |
 | MQ `Broker`, `Configuration`       | names the engine `ActiveMQ`                               | only accepts `ACTIVEMQ`                                       | not handled, `mq-simple` is excluded                                   |
-| CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it                                                    | not handled, `codecommit-simple` is excluded                           |
+| CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it ([aws-emulator#1118](https://github.com/aws/aws-emulator/issues/1118)) | not handled, `codecommit-simple` is excluded                           |
 
 ## Failures which are not clear yet
 
