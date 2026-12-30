@@ -35,7 +35,7 @@ The emulator answers `NotImplemented`.
 | Inspector2     | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
 | AuditManager   | the ones that `auditmanager-simple` uses, `ListControls` and `GetSettings` for instance                                                 | `auditmanager-simple` fails, or waits until it is killed |
 | FSx            | `CreateStorageVirtualMachine` ([aws-emulator#1125](https://github.com/aws/aws-emulator/issues/1125))                                    | `fsx-ontap` fails                                        |
-| Glacier        | `AddTagsToVault`                                                                                                                        | `glacier-simple` fails                                   |
+| Glacier        | `SetVaultAccessPolicy` ([aws-emulator#1126](https://github.com/aws/aws-emulator/issues/1126))                                           | `glacier-simple` fails                                   |
 | Kendra         | `CreateDataSource`, `CreateFaq`, `CreateQuerySuggestionsBlockList`                                                                      | `kendra-simple` fails                                    |
 | Rekognition    | `CreateStreamProcessor`                                                                                                                 | `kinesis-video-rekognition-lambda` fails                 |
 | WorkSpacesWeb  | `ListBrowserSettings`, `ListNetworkSettings`, `ListUserSettings`                                                                        | `workspaces-web-simple` is excluded                      |
