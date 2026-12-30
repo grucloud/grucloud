@@ -9,13 +9,13 @@ export const createResources = () => [
       MaxCityNetworksToMonitor: 100,
       MonitorName: "my-monitor",
       Resources: [
+        "arn:aws:ec2:eu-west-1:840541460064:vpc/vpc-63e5f201",
         `${getId({
           type: "Vpc",
           group: "EC2",
           name: "vpc-default",
           path: "live.VpcArn",
         })}`,
-        "arn:aws:ec2:eu-west-1:840541460064:vpc/vpc-63e5f201",
       ],
     }),
     dependencies: ({}) => ({
