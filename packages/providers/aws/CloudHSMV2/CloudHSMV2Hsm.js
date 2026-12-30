@@ -46,6 +46,7 @@ export const CloudHSMV2Hsm = () => ({
     "EniId",
     "EniIp",
     "HsmId",
+    "HsmType",
     "State",
     "SubnetId",
     "HsmName",

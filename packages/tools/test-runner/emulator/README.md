@@ -55,19 +55,18 @@ The emulator answers `NotImplemented`.
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Aurora MySQL `8.0.mysql_aurora.3.10.6`                                                      | `apigw-http-api-lambda-rds-proxy`, `auroraserverless-secretsmanager`, `fargate-aurora-serverless-cdk`, `lambda-aurora-serverless` |
 | PostgreSQL `17.12`                                                                          | `postgres`                                                                                                                        |
-| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0`                                         | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
+| Image `Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0` (missing `LTS Arm64` in description, [aws-emulator#1117](https://github.com/aws/aws-emulator/issues/1117)) | `launchTemplate-simple`, `launchTemplate-sg`, `autoScalingGroup`                                                                  |
 | Image `Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2`                                    | `ecs-simple`, `ecs-cli`                                                                                                           |
 | Policy `AWSLambdaInvocation-DynamoDB`                                                       | `s3-lambda-dynamodb-cdk`                                                                                                          |
 | Policy `AWSTransferFullAccess`                                                              | `transfer-sftp-efs`                                                                                                               |
 | Policy `AmazonWorkSpacesSelfServiceAccess`                                                  | `workspaces-simple`                                                                                                               |
 | Policy `AmazonSSMDirectoryServiceAccess`                                                    | `ssm-activation`                                                                                                                  |
-| Layer `AWS-AppConfig-Extension:82`                                                          | `appconfig-feature-flag-sam`                                                                                                      |
-| Layer `LambdaAdapterLayerX86:3`, published by another account                               | `lambda-web-adapter-cdk`                                                                                                          |
+| Layer `AWS-AppConfig-Extension:82` ([aws-emulator#887](https://github.com/aws/aws-emulator/issues/887)) | `appconfig-feature-flag-sam`                                                                                                      |
+| Layer `LambdaAdapterLayerX86:3`, published by another account ([aws-emulator#887](https://github.com/aws/aws-emulator/issues/887)) | `lambda-web-adapter-cdk`                                                                                                          |
 | Service principal `lexv2.amazonaws.com`                                                     | `lex-simple`                                                                                                                      |
 | Parameter `action` of the document `AmazonCloudWatch-ManageAgent`                           | `ssm-association`                                                                                                                 |
 | Field `tgw-pair-attachment-id` in the format of the flow logs                               | `flow-logs-tgw`, `flow-logs-tgw-vpn`                                                                                              |
 | Component `amazon-cloudwatch-agent-linux`                                                   | `imagebuilder-docker`, `imagebuilder-win`                                                                                         |
-| HSM type of the example                                                                     | `cloudhsmv2`                                                                                                                      |
 | Solution stack `64bit Amazon Linux 2 v5.6.0 running Node.js 16`, and the sample application | `elasticbeanstalk-simple`                                                                                                         |
 
 ### Accounts and addresses
@@ -138,7 +137,7 @@ These examples fail on the emulator, but the emulator may be right. Check them o
 | Example                       | Error                                                          | What we know                                                                   |
 | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `placement-group-cluster`     | `r6i.large` is not supported in `us-east-1f`                   | The instance types of a zone may be the same on AWS.                           |
-| `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | The example does not create this group.                                        |
+| `application-insights-simple` | the resource group `ApplicationInsights-my-app` does not exist | `ACCOUNT_BASED` does not require a pre-existing group on AWS ([aws-emulator#1116](https://github.com/aws/aws-emulator/issues/1116)). |
 | `dms-replication-instance`    | invalid value for `compressionType` in `S3Settings`            | The value comes from a `resources.js` generated on AWS.                        |
 | `medialive-simple`            | `audioSelectorName` is required                                | The channel generated on AWS has none, although the documentation requires it. |
 | `msk-serverless`              | `zookeeper.session.timeout.ms` is not supported                | The newer versions of Kafka do not use ZooKeeper.                              |

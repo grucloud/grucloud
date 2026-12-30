@@ -4,7 +4,6 @@
     "ApplicationInsights/application-insights-simple",
     "AuditManager/auditmanager-simple",
     "AutoScaling/autoScalingGroup",
-    "CloudHSMv2/cloudhsmv2",
     "CodeCommit/codecommit-simple",
     "Comprehend/comprehend-simple",
     "ControlTower/control-tower-simple",
