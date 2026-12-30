@@ -1,6 +1,6 @@
 {
   "name": "xray-simple",
-  "version": "14.1.0",
+  "version": "14.2.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-kms": "^0.1.1",
     "@grucloud/aws-client-xray": "^0.1.1",
-    "@grucloud/core": "^14.1.0",
-    "@grucloud/provider-aws": "^14.1.0"
+    "@grucloud/core": "^14.2.0",
+    "@grucloud/provider-aws": "^14.2.0"
   }
 }

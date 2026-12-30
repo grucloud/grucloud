@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/provider-aws",
-  "version": "14.1.0",
+  "version": "14.2.0",
   "description": "The GruCloud AWS provider",
   "main": "AwsProvider.js",
   "type": "module",
@@ -138,15 +138,15 @@
     "@grucloud/aws-client-s3": "^0.2.2",
     "@grucloud/aws-client-sns": "^0.2.2",
     "@grucloud/aws-client-sts": "^0.2.2",
-    "@grucloud/change-case": "^14.1.0",
-    "@grucloud/cidr": "^14.1.0",
-    "@grucloud/cli-table": "^14.1.0",
-    "@grucloud/core": "^14.1.0",
+    "@grucloud/change-case": "^14.2.0",
+    "@grucloud/cidr": "^14.2.0",
+    "@grucloud/cli-table": "^14.2.0",
+    "@grucloud/core": "^14.2.0",
     "@grucloud/credential-providers": "^0.2.2",
-    "@grucloud/diff": "^14.1.0",
+    "@grucloud/diff": "^14.2.0",
     "@grucloud/node-config-provider": "^0.1.2",
     "@grucloud/node-http-handler": "^0.1.4",
-    "@grucloud/yaml": "^14.1.0",
+    "@grucloud/yaml": "^14.2.0",
     "riocuru": "0.22.0"
   },
   "devDependencies": {
@@ -302,7 +302,7 @@
     "@grucloud/aws-client-workspaces": "^0.1.1",
     "@grucloud/aws-client-workspaces-web": "^0.1.1",
     "@grucloud/aws-client-xray": "^0.1.1",
-    "@grucloud/prompts": "^14.1.0"
+    "@grucloud/prompts": "^14.2.0"
   },
   "repository": {
     "type": "git",
