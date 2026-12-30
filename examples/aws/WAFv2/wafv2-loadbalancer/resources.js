@@ -103,7 +103,6 @@ export const createResources = () => [
                   group: "ElasticLoadBalancingV2",
                   name: "tg1",
                 })}`,
-                Weight: 1,
               },
             ],
           },

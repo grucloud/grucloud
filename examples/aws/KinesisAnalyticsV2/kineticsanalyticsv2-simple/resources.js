@@ -119,10 +119,6 @@ export const createResources = () => [
           },
         },
       },
-      ApplicationMaintenanceConfigurationDescription: {
-        ApplicationMaintenanceWindowEndTime: "11:00",
-        ApplicationMaintenanceWindowStartTime: "03:00",
-      },
       ApplicationMode: "STREAMING",
       ApplicationName: "my-app",
       RuntimeEnvironment: "FLINK-1_15",
