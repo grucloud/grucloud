@@ -9,6 +9,7 @@
     "format:check": "node packages/libs/js-format/bin.js --trailing-comma es5 --check",
     "lint": "eslint packages scripts",
     "release:version": "node scripts/version.mjs",
+    "release:trust": "node scripts/trust.mjs",
     "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
     "release:libs": "pnpm --filter './packages/libs/*' -r publish --access public",
     "test:scripts": "node --test 'scripts/*.test.mjs'",

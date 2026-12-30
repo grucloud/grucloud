@@ -1,0 +1,40 @@
+name: Publish
+
+# Publishes all public @grucloud/* packages whose version is not on npm yet,
+# using npm trusted publishing (OIDC) without an NPM_TOKEN.
+# Run `pnpm release:trust` once to configure trusted publishing on npm for each package.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      # Without registry-url: it would write a token in .npmrc, overriding OIDC.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm run ci:install
+      - run: pnpm run lint
+      - run: pnpm test
+      # Trusted publishing requires npm >= 11.5.1
+      - run: npm install -g npm@latest
+      - run: pnpm --filter '@grucloud/*' -r publish --access public --no-git-checks
