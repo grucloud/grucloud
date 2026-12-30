@@ -61,6 +61,8 @@ const lastColumn = ({ columns }) =>
 const up = (count) => "\x1b[A".repeat(count);
 const toColumn = (column) => `\x1b[${column + 1}G`;
 
+const gray = (text) => styleText("gray", text);
+
 const headerOf = ({ message, status }) =>
   pipe(
     SYMBOLS,
@@ -68,7 +70,7 @@ const headerOf = ({ message, status }) =>
     all([
       ({ color, symbol }) => styleText(color, symbol),
       () => styleText("bold", message),
-      ({ delimiter }) => styleText("gray", delimiter),
+      pipe(get("delimiter"), gray),
       "",
     ]),
     join(" ")
