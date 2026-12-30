@@ -31,7 +31,7 @@ The emulator answers `NotImplemented`.
 | EC2            | `DescribeVerifiedAccessGroups`                                                                                                          | none, `gc` takes the list as empty                       |
 | Comprehend     | `CreateEntityRecognizer` ([aws-emulator#1119](https://github.com/aws/aws-emulator/issues/1119)) | `comprehend-simple` fails                                |
 | DataSync       | `CreateLocationFsxOpenZfs`, `CreateLocationFsxWindows` ([aws-emulator#1121](https://github.com/aws/aws-emulator/issues/1121)) | `datasync-fsxopenzfs` and `datasync-fsxwindows` fail     |
-| DirectConnect  | `CreateLag`                                                                                                                             | `direct-connect-simple` fails                            |
+| DirectConnect  | `CreateLag` ([aws-emulator#1123](https://github.com/aws/aws-emulator/issues/1123))                                                      | `direct-connect-simple` fails                            |
 | Inspector2     | `DescribeOrganizationConfiguration`                                                                                                     | `inspector2-simple` fails                                |
 | AuditManager   | the ones that `auditmanager-simple` uses, `ListControls` and `GetSettings` for instance                                                 | `auditmanager-simple` fails, or waits until it is killed |
 | FSx            | `CreateStorageVirtualMachine`                                                                                                           | `fsx-ontap` fails                                        |
