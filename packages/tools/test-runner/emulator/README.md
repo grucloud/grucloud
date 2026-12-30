@@ -126,7 +126,7 @@ The emulator does not return the keys and some lists in the order of AWS: the in
 | ECS `TaskSet`                      | gives the ARN of its service as `service/api`             | gives `service/cluster/api`                                   | reads the last part of the ARN                                         |
 | DocDB `DBSubnetGroup`              | has two subnets at least                                  | lists the group `default`, without subnets                    | a group may have no subnets                                            |
 | ElastiCache `User`                 | accepts `Passwords` next to `AuthenticationMode`          | wants them in it                                              | sends them in `AuthenticationMode`                                     |
-| MQ `Broker`, `Configuration`       | names the engine `ActiveMQ`                               | only accepts `ACTIVEMQ`                                       | not handled, `mq-simple` is excluded                                   |
+| MQ `Broker`, `Configuration`       | names the engine `ActiveMQ`                               | only accepts `ACTIVEMQ` ([aws-emulator#1133](https://github.com/aws/aws-emulator/issues/1133)) | not handled, `mq-simple` is excluded                                   |
 | CodeCommit `ApprovalRuleTemplate`  | accepts `"*"` for the branches and the members            | refuses it ([aws-emulator#1118](https://github.com/aws/aws-emulator/issues/1118)) | not handled, `codecommit-simple` is excluded                           |
 
 ## Failures which are not clear yet
