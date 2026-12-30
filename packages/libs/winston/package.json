@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/winston",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "description": "Write logs to files and streams",
   "type": "module",
   "main": "winston.js",

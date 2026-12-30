@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-ecr-repository",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "description": "AWS ECR Repository",
   "private": true,
   "main": "iac.js",
@@ -21,7 +21,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-ecr": "^0.1.1",
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0"
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0"
   }
 }

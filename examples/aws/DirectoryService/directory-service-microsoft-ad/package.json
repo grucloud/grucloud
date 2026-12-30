@@ -1,6 +1,6 @@
 {
   "name": "directory-service-microsoft-ad",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -23,7 +23,7 @@
     "@grucloud/aws-client-directory-service": "^0.1.1",
     "@grucloud/aws-client-ec2": "^0.2.2",
     "@grucloud/aws-client-organizations": "^0.1.1",
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0"
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0"
   }
 }

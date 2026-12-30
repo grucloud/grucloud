@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-k8s-template",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -21,8 +21,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-k8s": "^14.2.0"
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-k8s": "^14.3.0"
   },
   "devDependencies": {
     "@grucloud/k8s-manifest2code": "^12.14.1"

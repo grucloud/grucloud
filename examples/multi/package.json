@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-multi",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "private": true,
   "description": "Run multiple GruCloud examples",
   "main": "iac.js",
@@ -12,10 +12,10 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-ec2": "^0.2.2",
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0",
-    "@grucloud/provider-azure": "^14.2.0",
-    "@grucloud/provider-google": "^14.2.0",
-    "@grucloud/provider-k8s": "^14.2.0"
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0",
+    "@grucloud/provider-azure": "^14.3.0",
+    "@grucloud/provider-google": "^14.3.0",
+    "@grucloud/provider-k8s": "^14.3.0"
   }
 }

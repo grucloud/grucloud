@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-empty-template",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -20,8 +20,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0",
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0",
     "riocuru": "0.22.0"
   }
 }

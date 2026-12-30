@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-rds-postgres",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "description": "",
   "private": true,
   "main": "iac.js",
@@ -22,8 +22,8 @@
   "dependencies": {
     "@grucloud/aws-client-ec2": "^0.2.2",
     "@grucloud/aws-client-rds": "^0.1.1",
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0",
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0",
     "pg": "^8.6.0",
     "riocuru": "0.22.0"
   }

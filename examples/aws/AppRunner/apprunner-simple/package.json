@@ -1,6 +1,6 @@
 {
   "name": "apprunner-simple",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -26,7 +26,7 @@
     "@grucloud/aws-client-ecr": "^0.1.1",
     "@grucloud/aws-client-route-53": "^0.1.1",
     "@grucloud/aws-client-route-53-domains": "^0.1.1",
-    "@grucloud/core": "^14.2.0",
-    "@grucloud/provider-aws": "^14.2.0"
+    "@grucloud/core": "^14.3.0",
+    "@grucloud/provider-aws": "^14.3.0"
   }
 }

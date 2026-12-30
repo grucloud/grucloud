@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/docker-client",
-  "version": "14.2.0",
+  "version": "14.3.0",
   "description": "Docker client for Node",
   "type": "module",
   "main": "dockerClient.js",
@@ -18,7 +18,7 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/http-client": "^14.2.0",
+    "@grucloud/http-client": "^14.3.0",
     "riocuru": "0.22.0"
   },
   "publishConfig": {
