@@ -106,6 +106,11 @@ export const findDependenciesSubnet = ({ live }) => ({
   ids: pipe(() => live, get("Associations"), pluck("SubnetId"))(),
 });
 
+// "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
+const replaceImageVersion = replace(/(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
+  "*"
+);
+
 export const imageDescriptionFromId =
   ({ config }) =>
   ({ ImageId }) =>
@@ -119,7 +124,11 @@ export const imageDescriptionFromId =
       createEC2()(config)().describeImages,
       get("Images"),
       first,
-      pick(["Description"])
+      pick(["Description"]),
+      when(
+        get("Description"),
+        assign({ Description: pipe(get("Description"), replaceImageVersion) })
+      )
     )();
 
 // The ECS agent of an instance needs the network to stop the containers:
@@ -132,11 +141,6 @@ export const destroyAfterNetworkUsers = ["ECS::Service", "EKS::NodeGroup"];
 // the images of these owners are searched first.
 // 099720109477 is Canonical
 const imageOwners = ["self", "amazon", "099720109477"];
-
-// "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
-const replaceImageVersion = replace(/(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
-  "*"
-);
 
 const findNewestImage = ({ describeImages }) =>
   pipe(
