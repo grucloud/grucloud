@@ -49,7 +49,7 @@ export const followTarget = ({ shapes, path }) =>
 const toItem = (shapes) =>
   when(isList, followTarget({ shapes, path: ["member"] }));
 
-const readInput = ({ shapes, method }) =>
+export const readInput = ({ shapes, method }) =>
   pipe(
     { shapes, method },
     findOperation,

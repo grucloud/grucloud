@@ -24,12 +24,21 @@ const toOmitProperties = ({ readOnlyFields, keepProperties, omitProperties }) =>
     uniq
   );
 
-// What the generator reads in the schemas
-const toOperations = ({ getById, create, update, ...model }) => ({
+// What the scripts compare with the schemas
+const toOperations = ({
+  getById,
+  create,
+  update,
+  tagger,
+  configDefault,
+  ...model
+}) => ({
   model: { getById, ...model },
   create: create?.method,
   read: { method: getById?.method, field: getById?.getField },
   update: update?.method,
+  tagger,
+  configDefault,
 });
 
 export const createAwsService = ({
@@ -90,6 +99,8 @@ export const createAwsService = ({
         create,
         update,
         destroy,
+        tagger,
+        configDefault,
       }),
       inferName,
       dependencies,

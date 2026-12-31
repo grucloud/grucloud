@@ -49,7 +49,7 @@ export const UsagePlan = ({ compare }) => ({
     filterAll: () =>
       pipe(
         assign({
-          apiStages: pipe(get("apiStages"), sortByApi),
+          apiStages: pipe(get("apiStages", []), sortByApi),
         })
       ),
   }),

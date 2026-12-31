@@ -108,7 +108,6 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   tagger: pipe(
     ({ config }) => ({
       buildArn: buildArn({ config }),
-      additionalParams: pipe(pick(["InstanceArn"])),
     }),
     Tagger
   ),

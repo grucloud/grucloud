@@ -111,7 +111,7 @@ export const CodeStarNotificationsNotificationRule = ({}) => ({
   configDefault: ({
     name,
     namespace,
-    properties: { tags, ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
   }) =>
@@ -122,7 +122,7 @@ export const CodeStarNotificationsNotificationRule = ({}) => ({
           name,
           config,
           namespace,
-          userTags: tags,
+          userTags: Tags,
         }),
       })
     )(),

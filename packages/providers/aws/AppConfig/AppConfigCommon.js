@@ -8,7 +8,7 @@ export const Tagger = createTagger({
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
   TagsKey: "Tags",
-  UnTagsKey: "TagKeyList",
+  UnTagsKey: "TagKeys",
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listTagsForResource-property

@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { pipe, tap, when } from "riocuru";
+import {
+  filter,
+  get,
+  identity,
+  isIn,
+  map,
+  objOf,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 const sendWithRetry =
@@ -12,6 +22,20 @@ const sendWithRetry =
       shouldRetryOnException,
     });
 
+// For toUnTags: a few services want tags instead of keys to remove them
+export const toKeyTags = () => map(objOf("Key"));
+
+// Some of these also want the values, which only the live resource has
+export const toLiveTags =
+  ({ tagsKey, key }) =>
+  ({ live }) =>
+  (TagKeys) =>
+    pipe(
+      { live },
+      get(["live", tagsKey], []),
+      filter(pipe(get(key), isIn(TagKeys)))
+    );
+
 export const createTagger =
   ({
     methodTagResource = "tagResource",
@@ -19,6 +43,7 @@ export const createTagger =
     ResourceArn = "ResourceArn",
     TagsKey = "Tags",
     UnTagsKey = "TagKeys",
+    toUnTags = () => identity,
     shouldRetryOnException = () => false,
   }) =>
   ({ buildArn, additionalParams }) => ({
@@ -53,9 +78,10 @@ export const createTagger =
             assert(endpoint()[methodUnTagResource]);
             assert(buildArn(live));
           }),
-          (TagKeys) => ({
+          toUnTags({ live }),
+          (unTags) => ({
             [ResourceArn]: buildArn(live),
-            [UnTagsKey]: TagKeys,
+            [UnTagsKey]: unTags,
           }),
           when(
             () => additionalParams,

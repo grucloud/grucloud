@@ -6,8 +6,8 @@ import { compareAws } from "../AwsCommon.js";
 import { CodeStarNotificationsNotificationRule } from "./CodeStarNotificationsNotificationRule.js";
 
 const GROUP = "CodeStarNotifications";
-const tagsKey = "tags";
-const compare = compareAws({ tagsKey, key: "key" });
+const tagsKey = "Tags";
+const compare = compareAws({ tagsKey });
 
 export default pipe(
   () => [

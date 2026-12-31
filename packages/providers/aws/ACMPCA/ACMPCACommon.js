@@ -1,7 +1,7 @@
 import assert from "node:assert";
-import { eq, get, not, pipe, tap } from "riocuru";
+import { assign, eq, get, not, objOf, pipe, tap, tryCatch } from "riocuru";
 
-import { createTagger } from "../AwsTagger.js";
+import { createTagger, toKeyTags } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
   methodTagResource: "tagCertificateAuthority",
@@ -9,7 +9,24 @@ export const Tagger = createTagger({
   ResourceArn: "CertificateAuthorityArn",
   TagsKey: "Tags",
   UnTagsKey: "Tags",
+  toUnTags: toKeyTags,
 });
+
+export const assignTags = ({ buildArn, endpoint }) =>
+  pipe(
+    assign({
+      Tags: tryCatch(
+        pipe(
+          buildArn,
+          objOf("CertificateAuthorityArn"),
+          endpoint().listTags,
+          get("Tags")
+        ),
+        // The ones of another account, and the deleted ones
+        () => []
+      ),
+    })
+  );
 
 export const managedByOtherAccount = ({ config }) =>
   pipe(

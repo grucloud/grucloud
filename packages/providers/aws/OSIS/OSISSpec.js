@@ -10,8 +10,8 @@ import { OSISPipeline } from "./OSISPipeline.js";
 
 const GROUP = "OSIS";
 
-const tagsKey = "tags";
-const compare = compareAws({ tagsKey, key: "key" });
+const tagsKey = "Tags";
+const compare = compareAws({ tagsKey });
 
 export default pipe(
   () => [

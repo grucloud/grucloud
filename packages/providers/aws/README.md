@@ -34,6 +34,8 @@ This command downloads the schemas of all the services, and compares them with t
 pnpm run test:schemas
 ```
 
+It also changes the tags of each resource which has a `tagger`, with fake values, and compares what it sends to add and to remove them with the schema. This finds a wrong name, a list of keys where the service wants tags (see `toUnTags` in [AwsTagger.js](./AwsTagger.js)), and a `tagsKey` which is not the name of the tags in the resource. It does not check the resources which create their own client, such as the S3 buckets, how the tags are read, nor whether the service really changes them.
+
 It does not check the errors of EC2, which its schema does not list, nor the ones of the services whose errors also have a code, such as Lightsail.
 
 ### Size

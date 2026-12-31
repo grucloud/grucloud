@@ -18,6 +18,7 @@ import {
   findWrongFields,
   findWrongPaging,
 } from "../scripts/schemaNames.js";
+import { findWrongTags, hasTagger } from "../scripts/schemaTags.js";
 import { findModels, readShapes } from "../scripts/schemas.js";
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -33,10 +34,12 @@ const readSpecs = pipe(
   ({ default: createSpecs }) => createSpecs({ region: "us-east-1" }),
   // S3 and a few others create their clients themselves
   filter(get("operations.model.package")),
-  map(({ group, type, operations: { model } }) => ({
-    name: `${group}::${type}`,
-    model,
-  }))
+  map(
+    assign({
+      name: ({ group, type }) => `${group}::${type}`,
+      model: get("operations.model"),
+    })
+  )
 );
 
 const readService = (models) =>
@@ -61,9 +64,10 @@ const assertNone = (wrong) => assert.deepEqual(wrong, []);
 // Downloaded once for all the tests
 const resources = pipe(findModels, readResources)();
 
-const findAll = (find) =>
+const findAll = ({ find, canCheck = () => true }) =>
   pipe(
     () => resources,
+    filter(canCheck),
     flatMap((resource) =>
       pipe(resource, find, map(prepend(`${resource.name} `)))
     )
@@ -78,18 +82,15 @@ describe("the names in the schemas of AWS", () => {
     )
   );
 
-  it(
-    "only reads the fields that the operations give",
-    pipe(() => findAll(findWrongFields), assertNone)
-  );
+  it("only reads the fields that the operations give", () =>
+    pipe({ find: findWrongFields }, findAll, assertNone));
 
-  it(
-    "reads all the pages",
-    pipe(() => findAll(findWrongPaging), assertNone)
-  );
+  it("reads all the pages", () =>
+    pipe({ find: findWrongPaging }, findAll, assertNone));
 
-  it(
-    "only ignores the errors that the services have",
-    pipe(() => findAll(findUnknownErrors), assertNone)
-  );
+  it("tags and untags the resources", () =>
+    pipe({ find: findWrongTags, canCheck: hasTagger }, findAll, assertNone));
+
+  it("only ignores the errors that the services have", () =>
+    pipe({ find: findUnknownErrors }, findAll, assertNone));
 });

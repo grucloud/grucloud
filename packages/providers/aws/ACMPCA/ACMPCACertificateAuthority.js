@@ -4,7 +4,7 @@ import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
-import { Tagger, managedByOtherAccount } from "./ACMPCACommon.js";
+import { Tagger, assignTags, managedByOtherAccount } from "./ACMPCACommon.js";
 
 const buildArn = () =>
   pipe(
@@ -31,7 +31,8 @@ const decorate = ({ endpoint }) =>
       CertificateAuthorityArn: Arn,
       CertificateAuthorityType: Type,
       ...other,
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
     // TODO GetCertificateAuthorityCsr
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getCertificateAuthorityCsr-property
     // handle AccessDeniedException

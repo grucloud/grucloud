@@ -8,7 +8,7 @@ export const Tagger = createTagger({
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
   TagsKey: "Tags",
-  UnTagsKey: "TagKeys",
+  UnTagsKey: "tagKeys",
 });
 
 // exports.assignTags = ({ endpoint }) =>

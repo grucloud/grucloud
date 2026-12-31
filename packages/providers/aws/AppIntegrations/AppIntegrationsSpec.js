@@ -12,8 +12,8 @@ import { AppIntegrationsDataIntegration } from "./AppIntegrationsDataIntegration
 
 const GROUP = "AppIntegrations";
 
-const tagsKey = "tags";
-const compare = compareAws({ tagsKey, key: "key" });
+const tagsKey = "Tags";
+const compare = compareAws({ tagsKey });
 
 export default pipe(
   () => [
