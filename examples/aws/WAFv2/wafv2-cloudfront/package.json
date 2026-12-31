@@ -20,10 +20,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-acm": "^0.1.1",
-    "@grucloud/aws-client-cloudfront": "^0.1.1",
-    "@grucloud/aws-client-s3": "^0.2.2",
-    "@grucloud/aws-client-wafv2": "^0.1.1",
+    "@grucloud/aws-client-acm": "^0.2.0",
+    "@grucloud/aws-client-cloudfront": "^0.2.0",
+    "@grucloud/aws-client-s3": "^0.3.0",
+    "@grucloud/aws-client-wafv2": "^0.2.0",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0"
   }

@@ -17,7 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-sqs": "^0.1.1",
+    "@grucloud/aws-client-sqs": "^0.2.0",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0"
   }
