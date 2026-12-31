@@ -33,6 +33,7 @@ const toTargetGroupIdentifier = pipe(
 );
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -57,7 +58,10 @@ const decorate = ({ endpoint, config }) =>
     toTargetGroupIdentifier,
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      targets: pipe(pickId, endpoint().listTargets, get("items")),
+      targets: pipe(
+        pickId,
+        listAll({ list: endpoint().listTargets, getParam: "items" })
+      ),
     })
   );
 

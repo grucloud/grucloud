@@ -23,6 +23,7 @@ import {
   startsWith,
   toUpperCase,
 } from "riocuru";
+import { listAll } from "../paging.js";
 
 // Updates the schema of an existing API.
 //
@@ -50,8 +51,7 @@ const authorizersOf = get("components.securitySchemes", {});
 const fetchResourceIds = ({ endpoint, restApiId }) =>
   pipe(
     { restApiId, limit: 500 },
-    endpoint().getResources,
-    get("items"),
+    listAll({ list: endpoint().getResources, getParam: "items" }),
     map(({ path, id }) => [path, id]),
     Object.fromEntries
   );
@@ -182,8 +182,7 @@ const deleteRemovedAuthorizers = ({ endpoint, restApiId, target, live }) =>
     unless(isEmpty, (names) =>
       pipe(
         { restApiId },
-        endpoint().getAuthorizers,
-        get("items"),
+        listAll({ list: endpoint().getAuthorizers, getParam: "items" }),
         filter(pipe(get("name"), isIn(names))),
         map(all({ restApiId: () => restApiId, authorizerId: get("id") })),
         map.series(endpoint().deleteAuthorizer)

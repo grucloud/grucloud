@@ -15,6 +15,7 @@ import {
 
 import { buildTags, replaceRegion } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
+import { listAll } from "../paging.js";
 
 const findId = () => get("PrefixListId");
 const pickId = pick(["PrefixListId"]);
@@ -31,8 +32,10 @@ const decorate = ({ endpoint }) =>
       Entries: pipe(
         pickId,
         pick(["PrefixListId"]),
-        endpoint().getManagedPrefixListEntries,
-        get("Entries")
+        listAll({
+          list: endpoint().getManagedPrefixListEntries,
+          getParam: "Entries",
+        })
       ),
     })
   );

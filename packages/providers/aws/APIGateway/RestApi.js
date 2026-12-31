@@ -61,6 +61,7 @@ import {
   Tagger,
   filterPayloadRestApiPolicy,
 } from "./APIGatewayCommon.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -666,17 +667,18 @@ const fetchRestApiChilds =
       all({
         resources: pipe(
           assign({ embed: () => ["methods"], limit: () => 500 }),
-          endpoint().getResources,
-          get("items"),
+          listAll({ list: endpoint().getResources, getParam: "items" }),
           callProp("sort", (a, b) => a.path.localeCompare(b.path)),
           map(assign({ methods: listResourceMethods }))
         ),
         models: pipe(
-          endpoint().getModels,
-          get("items"),
+          listAll({ list: endpoint().getModels, getParam: "items" }),
           callProp("sort", (a, b) => a.name.localeCompare(b.name))
         ),
-        authorizers: pipe(endpoint().getAuthorizers, get("items")),
+        authorizers: listAll({
+          list: endpoint().getAuthorizers,
+          getParam: "items",
+        }),
       })
     )();
 
@@ -732,8 +734,7 @@ const decorate = ({ endpoint, config }) =>
       deployments: ({ id: restApiId }) =>
         pipe(
           () => ({ restApiId }),
-          endpoint().getDeployments,
-          get("items"),
+          listAll({ list: endpoint().getDeployments, getParam: "items" }),
           tap((deployments) => {
             logger.debug(`restApi #deployments ${size(deployments)}`);
           })
