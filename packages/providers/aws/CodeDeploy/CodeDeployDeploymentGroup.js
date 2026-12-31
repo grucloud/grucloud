@@ -35,16 +35,10 @@ const omitDeploymentGroupProperties = omitIfEmpty([
   "onPremisesInstanceTagFilters",
 ]);
 
-const sortAutoRollbackConfigurationEvents = assign({
-  autoRollbackConfiguration: pipe(
-    get("autoRollbackConfiguration"),
-    assign({
-      events: pipe(
-        get("events"),
-        callProp("sort", (a, b) => a.localeCompare(b))
-      ),
-    })
-  ),
+const sortAutoRollbackConfigurationEvents = evolve({
+  autoRollbackConfiguration: evolve({
+    events: callProp("sort", (a, b) => a.localeCompare(b)),
+  }),
 });
 
 const buildArn =

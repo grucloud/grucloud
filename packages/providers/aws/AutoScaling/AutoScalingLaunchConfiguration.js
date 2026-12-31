@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   isEmpty,
   map,
@@ -211,8 +212,8 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
               map((securityGroup) => getField(securityGroup, "GroupId"))
             )(),
           }),
-          assign({
-            UserData: ({ UserData }) =>
+          evolve({
+            UserData: (UserData) =>
               Buffer.from(UserData, "utf-8").toString("base64"),
           })
         )()

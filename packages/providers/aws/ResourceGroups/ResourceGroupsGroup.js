@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   pipe,
   set,
@@ -62,7 +63,7 @@ const decorate = ({ endpoint, config }) =>
         pickId,
         endpoint().getGroupQuery,
         get("GroupQuery.ResourceQuery"),
-        assign({ Query: pipe(get("Query"), JSON.parse) })
+        evolve({ Query: JSON.parse })
       ),
     })
   );

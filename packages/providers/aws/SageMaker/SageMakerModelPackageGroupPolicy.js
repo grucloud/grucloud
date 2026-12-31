@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -20,7 +20,7 @@ const decorate = ({ endpoint, config, live }) =>
     tap(({ ResourcePolicy }) => {
       assert(ResourcePolicy);
     }),
-    assign({ ResourcePolicy: pipe(get("ResourcePolicy"), JSON.parse) })
+    evolve({ ResourcePolicy: JSON.parse })
   );
 
 const filterPayload = pipe(

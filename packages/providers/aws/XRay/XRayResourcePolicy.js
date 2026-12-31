@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   append,
-  assign,
   callProp,
   defaultsDeep,
   eq,
@@ -42,7 +41,7 @@ const decorate = ({ endpoint, config }) =>
     tap(({ PolicyDocument }) => {
       assert(PolicyDocument);
     }),
-    assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.parse) })
+    evolve({ PolicyDocument: JSON.parse })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html

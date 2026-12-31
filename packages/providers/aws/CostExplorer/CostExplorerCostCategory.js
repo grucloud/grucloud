@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   evolve,
   flatMap,
   get,
@@ -78,25 +77,19 @@ export const CostExplorerCostCategory = () => ({
     pipe(
       evolve({
         Rules: map(
-          assign({
-            Rule: pipe(
-              get("Rule"),
-              assign({
-                Dimensions: pipe(
-                  get("Dimensions"),
-                  evolve({
-                    Values: map(
-                      replaceWithName({
-                        groupType: "Organisations::Account",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+          evolve({
+            Rule: evolve({
+              Dimensions: evolve({
+                Values: map(
+                  replaceWithName({
+                    groupType: "Organisations::Account",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   })
                 ),
-              })
-            ),
+              }),
+            }),
           })
         ),
       })

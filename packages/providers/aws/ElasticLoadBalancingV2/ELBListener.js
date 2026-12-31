@@ -168,25 +168,22 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
             omitDefaultStickiness,
             when(
               get("ForwardConfig.TargetGroups"),
-              assign({
-                ForwardConfig: pipe(
-                  get("ForwardConfig"),
-                  evolve({
-                    TargetGroups: map(
-                      pipe(
-                        when(eq(get("Weight"), 1), omit(["Weight"])),
-                        evolve({
-                          TargetGroupArn: replaceWithName({
-                            groupType: "ElasticLoadBalancingV2::TargetGroup",
-                            path: "id",
-                            providerConfig,
-                            lives,
-                          }),
-                        })
-                      )
-                    ),
-                  })
-                ),
+              evolve({
+                ForwardConfig: evolve({
+                  TargetGroups: map(
+                    pipe(
+                      when(eq(get("Weight"), 1), omit(["Weight"])),
+                      evolve({
+                        TargetGroupArn: replaceWithName({
+                          groupType: "ElasticLoadBalancingV2::TargetGroup",
+                          path: "id",
+                          providerConfig,
+                          lives,
+                        }),
+                      })
+                    )
+                  ),
+                }),
               })
             ),
             evolve({

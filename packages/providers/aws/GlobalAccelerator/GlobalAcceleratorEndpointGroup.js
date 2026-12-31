@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -125,33 +124,30 @@ export const GlobalAcceleratorEndpointGroup = () => ({
     pipe(
       evolve({
         EndpointConfigurations: map(
-          assign({
-            EndpointId: pipe(
-              get("EndpointId"),
-              switchCase(
-                startsWith("arn:aws:elasticloadbalancing"),
-                replaceWithName({
-                  groupType: "ElasticLoadBalancingV2::LoadBalancer",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                startsWith("eipalloc-"),
-                replaceWithName({
-                  groupType: "EC2::ElasticIpAddress",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                startsWith("i-"),
-                replaceWithName({
-                  groupType: "EC2::Instance",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                identity
-              )
+          evolve({
+            EndpointId: switchCase(
+              startsWith("arn:aws:elasticloadbalancing"),
+              replaceWithName({
+                groupType: "ElasticLoadBalancingV2::LoadBalancer",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              startsWith("eipalloc-"),
+              replaceWithName({
+                groupType: "EC2::ElasticIpAddress",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              startsWith("i-"),
+              replaceWithName({
+                groupType: "EC2::Instance",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              identity
             ),
           })
         ),

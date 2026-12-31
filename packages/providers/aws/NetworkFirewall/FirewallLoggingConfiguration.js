@@ -73,32 +73,29 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
   omitProperties: ["FirewallArn"],
   filterLive: ({ resource, programOptions }) =>
     pipe(
-      assign({
-        LoggingConfiguration: pipe(
-          get("LoggingConfiguration"),
-          evolve({
-            LogDestinationConfigs: map(
-              pipe(
-                assign({
-                  LogDestination: pipe(
-                    get("LogDestination")
-                    // when(
-                    //   get("logGroup"),
-                    //   assign({
-                    //     logGroup: pipe([
-                    //       get("logGroup"),
-                    //       tap((params) => {
-                    //         assert(true);
-                    //       }),
-                    //     ]),
-                    //   })
-                    // ),
-                  ),
-                })
-              )
-            ),
-          })
-        ),
+      evolve({
+        LoggingConfiguration: evolve({
+          LogDestinationConfigs: map(
+            pipe(
+              assign({
+                LogDestination: pipe(
+                  get("LogDestination")
+                  // when(
+                  //   get("logGroup"),
+                  //   assign({
+                  //     logGroup: pipe([
+                  //       get("logGroup"),
+                  //       tap((params) => {
+                  //         assert(true);
+                  //       }),
+                  //     ]),
+                  //   })
+                  // ),
+                ),
+              })
+            )
+          ),
+        }),
       })
     ),
   dependencies: {

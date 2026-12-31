@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -127,27 +126,21 @@ export const VpcLatticeListener = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        defaultAction: pipe(
-          get("defaultAction"),
-          assign({
-            forward: pipe(
-              get("forward"),
+      evolve({
+        defaultAction: evolve({
+          forward: evolve({
+            targetGroups: map(
               evolve({
-                targetGroups: map(
-                  evolve({
-                    targetGroupIdentifier: replaceWithName({
-                      groupType: "VpcLattice::TargetGroup",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    }),
-                  })
-                ),
+                targetGroupIdentifier: replaceWithName({
+                  groupType: "VpcLattice::TargetGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             ),
-          })
-        ),
+          }),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getListener-property

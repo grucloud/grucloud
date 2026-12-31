@@ -135,24 +135,21 @@ export const SageMakerWorkteam = () => ({
     pipe(
       evolve({
         MemberDefinitions: map(
-          assign({
-            CognitoMemberDefinition: pipe(
-              get("CognitoMemberDefinition"),
-              evolve({
-                ClientId: replaceWithName({
-                  groupType: "CognitoIdentityServiceProvider::UserPoolClient",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                UserPool: replaceWithName({
-                  groupType: "CognitoIdentityServiceProvider::UserPoolDomain",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-              })
-            ),
+          evolve({
+            CognitoMemberDefinition: evolve({
+              ClientId: replaceWithName({
+                groupType: "CognitoIdentityServiceProvider::UserPoolClient",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              UserPool: replaceWithName({
+                groupType: "CognitoIdentityServiceProvider::UserPoolDomain",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            }),
           })
         ),
       })

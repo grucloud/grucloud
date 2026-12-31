@@ -58,9 +58,8 @@ export const UsagePlan = ({ compare }) => ({
   }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
+      evolve({
         apiStages: pipe(
-          get("apiStages"),
           map(
             evolve({
               apiId: replaceWithName({

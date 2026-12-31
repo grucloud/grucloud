@@ -53,8 +53,8 @@ const decorate = ({ endpoint }) =>
     assign({
       Attributes: pipe(
         get("Attributes"),
-        assign({
-          Policy: pipe(get("Policy"), JSON.parse, sortStatements),
+        evolve({
+          Policy: pipe(JSON.parse, sortStatements),
         }),
         when(
           get("EffectiveDeliveryPolicy"),
@@ -167,9 +167,8 @@ export const SNSTopic = ({ compare }) => ({
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
+      evolve({
         Attributes: pipe(
-          get("Attributes"),
           evolve({
             Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
           }),
@@ -194,14 +193,11 @@ export const SNSTopic = ({ compare }) => ({
   create: {
     method: "createTopic",
     filterPayload: pipe(
-      assign({
-        Attributes: pipe(
-          get("Attributes"),
-          evolve({
-            Policy: JSON.stringify,
-            DeliveryPolicy: JSON.stringify,
-          })
-        ),
+      evolve({
+        Attributes: evolve({
+          Policy: JSON.stringify,
+          DeliveryPolicy: JSON.stringify,
+        }),
       })
     ),
     pickCreated: () => pipe(({ TopicArn }) => ({ Attributes: { TopicArn } })),

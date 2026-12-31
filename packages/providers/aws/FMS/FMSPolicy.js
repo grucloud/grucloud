@@ -1,16 +1,6 @@
 import assert from "node:assert";
 import { buildTags } from "../AwsCommon.js";
-import {
-  assign,
-  defaultsDeep,
-  evolve,
-  get,
-  map,
-  pick,
-  pipe,
-  tap,
-  when,
-} from "riocuru";
+import { defaultsDeep, evolve, get, map, pick, pipe, tap, when } from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -50,13 +40,10 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     ({ Policy, PolicyArn }) => ({ PolicyArn, ...Policy }),
     assignTags({ buildArn: buildArn(), endpoint }),
-    assign({
-      SecurityServicePolicyData: pipe(
-        get("SecurityServicePolicyData"),
-        assign({
-          ManagedServiceData: pipe(get("ManagedServiceData"), JSON.parse),
-        })
-      ),
+    evolve({
+      SecurityServicePolicyData: evolve({
+        ManagedServiceData: JSON.parse,
+      }),
     })
   );
 

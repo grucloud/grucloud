@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  defaultsDeep,
-  evolve,
-  get,
-  isIn,
-  pick,
-  pipe,
-  tap,
-} from "riocuru";
+import { defaultsDeep, evolve, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -44,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     toPermissionArn,
-    assign({ policyTemplate: pipe(get("policyTemplate"), JSON.parse) })
+    evolve({ policyTemplate: JSON.parse })
   );
 
 const filterPayload = pipe(

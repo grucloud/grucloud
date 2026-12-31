@@ -44,13 +44,10 @@ const decorate = ({ endpoint, config }) =>
     when(get("Manifest"), evolve({ Manifest: JSON.parse })),
     when(
       get("Image.ImageId"),
-      assign({
-        Image: pipe(
-          get("Image"),
-          assign({
-            Description: pipe(imageDescriptionFromId({ config })),
-          })
-        ),
+      evolve({
+        Image: assign({
+          Description: pipe(imageDescriptionFromId({ config })),
+        }),
       })
     ),
     renameTagList

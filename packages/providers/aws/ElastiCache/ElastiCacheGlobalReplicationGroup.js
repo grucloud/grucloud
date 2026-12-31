@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -54,11 +55,8 @@ const decorate = ({ endpoint, config, lives }) =>
         join("-")
       ),
     }),
-    assign({
-      GlobalReplicationGroupDescription: pipe(
-        get("GlobalReplicationGroupDescription"),
-        trim
-      ),
+    evolve({
+      GlobalReplicationGroupDescription: trim,
     }),
     omitIfEmpty(["GlobalReplicationGroupDescription"]),
     assign({

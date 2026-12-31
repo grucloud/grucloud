@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   and,
-  assign,
   defaultsDeep,
   evolve,
   first,
@@ -32,13 +31,8 @@ const assignPolicy = () =>
     when(
       get("policy"),
       pipe(
-        assign({
-          policy: pipe(
-            get("policy"),
-            replaceAll("\\", ""),
-            JSON.parse,
-            sortStatements
-          ),
+        evolve({
+          policy: pipe(replaceAll("\\", ""), JSON.parse, sortStatements),
         })
       )
     )

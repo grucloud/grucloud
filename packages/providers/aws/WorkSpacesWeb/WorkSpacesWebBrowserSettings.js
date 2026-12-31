@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -41,7 +40,7 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ browserPolicy: pipe(get("browserPolicy"), JSON.parse) }),
+    evolve({ browserPolicy: JSON.parse }),
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 

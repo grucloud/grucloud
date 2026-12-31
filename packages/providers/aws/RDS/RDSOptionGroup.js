@@ -62,9 +62,8 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    assign({
+    evolve({
       Options: pipe(
-        get("Options"),
         map(
           pipe(
             omit(["OptionDescription", "Permanent", "Persistent"]),

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   evolve,
   filterOut,
@@ -36,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
     tap(({ policy }) => {
       assert(policy);
     }),
-    assign({ policy: pipe(get("policy"), JSON.parse) })
+    evolve({ policy: JSON.parse })
   );
 
 const filterPayload = pipe(

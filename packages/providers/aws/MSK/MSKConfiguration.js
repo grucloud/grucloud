@@ -2,6 +2,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   pick,
@@ -63,9 +64,8 @@ export const MSKConfiguration = ({}) => ({
   create: {
     method: "createConfiguration",
     filterPayload: pipe(
-      assign({
-        ServerProperties: ({ ServerProperties }) =>
-          Buffer.from(ServerProperties),
+      evolve({
+        ServerProperties: Buffer.from,
       })
     ),
     pickCreated: ({ payload }) => identity,

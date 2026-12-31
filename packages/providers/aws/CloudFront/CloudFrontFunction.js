@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   or,
@@ -41,14 +42,11 @@ const filterPayload = pipe(
   tap(({ FunctionCode }) => {
     assert(FunctionCode);
   }),
-  assign({
-    FunctionCode: ({ FunctionCode }) => Buffer.from(FunctionCode, "utf8"),
-    FunctionConfig: pipe(
-      get("FunctionConfig"),
-      assign({
-        Comment: ({ Comment = "" }) => Comment,
-      })
-    ),
+  evolve({
+    FunctionCode: (FunctionCode) => Buffer.from(FunctionCode, "utf8"),
+    FunctionConfig: assign({
+      Comment: ({ Comment = "" }) => Comment,
+    }),
   })
 );
 

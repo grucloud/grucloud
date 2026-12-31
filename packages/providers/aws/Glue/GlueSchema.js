@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -45,8 +44,8 @@ const decorate = ({ endpoint, config }) =>
     //
     when(
       eq(get("DataFormat"), "JSON"),
-      assign({
-        SchemaDefinition: pipe(get("SchemaDefinition"), JSON.parse),
+      evolve({
+        SchemaDefinition: JSON.parse,
       })
     )
   );

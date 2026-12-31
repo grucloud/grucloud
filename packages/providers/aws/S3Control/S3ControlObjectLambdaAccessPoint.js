@@ -90,30 +90,27 @@ export const S3ControlObjectLambdaAccessPoint = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Configuration: pipe(
-          get("Configuration"),
-          evolve({
-            SupportingAccessPoint: replaceAccountAndRegion({
-              providerConfig,
-              lives,
-            }),
-            TransformationConfigurations: map(
-              set(
-                "ContentTransformation.AwsLambda.FunctionArn",
-                pipe(
-                  get("ContentTransformation.AwsLambda.FunctionArn"),
-                  replaceWithName({
-                    groupType: "Lambda::Function",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                )
+      evolve({
+        Configuration: evolve({
+          SupportingAccessPoint: replaceAccountAndRegion({
+            providerConfig,
+            lives,
+          }),
+          TransformationConfigurations: map(
+            set(
+              "ContentTransformation.AwsLambda.FunctionArn",
+              pipe(
+                get("ContentTransformation.AwsLambda.FunctionArn"),
+                replaceWithName({
+                  groupType: "Lambda::Function",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
               )
-            ),
-          })
-        ),
+            )
+          ),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#getAccessPointForObjectLambda-property

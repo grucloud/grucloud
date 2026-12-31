@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { applyTo, assign, get, map, pick, pipe, reduce, tap } from "riocuru";
+import {
+  applyTo,
+  assign,
+  evolve,
+  get,
+  map,
+  pick,
+  pipe,
+  reduce,
+  tap,
+} from "riocuru";
 import { createTagger, createTagReader } from "../AwsTagger.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#addTagsToStream-property
@@ -51,9 +61,4 @@ const readConsumerTags = createTagReader({ ResourceArn: "ResourceARN" });
 
 // AWS wants an object to add tags, and gives a list
 export const assignConsumerTags = (params) => (live) =>
-  pipe(
-    params,
-    readConsumerTags,
-    applyTo(live),
-    assign({ Tags: pipe(get("Tags"), toTagsObject) })
-  );
+  pipe(params, readConsumerTags, applyTo(live), evolve({ Tags: toTagsObject }));

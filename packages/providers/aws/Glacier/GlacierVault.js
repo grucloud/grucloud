@@ -93,8 +93,8 @@ const decorate = ({ endpoint, config }) =>
 
 const setVaultAccessPolicy = ({ endpoint }) =>
   pipe(
-    assign({
-      policy: pipe(get("policy"), evolve({ Policy: JSON.stringify })),
+    evolve({
+      policy: evolve({ Policy: JSON.stringify }),
     }),
     endpoint().setVaultAccessPolicy
   );
@@ -148,13 +148,10 @@ export const GlacierVault = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        policy: pipe(
-          get("policy"),
-          evolve({
-            Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
-          })
-        ),
+      evolve({
+        policy: evolve({
+          Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glacier.html#describeVault-property

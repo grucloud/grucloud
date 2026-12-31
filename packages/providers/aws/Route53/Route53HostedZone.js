@@ -150,14 +150,14 @@ const decorate =
           listRecordSets({ endpoint }),
           map(
             pipe(
-              assign({
-                Name: pipe(get("Name"), octalReplace),
+              evolve({
+                Name: octalReplace,
               }),
               when(
                 get("AliasTarget"),
                 evolve({
-                  AliasTarget: assign({
-                    DNSName: pipe(get("DNSName"), octalReplace),
+                  AliasTarget: evolve({
+                    DNSName: octalReplace,
                   }),
                 })
               )

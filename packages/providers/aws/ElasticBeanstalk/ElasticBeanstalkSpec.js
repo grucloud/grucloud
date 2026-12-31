@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   and,
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -75,13 +74,10 @@ export default pipe(
           ),
           when(
             get("SourceBundle.S3Bucket"),
-            assign({
-              SourceBundle: pipe(
-                get("SourceBundle"),
-                evolve({
-                  S3Bucket: replaceAccountAndRegion({ lives, providerConfig }),
-                })
-              ),
+            evolve({
+              SourceBundle: evolve({
+                S3Bucket: replaceAccountAndRegion({ lives, providerConfig }),
+              }),
             })
           )
         ),

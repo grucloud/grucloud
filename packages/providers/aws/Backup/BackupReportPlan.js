@@ -23,16 +23,10 @@ const decorate = ({ endpoint, live }) =>
   pipe(
     defaultsDeep(live),
     assignTags({ endpoint, buildArn: buildArn() }),
-    assign({
-      ReportDeliveryChannel: pipe(
-        get("ReportDeliveryChannel"),
-        assign({
-          Formats: pipe(
-            get("Formats"),
-            callProp("sort", (a, b) => a.localeCompare(b))
-          ),
-        })
-      ),
+    evolve({
+      ReportDeliveryChannel: evolve({
+        Formats: callProp("sort", (a, b) => a.localeCompare(b)),
+      }),
     }),
     omitIfEmpty([
       "ReportSetting.Accounts",
@@ -72,22 +66,19 @@ export const BackupReportPlan = ({}) => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        ReportSetting: pipe(
-          get("ReportSetting"),
-          evolve({
-            FrameworkArns: map(
-              pipe(
-                replaceWithName({
-                  groupType: "Backup::Framework",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              )
-            ),
-          })
-        ),
+      evolve({
+        ReportSetting: evolve({
+          FrameworkArns: map(
+            pipe(
+              replaceWithName({
+                groupType: "Backup::Framework",
+                path: "id",
+                providerConfig,
+                lives,
+              })
+            )
+          ),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#describeReportPlan-property

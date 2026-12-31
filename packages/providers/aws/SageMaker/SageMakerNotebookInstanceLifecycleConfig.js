@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -32,8 +41,8 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(), endpoint })
   );
 
-const dataToBase64 = assign({
-  Content: ({ Content }) => Buffer.from(Content).toString("base64"),
+const dataToBase64 = evolve({
+  Content: (Content) => Buffer.from(Content).toString("base64"),
 });
 
 const filterPayload = ({ endpoint, config }) =>

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   flatMap,
@@ -112,42 +111,33 @@ export const SSMContactsPlan = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Plan: pipe(
-          get("Plan"),
-          evolve({
-            Stages: map(
-              evolve({
-                Targets: map(
-                  assign({
-                    ContactTargetInfo: pipe(
-                      get("ContactTargetInfo"),
-                      evolve({
-                        ContactId: replaceWithName({
-                          groupType: "SSMContacts::Contact",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        }),
-                      })
-                    ),
-                    ChannelTargetInfo: pipe(
-                      get("ChannelTargetInfo"),
-                      evolve({
-                        ContactChannelId: replaceWithName({
-                          groupType: "SSMContacts::ContactChannel",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        }),
-                      })
-                    ),
-                  })
-                ),
-              })
-            ),
-          })
-        ),
+      evolve({
+        Plan: evolve({
+          Stages: map(
+            evolve({
+              Targets: map(
+                evolve({
+                  ContactTargetInfo: evolve({
+                    ContactId: replaceWithName({
+                      groupType: "SSMContacts::Contact",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
+                  }),
+                  ChannelTargetInfo: evolve({
+                    ContactChannelId: replaceWithName({
+                      groupType: "SSMContacts::ContactChannel",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
+                  }),
+                })
+              ),
+            })
+          ),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#getContact-property

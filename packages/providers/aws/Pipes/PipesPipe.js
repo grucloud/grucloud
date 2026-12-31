@@ -152,8 +152,8 @@ const decorate = ({ endpoint, config }) =>
         evolve({
           FilterCriteria: evolve({
             Filters: map(
-              assign({
-                Pattern: pipe(get("Pattern"), JSON.parse),
+              evolve({
+                Pattern: JSON.parse,
               })
             ),
           }),

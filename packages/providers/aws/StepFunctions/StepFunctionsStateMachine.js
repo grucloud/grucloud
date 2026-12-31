@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   and,
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -41,8 +40,8 @@ const buildArn = () =>
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    assign({
-      definition: pipe(get("definition"), JSON.parse),
+    evolve({
+      definition: JSON.parse,
     }),
     assignTags({ buildArn: buildArn(config), endpoint })
   );
@@ -255,19 +254,16 @@ export const StepFunctionsStateMachine = () => ({
           pipe(
             evolve({
               destinations: map(
-                assign({
-                  cloudWatchLogsLogGroup: pipe(
-                    get("cloudWatchLogsLogGroup"),
-                    evolve({
-                      logGroupArn: replaceWithName({
-                        groupType: "CloudWatchLogs::LogGroup",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                        withSuffix: true,
-                      }),
-                    })
-                  ),
+                evolve({
+                  cloudWatchLogsLogGroup: evolve({
+                    logGroupArn: replaceWithName({
+                      groupType: "CloudWatchLogs::LogGroup",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                      withSuffix: true,
+                    }),
+                  }),
                 })
               ),
             }),

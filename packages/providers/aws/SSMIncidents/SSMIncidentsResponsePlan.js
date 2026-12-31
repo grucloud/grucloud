@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -104,70 +103,55 @@ export const SSMIncidentsResponsePlan = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        actions: pipe(
-          get("actions"),
-          map(
-            assign({
-              ssmAutomation: pipe(
-                get("ssmAutomation"),
-                evolve({
-                  roleArn: replaceWithName({
-                    groupType: "IAM::Role",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                })
-              ),
-            })
-          )
-        ),
-        chatChannel: pipe(
-          get("chatChannel"),
+      evolve({
+        actions: map(
           evolve({
-            chatbotSns: map(
-              pipe(
-                replaceWithName({
-                  groupType: "SNS::Topic",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              )
-            ),
+            ssmAutomation: evolve({
+              roleArn: replaceWithName({
+                groupType: "IAM::Role",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            }),
           })
         ),
-        engagements: pipe(
-          get("engagements"),
-          map(
+        chatChannel: evolve({
+          chatbotSns: map(
             pipe(
-              // TODO escalation plan ?
               replaceWithName({
-                groupType: "SSMContacts::Contact",
+                groupType: "SNS::Topic",
                 path: "id",
                 providerConfig,
                 lives,
               })
             )
+          ),
+        }),
+        engagements: map(
+          pipe(
+            // TODO escalation plan ?
+            replaceWithName({
+              groupType: "SSMContacts::Contact",
+              path: "id",
+              providerConfig,
+              lives,
+            })
           )
         ),
         // TODO Integration PagerDuty
-        incidentTemplate: pipe(
-          get("incidentTemplate"),
-          evolve({
-            notificationTargets: map(
-              evolve({
-                snsTopicArn: replaceWithName({
-                  groupType: "SNS::Topic",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-              })
-            ),
-          })
-        ),
+        incidentTemplate: evolve({
+          notificationTargets: map(
+            evolve({
+              snsTopicArn: replaceWithName({
+                groupType: "SNS::Topic",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            })
+          ),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html#getResponsePlan-property

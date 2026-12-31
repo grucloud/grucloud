@@ -58,14 +58,14 @@ const addDisabled = when(
 // The backup has another name in the answers of AWS
 const renameBackup = when(
   get("ExtendedS3DestinationConfiguration.S3BackupDescription"),
-  assign({
-    ExtendedS3DestinationConfiguration: pipe(
-      get("ExtendedS3DestinationConfiguration"),
-      ({ S3BackupDescription, ...other }) => ({
-        S3BackupConfiguration: S3BackupDescription,
-        ...other,
-      })
-    ),
+  evolve({
+    ExtendedS3DestinationConfiguration: ({
+      S3BackupDescription,
+      ...other
+    }) => ({
+      S3BackupConfiguration: S3BackupDescription,
+      ...other,
+    }),
   })
 );
 

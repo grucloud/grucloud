@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -64,18 +63,15 @@ export const EC2Fleet = () => ({
     pipe(
       evolve({
         LaunchTemplateConfigs: map(
-          assign({
-            LaunchTemplateSpecification: pipe(
-              get("LaunchTemplateSpecification"),
-              evolve({
-                LaunchTemplateId: replaceWithName({
-                  groupType: "EC2::LaunchTemplate",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-              })
-            ),
+          evolve({
+            LaunchTemplateSpecification: evolve({
+              LaunchTemplateId: replaceWithName({
+                groupType: "EC2::LaunchTemplate",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            }),
           })
         ),
       })

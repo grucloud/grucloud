@@ -1,6 +1,15 @@
 import assert from "node:assert";
 import { buildTags } from "../AwsCommon.js";
-import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -41,8 +50,8 @@ const decorate = ({ endpoint, config }) =>
     decodeBase64
   );
 
-const dataToBase64 = assign({
-  StudioLifecycleConfigContent: ({ StudioLifecycleConfigContent }) =>
+const dataToBase64 = evolve({
+  StudioLifecycleConfigContent: (StudioLifecycleConfigContent) =>
     Buffer.from(StudioLifecycleConfigContent).toString("base64"),
 });
 

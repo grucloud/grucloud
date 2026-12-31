@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -25,13 +25,8 @@ const decorate = ({ endpoint, live }) =>
     tap(({ PolicyDocument }) => {
       assert(PolicyDocument);
     }),
-    assign({
-      PolicyDocument: pipe(
-        get("PolicyDocument"),
-        decodeURIComponent,
-        JSON.parse,
-        omitEmptySids
-      ),
+    evolve({
+      PolicyDocument: pipe(decodeURIComponent, JSON.parse, omitEmptySids),
     })
   );
 
