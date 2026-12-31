@@ -30,9 +30,7 @@ import {
   tap,
 } from "riocuru";
 import { findReadOnlyFields } from "./readOnlyFields.js";
-
-const MODELS =
-  "https://raw.githubusercontent.com/aws/api-models-aws/main/models";
+import { readShapes } from "./schemas.js";
 
 const PROVIDER = path.join(import.meta.dirname, "..");
 
@@ -53,14 +51,6 @@ const importSpecs = pipe(
   inProvider,
   (file) => import(file),
   ({ default: createSpecs }) => createSpecs({})
-);
-
-const readShapes = pipe(
-  ({ model }) => `${MODELS}/${model}`,
-  fetch,
-  tap(({ ok, status, url }) => assert(ok, `${url}: ${status}`)),
-  callProp("json"),
-  get("shapes")
 );
 
 // The other ones have their own functions to read, or to create
@@ -108,7 +98,7 @@ pipe(
   forEach(
     pipe(
       all({ file: identity, model: readModel, specs: importSpecs }),
-      assign({ shapes: readShapes }),
+      assign({ shapes: pipe(get("model"), readShapes) }),
       assign({ resources: findFields }),
       writeFields
     )

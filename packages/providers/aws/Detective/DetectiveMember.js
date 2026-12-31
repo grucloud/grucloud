@@ -106,7 +106,7 @@ export const DetectiveMember = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#getMembers-property
   getById: {
     method: "getMembers",
-    getField: "Member",
+    getField: "MemberDetails",
     pickId,
     decorate,
   },

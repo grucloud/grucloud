@@ -73,7 +73,7 @@ export const SageMakerModelPackageGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listModelPackageGroups-property
   getList: {
     method: "listModelPackageGroups",
-    getParam: "ModelPackageGroups",
+    getParam: "ModelPackageGroupSummaryList",
     decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModelPackageGroup-property

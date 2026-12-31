@@ -217,6 +217,7 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
     method: "listWebACLs",
     enhanceParams: () => () => ({ Scope }),
     getParam: "WebACLs",
+    paging: [["NextMarker", "NextMarker"]],
     decorate:
       ({ getById }) =>
       (live) =>

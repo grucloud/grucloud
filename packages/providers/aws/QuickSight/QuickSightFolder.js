@@ -61,6 +61,7 @@ export const QuickSightFolder = () => ({
     "Version",
     "AwsAccountId",
     "ParentFolderArn",
+    "FolderPath",
   ],
   inferName: () =>
     pipe(
@@ -111,8 +112,9 @@ export const QuickSightFolder = () => ({
       ({ config }) =>
       () => ({ AwsAccountId: config.accountId() }),
     method: "listFolders",
-    getParam: "Folders",
-    decorate,
+    getParam: "FolderSummaryList",
+    decorate: ({ getById, config }) =>
+      pipe(defaultsDeep({ AwsAccountId: config.accountId() }), getById),
     ignoreErrorCodes: ["UnsupportedUserEditionException"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createFolder-property

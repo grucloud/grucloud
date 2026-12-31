@@ -178,7 +178,6 @@ export const LambdaLayer = () => ({
     pickId,
     method: "listLayerVersions",
     getField: "LayerVersions",
-    ignoreErrorCodes: ["NotFoundException"],
     decorate: ({ live: { LayerName }, endpoint }) =>
       pipe(defaultsDeep({ LayerName }), decorate({ endpoint })),
   },

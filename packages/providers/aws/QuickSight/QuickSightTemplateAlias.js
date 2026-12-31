@@ -86,7 +86,7 @@ export const QuickSightTemplateAlias = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeTemplateAlias-property
   getById: {
     method: "describeTemplateAlias",
-    getField: "DescribeTemplateAliasResponse",
+    getField: "TemplateAlias",
     pickId,
     decorate,
   },

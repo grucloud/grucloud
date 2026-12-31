@@ -25,7 +25,8 @@ const toOmitProperties = ({ readOnlyFields, keepProperties, omitProperties }) =>
   );
 
 // What the generator reads in the schemas
-const toOperations = ({ getById, create, update }) => ({
+const toOperations = ({ getById, create, update, ...model }) => ({
+  model: { getById, ...model },
   create: create?.method,
   read: { method: getById?.method, field: getById?.getField },
   update: update?.method,
@@ -81,7 +82,15 @@ export const createAwsService = ({
         keepProperties,
         omitProperties,
       }),
-      operations: toOperations({ getById, create, update }),
+      operations: toOperations({
+        package: packageName,
+        ignoreErrorCodes,
+        getById,
+        getList,
+        create,
+        update,
+        destroy,
+      }),
       inferName,
       dependencies,
       filterLive,

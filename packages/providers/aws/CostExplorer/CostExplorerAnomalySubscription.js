@@ -117,6 +117,7 @@ export const CostExplorerAnomalySubscription = () => ({
   getList: {
     method: "getAnomalySubscriptions",
     getParam: "AnomalySubscriptions",
+    paging: [["NextPageToken", "NextPageToken"]],
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#createAnomalySubscription-property

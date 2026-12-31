@@ -110,8 +110,9 @@ export const QuickSightDashboard = () => ({
       ({ config }) =>
       () => ({ AwsAccountId: config.accountId() }),
     method: "listDashboards",
-    getParam: "Dashboards",
-    decorate,
+    getParam: "DashboardSummaryList",
+    decorate: ({ getById, config }) =>
+      pipe(defaultsDeep({ AwsAccountId: config.accountId() }), getById),
     ignoreErrorCodes: ["UnsupportedUserEditionException"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createDashboard-property

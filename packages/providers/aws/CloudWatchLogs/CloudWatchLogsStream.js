@@ -25,11 +25,7 @@ const LogStreamNameManagedByOther = [
 ];
 const findId = () => pipe(get("arn"));
 
-const logGroupNameFromArn = pipe(
-  get("arn"),
-  split(":"),
-  (arr) => arr[6]
-);
+const logGroupNameFromArn = pipe(get("arn"), split(":"), (arr) => arr[6]);
 
 const logStreamNameFromArn = pipe(
   get("arn"),
@@ -133,6 +129,8 @@ export const CloudWatchLogsStream = ({ compare }) => ({
         pickKey: pipe(pick(["logGroupName"])),
         method: "describeLogStreams",
         getParam: "logStreams",
+        // There may be many of them, and they are all ignored
+        paging: [],
         config,
       },
       client.getListWithParent

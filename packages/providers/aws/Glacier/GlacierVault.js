@@ -179,6 +179,7 @@ export const GlacierVault = () => ({
     enhanceParams: () => () => ({ accountId: "-" }),
     method: "listVaults",
     getParam: "VaultList",
+    paging: [["Marker", "marker"]],
     decorate: ({ getById }) =>
       pipe(all({ vaultName: get("VaultName"), accountId: "-" }), getById),
   },

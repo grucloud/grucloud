@@ -66,7 +66,7 @@ export const SageMakerDeviceFleet = () => ({
         assert(id);
       })
     ),
-  ignoreErrorCodes: ["ValidationException"],
+  ignoreErrorCodes: ["ResourceNotFound", "ValidationException"],
   dependencies: {
     iamRole: {
       type: "Role",
@@ -89,7 +89,7 @@ export const SageMakerDeviceFleet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listDeviceFleets-property
   getList: {
     method: "listDeviceFleets",
-    getParam: "DeviceFleetSummaryList",
+    getParam: "DeviceFleetSummaries",
     decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDeviceFleet-property

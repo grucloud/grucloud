@@ -39,6 +39,7 @@ const logger = Logger({ prefix: "AwsClient" });
 import { formatDates } from "@grucloud/core/utils/deepReject.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
+import { readPages } from "./paging.js";
 import { createWaitLogger } from "./waitLogger.js";
 
 // AWS may still not find a resource that it just returned: some types are read again after a delay.
@@ -112,42 +113,16 @@ const keepResponseFields = filter.deep(
 
 const cleanResponse = compose(formatDates, keepResponseFields);
 
-// Lists every page: calls list with the NextToken and Marker of the previous page until there are none,
-// and concatenates the items found at getParam, or the results themselves.
-const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
+// The items of a page, found at getParam, or the page itself
+const readItems = (getParam) =>
   pipe(
-    () => ({ NextToken, Marker }),
-    list,
-    (results) =>
-      pipe(
-        results,
-        when(() => getParam, get(getParam)),
-        switchCase(
-          Boolean,
-          unless(Array.isArray, (item) => [item]),
-          () => []
-        ),
-        (items) => [...data, ...items],
-        (data) =>
-          pipe(
-            results,
-            switchCase(
-              or(get("NextToken"), get("Marker")),
-              pipe(
-                ({ NextToken, Marker }) => ({
-                  list,
-                  getParam,
-                  NextToken,
-                  Marker,
-                  data,
-                }),
-                listAllPages
-              ),
-              () => data
-            )
-          )
-      )
-  )();
+    when(() => getParam, get(getParam)),
+    switchCase(
+      Boolean,
+      unless(Array.isArray, (item) => [item]),
+      () => []
+    )
+  );
 
 const clientGetById =
   ({ spec: { type }, config, endpoint, getContext, getEndpointConfig }) =>
@@ -261,6 +236,7 @@ const clientGetList =
       "AWSOrganizationsNotInUseException",
     ],
     getById,
+    paging,
     noSortKey = false,
   }) =>
   ({ lives, params = {} } = {}) =>
@@ -283,13 +259,14 @@ const clientGetList =
           //   );
           // }),
           (params) => ({
-            getParam,
-            list: (tokens) =>
+            paging,
+            list: (token) =>
               endpoint(getEndpointConfig(getEndpointConfig(getContext())))[
                 method
-              ]({ ...params, ...tokens }),
+              ]({ ...params, ...token }),
           }),
-          listAllPages,
+          readPages,
+          flatMap(readItems(getParam)),
 
           transformListPre({ lives, endpoint, config }),
           filter(filterResource),
@@ -347,6 +324,7 @@ const clientGetListWithParent =
     decorate = () => identity,
     filterParent = () => true,
     transformListPost = () => identity,
+    paging,
     noSortKey = false,
   }) =>
   ({ lives, config }) =>
@@ -371,36 +349,45 @@ const clientGetListWithParent =
 
               tryCatch(
                 pipe(
-                  (param) =>
-                    endpoint(getEndpointConfig(getContext()))[method](param),
-
-                  when(() => getParam, get(getParam)),
-
-                  switchCase(
-                    Array.isArray,
-                    pipe(
-                      map(
-                        decorate({
-                          name,
-                          parent: live,
-                          lives,
-                          endpoint,
-                          config,
-                        })
-                      ),
-
-                      when(pipe(first, Array.isArray), flatten)
-                    ),
-                    pipe(
-                      decorate({
-                        name,
-                        parent: live,
-                        lives,
-                        endpoint,
-                        config,
+                  (params) => ({
+                    paging,
+                    list: (token) =>
+                      endpoint(getEndpointConfig(getContext()))[method]({
+                        ...params,
+                        ...token,
                       }),
+                  }),
+                  readPages,
+                  flatMap(
+                    pipe(
+                      when(() => getParam, get(getParam)),
+                      switchCase(
+                        Array.isArray,
+                        pipe(
+                          map(
+                            decorate({
+                              name,
+                              parent: live,
+                              lives,
+                              endpoint,
+                              config,
+                            })
+                          ),
 
-                      unless(Array.isArray, (result) => [result])
+                          when(pipe(first, Array.isArray), flatten)
+                        ),
+                        pipe(
+                          decorate({
+                            name,
+                            parent: live,
+                            lives,
+                            endpoint,
+                            config,
+                          }),
+
+                          unless(Array.isArray, (result) => [result])
+                        )
+                      )
                     )
                   )
                 ),

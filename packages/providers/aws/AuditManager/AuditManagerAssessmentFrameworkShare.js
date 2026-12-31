@@ -132,7 +132,6 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getAssessmentFrameworkShare-property
   getById: {
     method: "listAssessmentFrameworkShareRequests",
-    getField: "framework",
     pickId: () => ({ requestType: "RECEIVED" }),
     decorate: ({ endpoint, live }) =>
       pipe(

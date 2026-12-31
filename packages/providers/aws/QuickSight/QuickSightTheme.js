@@ -39,7 +39,14 @@ export const QuickSightTheme = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["AwsAccountId", "Arn", "CreatedTime", "LastUpdatedTime"],
+  omitProperties: [
+    "AwsAccountId",
+    "Arn",
+    "CreatedTime",
+    "LastUpdatedTime",
+    "Version",
+    "Type",
+  ],
   inferName: () =>
     pipe(
       get("Name"),
@@ -78,10 +85,11 @@ export const QuickSightTheme = () => ({
     ignoreErrorCodes: ["UnsupportedUserEditionException"],
     enhanceParams:
       ({ config }) =>
-      () => ({ AwsAccountId: config.accountId() }),
+      () => ({ AwsAccountId: config.accountId(), Type: "CUSTOM" }),
     method: "listThemes",
-    getParam: "Themes",
-    decorate,
+    getParam: "ThemeSummaryList",
+    decorate: ({ getById, config }) =>
+      pipe(defaultsDeep({ AwsAccountId: config.accountId() }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createTheme-property
   create: {

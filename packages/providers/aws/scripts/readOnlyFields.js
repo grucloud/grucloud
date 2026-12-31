@@ -34,10 +34,10 @@ const toOperation = pipe(first, split("#"), get("1", ""), toLowerCase);
 
 const isOperation = (method) => pipe(toOperation, eq(method.toLowerCase()));
 
-const findOperation = ({ shapes, method }) =>
+export const findOperation = ({ shapes, method }) =>
   pipe(shapes, Object.entries, find(isOperation(method)), last);
 
-const followTarget = ({ shapes, path }) =>
+export const followTarget = ({ shapes, path }) =>
   pipe(get([...path, "target"]), (target) => pipe(shapes, get([target])));
 
 const toItem = (shapes) =>
@@ -51,7 +51,7 @@ const readInput = ({ shapes, method }) =>
   );
 
 // What the operation gives, or its field: { method: "describeTable", field: "Table" }
-const readOutput = ({ shapes, method, field }) =>
+export const readOutput = ({ shapes, method, field }) =>
   pipe(
     { shapes, method },
     findOperation,

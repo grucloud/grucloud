@@ -24,6 +24,16 @@ Read the changes before committing them. When a resource needs one of these fiel
 
 To add a service, create its `readOnlyFields.json` with the path of its schema, `{ "model": "efs/service/2015-02-01/efs-2015-02-01.json" }` for EFS, call `withReadOnlyFields(import.meta.dirname)` in its `Spec.js`, and run the command.
 
+### Names in the schemas
+
+This command downloads the schemas of all the services, and compares them with the `getParam`, `getField` and `ignoreErrorCodes` of the resources, and with the names of the tokens in [paging.js](./paging.js). A resource whose tokens have other names has its own `paging`. It needs the network, and no AWS account:
+
+```sh
+pnpm run test:schemas
+```
+
+It does not check the errors of EC2, which its schema does not list, nor the ones of the services whose errors also have a code, such as Lightsail.
+
 ### Size
 
 This provider uses [`@grucloud/aws-client-*`](https://github.com/grucloud/aws-client) instead of `@aws-sdk/*`:

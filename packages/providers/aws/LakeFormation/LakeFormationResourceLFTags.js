@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, get, map, pick, pipe, tap } from "riocuru";
+import { all, get, isEmpty, map, pick, pipe, tap, unless } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -11,11 +11,11 @@ const pickId = pipe(
   pick(["LFTags", "Resource"])
 );
 
-const decorate = ({ endpoint, config }) =>
+// Without any tag, it does not exist
+const decorate = ({ live: { Resource } }) =>
   pipe(
-    tap((params) => {
-      assert(endpoint);
-    })
+    ({ LFTagOnDatabase, LFTagsOnTable }) => LFTagOnDatabase ?? LFTagsOnTable,
+    unless(isEmpty, (LFTags) => ({ LFTags, Resource }))
   );
 
 const findName = () =>
@@ -68,8 +68,7 @@ export const LakeFormationResourceLFTags = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#getResourceLFTags-property
   getById: {
     method: "getResourceLFTags",
-    getField: "ResourceLFTags",
-    pickId,
+    pickId: pick(["Resource"]),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#listResourceLFTagss-property

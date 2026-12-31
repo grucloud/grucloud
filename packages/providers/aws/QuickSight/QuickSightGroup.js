@@ -71,7 +71,7 @@ export const QuickSightGroup = () => ({
       ({ config }) =>
       () => ({ AwsAccountId: config.accountId(), Namespace: "default" }),
     method: "listGroups",
-    getParam: "Groups",
+    getParam: "GroupList",
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createGroup-property

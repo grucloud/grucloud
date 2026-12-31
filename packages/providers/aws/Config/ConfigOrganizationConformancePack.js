@@ -76,7 +76,7 @@ export const ConfigOrganizationConformancePack = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeOrganizationConformancePacks-property
   getById: {
     method: "describeOrganizationConformancePacks",
-    getField: "OrganizationConformancePack",
+    getField: "OrganizationConformancePacks",
     pickId: pipe(
       tap(({ OrganizationConformancePackName }) => {
         assert(OrganizationConformancePackName);

@@ -85,8 +85,9 @@ export const QuickSightTemplate = () => ({
       ({ config }) =>
       () => ({ AwsAccountId: config.accountId() }),
     method: "listTemplates",
-    getParam: "Templates",
-    decorate,
+    getParam: "TemplateSummaryList",
+    decorate: ({ getById, config }) =>
+      pipe(defaultsDeep({ AwsAccountId: config.accountId() }), getById),
     ignoreErrorCodes: ["UnsupportedUserEditionException"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createTemplate-property

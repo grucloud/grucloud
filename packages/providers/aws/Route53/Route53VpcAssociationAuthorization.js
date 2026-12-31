@@ -124,7 +124,7 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
       }),
       client.getListWithParent
     )(),
-  ignoreErrorCodes: ["UnknownResourceException"],
+  ignoreErrorCodes: ["NoSuchHostedZone", "VPCAssociationAuthorizationNotFound"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createVPCAssociationAuthorization-property
   create: {
     method: "createVPCAssociationAuthorization",

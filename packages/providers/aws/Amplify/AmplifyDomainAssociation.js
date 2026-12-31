@@ -18,7 +18,7 @@ const decorate = ({ endpoint, live }) =>
       assert(endpoint);
       assert(live.appId);
     }),
-    defaultsDeep({ appId: live.appId })
+    defaultsDeep({ appId: live.appId, appName: live.appName })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
@@ -32,6 +32,9 @@ export const AmplifyDomainAssociation = () => ({
     "appName",
     "domainAssociationArn",
     "domainStatus",
+    "updateStatus",
+    "statusReason",
+    "certificate",
     "certificateVerificationDNSRecord",
   ],
   inferName:
@@ -56,7 +59,7 @@ export const AmplifyDomainAssociation = () => ({
       )(),
   findId: () =>
     pipe(
-      get("webhookArn"),
+      get("domainAssociationArn"),
       tap((id) => {
         assert(id);
       })
@@ -90,16 +93,18 @@ export const AmplifyDomainAssociation = () => ({
         parent: { type: "App", group: "Amplify" },
         pickKey: pipe(pick(["appId"])),
         method: "listDomainAssociations",
-        getParam: "webdomainAssociationshooks",
+        getParam: "domainAssociations",
         config,
-        decorate: ({ parent }) => pipe(defaultsDeep({ appId: parent.appId })),
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ appId: parent.appId, appName: parent.name })),
       },
       client.getListWithParent
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createDomainAssociation-property
   create: {
     method: "createDomainAssociation",
-    pickCreated: ({ payload }) => pipe(get("webhook")),
+    pickCreated: ({ payload }) =>
+      pipe(get("domainAssociation"), defaultsDeep({ appId: payload.appId })),
     isInstanceUp: pipe(eq(get("domainStatus"), "AVAILABLE")),
     isInstanceError: pipe(eq(get("domainStatus"), "FAILED")),
     getErrorMessage: get("statusReason", "FAILED"),

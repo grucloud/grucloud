@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   first,
@@ -10,6 +9,7 @@ import {
   tap,
   when,
   replace,
+  split,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -86,8 +86,8 @@ export const FSxDataRepositoryAssociation = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("DataRepositoryPath"),
-          replace("s3://"),
-          callProp("spit", "/"),
+          replace("s3://", ""),
+          split("/"),
           first
         ),
     },
@@ -96,7 +96,7 @@ export const FSxDataRepositoryAssociation = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeDataRepositoryAssociations-property
   getById: {
     method: "describeDataRepositoryAssociations",
-    getField: "DataRepositoryAssociations",
+    getField: "Associations",
     pickId: pipe(
       tap(({ AssociationId }) => {
         assert(AssociationId);

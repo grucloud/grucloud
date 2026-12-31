@@ -51,6 +51,7 @@ export const QuickSightDataSet = () => ({
     "DataSetId",
     "Arn",
     "ConsumedSpiceCapacityInBytes",
+    "OutputColumns",
     "CreatedTime",
     "LastUpdatedTime",
     "AwsAccountId",
@@ -103,8 +104,9 @@ export const QuickSightDataSet = () => ({
       ({ config }) =>
       () => ({ AwsAccountId: config.accountId() }),
     method: "listDataSets",
-    getParam: "DataSets",
-    decorate,
+    getParam: "DataSetSummaries",
+    decorate: ({ getById, config }) =>
+      pipe(defaultsDeep({ AwsAccountId: config.accountId() }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createDataSet-property
   create: {

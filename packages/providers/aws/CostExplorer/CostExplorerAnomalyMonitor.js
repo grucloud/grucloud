@@ -69,6 +69,7 @@ export const CostExplorerAnomalyMonitor = () => ({
   getList: {
     method: "getAnomalyMonitors",
     getParam: "AnomalyMonitors",
+    paging: [["NextPageToken", "NextPageToken"]],
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#createAnomalyMonitor-property

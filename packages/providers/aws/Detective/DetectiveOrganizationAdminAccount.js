@@ -70,15 +70,14 @@ export const DetectiveOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listOrganizationAdminAccounts-property
   getById: {
     method: "listOrganizationAdminAccounts",
-    getField: "OrganizationAdminAccount",
     pickId,
     decorate: ({ live, config, endpoint }) =>
       pipe(
         tap((params) => {
-          assert(live.GraphArn);
+          assert(live.AccountId);
         }),
         get("Administrators"),
-        find(eq(get("GraphArn"), live.GraphArn)),
+        find(eq(get("AccountId"), live.AccountId)),
         unless(isEmpty, decorate({ config, endpoint }))
       ),
   },
