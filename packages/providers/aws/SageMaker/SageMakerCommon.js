@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  get,
-  last,
-  objOf,
-  pipe,
-  tap,
-  tryCatch,
-  split,
-} from "riocuru";
+import { assign, get, last, objOf, pipe, tap, tryCatch, split } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -24,7 +15,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
   pipe(
     assign({
       Tags: tryCatch(
-        pipe(buildArn, objOf("ResourceARN"), endpoint().listTags, get("Tags")),
+        pipe(buildArn, objOf("ResourceArn"), endpoint().listTags, get("Tags")),
         (error) => []
       ),
     })
@@ -32,5 +23,4 @@ export const assignTags = ({ buildArn, endpoint }) =>
 
 export const ignoreErrorCodes = ["ResourceNotFound"];
 
-export const arnToId = (service) =>
-  pipe(split(`${service}/`), last);
+export const arnToId = (service) => pipe(split(`${service}/`), last);
