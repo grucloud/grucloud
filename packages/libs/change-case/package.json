@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/change-case",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "description": "Convert strings to camelCase, PascalCase and snake_case",
   "type": "module",
   "main": "changeCase.js",

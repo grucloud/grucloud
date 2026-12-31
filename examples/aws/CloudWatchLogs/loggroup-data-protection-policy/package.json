@@ -1,6 +1,6 @@
 {
   "name": "loggroup-data-protection-policy",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -21,7 +21,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-cloudwatch-logs": "^0.3.0",
-    "@grucloud/core": "^14.6.0",
-    "@grucloud/provider-aws": "^14.6.0"
+    "@grucloud/core": "^14.7.0",
+    "@grucloud/provider-aws": "^14.7.0"
   }
 }

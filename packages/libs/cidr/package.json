@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/cidr",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "description": "Compute the addresses of the subnets in a network",
   "type": "module",
   "main": "cidr.js",

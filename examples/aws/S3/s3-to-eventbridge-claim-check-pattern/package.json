@@ -1,6 +1,6 @@
 {
   "name": "s3-to-eventbridge-claim-check-pattern",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -23,7 +23,7 @@
     "@grucloud/aws-client-cloudwatch": "^0.2.2",
     "@grucloud/aws-client-lambda": "^0.3.0",
     "@grucloud/aws-client-s3": "^0.4.0",
-    "@grucloud/core": "^14.6.0",
-    "@grucloud/provider-aws": "^14.6.0"
+    "@grucloud/core": "^14.7.0",
+    "@grucloud/provider-aws": "^14.7.0"
   }
 }

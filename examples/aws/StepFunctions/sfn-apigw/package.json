@@ -1,6 +1,6 @@
 {
   "name": "sfn-apigw",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -25,7 +25,7 @@
     "@grucloud/aws-client-lambda": "^0.3.0",
     "@grucloud/aws-client-sfn": "^0.3.0",
     "@grucloud/aws-client-sns": "^0.3.1",
-    "@grucloud/core": "^14.6.0",
-    "@grucloud/provider-aws": "^14.6.0"
+    "@grucloud/core": "^14.7.0",
+    "@grucloud/provider-aws": "^14.7.0"
   }
 }

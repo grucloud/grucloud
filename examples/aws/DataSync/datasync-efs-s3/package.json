@@ -1,6 +1,6 @@
 {
   "name": "datasync-efs-s3",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -24,7 +24,7 @@
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-efs": "^0.3.0",
     "@grucloud/aws-client-s3": "^0.4.0",
-    "@grucloud/core": "^14.6.0",
-    "@grucloud/provider-aws": "^14.6.0"
+    "@grucloud/core": "^14.7.0",
+    "@grucloud/provider-aws": "^14.7.0"
   }
 }

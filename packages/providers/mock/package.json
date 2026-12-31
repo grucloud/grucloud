@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/provider-mock",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "description": "The GruCloud Mock provider",
   "main": "MockProvider.js",
   "type": "module",
@@ -13,10 +13,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.6.0",
+    "@grucloud/core": "^14.7.0",
     "riocuru": "0.22.0"
   },
   "devDependencies": {
-    "@grucloud/prompts": "^14.6.0"
+    "@grucloud/prompts": "^14.7.0"
   }
 }

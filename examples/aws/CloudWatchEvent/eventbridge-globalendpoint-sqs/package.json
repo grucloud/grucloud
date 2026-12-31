@@ -1,6 +1,6 @@
 {
   "name": "eventbridge-globalendpoint-sqs",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -25,7 +25,7 @@
     "@grucloud/aws-client-eventbridge": "^0.2.2",
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-sqs": "^0.2.2",
-    "@grucloud/core": "^14.6.0",
-    "@grucloud/provider-aws": "^14.6.0"
+    "@grucloud/core": "^14.7.0",
+    "@grucloud/provider-aws": "^14.7.0"
   }
 }
