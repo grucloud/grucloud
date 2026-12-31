@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-k8s-tuto1",
-  "version": "14.5.1",
+  "version": "14.6.0",
   "description": "GruCloud Kubernetes Tutorial Part 1",
   "main": "iac.js",
   "private": true,
@@ -21,8 +21,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.5.1",
-    "@grucloud/provider-k8s": "^14.5.1",
+    "@grucloud/core": "^14.6.0",
+    "@grucloud/provider-k8s": "^14.6.0",
     "riocuru": "0.22.0"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "example-azure-vm",
-  "version": "14.5.1",
+  "version": "14.6.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -23,8 +23,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.5.1",
-    "@grucloud/provider-azure": "^14.5.1",
+    "@grucloud/core": "^14.6.0",
+    "@grucloud/provider-azure": "^14.6.0",
     "@grucloud/ssh": "0.3.0",
     "ping": "0.4.1",
     "riocuru": "0.22.0"

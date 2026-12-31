@@ -1,6 +1,6 @@
 {
   "name": "route53-delegation-set",
-  "version": "14.5.1",
+  "version": "14.6.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-route-53-domains": "^0.2.1",
-    "@grucloud/core": "^14.5.1",
-    "@grucloud/provider-aws": "^14.5.1"
+    "@grucloud/core": "^14.6.0",
+    "@grucloud/provider-aws": "^14.6.0"
   }
 }

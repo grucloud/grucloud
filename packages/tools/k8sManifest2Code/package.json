@@ -15,9 +15,9 @@
     "url": "git+https://github.com/grucloud/grucloud.git"
   },
   "dependencies": {
-    "@grucloud/commander": "^14.5.1",
-    "@grucloud/js-format": "^14.5.1",
-    "@grucloud/yaml": "^14.5.1",
+    "@grucloud/commander": "^14.6.0",
+    "@grucloud/js-format": "^14.6.0",
+    "@grucloud/yaml": "^14.6.0",
     "riocuru": "0.22.0"
   },
   "keywords": [
