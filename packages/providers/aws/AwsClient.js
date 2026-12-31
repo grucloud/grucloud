@@ -315,10 +315,16 @@ const clientGetList =
     )();
 
 const clientGetListWithParent =
-  ({ spec: { type }, config, endpoint, getContext, getEndpointConfig }) =>
+  ({
+    spec: { type, groupType },
+    config,
+    endpoint,
+    getContext,
+    getEndpointConfig,
+  }) =>
   ({
     parent: { type, group },
-    pickKey,
+    pickKey = identity,
     method,
     getParam,
     decorate = () => identity,
@@ -391,10 +397,13 @@ const clientGetListWithParent =
                     )
                   )
                 ),
+                // TODO only ignore the expected errors: the items of this parent are not listed
                 (error) => {
-                  //TODO
-                  assert(true);
-                  //throw error;
+                  logger.error(
+                    `getListWithParent ${groupType}, parent: ${name}, method: ${method}, ignored error: ${util.inspect(
+                      error
+                    )}`
+                  );
                 }
               )
             ),

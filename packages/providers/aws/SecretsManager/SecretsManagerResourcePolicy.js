@@ -7,6 +7,7 @@ import {
   get,
   omit,
   pipe,
+  switchCase,
   tap,
   tryCatch,
 } from "riocuru";
@@ -114,11 +115,12 @@ export const SecretsManagerResourcePolicy = () => ({
         parent: { type: "Secret", group: "SecretsManager" },
         pickKey: pipe(({ Name }) => ({ SecretId: Name })),
         method: "getResourcePolicy",
-        decorate: ({ lives, parent: { Name } }) =>
-          pipe(
-            assign({
-              ResourcePolicy: pipe(get("ResourcePolicy"), JSON.parse),
-            })
+        // A secret without a policy: AWS only returns its ARN and Name
+        decorate: () =>
+          switchCase(
+            get("ResourcePolicy"),
+            evolve({ ResourcePolicy: JSON.parse }),
+            undefined
           ),
         config,
       },
