@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -243,11 +244,11 @@ export const EC2FlowLogs = ({ compare }) => ({
         omit(["DeliverLogsPermissionArn"]),
         when(
           get("DeliverLogsPermissionArn"),
-          assign({
-            DeliverLogsPermissionArn: pipe(
-              get("DeliverLogsPermissionArn"),
-              replaceAccountAndRegion({ providerConfig, lives })
-            ),
+          evolve({
+            DeliverLogsPermissionArn: replaceAccountAndRegion({
+              providerConfig,
+              lives,
+            }),
           })
         )
       ),

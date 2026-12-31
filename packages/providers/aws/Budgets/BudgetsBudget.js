@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   flatMap,
   get,
@@ -155,11 +156,8 @@ const keyOf = (getters) => pipe(all(getters), join("::"));
 
 const sortSubscribers = when(
   get("Subscribers"),
-  assign({
-    Subscribers: pipe(
-      get("Subscribers"),
-      sortBy(keyOf([get("SubscriptionType"), get("Address")]))
-    ),
+  evolve({
+    Subscribers: sortBy(keyOf([get("SubscriptionType"), get("Address")])),
   })
 );
 
@@ -283,49 +281,40 @@ export const BudgetsBudget = ({ compare }) => ({
                         }),
                         when(
                           get("Roles"),
-                          assign({
-                            Roles: pipe(
-                              get("Roles"),
-                              map(
-                                replaceWithName({
-                                  groupType: "IAM::Role",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
+                          evolve({
+                            Roles: map(
+                              replaceWithName({
+                                groupType: "IAM::Role",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
                             ),
                           })
                         ),
                         when(
                           get("Groups"),
-                          assign({
-                            Groups: pipe(
-                              get("Groups"),
-                              map(
-                                replaceWithName({
-                                  groupType: "IAM::Group",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
+                          evolve({
+                            Groups: map(
+                              replaceWithName({
+                                groupType: "IAM::Group",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
                             ),
                           })
                         ),
                         when(
                           get("Users"),
-                          assign({
-                            Users: pipe(
-                              get("Users"),
-                              map(
-                                replaceWithName({
-                                  groupType: "IAM::User",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
+                          evolve({
+                            Users: map(
+                              replaceWithName({
+                                groupType: "IAM::User",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
                             ),
                           })
                         )

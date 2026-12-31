@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   not,
@@ -48,17 +49,11 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    when(
-      get("sessionPolicy"),
-      assign({ sessionPolicy: pipe(get("sessionPolicy"), JSON.parse) })
-    )
+    when(get("sessionPolicy"), evolve({ sessionPolicy: JSON.parse }))
   );
 
 const filterPayload = pipe(
-  when(
-    get("sessionPolicy"),
-    assign({ sessionPolicy: pipe(get("sessionPolicy"), JSON.stringify) })
-  )
+  when(get("sessionPolicy"), evolve({ sessionPolicy: JSON.stringify }))
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html

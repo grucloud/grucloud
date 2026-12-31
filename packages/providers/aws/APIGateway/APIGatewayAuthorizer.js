@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   map,
@@ -124,11 +125,8 @@ export const APIGatewayAuthorizer = ({}) => ({
     pipe(
       when(
         get("authorizerUri"),
-        assign({
-          authorizerUri: pipe(
-            get("authorizerUri"),
-            replaceAccountAndRegion({ lives, providerConfig })
-          ),
+        evolve({
+          authorizerUri: replaceAccountAndRegion({ lives, providerConfig }),
         })
       )
     ),

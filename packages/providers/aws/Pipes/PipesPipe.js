@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   find,
   get,
   identity,
@@ -150,20 +151,17 @@ const decorate = ({ endpoint, config }) =>
         get("SourceParameters"),
         when(
           get("FilterCriteria"),
-          assign({
-            FilterCriteria: pipe(
-              get("FilterCriteria"),
-              assign({
-                Filters: pipe(
-                  get("Filters"),
-                  map(
-                    assign({
-                      Pattern: pipe(get("Pattern"), JSON.parse),
-                    })
-                  )
-                ),
-              })
-            ),
+          evolve({
+            FilterCriteria: assign({
+              Filters: pipe(
+                get("Filters"),
+                map(
+                  assign({
+                    Pattern: pipe(get("Pattern"), JSON.parse),
+                  })
+                )
+              ),
+            }),
           })
         )
       ),
@@ -176,20 +174,17 @@ const payloadStringify = pipe(
       get("SourceParameters"),
       when(
         get("FilterCriteria"),
-        assign({
-          FilterCriteria: pipe(
-            get("FilterCriteria"),
-            assign({
-              Filters: pipe(
-                get("Filters"),
-                map(
-                  assign({
-                    Pattern: pipe(get("Pattern"), JSON.stringify),
-                  })
-                )
-              ),
-            })
-          ),
+        evolve({
+          FilterCriteria: assign({
+            Filters: pipe(
+              get("Filters"),
+              map(
+                assign({
+                  Pattern: pipe(get("Pattern"), JSON.stringify),
+                })
+              )
+            ),
+          }),
         })
       )
     ),
@@ -283,23 +278,17 @@ export const PipesPipe = () => ({
           get("SourceParameters"),
           when(
             get("DynamoDBStreamParameters"),
-            assign({
-              DynamoDBStreamParameters: pipe(
-                get("DynamoDBStreamParameters"),
-                when(
-                  get("DeadLetterConfig"),
-                  assign({
-                    DeadLetterConfig: pipe(
-                      get("DeadLetterConfig"),
-                      assign({
-                        Arn: pipe(
-                          get("Arn"),
-                          replaceAccountAndRegion({ lives, providerConfig })
-                        ),
-                      })
+            evolve({
+              DynamoDBStreamParameters: when(
+                get("DeadLetterConfig"),
+                evolve({
+                  DeadLetterConfig: assign({
+                    Arn: pipe(
+                      get("Arn"),
+                      replaceAccountAndRegion({ lives, providerConfig })
                     ),
-                  })
-                )
+                  }),
+                })
               ),
             })
           )

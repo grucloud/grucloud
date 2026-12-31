@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   omit,
   pick,
@@ -155,11 +156,8 @@ export const ECRRepository = () => ({
       ]),
       when(
         get("policyText"),
-        assign({
-          policyText: pipe(
-            get("policyText"),
-            assignPolicyAccountAndRegion({ providerConfig, lives })
-          ),
+        evolve({
+          policyText: assignPolicyAccountAndRegion({ providerConfig, lives }),
         })
       )
     ),

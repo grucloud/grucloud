@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -223,51 +224,39 @@ export const ECSTaskDefinition = ({ compare }) => ({
             pipe(
               when(
                 get("image"),
-                assign({
-                  image: pipe(
-                    get("image"),
-                    replaceAccountAndRegion({ providerConfig })
-                  ),
+                evolve({
+                  image: replaceAccountAndRegion({ providerConfig }),
                 })
               ),
               when(
                 get("logConfiguration"),
-                assign({
-                  logConfiguration: pipe(
-                    get("logConfiguration"),
-                    when(
-                      get("options"),
-                      assign({
-                        options: pipe(
-                          get("options"),
-                          when(
+                evolve({
+                  logConfiguration: when(
+                    get("options"),
+                    evolve({
+                      options: when(
+                        get("awslogs-region"),
+                        assign({
+                          ["awslogs-region"]: pipe(
                             get("awslogs-region"),
-                            assign({
-                              ["awslogs-region"]: pipe(
-                                get("awslogs-region"),
-                                replaceRegion({ providerConfig })
-                              ),
-                            })
-                          )
-                        ),
-                      })
-                    )
+                            replaceRegion({ providerConfig })
+                          ),
+                        })
+                      ),
+                    })
                   ),
                 })
               ),
               when(
                 get("environment"),
-                assign({
-                  environment: pipe(
-                    get("environment"),
-                    map(
-                      assign({
-                        value: pipe(
-                          get("value"),
-                          replaceEnv({ lives, providerConfig })
-                        ),
-                      })
-                    )
+                evolve({
+                  environment: map(
+                    assign({
+                      value: pipe(
+                        get("value"),
+                        replaceEnv({ lives, providerConfig })
+                      ),
+                    })
                   ),
                 })
               )
@@ -277,55 +266,44 @@ export const ECSTaskDefinition = ({ compare }) => ({
       }),
       when(
         get("volumes"),
-        assign({
-          volumes: pipe(
-            get("volumes"),
-            map(
-              pipe(
-                when(
-                  get("efsVolumeConfiguration"),
-                  assign({
-                    efsVolumeConfiguration: pipe(
-                      get("efsVolumeConfiguration"),
-
-                      assign({
-                        fileSystemId: pipe(
-                          get("fileSystemId"),
-                          replaceWithName({
-                            groupType: "EFS::FileSystem",
-                            path: "live.FileSystemId",
-                            pathLive: "live.FileSystemId",
-                            providerConfig,
-                            lives,
+        evolve({
+          volumes: map(
+            pipe(
+              when(
+                get("efsVolumeConfiguration"),
+                evolve({
+                  efsVolumeConfiguration: pipe(
+                    assign({
+                      fileSystemId: pipe(
+                        get("fileSystemId"),
+                        replaceWithName({
+                          groupType: "EFS::FileSystem",
+                          path: "live.FileSystemId",
+                          pathLive: "live.FileSystemId",
+                          providerConfig,
+                          lives,
+                        })
+                      ),
+                    }),
+                    when(
+                      get("authorizationConfig"),
+                      evolve({
+                        authorizationConfig: when(
+                          get("accessPointId"),
+                          evolve({
+                            accessPointId: replaceWithName({
+                              groupType: "EFS::AccessPoint",
+                              path: "live.AccessPointId",
+                              pathLive: "live.AccessPointId",
+                              providerConfig,
+                              lives,
+                            }),
                           })
                         ),
-                      }),
-                      when(
-                        get("authorizationConfig"),
-                        assign({
-                          authorizationConfig: pipe(
-                            get("authorizationConfig"),
-                            when(
-                              get("accessPointId"),
-                              assign({
-                                accessPointId: pipe(
-                                  get("accessPointId"),
-                                  replaceWithName({
-                                    groupType: "EFS::AccessPoint",
-                                    path: "live.AccessPointId",
-                                    pathLive: "live.AccessPointId",
-                                    providerConfig,
-                                    lives,
-                                  })
-                                ),
-                              })
-                            )
-                          ),
-                        })
-                      )
-                    ),
-                  })
-                )
+                      })
+                    )
+                  ),
+                })
               )
             )
           ),

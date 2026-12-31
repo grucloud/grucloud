@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   not,
@@ -109,28 +110,22 @@ export const AmplifyApp = ({ compare }) => ({
     pipe(
       when(
         get("environmentVariables"),
-        assign({
-          environmentVariables: pipe(
-            get("environmentVariables"),
-            map(replaceEnv({ lives, providerConfig }))
-          ),
+        evolve({
+          environmentVariables: map(replaceEnv({ lives, providerConfig })),
         })
       ),
       when(
         get("productionBranch"),
-        assign({
-          productionBranch: pipe(
-            get("productionBranch"),
-            assign({
-              thumbnailUrl: pipe(
-                get("thumbnailUrl"),
-                replaceAccountAndRegion({
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          ),
+        evolve({
+          productionBranch: assign({
+            thumbnailUrl: pipe(
+              get("thumbnailUrl"),
+              replaceAccountAndRegion({
+                providerConfig,
+                lives,
+              })
+            ),
+          }),
         })
       )
     ),

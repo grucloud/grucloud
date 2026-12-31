@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   flatMap,
@@ -127,12 +128,7 @@ const managedByOther = ({ lives, config }) =>
   );
 
 const decorate = () =>
-  pipe(
-    when(
-      get("PolicyDocument"),
-      assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.parse) })
-    )
-  );
+  pipe(when(get("PolicyDocument"), evolve({ PolicyDocument: JSON.parse })));
 
 // What AWS sets when the user does not, which depends on the type of endpoint.
 const DEFAULTS_BY_TYPE = {

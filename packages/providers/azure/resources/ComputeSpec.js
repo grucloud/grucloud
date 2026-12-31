@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   find,
   first,
@@ -120,22 +121,15 @@ const filterVirtualMachineProperties =
           get("storageProfile"),
           when(
             get("imageReference"),
-            assign({
-              imageReference: pipe(
-                get("imageReference"),
-
-                when(
-                  get("id"),
-                  assign({
-                    id: pipe(
-                      get("id"),
-                      replace(config.subscriptionId,
-                        "${config.subscriptionId}"
-                      ),
-                      (id) => () => "`" + id + "`"
-                    ),
-                  })
-                )
+            evolve({
+              imageReference: when(
+                get("id"),
+                evolve({
+                  id: pipe(
+                    replace(config.subscriptionId, "${config.subscriptionId}"),
+                    (id) => () => "`" + id + "`"
+                  ),
+                })
               ),
             })
           ),
@@ -148,16 +142,13 @@ const filterVirtualMachineProperties =
                   omit(["id"]),
                   when(
                     get("diskEncryptionSet"),
-                    assign({
-                      diskEncryptionSet: pipe(
-                        get("diskEncryptionSet"),
-                        assignDependenciesId({
-                          group: "Compute",
-                          type: "DiskEncryptionSet",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
+                    evolve({
+                      diskEncryptionSet: assignDependenciesId({
+                        group: "Compute",
+                        type: "DiskEncryptionSet",
+                        providerConfig,
+                        lives,
+                      }),
                     })
                   )
                 ),
@@ -187,139 +178,119 @@ const filterVirtualMachineProperties =
           get("networkProfile"),
           when(
             get("networkInterfaces"),
-            assign({
-              networkInterfaces: pipe(
-                get("networkInterfaces"),
-                map(
-                  assignDependenciesId({
-                    group: "Network",
-                    type: "NetworkInterface",
-                    providerConfig,
-                    lives,
-                  })
-                )
+            evolve({
+              networkInterfaces: map(
+                assignDependenciesId({
+                  group: "Network",
+                  type: "NetworkInterface",
+                  providerConfig,
+                  lives,
+                })
               ),
             })
           ),
           when(
             get("networkInterfaceConfigurations"),
-            assign({
-              networkInterfaceConfigurations: pipe(
-                get("networkInterfaceConfigurations"),
-                map(
-                  assign({
-                    properties: pipe(
-                      get("properties"),
-                      when(
-                        get("networkSecurityGroup"),
-                        assign({
-                          networkSecurityGroup: pipe(
-                            get("networkSecurityGroup"),
-                            assignDependenciesId({
-                              group: "Network",
-                              type: "NetworkSecurityGroup",
-                              providerConfig,
-                              lives,
-                            })
-                          ),
-                        })
-                      ),
-                      assign({
-                        ipConfigurations: pipe(
-                          get("ipConfigurations"),
-                          map(
-                            pipe(
-                              assign({
-                                properties: pipe(
-                                  get("properties"),
-                                  when(
-                                    get("loadBalancerBackendAddressPools"),
-                                    assign({
-                                      loadBalancerBackendAddressPools: pipe(
-                                        get("loadBalancerBackendAddressPools"),
-                                        map(
-                                          assign({
-                                            id: pipe(
-                                              get("id"),
-                                              replaceWithName({
-                                                groupType:
-                                                  "Network::LoadBalancer",
-                                                providerConfig,
-                                                lives,
-                                                path: "id",
-                                                withSuffix: true,
-                                              })
-                                            ),
+            evolve({
+              networkInterfaceConfigurations: map(
+                assign({
+                  properties: pipe(
+                    get("properties"),
+                    when(
+                      get("networkSecurityGroup"),
+                      evolve({
+                        networkSecurityGroup: assignDependenciesId({
+                          group: "Network",
+                          type: "NetworkSecurityGroup",
+                          providerConfig,
+                          lives,
+                        }),
+                      })
+                    ),
+                    assign({
+                      ipConfigurations: pipe(
+                        get("ipConfigurations"),
+                        map(
+                          pipe(
+                            assign({
+                              properties: pipe(
+                                get("properties"),
+                                when(
+                                  get("loadBalancerBackendAddressPools"),
+                                  evolve({
+                                    loadBalancerBackendAddressPools: map(
+                                      assign({
+                                        id: pipe(
+                                          get("id"),
+                                          replaceWithName({
+                                            groupType: "Network::LoadBalancer",
+                                            providerConfig,
+                                            lives,
+                                            path: "id",
+                                            withSuffix: true,
                                           })
-                                        )
-                                      ),
-                                    })
-                                  ),
-                                  when(
-                                    get(
-                                      "applicationGatewayBackendAddressPools"
-                                    ),
-                                    assign({
-                                      applicationGatewayBackendAddressPools:
-                                        pipe(
-                                          get(
-                                            "applicationGatewayBackendAddressPools"
-                                          ),
-                                          map(
-                                            assignDependenciesId({
-                                              group: "Network",
-                                              type: "ApplicationGateway",
-                                              providerConfig,
-                                              lives,
-                                              withSuffix: true,
-                                            })
-                                          )
                                         ),
-                                    })
-                                  ),
-                                  when(
-                                    get("loadBalancerInboundNatPools"),
-                                    assign({
-                                      loadBalancerInboundNatPools: pipe(
-                                        get("loadBalancerInboundNatPools"),
-                                        map(
-                                          assign({
-                                            id: pipe(
-                                              get("id"),
-                                              replaceWithName({
-                                                groupType:
-                                                  "Network::LoadBalancer",
-                                                providerConfig,
-                                                lives,
-                                                path: "id",
-                                                withSuffix: true,
-                                              })
-                                            ),
-                                          })
-                                        )
-                                      ),
-                                    })
-                                  ),
-                                  assign({
-                                    subnet: pipe(
-                                      get("subnet"),
-                                      assignDependenciesId({
-                                        group: "Network",
-                                        type: "Subnet",
-                                        providerConfig,
-                                        lives,
                                       })
                                     ),
                                   })
                                 ),
-                              })
-                            )
+                                when(
+                                  get("applicationGatewayBackendAddressPools"),
+                                  assign({
+                                    applicationGatewayBackendAddressPools: pipe(
+                                      get(
+                                        "applicationGatewayBackendAddressPools"
+                                      ),
+                                      map(
+                                        assignDependenciesId({
+                                          group: "Network",
+                                          type: "ApplicationGateway",
+                                          providerConfig,
+                                          lives,
+                                          withSuffix: true,
+                                        })
+                                      )
+                                    ),
+                                  })
+                                ),
+                                when(
+                                  get("loadBalancerInboundNatPools"),
+                                  evolve({
+                                    loadBalancerInboundNatPools: map(
+                                      assign({
+                                        id: pipe(
+                                          get("id"),
+                                          replaceWithName({
+                                            groupType: "Network::LoadBalancer",
+                                            providerConfig,
+                                            lives,
+                                            path: "id",
+                                            withSuffix: true,
+                                          })
+                                        ),
+                                      })
+                                    ),
+                                  })
+                                ),
+                                assign({
+                                  subnet: pipe(
+                                    get("subnet"),
+                                    assignDependenciesId({
+                                      group: "Network",
+                                      type: "Subnet",
+                                      providerConfig,
+                                      lives,
+                                    })
+                                  ),
+                                })
+                              ),
+                            })
                           )
-                        ),
-                      })
-                    ),
-                  })
-                )
+                        )
+                      ),
+                    })
+                  ),
+                })
               ),
             })
           )
@@ -469,10 +440,7 @@ export const fnSpecs = ({ config }) =>
                 providerName: config.providerName,
               }),
               get("live.properties.storageProfile.osDisk.managedDisk.id", ""),
-              eq(
-                toUpperCase,
-                pipe(() => live, get("id"), toUpperCase)()
-              )
+              eq(toUpperCase, pipe(() => live, get("id"), toUpperCase)())
             )(),
       },
       {
@@ -642,13 +610,7 @@ export const fnSpecs = ({ config }) =>
               flatten,
               pluck("id"),
               filterOut(isEmpty),
-              map(
-                pipe(
-                  split("/"),
-                  slice(0, -2),
-                  join("/")
-                )
-              )
+              map(pipe(split("/"), slice(0, -2), join("/")))
             )(),
           },
           {
@@ -667,13 +629,7 @@ export const fnSpecs = ({ config }) =>
               flatten,
               pluck("id"),
               filterOut(isEmpty),
-              map(
-                pipe(
-                  split("/"),
-                  slice(0, -2),
-                  join("/")
-                )
-              )
+              map(pipe(split("/"), slice(0, -2), join("/")))
             )(),
           },
           //TODO common

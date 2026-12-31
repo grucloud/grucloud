@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -24,8 +25,8 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const assignLocale = ({ providerConfig }) =>
   when(
     get("Locale"),
-    assign({
-      Locale: pipe(get("Locale"), replaceRegion({ providerConfig })),
+    evolve({
+      Locale: replaceRegion({ providerConfig }),
     })
   );
 const omitLocaleNone = when(eq(get("Locale"), "None"), omit(["Locale"]));

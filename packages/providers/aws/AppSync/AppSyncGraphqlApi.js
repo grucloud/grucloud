@@ -7,6 +7,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   omit,
@@ -207,27 +208,24 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
       }),
       when(
         get("additionalAuthenticationProviders"),
-        assign({
-          additionalAuthenticationProviders: pipe(
-            get("additionalAuthenticationProviders"),
-            map(
-              assign({
-                userPoolConfig: pipe(
-                  get("userPoolConfig"),
-                  assign({
-                    awsRegion: pipe(get("awsRegion"), replaceRegionAll(input)),
-                    userPoolId: pipe(
-                      get("userPoolId"),
-                      replaceWithName({
-                        groupType: "CognitoIdentityServiceProvider::UserPool",
-                        path: "id",
-                        ...input,
-                      })
-                    ),
-                  })
-                ),
-              })
-            )
+        evolve({
+          additionalAuthenticationProviders: map(
+            assign({
+              userPoolConfig: pipe(
+                get("userPoolConfig"),
+                assign({
+                  awsRegion: pipe(get("awsRegion"), replaceRegionAll(input)),
+                  userPoolId: pipe(
+                    get("userPoolId"),
+                    replaceWithName({
+                      groupType: "CognitoIdentityServiceProvider::UserPool",
+                      path: "id",
+                      ...input,
+                    })
+                  ),
+                })
+              ),
+            })
           ),
         })
       )

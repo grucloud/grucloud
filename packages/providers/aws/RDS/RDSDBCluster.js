@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   isEmpty,
@@ -230,19 +231,16 @@ export const RDSDBCluster = ({ compare }) => ({
       omitDefaults,
       when(
         get("AssociatedRoles"),
-        assign({
-          AssociatedRoles: pipe(
-            get("AssociatedRoles"),
-            map(
-              pipe(
-                get("RoleArn"),
-                replaceWithName({
-                  groupType: "IAM::Role",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              )
+        evolve({
+          AssociatedRoles: map(
+            pipe(
+              get("RoleArn"),
+              replaceWithName({
+                groupType: "IAM::Role",
+                path: "id",
+                providerConfig,
+                lives,
+              })
             )
           ),
         })

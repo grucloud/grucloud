@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   identity,
@@ -99,16 +100,13 @@ export const SSMIncidentsReplicationSet = () => ({
           map(
             when(
               get("sseKmsKeyId"),
-              assign({
-                sseKmsKeyId: pipe(
-                  get("sseKmsKeyId"),
-                  replaceWithName({
-                    groupType: "KMS::Key",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                sseKmsKeyId: replaceWithName({
+                  groupType: "KMS::Key",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           )

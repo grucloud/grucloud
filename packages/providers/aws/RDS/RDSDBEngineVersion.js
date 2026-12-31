@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   flatMap,
   get,
   map,
@@ -40,10 +41,7 @@ const pickId = pipe(
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    when(
-      get("Manifest"),
-      assign({ Manifest: pipe(get("Manifest"), JSON.parse) })
-    ),
+    when(get("Manifest"), evolve({ Manifest: JSON.parse })),
     when(
       get("Image.ImageId"),
       assign({

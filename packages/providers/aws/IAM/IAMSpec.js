@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   find,
   get,
@@ -139,30 +140,27 @@ export default pipe(
           }),
           when(
             get("AttachedPolicies"),
-            assign({
-              AttachedPolicies: pipe(
-                get("AttachedPolicies"),
-                filterOut(({ PolicyArn }) =>
-                  pipe(
-                    () => PolicyArn,
-                    findLiveById({
-                      type: "Policy",
-                      group: "IAM",
-                      lives,
-                      providerName: resource.providerName,
-                    })
-                  )()
-                )
+            evolve({
+              AttachedPolicies: filterOut(({ PolicyArn }) =>
+                pipe(
+                  () => PolicyArn,
+                  findLiveById({
+                    type: "Policy",
+                    group: "IAM",
+                    lives,
+                    providerName: resource.providerName,
+                  })
+                )()
               ),
             })
           ),
           when(
             get("AssumeRolePolicyDocument"),
-            assign({
-              AssumeRolePolicyDocument: pipe(
-                get("AssumeRolePolicyDocument"),
-                assignPolicyAccountAndRegion({ providerConfig, lives })
-              ),
+            evolve({
+              AssumeRolePolicyDocument: assignPolicyAccountAndRegion({
+                providerConfig,
+                lives,
+              }),
             })
           ),
           assign({

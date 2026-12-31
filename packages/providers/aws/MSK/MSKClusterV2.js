@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   flatten,
   get,
   identity,
@@ -115,15 +116,48 @@ export const MSKClusterV2 = ({}) => ({
     pipe(
       when(
         get("Provisioned"),
-        assign({
-          Provisioned: pipe(
-            get("Provisioned"),
-            assign({
-              BrokerNodeGroupInfo: pipe(
-                get("BrokerNodeGroupInfo"),
+        evolve({
+          Provisioned: assign({
+            BrokerNodeGroupInfo: pipe(
+              get("BrokerNodeGroupInfo"),
+              assign({
+                ClientSubnets: pipe(
+                  get("ClientSubnets"),
+                  map(
+                    replaceWithName({
+                      groupType: "EC2::Subnet",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    })
+                  )
+                ),
+                SecurityGroups: pipe(
+                  get("SecurityGroups"),
+                  map(
+                    replaceWithName({
+                      groupType: "EC2::SecurityGroup",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    })
+                  )
+                ),
+              })
+            ),
+          }),
+        })
+      ),
+      when(
+        get("Serverless"),
+        evolve({
+          Serverless: assign({
+            VpcConfigs: pipe(
+              get("VpcConfigs"),
+              map(
                 assign({
-                  ClientSubnets: pipe(
-                    get("ClientSubnets"),
+                  SubnetIds: pipe(
+                    get("SubnetIds"),
                     map(
                       replaceWithName({
                         groupType: "EC2::Subnet",
@@ -133,8 +167,8 @@ export const MSKClusterV2 = ({}) => ({
                       })
                     )
                   ),
-                  SecurityGroups: pipe(
-                    get("SecurityGroups"),
+                  SecurityGroupIds: pipe(
+                    get("SecurityGroupIds"),
                     map(
                       replaceWithName({
                         groupType: "EC2::SecurityGroup",
@@ -145,48 +179,9 @@ export const MSKClusterV2 = ({}) => ({
                     )
                   ),
                 })
-              ),
-            })
-          ),
-        })
-      ),
-      when(
-        get("Serverless"),
-        assign({
-          Serverless: pipe(
-            get("Serverless"),
-            assign({
-              VpcConfigs: pipe(
-                get("VpcConfigs"),
-                map(
-                  assign({
-                    SubnetIds: pipe(
-                      get("SubnetIds"),
-                      map(
-                        replaceWithName({
-                          groupType: "EC2::Subnet",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      )
-                    ),
-                    SecurityGroupIds: pipe(
-                      get("SecurityGroupIds"),
-                      map(
-                        replaceWithName({
-                          groupType: "EC2::SecurityGroup",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      )
-                    ),
-                  })
-                )
-              ),
-            })
-          ),
+              )
+            ),
+          }),
         })
       )
     ),

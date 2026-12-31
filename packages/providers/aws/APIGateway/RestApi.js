@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  evolve,
   pluck,
   all,
   and,
@@ -270,7 +271,7 @@ const omitDefaultTransferMode = updatePaths(map(map(omitTransferMode)));
 
 const omitDefaultModels = when(
   get("schema"),
-  assign({ schema: pipe(get("schema"), omitUnusedDefaultModels) })
+  evolve({ schema: omitUnusedDefaultModels })
 );
 
 const AUTHORIZER_TTL = [
@@ -302,12 +303,9 @@ const toParameterKey = (parameter) => `${parameter.name}::${parameter.in}`;
 // The order means nothing, the one of the AWS Emulator is different.
 const sortMethodParameters = when(
   get("parameters"),
-  assign({
-    parameters: pipe(
-      get("parameters"),
-      callProp("toSorted", (a, b) =>
-        toParameterKey(a).localeCompare(toParameterKey(b))
-      )
+  evolve({
+    parameters: callProp("toSorted", (a, b) =>
+      toParameterKey(a).localeCompare(toParameterKey(b))
     ),
   })
 );
@@ -937,67 +935,52 @@ export const RestApi = ({ compare }) => ({
             get("schema"),
             when(
               get("components"),
-              assign({
-                components: pipe(
-                  get("components"),
-                  when(
-                    get("securitySchemes"),
-                    assign({
-                      securitySchemes: pipe(
-                        get("securitySchemes"),
-                        map(
-                          assign({
-                            ["x-amazon-apigateway-authorizer"]: pipe(
-                              get("x-amazon-apigateway-authorizer"),
+              evolve({
+                components: when(
+                  get("securitySchemes"),
+                  evolve({
+                    securitySchemes: map(
+                      assign({
+                        ["x-amazon-apigateway-authorizer"]: pipe(
+                          get("x-amazon-apigateway-authorizer"),
 
-                              when(
-                                get("authorizerCredentials"),
-                                assign({
-                                  authorizerCredentials: pipe(
-                                    get("authorizerCredentials"),
-                                    replaceAccountAndRegion({
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
+                          when(
+                            get("authorizerCredentials"),
+                            evolve({
+                              authorizerCredentials: replaceAccountAndRegion({
+                                providerConfig,
+                                lives,
+                              }),
+                            })
+                          ),
+                          when(
+                            get("authorizerUri"),
+                            evolve({
+                              authorizerUri: replaceAccountAndRegion({
+                                providerConfig,
+                                lives,
+                              }),
+                            })
+                          ),
+                          when(
+                            get("providerARNs"),
+                            evolve({
+                              providerARNs: map(
+                                replaceWithName({
+                                  groupType:
+                                    "CognitoIdentityServiceProvider::UserPool",
+                                  path: "live.Arn",
+                                  pathLive: "live.Arn",
+                                  providerConfig,
+                                  lives,
                                 })
                               ),
-                              when(
-                                get("authorizerUri"),
-                                assign({
-                                  authorizerUri: pipe(
-                                    get("authorizerUri"),
-                                    replaceAccountAndRegion({
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
-                                })
-                              ),
-                              when(
-                                get("providerARNs"),
-                                assign({
-                                  providerARNs: pipe(
-                                    get("providerARNs"),
-                                    map(
-                                      replaceWithName({
-                                        groupType:
-                                          "CognitoIdentityServiceProvider::UserPool",
-                                        path: "live.Arn",
-                                        pathLive: "live.Arn",
-                                        providerConfig,
-                                        lives,
-                                      })
-                                    )
-                                  ),
-                                })
-                              )
-                            ),
-                          })
-                        )
-                      ),
-                    })
-                  )
+                            })
+                          )
+                        ),
+                      })
+                    ),
+                  })
                 ),
               })
             ),
@@ -1010,45 +993,35 @@ export const RestApi = ({ compare }) => ({
                       pipe(
                         when(
                           get("x-amazon-apigateway-integration"),
-                          assign({
+                          evolve({
                             "x-amazon-apigateway-integration": pipe(
-                              get("x-amazon-apigateway-integration"),
                               when(
                                 get("requestTemplates"),
-                                assign({
-                                  requestTemplates: pipe(
-                                    get("requestTemplates"),
-                                    map(
-                                      replaceAccountAndRegion({
-                                        providerConfig,
-                                        lives,
-                                      })
-                                    )
+                                evolve({
+                                  requestTemplates: map(
+                                    replaceAccountAndRegion({
+                                      providerConfig,
+                                      lives,
+                                    })
                                   ),
                                 })
                               ),
                               when(
                                 get("credentials"),
-                                assign({
-                                  credentials: pipe(
-                                    get("credentials"),
-                                    replaceAccountAndRegion({
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
+                                evolve({
+                                  credentials: replaceAccountAndRegion({
+                                    providerConfig,
+                                    lives,
+                                  }),
                                 })
                               ),
                               when(
                                 get("uri"),
-                                assign({
-                                  uri: pipe(
-                                    get("uri"),
-                                    replaceAccountAndRegion({
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
+                                evolve({
+                                  uri: replaceAccountAndRegion({
+                                    providerConfig,
+                                    lives,
+                                  }),
                                 })
                               )
                             ),

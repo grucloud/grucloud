@@ -6,6 +6,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isIn,
@@ -369,19 +370,17 @@ export const ApiGatewayV2Integration = ({}) => ({
       //RequestTemplates
       when(
         get("RequestTemplates"),
-        assign({
-          RequestTemplates: pipe(
-            get("RequestTemplates"),
-            map(replaceAccountAndRegion({ lives, providerConfig }))
+        evolve({
+          RequestTemplates: map(
+            replaceAccountAndRegion({ lives, providerConfig })
           ),
         })
       ),
       when(
         get("RequestParameters"),
-        assign({
-          RequestParameters: pipe(
-            get("RequestParameters"),
-            map(replaceAccountAndRegion({ lives, providerConfig }))
+        evolve({
+          RequestParameters: map(
+            replaceAccountAndRegion({ lives, providerConfig })
           ),
         })
       )

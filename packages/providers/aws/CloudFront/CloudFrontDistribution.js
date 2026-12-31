@@ -6,6 +6,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -132,23 +133,19 @@ const filterLiveCacheBehavior = ({ providerConfig, lives }) =>
   pipe(
     when(
       get("TrustedKeyGroups"),
-      assign({
+      evolve({
         TrustedKeyGroups: pipe(
-          get("TrustedKeyGroups"),
           omit(["Quantity"]),
           when(
             get("Items"),
-            assign({
-              Items: pipe(
-                get("Items"),
-                map(
-                  replaceWithName({
-                    groupType: "CloudFront::KeyGroup",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                )
+            evolve({
+              Items: map(
+                replaceWithName({
+                  groupType: "CloudFront::KeyGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
               ),
             })
           )
@@ -157,95 +154,74 @@ const filterLiveCacheBehavior = ({ providerConfig, lives }) =>
     ),
     when(
       get("CachePolicyId"),
-      assign({
-        CachePolicyId: pipe(
-          get("CachePolicyId"),
-          replaceWithName({
-            groupType: "CloudFront::CachePolicy",
-            path: "id",
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        CachePolicyId: replaceWithName({
+          groupType: "CloudFront::CachePolicy",
+          path: "id",
+          providerConfig,
+          lives,
+        }),
       })
     ),
     when(
       get("OriginRequestPolicyId"),
-      assign({
-        OriginRequestPolicyId: pipe(
-          get("OriginRequestPolicyId"),
-          replaceWithName({
-            groupType: "CloudFront::OriginRequestPolicy",
-            path: "id",
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        OriginRequestPolicyId: replaceWithName({
+          groupType: "CloudFront::OriginRequestPolicy",
+          path: "id",
+          providerConfig,
+          lives,
+        }),
       })
     ),
     when(
       get("ResponseHeadersPolicyId"),
-      assign({
-        ResponseHeadersPolicyId: pipe(
-          get("ResponseHeadersPolicyId"),
-          replaceWithName({
-            groupType: "CloudFront::ResponseHeadersPolicy",
-            path: "id",
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        ResponseHeadersPolicyId: replaceWithName({
+          groupType: "CloudFront::ResponseHeadersPolicy",
+          path: "id",
+          providerConfig,
+          lives,
+        }),
       })
     ),
     when(
       get("FunctionAssociations"),
-      assign({
-        FunctionAssociations: pipe(
-          get("FunctionAssociations"),
-          when(
-            get("Items"),
-            assign({
-              Items: pipe(
-                get("Items"),
-                map(
-                  pipe(
-                    assign({
-                      FunctionARN: pipe(
-                        get("FunctionARN"),
-                        replaceAccountAndRegion({ providerConfig, lives })
-                      ),
-                    })
-                  )
-                )
-              ),
-            })
-          )
+      evolve({
+        FunctionAssociations: when(
+          get("Items"),
+          evolve({
+            Items: map(
+              pipe(
+                assign({
+                  FunctionARN: pipe(
+                    get("FunctionARN"),
+                    replaceAccountAndRegion({ providerConfig, lives })
+                  ),
+                })
+              )
+            ),
+          })
         ),
       })
     ),
     when(
       get("LambdaFunctionAssociations"),
-      assign({
-        LambdaFunctionAssociations: pipe(
-          get("LambdaFunctionAssociations"),
-          when(
-            get("Items"),
-            assign({
-              Items: pipe(
-                get("Items"),
-                map(
-                  pipe(
-                    assign({
-                      LambdaFunctionARN: pipe(
-                        get("LambdaFunctionARN"),
-                        replaceAccountAndRegion({ providerConfig, lives })
-                      ),
-                    })
-                  )
-                )
-              ),
-            })
-          )
+      evolve({
+        LambdaFunctionAssociations: when(
+          get("Items"),
+          evolve({
+            Items: map(
+              pipe(
+                assign({
+                  LambdaFunctionARN: pipe(
+                    get("LambdaFunctionARN"),
+                    replaceAccountAndRegion({ providerConfig, lives })
+                  ),
+                })
+              )
+            ),
+          })
         ),
       })
     ),
@@ -655,24 +631,18 @@ export const CloudFrontDistribution = ({ compare }) => ({
                   }),
                   when(
                     get("S3OriginConfig"),
-                    assign({
-                      S3OriginConfig: pipe(
-                        get("S3OriginConfig"),
-                        when(
-                          get("OriginAccessIdentity"),
-                          assign({
-                            OriginAccessIdentity: pipe(
-                              get("OriginAccessIdentity"),
-                              replaceWithName({
-                                groupType: "CloudFront::OriginAccessIdentity",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                                withSuffix: true,
-                              })
-                            ),
-                          })
-                        )
+                    evolve({
+                      S3OriginConfig: when(
+                        get("OriginAccessIdentity"),
+                        evolve({
+                          OriginAccessIdentity: replaceWithName({
+                            groupType: "CloudFront::OriginAccessIdentity",
+                            path: "id",
+                            providerConfig,
+                            lives,
+                            withSuffix: true,
+                          }),
+                        })
                       ),
                     })
                   )
@@ -823,13 +793,10 @@ export const CloudFrontDistribution = ({ compare }) => ({
       setQuantity("Origins"),
       when(
         get("CacheBehaviors"),
-        assign({
-          CacheBehaviors: pipe(
-            get("CacheBehaviors"),
-            assign({
-              Items: pipe(get("Items"), map(assignCacheBehaviourQuantity)),
-            })
-          ),
+        evolve({
+          CacheBehaviors: assign({
+            Items: pipe(get("Items"), map(assignCacheBehaviourQuantity)),
+          }),
         })
       ),
       assign({

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   pick,
@@ -112,32 +113,29 @@ export const AppSyncDataSource = ({ compare }) => ({
       }),
       when(
         get("httpConfig"),
-        assign({
-          httpConfig: pipe(
-            get("httpConfig"),
-            when(
-              get("endpoint"),
-              assign({
-                authorizationConfig: pipe(
-                  get(["authorizationConfig"]),
-                  assign({
-                    awsIamConfig: pipe(
-                      get("awsIamConfig"),
-                      assign({
-                        signingRegion: pipe(
-                          get("signingRegion"),
-                          replaceRegion({ providerConfig })
-                        ),
-                      })
-                    ),
-                  })
-                ),
-                endpoint: pipe(
-                  get("endpoint"),
-                  replaceRegion({ providerConfig })
-                ),
-              })
-            )
+        evolve({
+          httpConfig: when(
+            get("endpoint"),
+            assign({
+              authorizationConfig: pipe(
+                get(["authorizationConfig"]),
+                assign({
+                  awsIamConfig: pipe(
+                    get("awsIamConfig"),
+                    assign({
+                      signingRegion: pipe(
+                        get("signingRegion"),
+                        replaceRegion({ providerConfig })
+                      ),
+                    })
+                  ),
+                })
+              ),
+              endpoint: pipe(
+                get("endpoint"),
+                replaceRegion({ providerConfig })
+              ),
+            })
           ),
         })
       )

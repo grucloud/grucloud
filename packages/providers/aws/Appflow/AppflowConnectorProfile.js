@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   flatMap,
   get,
   identity,
@@ -225,21 +226,18 @@ export const AppflowConnectorProfile = ({ compare }) => ({
               get("connectorProfileProperties"),
               when(
                 get("Redshift"),
-                assign({
-                  Redshift: pipe(
-                    get("Redshift"),
-                    assign({
-                      roleArn: pipe(
-                        get("roleArn"),
-                        replaceWithName({
-                          groupType: "IAM::Role",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
-                    })
-                  ),
+                evolve({
+                  Redshift: assign({
+                    roleArn: pipe(
+                      get("roleArn"),
+                      replaceWithName({
+                        groupType: "IAM::Role",
+                        path: "id",
+                        providerConfig,
+                        lives,
+                      })
+                    ),
+                  }),
                 })
               )
             ),

@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   get,
@@ -320,23 +321,20 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
     pipe(
       when(
         get("SourceAccessConfigurations"),
-        assign({
-          SourceAccessConfigurations: pipe(
-            get("SourceAccessConfigurations"),
-            map(
-              assign({
-                URI: pipe(
-                  get("URI"),
-                  replaceWithName({
-                    groupType: "SecretsManager::Secret",
-                    pathLive: "id",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+        evolve({
+          SourceAccessConfigurations: map(
+            assign({
+              URI: pipe(
+                get("URI"),
+                replaceWithName({
+                  groupType: "SecretsManager::Secret",
+                  pathLive: "id",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+            })
           ),
         })
       )

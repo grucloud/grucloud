@@ -3,6 +3,7 @@ import {
   append,
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   map,
@@ -263,8 +264,8 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
           }),
           when(
             get("Actions"),
-            assign({
-              Actions: pipe(get("Actions"), map(omitDefaultStickiness)),
+            evolve({
+              Actions: map(omitDefaultStickiness),
             })
           )
         )()

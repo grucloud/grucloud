@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   pick,
@@ -95,22 +96,19 @@ export const MediaLiveInput = () => ({
     pipe(
       when(
         get("MediaConnectFlows"),
-        assign({
-          MediaConnectFlows: pipe(
-            get("MediaConnectFlows"),
-            map(
-              assign({
-                FlowArn: pipe(
-                  get("FlowArn"),
-                  replaceWithName({
-                    groupType: "MediaConnect::Flow",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+        evolve({
+          MediaConnectFlows: map(
+            assign({
+              FlowArn: pipe(
+                get("FlowArn"),
+                replaceWithName({
+                  groupType: "MediaConnect::Flow",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+            })
           ),
         })
       )

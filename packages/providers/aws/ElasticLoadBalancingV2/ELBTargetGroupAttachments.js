@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   isEmpty,
   isIn,
@@ -130,14 +131,11 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
           map(
             when(
               get("Id"),
-              assign({
-                Id: pipe(
-                  get("Id"),
-                  replaceArnWithAccountAndRegion({
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                Id: replaceArnWithAccountAndRegion({
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           )

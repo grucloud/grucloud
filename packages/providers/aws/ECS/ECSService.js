@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   identity,
@@ -136,23 +137,20 @@ export const ECSService = ({ compare }) => ({
       omitDefaults,
       when(
         get("loadBalancers"),
-        assign({
-          loadBalancers: pipe(
-            get("loadBalancers"),
-            map(
-              pipe(
-                assign({
-                  targetGroupArn: pipe(
-                    get("targetGroupArn"),
-                    replaceWithName({
-                      groupType: "ElasticLoadBalancingV2::TargetGroup",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+        evolve({
+          loadBalancers: map(
+            pipe(
+              assign({
+                targetGroupArn: pipe(
+                  get("targetGroupArn"),
+                  replaceWithName({
+                    groupType: "ElasticLoadBalancingV2::TargetGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
             )
           ),
         })

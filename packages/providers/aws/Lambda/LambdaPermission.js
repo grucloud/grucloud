@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -204,11 +205,8 @@ export const LambdaPermission = ({ compare }) => ({
           map(
             when(
               get("SourceArn"),
-              assign({
-                SourceArn: pipe(
-                  get("SourceArn"),
-                  replacePolicy({ lives, providerConfig })
-                ),
+              evolve({
+                SourceArn: replacePolicy({ lives, providerConfig }),
               })
             )
           )

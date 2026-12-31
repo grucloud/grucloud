@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   pick,
@@ -45,8 +46,8 @@ const decorate = ({ endpoint, live }) =>
     }),
     when(
       get("data"),
-      assign({
-        data: pipe(get("data"), Buffer.from, callProp("toString")),
+      evolve({
+        data: pipe(Buffer.from, callProp("toString")),
       })
     ),
     defaultsDeep({ workspaceId: live.workspaceId }),

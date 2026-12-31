@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   omit,
   pick,
@@ -57,11 +57,11 @@ export const EFSFileSystem = ({ compare }) => ({
     pipe(
       when(
         get("AvailabilityZoneName"),
-        assign({
-          AvailabilityZoneName: pipe(
-            get("AvailabilityZoneName"),
-            replaceAccountAndRegion({ providerConfig, lives })
-          ),
+        evolve({
+          AvailabilityZoneName: replaceAccountAndRegion({
+            providerConfig,
+            lives,
+          }),
         })
       )
     ),

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   first,
@@ -222,55 +223,45 @@ export const AppRunnerService = ({ compare }) => ({
           get("SourceConfiguration"),
           when(
             get("CodeRepository"),
-            assign({
-              CodeRepository: pipe(
-                get("CodeRepository"),
-                assign({
-                  CodeConfiguration: pipe(
-                    get("CodeConfiguration"),
-                    assign({
-                      CodeConfigurationValues: pipe(
-                        get("CodeConfigurationValues"),
-                        when(
-                          get("RuntimeEnvironmentSecrets"),
-                          assign({
-                            RuntimeEnvironmentSecrets: pipe(
-                              get("RuntimeEnvironmentSecrets"),
-                              map(
-                                replaceRuntimeEnvironment({
-                                  lives,
-                                  providerConfig,
-                                })
-                              )
-                            ),
-                          })
-                        )
-                      ),
-                    })
-                  ),
-                })
-              ),
+            evolve({
+              CodeRepository: assign({
+                CodeConfiguration: pipe(
+                  get("CodeConfiguration"),
+                  assign({
+                    CodeConfigurationValues: pipe(
+                      get("CodeConfigurationValues"),
+                      when(
+                        get("RuntimeEnvironmentSecrets"),
+                        evolve({
+                          RuntimeEnvironmentSecrets: map(
+                            replaceRuntimeEnvironment({
+                              lives,
+                              providerConfig,
+                            })
+                          ),
+                        })
+                      )
+                    ),
+                  })
+                ),
+              }),
             })
           ),
           when(
             get("ImageRepository"),
-            assign({
+            evolve({
               ImageRepository: pipe(
-                get("ImageRepository"),
                 assign({
                   ImageConfiguration: pipe(
                     get("ImageConfiguration"),
                     when(
                       get("RuntimeEnvironmentSecrets"),
-                      assign({
-                        RuntimeEnvironmentSecrets: pipe(
-                          get("RuntimeEnvironmentSecrets"),
-                          map(
-                            replaceRuntimeEnvironment({
-                              lives,
-                              providerConfig,
-                            })
-                          )
+                      evolve({
+                        RuntimeEnvironmentSecrets: map(
+                          replaceRuntimeEnvironment({
+                            lives,
+                            providerConfig,
+                          })
                         ),
                       })
                     )
@@ -278,17 +269,14 @@ export const AppRunnerService = ({ compare }) => ({
                 }),
                 when(
                   get("ImageIdentifier"),
-                  assign({
-                    ImageIdentifier: pipe(
-                      get("ImageIdentifier"),
-                      replaceWithName({
-                        groupType: "ECR::Repository",
-                        pathLive: "live.repositoryUri",
-                        path: "live.repositoryUri",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+                  evolve({
+                    ImageIdentifier: replaceWithName({
+                      groupType: "ECR::Repository",
+                      pathLive: "live.repositoryUri",
+                      path: "live.repositoryUri",
+                      providerConfig,
+                      lives,
+                    }),
                   })
                 )
               ),

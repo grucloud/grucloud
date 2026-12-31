@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   last,
@@ -151,27 +152,24 @@ export const EKSCluster = ({ compare }) => ({
       pick(["name", "version", "encryptionConfig"]),
       when(
         get("encryptionConfig"),
-        assign({
-          encryptionConfig: pipe(
-            get("encryptionConfig"),
-            map(
-              assign({
-                provider: pipe(
-                  get("provider"),
-                  assign({
-                    keyArn: pipe(
-                      get("keyArn"),
-                      replaceWithName({
-                        groupType: "KMS::Key",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
-                  })
-                ),
-              })
-            )
+        evolve({
+          encryptionConfig: map(
+            assign({
+              provider: pipe(
+                get("provider"),
+                assign({
+                  keyArn: pipe(
+                    get("keyArn"),
+                    replaceWithName({
+                      groupType: "KMS::Key",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    })
+                  ),
+                })
+              ),
+            })
           ),
         })
       )

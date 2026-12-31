@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   pick,
@@ -59,25 +60,19 @@ export const RDSDBProxy = () => ({
     pipe(
       when(
         get("Auth"),
-        assign({
-          Auth: pipe(
-            get("Auth"),
-            map(
-              when(
-                get("SecretArn"),
-                assign({
-                  SecretArn: pipe(
-                    get("SecretArn"),
-                    replaceWithName({
-                      groupType: "SecretsManager::Secret",
-                      pathLive: "id",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+        evolve({
+          Auth: map(
+            when(
+              get("SecretArn"),
+              evolve({
+                SecretArn: replaceWithName({
+                  groupType: "SecretsManager::Secret",
+                  pathLive: "id",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              })
             )
           ),
         })

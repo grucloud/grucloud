@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   identity,
@@ -195,19 +196,16 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
     pipe(
       when(
         get("RegionsInfo"),
-        assign({
-          RegionsInfo: pipe(
-            get("RegionsInfo"),
-            assign({
-              PrimaryRegion: pipe(
-                get("PrimaryRegion"),
-                replaceAccountAndRegion({
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          ),
+        evolve({
+          RegionsInfo: assign({
+            PrimaryRegion: pipe(
+              get("PrimaryRegion"),
+              replaceAccountAndRegion({
+                providerConfig,
+                lives,
+              })
+            ),
+          }),
         })
       )
     ),

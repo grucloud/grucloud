@@ -4,6 +4,7 @@ import {
   and,
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   not,
@@ -70,9 +71,8 @@ const assignContainerProp = assign({
     get("addonProfiles"),
     when(
       get("ingressApplicationGateway"),
-      assign({
+      evolve({
         ingressApplicationGateway: pipe(
-          get("ingressApplicationGateway"),
           pick(["enabled", "config"]),
           assign({
             config: pipe(
@@ -85,11 +85,8 @@ const assignContainerProp = assign({
     ),
     when(
       get("httpApplicationRouting"),
-      assign({
-        httpApplicationRouting: pipe(
-          get("httpApplicationRouting"),
-          pick(["enabled"])
-        ),
+      evolve({
+        httpApplicationRouting: pick(["enabled"]),
       })
     ),
     //TODO check

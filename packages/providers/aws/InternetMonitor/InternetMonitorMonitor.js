@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isIn,
@@ -40,7 +41,7 @@ const pickId = pipe(
 
 const sortResources = when(
   get("Resources"),
-  assign({ Resources: pipe(get("Resources"), callProp("toSorted")) })
+  evolve({ Resources: callProp("toSorted") })
 );
 
 const decorate = ({ endpoint, config }) =>

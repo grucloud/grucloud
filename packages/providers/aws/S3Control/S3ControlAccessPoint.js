@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   isEmpty,
   or,
@@ -124,11 +125,8 @@ export const S3ControlAccessPoint = () => ({
     pipe(
       when(
         get("Policy"),
-        assign({
-          Policy: pipe(
-            get("Policy"),
-            assignPolicyAccountAndRegion({ lives, providerConfig })
-          ),
+        evolve({
+          Policy: assignPolicyAccountAndRegion({ lives, providerConfig }),
         })
       )
     ),

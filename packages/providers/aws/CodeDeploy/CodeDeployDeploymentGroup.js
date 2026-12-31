@@ -3,6 +3,7 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  evolve,
   flatMap,
   get,
   map,
@@ -277,14 +278,11 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
       }),
       when(
         get("triggerConfigurations"),
-        assign({
-          triggerConfigurations: pipe(
-            get("triggerConfigurations"),
-            map(
-              assign({
-                triggerTargetArn: pipe(get("triggerTargetArn")),
-              })
-            )
+        evolve({
+          triggerConfigurations: map(
+            assign({
+              triggerTargetArn: pipe(get("triggerTargetArn")),
+            })
           ),
         })
       )

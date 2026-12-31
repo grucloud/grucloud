@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   flatMap,
   get,
   map,
@@ -122,73 +123,48 @@ export const ImagebuilderDistributionConfiguration = () => ({
               }),
               when(
                 get("licenseConfigurationArns"),
-                assign({
-                  licenseConfigurationArns: pipe(
-                    get("licenseConfigurationArns"),
-                    map(
-                      pipe(
-                        replaceWithName({
-                          groupType: "licenseManager::licenseConfiguration",
-                          path: "id",
-                          pathLive: "live.id",
-                          providerConfig,
-                          lives,
-                        })
-                      )
+                evolve({
+                  licenseConfigurationArns: map(
+                    pipe(
+                      replaceWithName({
+                        groupType: "licenseManager::licenseConfiguration",
+                        path: "id",
+                        pathLive: "live.id",
+                        providerConfig,
+                        lives,
+                      })
                     )
                   ),
                 })
               ),
               when(
                 get("launchTemplateConfigurations"),
-                assign({
-                  launchTemplateConfigurations: pipe(
-                    get("launchTemplateConfigurations"),
-                    map(
-                      assign({
-                        launchTemplateId: pipe(
-                          get("launchTemplateId"),
-                          replaceWithName({
-                            groupType: "EC2::LaunchTemplate",
-                            path: "id",
-                            pathLive: "live.id",
-                            providerConfig,
-                            lives,
-                          })
-                        ),
-                      })
-                    )
+                evolve({
+                  launchTemplateConfigurations: map(
+                    assign({
+                      launchTemplateId: pipe(
+                        get("launchTemplateId"),
+                        replaceWithName({
+                          groupType: "EC2::LaunchTemplate",
+                          path: "id",
+                          pathLive: "live.id",
+                          providerConfig,
+                          lives,
+                        })
+                      ),
+                    })
                   ),
                 })
               ),
 
               when(
                 get("amiDistributionConfiguration"),
-                assign({
+                evolve({
                   amiDistributionConfiguration: pipe(
-                    get("amiDistributionConfiguration"),
                     when(
                       get("targetAccountIds"),
-                      assign({
-                        targetAccountIds: pipe(
-                          get("targetAccountIds"),
-                          map(
-                            replaceWithName({
-                              groupType: "KMS::Key",
-                              path: "id",
-                              pathLive: "live.id",
-                              providerConfig,
-                              lives,
-                            })
-                          )
-                        ),
-                      })
-                    ),
-                    when(
-                      get("kmsKeyId"),
-                      assign({
-                        kmsKeyId: pipe(
-                          get("kmsKeyId"),
+                      evolve({
+                        targetAccountIds: map(
                           replaceWithName({
                             groupType: "KMS::Key",
                             path: "id",
@@ -197,6 +173,18 @@ export const ImagebuilderDistributionConfiguration = () => ({
                             lives,
                           })
                         ),
+                      })
+                    ),
+                    when(
+                      get("kmsKeyId"),
+                      evolve({
+                        kmsKeyId: replaceWithName({
+                          groupType: "KMS::Key",
+                          path: "id",
+                          pathLive: "live.id",
+                          providerConfig,
+                          lives,
+                        }),
                       })
                     )
                   ),

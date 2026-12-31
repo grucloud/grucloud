@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   identity,
@@ -149,11 +150,8 @@ export const ApiGatewayV2Api = () => ({
       omitFalse("DisableSchemaValidation"),
       when(
         get("Target"),
-        assign({
-          Target: pipe(
-            get("Target"),
-            replaceAccountAndRegion({ lives, providerConfig })
-          ),
+        evolve({
+          Target: replaceAccountAndRegion({ lives, providerConfig }),
         })
       )
     ),

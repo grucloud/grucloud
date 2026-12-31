@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  evolve,
   flatten,
   get,
   map,
@@ -179,41 +180,32 @@ export default pipe(
               ]),
               when(
                 get("NetworkInterfaces"),
-                assign({
-                  NetworkInterfaces: pipe(
-                    get("NetworkInterfaces"),
-                    map(
-                      pipe(
-                        when(
-                          get("Groups"),
-                          assign({
-                            Groups: pipe(
-                              get("Groups"),
-                              map(
-                                replaceWithName({
-                                  groupType: "EC2::SecurityGroup",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
-                            ),
-                          })
-                        ),
-                        when(
-                          get("SubnetId"),
-                          assign({
-                            SubnetId: pipe(
-                              get("SubnetId"),
-                              replaceWithName({
-                                groupType: "EC2::Subnet",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        )
+                evolve({
+                  NetworkInterfaces: map(
+                    pipe(
+                      when(
+                        get("Groups"),
+                        evolve({
+                          Groups: map(
+                            replaceWithName({
+                              groupType: "EC2::SecurityGroup",
+                              path: "id",
+                              providerConfig,
+                              lives,
+                            })
+                          ),
+                        })
+                      ),
+                      when(
+                        get("SubnetId"),
+                        evolve({
+                          SubnetId: replaceWithName({
+                            groupType: "EC2::Subnet",
+                            path: "id",
+                            providerConfig,
+                            lives,
+                          }),
+                        })
                       )
                     )
                   ),

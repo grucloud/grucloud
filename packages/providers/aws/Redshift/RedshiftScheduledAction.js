@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   append,
   assign,
+  evolve,
   filterOut,
   get,
   isEmpty,
@@ -30,8 +31,8 @@ const decorate = ({ endpoint, config }) =>
     }),
     when(
       get("TargetAction"),
-      assign({
-        TargetAction: pipe(get("TargetAction"), JSON.parse),
+      evolve({
+        TargetAction: JSON.parse,
       })
     )
   );

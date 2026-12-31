@@ -1,6 +1,16 @@
 import assert from "node:assert";
 import { buildTags } from "../AwsCommon.js";
-import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -191,20 +201,14 @@ export const FMSPolicy = () => ({
     pipe(
       when(
         get("IncludeMap"),
-        assign({
-          IncludeMap: pipe(
-            get("IncludeMap"),
-            replaceMap({ providerConfig, lives })
-          ),
+        evolve({
+          IncludeMap: replaceMap({ providerConfig, lives }),
         })
       ),
       when(
         get("ExcludeMap"),
-        assign({
-          ExcludeMap: pipe(
-            get("ExcludeMap"),
-            replaceMap({ providerConfig, lives })
-          ),
+        evolve({
+          ExcludeMap: replaceMap({ providerConfig, lives }),
         })
       )
     ),

@@ -4,6 +4,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   get,
@@ -175,11 +176,8 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
       }),
       when(
         get("Dimensions"),
-        assign({
-          Dimensions: pipe(
-            get("Dimensions"),
-            map(pipe(replaceDimension({ providerConfig, lives })))
-          ),
+        evolve({
+          Dimensions: map(pipe(replaceDimension({ providerConfig, lives }))),
         })
       )
     ),

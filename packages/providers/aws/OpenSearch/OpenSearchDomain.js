@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   omit,
@@ -48,8 +49,8 @@ const assignTags = ({ endpoint }) =>
 
 const accessPoliciesStringify = when(
   get("AccessPolicies"),
-  assign({
-    AccessPolicies: pipe(get("AccessPolicies"), JSON.stringify),
+  evolve({
+    AccessPolicies: JSON.stringify,
   })
 );
 
@@ -58,10 +59,7 @@ const decorate = ({ endpoint }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    when(
-      get("AccessPolicies"),
-      assign({ AccessPolicies: pipe(get("AccessPolicies"), JSON.parse) })
-    ),
+    when(get("AccessPolicies"), evolve({ AccessPolicies: JSON.parse })),
     assignTags({ endpoint }),
     when(eq(get("CognitoOptions.Enabled"), false), omit(["CognitoOptions"])),
     when(
@@ -268,31 +266,28 @@ export const OpenSearchDomain = ({ compare }) => ({
     pipe(
       when(
         get("AccessPolicies"),
-        assign({
-          AccessPolicies: pipe(
-            get("AccessPolicies"),
-            assignPolicyAccountAndRegion({ providerConfig, lives })
-          ),
+        evolve({
+          AccessPolicies: assignPolicyAccountAndRegion({
+            providerConfig,
+            lives,
+          }),
         })
       ),
       when(
         get("LogPublishingOptions"),
-        assign({
-          LogPublishingOptions: pipe(
-            get("LogPublishingOptions"),
-            map(
-              assign({
-                CloudWatchLogsLogGroupArn: pipe(
-                  get("CloudWatchLogsLogGroupArn"),
-                  replaceWithName({
-                    groupType: "CloudWatchLogs::LogGroup",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+        evolve({
+          LogPublishingOptions: map(
+            assign({
+              CloudWatchLogsLogGroupArn: pipe(
+                get("CloudWatchLogsLogGroupArn"),
+                replaceWithName({
+                  groupType: "CloudWatchLogs::LogGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+            })
           ),
         })
       )

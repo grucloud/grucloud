@@ -8,6 +8,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -467,10 +468,9 @@ const makeListLives =
           map(
             when(
               get("resources"),
-              assign({
-                resources: pipe(
-                  get("resources"),
-                  callProp("sort", (a, b) => a.name.localeCompare(b.name))
+              evolve({
+                resources: callProp("sort", (a, b) =>
+                  a.name.localeCompare(b.name)
                 ),
               })
             )

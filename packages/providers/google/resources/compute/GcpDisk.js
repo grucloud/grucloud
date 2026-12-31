@@ -1,11 +1,12 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   pipe,
+  prepend,
   some,
   tap,
   when,
@@ -22,9 +23,10 @@ const configDefault =
       () => properties,
       when(
         get("type"),
-        assign({
-          type: ({ type }) =>
-            `projects/${config.projectId}/zones/${config.zone}/diskTypes/${type}`,
+        evolve({
+          type: prepend(
+            `projects/${config.projectId}/zones/${config.zone}/diskTypes/`
+          ),
         })
       ),
       defaultsDeep({

@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   get,
@@ -119,9 +120,8 @@ const modifyOptionGroupRemove = ({ endpoint, live }) =>
 // AWS describes the options and settings: these properties cannot be modified
 const comparableOptions = when(
   get("Options"),
-  assign({
+  evolve({
     Options: pipe(
-      get("Options"),
       map(
         pipe(
           omit(["OptionDescription", "Permanent", "Persistent"]),
@@ -157,17 +157,14 @@ const pickSettings = ({ option, names }) =>
 const omitOtherSettings = ({ target }) =>
   when(
     get("Options"),
-    assign({
-      Options: pipe(
-        get("Options"),
-        map(
-          assign({
-            OptionSettings: pipe(
-              all({ option: identity, names: findSettingNames(target) }),
-              pickSettings
-            ),
-          })
-        )
+    evolve({
+      Options: map(
+        assign({
+          OptionSettings: pipe(
+            all({ option: identity, names: findSettingNames(target) }),
+            pickSettings
+          ),
+        })
       ),
     })
   );

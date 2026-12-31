@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   first,
@@ -185,42 +186,38 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
     pipe(
       when(
         get("HttpEndpointDestinationConfiguration"),
-        assign({
-          HttpEndpointDestinationConfiguration: pipe(
-            get("HttpEndpointDestinationConfiguration"),
-            assign({
-              RoleARN: pipe(
-                get("RoleARN"),
-                replaceWithName({
-                  groupType: "IAM::Role",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-              S3Configuration: pipe(
-                get("S3Configuration"),
-                assign({
-                  RoleARN: pipe(
-                    get("RoleARN"),
-                    replaceWithName({
-                      groupType: "IAM::Role",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              ),
-            })
-          ),
+        evolve({
+          HttpEndpointDestinationConfiguration: assign({
+            RoleARN: pipe(
+              get("RoleARN"),
+              replaceWithName({
+                groupType: "IAM::Role",
+                path: "id",
+                providerConfig,
+                lives,
+              })
+            ),
+            S3Configuration: pipe(
+              get("S3Configuration"),
+              assign({
+                RoleARN: pipe(
+                  get("RoleARN"),
+                  replaceWithName({
+                    groupType: "IAM::Role",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
+            ),
+          }),
         })
       ),
       when(
         get("ExtendedS3DestinationConfiguration"),
-        assign({
+        evolve({
           ExtendedS3DestinationConfiguration: pipe(
-            get("ExtendedS3DestinationConfiguration"),
             assign({
               BucketARN: pipe(
                 get("BucketARN"),
@@ -229,53 +226,50 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
             }),
             when(
               get("ProcessingConfiguration"),
-              assign({
-                ProcessingConfiguration: pipe(
-                  get("ProcessingConfiguration"),
-                  assign({
-                    Processors: pipe(
-                      get("Processors"),
-                      map(
-                        assign({
-                          Parameters: pipe(
-                            get("Parameters"),
-                            map(
-                              pipe(
-                                switchCase(
-                                  eq(get("ParameterName"), "LambdaArn"),
-                                  assign({
-                                    ParameterValue: pipe(
-                                      get("ParameterValue"),
-                                      replaceWithName({
-                                        groupType: "Lambda::Function",
-                                        path: "id",
-                                        providerConfig,
-                                        lives,
-                                      })
-                                    ),
-                                  }),
-                                  eq(get("ParameterName"), "RoleArn"),
-                                  assign({
-                                    ParameterValue: pipe(
-                                      get("ParameterValue"),
-                                      replaceWithName({
-                                        groupType: "IAM::Role",
-                                        path: "id",
-                                        providerConfig,
-                                        lives,
-                                      })
-                                    ),
-                                  }),
-                                  identity
-                                )
+              evolve({
+                ProcessingConfiguration: assign({
+                  Processors: pipe(
+                    get("Processors"),
+                    map(
+                      assign({
+                        Parameters: pipe(
+                          get("Parameters"),
+                          map(
+                            pipe(
+                              switchCase(
+                                eq(get("ParameterName"), "LambdaArn"),
+                                assign({
+                                  ParameterValue: pipe(
+                                    get("ParameterValue"),
+                                    replaceWithName({
+                                      groupType: "Lambda::Function",
+                                      path: "id",
+                                      providerConfig,
+                                      lives,
+                                    })
+                                  ),
+                                }),
+                                eq(get("ParameterName"), "RoleArn"),
+                                assign({
+                                  ParameterValue: pipe(
+                                    get("ParameterValue"),
+                                    replaceWithName({
+                                      groupType: "IAM::Role",
+                                      path: "id",
+                                      providerConfig,
+                                      lives,
+                                    })
+                                  ),
+                                }),
+                                identity
                               )
                             )
-                          ),
-                        })
-                      )
-                    ),
-                  })
-                ),
+                          )
+                        ),
+                      })
+                    )
+                  ),
+                }),
               })
             ),
             assign({
@@ -291,23 +285,17 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
             }),
             when(
               get("S3BackupDescription"),
-              assign({
-                S3BackupDescription: pipe(
-                  get("S3BackupDescription"),
-                  when(
-                    get("RoleARN"),
-                    assign({
-                      RoleARN: pipe(
-                        get("RoleARN"),
-                        replaceWithName({
-                          groupType: "IAM::Role",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
-                    })
-                  )
+              evolve({
+                S3BackupDescription: when(
+                  get("RoleARN"),
+                  evolve({
+                    RoleARN: replaceWithName({
+                      groupType: "IAM::Role",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
+                  })
                 ),
               })
             )

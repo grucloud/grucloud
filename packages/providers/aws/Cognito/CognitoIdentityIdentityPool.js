@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   first,
   get,
@@ -153,32 +154,29 @@ export const CognitoIdentityIdentityPool = ({ compare }) => ({
       }),
       when(
         get("CognitoIdentityProviders"),
-        assign({
-          CognitoIdentityProviders: pipe(
-            get("CognitoIdentityProviders"),
-            map(
-              assign({
-                ClientId: pipe(
-                  get("ClientId"),
-                  replaceWithName({
-                    groupType: "CognitoIdentityServiceProvider::UserPoolClient",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-                ProviderName: pipe(
-                  get("ProviderName"),
-                  replaceWithName({
-                    groupType: "CognitoIdentityServiceProvider::UserPool",
-                    path: "live.ProviderName",
-                    pathLive: "live.ProviderName",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+        evolve({
+          CognitoIdentityProviders: map(
+            assign({
+              ClientId: pipe(
+                get("ClientId"),
+                replaceWithName({
+                  groupType: "CognitoIdentityServiceProvider::UserPoolClient",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+              ProviderName: pipe(
+                get("ProviderName"),
+                replaceWithName({
+                  groupType: "CognitoIdentityServiceProvider::UserPool",
+                  path: "live.ProviderName",
+                  pathLive: "live.ProviderName",
+                  providerConfig,
+                  lives,
+                })
+              ),
+            })
           ),
         })
       )

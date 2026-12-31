@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   first,
@@ -98,17 +99,14 @@ export const RAMResourceShare = ({}) => ({
     pipe(
       when(
         get("permissionArns"),
-        assign({
-          permissionArns: pipe(
-            get("permissionArns"),
-            map(
-              replaceWithName({
-                groupType: "RAM::Permission",
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            )
+        evolve({
+          permissionArns: map(
+            replaceWithName({
+              groupType: "RAM::Permission",
+              path: "id",
+              providerConfig,
+              lives,
+            })
           ),
         })
       )

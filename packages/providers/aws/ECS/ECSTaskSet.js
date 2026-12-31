@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   find,
   flatMap,
@@ -96,46 +97,40 @@ export const ECSTaskSet = ({ compare }) => ({
     pipe(
       when(
         get("serviceRegistries"),
-        assign({
-          serviceRegistries: pipe(
-            get("serviceRegistries"),
-            map(
-              pipe(
-                assign({
-                  registryArn: pipe(
-                    get("registryArn"),
-                    replaceWithName({
-                      groupType: "ServiceDiscovery::Service",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+        evolve({
+          serviceRegistries: map(
+            pipe(
+              assign({
+                registryArn: pipe(
+                  get("registryArn"),
+                  replaceWithName({
+                    groupType: "ServiceDiscovery::Service",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
             )
           ),
         })
       ),
       when(
         get("loadBalancers"),
-        assign({
-          loadBalancers: pipe(
-            get("loadBalancers"),
-            map(
-              pipe(
-                assign({
-                  targetGroupArn: pipe(
-                    get("targetGroupArn"),
-                    replaceWithName({
-                      groupType: "ElasticLoadBalancingV2::TargetGroup",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+        evolve({
+          loadBalancers: map(
+            pipe(
+              assign({
+                targetGroupArn: pipe(
+                  get("targetGroupArn"),
+                  replaceWithName({
+                    groupType: "ElasticLoadBalancingV2::TargetGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
             )
           ),
         })

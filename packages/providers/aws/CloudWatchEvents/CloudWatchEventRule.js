@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   omit,
@@ -123,23 +124,17 @@ export const CloudWatchEventRule = ({ compare }) => ({
     pipe(
       when(
         get("EventPattern"),
-        assign({
-          EventPattern: pipe(
-            get("EventPattern"),
-            when(
-              get("account"),
-              assign({
-                account: pipe(
-                  get("account"),
-                  map(
-                    replaceAccountAndRegion({
-                      providerConfig,
-                      lives,
-                    })
-                  )
-                ),
-              })
-            )
+        evolve({
+          EventPattern: when(
+            get("account"),
+            evolve({
+              account: map(
+                replaceAccountAndRegion({
+                  providerConfig,
+                  lives,
+                })
+              ),
+            })
           ),
         })
       )

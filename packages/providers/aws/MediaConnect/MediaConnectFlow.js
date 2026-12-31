@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -31,11 +40,11 @@ const decorate = ({ endpoint, config }) =>
     omitIfEmpty(["Entitlements", "MediaStreams"]),
     when(
       get("Source"),
-      assign({
-        Source: pipe(get("Source"), ({ Transport, ...other }) => ({
+      evolve({
+        Source: ({ Transport, ...other }) => ({
           ...other,
           ...Transport,
-        })),
+        }),
       })
     )
   );

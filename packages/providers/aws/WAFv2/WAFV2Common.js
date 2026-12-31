@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   objOf,
@@ -94,40 +95,34 @@ const filterLiveRuleGroup = ({ providerConfig, lives }) =>
   pipe(
     when(
       get("IPSetReferenceStatement"),
-      assign({
-        IPSetReferenceStatement: pipe(
-          get("IPSetReferenceStatement"),
-          assign({
-            ARN: pipe(
-              get("ARN"),
-              replaceWithName({
-                groupType: "WAFv2::IPSet",
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            ),
-          })
-        ),
+      evolve({
+        IPSetReferenceStatement: assign({
+          ARN: pipe(
+            get("ARN"),
+            replaceWithName({
+              groupType: "WAFv2::IPSet",
+              path: "id",
+              providerConfig,
+              lives,
+            })
+          ),
+        }),
       })
     ),
     when(
       get("RegexPatternSetReferenceStatement"),
-      assign({
-        RegexPatternSetReferenceStatement: pipe(
-          get("RegexPatternSetReferenceStatement"),
-          assign({
-            ARN: pipe(
-              get("ARN"),
-              replaceWithName({
-                groupType: "WAFv2::RegexPatternSet",
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            ),
-          })
-        ),
+      evolve({
+        RegexPatternSetReferenceStatement: assign({
+          ARN: pipe(
+            get("ARN"),
+            replaceWithName({
+              groupType: "WAFv2::RegexPatternSet",
+              path: "id",
+              providerConfig,
+              lives,
+            })
+          ),
+        }),
       })
     )
   );
@@ -159,21 +154,18 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
                 filterLiveRuleGroup({ providerConfig, lives }),
                 when(
                   get("RuleGroupReferenceStatement"),
-                  assign({
-                    RuleGroupReferenceStatement: pipe(
-                      get("RuleGroupReferenceStatement"),
-                      assign({
-                        ARN: pipe(
-                          get("ARN"),
-                          replaceWithName({
-                            groupType: "WAFv2::RuleGroup",
-                            path: "id",
-                            providerConfig,
-                            lives,
-                          })
-                        ),
-                      })
-                    ),
+                  evolve({
+                    RuleGroupReferenceStatement: assign({
+                      ARN: pipe(
+                        get("ARN"),
+                        replaceWithName({
+                          groupType: "WAFv2::RuleGroup",
+                          path: "id",
+                          providerConfig,
+                          lives,
+                        })
+                      ),
+                    }),
                   })
                 )
               ),

@@ -1,6 +1,7 @@
 import {
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   objOf,
@@ -71,5 +72,5 @@ export const readConformanceStatus =
 // AWS wants the template as a string. A pack may have its template on S3 instead.
 export const stringifyTemplate = when(
   get("TemplateBody"),
-  assign({ TemplateBody: pipe(get("TemplateBody"), Json2yaml.stringify) })
+  evolve({ TemplateBody: Json2yaml.stringify })
 );

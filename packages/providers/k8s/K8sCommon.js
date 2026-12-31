@@ -6,6 +6,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -66,10 +67,7 @@ const getNamespace = pipe(
 export { getNamespace };
 
 const omitVolumeMountsReadOnly = map(
-  when(
-    get("volumeMounts"),
-    assign({ volumeMounts: pipe(get("volumeMounts"), omit(["readOnly"])) })
-  )
+  when(get("volumeMounts"), evolve({ volumeMounts: omit(["readOnly"]) }))
 );
 
 const pickCompare = ({ metadata, spec, data }) => ({

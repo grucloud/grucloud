@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   filterOut,
   get,
   includes,
@@ -54,10 +55,7 @@ const objectFileNameFromLive = ({
   )();
 
 //TODO
-const ignoreBuckets = or(
-  startsWith("cdk-"),
-  startsWith("aws-sam-cli")
-);
+const ignoreBuckets = or(startsWith("cdk-"), startsWith("aws-sam-cli"));
 
 const ignoreObjects = or(startsWith("AWSLogs"));
 
@@ -149,25 +147,18 @@ export default pipe(
             ]),
             when(
               get("NotificationConfiguration"),
-              assign({
+              evolve({
                 NotificationConfiguration: pipe(
-                  get("NotificationConfiguration"),
                   when(
                     get("LambdaFunctionConfigurations"),
-                    assign({
-                      LambdaFunctionConfigurations: pipe(
-                        get("LambdaFunctionConfigurations"),
-                        map(pipe(omit(["Id"])))
-                      ),
+                    evolve({
+                      LambdaFunctionConfigurations: map(pipe(omit(["Id"]))),
                     })
                   ),
                   when(
                     get("TopicConfigurations"),
-                    assign({
-                      TopicConfigurations: pipe(
-                        get("TopicConfigurations"),
-                        map(pipe(omit(["Id"])))
-                      ),
+                    evolve({
+                      TopicConfigurations: map(pipe(omit(["Id"]))),
                     })
                   )
                 ),
@@ -223,49 +214,42 @@ export default pipe(
           }),
           when(
             get("NotificationConfiguration"),
-            assign({
+            evolve({
               NotificationConfiguration: pipe(
-                get("NotificationConfiguration"),
                 when(
                   get("LambdaFunctionConfigurations"),
-                  assign({
-                    LambdaFunctionConfigurations: pipe(
-                      get("LambdaFunctionConfigurations"),
-                      map(
-                        pipe(
-                          omit(["Id"]),
-                          assign({
-                            LambdaFunctionArn: pipe(
-                              get("LambdaFunctionArn"),
-                              replaceArnWithAccountAndRegion({
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        )
+                  evolve({
+                    LambdaFunctionConfigurations: map(
+                      pipe(
+                        omit(["Id"]),
+                        assign({
+                          LambdaFunctionArn: pipe(
+                            get("LambdaFunctionArn"),
+                            replaceArnWithAccountAndRegion({
+                              providerConfig,
+                              lives,
+                            })
+                          ),
+                        })
                       )
                     ),
                   })
                 ),
                 when(
                   get("TopicConfigurations"),
-                  assign({
-                    TopicConfigurations: pipe(
-                      get("TopicConfigurations"),
-                      map(
-                        pipe(
-                          omit(["Id"]),
-                          assign({
-                            TopicArn: pipe(
-                              get("TopicArn"),
-                              replaceArnWithAccountAndRegion({
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        )
+                  evolve({
+                    TopicConfigurations: map(
+                      pipe(
+                        omit(["Id"]),
+                        assign({
+                          TopicArn: pipe(
+                            get("TopicArn"),
+                            replaceArnWithAccountAndRegion({
+                              providerConfig,
+                              lives,
+                            })
+                          ),
+                        })
                       )
                     ),
                   })
@@ -276,30 +260,24 @@ export default pipe(
           // ReplicationConfiguration
           when(
             get("ReplicationConfiguration"),
-            assign({
-              ReplicationConfiguration: pipe(
-                get("ReplicationConfiguration"),
-                assign({
-                  Role: pipe(
-                    get("Role"),
-                    replaceArnWithAccountAndRegion({
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              ),
+            evolve({
+              ReplicationConfiguration: assign({
+                Role: pipe(
+                  get("Role"),
+                  replaceArnWithAccountAndRegion({
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              }),
             })
           ),
           omitIfEmpty(["LocationConstraint"]),
           omit(["WebsiteConfiguration.RoutingRules"]),
           when(
             get("Policy"),
-            assign({
-              Policy: pipe(
-                get("Policy"),
-                assignPolicyAccountAndRegion({ providerConfig, lives })
-              ),
+            evolve({
+              Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
             })
           )
         ),

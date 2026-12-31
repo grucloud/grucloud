@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   get,
   isIn,
   map,
@@ -97,11 +97,8 @@ export const DocDBDBInstance = () => ({
     pipe(
       when(
         get("AvailabilityZone"),
-        assign({
-          AvailabilityZone: pipe(
-            get("AvailabilityZone"),
-            replaceAccountAndRegion({ lives, providerConfig })
-          ),
+        evolve({
+          AvailabilityZone: replaceAccountAndRegion({ lives, providerConfig }),
         })
       )
     ),

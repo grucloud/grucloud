@@ -3,6 +3,7 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  evolve,
   get,
   isDeepEqual,
   omit,
@@ -34,8 +35,8 @@ const AUTH_FLOWS_DEFAULT = [
 
 const sortAuthFlows = when(
   get("ExplicitAuthFlows"),
-  assign({
-    ExplicitAuthFlows: pipe(get("ExplicitAuthFlows"), callProp("toSorted")),
+  evolve({
+    ExplicitAuthFlows: callProp("toSorted"),
   })
 );
 

@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   first,
@@ -305,23 +306,20 @@ export const fnSpecs = pipe(
                       get("spec"),
                       when(
                         get("volumes"),
-                        assign({
-                          volumes: pipe(
-                            get("volumes"),
-                            map(
-                              pipe(
-                                when(
-                                  get("configMap"),
-                                  defaultsDeep({
-                                    configMap: { defaultMode: 420 },
-                                  })
-                                ),
-                                when(
-                                  get("secret"),
-                                  defaultsDeep({
-                                    secret: { defaultMode: 420 },
-                                  })
-                                )
+                        evolve({
+                          volumes: map(
+                            pipe(
+                              when(
+                                get("configMap"),
+                                defaultsDeep({
+                                  configMap: { defaultMode: 420 },
+                                })
+                              ),
+                              when(
+                                get("secret"),
+                                defaultsDeep({
+                                  secret: { defaultMode: 420 },
+                                })
                               )
                             )
                           ),
@@ -335,25 +333,19 @@ export const fnSpecs = pipe(
                               omitIfEmpty(["env"]),
                               when(
                                 get("volumeMounts"),
-                                assign({
-                                  volumeMounts: pipe(
-                                    get("volumeMounts"),
-                                    map(
-                                      when(
-                                        eq(get("readOnly"), false),
-                                        omit(["readOnly"])
-                                      )
+                                evolve({
+                                  volumeMounts: map(
+                                    when(
+                                      eq(get("readOnly"), false),
+                                      omit(["readOnly"])
                                     )
                                   ),
                                 })
                               ),
                               when(
                                 get("ports"),
-                                assign({
-                                  ports: pipe(
-                                    get("ports"),
-                                    map(defaultsDeep({ protocol: "TCP" }))
-                                  ),
+                                evolve({
+                                  ports: map(defaultsDeep({ protocol: "TCP" })),
                                 })
                               ),
                               defaultsDeep({
@@ -501,10 +493,7 @@ export const fnSpecs = pipe(
         cannotBeDeleted: () =>
           pipe(
             get("metadata.name", ""),
-            or(
-              startsWith("default"),
-              startsWith("kube")
-            )
+            or(startsWith("default"), startsWith("kube"))
           ),
       }),
       //TODO use compareK8s

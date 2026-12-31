@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   find,
   flatMap,
   get,
@@ -196,26 +197,23 @@ export const SSMMaintenanceWindowTask = () => ({
       ),
       when(
         get("Targets"),
-        assign({
-          Targets: pipe(
-            get("Targets"),
-            map(
-              assign({
-                Values: pipe(
-                  get("Values", []),
+        evolve({
+          Targets: map(
+            assign({
+              Values: pipe(
+                get("Values", []),
 
-                  map(
-                    replaceWithName({
-                      groupType: "SSM::MaintenanceWindowTarget",
-                      path: "id",
-                      pathLive: "live.WindowTargetId",
-                      providerConfig,
-                      lives,
-                    })
-                  )
-                ),
-              })
-            )
+                map(
+                  replaceWithName({
+                    groupType: "SSM::MaintenanceWindowTarget",
+                    path: "id",
+                    pathLive: "live.WindowTargetId",
+                    providerConfig,
+                    lives,
+                  })
+                )
+              ),
+            })
           ),
         })
       )

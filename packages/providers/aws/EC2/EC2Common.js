@@ -5,6 +5,7 @@ import {
   append,
   assign,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -107,7 +108,8 @@ export const findDependenciesSubnet = ({ live }) => ({
 });
 
 // "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
-const replaceImageVersion = replace(/(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
+const replaceImageVersion = replace(
+  /(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
   "*"
 );
 
@@ -125,10 +127,7 @@ export const imageDescriptionFromId =
       get("Images"),
       first,
       pick(["Description"]),
-      when(
-        get("Description"),
-        assign({ Description: pipe(get("Description"), replaceImageVersion) })
-      )
+      when(get("Description"), evolve({ Description: replaceImageVersion }))
     )();
 
 // The ECS agent of an instance needs the network to stop the containers:
@@ -205,9 +204,8 @@ export const fetchImageIdFromDescription = ({
 
 export const assignUserDataToBase64 = when(
   get("UserData"),
-  assign({
-    UserData: ({ UserData }) =>
-      Buffer.from(UserData, "utf-8").toString("base64"),
+  evolve({
+    UserData: (UserData) => Buffer.from(UserData, "utf-8").toString("base64"),
   })
 );
 

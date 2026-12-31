@@ -6,6 +6,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   get,
   includes,
@@ -74,11 +75,7 @@ const pickId = pipe(
   })
 );
 
-const removeVersion = pipe(
-  split(":"),
-  slice(0, -1),
-  join(":")
-);
+const removeVersion = pipe(split(":"), slice(0, -1), join(":"));
 export { removeVersion };
 
 const eventInvokeConfigDependencies = [
@@ -118,11 +115,7 @@ const managedByOther =
   (live) =>
     or(
       //CloudWatch Synthetics
-      pipe(
-        () => live,
-        get("Configuration.FunctionName"),
-        startsWith("cwsyn")
-      ),
+      pipe(() => live, get("Configuration.FunctionName"), startsWith("cwsyn")),
       pipe(
         lives.getByType({
           type: "Stack",
@@ -339,49 +332,40 @@ export const LambdaFunction = () => ({
         ),
         when(
           get("EventInvokeConfig"),
-          assign({
-            EventInvokeConfig: pipe(
-              get("EventInvokeConfig"),
-              assign({
-                DestinationConfig: pipe(
-                  get("DestinationConfig"),
-                  when(
-                    get("OnSuccess"),
-                    assign({
-                      OnSuccess: pipe(
-                        get("OnSuccess"),
-                        assign({
-                          Destination: pipe(
-                            get("Destination"),
-                            replaceAccountAndRegion({
-                              lives,
-                              providerConfig,
-                            })
-                          ),
+          evolve({
+            EventInvokeConfig: assign({
+              DestinationConfig: pipe(
+                get("DestinationConfig"),
+                when(
+                  get("OnSuccess"),
+                  evolve({
+                    OnSuccess: assign({
+                      Destination: pipe(
+                        get("Destination"),
+                        replaceAccountAndRegion({
+                          lives,
+                          providerConfig,
                         })
                       ),
-                    })
-                  ),
-                  when(
-                    get("OnFailure"),
-                    assign({
-                      OnFailure: pipe(
-                        get("OnFailure"),
-                        assign({
-                          Destination: pipe(
-                            get("Destination"),
-                            replaceAccountAndRegion({
-                              lives,
-                              providerConfig,
-                            })
-                          ),
-                        })
-                      ),
-                    })
-                  )
+                    }),
+                  })
                 ),
-              })
-            ),
+                when(
+                  get("OnFailure"),
+                  evolve({
+                    OnFailure: assign({
+                      Destination: pipe(
+                        get("Destination"),
+                        replaceAccountAndRegion({
+                          lives,
+                          providerConfig,
+                        })
+                      ),
+                    }),
+                  })
+                )
+              ),
+            }),
           })
         ),
         assign({
@@ -408,37 +392,31 @@ export const LambdaFunction = () => ({
             ),
             when(
               get("FileSystemConfigs"),
-              assign({
-                FileSystemConfigs: pipe(
-                  get("FileSystemConfigs"),
-                  map(
-                    assign({
-                      Arn: pipe(
-                        get("Arn"),
-                        replaceWithName({
-                          groupType: "EFS::AccessPoint",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
-                    })
-                  )
+              evolve({
+                FileSystemConfigs: map(
+                  assign({
+                    Arn: pipe(
+                      get("Arn"),
+                      replaceWithName({
+                        groupType: "EFS::AccessPoint",
+                        path: "id",
+                        providerConfig,
+                        lives,
+                      })
+                    ),
+                  })
                 ),
               })
             ),
             when(
               get("Environment"),
-              assign({
-                Environment: pipe(
-                  get("Environment"),
-                  assign({
-                    Variables: pipe(
-                      get("Variables"),
-                      map(replaceEnv({ lives, providerConfig }))
-                    ),
-                  })
-                ),
+              evolve({
+                Environment: assign({
+                  Variables: pipe(
+                    get("Variables"),
+                    map(replaceEnv({ lives, providerConfig }))
+                  ),
+                }),
               })
             )
           ),

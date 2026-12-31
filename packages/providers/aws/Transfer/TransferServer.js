@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   get,
   identity,
@@ -261,25 +262,18 @@ export const TransferServer = () => ({
     pipe(
       when(
         get("WorkflowDetails"),
-        assign({
+        evolve({
           WorkflowDetails: pipe(
-            get("WorkflowDetails"),
             when(
               get("OnPartialUpload"),
-              assign({
-                OnPartialUpload: pipe(
-                  get("OnPartialUpload"),
-                  onUpload({ providerConfig, lives })
-                ),
+              evolve({
+                OnPartialUpload: onUpload({ providerConfig, lives }),
               })
             ),
             when(
               get("OnUpload"),
-              assign({
-                OnUpload: pipe(
-                  get("OnUpload"),
-                  onUpload({ providerConfig, lives })
-                ),
+              evolve({
+                OnUpload: onUpload({ providerConfig, lives }),
               })
             )
           ),

@@ -6,6 +6,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   first,
   flatMap,
@@ -506,8 +507,8 @@ const iamRoleConfigDefault = ({
     omitEmptySidsIn("AssumeRolePolicyDocument"),
     when(
       get("Policies"),
-      assign({
-        Policies: pipe(get("Policies"), map(omitEmptySidsIn("PolicyDocument"))),
+      evolve({
+        Policies: map(omitEmptySidsIn("PolicyDocument")),
       })
     ),
     defaultsDeep({

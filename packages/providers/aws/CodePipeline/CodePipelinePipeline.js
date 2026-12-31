@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   flatMap,
   get,
@@ -183,14 +184,11 @@ export const CodePipelinePipeline = ({}) => ({
                       pipe(
                         when(
                           get("roleArn"),
-                          assign({
-                            roleArn: pipe(
-                              get("roleArn"),
-                              replaceAccountAndRegion({
-                                providerConfig,
-                                lives,
-                              })
-                            ),
+                          evolve({
+                            roleArn: replaceAccountAndRegion({
+                              providerConfig,
+                              lives,
+                            }),
                           })
                         ),
                         assign({
@@ -198,19 +196,14 @@ export const CodePipelinePipeline = ({}) => ({
                             get("configuration"),
                             when(
                               get("ConnectionArn"),
-                              assign({
-                                ConnectionArn: pipe(
-                                  get("ConnectionArn"),
-
-                                  replaceWithName({
-                                    groupType:
-                                      "CodeStarConnections::Connection",
-                                    path: "id",
-                                    pathLive: "id",
-                                    providerConfig,
-                                    lives,
-                                  })
-                                ),
+                              evolve({
+                                ConnectionArn: replaceWithName({
+                                  groupType: "CodeStarConnections::Connection",
+                                  path: "id",
+                                  pathLive: "id",
+                                  providerConfig,
+                                  lives,
+                                }),
                               })
                             )
                           ),

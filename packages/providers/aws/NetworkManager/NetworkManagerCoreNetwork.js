@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   isIn,
   pick,
@@ -32,8 +33,8 @@ const buildArn = () =>
 
 const assignPolicyDocument = when(
   get("PolicyDocument"),
-  assign({
-    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+  evolve({
+    PolicyDocument: JSON.stringify,
   })
 );
 
@@ -151,8 +152,8 @@ export const NetworkManagerCoreNetwork = () => ({
               get("CoreNetworkPolicy"),
               when(
                 get("PolicyDocument"),
-                assign({
-                  PolicyDocument: pipe(get("PolicyDocument"), JSON.parse),
+                evolve({
+                  PolicyDocument: JSON.parse,
                 })
               ),
               pick(["PolicyDocument", "PolicyVersionId"])

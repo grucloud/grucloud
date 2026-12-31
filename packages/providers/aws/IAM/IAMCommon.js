@@ -5,6 +5,7 @@ import {
   assign,
   callProp,
   eq,
+  evolve,
   filterOut,
   find,
   first,
@@ -256,9 +257,8 @@ const replaceStatement = ({ providerConfig, lives }) =>
     }),
     when(
       get("Principal"),
-      assign({
+      evolve({
         Principal: pipe(
-          get("Principal"),
           replacePrincipal({ providerConfig, lives, principalKind: "Service" }),
           replacePrincipal({ providerConfig, lives, principalKind: "AWS" }),
           switchCase(
@@ -284,19 +284,16 @@ const replaceStatement = ({ providerConfig, lives }) =>
           ),
           when(
             get("AWS"),
-            assign({
-              AWS: pipe(
-                get("AWS"),
-                when(
-                  includes("CloudFront Origin Access Identity"),
-                  pipe(
-                    replaceWithName({
-                      groupType: "CloudFront::OriginAccessIdentity",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  )
+            evolve({
+              AWS: when(
+                includes("CloudFront Origin Access Identity"),
+                pipe(
+                  replaceWithName({
+                    groupType: "CloudFront::OriginAccessIdentity",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
                 )
               ),
             })
@@ -306,9 +303,8 @@ const replaceStatement = ({ providerConfig, lives }) =>
     ),
     when(
       get("Condition"),
-      assign({
+      evolve({
         Condition: pipe(
-          get("Condition"),
           replaceCondition({
             conditionCriteria: "ArnLike",
             providerConfig,
@@ -326,21 +322,17 @@ const replaceStatement = ({ providerConfig, lives }) =>
           }),
           when(
             get("StringEquals"),
-            assign({
+            evolve({
               StringEquals: pipe(
-                get("StringEquals"),
                 when(
                   get("elasticfilesystem:AccessPointArn"),
-                  assign({
-                    "elasticfilesystem:AccessPointArn": pipe(
-                      get("elasticfilesystem:AccessPointArn"),
-                      replaceWithName({
-                        groupType: "EFS::AccessPoint",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+                  evolve({
+                    "elasticfilesystem:AccessPointArn": replaceWithName({
+                      groupType: "EFS::AccessPoint",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
                   })
                 ),
                 sortObject
@@ -349,9 +341,8 @@ const replaceStatement = ({ providerConfig, lives }) =>
           ),
           when(
             get("ArnEquals"),
-            assign({
+            evolve({
               ArnEquals: pipe(
-                get("ArnEquals"),
                 replaceArnByKey({
                   key: "aws:PrincipalArn",
                   providerConfig,
@@ -413,22 +404,16 @@ const sortStatement = pipe(
       get("Principal"),
       when(
         get("Service"),
-        assign({
-          Service: pipe(
-            get("Service"),
-            when(
-              Array.isArray,
-              pipe(callProp("sort", (a, b) => a.localeCompare(b)))
-            )
+        evolve({
+          Service: when(
+            Array.isArray,
+            pipe(callProp("sort", (a, b) => a.localeCompare(b)))
           ),
         })
       )
     ),
   }),
-  when(
-    get("Condition"),
-    assign({ Condition: pipe(get("Condition"), map(sortObject)) })
-  )
+  when(get("Condition"), evolve({ Condition: map(sortObject) }))
 );
 
 const sortStatements = pipe(
@@ -451,11 +436,8 @@ const omitSidIfEmpty = when(eq(get("Sid"), ""), omit(["Sid"]));
 // The AWS Emulator refuses a policy with several of them, AWS does not.
 export const omitEmptySids = when(
   get("Statement"),
-  assign({
-    Statement: pipe(
-      get("Statement"),
-      switchCase(Array.isArray, map(omitSidIfEmpty), omitSidIfEmpty)
-    ),
+  evolve({
+    Statement: switchCase(Array.isArray, map(omitSidIfEmpty), omitSidIfEmpty),
   })
 );
 

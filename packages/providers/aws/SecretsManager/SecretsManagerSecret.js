@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   isObject,
   map,
@@ -167,24 +168,21 @@ export const SecretsManagerSecret = ({ compare }) => ({
       ),
       when(
         get("AddReplicaRegions"),
-        assign({
-          AddReplicaRegions: pipe(
-            get("AddReplicaRegions"),
-            map(
-              pipe(
-                pick(["KmsKeyId", "Region"]),
-                assign({
-                  KmsKeyId: pipe(
-                    get("KmsKeyId"),
-                    replaceWithName({
-                      groupType: "KMS::Key",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+        evolve({
+          AddReplicaRegions: map(
+            pipe(
+              pick(["KmsKeyId", "Region"]),
+              assign({
+                KmsKeyId: pipe(
+                  get("KmsKeyId"),
+                  replaceWithName({
+                    groupType: "KMS::Key",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
             )
           ),
         })
@@ -217,8 +215,8 @@ export const SecretsManagerSecret = ({ compare }) => ({
           () => payload,
           when(
             get("SecretString"),
-            assign({
-              SecretString: pipe(get("SecretString"), JSON.stringify),
+            evolve({
+              SecretString: JSON.stringify,
             })
           ),
           endpoint().createSecret

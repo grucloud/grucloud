@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   flatMap,
   get,
   identity,
@@ -75,8 +76,8 @@ const decorate = ({ endpoint, live }) =>
         get("Attributes"),
         when(
           get("Policy"),
-          assign({
-            Policy: pipe(get("Policy"), JSON.parse, sortStatements),
+          evolve({
+            Policy: pipe(JSON.parse, sortStatements),
           })
         )
       ),
@@ -137,11 +138,8 @@ export const SQSQueue = () => ({
           get("Attributes"),
           when(
             get("Policy"),
-            assign({
-              Policy: pipe(
-                get("Policy"),
-                assignPolicyAccountAndRegion({ providerConfig, lives })
-              ),
+            evolve({
+              Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
             })
           )
         ),

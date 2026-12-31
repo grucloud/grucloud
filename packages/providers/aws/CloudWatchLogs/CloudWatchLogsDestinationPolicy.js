@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, evolve, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,8 +11,8 @@ const decorate = ({ endpoint, config }) =>
     pick(["destinationName", "accessPolicy"]),
     when(
       get("accessPolicy"),
-      assign({
-        accessPolicy: pipe(get("accessPolicy"), JSON.parse),
+      evolve({
+        accessPolicy: JSON.parse,
       })
     )
   );
@@ -20,8 +20,8 @@ const decorate = ({ endpoint, config }) =>
 const filterPayload = pipe(
   when(
     get("accessPolicy"),
-    assign({
-      accessPolicy: pipe(get("accessPolicy"), JSON.stringify),
+    evolve({
+      accessPolicy: JSON.stringify,
     })
   )
 );
@@ -74,11 +74,8 @@ export const CloudWatchLogsDestinationPolicy = () => ({
     pipe(
       when(
         get("accessPolicy"),
-        assign({
-          accessPolicy: pipe(
-            get("accessPolicy"),
-            assignPolicyAccountAndRegion({ providerConfig, lives })
-          ),
+        evolve({
+          accessPolicy: assignPolicyAccountAndRegion({ providerConfig, lives }),
         })
       )
     ),

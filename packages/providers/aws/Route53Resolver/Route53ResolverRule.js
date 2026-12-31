@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -44,10 +45,10 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     when(
       get("TargetIps"),
-      assign({
-        TargetIps: pipe(
-          get("TargetIps"),
-          callProp("sort", (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip))
+      evolve({
+        TargetIps: callProp(
+          "sort",
+          (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip)
         ),
       })
     ),

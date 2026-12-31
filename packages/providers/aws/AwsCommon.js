@@ -7,6 +7,7 @@ import {
   defaultsDeep,
   differenceWith,
   eq,
+  evolve,
   filterOut,
   find,
   first,
@@ -595,10 +596,8 @@ export const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
 
 export const DecodeUserData = when(
   get("UserData"),
-  assign({
-    UserData: pipe(get("UserData"), (UserData) =>
-      Buffer.from(UserData, "base64").toString()
-    ),
+  evolve({
+    UserData: (UserData) => Buffer.from(UserData, "base64").toString(),
   })
 );
 
@@ -762,13 +761,8 @@ const assignTagsSort = pipe(
   ),
   when(
     get("labels"),
-    assign({
-      labels: pipe(
-        get("labels"),
-        Object.entries,
-        callProp("sort"),
-        Object.fromEntries
-      ),
+    evolve({
+      labels: pipe(Object.entries, callProp("sort"), Object.fromEntries),
     })
   )
 );

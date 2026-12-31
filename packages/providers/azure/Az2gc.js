@@ -5,6 +5,7 @@ import {
   assign,
   callProp,
   eq,
+  evolve,
   filter,
   find,
   get,
@@ -104,8 +105,8 @@ const replaceLocation = (providerConfig) =>
     }),
     when(
       get("location"),
-      assign({
-        location: ({ location }) =>
+      evolve({
+        location: (location) =>
           pipe(
             () => location,
             // "UK West" => "ukwest"
@@ -114,9 +115,7 @@ const replaceLocation = (providerConfig) =>
             when(
               includes(providerConfig.location),
               pipe(
-                replaceAll(providerConfig.location,
-                  "config.location"
-                ),
+                replaceAll(providerConfig.location, "config.location"),
                 (resource) => () => resource
               )
             )

@@ -7,6 +7,7 @@ import {
   defaultsDeep,
   differenceWith,
   eq,
+  evolve,
   filter,
   find,
   flatMap,
@@ -154,13 +155,10 @@ const decorate =
               }),
               when(
                 get("AliasTarget"),
-                assign({
-                  AliasTarget: pipe(
-                    get("AliasTarget"),
-                    assign({
-                      DNSName: pipe(get("DNSName"), octalReplace),
-                    })
-                  ),
+                evolve({
+                  AliasTarget: assign({
+                    DNSName: pipe(get("DNSName"), octalReplace),
+                  }),
                 })
               )
             )
