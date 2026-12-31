@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs the examples of the AWS services which change on the AWS Emulator.
+# "pnpm run prepare" sets it up, and so does "pnpm install".
+# "git push --no-verify" skips it.
+if ! command -v node >/dev/null; then
+  echo "pre-push: WARNING: node is not found, the examples are not tested"
+  exit 0
+fi
+exec node packages/tools/test-runner/prePush.js

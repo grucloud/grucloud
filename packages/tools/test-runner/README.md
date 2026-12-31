@@ -138,6 +138,25 @@ With colima, use its `grpc` port forwarder: `colima stop && colima start --port-
 
 The emulator does not support all the operations of AWS: it answers `501 NotImplemented` to the other ones. An example which fails on the emulator may work on AWS. The known differences are listed in [The AWS Emulator compared to AWS](./emulator/README.md), and the examples which fail because of them are in `exclude`, in `config.emulator.json`. The examples whose `config.js` names a profile in `credentials` fail, since the emulator does not have this profile.
 
+## Before a push, and before a release
+
+The git hook [pre-push](../../../.githooks/pre-push) runs [prePush.js](./prePush.js). When the push changes the provider of AWS or `packages/core`, it runs these examples on the emulator:
+
+| What changes                                                       | Examples                                 |
+| ------------------------------------------------------------------ | ---------------------------------------- |
+| a service, `packages/providers/aws/SQS` for instance               | the ones of this service, `examples/aws/SQS` |
+| `packages/core`, or a file directly in `packages/providers/aws`    | the ones of `IAM`, `S3`, `SNS` and `SQS` |
+| only tests, documentation, or anything else                        | none                                     |
+
+- The push stops when an example fails. `git push --no-verify` skips the hook.
+- When Docker does not run, or when an emulator already runs, the hook shows a warning and the push goes on.
+- The examples run with the files of the working directory, also the ones which are not committed.
+- The logs are in `logs/pre-push`.
+
+`pnpm install`, at the root of the repository, sets the hook up, with `git config core.hooksPath .githooks`. It does nothing when the packages are already up to date: run `pnpm run prepare` once.
+
+`pnpm release` runs all the examples on the emulator, after the other tests and before the version is changed. It needs Docker: colima is started when it is stopped, and the release stops when Docker does not answer.
+
 ## Results
 
 Each run has its own directory of logs, with one log per example, `results.json`, and `durations.json`: the time of each example, the slowest first.

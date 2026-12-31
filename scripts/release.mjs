@@ -4,6 +4,7 @@
 // Usage: pnpm release <major|minor|patch|x.y.z> [--dry-run]
 //
 // - lint and all the offline tests run first, at the same time: a failure changes nothing;
+// - then all the examples of AWS run on the AWS Emulator, with Docker: a failure changes nothing;
 // - version.mjs raises the versions, commits and tags;
 // - main and the tag are pushed together, and the tag starts .github/workflows/publish.yml.
 //
@@ -66,8 +67,25 @@ const checkUpToDate = pipe(
   expect({ expected: "0", message: "Pull origin/main first" })
 );
 
+const runExamples = execute(
+  "pnpm",
+  "--filter",
+  "@grucloud/test-runner",
+  "run",
+  "emulator"
+);
+
+// All the examples have just run: no need for the hook pre-push
 const pushTag = pipe(git("describe", "--tags", "--exact-match"), (tag) =>
-  execute("git", "push", "--atomic", "origin", "main", `refs/tags/${tag}`)()
+  execute(
+    "git",
+    "push",
+    "--no-verify",
+    "--atomic",
+    "origin",
+    "main",
+    `refs/tags/${tag}`
+  )()
 );
 
 const publish = pipe(
@@ -75,6 +93,9 @@ const publish = pipe(
   tap(checkClean),
   tap(checkUpToDate),
   tap(execute("pnpm", "run", "/^(lint|test)$/")),
+  tap(runExamples),
+  // The examples must not change what is released
+  tap(checkClean),
   tap(version),
   tap(pushTag)
 );

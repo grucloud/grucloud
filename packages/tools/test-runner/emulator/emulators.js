@@ -72,8 +72,8 @@ const ignoreNotFound = (request) =>
 // In GiB: each of four emulators used about 400 MiB after 235 examples
 const toMachineMemory = (count) => Math.ceil(count / 2) + 2;
 
-// Docker starts the names with "/"
-const listRunning = pipe(
+// The names of the containers of the emulators. Docker starts them with "/"
+export const listRunning = pipe(
   (docker) => docker.container.list({}),
   flatMap(get("Names")),
   map(replace("/", "")),

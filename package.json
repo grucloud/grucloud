@@ -5,6 +5,7 @@
   "private": true,
   "homepage": "https://www.grucloud.com",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "format": "node packages/libs/js-format/bin.js --trailing-comma es5 --write",
     "format:check": "node packages/libs/js-format/bin.js --trailing-comma es5 --check",
     "lint": "eslint --concurrency auto packages scripts",
