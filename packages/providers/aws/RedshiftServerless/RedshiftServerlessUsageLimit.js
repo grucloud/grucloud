@@ -3,6 +3,7 @@ import { defaultsDeep, flatMap, get, map, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ usageLimitId }) => {
@@ -95,8 +96,10 @@ export const RedshiftServerlessUsageLimit = () => ({
             () => ({
               resourceArn: live.workgroupArn,
             }),
-            endpoint().listUsageLimits,
-            get("usageLimits")
+            listAll({
+              list: endpoint().listUsageLimits,
+              getParam: "usageLimits",
+            })
           )()
         )
       )(),

@@ -22,6 +22,7 @@ import {
   dependenciesRuleGroup,
   filterLiveRuleGroup,
 } from "./WAFV2Common.js";
+import { listAll } from "../paging.js";
 
 const findId = () =>
   pipe(
@@ -122,8 +123,11 @@ export const WAFV2RuleGroup = () => ({
         tryCatch(
           pipe(
             () => ({ Scope }),
-            endpoint().listRuleGroups,
-            get("RuleGroups"),
+            listAll({
+              list: endpoint().listRuleGroups,
+              getParam: "RuleGroups",
+              paging: [["NextMarker", "NextMarker"]],
+            }),
             map(pipe(defaultsDeep({ Scope }), getById({})))
           ),
           (error) =>

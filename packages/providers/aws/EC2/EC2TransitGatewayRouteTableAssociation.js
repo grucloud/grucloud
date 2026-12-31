@@ -20,6 +20,7 @@ import {
   inferNameRouteTableArm,
   transitGatewayAttachmentDependencies,
 } from "./EC2TransitGatewayCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
@@ -75,8 +76,10 @@ export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
   getList: ({ endpoint }) =>
     pipe(
       () => ({}),
-      endpoint().describeTransitGatewayAttachments,
-      get("TransitGatewayAttachments"),
+      listAll({
+        list: endpoint().describeTransitGatewayAttachments,
+        getParam: "TransitGatewayAttachments",
+      }),
       filter(get("Association")),
       map(
         ({

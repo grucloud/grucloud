@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { flatMap, get, objOf, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ServiceList } from "./ApplicationAutoScalingCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   pick(["PolicyName", "ResourceId", "ScalableDimension", "ServiceNamespace"]),
@@ -78,8 +79,10 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
       flatMap(
         pipe(
           objOf("ServiceNamespace"),
-          endpoint().describeScalingPolicies,
-          get("ScalingPolicies")
+          listAll({
+            list: endpoint().describeScalingPolicies,
+            getParam: "ScalingPolicies",
+          })
         )
       )
     ),

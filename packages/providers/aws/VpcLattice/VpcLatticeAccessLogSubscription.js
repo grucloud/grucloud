@@ -28,6 +28,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
+import { listAll } from "../paging.js";
 
 const toAccessLogSubscriptionId = pipe(
   tap(({ id, resourceId }) => {
@@ -193,12 +194,14 @@ export const VpcLatticeAccessLogSubscription = () => ({
                   group: "VpcLattice",
                   providerName: config.providerName,
                 }),
-                map(
+                flatMap(
                   pipe(
                     get("id"),
                     objOf("resourceIdentifier"),
-                    endpoint().listAccessLogSubscriptions,
-                    get("items")
+                    listAll({
+                      list: endpoint().listAccessLogSubscriptions,
+                      getParam: "items",
+                    })
                   )
                 )
               )(),

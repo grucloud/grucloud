@@ -20,6 +20,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./RbinCommon.js";
+import { listAll } from "../paging.js";
 
 const assignArn = ({ config }) =>
   pipe(
@@ -96,8 +97,7 @@ export const RbinRule = ({}) => ({
         tryCatch(
           pipe(
             objOf("ResourceType"),
-            endpoint().listRules,
-            get("Rules"),
+            listAll({ list: endpoint().listRules, getParam: "Rules" }),
             map(
               pipe(pickId, endpoint().getRule, decorate({ endpoint, config }))
             )

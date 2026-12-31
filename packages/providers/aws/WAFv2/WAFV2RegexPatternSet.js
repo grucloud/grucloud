@@ -16,6 +16,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./WAFV2Common.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -92,8 +93,11 @@ export const WAFV2RegexPatternSet = () => ({
         tryCatch(
           pipe(
             () => ({ Scope }),
-            endpoint().listRegexPatternSets,
-            get("RegexPatternSets"),
+            listAll({
+              list: endpoint().listRegexPatternSets,
+              getParam: "RegexPatternSets",
+              paging: [["NextMarker", "NextMarker"]],
+            }),
             map(pipe(defaultsDeep({ Scope }), getById({})))
           ),
           (error) =>

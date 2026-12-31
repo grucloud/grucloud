@@ -22,6 +22,7 @@ import {
   Tagger,
   assignTags,
 } from "./ApplicationAutoScalingCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   pick(["ResourceId", "ScalableDimension", "ServiceNamespace"]),
@@ -137,8 +138,10 @@ export const ApplicationAutoScalingTarget = ({}) => ({
       flatMap(
         pipe(
           objOf("ServiceNamespace"),
-          endpoint().describeScalableTargets,
-          get("ScalableTargets"),
+          listAll({
+            list: endpoint().describeScalableTargets,
+            getParam: "ScalableTargets",
+          }),
           map(decorate({ endpoint, config }))
         )
       )

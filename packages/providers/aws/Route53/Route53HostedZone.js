@@ -50,12 +50,14 @@ import {
 import { filterEmptyResourceRecords } from "./Route53Utils.js";
 import {
   createRoute53,
+  listRecordSets,
   tagResource,
   untagResource,
   hostedZoneIdToResourceId,
 } from "./Route53Common.js";
 import { createRoute53Domains } from "../Route53Domains/Route53DomainCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { listAll } from "../paging.js";
 
 // https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DomainNameFormat.html
 // TODO make it generic
@@ -144,8 +146,7 @@ const decorate =
       assign({
         RecordSet: pipe(
           pick(["HostedZoneId"]),
-          endpoint().listResourceRecordSets,
-          get("ResourceRecordSets"),
+          listRecordSets({ endpoint }),
           map(
             pipe(
               assign({
@@ -227,8 +228,10 @@ const hostedZoneGetList = ({ client, getById, config }) =>
                     VPCId: VpcId,
                     VPCRegion: config.region, // /*Region */
                   }),
-                  endpoint().listHostedZonesByVPC,
-                  get("HostedZoneSummaries"),
+                  listAll({
+                    list: endpoint().listHostedZonesByVPC,
+                    getParam: "HostedZoneSummaries",
+                  }),
                   map(
                     defaultsDeep({
                       VPCId: VpcId /*, VPCRegion: config.region*/,
@@ -380,42 +383,43 @@ const hostedZoneCreate =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
 
+// AWS limits the size of a change
+const BATCH_SIZE = 300;
+
+const toBatches = (changes) =>
+  Array.from({ length: Math.ceil(changes.length / BATCH_SIZE) }, (_, index) =>
+    changes.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE)
+  );
+
+export const deleteRecords =
+  ({ endpoint }) =>
+  ({ Id: HostedZoneId, Name }) =>
+    pipe(
+      { HostedZoneId },
+      listRecordSets({ endpoint }),
+      tap((records) => {
+        logger.debug(`destroy ${tos(records)}`);
+      }),
+      filter(canDeleteRecord(Name)),
+      map(
+        all({
+          Action: "DELETE",
+          ResourceRecordSet: filterEmptyResourceRecords,
+        })
+      ),
+      toBatches,
+      map.series((Changes) =>
+        endpoint().changeResourceRecordSets({
+          HostedZoneId,
+          ChangeBatch: { Changes },
+        })
+      )
+    );
+
 const hostedZoneDestroy = ({ client, getById, config }) =>
   client.destroy({
     pickId,
-    preDestroy: ({ endpoint }) =>
-      tap((live) =>
-        pipe(
-          () => live,
-          ({ Id: HostedZoneId }) =>
-            pipe(
-              () => ({
-                HostedZoneId,
-              }),
-              endpoint().listResourceRecordSets,
-              get("ResourceRecordSets"),
-              tap((ResourceRecordSet) => {
-                logger.debug(`destroy ${tos(ResourceRecordSet)}`);
-              }),
-              filter(canDeleteRecord(live.Name)),
-              map(
-                all({
-                  Action: "DELETE",
-                  ResourceRecordSet: filterEmptyResourceRecords,
-                })
-              ),
-
-              tap.if(not(isEmpty), (Changes) =>
-                endpoint().changeResourceRecordSets({
-                  HostedZoneId,
-                  ChangeBatch: {
-                    Changes,
-                  },
-                })
-              )
-            )()
-        )()
-      ),
+    preDestroy: ({ endpoint }) => tap(deleteRecords({ endpoint })),
     method: "deleteHostedZone",
     getById,
     ignoreErrorCodes: ["NoSuchHostedZone"],

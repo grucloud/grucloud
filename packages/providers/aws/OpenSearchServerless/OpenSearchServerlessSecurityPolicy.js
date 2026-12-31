@@ -16,6 +16,7 @@ import {
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ name, type }) => {
@@ -86,8 +87,10 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
               () => ({
                 type,
               }),
-              endpoint().listSecurityPolicies,
-              get("securityPolicySummaries"),
+              listAll({
+                list: endpoint().listSecurityPolicies,
+                getParam: "securityPolicySummaries",
+              }),
               map(pipe(getById({})))
             )(),
           (error) =>

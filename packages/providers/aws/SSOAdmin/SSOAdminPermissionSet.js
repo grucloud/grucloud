@@ -20,6 +20,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./SSOAdminCommon.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -55,18 +56,24 @@ const decorate = ({ endpoint, live }) =>
     assign({
       AccountIds: pipe(
         pickId,
-        endpoint().listAccountsForProvisionedPermissionSet,
-        get("AccountIds")
+        listAll({
+          list: endpoint().listAccountsForProvisionedPermissionSet,
+          getParam: "AccountIds",
+        })
       ),
       ManagedPolicies: pipe(
         pickId,
-        endpoint().listManagedPoliciesInPermissionSet,
-        get("AttachedManagedPolicies")
+        listAll({
+          list: endpoint().listManagedPoliciesInPermissionSet,
+          getParam: "AttachedManagedPolicies",
+        })
       ),
       CustomerManagedPolicies: pipe(
         pickId,
-        endpoint().listCustomerManagedPolicyReferencesInPermissionSet,
-        get("CustomerManagedPolicyReferences")
+        listAll({
+          list: endpoint().listCustomerManagedPolicyReferencesInPermissionSet,
+          getParam: "CustomerManagedPolicyReferences",
+        })
       ),
       InlinePolicy: pipe(
         pickId,
@@ -267,8 +274,10 @@ export const SSOAdminPermissionSet = ({}) => ({
                 PermissionSetArn: live.PermissionSetArn,
                 InstanceArn: live.InstanceArn,
               }),
-              endpoint().listAccountAssignments,
-              get("AccountAssignments"),
+              listAll({
+                list: endpoint().listAccountAssignments,
+                getParam: "AccountAssignments",
+              }),
               map(
                 pipe(
                   ({ AccountId, ...other }) => ({

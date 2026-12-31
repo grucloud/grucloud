@@ -23,6 +23,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./OrganisationsCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(pick(["PolicyId"]));
 
@@ -119,8 +120,7 @@ export const OrganisationsPolicy = ({}) => ({
           tryCatch(
             pipe(
               objOf("Filter"),
-              endpoint().listPolicies,
-              get("Policies"),
+              listAll({ list: endpoint().listPolicies, getParam: "Policies" }),
               map(pipe(({ Id }) => ({ PolicyId: Id }), getById({})))
             ),
             //TODO

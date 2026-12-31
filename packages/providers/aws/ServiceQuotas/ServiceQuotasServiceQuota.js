@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./ServiceQuotasCommon.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -104,8 +105,11 @@ export const ServiceQuotasServiceQuota = ({ compare }) => ({
             get("Quota"),
             assign({
               RequestedQuotas: pipe(
-                endpoint().listRequestedServiceQuotaChangeHistoryByQuota,
-                get("RequestedQuotas")
+                listAll({
+                  list: endpoint()
+                    .listRequestedServiceQuotaChangeHistoryByQuota,
+                  getParam: "RequestedQuotas",
+                })
               ),
             })
           )

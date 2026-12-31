@@ -7,6 +7,7 @@ import {
   identity,
   isEmpty,
   map,
+  objOf,
   pick,
   pipe,
   pluck,
@@ -18,6 +19,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ AutoScalingGroupName, TopicARN }) => {
@@ -154,8 +156,11 @@ export const AutoScalingNotification = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeNotificationConfigurations-property
   getList: ({ endpoint }) =>
     pipe(
-      identity,
-      endpoint().describeNotificationConfigurations,
+      listAll({
+        list: endpoint().describeNotificationConfigurations,
+        getParam: "NotificationConfigurations",
+      }),
+      objOf("NotificationConfigurations"),
       formatNotificationConfigurations
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#putNotificationConfiguration-property

@@ -21,6 +21,7 @@ import {
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { updateByOperations } from "../updateFields.js";
+import { listAll } from "../paging.js";
 
 const dependencyIdPrincipal =
   ({ type }) =>
@@ -256,8 +257,10 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
                   PermissionSetArn: live.PermissionSetArn,
                   InstanceArn: live.InstanceArn,
                 }),
-                endpoint().listAccountAssignments,
-                get("AccountAssignments"),
+                listAll({
+                  list: endpoint().listAccountAssignments,
+                  getParam: "AccountAssignments",
+                }),
                 map(({ AccountId, ...other }) => ({
                   TargetId: AccountId,
                   ...other,
@@ -310,8 +313,10 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
           InstanceArn: identityStore.live.InstanceArn,
           PermissionSetArn: permissionSet.live.PermissionSetArn,
         }),
-        endpoint().listAccountAssignments,
-        get("AccountAssignments"),
+        listAll({
+          list: endpoint().listAccountAssignments,
+          getParam: "AccountAssignments",
+        }),
         find(
           or(
             eq(get("PrincipalId"), pipe(user, get("live.UserId"))),

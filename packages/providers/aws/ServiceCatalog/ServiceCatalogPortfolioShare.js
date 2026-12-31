@@ -18,6 +18,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { listAll } from "../paging.js";
 
 const decorate = ({}) =>
   pipe(({ Type, PrincipalId, ...other }) => ({
@@ -217,8 +218,10 @@ export const ServiceCatalogPortfolioShare = () => ({
                 flatMap(
                   pipe(
                     (Type) => ({ PortfolioId: Id, Type }),
-                    endpoint().describePortfolioShares,
-                    get("PortfolioShareDetails"),
+                    listAll({
+                      list: endpoint().describePortfolioShares,
+                      getParam: "PortfolioShareDetails",
+                    }),
                     map(pipe(defaultsDeep({ PortfolioId: Id }), decorate({})))
                   )
                 )

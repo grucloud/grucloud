@@ -35,6 +35,7 @@ import {
   ignoreErrorCodes,
   omitEmptySidsIn,
 } from "./IAMCommon.js";
+import { listAll } from "../paging.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagPolicy-property
 const tagResource = tagResourceIam({
@@ -135,16 +136,14 @@ const iamPolicyFetchPolicyVersion = ({ iam }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listPolicies-property
 const iamPolicyGetList =
   ({ getById, iam, addTargets }) =>
-  ({ params, resources } = {}) =>
+  ({ params = {}, resources } = {}) =>
     pipe(
       tap(() => {
         logger.debug(`getList iam policy`);
       }),
-      () => iam().listPolicies({ ...params, Scope: "Local", MaxItems: 1e3 }),
-      tap(({ Policies }) => {
-        logger.debug(`getList: ${Policies.length}`);
-      }),
-      get("Policies"),
+      () => params,
+      assign({ Scope: () => "Local", MaxItems: () => 1e3 }),
+      listAll({ list: iam().listPolicies, getParam: "Policies" }),
       tap((policies) => {
         logger.debug(`getList: ${policies.length}`);
       }),

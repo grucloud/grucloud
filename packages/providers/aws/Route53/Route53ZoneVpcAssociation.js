@@ -18,6 +18,7 @@ import {
   when,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(pick(["HostedZoneId", "VPC"]));
 
@@ -177,8 +178,10 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
               VPCId: id,
               VPCRegion: config.region,
             }),
-            endpoint().listHostedZonesByVPC,
-            get("HostedZoneSummaries"),
+            listAll({
+              list: endpoint().listHostedZonesByVPC,
+              getParam: "HostedZoneSummaries",
+            }),
             map(defaultsDeep({ VPC: { VPCId: id, VPCRegion: config.region } }))
           )()
         )
@@ -196,8 +199,10 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
           VPCId: () => getField(vpc, "VpcId"),
           VPCRegion: () => pipe(vpc, get("resource.provider.config.region")),
         }),
-        endpoint().listHostedZonesByVPC,
-        get("HostedZoneSummaries"),
+        listAll({
+          list: endpoint().listHostedZonesByVPC,
+          getParam: "HostedZoneSummaries",
+        }),
         find(eq(get("HostedZoneId"), getField(hostedZone, "HostedZoneId"))),
         defaultsDeep({
           VPC: {

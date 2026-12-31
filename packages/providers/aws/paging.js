@@ -1,4 +1,16 @@
-import { and, eq, find, get, map, not, pipe, switchCase } from "riocuru";
+import {
+  and,
+  eq,
+  filter,
+  find,
+  flatten,
+  get,
+  map,
+  not,
+  pipe,
+  pluck,
+  switchCase,
+} from "riocuru";
 
 // Where AWS gives the token of the next page, and where it wants it back. The first one found is
 // used: NextMarker is before Marker, which some services also send back as they received it.
@@ -67,4 +79,18 @@ export const readPages = (request) =>
         ),
         (pages) => [page, ...pages]
       )
+  );
+
+// A function which gives the items of all the pages, for the resources with their own getList:
+// listAll({ list: endpoint().listRules, getParam: "Rules" })
+export const listAll = ({ list, getParam, paging }) =>
+  pipe(
+    (params) => ({
+      paging,
+      list: pipe((token) => ({ ...params, ...token }), list),
+    }),
+    readPages,
+    pluck(getParam),
+    filter(Boolean),
+    flatten
   );

@@ -17,6 +17,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ ResourceArn }) => {
@@ -135,8 +136,11 @@ export const WAFV2LoggingConfiguration = () => ({
         tryCatch(
           pipe(
             () => ({ Scope }),
-            endpoint().listLoggingConfigurations,
-            get("LoggingConfigurations"),
+            listAll({
+              list: endpoint().listLoggingConfigurations,
+              getParam: "LoggingConfigurations",
+              paging: [["NextMarker", "NextMarker"]],
+            }),
             map(pipe(getById({})))
           ),
           (error) =>

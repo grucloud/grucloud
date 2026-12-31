@@ -18,6 +18,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { resourceId } from "./ServiceCatalogCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ BudgetName, ResourceId }) => {
@@ -46,8 +47,10 @@ const listBudgetsForResource = ({ endpoint, lives, config, type, group }) =>
       pipe(get("live"), ({ Id }) =>
         pipe(
           () => ({ ResourceId: Id }),
-          endpoint().listBudgetsForResource,
-          get("Budgets"),
+          listAll({
+            list: endpoint().listBudgetsForResource,
+            getParam: "Budgets",
+          }),
           map(pipe(defaultsDeep({ ResourceId: Id }), decorate({})))
         )()
       )

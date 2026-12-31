@@ -17,6 +17,7 @@ import { findDependenciesGraphqlId } from "./AppSyncCommon.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
+import { listAll } from "../paging.js";
 
 const buildArn = () =>
   pipe(
@@ -145,8 +146,10 @@ export const AppSyncResolver = ({ compare }) => ({
           pipe(({ name }) =>
             pipe(
               () => ({ apiId, typeName: name }),
-              endpoint().listResolvers,
-              get("resolvers"),
+              listAll({
+                list: endpoint().listResolvers,
+                getParam: "resolvers",
+              }),
               map(pipe(defaultsDeep({ apiId }), getById({})))
             )()
           ),

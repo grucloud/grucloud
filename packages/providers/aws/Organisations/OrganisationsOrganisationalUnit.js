@@ -16,6 +16,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./OrganisationsCommon.js";
+import { listAll } from "../paging.js";
 
 const pickId = pipe(
   tap(({ Id }) => {
@@ -34,8 +35,10 @@ const listOrganizationalUnitsForParent =
         assert(ParentId);
       }),
       () => ({ ParentId }),
-      endpoint().listOrganizationalUnitsForParent,
-      get("OrganizationalUnits", []),
+      listAll({
+        list: endpoint().listOrganizationalUnitsForParent,
+        getParam: "OrganizationalUnits",
+      }),
       map(
         assign({
           ParentId: () => ParentId,
