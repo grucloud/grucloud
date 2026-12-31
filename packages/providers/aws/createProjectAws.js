@@ -1,4 +1,6 @@
 import assert from "assert";
+import { ec2, DescribeRegions } from "@grucloud/aws-client-ec2";
+import { sts, GetCallerIdentity } from "@grucloud/aws-client-sts";
 import { fromIni } from "@grucloud/credential-providers";
 import { saveProfile } from "@grucloud/node-config-provider/saveProfile.js";
 import {
@@ -145,8 +147,8 @@ export const describeRegions = ({ profile = "", regionMain }) =>
     withSpinner,
     applyTo(() =>
       send({
-        service: "EC2",
-        action: "DescribeRegions",
+        client: ec2,
+        operation: DescribeRegions,
         region: regionMain,
         credentials: credentialsOf(profile),
       })
@@ -217,8 +219,8 @@ const getIdentity = ({ profile, regionMain }) =>
     withSpinner,
     applyTo(() =>
       send({
-        service: "STS",
-        action: "GetCallerIdentity",
+        client: sts,
+        operation: GetCallerIdentity,
         region: regionMain,
         credentials: credentialsOf(profile),
       })

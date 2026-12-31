@@ -38,7 +38,7 @@
   },
   "homepage": "https://github.com/grucloud/grucloud/packages/tools/gc_ci_runner",
   "dependencies": {
-    "@grucloud/aws-client-s3": "^0.2.2",
+    "@grucloud/aws-client-s3": "^0.3.0",
     "postgres": "3.3.5",
     "riocuru": "0.22.0"
   }

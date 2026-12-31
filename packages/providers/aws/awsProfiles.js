@@ -31,6 +31,9 @@ import {
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
+import { account, GetContactInformation } from "@grucloud/aws-client-account";
+import { iam, ListAccountAliases } from "@grucloud/aws-client-iam";
+import { sts, GetCallerIdentity } from "@grucloud/aws-client-sts";
 import { findProfileRegion, send } from "./awsClients.js";
 import { withSpinner } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
@@ -66,11 +69,7 @@ const ERRORS = [
   },
 ];
 
-const toLines = pipe(
-  split(/\r?\n/),
-  map(trim),
-  filterOut(isEmpty)
-);
+const toLines = pipe(split(/\r?\n/), map(trim), filterOut(isEmpty));
 
 // The AWS SDK gives the code of some errors in the message, and others in the code.
 const errorText = ({ name, code = "", message }) =>
@@ -158,9 +157,9 @@ const toSpinnerTexts = (profiles) => ({
 });
 
 const REQUESTS = {
-  identity: { service: "STS", action: "GetCallerIdentity" },
-  aliases: { service: "IAM", action: "ListAccountAliases" },
-  contact: { service: "ACCOUNT", action: "GetContactInformation" },
+  identity: { client: sts, operation: GetCallerIdentity },
+  aliases: { client: iam, operation: ListAccountAliases },
+  contact: { client: account, operation: GetContactInformation },
 };
 
 // Without mfaCodeProvider: a profile which asks for an MFA code fails.
