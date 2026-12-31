@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { get, identity, map, noop, pipe, tap } from "riocuru";
+import { all, get, identity, map, noop, pick, pipe, tap } from "riocuru";
+import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { UsagePlan } from "../UsagePlan.js";
 
@@ -56,7 +57,27 @@ const filterStages = (apiStages) =>
     map(({ apiId, stage }) => `${apiId()} ${stage}`)
   );
 
+const { compare } = UsagePlan({
+  compare: compareAws({ tagsKey: "tags", key: "key" }),
+});
+
 describe("UsagePlan", () => {
+  it("compare ignores the order of the stages and does not change it", () =>
+    pipe(
+      plan,
+      pick(["apiStages"]),
+      all({
+        target: identity,
+        live: ({ apiStages }) => ({ apiStages: apiStages.toReversed() }),
+        propertiesDefault: () => ({}),
+      }),
+      all({ before: structuredClone, input: identity, diff: compare }),
+      ({ before, input, diff }) => {
+        assert.equal(diff.hasDataDiff, false);
+        assert.deepEqual(input, before);
+      }
+    ));
+
   // AWS gives other ids each time the APIs are created, and sorts by id.
   it("gencode sorts the stages by the name of the API, not by its id", () =>
     pipe(

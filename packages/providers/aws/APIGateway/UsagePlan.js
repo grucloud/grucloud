@@ -32,7 +32,9 @@ const toApi = pipe(get("apiId"), when(isFunction, applyTo()));
 const toKey = pipe(all([toApi, get("stage")]), join(":"));
 
 // AWS returns them in any order.
-const sortByApi = callProp("sort", (a, b) => toKey(a).localeCompare(toKey(b)));
+const sortByApi = callProp("toSorted", (a, b) =>
+  toKey(a).localeCompare(toKey(b))
+);
 
 const pickId = pipe(({ id }) => ({ usagePlanId: id }));
 
