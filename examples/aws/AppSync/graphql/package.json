@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-appsync-graphql",
-  "version": "14.5.0",
+  "version": "14.5.1",
   "description": "AWS AppSync Graphql example",
   "private": true,
   "main": "iac.js",
@@ -23,8 +23,8 @@
     "@grucloud/aws-client-appsync": "^0.2.1",
     "@grucloud/aws-client-dynamodb": "^0.3.0",
     "@grucloud/aws-client-lambda": "^0.3.0",
-    "@grucloud/core": "^14.5.0",
-    "@grucloud/provider-aws": "^14.5.0",
+    "@grucloud/core": "^14.5.1",
+    "@grucloud/provider-aws": "^14.5.1",
     "riocuru": "0.22.0"
   }
 }

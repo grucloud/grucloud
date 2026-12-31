@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-module-k8s-redis",
-  "version": "14.5.0",
+  "version": "14.5.1",
   "description": "Grucloud example for the k8s redis module",
   "main": "iac.js",
   "private": true,
@@ -13,8 +13,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.5.0",
-    "@grucloud/module-k8s-redis": "^14.5.0",
-    "@grucloud/provider-k8s": "^14.5.0"
+    "@grucloud/core": "^14.5.1",
+    "@grucloud/module-k8s-redis": "^14.5.1",
+    "@grucloud/provider-k8s": "^14.5.1"
   }
 }

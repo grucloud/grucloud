@@ -1,6 +1,6 @@
 {
   "name": "appsync-sqs",
-  "version": "14.5.0",
+  "version": "14.5.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-appsync": "^0.2.1",
     "@grucloud/aws-client-sqs": "^0.2.2",
-    "@grucloud/core": "^14.5.0",
-    "@grucloud/provider-aws": "^14.5.0"
+    "@grucloud/core": "^14.5.1",
+    "@grucloud/provider-aws": "^14.5.1"
   }
 }

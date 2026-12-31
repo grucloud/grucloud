@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/provider-azure",
-  "version": "14.5.0",
+  "version": "14.5.1",
   "description": "The GruCloud Azure provider",
   "main": "AzureProvider.js",
   "type": "module",
@@ -15,9 +15,9 @@
   "license": "ISC",
   "dependencies": {
     "@azure/storage-blob": "12.14.0",
-    "@grucloud/change-case": "^14.5.0",
-    "@grucloud/core": "^14.5.0",
-    "@grucloud/pluralize": "^14.5.0",
+    "@grucloud/change-case": "^14.5.1",
+    "@grucloud/core": "^14.5.1",
+    "@grucloud/pluralize": "^14.5.1",
     "riocuru": "0.22.0"
   },
   "repository": {

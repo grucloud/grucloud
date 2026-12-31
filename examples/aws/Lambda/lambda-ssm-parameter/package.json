@@ -1,6 +1,6 @@
 {
   "name": "lambda-ssm-parameter",
-  "version": "14.5.0",
+  "version": "14.5.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -24,7 +24,7 @@
     "@grucloud/aws-client-lambda": "^0.3.0",
     "@grucloud/aws-client-s3": "^0.4.0",
     "@grucloud/aws-client-ssm": "^0.3.0",
-    "@grucloud/core": "^14.5.0",
-    "@grucloud/provider-aws": "^14.5.0"
+    "@grucloud/core": "^14.5.1",
+    "@grucloud/provider-aws": "^14.5.1"
   }
 }
