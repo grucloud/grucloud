@@ -4,6 +4,7 @@ import { assign, defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ TypeName, Type }) => {
@@ -97,12 +98,7 @@ export const CloudFormationType = () => ({
     // isInstanceError: pipe([get("State"), isIn(["FAILED"])]),
     // getErrorMessage: pipe([get("StateChangeReason.Message", "FAILED")]),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#updateType-property
-  update: {
-    method: "updateType",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "CloudFormation type", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#deregisterType-property
   destroy: {
     method: "deregisterType",

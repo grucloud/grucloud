@@ -6,6 +6,7 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, buildTagsEcs } from "./ECSCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -15,8 +16,7 @@ const buildArn = () =>
     })
   );
 
-const managedByOther = () =>
-  pipe(get("group"), startsWith("service:"));
+const managedByOther = () => pipe(get("group"), startsWith("service:"));
 
 const pickId = pipe(
   tap(({ taskArn, clusterArn }) => {
@@ -108,12 +108,7 @@ export const ECSTask = () => ({
     method: "runTask",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateTask-property
-  update: {
-    method: "updateTask",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "ECS task", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteTask-property
   destroy: {
     method: "stopTask",

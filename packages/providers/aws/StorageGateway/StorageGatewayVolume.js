@@ -17,6 +17,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ VolumeARN }) => {
@@ -125,12 +126,10 @@ export const StorageGatewayVolume = () => ({
     ),
     // TOOO attachVolume https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#attachVolume-property
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#updateVolume-property
-  update: {
-    method: "updateVolume",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Storage Gateway volume",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#deleteVolume-property
   destroy: {
     // detachVolume

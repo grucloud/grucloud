@@ -1,22 +1,31 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   defaultsDeep,
+  eq,
+  filterOut,
   get,
   identity,
+  isEmpty,
   map,
+  not,
   pick,
   pipe,
   pluck,
+  some,
+  sortBy,
+  startsWith,
   switchCase,
   tap,
-  startsWith,
+  when,
 } from "riocuru";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   pick(["EndpointGroupArn"]),
@@ -30,13 +39,35 @@ const decorate = () =>
     tap(({ EndpointDescriptions }) => {
       assert(EndpointDescriptions);
     }),
-    ({ EndpointDescriptions, ...other }) => ({
+    ({ EndpointDescriptions, DestinationDescriptions, ...other }) => ({
       EndpointConfigurations: EndpointDescriptions,
+      DestinationConfigurations: DestinationDescriptions,
       ...other,
     })
   );
 
-export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
+const getEndpoints = get("EndpointConfigurations", []);
+
+const omitEndpointsOf = (other) =>
+  filterOut(({ EndpointId }) =>
+    pipe(other, getEndpoints, some(eq(get("EndpointId"), EndpointId)))
+  );
+
+const getAddedEndpoints = ({ payload, live }) =>
+  pipe(payload, getEndpoints, omitEndpointsOf(live));
+
+const getRemovedEndpoints = ({ payload, live }) =>
+  pipe(live, getEndpoints, omitEndpointsOf(payload));
+
+// AWS does not keep the order of the endpoints
+const sortEndpoints = when(
+  get("EndpointConfigurations"),
+  assign({
+    EndpointConfigurations: pipe(getEndpoints, sortBy(get("EndpointId"))),
+  })
+);
+
+export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
   type: "CustomRoutingEndpointGroup",
   package: "global-accelerator",
   client: "GlobalAccelerator",
@@ -85,6 +116,7 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
     "EndpointConfigurations[].HealthState",
     "EndpointConfigurations[].HealthReason",
   ],
+  compare: compare({ filterAll: () => sortEndpoints }),
   dependencies: {
     listener: {
       type: "CustomRoutingListener",
@@ -172,15 +204,29 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
     method: "createCustomRoutingEndpointGroup",
     pickCreated: ({ payload }) => pipe(get("EndpointGroup")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingEndpointGroup-property
-  update: {
-    method: "updateCustomRoutingEndpointGroup",
-    filterParams: ({ payload, live }) =>
-      pipe(
-        () => payload,
-        defaultsDeep({ EndpointGroupArn: live.EndpointGroupArn })
-      )(),
-  },
+  update: updateByOperations({
+    name: "custom routing endpoint group",
+    operations: [
+      {
+        fields: ["EndpointConfigurations"],
+        isUsed: pipe(getAddedEndpoints, not(isEmpty)),
+        method: "addCustomRoutingEndpoints",
+        toParams: all({
+          EndpointGroupArn: get("live.EndpointGroupArn"),
+          EndpointConfigurations: getAddedEndpoints,
+        }),
+      },
+      {
+        fields: ["EndpointConfigurations"],
+        isUsed: pipe(getRemovedEndpoints, not(isEmpty)),
+        method: "removeCustomRoutingEndpoints",
+        toParams: all({
+          EndpointGroupArn: get("live.EndpointGroupArn"),
+          EndpointIds: pipe(getRemovedEndpoints, pluck("EndpointId")),
+        }),
+      },
+    ],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteCustomRoutingEndpointGroup-property
   destroy: {
     method: "deleteCustomRoutingEndpointGroup",

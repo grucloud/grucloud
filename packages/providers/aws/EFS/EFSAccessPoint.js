@@ -5,6 +5,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger, dependencyIdFileSystem } from "./EFSCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(pick(["AccessPointId"]));
 const findId = () => pipe(get("AccessPointArn"));
@@ -54,10 +55,7 @@ export const EFSAccessPoint = ({ compare }) => ({
     getParam: "AccessPoints",
   },
   create: { method: "createAccessPoint" },
-  update: {
-    method: "updateAccessPoint",
-    filterParams: ({ payload }) => pipe(() => payload),
-  },
+  update: updateByOperations({ name: "EFS access point", operations: [] }),
   destroy: { method: "deleteAccessPoint", pickId },
   getByName: getByNameCore,
   tagger: pipe(

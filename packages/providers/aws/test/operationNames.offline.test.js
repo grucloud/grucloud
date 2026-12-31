@@ -27,44 +27,6 @@ const require = createRequire(import.meta.url);
 
 const ROOT = path.join(import.meta.dirname, "..");
 
-// AWS cannot change these resources, or only a part of them: their update always fails.
-// Do not add anything here: use the name of an operation that AWS has, or
-// updateByOperations({ name, operations: [] }), which fails with a clear message.
-const UNKNOWN = [
-  "APIGateway/UsagePlanKey.js updateUsagePlanKey",
-  "AppRunner/AppRunnerVpcConnector.js updateVpcConnector",
-  "AppStream/AppStreamUser.js updateUser",
-  "AutoScaling/AutoScalingLaunchConfiguration.js updateMyResource",
-  "CloudFormation/CloudFormationType.js updateType",
-  "CloudHSMV2/CloudHSMV2Hsm.js updateHsm",
-  "CodeArtifact/CodeArtifactDomain.js updateDomain",
-  "CodeDeploy/CodeDeployDeploymentConfig.js updateDeploymentConfig",
-  "Comprehend/ComprehendDocumentClassifier.js updateDocumentClassifier",
-  "Comprehend/ComprehendEntityRecognizer.js updateEntityRecognizer",
-  "DirectConnect/DirectConnectBGPPeer.js updateBGPPeer",
-  "DirectConnect/DirectConnectConnectionAssociation.js updateConnectionAssociation",
-  "ECS/ECSTask.js updateTask",
-  "EFS/EFSAccessPoint.js updateAccessPoint",
-  "EFS/EFSMountTarget.js updateMountTarget",
-  "GlobalAccelerator/GlobalAcceleratorCustomRoutingEndpointGroup.js updateCustomRoutingEndpointGroup",
-  "IVS/IVSPlaybackKeyPair.js updatePlaybackKeyPair",
-  "Kendra/KendraFaq.js updateFaq",
-  "Lambda/LambdaPermission.js updatePermission",
-  "Macie2/Macie2CustomDataIdentifier.js updateCustomDataIdentifier",
-  "OAM/OAMSink.js updateSink",
-  "QuickSight/QuickSightGroupMembership.js updateGroupMembership",
-  "QuickSight/QuickSightIngestion.js updateIngestion",
-  "SSOAdmin/SSOAdminAccountAssignment.js updateAccountAssignment",
-  "SageMaker/SageMakerApp.js updateApp",
-  "SageMaker/SageMakerDataQualityJobDefinition.js updateDataQualityJobDefinition",
-  "SageMaker/SageMakerEndpointConfig.js updateEndpointConfig",
-  "SageMaker/SageMakerFlowDefinition.js updateFlowDefinition",
-  "SageMaker/SageMakerModel.js updateModel",
-  "SageMaker/SageMakerModelPackageGroup.js updateModelPackageGroup",
-  "StorageGateway/StorageGatewayVolume.js updateVolume",
-  "VpcLattice/VpcLatticeServiceNetworkServiceAssociation.js updateServiceNetworkServiceAssociation",
-];
-
 const readSource = (file) => readFile(path.join(ROOT, file), "utf-8");
 
 const omitComments = replace(/^\s*\/\/.*$/gm, "");
@@ -99,7 +61,9 @@ const readResource = pipe(
   })
 );
 
-const assertUnknown = (unknown) => assert.deepEqual(unknown, UNKNOWN);
+// When AWS cannot change a resource, use updateByOperations({ name, operations: [] }),
+// which fails with a clear message
+const assertNone = (unknown) => assert.deepEqual(unknown, []);
 
 it("only calls operations that AWS has", () =>
   pipe(
@@ -113,6 +77,5 @@ it("only calls operations that AWS has", () =>
     ),
     tap((resources) => assert(resources.length > 700)),
     flatMap(findUnknown),
-    callProp("toSorted"),
-    assertUnknown
+    assertNone
   )());

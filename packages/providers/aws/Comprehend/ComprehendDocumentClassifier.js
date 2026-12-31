@@ -19,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./ComprehendCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -177,12 +178,10 @@ export const ComprehendDocumentClassifier = () => ({
     method: "createDocumentClassifier",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#updateDocumentClassifier-property
-  update: {
-    method: "updateDocumentClassifier",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Comprehend document classifier",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#deleteDocumentClassifier-property
   destroy: {
     method: "deleteDocumentClassifier",

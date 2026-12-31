@@ -24,6 +24,7 @@ import {
 import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 
 import { DecodeUserData } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const ignoreErrorMessages = ["Launch configuration name not found"];
 const ResourceType = "launch-configuration";
@@ -167,12 +168,7 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
       () =>
         payload,
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#updateMyResource-property
-  update: {
-    method: "updateMyResource",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "launch configuration", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#deleteMyResource-property
   destroy: {
     pickId,

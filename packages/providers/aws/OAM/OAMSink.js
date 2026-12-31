@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./OAMCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -78,12 +79,7 @@ export const OAMSink = () => ({
     method: "createSink",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#updateSink-property
-  update: {
-    method: "updateSink",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "OAM sink", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#deleteSink-property
   destroy: {
     method: "deleteSink",

@@ -32,6 +32,7 @@ const toServiceNetworkServiceAssociationIdentifier = pipe(
 );
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -190,16 +191,10 @@ export const VpcLatticeServiceNetworkServiceAssociation = () => ({
     isInstanceError: pipe(get("status"), isIn(["CREATE_FAILED"])),
     getErrorMessage: pipe(get("failureMessage", "CREATE_FAILED")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateServiceNetworkServiceAssociation-property
-  update: {
-    method: "updateServiceNetworkServiceAssociation",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => payload,
-        toServiceNetworkServiceAssociationIdentifier,
-        defaultsDeep(pickId(live))
-      )(),
-  },
+  update: updateByOperations({
+    name: "VPC Lattice service association",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteServiceNetworkServiceAssociation-property
   destroy: {
     method: "deleteServiceNetworkServiceAssociation",

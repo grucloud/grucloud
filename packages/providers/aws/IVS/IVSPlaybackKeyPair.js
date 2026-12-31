@@ -4,6 +4,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./IVSCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -80,12 +81,7 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
     method: "importPlaybackKeyPair",
     pickCreated: ({ payload }) => pipe(get("keyPair")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#updatePlaybackKeyPair-property
-  update: {
-    method: "updatePlaybackKeyPair",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "IVS playback key pair", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#deletePlaybackKeyPair-property
   destroy: {
     method: "deletePlaybackKeyPair",

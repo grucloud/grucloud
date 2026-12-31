@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -124,12 +125,7 @@ export const SageMakerApp = () => ({
     isInstanceError: pipe(get("Status"), isIn(["Failed"])),
     getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateApp-property
-  update: {
-    method: "updateApp",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "SageMaker app", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteApp-property
   destroy: {
     method: "deleteApp",

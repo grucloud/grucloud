@@ -19,7 +19,7 @@ export default pipe(
     LambdaEventSourceMapping({ compare }),
     LambdaFunction({}),
     LambdaLayer({}),
-    LambdaPermission({}),
+    LambdaPermission({ compare }),
   ],
   map(
     pipe(

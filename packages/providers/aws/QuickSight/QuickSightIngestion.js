@@ -3,6 +3,7 @@ import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ IngestionId, AwsAccountId, DataSetId }) => {
@@ -112,12 +113,7 @@ export const QuickSightIngestion = () => ({
     method: "createIngestion",
     pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateIngestion-property
-  update: {
-    method: "updateIngestion",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "QuickSight ingestion", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#cancelIngestion-property
   destroy: {
     method: "cancelIngestion",

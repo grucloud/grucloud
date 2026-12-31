@@ -20,6 +20,7 @@ import {
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const dependencyIdPrincipal =
   ({ type }) =>
@@ -277,11 +278,10 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
     method: "createAccountAssignment",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#updateAccountAssignment-property
-  update: {
-    method: "updateAccountAssignment",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({
+    name: "SSO account assignment",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#deleteAccountAssignment-property
   destroy: {
     method: "deleteAccountAssignment",

@@ -6,6 +6,7 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./SageMakerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -89,11 +90,10 @@ export const SageMakerEndpointConfig = () => ({
     method: "createEndpointConfig",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateEndpointConfig-property
-  update: {
-    method: "updateEndpointConfig",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({
+    name: "SageMaker endpoint configuration",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteEndpointConfig-property
   destroy: {
     method: "deleteEndpointConfig",

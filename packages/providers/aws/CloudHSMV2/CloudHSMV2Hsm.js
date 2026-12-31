@@ -19,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { decorateCluster } from "./CloudHSMV2Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ HsmId, ClusterId }) => {
@@ -133,12 +134,7 @@ export const CloudHSMV2Hsm = () => ({
     pickCreated: ({ payload }) => pipe(get("Hsm")),
     isInstanceUp: pipe(eq(get("State"), "ACTIVE")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#updateHsm-property
-  update: {
-    method: "updateHsm",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "CloudHSM HSM", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#deleteHsm-property
   destroy: {
     method: "deleteHsm",

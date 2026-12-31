@@ -1,16 +1,8 @@
 import assert from "node:assert";
-import {
-  defaultsDeep,
-  filterOut,
-  get,
-  objOf,
-  pick,
-  pipe,
-  tap,
-  startsWith,
-} from "riocuru";
+import { filterOut, get, objOf, pick, pipe, tap, startsWith } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ deploymentConfigName }) => {
@@ -27,10 +19,7 @@ const decorate = ({ endpoint, config }) =>
   );
 
 const managedByOther = () =>
-  pipe(
-    get("deploymentConfigName"),
-    startsWith("CodeDeployDefault.")
-  );
+  pipe(get("deploymentConfigName"), startsWith("CodeDeployDefault."));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
 export const CodeDeployDeploymentConfig = () => ({
@@ -72,8 +61,7 @@ export const CodeDeployDeploymentConfig = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentConfigs-property
   getList: {
-    transformListPre: () =>
-      filterOut(pipe(startsWith("CodeDeployDefault."))),
+    transformListPre: () => filterOut(pipe(startsWith("CodeDeployDefault."))),
     method: "listDeploymentConfigs",
     getParam: "deploymentConfigsList",
     decorate: ({ getById }) => pipe(objOf("deploymentConfigName"), getById),
@@ -83,12 +71,10 @@ export const CodeDeployDeploymentConfig = () => ({
     method: "createDeploymentConfig",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#updateDeploymentConfig-property
-  update: {
-    method: "updateDeploymentConfig",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "CodeDeploy deployment configuration",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#deleteDeploymentConfig-property
   destroy: {
     method: "deleteDeploymentConfig",

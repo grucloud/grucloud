@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   defaultsDeep,
@@ -8,7 +9,6 @@ import {
   get,
   last,
   map,
-  omit,
   pick,
   pipe,
   prepend,
@@ -20,6 +20,7 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { Tagger, dependencyIdFileSystem } from "./EFSCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { sortFields, updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(pick(["MountTargetId"]));
 
@@ -28,6 +29,24 @@ const buildArn = () =>
     get("MountTargetId"),
     tap((arn) => {
       assert(arn);
+    })
+  );
+
+// AWS does not keep the order of the security groups
+const sortSecurityGroups = sortFields(["SecurityGroups"]);
+
+const isInstanceUp = eq(get("LifeCycleState"), "available");
+
+// AWS only gives the security groups of a mount target which is available
+const assignSecurityGroups = ({ endpoint }) =>
+  when(
+    isInstanceUp,
+    assign({
+      SecurityGroups: pipe(
+        pickId,
+        endpoint().describeMountTargetSecurityGroups,
+        get("SecurityGroups")
+      ),
     })
   );
 
@@ -86,6 +105,7 @@ export const EFSMountTarget = ({ compare }) => ({
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
+      pathId: "SecurityGroups",
       list: true,
       dependencyIds: ({ lives, config }) => get("SecurityGroups"),
     },
@@ -102,11 +122,10 @@ export const EFSMountTarget = ({ compare }) => ({
     "NetworkInterfaceId",
     "SubnetId",
     "VpcId",
-    "SecurityGroups",
     "IpAddress",
   ],
   compare: compare({
-    filterAll: () => pipe(omit([])),
+    filterAll: () => sortSecurityGroups,
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
@@ -117,12 +136,30 @@ export const EFSMountTarget = ({ compare }) => ({
         ),
       })
     ),
-  getById: { method: "describeMountTargets", getField: "MountTargets", pickId },
+  getById: {
+    method: "describeMountTargets",
+    getField: "MountTargets",
+    pickId,
+    decorate: assignSecurityGroups,
+  },
   create: {
     method: "createMountTarget",
-    isInstanceUp: eq(get("LifeCycleState"), "available"),
+    isInstanceUp,
   },
-  update: { method: "updateMountTarget" },
+  update: updateByOperations({
+    name: "EFS mount target",
+    isInstanceUp,
+    operations: [
+      {
+        fields: ["SecurityGroups"],
+        method: "modifyMountTargetSecurityGroups",
+        toParams: all({
+          MountTargetId: get("live.MountTargetId"),
+          SecurityGroups: get("payload.SecurityGroups"),
+        }),
+      },
+    ],
+  }),
   destroy: { method: "deleteMountTarget", pickId },
   tagger: pipe(
     ({ config }) => ({
@@ -142,16 +179,7 @@ export const EFSMountTarget = ({ compare }) => ({
         ),
         method: "describeMountTargets",
         getParam: "MountTargets",
-        decorate: ({ lives, parent }) =>
-          pipe(
-            assign({
-              SecurityGroups: pipe(
-                pick(["MountTargetId"]),
-                endpoint().describeMountTargetSecurityGroups,
-                get("SecurityGroups")
-              ),
-            })
-          ),
+        decorate: assignSecurityGroups,
         config,
       },
       client.getListWithParent

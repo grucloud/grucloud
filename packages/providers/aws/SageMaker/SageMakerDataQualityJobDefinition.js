@@ -6,6 +6,7 @@ import { buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -128,11 +129,10 @@ export const SageMakerDataQualityJobDefinition = () => ({
     method: "createDataQualityJobDefinition",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateDataQualityJobDefinition-property
-  update: {
-    method: "updateDataQualityJobDefinition",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({
+    name: "SageMaker data quality job definition",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteDataQualityJobDefinition-property
   destroy: {
     method: "deleteDataQualityJobDefinition",

@@ -21,19 +21,41 @@ import {
   map,
   objOf,
 } from "riocuru";
+import createAPIGateway from "../APIGateway/ApiGatewaySpec.js";
+import createAppRunner from "../AppRunner/AppRunnerSpec.js";
+import createAppStream from "../AppStream/AppStreamSpec.js";
+import createAutoScaling from "../AutoScaling/AutoScalingSpec.js";
+import createCloudFormation from "../CloudFormation/CloudFormationSpec.js";
+import createCloudHSMV2 from "../CloudHSMV2/CloudHSMV2Spec.js";
 import createCloudWatchLogs from "../CloudWatchLogs/CloudWatchLogsSpec.js";
+import createCodeArtifact from "../CodeArtifact/CodeArtifactSpec.js";
 import createCodeCommit from "../CodeCommit/CodeCommitSpec.js";
+import createCodeDeploy from "../CodeDeploy/CodeDeploySpec.js";
+import createComprehend from "../Comprehend/ComprehendSpec.js";
 import createCostExplorer from "../CostExplorer/CostExplorerSpec.js";
 import createDirectConnect from "../DirectConnect/DirectConnectSpec.js";
 import createDMS from "../DMS/DMSSpec.js";
 import createDocDB from "../DocDB/DocDBSpec.js";
+import createECS from "../ECS/ECSSpec.js";
+import createEFS from "../EFS/EFSSpec.js";
 import createElastiCache from "../ElastiCache/ElastiCacheSpec.js";
 import createELB from "../ElasticLoadBalancingV2/ELBSpec.js";
 import createFirehose from "../Firehose/FirehoseSpec.js";
+import createGlobalAccelerator from "../GlobalAccelerator/GlobalAcceleratorSpec.js";
+import createIVS from "../IVS/IVSSpec.js";
+import createKendra from "../Kendra/KendraSpec.js";
 import createKinesis from "../Kinesis/KinesisSpec.js";
+import createLambda from "../Lambda/LambdaSpec.js";
+import createMacie2 from "../Macie2/Macie2Spec.js";
 import createMemoryDB from "../MemoryDB/MemoryDBSpec.js";
+import createOAM from "../OAM/OAMSpec.js";
+import createQuickSight from "../QuickSight/QuickSightSpec.js";
 import createRDS from "../RDS/RdsSpec.js";
 import createRedshift from "../Redshift/RedshiftSpec.js";
+import createSageMaker from "../SageMaker/SageMakerSpec.js";
+import createSSOAdmin from "../SSOAdmin/SSOAdminSpec.js";
+import createStorageGateway from "../StorageGateway/StorageGatewaySpec.js";
+import createVpcLattice from "../VpcLattice/VpcLatticeSpec.js";
 
 // The changes of existing resources, with an AWS whose answers change after an update
 
@@ -63,16 +85,31 @@ const parseBody = switchCase(
   pipe((body) => new URLSearchParams(body), Object.fromEntries)
 );
 
-const toAction = ({ headers, input }) =>
-  input.Action ?? pipe(headers, get("x-amz-target"), split("."), last);
+const isForm = pipe(
+  get("headers.content-type", ""),
+  startsWith("application/x-www-form-urlencoded")
+);
+
+// The services with a REST API have no name of operation: "GET /path"
+const toAction = ({ headers, method, path }) =>
+  pipe(
+    headers,
+    get("x-amz-target", `${method} ${path}`),
+    split(/\.(?=\w+$)/),
+    last
+  );
 
 const toRequest = pipe(
-  assign({ input: pipe(get("body"), parseBody) }),
-  all({ action: toAction, input: get("input") })
+  assign({ input: pipe(get("body", ""), parseBody) }),
+  switchCase(
+    isForm,
+    ({ input: { Action, Version, ...input } }) => ({ action: Action, input }),
+    all({ action: toAction, input: get("input") })
+  )
 );
 
 const isRead = pipe(get("action"), (action) =>
-  /^(Describe|List|Get)/.test(action)
+  /^(Describe|List|Get|GET )/.test(action)
 );
 
 const toResponse = pipe(
@@ -348,6 +385,125 @@ const toPolicies = (policy) => ({
   },
 });
 
+const MOUNT_TARGETS = "/2015-02-01/mount-targets";
+
+const toMountTarget = (SecurityGroups) => ({
+  [`GET ${MOUNT_TARGETS}`]: {
+    MountTargets: [
+      {
+        MountTargetId: "fsmt-1",
+        FileSystemId: "fs-1",
+        SubnetId: "subnet-1",
+        LifeCycleState: "available",
+      },
+    ],
+  },
+  [`GET ${MOUNT_TARGETS}/fsmt-1/security-groups`]: { SecurityGroups },
+});
+
+const MOUNT_TARGET = {
+  createSpecs: createEFS,
+  type: "MountTarget",
+  id: { MountTargetId: "fsmt-1" },
+  properties: {},
+  before: toMountTarget(["sg-2", "sg-1"]),
+};
+
+const toMountTargetDependencies = (ids) => ({
+  fileSystem: { live: { FileSystemId: "fs-1" } },
+  subnet: { live: { SubnetId: "subnet-1" } },
+  securityGroups: toGroups(ids),
+});
+
+const toPermission = ({ id, service = "sns" }) => ({
+  Action: "lambda:InvokeFunction",
+  FunctionName: "my-function",
+  Principal: `${service}.amazonaws.com`,
+  StatementId: id,
+});
+
+const toPermissions = map(pipe(objOf("id"), toPermission));
+
+const toStatement = ({ Action, Principal, StatementId }) => ({
+  Sid: StatementId,
+  Effect: "Allow",
+  Action,
+  Principal: { Service: Principal },
+});
+
+const LAMBDA_POLICY = "/2015-03-31/functions/my-function/policy";
+
+const toLambdaPolicy = (permissions) => ({
+  [`GET ${LAMBDA_POLICY}`]: {
+    Policy: JSON.stringify({ Statement: permissions.map(toStatement) }),
+  },
+});
+
+const LAMBDA_PERMISSION = {
+  createSpecs: createLambda,
+  type: "Permission",
+  id: { FunctionName: "my-function" },
+  properties: {
+    Permissions: [toPermission({ id: "b" }), toPermission({ id: "a" })],
+  },
+  dependencies: {
+    lambdaFunction: {
+      config: { Configuration: { FunctionName: "my-function" } },
+    },
+  },
+  before: toLambdaPolicy([
+    toPermission({ id: "a" }),
+    toPermission({ id: "b" }),
+  ]),
+};
+
+const toAppStreamUser = (Enabled) => ({
+  DescribeUsers: {
+    Users: [
+      { UserName: "other@example.com", AuthenticationType: "USERPOOL" },
+      {
+        UserName: "me@example.com",
+        FirstName: "me",
+        AuthenticationType: "USERPOOL",
+        Enabled,
+      },
+    ],
+  },
+});
+
+const toAppStreamScenario = ({ enabled, method }) => ({
+  title: `AppStream User: ${method}`,
+  createSpecs: createAppStream,
+  type: "User",
+  id: { UserName: "me@example.com" },
+  properties: {
+    UserName: "me@example.com",
+    FirstName: "me",
+    Enabled: !enabled,
+  },
+  changes: { Enabled: enabled },
+  before: toAppStreamUser(!enabled),
+  after: toAppStreamUser(enabled),
+  expected: {
+    [method]: { UserName: "me@example.com", AuthenticationType: "USERPOOL" },
+  },
+});
+
+const toEndpoints = map(objOf("EndpointId"));
+
+const DESTINATIONS = [{ FromPort: 80, ToPort: 81, Protocols: ["TCP"] }];
+
+const toCustomRoutingGroup = (ids) => ({
+  DescribeCustomRoutingEndpointGroup: {
+    EndpointGroup: {
+      EndpointGroupArn: "arn:group",
+      EndpointGroupRegion: "us-east-1",
+      DestinationDescriptions: DESTINATIONS,
+      EndpointDescriptions: toEndpoints(ids),
+    },
+  },
+});
+
 const SCENARIOS = [
   toStream({
     title: "number of shards",
@@ -554,6 +710,29 @@ const SCENARIOS = [
     },
   },
   {
+    title: "ElasticLoadBalancingV2 LoadBalancer: one security group less",
+    createSpecs: createELB,
+    type: "LoadBalancer",
+    id: { Name: "my-lb" },
+    properties: { Name: "my-lb", IpAddressType: "ipv4" },
+    dependencies: {
+      subnets: toSubnets(["subnet-1"]),
+      securityGroups: toGroups(["sg-1", "sg-2"]),
+    },
+    newDependencies: { securityGroups: toGroups(["sg-1"]) },
+    before: toLoadBalancer({
+      subnets: ["subnet-1"],
+      groups: ["sg-2", "sg-1"],
+    }),
+    after: toLoadBalancer({ subnets: ["subnet-1"], groups: ["sg-1"] }),
+    expected: {
+      SetSecurityGroups: {
+        "SecurityGroups.member.1": "sg-1",
+        LoadBalancerArn: "arn:lb",
+      },
+    },
+  },
+  {
     title: "Redshift EventSubscription",
     createSpecs: createRedshift,
     type: "EventSubscription",
@@ -734,30 +913,245 @@ const SCENARIOS = [
       },
     },
   },
+  {
+    ...MOUNT_TARGET,
+    title: "EFS MountTarget: another security group",
+    dependencies: toMountTargetDependencies(["sg-1", "sg-2"]),
+    newDependencies: toMountTargetDependencies(["sg-1", "sg-3"]),
+    after: toMountTarget(["sg-3", "sg-1"]),
+    expected: {
+      [`PUT ${MOUNT_TARGETS}/fsmt-1/security-groups`]: {
+        SecurityGroups: ["sg-1", "sg-3"],
+      },
+    },
+  },
+  {
+    ...MOUNT_TARGET,
+    title: "EFS MountTarget: one security group less",
+    dependencies: toMountTargetDependencies(["sg-1", "sg-2"]),
+    newDependencies: toMountTargetDependencies(["sg-1"]),
+    after: toMountTarget(["sg-1"]),
+    expected: {
+      [`PUT ${MOUNT_TARGETS}/fsmt-1/security-groups`]: {
+        SecurityGroups: ["sg-1"],
+      },
+    },
+  },
+  {
+    ...LAMBDA_PERMISSION,
+    title: "Lambda Permission: one more",
+    changes: {
+      Permissions: toPermissions(["b", "c", "a"]),
+    },
+    after: toLambdaPolicy(toPermissions(["a", "b", "c"])),
+    expected: {
+      [`POST ${LAMBDA_POLICY}`]: {
+        Action: "lambda:InvokeFunction",
+        Principal: "sns.amazonaws.com",
+        StatementId: "c",
+      },
+    },
+  },
+  {
+    ...LAMBDA_PERMISSION,
+    title: "Lambda Permission: one less",
+    changes: { Permissions: [toPermission({ id: "a" })] },
+    after: toLambdaPolicy([toPermission({ id: "a" })]),
+    expected: { [`DELETE ${LAMBDA_POLICY}/b`]: {} },
+  },
+  {
+    ...LAMBDA_PERMISSION,
+    title: "Lambda Permission: a changed one is removed first",
+    changes: {
+      Permissions: [
+        toPermission({ id: "a" }),
+        toPermission({ id: "b", service: "s3" }),
+      ],
+    },
+    after: toLambdaPolicy([
+      toPermission({ id: "a" }),
+      toPermission({ id: "b", service: "s3" }),
+    ]),
+    expected: {
+      [`DELETE ${LAMBDA_POLICY}/b`]: {},
+      [`POST ${LAMBDA_POLICY}`]: {
+        Action: "lambda:InvokeFunction",
+        Principal: "s3.amazonaws.com",
+        StatementId: "b",
+      },
+    },
+  },
+  toAppStreamScenario({ enabled: false, method: "DisableUser" }),
+  toAppStreamScenario({ enabled: true, method: "EnableUser" }),
+  {
+    title: "GlobalAccelerator CustomRoutingEndpointGroup",
+    createSpecs: createGlobalAccelerator,
+    type: "CustomRoutingEndpointGroup",
+    id: { EndpointGroupArn: "arn:group" },
+    properties: {
+      EndpointGroupRegion: "us-east-1",
+      DestinationConfigurations: DESTINATIONS,
+      EndpointConfigurations: toEndpoints(["subnet-1", "subnet-2"]),
+    },
+    dependencies: { listener: { live: { ListenerArn: "arn:listener" } } },
+    changes: { EndpointConfigurations: toEndpoints(["subnet-3", "subnet-1"]) },
+    before: toCustomRoutingGroup(["subnet-2", "subnet-1"]),
+    after: toCustomRoutingGroup(["subnet-1", "subnet-3"]),
+    expected: {
+      AddCustomRoutingEndpoints: {
+        EndpointGroupArn: "arn:group",
+        EndpointConfigurations: toEndpoints(["subnet-3"]),
+      },
+      RemoveCustomRoutingEndpoints: {
+        EndpointGroupArn: "arn:group",
+        EndpointIds: ["subnet-2"],
+      },
+    },
+  },
 ];
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
 
-const toUpdates = pipe(
-  map(({ action, input: { Action, Version, ...input } }) => [action, input]),
-  Object.fromEntries
-);
+const toUpdates = pipe(map(({ action, input }) => [action, input]));
+
+// The updates in the order of the calls
+const assertUpdates = pipe(Object.entries, assertEqual);
 
 describe("update operations", () => {
   SCENARIOS.forEach(({ title, expected, ...scenario }) =>
     it(title, (t) =>
-      pipe({ t, ...scenario }, change, toUpdates, assertEqual(expected))
+      pipe({ t, ...scenario }, change, toUpdates, assertUpdates(expected))
     )
   );
 
   [
-    { createSpecs: createRDS, name: "RDS cluster snapshot" },
-    { createSpecs: createDocDB, name: "DocDB cluster snapshot" },
-  ].forEach(({ createSpecs, name }) =>
+    {
+      createSpecs: createRDS,
+      type: "DBClusterSnapshot",
+      name: "RDS cluster snapshot",
+    },
+    {
+      createSpecs: createDocDB,
+      type: "DBClusterSnapshot",
+      name: "DocDB cluster snapshot",
+    },
+    {
+      createSpecs: createAPIGateway,
+      type: "UsagePlanKey",
+      name: "API Gateway usage plan key",
+    },
+    {
+      createSpecs: createAppRunner,
+      type: "VpcConnector",
+      name: "App Runner VPC connector",
+    },
+    {
+      createSpecs: createAutoScaling,
+      type: "LaunchConfiguration",
+      name: "launch configuration",
+    },
+    {
+      createSpecs: createCloudFormation,
+      type: "Type",
+      name: "CloudFormation type",
+    },
+    { createSpecs: createCloudHSMV2, type: "Hsm", name: "CloudHSM HSM" },
+    {
+      createSpecs: createCodeArtifact,
+      type: "Domain",
+      name: "CodeArtifact domain",
+    },
+    {
+      createSpecs: createCodeDeploy,
+      type: "DeploymentConfig",
+      name: "CodeDeploy deployment configuration",
+    },
+    {
+      createSpecs: createComprehend,
+      type: "DocumentClassifier",
+      name: "Comprehend document classifier",
+    },
+    {
+      createSpecs: createComprehend,
+      type: "EntityRecognizer",
+      name: "Comprehend entity recognizer",
+    },
+    {
+      createSpecs: createDirectConnect,
+      type: "BGPPeer",
+      name: "Direct Connect BGP peer",
+    },
+    {
+      createSpecs: createDirectConnect,
+      type: "ConnectionAssociation",
+      name: "Direct Connect connection association",
+    },
+    { createSpecs: createECS, type: "Task", name: "ECS task" },
+    { createSpecs: createEFS, type: "AccessPoint", name: "EFS access point" },
+    {
+      createSpecs: createIVS,
+      type: "PlaybackKeyPair",
+      name: "IVS playback key pair",
+    },
+    { createSpecs: createKendra, type: "Faq", name: "Kendra FAQ" },
+    {
+      createSpecs: createMacie2,
+      type: "CustomDataIdentifier",
+      name: "Macie custom data identifier",
+    },
+    { createSpecs: createOAM, type: "Sink", name: "OAM sink" },
+    {
+      createSpecs: createQuickSight,
+      type: "GroupMembership",
+      name: "QuickSight group membership",
+    },
+    {
+      createSpecs: createQuickSight,
+      type: "Ingestion",
+      name: "QuickSight ingestion",
+    },
+    {
+      createSpecs: createSSOAdmin,
+      type: "AccountAssignment",
+      name: "SSO account assignment",
+    },
+    { createSpecs: createSageMaker, type: "App", name: "SageMaker app" },
+    {
+      createSpecs: createSageMaker,
+      type: "DataQualityJobDefinition",
+      name: "SageMaker data quality job definition",
+    },
+    {
+      createSpecs: createSageMaker,
+      type: "EndpointConfig",
+      name: "SageMaker endpoint configuration",
+    },
+    {
+      createSpecs: createSageMaker,
+      type: "FlowDefinition",
+      name: "SageMaker flow definition",
+    },
+    { createSpecs: createSageMaker, type: "Model", name: "SageMaker model" },
+    {
+      createSpecs: createSageMaker,
+      type: "ModelPackageGroup",
+      name: "SageMaker model package group",
+    },
+    {
+      createSpecs: createStorageGateway,
+      type: "Volume",
+      name: "Storage Gateway volume",
+    },
+    {
+      createSpecs: createVpcLattice,
+      type: "ServiceNetworkServiceAssociation",
+      name: "VPC Lattice service association",
+    },
+  ].forEach(({ createSpecs, type, name }) =>
     it(`refuses to change a ${name}`, () =>
       pipe(
-        { createSpecs, type: "DBClusterSnapshot" },
+        { createSpecs, type },
         getSpec,
         (spec) => spec.Client({ spec, config }),
         (client) =>

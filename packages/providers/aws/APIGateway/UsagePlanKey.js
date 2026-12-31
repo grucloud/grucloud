@@ -3,6 +3,7 @@ import { defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const findId = () => pipe(get("id"));
 
@@ -53,12 +54,10 @@ export const UsagePlanKey = ({}) => ({
     method: "createUsagePlanKey",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateUsagePlanKey-property
-  update: {
-    method: "updateUsagePlanKey",
-    filterParams: ({ payload, live }) =>
-      pipe(() => payload, defaultsDeep({ usagePlanId: live.usagePlanId }))(),
-  },
+  update: updateByOperations({
+    name: "API Gateway usage plan key",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#deleteUsagePlanKey-property
   destroy: {
     method: "deleteUsagePlanKey",

@@ -6,6 +6,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./SageMakerCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -102,11 +103,7 @@ export const SageMakerModel = () => ({
     method: "createModel",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateModel-property
-  update: {
-    method: "updateModel",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({ name: "SageMaker model", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModel-property
   destroy: {
     method: "deleteModel",

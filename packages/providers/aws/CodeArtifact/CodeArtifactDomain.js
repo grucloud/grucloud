@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./CodeArtifactCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const toDomain = ({ name, ...other }) => ({
   domain: name,
@@ -103,12 +104,7 @@ export const CodeArtifactDomain = () => ({
     method: "createDomain",
     pickCreated: ({ payload }) => pipe(get("domain"), toDomain),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#updateDomain-property
-  update: {
-    method: "updateDomain",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "CodeArtifact domain", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#deleteDomain-property
   destroy: {
     method: "deleteDomain",

@@ -15,6 +15,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./KendraCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const assignArn = ({ config }) =>
   pipe(
@@ -165,12 +166,7 @@ export const KendraFaq = () => ({
     isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
     getErrorMessage: pipe(get("ErrorMessage", "FAILED")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#updateFaq-property
-  update: {
-    method: "updateFaq",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({ name: "Kendra FAQ", operations: [] }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#deleteFaq-property
   destroy: {
     method: "deleteFaq",

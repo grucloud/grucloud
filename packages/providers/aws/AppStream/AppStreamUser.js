@@ -19,6 +19,7 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ UserName }) => {
@@ -26,6 +27,8 @@ const pickId = pipe(
   }),
   pick(["UserName", "AuthenticationType"])
 );
+
+const isDisabled = eq(get("payload.Enabled"), false);
 
 const decorate =
   ({ endpoint, config }) =>
@@ -74,6 +77,7 @@ export const AppStreamUser = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUsers-property
   getById: {
     method: "describeUsers",
+    pickId: () => ({ AuthenticationType: "USERPOOL" }),
     decorate: ({ live }) =>
       pipe(
         tap((params) => {
@@ -123,12 +127,23 @@ export const AppStreamUser = () => ({
     method: "createUser",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateUser-property
-  update: {
-    method: "updateUser",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "AppStream user",
+    operations: [
+      {
+        fields: ["Enabled"],
+        isUsed: not(isDisabled),
+        method: "enableUser",
+        toParams: pipe(get("live"), pickId),
+      },
+      {
+        fields: ["Enabled"],
+        isUsed: isDisabled,
+        method: "disableUser",
+        toParams: pipe(get("live"), pickId),
+      },
+    ],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteUser-property
   destroy: {
     method: "deleteUser",

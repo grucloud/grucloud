@@ -19,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./ComprehendCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -176,12 +177,10 @@ export const ComprehendEntityRecognizer = () => ({
     method: "createEntityRecognizer",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#updateEntityRecognizer-property
-  update: {
-    method: "updateEntityRecognizer",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Comprehend entity recognizer",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#deleteEntityRecognizer-property
   destroy: {
     method: "deleteEntityRecognizer",

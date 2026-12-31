@@ -19,6 +19,7 @@ import {
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ bgpPeerId, virtualInterfaceId }) => {
@@ -129,12 +130,10 @@ export const DirectConnectBGPPeer = ({ compare }) => ({
     method: "createBGPPeer",
     pickCreated: ({ payload }) => pipe(get("virtualInterface")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateBGPPeer-property
-  update: {
-    method: "updateBGPPeer",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Direct Connect BGP peer",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteBGPPeer-property
   destroy: {
     method: "deleteBGPPeer",

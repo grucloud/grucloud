@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ GroupName, MemberName }) => {
@@ -106,12 +107,10 @@ export const QuickSightGroupMembership = () => ({
     method: "createGroupMembership",
     pickCreated: ({ payload }) => pipe(get("GroupMember")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateGroupMembership-property
-  update: {
-    method: "updateGroupMembership",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "QuickSight group membership",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteGroupMembership-property
   destroy: {
     method: "deleteGroupMembership",

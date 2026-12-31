@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  defaultsDeep,
   eq,
   find,
   first,
@@ -20,6 +19,7 @@ import {
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { throwIfNotAwsError } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ connectionId, lagId }) => {
@@ -148,12 +148,10 @@ export const DirectConnectConnectionAssociation = ({ compare }) => ({
     method: "associateConnectionWithLag",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateConnectionAssociation-property
-  update: {
-    method: "updateConnectionAssociation",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Direct Connect connection association",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#disassociateConnectionFromLag-property
   destroy: {
     method: "disassociateConnectionFromLag",

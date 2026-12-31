@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, ignoreErrorCodes } from "./Macie2Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -83,12 +84,10 @@ export const Macie2CustomDataIdentifier = () => ({
     method: "createCustomDataIdentifier",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#updateCustomDataIdentifier-property
-  update: {
-    method: "updateCustomDataIdentifier",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "Macie custom data identifier",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#deleteCustomDataIdentifier-property
   destroy: {
     method: "deleteCustomDataIdentifier",

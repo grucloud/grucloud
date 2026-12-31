@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./SageMakerCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -79,17 +80,13 @@ export const SageMakerModelPackageGroup = () => ({
   create: {
     method: "createModelPackageGroup",
     pickCreated: ({ payload }) => pipe(() => payload),
-    isInstanceUp: pipe(
-      get("StaModelPackageGroupStatustus"),
-      isIn(["Completed"])
-    ),
+    isInstanceUp: pipe(get("ModelPackageGroupStatus"), isIn(["Completed"])),
     isInstanceError: pipe(get("ModelPackageGroupStatus"), isIn(["Failed"])),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateModelPackageGroup-property
-  update: {
-    method: "updateModelPackageGroup",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({
+    name: "SageMaker model package group",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModelPackageGroup-property
   destroy: {
     method: "deleteModelPackageGroup",

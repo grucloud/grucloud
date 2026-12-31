@@ -6,6 +6,7 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () =>
   pipe(
@@ -123,11 +124,10 @@ export const SageMakerFlowDefinition = () => ({
     isInstanceError: pipe(get("FlowDefinitionStatus"), isIn(["Failed"])),
     getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateFlowDefinition-property
-  update: {
-    method: "updateFlowDefinition",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  update: updateByOperations({
+    name: "SageMaker flow definition",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteFlowDefinition-property
   destroy: {
     method: "deleteFlowDefinition",

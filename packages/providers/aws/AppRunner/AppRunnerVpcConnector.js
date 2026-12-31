@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./AppRunnerCommon.js";
 import { buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 const buildArn = () => get("VpcConnectorArn");
 
@@ -63,15 +64,10 @@ export const AppRunnerVpcConnector = () => ({
     pickCreated: ({ payload }) => pipe(get("VpcConnector")),
     isInstanceUp: pipe(eq(get("Status"), "ACTIVE")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#updateVpcConnector-property
-  update: {
-    method: "updateVpcConnector",
-    filterParams: ({ payload, live }) =>
-      pipe(
-        () => payload,
-        defaultsDeep({ VpcConnectorArn: live.VpcConnectorArn })
-      )(),
-  },
+  update: updateByOperations({
+    name: "App Runner VPC connector",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#deleteVpcConnector-property
   destroy: {
     method: "deleteVpcConnector",

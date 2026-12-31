@@ -20,7 +20,7 @@ export default pipe(
   () => [
     GlobalAcceleratorAccelerator({}),
     GlobalAcceleratorCustomRoutingAccelerator({}),
-    GlobalAcceleratorCustomRoutingEndpointGroup({}),
+    GlobalAcceleratorCustomRoutingEndpointGroup({ compare }),
     GlobalAcceleratorCustomRoutingListener({}),
     GlobalAcceleratorEndpointGroup({}),
     GlobalAcceleratorListener({}),

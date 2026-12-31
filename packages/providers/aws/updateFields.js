@@ -19,6 +19,7 @@ import {
   some,
   sortBy,
   tap,
+  unless,
   when,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
@@ -35,11 +36,12 @@ const checkModifiable = ({ name, modifiable }) =>
     })
   );
 
-// The names of the fields to change, or an error when AWS cannot change one of them
+// The names of the fields to change, or an error when AWS cannot change one of them.
+// "deleted" has the lists that lose an item.
 const getChangedFields = ({ name, modifiable }) =>
   pipe(
     get("liveDiff"),
-    ({ added, updated }) => ({ ...added, ...updated }),
+    ({ added, updated, deleted }) => ({ ...added, ...updated, ...deleted }),
     keys,
     tap(checkModifiable({ name, modifiable }))
   );
@@ -59,7 +61,8 @@ const isNeeded = ({ changed, payload, live }) =>
 
 // An update function for the resources that AWS changes with several operations.
 // operations: [{ fields, isUsed, method, toParams }], called one after the other when one of
-// their fields changes. Without any operation, the resource cannot be changed.
+// their fields changes. toParams gives the params of one call, or a list for several calls.
+// Without any operation, the resource cannot be changed.
 export const updateByOperations =
   ({ name, operations, isInstanceUp = () => true }) =>
   ({ endpoint, getById }) =>
@@ -76,7 +79,8 @@ export const updateByOperations =
         pipe(
           { payload, live },
           toParams,
-          (params) => endpoint()[method](params),
+          unless(Array.isArray, (params) => [params]),
+          forEach.series((params) => endpoint()[method](params)),
           () => ({
             name: `${method} ${name}`,
             fn: pipe(() => live, getById({ lives, config }), isInstanceUp),
