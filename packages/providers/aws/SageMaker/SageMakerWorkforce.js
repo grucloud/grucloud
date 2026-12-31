@@ -1,11 +1,25 @@
 import assert from "node:assert";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { defaultsDeep, get, isIn, map, pick, pipe, tap, when } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
+import { pickModifiable } from "../updateFields.js";
 import { Tagger, assignTags } from "./SageMakerCommon.js";
+
+const GROUP_COGNITO = "CognitoIdentityServiceProvider";
 
 const buildArn = () =>
   pipe(
@@ -30,20 +44,30 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
+const getFields = ({ resources = [], field }) =>
+  pipe(
+    resources,
+    map((resource) => getField(resource, field))
+  );
+
+// The people of a workforce sign in with a Cognito user pool, or with your OIDC provider.
+// AWS only accepts one workforce for each region.
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerWorkforce = () => ({
   type: "Workforce",
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "CreationTime",
-    "LastModifiedTime",
-    "WorkforceStatus",
-    "SubnetId",
-    "SecurityGroups",
-    "RoleArn",
-    "KmsKeyId",
+  // They come from the dependencies
+  omitProperties: ["CognitoConfig", "WorkforceVpcConfig"],
+  // Only sent to AWS, which never gives it back
+  omitPropertiesDiff: ["OidcConfig.ClientSecret"],
+  environmentVariables: [
+    {
+      path: "OidcConfig.ClientSecret",
+      suffix: "OIDC_CLIENT_SECRET",
+      rejectEnvironmentVariable: () => pipe(not(get("OidcConfig"))),
+    },
   ],
   inferName: () =>
     pipe(
@@ -68,26 +92,32 @@ export const SageMakerWorkforce = () => ({
     ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
-    codeRepository: {
-      type: "CodeRepository",
-      group: "SageMaker",
-      dependencyId: ({ lives, config }) => get("DefaultCodeRepository"),
+    userPool: {
+      type: "UserPool",
+      group: GROUP_COGNITO,
+      dependencyId: () => get("CognitoConfig.UserPool"),
     },
-    iamRole: {
-      type: "Role",
-      group: "IAM",
-      dependencyId: ({ lives, config }) => get("RoleArn"),
+    userPoolClient: {
+      type: "UserPoolClient",
+      group: GROUP_COGNITO,
+      dependencyId: () => get("CognitoConfig.ClientId"),
     },
-    subnet: {
+    vpc: {
+      type: "Vpc",
+      group: "EC2",
+      dependencyId: () => get("WorkforceVpcConfig.VpcId"),
+    },
+    subnets: {
       type: "Subnet",
       group: "EC2",
-      dependencyId: ({ lives, config }) => get("SubnetId"),
+      list: true,
+      dependencyIds: () => get("WorkforceVpcConfig.Subnets"),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => get("SecurityGroupIds"),
+      dependencyIds: () => get("WorkforceVpcConfig.SecurityGroupIds"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeWorkforce-property
@@ -107,14 +137,22 @@ export const SageMakerWorkforce = () => ({
   create: {
     method: "createWorkforce",
     pickCreated: ({ payload }) => pipe(() => payload),
-    isInstanceUp: pipe(get("WorkforceStatus"), isIn(["InService"])),
-    isInstanceError: pipe(get("WorkforceStatus"), isIn(["Failed"])),
+    isInstanceUp: eq(get("Status"), "Active"),
+    isInstanceError: eq(get("Status"), "Failed"),
     getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateWorkforce-property
   update: {
     method: "updateWorkforce",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
+    filterParams: ({ live, ...params }) =>
+      pipe(
+        params,
+        pickModifiable({
+          name: "SageMaker workforce",
+          modifiable: ["IpAddressType", "OidcConfig", "SourceIpConfig"],
+        }),
+        assign({ WorkforceName: () => live.WorkforceName })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteWorkforce-property
   destroy: {
@@ -132,43 +170,44 @@ export const SageMakerWorkforce = () => ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
-    dependencies: { codeRepository, iamRole, kmsKey, subnet, securityGroups },
+    dependencies: { userPool, userPoolClient, vpc, subnets, securityGroups },
     config,
   }) =>
     pipe(
-      tap((id) => {
-        assert(iamRole);
-      }),
       () => otherProps,
+      when(
+        () => userPool,
+        tap(() => {
+          assert(
+            userPoolClient,
+            "a SageMaker workforce with a userPool needs a userPoolClient"
+          );
+        })
+      ),
       defaultsDeep({
+        WorkforceName: name,
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        RoleArn: getField(iamRole, "Arn"),
       }),
       when(
-        () => codeRepository,
+        () => userPool,
         defaultsDeep({
-          DefaultCodeRepository: getField(codeRepository, "CodeRepositoryArn"),
+          CognitoConfig: {
+            UserPool: getField(userPool, "Id"),
+            ClientId: getField(userPoolClient, "ClientId"),
+          },
         })
       ),
       when(
-        () => kmsKey,
+        () => vpc,
         defaultsDeep({
-          KmsKeyId: getField(kmsKey, "Arn"),
-        })
-      ),
-      when(
-        () => subnet,
-        defaultsDeep({
-          SubnetId: getField(subnet, "SubnetId"),
-        })
-      ),
-      when(
-        () => securityGroups,
-        defaultsDeep({
-          SecurityGroupIds: pipe(
-            () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId"))
-          )(),
+          WorkforceVpcConfig: {
+            VpcId: getField(vpc, "VpcId"),
+            Subnets: getFields({ resources: subnets, field: "SubnetId" }),
+            SecurityGroupIds: getFields({
+              resources: securityGroups,
+              field: "GroupId",
+            }),
+          },
         })
       )
     )(),
