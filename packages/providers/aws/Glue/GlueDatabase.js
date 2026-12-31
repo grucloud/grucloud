@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap, unless } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+  unless,
+  tryCatch,
+} from "riocuru";
 
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
@@ -37,8 +46,9 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config })
-    //assignTags({ endpoint, buildArn: buildArn() }),
+    assignArn({ config }),
+    // The databases shared by another account refuse to give their tags
+    tryCatch(assignTags({ endpoint, buildArn: buildArn() }), (_, live) => live)
   );
 
 const filterPayload = ({ CatalogId, Tags, ...other }) =>
@@ -141,5 +151,11 @@ export const GlueDatabase = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      })
+    )(),
 });

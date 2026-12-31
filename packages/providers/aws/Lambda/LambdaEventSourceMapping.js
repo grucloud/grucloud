@@ -19,12 +19,13 @@ import {
   when,
   startsWith,
 } from "riocuru";
-import { replaceWithName } from "@grucloud/core/Common.js";
+import { replaceWithName, buildTagsObject } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, assignTags } from "./LambdaCommon.js";
 
 const omitDestinationConfig = when(
   get("DestinationConfig.OnFailure"),
@@ -58,6 +59,13 @@ const getNameFromSource = ({ lives, config, type, group }) =>
     }),
     get("name")
   );
+
+const buildArn =
+  ({ config }) =>
+  ({ UUID }) =>
+    `arn:${config.partition}:lambda:${
+      config.region
+    }:${config.accountId()}:event-source-mapping:${UUID}`;
 
 const findName =
   ({ lives, config }) =>
@@ -162,7 +170,8 @@ const decorate = ({ endpoint, config }) =>
       //"TumblingWindowInSeconds",
       "FunctionResponseTypes",
     ]),
-    omitDestinationConfig
+    omitDestinationConfig,
+    assignTags({ buildArn: buildArn({ config }), endpoint })
   );
 
 export const LambdaEventSourceMapping = ({ compare }) => ({
@@ -365,10 +374,16 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties,
+    properties: { Tags, ...otherProps },
     dependencies: {
       lambdaFunction,
       dynamoDbTable,
@@ -378,12 +393,16 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
       mskCluster,
       sqsQueue,
     },
+    config,
   }) =>
     pipe(
       tap(() => {
         assert(lambdaFunction);
       }),
-      () => properties,
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      }),
       defaultsDeep({
         FunctionName: getField(lambdaFunction, "Configuration.FunctionName"),
       }),

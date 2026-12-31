@@ -1,8 +1,12 @@
 import assert from "node:assert";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, map, pick, pipe, tap, when, omit } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./ConfigServiceCommon.js";
+
+const buildArn = () => get("OrganizationConfigRuleArn");
 
 const pickId = pipe(
   tap(({ OrganizationConfigRuleName }) => {
@@ -15,7 +19,8 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
@@ -90,7 +95,8 @@ export const ConfigOrganizationConfigRule = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#updateOrganizationConfigRule-property
   update: {
     method: "putOrganizationConfigRule",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
+    filterParams: ({ payload, diff, live }) =>
+      pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteOrganizationConfigRule-property
   destroy: {
@@ -98,14 +104,24 @@ export const ConfigOrganizationConfigRule = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
+    namespace,
     name,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { accountsExcluded, lambdaFunction },
     config,
   }) =>
     pipe(
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       when(
         () => accountsExcluded,
         defaultsDeep({

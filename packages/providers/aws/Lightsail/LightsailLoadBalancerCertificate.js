@@ -10,6 +10,10 @@ import {
   tap,
   unless,
 } from "riocuru";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./LightsailCommon.js";
+
+const buildArn = () => get("certificateName");
 
 const findName = () => pipe(get("certificateName"));
 
@@ -88,6 +92,12 @@ export const LightsailLoadBalancerCertificate = ({ compare }) => ({
       },
       client.getListWithParent
     ),
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -100,6 +110,16 @@ export const LightsailLoadBalancerCertificate = ({ compare }) => ({
         assert(loadBalancer);
       }),
       () => otherProps,
+      defaultsDeep({
+        tags: buildTags({
+          name,
+          config,
+          namespace,
+          UserTags: tags,
+          key: "key",
+          value: "value",
+        }),
+      }),
       defaultsDeep({
         loadBalancerName: loadBalancer.config.loadBalancerName,
       })

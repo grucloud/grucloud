@@ -16,8 +16,15 @@ import {
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
-import { ignoreErrorMessages } from "./GuardDutyCommon.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorMessages, Tagger } from "./GuardDutyCommon.js";
+
+const buildArn =
+  ({ config }) =>
+  ({ DetectorId, DestinationId }) =>
+    `arn:${config.partition}:guardduty:${
+      config.region
+    }:${config.accountId()}:detector/${DetectorId}/publishingDestination/${DestinationId}`;
 
 const pickId = pipe(
   tap(({ DetectorId, DestinationId }) => {
@@ -157,10 +164,16 @@ export const GuardDutyPublishingDestination = () => ({
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { detector, kmsKey },
     config,
   }) =>
@@ -169,6 +182,9 @@ export const GuardDutyPublishingDestination = () => ({
         assert(detector);
       }),
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      }),
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
       }),

@@ -14,11 +14,14 @@ import {
   unless,
 } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./ControlTowerCommon.js";
 
 // https://docs.aws.amazon.com/controltower/latest/userguide/controls.html
+
+const buildArn = () => get("arn");
 
 const pickId = pipe(
   tap(({ targetIdentifier, controlIdentifier }) => {
@@ -34,7 +37,8 @@ const decorate = ({ endpoint, live }) =>
       assert(live);
       assert(live.Arn);
     }),
-    defaultsDeep({ targetIdentifier: live.Arn })
+    defaultsDeep({ targetIdentifier: live.Arn }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html
@@ -179,10 +183,16 @@ export const ControlTowerControl = () => ({
     isInstanceDown: () => true,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { tags, ...otherProps },
     dependencies: { organisationalUnit },
     config,
   }) =>
@@ -191,6 +201,9 @@ export const ControlTowerControl = () => ({
         assert(organisationalUnit);
       }),
       () => otherProps,
+      defaultsDeep({
+        tags: buildTagsObject({ name, config, namespace, userTags: tags }),
+      }),
       defaultsDeep({
         targetIdentifier: getField(organisationalUnit, "Arn"),
       })

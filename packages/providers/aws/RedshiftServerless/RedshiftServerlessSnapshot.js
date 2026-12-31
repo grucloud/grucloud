@@ -2,7 +2,8 @@ import assert from "node:assert";
 import { assign, defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { assignTags } from "./RedshiftServerlessCommon.js";
+import { assignTags, Tagger } from "./RedshiftServerlessCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const pickId = pipe(
   tap(({ snapshotName }) => {
@@ -110,9 +111,15 @@ export const RedshiftServerlessSnapshot = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ snapshotName: name }), getById({})),
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
-    properties: { ...otherProps },
+    properties: { tags, ...otherProps },
     dependencies: { namespace, kmsKey },
     config,
   }) =>
@@ -121,6 +128,15 @@ export const RedshiftServerlessSnapshot = () => ({
         assert(namespace);
       }),
       () => otherProps,
+      defaultsDeep({
+        tags: buildTags({
+          name,
+          config,
+          UserTags: tags,
+          key: "key",
+          value: "value",
+        }),
+      }),
       defaultsDeep({
         namespaceName: getField(namespace, "namespaceName"),
       }),

@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, get, map, objOf, pick, pipe, tap, when } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { createCodeBuildTagger } from "./CodeBuildCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html
 export const CodeBuildProject = ({}) => ({
@@ -87,6 +88,7 @@ export const CodeBuildProject = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#deleteProject-property
   destroy: { method: "deleteProject", pickId: pick(["name"]) },
   getByName: ({ getById }) => pipe(getById({})),
+  tagger: createCodeBuildTagger({ method: "updateProject", id: "name" }),
   configDefault: ({
     name,
     namespace,

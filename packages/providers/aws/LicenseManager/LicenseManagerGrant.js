@@ -12,8 +12,14 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { replaceAccountAndRegion } from "../AwsCommon.js";
-import { ignoreErrorCodes } from "./LicenseManagerCommon.js";
+import { replaceAccountAndRegion, buildTags } from "../AwsCommon.js";
+import {
+  ignoreErrorCodes,
+  Tagger,
+  assignTags,
+} from "./LicenseManagerCommon.js";
+
+const buildArn = () => get("GrantArn");
 
 const pickId = pipe(
   tap(({ GrantArn }) => {
@@ -30,7 +36,8 @@ const decorate = ({ endpoint, config }) =>
     ({ GranteePrincipalArn, ...other }) => ({
       ...other,
       Principals: [GranteePrincipalArn],
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
@@ -112,10 +119,16 @@ export const LicenseManagerGrant = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { license },
     config,
   }) =>
@@ -124,6 +137,9 @@ export const LicenseManagerGrant = () => ({
         assert(license);
       }),
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       defaultsDeep({ LicenseArn: getField(license, "LicenseArn") })
     )(),
 });

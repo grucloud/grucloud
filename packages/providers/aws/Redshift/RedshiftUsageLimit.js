@@ -3,6 +3,15 @@ import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./RedshiftCommon.js";
+
+const buildArn =
+  ({ config }) =>
+  ({ UsageLimitId }) =>
+    `arn:${config.partition}:redshift:${
+      config.region
+    }:${config.accountId()}:usagelimit:${UsageLimitId}`;
 
 const pickId = pipe(
   tap(({ UsageLimitId }) => {
@@ -102,9 +111,16 @@ export const RedshiftUsageLimit = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
+    namespace,
     name,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { cluster },
     config,
   }) =>
@@ -113,6 +129,9 @@ export const RedshiftUsageLimit = () => ({
         assert(cluster);
       }),
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       defaultsDeep({
         ClusterIdentifier: getField(cluster, "ClusterIdentifier"),
       })

@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { assign, get, pipe, tap } from "riocuru";
 
-import { createTagger } from "../AwsTagger.js";
+import { createTagger, createTagReader } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
   methodTagResource: "tagResource",
@@ -38,3 +38,5 @@ export const ignoreErrorCodes = [
   "ResourceNotFoundException",
   "InvalidAccessException",
 ];
+
+export const assignTags = createTagReader();

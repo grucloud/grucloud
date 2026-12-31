@@ -9,11 +9,15 @@ import {
   switchCase,
   tap,
   when,
+  omit,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceAccountAndRegion, buildTags } from "../AwsCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
+import { Tagger, assignTags } from "./ConfigServiceCommon.js";
+const buildArn = () => get("arn");
+
 const pickId = pipe(
   tap(({ name }) => {
     assert(name);
@@ -25,7 +29,8 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(true);
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 export const ConfigConfigurationRecorder = ({}) => ({
@@ -86,14 +91,17 @@ export const ConfigConfigurationRecorder = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
   create: {
     method: "putConfigurationRecorder",
-    filterPayload: pipe(objOf("ConfigurationRecorder")),
+    filterPayload: ({ Tags, ...ConfigurationRecorder }) => ({
+      ConfigurationRecorder,
+      Tags,
+    }),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
   update: {
     method: "putConfigurationRecorder",
     filterParams: ({ payload, live }) =>
-      pipe(() => payload, objOf("ConfigurationRecorder"))(),
+      pipe(() => payload, omit(["Tags"]), objOf("ConfigurationRecorder"))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigurationRecorder-property
   destroy: {
@@ -101,15 +109,24 @@ export const ConfigConfigurationRecorder = ({}) => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { iamRole },
     config,
   }) =>
     pipe(
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       when(() => iamRole, defaultsDeep({ roleARN: getField(iamRole, "Arn") }))
     )(),
 });

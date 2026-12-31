@@ -19,11 +19,15 @@ import {
   assignPolicyAccountAndRegion,
   sortStatements,
 } from "../IAM/IAMCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./S3ControlCommon.js";
 
 const toAccountId = ({ BucketAccountId, ...other }) => ({
   AccountId: BucketAccountId,
   ...other,
 });
+
+const buildArn = () => get("AccessPointArn");
 
 const pickId = pipe(
   tap(({ Name, AccountId }) => {
@@ -50,7 +54,12 @@ const decorate = ({ endpoint, config }) =>
           (Policy) => ({ ...live, Policy })
         ),
         () => live
-      )()
+      )(),
+    assignTags({
+      buildArn: buildArn(),
+      additionalParams: pick(["AccountId"]),
+      endpoint,
+    })
   );
 
 const putAccessPointPolicy = ({ endpoint }) =>
@@ -170,15 +179,25 @@ export const S3ControlAccessPoint = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+      additionalParams: pick(["AccountId"]),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { vpc },
     config,
   }) =>
     pipe(
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       defaultsDeep({
         AccountId: config.accountId(),
       }),

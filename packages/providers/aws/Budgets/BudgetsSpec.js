@@ -7,7 +7,6 @@ import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Budgets";
 
-// TODO no tags for budgets
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 

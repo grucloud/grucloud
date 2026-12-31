@@ -9,12 +9,14 @@ import {
   pick,
   pipe,
   tap,
+  defaultsDeep,
 } from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-import { assignTags } from "./CostExplorerCommon.js";
+import { assignTags, Tagger } from "./CostExplorerCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe(
@@ -120,6 +122,10 @@ export const CostExplorerCostCategory = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#createCostCategory-property
   create: {
     method: "createCostCategoryDefinition",
+    filterPayload: ({ Tags, ...payload }) => ({
+      ...payload,
+      ResourceTags: Tags,
+    }),
     pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostCategoryDefinition-property
@@ -136,11 +142,23 @@ export const CostExplorerCostCategory = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

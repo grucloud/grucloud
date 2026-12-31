@@ -9,6 +9,9 @@ import {
   pipe,
   tap,
   when,
+  assign,
+  defaultsDeep,
+  tryCatch,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -93,4 +96,45 @@ export const createTagger =
             shouldRetryOnException,
           })
         ),
+  });
+
+// Reads the tags of a resource, for the services which do not give them with the resource
+export const createTagReader =
+  ({
+    method = "listTagsForResource",
+    ResourceArn = "ResourceArn",
+    TagsKey = "Tags",
+    field = TagsKey,
+  } = {}) =>
+  ({ buildArn, additionalParams = () => ({}), endpoint }) =>
+    assign({
+      [TagsKey]: (live) =>
+        pipe(
+          live,
+          tryCatch(
+            pipe(
+              buildArn,
+              objOf(ResourceArn),
+              defaultsDeep(additionalParams(live)),
+              endpoint()[method],
+              get(field)
+            ),
+            () => []
+          )
+        ),
+    });
+
+// For the services which replace all the tags when they update a resource: the tags which are
+// removed are not in the new ones
+export const createReplaceTagger =
+  ({ method, ResourceArn, TagsKey = "Tags" }) =>
+  ({ buildArn }) => ({
+    tagResource:
+      ({ endpoint, endpointConfig }) =>
+      ({ live }) =>
+        pipe(
+          (tags) => ({ [ResourceArn]: buildArn(live), [TagsKey]: tags }),
+          endpoint(endpointConfig)[method]
+        ),
+    untagResource: () => () => identity,
   });

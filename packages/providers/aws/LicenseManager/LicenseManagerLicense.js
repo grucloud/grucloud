@@ -1,7 +1,11 @@
 import assert from "node:assert";
-import { get, identity, pick, pipe, tap } from "riocuru";
+import { get, identity, pick, pipe, tap, defaultsDeep } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./LicenseManagerCommon.js";
+
+const buildArn = () => get("LicenseArn");
 
 const pickId = pipe(
   tap(({ LicenseArn }) => {
@@ -14,7 +18,8 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
@@ -81,11 +86,23 @@ export const LicenseManagerLicense = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

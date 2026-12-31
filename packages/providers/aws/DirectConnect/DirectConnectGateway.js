@@ -2,8 +2,17 @@ import assert from "node:assert";
 import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./DirectConnectCommon.js";
 
 // TODO ownerAccount managedByOther
+
+const buildArn =
+  ({ config }) =>
+  ({ directConnectGatewayId }) =>
+    `arn:${
+      config.partition
+    }:directconnect::${config.accountId()}:dx-gateway/${directConnectGatewayId}`;
 
 const pickId = pipe(
   tap(({ directConnectGatewayId }) => {
@@ -80,11 +89,30 @@ export const DirectConnectGateway = () => ({
     isInstanceDown: pipe(eq(get("directConnectGatewayState"), "deleted")),
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        tags: buildTags({
+          name,
+          config,
+          namespace,
+          UserTags: tags,
+          key: "key",
+          value: "value",
+        }),
+      })
+    )(),
 });

@@ -22,6 +22,8 @@ import {
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./BudgetsCommon.js";
 
 const sortBy = (toKey) =>
   callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
@@ -29,6 +31,13 @@ const sortBy = (toKey) =>
 const sortJson = pipe(
   callProp("sort", (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
 );
+
+const buildArn =
+  ({ config }) =>
+  ({ BudgetName }) =>
+    `arn:${
+      config.partition
+    }:budgets::${config.accountId()}:budget/${BudgetName}`;
 
 const pickId = pipe(
   pick(["BudgetName", "AccountId"]),
@@ -67,7 +76,8 @@ const decorate = ({ endpoint, config }) =>
           )
         )(),
     }),
-    omitIfEmpty(["CostFilters", "Actions", "Notifications"])
+    omitIfEmpty(["CostFilters", "Actions", "Notifications"]),
+    assignTags({ buildArn: buildArn({ config }), endpoint })
   );
 
 const createActions = ({ endpoint, live }) =>
@@ -464,9 +474,10 @@ export const BudgetsBudget = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Budgets.html#createBudget-property
   create: {
     method: "createBudget",
-    filterPayload: pipe(({ AccountId, Notifications, ...Budget }) => ({
+    filterPayload: pipe(({ AccountId, Notifications, Tags, ...Budget }) => ({
       AccountId,
       Budget,
+      ResourceTags: Tags,
     })),
     pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
@@ -488,7 +499,7 @@ export const BudgetsBudget = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Budgets.html#updateBudget-property
   update:
     ({ endpoint }) =>
-    ({ payload: { ...NewBudget }, live, diff }) =>
+    ({ payload: { Tags, ...NewBudget }, live, diff }) =>
       pipe(
         () => diff,
 
@@ -525,12 +536,24 @@ export const BudgetsBudget = ({ compare }) => ({
         () => ({ AccountId: live.AccountId, NewBudget }),
         endpoint().updateBudget
       )(),
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
   }) =>
-    pipe(() => otherProps, defaultsDeep({ AccountId: config.accountId() }))(),
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
+      defaultsDeep({ AccountId: config.accountId() })
+    )(),
 });

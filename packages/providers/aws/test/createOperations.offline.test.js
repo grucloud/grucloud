@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { NodeHttpHandler } from "@grucloud/node-http-handler";
+import { buildTags } from "../AwsCommon.js";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import {
   all,
@@ -174,6 +175,9 @@ const VOLUME = {
   TargetName: "my-volume",
 };
 
+// The tags are read each time that the volume is
+const NO_TAGS = { Tags: [] };
+
 const toVolume = (t) => ({
   t,
   createSpecs: createStorageGateway,
@@ -183,9 +187,12 @@ const toVolume = (t) => ({
   answers: [
     { VolumeARN, TargetARN: `${GatewayARN}/target/1` },
     { CachediSCSIVolumes: [{ ...VOLUME, VolumeStatus: "CREATING" }] },
+    NO_TAGS,
     { CachediSCSIVolumes: [VOLUME] },
+    NO_TAGS,
     { VolumeInfos: [{ VolumeARN, GatewayARN }] },
     { CachediSCSIVolumes: [VOLUME] },
+    NO_TAGS,
   ],
 });
 
@@ -257,7 +264,11 @@ const checkVolumeRequest = pipe(
     assert.deepEqual(actual, {
       target: "CreateCachediSCSIVolume",
       tokenSize: 36,
-      input: { ...VOLUME_PROPERTIES, GatewayARN },
+      input: {
+        ...VOLUME_PROPERTIES,
+        GatewayARN,
+        Tags: buildTags({ name: "my-resource", config }),
+      },
     })
 );
 

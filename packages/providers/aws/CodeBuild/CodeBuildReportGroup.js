@@ -14,6 +14,7 @@ import {
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { createCodeBuildTagger } from "./CodeBuildCommon.js";
 
 const pickId = pipe(
   tap(({ arn }) => {
@@ -122,6 +123,7 @@ export const CodeBuildReportGroup = () => ({
     pickId: pipe(pickId, defaultsDeep({ deleteReports: true })),
   },
   getByName: getByNameCore,
+  tagger: createCodeBuildTagger({ method: "updateReportGroup", id: "arn" }),
   configDefault: ({
     name,
     namespace,

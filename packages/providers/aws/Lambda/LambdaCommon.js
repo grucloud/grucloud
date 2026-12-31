@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { pipe, tap } from "riocuru";
-import { createTagger } from "../AwsTagger.js";
+import { createTagger, createTagReader } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
   methodTagResource: "tagResource",
@@ -27,3 +27,8 @@ export const untagResource =
   ({ lambda }) =>
   ({ id }) =>
     pipe((TagKeys) => ({ Resource: id, TagKeys }), lambda().untagResource);
+
+export const assignTags = createTagReader({
+  method: "listTags",
+  ResourceArn: "Resource",
+});

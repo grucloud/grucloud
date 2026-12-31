@@ -7,8 +7,11 @@ import {
   callProp,
   eq,
   find,
+  first,
   get,
+  map,
   objOf,
+  pick,
   pipe,
   tap,
 } from "riocuru";
@@ -17,11 +20,16 @@ import APIGatewaySpec from "../APIGateway/APIGatewaySpec.js";
 import AppConfigSpec from "../AppConfig/AppConfigSpec.js";
 import AppIntegrationsSpec from "../AppIntegrations/AppIntegrationsSpec.js";
 import CloudTrailSpec from "../CloudTrail/CloudTrailSpec.js";
+import CodeBuildSpec from "../CodeBuild/CodeBuildSpec.js";
 import CodeStarNotificationsSpec from "../CodeStarNotifications/CodeStarNotificationsSpec.js";
 import DAXSpec from "../DAX/DAXSpec.js";
+import { assignConsumerTags } from "../Kinesis/KinesisCommon.js";
 import KeyspacesSpec from "../Keyspaces/KeyspacesSpec.js";
 import MWAASpec from "../MWAA/MWAASpec.js";
 import OSISSpec from "../OSIS/OSISSpec.js";
+import ServiceCatalogSpec from "../ServiceCatalog/ServiceCatalogSpec.js";
+import SSMSpec from "../SSM/SSMSpec.js";
+import { createTagReader } from "../AwsTagger.js";
 
 const CONFIG = {
   accountId: () => "123456789012",
@@ -87,6 +95,13 @@ const UNTAGS = [
       ],
     },
     expected: { resourceArn: "arn", tags: [{ key: "old", value: "2" }] },
+  },
+  {
+    createSpecs: ServiceCatalogSpec,
+    type: "Portfolio",
+    live: { Id: "port-1" },
+    method: "updatePortfolio",
+    expected: { Id: "port-1", RemoveTags: REMOVED },
   },
 ];
 
@@ -177,6 +192,41 @@ const listTags = pipe(
 
 const refuse = () => Promise.reject(new Error("AccessDeniedException"));
 
+const NEW_TAGS = [{ key: "kept", value: "1" }];
+
+const changeProject =
+  ({ method, value }) =>
+  ({ spec, send }) =>
+    pipe(
+      { config: CONFIG },
+      spec.operations.tagger,
+      callProp(method, { endpoint: () => ({ updateProject: send }) }),
+      applyTo({ live: { name: "project" } }),
+      applyTo(value)
+    );
+
+const readSent = pipe(
+  get("send.mock.calls"),
+  map(pipe(get("arguments"), first))
+);
+
+// The tags are what was asked
+const giveBack = pipe(objOf("Tags"), (output) => Promise.resolve(output));
+
+const readWith = ({ listTags }) =>
+  pipe(
+    {
+      buildArn: get("Arn"),
+      additionalParams: pick(["AccountId"]),
+      endpoint: () => ({ listTags }),
+    },
+    createTagReader({ method: "listTags", ResourceArn: "Resource" }),
+    applyTo({ Arn: "arn", AccountId: "1" }),
+    get("Tags")
+  );
+
+const CONSUMER_TAGS = LISTS.live;
+
 describe("the tags of the resources", () => {
   UNTAGS.forEach(testUntag);
   COMPARISONS.forEach(testCompare);
@@ -198,5 +248,52 @@ describe("the tags of the resources", () => {
       compareWith({ target: { name: "a" }, live: { name: "a" } }),
       get("hasDiff"),
       assertEqual(false)
+    ));
+
+  // CodeBuild replaces all the tags: the removed ones are not in the new ones
+  it("sends all the tags of a CodeBuild project once", (t) =>
+    pipe(
+      { createSpecs: CodeBuildSpec, type: "Project" },
+      assign({
+        send: () => t.mock.fn(() => Promise.resolve(NOTHING)),
+        spec: findSpec,
+      }),
+      tap(changeProject({ method: "tagResource", value: NEW_TAGS })),
+      tap(changeProject({ method: "untagResource", value: REMOVED })),
+      readSent,
+      assertEqual([{ name: "project", tags: NEW_TAGS }])
+    ));
+
+  it("does not change the tags of an SSM activation", () =>
+    pipe(
+      { createSpecs: SSMSpec, type: "Activation" },
+      findSpec,
+      compareWith(LISTS),
+      get("hasTagsDiff"),
+      assertEqual(false)
+    ));
+
+  it("reads the tags with the other parameters", () =>
+    pipe(
+      { listTags: giveBack },
+      readWith,
+      assertEqual({ Resource: "arn", AccountId: "1" })
+    ));
+
+  it("reads a resource whose tags are refused", () =>
+    pipe({ listTags: refuse }, readWith, assertEqual([])));
+
+  it("reads the tags of a Kinesis consumer as an object", () =>
+    pipe(
+      {
+        buildArn: get("ConsumerARN"),
+        endpoint: () => ({
+          listTagsForResource: () => Promise.resolve(CONSUMER_TAGS),
+        }),
+      },
+      assignConsumerTags,
+      applyTo({ ConsumerARN: "arn" }),
+      get("Tags"),
+      assertEqual({ kept: "1", old: "2" })
     ));
 });

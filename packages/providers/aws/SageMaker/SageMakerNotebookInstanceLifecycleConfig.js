@@ -2,6 +2,10 @@ import assert from "node:assert";
 import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./SageMakerCommon.js";
+
+const buildArn = () => get("NotebookInstanceLifecycleConfigArn");
 
 const pickId = pipe(
   tap(({ NotebookInstanceLifecycleConfigName }) => {
@@ -24,7 +28,8 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ OnCreate: map(decodeBase64), OnStart: map(decodeBase64) })
+    assign({ OnCreate: map(decodeBase64), OnStart: map(decodeBase64) }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 const dataToBase64 = assign({
@@ -104,11 +109,23 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

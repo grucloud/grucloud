@@ -1,28 +1,33 @@
-import assert from "node:assert";
-import { get, isEmpty, pipe, switchCase, tap, tryCatch, when } from "riocuru";
+import {
+  all,
+  get,
+  isEmpty,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+  defaultsDeep,
+} from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
+import { Tagger, assignTags } from "./SecurityHubCommon.js";
 
 const pickId = pipe(() => "default");
 
-const isStandardsEnabled = ({ endpoint }) =>
-  pipe(
-    tryCatch(
-      pipe(
-        () => ({}),
-        endpoint().getEnabledStandards,
-        () => ({
-          Enable: true,
-        })
-      ),
-      (error) =>
-        pipe(
-          tap((params) => {
-            assert(error);
-          }),
-          () => undefined
-        )()
-    )
+const buildArn = () => get("HubArn");
+
+const readAccount = ({ endpoint }) =>
+  tryCatch(
+    pipe(
+      () => ({}),
+      endpoint().getEnabledStandards,
+      () => ({}),
+      endpoint().describeHub,
+      all({ HubArn: get("HubArn"), Enable: true }),
+      assignTags({ buildArn: buildArn(), endpoint })
+    ),
+    () => undefined
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
@@ -31,7 +36,7 @@ export const SecurityHubAccount = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: { Enable: true },
-  omitProperties: [],
+  omitProperties: ["HubArn"],
   inferName: () => pipe(() => "default"),
   findName: () => pipe(() => "default"),
   findId: () => pipe(() => "default"),
@@ -39,10 +44,10 @@ export const SecurityHubAccount = () => ({
   getById:
     ({ endpoint }) =>
     () =>
-      pipe(isStandardsEnabled({ endpoint })),
+      readAccount({ endpoint }),
   getList: ({ endpoint }) =>
     pipe(
-      isStandardsEnabled({ endpoint }),
+      readAccount({ endpoint }),
       switchCase(
         isEmpty,
         () => [],
@@ -88,11 +93,23 @@ export const SecurityHubAccount = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      })
+    )(),
 });

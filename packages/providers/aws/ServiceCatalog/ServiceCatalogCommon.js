@@ -1,13 +1,21 @@
 import assert from "node:assert";
-import { assign, get, omit, pipe, switchCase, tap } from "riocuru";
+import { get, pipe, switchCase, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { compareAws } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-export const assignDiffTags = ({ diff }) =>
+export const compareTags = compareAws({})({});
+
+// The tags change with the operation which updates the resource
+export const createCatalogTagger = (method) => () =>
   pipe(
-    omit(["Tags"]),
-    assign({
-      AddTags: pipe(() => diff, get("liveDiff.added.Tags", [])),
-      RemoveTags: pipe(() => diff, get("targetDiff.added.Tags", [])),
+    { buildArn: get("Id") },
+    createTagger({
+      methodTagResource: method,
+      methodUnTagResource: method,
+      ResourceArn: "Id",
+      TagsKey: "AddTags",
+      UnTagsKey: "RemoveTags",
     })
   );
 

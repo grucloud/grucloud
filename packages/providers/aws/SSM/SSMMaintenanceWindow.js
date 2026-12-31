@@ -12,6 +12,7 @@ import {
 } from "riocuru";
 
 import { Tagger } from "./SSMCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const buildArn = () => get("WindowId");
 
@@ -92,5 +93,11 @@ export const SSMMaintenanceWindow = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

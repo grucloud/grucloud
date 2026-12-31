@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
+import {
+  applyTo,
+  assign,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+  omit,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -7,7 +17,12 @@ import {
   conformancePackdependencies,
   conformanceDecorate,
   conformanceCreate,
+  Tagger,
+  assignTags,
 } from "./ConfigServiceCommon.js";
+import { buildTags } from "../AwsCommon.js";
+
+const buildArn = () => get("ConformancePackArn");
 
 const pickId = pipe(
   tap(({ ConformancePackName }) => {
@@ -16,10 +31,16 @@ const pickId = pipe(
   pick(["ConformancePackName"])
 );
 
-const decorate = conformanceDecorate({
+const decorateStatus = conformanceDecorate({
   describeConformancePackStatus: "describeConformancePackStatus",
   ConformancePackStatusDetails: "ConformancePackStatusDetails",
 });
+
+const readTags = ({ endpoint }) =>
+  assignTags({ buildArn: buildArn(), endpoint });
+
+const decorate = (params) => (live) =>
+  pipe(params, decorateStatus, applyTo(live), readTags(params));
 
 export const ConfigConformancePack = ({}) => ({
   type: "ConformancePack",
@@ -62,7 +83,8 @@ export const ConfigConformancePack = ({}) => ({
   create: conformanceCreate({ putConformancePack: "putConformancePack" }),
   update: {
     method: "putConformancePack",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
+    filterParams: ({ payload, diff, live }) =>
+      pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConformancePack-property
   destroy: {
@@ -70,15 +92,24 @@ export const ConfigConformancePack = ({}) => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { s3BucketDelivery, s3BucketTemplate },
     config,
   }) =>
     pipe(
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       when(
         () => s3BucketDelivery,
         assign({ DeliveryS3Bucket: () => s3BucketDelivery.config.Name })

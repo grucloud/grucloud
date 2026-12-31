@@ -18,7 +18,7 @@ import {
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
-import { assignDiffTags } from "./ServiceCatalogCommon.js";
+import { compareTags, createCatalogTagger } from "./ServiceCatalogCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 //
@@ -98,6 +98,7 @@ export const ServiceCatalogProduct = () => ({
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},
+  compare: compareTags,
   omitProperties: [
     "Id",
     "ARN",
@@ -143,10 +144,7 @@ export const ServiceCatalogProduct = () => ({
                 providerName: config.providerName,
               }),
               find(
-                pipe(
-                  get("live.signedUrl"),
-                  startsWith(LoadTemplateFromURL)
-                )
+                pipe(get("live.signedUrl"), startsWith(LoadTemplateFromURL))
               ),
               get("id")
             )()
@@ -176,12 +174,7 @@ export const ServiceCatalogProduct = () => ({
   update: {
     method: "updateProduct",
     filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => payload,
-        omit(["Tags", "Type"]),
-        assignDiffTags({ diff }),
-        defaultsDeep(pickId(live))
-      )(),
+      pipe(() => payload, omit(["Tags", "Type"]), defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#de leteProduct-property
   destroy: {
@@ -189,6 +182,7 @@ export const ServiceCatalogProduct = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: createCatalogTagger("updateProduct"),
   configDefault: ({
     name,
     namespace,

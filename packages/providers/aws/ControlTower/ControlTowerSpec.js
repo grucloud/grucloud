@@ -7,7 +7,8 @@ import { createAwsService } from "../AwsService.js";
 import { ControlTowerControl } from "./ControlTowerControl.js";
 
 const GROUP = "ControlTower";
-const compareControlTower = compareAws({});
+const tagsKey = "tags";
+const compareControlTower = compareAws({ tagsKey });
 
 export default pipe(
   () => [
@@ -18,6 +19,7 @@ export default pipe(
   map(
     defaultsDeep({
       group: GROUP,
+      tagsKey,
       compare: compareControlTower({}),
     })
   )

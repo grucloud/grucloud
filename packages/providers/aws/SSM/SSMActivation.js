@@ -10,11 +10,13 @@ import {
   pipe,
   tap,
   slice,
+  defaultsDeep,
+  applyTo,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { Tagger } from "./SSMCommon.js";
+import { buildTags, compareAws } from "../AwsCommon.js";
 
 const buildArn = () => get("ActivationId");
 
@@ -48,6 +50,12 @@ export const SSMActivation = () => ({
   inferName: () => get("Description"),
   propertiesDefault: { RegistrationLimit: 1 },
   omitProperties: ["IamRole", "ExpirationDate"],
+  // AWS does not change the tags of an existing activation
+  compare: pipe(
+    { getTargetTags: () => [], getLiveTags: () => [] },
+    compareAws,
+    applyTo({})
+  ),
   ignoreErrorCodes: ["InvalidActivation"],
   dependencies: {
     iamRole: {
@@ -87,13 +95,6 @@ export const SSMActivation = () => ({
   },
   destroy: { method: "deleteActivation", pickId },
   getByName: getByNameCore,
-  tagger: pipe(
-    ({ config }) => ({
-      buildArn: buildArn(config),
-      additionalParams: pipe(() => ({ ResourceType: "Activation" })),
-    }),
-    Tagger
-  ),
   configDefault: ({
     name,
     namespace,
@@ -106,6 +107,9 @@ export const SSMActivation = () => ({
         assert(iamRole);
       }),
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       assign({
         IamRole: pipe(
           () => getField(iamRole, "Path"),

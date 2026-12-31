@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
+import {
+  applyTo,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+  omit,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -9,6 +19,8 @@ import {
   conformancePackdependencies,
   conformanceDecorate,
   conformanceCreate,
+  Tagger,
+  assignTags,
 } from "./ConfigServiceCommon.js";
 
 const buildArn = () =>
@@ -26,10 +38,16 @@ const pickId = pipe(
   pick(["OrganizationConformancePackName"])
 );
 
-const decorate = conformanceDecorate({
+const decorateStatus = conformanceDecorate({
   describeConformancePackStatus: "describeOrganizationConformancePackStatus",
   ConformancePackStatusDetails: "OrganizationConformancePackStatuses",
 });
+
+const readTags = ({ endpoint }) =>
+  assignTags({ buildArn: buildArn(), endpoint });
+
+const decorate = (params) => (live) =>
+  pipe(params, decorateStatus, applyTo(live), readTags(params));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
 export const ConfigOrganizationConformancePack = () => ({
@@ -97,7 +115,7 @@ export const ConfigOrganizationConformancePack = () => ({
   update: {
     method: "putOrganizationConformancePack",
     filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+      pipe(() => payload, omit(["Tags"]), defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteOrganizationConformancePack-property
   destroy: {
@@ -105,6 +123,12 @@ export const ConfigOrganizationConformancePack = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

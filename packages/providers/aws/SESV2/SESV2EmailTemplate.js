@@ -1,7 +1,16 @@
 import assert from "node:assert";
-import { get, pick, pipe, tap } from "riocuru";
+import { get, pick, pipe, tap, defaultsDeep } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./SESV2Common.js";
+
+const buildArn =
+  ({ config }) =>
+  ({ TemplateName }) =>
+    `arn:${config.partition}:ses:${
+      config.region
+    }:${config.accountId()}:template/${TemplateName}`;
 
 const pickId = pipe(
   tap(({ TemplateName }) => {
@@ -74,11 +83,23 @@ export const SESV2EmailTemplate = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

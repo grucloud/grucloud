@@ -14,8 +14,6 @@ const tagsKey = "tags";
 const compare = compareAws({
   tagsKey,
   key: "key",
-  getTargetTags: () => [],
-  getLiveTags: () => [],
 });
 
 export default pipe(

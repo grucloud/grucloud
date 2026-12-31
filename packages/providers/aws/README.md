@@ -38,6 +38,14 @@ It also changes the tags of each resource which has a `tagger`, with fake values
 
 It does not check the errors of EC2, which its schema does not list, nor the ones of the services whose errors also have a code, such as Lightsail.
 
+### Tags which cannot be changed
+
+GruCloud sets the tags of these resources when it creates them, or not at all, and does not change them afterwards:
+
+- `SSM::Activation`: AWS does not allow it.
+- `CloudFormation::Stack`, `CloudFormation::StackSet` and `ServiceCatalog::ProvisionedProduct`: AWS needs a complete update of the resource.
+- `S3Control::StorageLensConfiguration` and `ElastiCache::GlobalReplicationGroup`: not supported yet.
+
 ### Size
 
 This provider uses [`@grucloud/aws-client-*`](https://github.com/grucloud/aws-client) instead of `@aws-sdk/*`:

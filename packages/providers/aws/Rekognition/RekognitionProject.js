@@ -1,7 +1,10 @@
 import assert from "node:assert";
-import { get, identity, isIn, pick, pipe, tap } from "riocuru";
+import { get, identity, isIn, pick, pipe, tap, defaultsDeep } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
+import { Tagger, assignTags } from "./RekognitionCommon.js";
+
+const buildArn = () => get("ProjectArn");
 
 const pickId = pipe(
   tap(({ ProjectArn }) => {
@@ -14,7 +17,8 @@ const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html
@@ -77,11 +81,23 @@ export const RekognitionProject = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps)(),
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      })
+    )(),
 });

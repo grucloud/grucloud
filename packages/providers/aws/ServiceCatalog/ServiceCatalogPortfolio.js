@@ -1,9 +1,9 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, pick, pipe, tap, omit } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
-import { assignDiffTags } from "./ServiceCatalogCommon.js";
+import { compareTags, createCatalogTagger } from "./ServiceCatalogCommon.js";
 
 const pickId = pipe(
   tap(({ Id }) => {
@@ -31,6 +31,7 @@ export const ServiceCatalogPortfolio = () => ({
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},
+  compare: compareTags,
   omitProperties: ["Id", "ARN", "CreatedTime"],
   inferName: () =>
     pipe(
@@ -77,11 +78,7 @@ export const ServiceCatalogPortfolio = () => ({
   update: {
     method: "updatePortfolio",
     filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => payload,
-        assignDiffTags({ diff }),
-        defaultsDeep(pickId(live))
-      )(),
+      pipe(() => payload, omit(["Tags"]), defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deletePortfolio-property
   destroy: {
@@ -89,6 +86,7 @@ export const ServiceCatalogPortfolio = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: createCatalogTagger("updatePortfolio"),
   configDefault: ({
     name,
     namespace,

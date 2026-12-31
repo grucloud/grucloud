@@ -3,6 +3,9 @@ import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./OrganisationsCommon.js";
+
+const buildArn = () => get("Id");
 
 const pickId = pipe(
   pick(["AccountId"]),
@@ -10,6 +13,9 @@ const pickId = pipe(
     assert(AccountId);
   })
 );
+
+const decorate = ({ endpoint }) =>
+  assignTags({ buildArn: buildArn(), endpoint });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
 export const OrganisationsAccount = ({}) => ({
@@ -27,11 +33,13 @@ export const OrganisationsAccount = ({}) => ({
     method: "describeAccount",
     getField: "Account",
     pickId,
+    decorate,
   },
   //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#listAccounts-property
   getList: {
     method: "listAccounts",
     getParam: "Accounts",
+    decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createAccount-property
   create: {
@@ -50,6 +58,12 @@ export const OrganisationsAccount = ({}) => ({
     isInstanceDown: () => true,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

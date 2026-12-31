@@ -3,6 +3,10 @@ import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./QuickSightCommon.js";
+
+const buildArn = () => get("Arn");
 
 const pickId = pipe(
   tap(({ UserName }) => {
@@ -17,7 +21,8 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId() })
+    defaultsDeep({ AwsAccountId: config.accountId() }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
@@ -92,15 +97,24 @@ export const QuickSightUser = () => ({
     pickId,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { iamRole },
     config,
   }) =>
     pipe(
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      }),
       defaultsDeep({ AwsAccountId: config.accountId() }),
       when(
         () => iamRole,

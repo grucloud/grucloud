@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import { assign, get, omit, pick, pipe, tap } from "riocuru";
+import { assign, get, omit, pick, pipe, tap, defaultsDeep } from "riocuru";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./CloudWatchCommon.js";
+
+const buildArn = () => get("DashboardArn");
 
 const decorate = ({ endpoint }) =>
-  pipe(assign({ DashboardBody: pipe(get("DashboardBody"), JSON.parse) }));
+  pipe(
+    assign({ DashboardBody: pipe(get("DashboardBody"), JSON.parse) }),
+    assignTags({ buildArn: buildArn(), endpoint })
+  );
 
 const stringifyDashboardBody = assign({
   DashboardBody: pipe(get("DashboardBody"), JSON.stringify),
@@ -55,6 +62,22 @@ export const CloudWatchDashboard = ({}) => ({
   },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ DashboardName: name }), getById({})),
-  configDefault: ({ name, namespace, properties: { ...otherProps }, config }) =>
-    pipe(() => otherProps)(),
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
+  configDefault: ({
+    name,
+    namespace,
+    properties: { Tags, ...otherProps },
+    config,
+  }) =>
+    pipe(
+      () => otherProps,
+      defaultsDeep({
+        Tags: buildTags({ name, config, namespace, UserTags: Tags }),
+      })
+    )(),
 });

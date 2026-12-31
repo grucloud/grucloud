@@ -26,6 +26,9 @@ import {
 } from "../EC2/EC2Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, renameTagList } from "./RDSCommon.js";
+
+const buildArn = () => get("DBEngineVersionArn");
 
 const pickId = pipe(
   tap(({ Engine, EngineVersion }) => {
@@ -51,7 +54,8 @@ const decorate = ({ endpoint, config }) =>
           })
         ),
       })
-    )
+    ),
+    renameTagList
   );
 
 const filterPayload = assign({
@@ -151,6 +155,12 @@ export const RDSDBEngineVersion = () => ({
   //     Tagger({
   //       buildArn: buildArn({ config }),
   //     }),
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

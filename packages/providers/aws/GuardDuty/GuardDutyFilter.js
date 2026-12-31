@@ -3,9 +3,15 @@ import { append, defaultsDeep, eq, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
-import { ignoreErrorMessages } from "./GuardDutyCommon.js";
-import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorMessages, Tagger } from "./GuardDutyCommon.js";
+
+const buildArn =
+  ({ config }) =>
+  ({ DetectorId, FilterName }) =>
+    `arn:${config.partition}:guardduty:${
+      config.region
+    }:${config.accountId()}:detector/${DetectorId}/filter/${FilterName}`;
 
 const pickId = pipe(
   tap(({ DetectorId, FilterName }) => {
@@ -107,6 +113,12 @@ export const GuardDutyFilter = () => ({
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

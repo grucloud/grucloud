@@ -1,9 +1,12 @@
 import assert from "node:assert";
 import { append, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ConsumerTagger, assignConsumerTags } from "./KinesisCommon.js";
+
+const buildArn = () => get("ConsumerARN");
 
 const pickId = pipe(
   pick(["StreamARN", "ConsumerName", "ConsumerARN"]),
@@ -19,7 +22,8 @@ const decorate = ({ endpoint, config, live }) =>
       assert(endpoint);
       assert(live.StreamARN);
     }),
-    defaultsDeep({ StreamARN: live.StreamARN })
+    defaultsDeep({ StreamARN: live.StreamARN }),
+    assignConsumerTags({ buildArn: buildArn(), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
@@ -120,10 +124,16 @@ export const KinesisStreamConsumer = ({}) => ({
     method: "deregisterStreamConsumer",
     pickId,
   },
+  tagger: pipe(
+    ({ config }) => ({
+      buildArn: buildArn({ config }),
+    }),
+    ConsumerTagger
+  ),
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { stream },
     config,
   }) =>
@@ -133,6 +143,9 @@ export const KinesisStreamConsumer = ({}) => ({
         assert(otherProps.ConsumerName);
       }),
       () => otherProps,
+      defaultsDeep({
+        Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
+      }),
       defaultsDeep({ StreamARN: getField(stream, "StreamARN") })
     )(),
 });
