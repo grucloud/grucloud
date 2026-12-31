@@ -23,6 +23,8 @@ import {
   pipe,
   prepend,
   replace,
+  sortBy,
+  sortKeys,
   switchCase,
   tap,
   unless,
@@ -224,9 +226,11 @@ const revokeIngressRules =
       )
     )();
 
-const sortByFromPort = pipe(
-  callProp("sort", (a, b) => a.FromPort - b.FromPort)
-);
+const sortFields = sortKeys.deep();
+
+// AWS and the user can give the rules in any order, and several rules can have the same port:
+// the whole rule is the key. Its first fields are FromPort and IpProtocol.
+const sortPermissions = sortBy(pipe(sortFields, JSON.stringify));
 
 const getIpPermissions =
   ({ type, targetResources, lives, config }) =>
@@ -284,7 +288,7 @@ const getIpPermissions =
       map(({ properties }) =>
         pipe(() => ({}), properties, addIcmpPorts, omit(["UserIdGroupPairs"]))()
       ),
-      sortByFromPort
+      sortPermissions
     )();
 
 const filterPermissions = pipe(
@@ -294,7 +298,7 @@ const filterPermissions = pipe(
       omit(["UserIdGroupPairs"])
     )
   ),
-  sortByFromPort
+  sortPermissions
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
