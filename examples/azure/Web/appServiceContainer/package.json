@@ -1,6 +1,6 @@
 {
   "name": "appServiceContainer",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -20,7 +20,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-azure": "^14.3.0"
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-azure": "^14.4.0"
   }
 }

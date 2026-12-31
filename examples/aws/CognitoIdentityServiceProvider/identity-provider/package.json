@@ -1,6 +1,6 @@
 {
   "name": "identity-provider",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -23,7 +23,7 @@
     "@grucloud/aws-client-acm": "^0.3.0",
     "@grucloud/aws-client-cognito-identity-provider": "^0.2.2",
     "@grucloud/aws-client-route-53": "^0.3.0",
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-aws": "^14.3.0"
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-aws": "^14.4.0"
   }
 }

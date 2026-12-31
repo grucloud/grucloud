@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-mock",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "description": "",
   "private": true,
   "main": "index.js",
@@ -11,8 +11,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-mock": "^14.3.0",
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-mock": "^14.4.0",
     "ping": "0.4.1"
   }
 }

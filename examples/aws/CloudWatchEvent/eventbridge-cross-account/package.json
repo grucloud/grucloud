@@ -1,6 +1,6 @@
 {
   "name": "eventbridge-cross-account",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -27,7 +27,7 @@
     "@grucloud/aws-client-lambda": "^0.3.0",
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-sqs": "^0.2.2",
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-aws": "^14.3.0"
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-aws": "^14.4.0"
   }
 }

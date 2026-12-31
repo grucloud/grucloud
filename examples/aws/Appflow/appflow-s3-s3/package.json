@@ -1,6 +1,6 @@
 {
   "name": "appflow-s3-s3",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-appflow": "^0.3.0",
     "@grucloud/aws-client-s3": "^0.4.0",
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-aws": "^14.3.0"
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-aws": "^14.4.0"
   }
 }

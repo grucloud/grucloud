@@ -1,6 +1,6 @@
 {
   "name": "hub-and-spoke-with-shared-services-vpc-terraform",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -25,8 +25,8 @@
     "@grucloud/aws-client-kms": "^0.2.1",
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-route53resolver": "^0.3.0",
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-aws": "^14.3.0",
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-aws": "^14.4.0",
     "riocuru": "0.22.0"
   }
 }

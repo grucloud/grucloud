@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-api-gateway-restapi-lambda",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "description": "AWS Rest Api Gateway with Lambda function",
   "private": true,
   "main": "iac.js",
@@ -22,8 +22,8 @@
   "dependencies": {
     "@grucloud/aws-client-api-gateway": "^0.2.2",
     "@grucloud/aws-client-cloudwatch-logs": "^0.3.0",
-    "@grucloud/core": "^14.3.0",
-    "@grucloud/provider-aws": "^14.3.0",
+    "@grucloud/core": "^14.4.0",
+    "@grucloud/provider-aws": "^14.4.0",
     "riocuru": "0.22.0"
   }
 }
