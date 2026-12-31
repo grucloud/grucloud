@@ -1,0 +1,31 @@
+{
+  "FileSystem": [
+    "AvailabilityZoneId",
+    "CreationTime",
+    "FileSystemArn",
+    "FileSystemId",
+    "FileSystemProtection",
+    "LifeCycleState",
+    "Name",
+    "NumberOfMountTargets",
+    "OwnerId",
+    "SizeInBytes"
+  ],
+  "AccessPoint": [
+    "AccessPointArn",
+    "AccessPointId",
+    "LifeCycleState",
+    "Name",
+    "OwnerId"
+  ],
+  "MountTarget": [
+    "AvailabilityZoneId",
+    "AvailabilityZoneName",
+    "LifeCycleState",
+    "MountTargetId",
+    "NetworkInterfaceId",
+    "OwnerId",
+    "StatusMessage",
+    "VpcId"
+  ]
+}

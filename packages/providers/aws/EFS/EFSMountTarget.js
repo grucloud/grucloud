@@ -110,18 +110,14 @@ export const EFSMountTarget = ({ compare }) => ({
       dependencyIds: ({ lives, config }) => get("SecurityGroups"),
     },
   },
+  // It gives its name to the mount target
+  keepProperties: ["AvailabilityZoneName"],
   omitProperties: [
     "ClientToken",
     "AccessPointId",
     "AccessPointArn",
     "FileSystemId",
-    "OwnerId",
-    "MountTargetId",
-    "AvailabilityZoneId",
-    "LifeCycleState",
-    "NetworkInterfaceId",
     "SubnetId",
-    "VpcId",
     "IpAddress",
   ],
   compare: compare({

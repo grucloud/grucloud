@@ -33,22 +33,14 @@ export const EFSAccessPoint = ({ compare }) => ({
       dependencyId: dependencyIdFileSystem,
     },
   },
-  omitProperties: [
-    "ClientToken",
-    "AccessPointId",
-    "AccessPointArn",
-    "FileSystemId",
-    "OwnerId",
-    "LifeCycleState",
-    "Name",
-  ],
+  omitProperties: ["ClientToken", "FileSystemId"],
   compare: compare({
     filterAll: () => pipe(omit([])),
   }),
   getById: {
     method: "describeAccessPoints",
     pickId,
-    getParam: "AccessPoints",
+    getField: "AccessPoints",
   },
   getList: {
     method: "describeAccessPoints",

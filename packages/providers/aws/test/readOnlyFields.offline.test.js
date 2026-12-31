@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { eq, find, get, pipe } from "riocuru";
+import createDynamoDB from "../DynamoDB/DynamoDBSpec.js";
+import createEFS from "../EFS/EFSSpec.js";
+import { findReadOnlyFields } from "../scripts/readOnlyFields.js";
+
+const REQUIRED = { traits: { "smithy.api#required": {} } };
+
+const toStructure = (members) => ({ type: "structure", members });
+
+const TEXT = { target: "string" };
+
+const SHAPES = {
+  "my#CreateThing": { input: { target: "CreateInput" } },
+  "my#UpdateThing": { input: { target: "UpdateInput" } },
+  "my#DescribeThings": { output: { target: "DescribeOutput" } },
+  CreateInput: toStructure({ Name: TEXT, Rules: { target: "NewRules" } }),
+  UpdateInput: toStructure({
+    ThingId: { ...TEXT, ...REQUIRED },
+    Mode: TEXT,
+  }),
+  DescribeOutput: toStructure({ Things: { target: "Things" } }),
+  Things: { type: "list", member: { target: "Thing" } },
+  Thing: toStructure({
+    ThingId: TEXT,
+    Name: TEXT,
+    Mode: TEXT,
+    Status: TEXT,
+    Rules: { target: "Rules" },
+  }),
+  NewRules: { type: "list", member: { target: "NewRule" } },
+  NewRule: toStructure({ Port: TEXT, Parent: { target: "NewRule" } }),
+  Rules: { type: "list", member: { target: "Rule" } },
+  Rule: toStructure({ Port: TEXT, State: TEXT }),
+};
+
+const READ = { method: "describeThings", field: "Things" };
+
+const assertEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
+
+const getOmitted = ({ createSpecs, type }) =>
+  pipe({}, createSpecs, find(eq(get("type"), type)), get("omitProperties"));
+
+describe("read-only fields", () => {
+  it("finds the fields that create and update do not accept, and the id", () =>
+    pipe(
+      {
+        shapes: SHAPES,
+        operations: {
+          create: "createThing",
+          read: READ,
+          update: "updateThing",
+        },
+      },
+      findReadOnlyFields,
+      assertEqual(["ThingId", "Status", "Rules[].State"])
+    ));
+
+  it("finds the fields of a resource that AWS cannot update", () =>
+    pipe(
+      {
+        shapes: SHAPES,
+        operations: { create: "createThing", read: READ, update: "updateNone" },
+      },
+      findReadOnlyFields,
+      assertEqual(["ThingId", "Mode", "Status", "Rules[].State"])
+    ));
+
+  it("omits the read-only fields, and the ones of the resource", () =>
+    pipe(
+      { createSpecs: createEFS, type: "FileSystem" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("SizeInBytes"));
+        assert(omitted.includes("CreationToken"));
+      }
+    ));
+
+  it("keeps the zone, which gives its name to a mount target", () =>
+    pipe(
+      { createSpecs: createEFS, type: "MountTarget" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("NetworkInterfaceId"));
+        assert(!omitted.includes("AvailabilityZoneName"));
+      }
+    ));
+
+  it("keeps what only the update of a table accepts", () =>
+    pipe(
+      { createSpecs: createDynamoDB, type: "Table" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("GlobalSecondaryIndexes[].IndexStatus"));
+        assert(!omitted.includes("MultiRegionConsistency"));
+      }
+    ));
+});

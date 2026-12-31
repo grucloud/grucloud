@@ -1,7 +1,35 @@
 import assert from "node:assert";
-import { pipe, tap } from "riocuru";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { assign, filterOut, isIn, pipe, tap, uniq } from "riocuru";
 
 import { createAwsResource } from "./AwsClient.js";
+
+const require = createRequire(import.meta.url);
+
+const toFieldsFile = (directory) => path.join(directory, "readOnlyFields.json");
+
+// withReadOnlyFields(import.meta.dirname): gives to the resources of a service their fields in its
+// readOnlyFields.json, which scripts/generateReadOnlyFields.js writes from the schema of AWS
+export const withReadOnlyFields = pipe(toFieldsFile, require, (fields) =>
+  assign({ readOnlyFields: ({ type }) => fields[type] })
+);
+
+// The fields which are read-only on AWS, and the ones which are omitted for another reason
+const toOmitProperties = ({ readOnlyFields, keepProperties, omitProperties }) =>
+  pipe(
+    readOnlyFields,
+    filterOut(isIn(keepProperties)),
+    (readOnly) => [...readOnly, ...omitProperties],
+    uniq
+  );
+
+// What the generator reads in the schemas
+const toOperations = ({ getById, create, update }) => ({
+  create: create?.method,
+  read: { method: getById?.method, field: getById?.getField },
+  update: update?.method,
+});
 
 export const createAwsService = ({
   package: packageName,
@@ -9,7 +37,10 @@ export const createAwsService = ({
   type,
   region,
   propertiesDefault,
-  omitProperties,
+  omitProperties = [],
+  readOnlyFields = [],
+  // Read-only on AWS, but needed in the code: to name the resource, for instance
+  keepProperties = [],
   inferName,
   dependencies,
   isDefault,
@@ -45,7 +76,12 @@ export const createAwsService = ({
     () => ({
       type,
       propertiesDefault,
-      omitProperties,
+      omitProperties: toOmitProperties({
+        readOnlyFields,
+        keepProperties,
+        omitProperties,
+      }),
+      operations: toOperations({ getById, create, update }),
       inferName,
       dependencies,
       filterLive,
