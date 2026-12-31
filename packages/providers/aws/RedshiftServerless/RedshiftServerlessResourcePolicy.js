@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   first,
@@ -32,15 +31,15 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({
+    tap(({ policy }) => {
+      assert(policy);
+    }),
+    evolve({
       policy: pipe(
-        get("policy"),
         JSON.parse,
         sortStatements,
-        assign({
-          Statement: pipe(get("Statement"), omit(["Resource"]), (Statement) => [
-            Statement,
-          ]),
+        evolve({
+          Statement: pipe(omit(["Resource"]), (Statement) => [Statement]),
         })
       ),
     })

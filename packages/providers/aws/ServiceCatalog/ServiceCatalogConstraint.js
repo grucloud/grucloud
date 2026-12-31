@@ -135,7 +135,10 @@ export const ServiceCatalogConstraint = () => ({
           () => ConstraintDetail,
           assign({ Status, Parameters: ConstraintParameters }),
           toConstraintId,
-          assign({ Parameters: pipe(get("Parameters"), JSON.parse) })
+          tap(({ Parameters }) => {
+            assert(Parameters);
+          }),
+          evolve({ Parameters: JSON.parse })
         )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property

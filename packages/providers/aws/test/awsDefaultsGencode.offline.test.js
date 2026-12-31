@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { assign, forEach, get, identity, noop, pipe, tap } from "riocuru";
+import {
+  assign,
+  evolve,
+  forEach,
+  get,
+  identity,
+  noop,
+  pipe,
+  tap,
+} from "riocuru";
 import { BatchJobQueue } from "../Batch/BatchJobQueue.js";
 import { CloudWatchLogsResourcePolicy } from "../CloudWatchLogs/CloudWatchLogsResourcePolicy.js";
 import { CloudWatchLogsSubscriptionFilter } from "../CloudWatchLogs/CloudWatchLogsSubscriptionFilter.js";
@@ -95,7 +104,7 @@ const subscriptionFilter = {
 };
 
 const withLive = (properties) =>
-  assign({ live: ({ live }) => ({ ...live, ...properties }) });
+  evolve({ live: (live) => ({ ...live, ...properties }) });
 
 // What AWS adds to the resources by itself: it would change resources.js after each deployment.
 const LEFT_OUT = [

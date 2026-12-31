@@ -8,6 +8,7 @@ import {
   defaultsDeep,
   differenceWith,
   eq,
+  evolve,
   filter,
   find,
   first,
@@ -132,19 +133,19 @@ const assignArn = ({ config }) =>
 
 const decorate = ({ config }) =>
   pipe(
-    assign({
-      IpPermissions: pipe(
-        get("IpPermissions"),
-        callProp(
-          "sort",
-          (
-            { FromPort: FromPortA = "-1", IpProtocol: IpProtocolA },
-            { FromPort: FromPortB = "-1", IpProtocol: IpProtocolB }
-          ) =>
-            `${FromPortA}${IpProtocolA}`.localeCompare(
-              `${FromPortB}${IpProtocolB}`
-            )
-        )
+    tap(({ IpPermissions }) => {
+      assert(IpPermissions);
+    }),
+    evolve({
+      IpPermissions: callProp(
+        "sort",
+        (
+          { FromPort: FromPortA = "-1", IpProtocol: IpProtocolA },
+          { FromPort: FromPortB = "-1", IpProtocol: IpProtocolB }
+        ) =>
+          `${FromPortA}${IpProtocolA}`.localeCompare(
+            `${FromPortB}${IpProtocolB}`
+          )
       ),
     }),
     assignArn({ config })

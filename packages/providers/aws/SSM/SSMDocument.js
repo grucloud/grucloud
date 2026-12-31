@@ -48,7 +48,10 @@ const decorate =
       pickId,
       endpoint().getDocument,
       defaultsDeep(live),
-      assign({ Content: pipe(get("Content"), JSON.parse) }),
+      tap(({ Content }) => {
+        assert(Content);
+      }),
+      evolve({ Content: JSON.parse }),
       assignArn({ config }),
       assignTags({ endpoint, ResourceType: "Document" })
     )();

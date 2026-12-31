@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   callProp,
   defaultsDeep,
   evolve,
@@ -23,14 +22,11 @@ const pickId = pipe(
 );
 
 const filterPayload = pipe(
-  assign({
-    data: pipe(
-      get("data"),
-      tap((data) => {
-        assert(data);
-      }),
-      Buffer.from
-    ),
+  tap(({ data }) => {
+    assert(data);
+  }),
+  evolve({
+    data: Buffer.from,
   })
 );
 

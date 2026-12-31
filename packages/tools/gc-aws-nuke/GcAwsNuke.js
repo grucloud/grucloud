@@ -1,6 +1,7 @@
 import {
   assign,
   callProp,
+  evolve,
   get,
   objOf,
   pipe,
@@ -29,8 +30,8 @@ import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 const nukeProfile = ({ programOptions }) =>
   pipe(
     () => ({ options: programOptions }),
-    assign({
-      options: pipe(get("options"), assign({ profile: selectProfile })),
+    evolve({
+      options: assign({ profile: selectProfile }),
     }),
     assign({
       sts: pipe(get("options"), isAuthenticated),
@@ -39,7 +40,7 @@ const nukeProfile = ({ programOptions }) =>
     assign({
       account: pipe(get("options"), getContactInformation),
     }),
-    assign({ options: pipe(get("options"), selectRegions) }),
+    evolve({ options: selectRegions }),
     get("options"),
     assign({ targets: toTargets }),
     nukeTargets

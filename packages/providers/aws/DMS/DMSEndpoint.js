@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   omit,
   or,
@@ -41,8 +41,11 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     omit(["ExtraConnectionAttributes"]),
-    assign({
-      EndpointType: pipe(get("EndpointType"), toLowerCase),
+    tap(({ EndpointType }) => {
+      assert(EndpointType);
+    }),
+    evolve({
+      EndpointType: toLowerCase,
     }),
     listTagsForResource({ endpoint, buildArn: buildArn() })
   );

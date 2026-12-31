@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -76,26 +77,19 @@ const assignAdditionalProperties = assign({
     )(),
 });
 
-const assignMethods = assign({
-  methods: pipe(
-    get("methods"),
-    tap((methods) => {
-      assert(methods);
-    }),
-    map(
-      pipe(
-        assign({
-          path: switchCase(get("flatPath"), get("flatPath"), get("path")),
-        }),
-        pick(["id", "path", "httpMethod"])
-      )
+const assignMethods = evolve({
+  methods: map(
+    pipe(
+      assign({
+        path: switchCase(get("flatPath"), get("flatPath"), get("path")),
+      }),
+      pick(["id", "path", "httpMethod"])
     )
   ),
 });
 
-const sortMethods = assign({
+const sortMethods = evolve({
   methods: pipe(
-    get("methods"),
     Object.entries,
     callProp("sort", (a, b) => a[0].localeCompare(b[0])),
     Object.fromEntries

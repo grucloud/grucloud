@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -41,7 +40,10 @@ const decorate = ({ endpoint, config, live }) =>
       assert(live.RegistryName);
     }),
     defaultsDeep({ RegistryName: live.RegistryName }),
-    assign({ Content: pipe(get("Content"), JSON.parse) })
+    tap(({ Content }) => {
+      assert(Content);
+    }),
+    evolve({ Content: JSON.parse })
   );
 
 const filterPayload = pipe(evolve({ Content: JSON.stringify }));

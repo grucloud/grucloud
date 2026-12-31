@@ -644,13 +644,10 @@ export const EC2Instance = () => ({
             ),
           })
         ),
-        assign({
-          Placement: pipe(
-            get("Placement"),
-            assign({
-              AvailabilityZone: buildAvailabilityZone,
-            })
-          ),
+        evolve({
+          Placement: assign({
+            AvailabilityZone: buildAvailabilityZone,
+          }),
         })
       )(),
   compare,

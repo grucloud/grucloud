@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   and,
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -156,16 +157,13 @@ const filterVirtualMachineProperties =
             dataDisks: pipe(
               get("dataDisks", []),
               map(
-                assign({
-                  managedDisk: pipe(
-                    get("managedDisk"),
-                    assignDependenciesId({
-                      group: "Compute",
-                      type: "Disk",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
+                evolve({
+                  managedDisk: assignDependenciesId({
+                    group: "Compute",
+                    type: "Disk",
+                    providerConfig,
+                    lives,
+                  }),
                 })
               )
             ),
@@ -207,9 +205,8 @@ const filterVirtualMachineProperties =
                     evolve({
                       ipConfigurations: map(
                         pipe(
-                          assign({
+                          evolve({
                             properties: pipe(
-                              get("properties"),
                               when(
                                 get("loadBalancerBackendAddressPools"),
                                 evolve({
@@ -256,16 +253,13 @@ const filterVirtualMachineProperties =
                                   ),
                                 })
                               ),
-                              assign({
-                                subnet: pipe(
-                                  get("subnet"),
-                                  assignDependenciesId({
-                                    group: "Network",
-                                    type: "Subnet",
-                                    providerConfig,
-                                    lives,
-                                  })
-                                ),
+                              evolve({
+                                subnet: assignDependenciesId({
+                                  group: "Network",
+                                  type: "Subnet",
+                                  providerConfig,
+                                  lives,
+                                }),
                               })
                             ),
                           })
@@ -280,45 +274,39 @@ const filterVirtualMachineProperties =
         ),
         osProfile: when(
           get("linuxConfiguration.ssh.publicKeys"),
-          assign({
-            linuxConfiguration: pipe(
-              get("linuxConfiguration"),
-              assign({
-                ssh: pipe(
-                  get("ssh"),
-                  assign({
-                    publicKeys: pipe(
-                      get("publicKeys", []),
-                      map(
-                        assign({
-                          keyData: ({ keyData }) =>
-                            pipe(
-                              () => lives,
-                              find(
-                                and(
-                                  eq(get("groupType"), "Compute::SshPublicKey"),
-                                  eq(get("live.properties.publicKey"), keyData)
-                                )
-                              ),
-                              get("id"),
-                              switchCase(
-                                isEmpty,
-                                () => keyData,
-                                replaceWithName({
-                                  groupType: "Compute::SshPublicKey",
-                                  path: "live.properties.publicKey",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
-                            )(),
-                        })
-                      )
-                    ),
-                  })
+          evolve({
+            linuxConfiguration: evolve({
+              ssh: assign({
+                publicKeys: pipe(
+                  get("publicKeys", []),
+                  map(
+                    evolve({
+                      keyData: (keyData) =>
+                        pipe(
+                          () => lives,
+                          find(
+                            and(
+                              eq(get("groupType"), "Compute::SshPublicKey"),
+                              eq(get("live.properties.publicKey"), keyData)
+                            )
+                          ),
+                          get("id"),
+                          switchCase(
+                            isEmpty,
+                            () => keyData,
+                            replaceWithName({
+                              groupType: "Compute::SshPublicKey",
+                              path: "live.properties.publicKey",
+                              providerConfig,
+                              lives,
+                            })
+                          )
+                        )(),
+                    })
+                  )
                 ),
-              })
-            ),
+              }),
+            }),
           })
         ),
       }),
@@ -623,14 +611,14 @@ export const fnSpecs = ({ config }) =>
         filterLive: (context) =>
           pipe(
             pick(["name", "sku", "identity.type", "properties", "tags"]),
-            assign({
+            evolve({
               properties: pipe(
-                get("properties"),
                 omit(["provisioningState", "uniqueId", "timeCreated"]),
-                assign({
+                evolve({
                   virtualMachineProfile: pipe(
-                    get("virtualMachineProfile"),
-                    filterVirtualMachineProperties({ config })(context)
+                    { config },
+                    filterVirtualMachineProperties,
+                    applyTo(context)
                   ),
                 })
               ),
@@ -698,11 +686,8 @@ export const fnSpecs = ({ config }) =>
         filterLive: (context) =>
           pipe(
             pick(["name", "tags", "properties", "identity.type"]),
-            assign({
-              properties: pipe(
-                get("properties"),
-                filterVirtualMachineProperties({ config })(context)
-              ),
+            evolve({
+              properties: filterVirtualMachineProperties({ config })(context),
             })
           ),
         findDependencies: ({ live, lives }) => [

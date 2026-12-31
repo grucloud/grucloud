@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -18,7 +17,12 @@ const pickId = pick(["BackupVaultName"]);
 const ignoreErrorMessages = ["Backup vault does not exist"];
 
 const decorate = () =>
-  pipe(assign({ Policy: pipe(get("Policy"), JSON.parse) }));
+  pipe(
+    tap(({ Policy }) => {
+      assert(Policy);
+    }),
+    evolve({ Policy: JSON.parse })
+  );
 
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 

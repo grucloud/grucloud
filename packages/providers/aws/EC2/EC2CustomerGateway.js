@@ -2,9 +2,9 @@ import assert from "node:assert";
 import {
   all,
   and,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   flatten,
   get,
@@ -41,8 +41,8 @@ export const EC2CustomerGateway = ({ compare }) => ({
   compare: compare({ filterAll: () => pick([]) }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        IpAddress: ({ IpAddress }) =>
+      evolve({
+        IpAddress: (IpAddress) =>
           pipe(
             () => lives,
             all({

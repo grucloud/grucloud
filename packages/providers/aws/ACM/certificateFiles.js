@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   all,
   append,
-  assign,
   eq,
+  evolve,
   filterOut,
   get,
   isEmpty,
@@ -76,7 +76,7 @@ export const saveCertificate = ({ workingDirectory }) =>
       }),
     ]),
     filterOut(pipe(get("content"), isEmpty)),
-    map(assign({ file: pipe(get("file"), resolveIn(workingDirectory)) })),
+    map(evolve({ file: resolveIn(workingDirectory) })),
     map(saveFile)
   );
 

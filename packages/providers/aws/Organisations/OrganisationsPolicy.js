@@ -40,8 +40,11 @@ const decorate = ({ endpoint }) =>
   pipe(
     ({ PolicySummary, ...other }) => ({ ...other, ...PolicySummary }),
     ({ Id, ...other }) => ({ PolicyId: Id, ...other }),
-    assign({
-      Content: pipe(get("Content"), JSON.parse),
+    tap(({ Content }) => {
+      assert(Content);
+    }),
+    evolve({
+      Content: JSON.parse,
     }),
     unless(
       get("AwsManaged"),

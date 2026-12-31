@@ -460,9 +460,8 @@ const makeListLives =
       tap((result) => {
         assert(result);
       }),
-      assign({
+      evolve({
         results: pipe(
-          get("results"),
           filterOut(and(not(get("error")), pipe(get("resources"), isEmpty))),
           callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
           map(

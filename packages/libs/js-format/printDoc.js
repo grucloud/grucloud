@@ -3,6 +3,7 @@ import {
   and,
   append,
   assign,
+  evolve,
   find,
   first,
   get,
@@ -216,10 +217,10 @@ const printFirstFit = (state) =>
   );
 
 const startsOnSameLine = pipe(
-  assign({
-    stack: pipe(get("stack"), (stack) => ({
+  evolve({
+    stack: (stack) => ({
       next: { ...stack, doc: contentsOf(stack) },
-    })),
+    }),
   }),
   (state) => fitsIn(state)(" ")
 );

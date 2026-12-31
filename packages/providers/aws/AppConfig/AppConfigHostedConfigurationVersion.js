@@ -74,27 +74,31 @@ const assignArn = ({ config }) =>
 const parseJsonContent = pipe(
   when(
     eq(get("ContentType"), "application/json"),
-    assign({
-      Content: pipe(
-        get("Content"),
-        JSON.parse,
-        (x) =>
-          JSON.stringify(
-            x,
-            (key, value) =>
-              pipe(
-                () => key,
-                switchCase(
-                  isIn(["_updatedAt", "_createdAt"]),
-                  undefined,
-                  () => value
-                )
-              )(),
-            4
-          ),
-        JSON.parse
-      ),
-    })
+    pipe(
+      tap(({ Content }) => {
+        assert(Content);
+      }),
+      evolve({
+        Content: pipe(
+          JSON.parse,
+          (x) =>
+            JSON.stringify(
+              x,
+              (key, value) =>
+                pipe(
+                  () => key,
+                  switchCase(
+                    isIn(["_updatedAt", "_createdAt"]),
+                    undefined,
+                    () => value
+                  )
+                )(),
+              4
+            ),
+          JSON.parse
+        ),
+      })
+    )
   )
 );
 

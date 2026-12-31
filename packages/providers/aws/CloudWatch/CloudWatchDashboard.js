@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  evolve,
-  get,
-  omit,
-  pick,
-  pipe,
-  tap,
-  defaultsDeep,
-} from "riocuru";
+import { evolve, get, omit, pick, pipe, tap, defaultsDeep } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./CloudWatchCommon.js";
 
@@ -16,7 +7,10 @@ const buildArn = () => get("DashboardArn");
 
 const decorate = ({ endpoint }) =>
   pipe(
-    assign({ DashboardBody: pipe(get("DashboardBody"), JSON.parse) }),
+    tap(({ DashboardBody }) => {
+      assert(DashboardBody);
+    }),
+    evolve({ DashboardBody: JSON.parse }),
     assignTags({ buildArn: buildArn(), endpoint })
   );
 

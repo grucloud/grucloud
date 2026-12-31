@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   eq,
   evolve,
   find,
@@ -26,9 +25,14 @@ const pickId = pipe(
 const managedByOther = () =>
   pipe(get("policyName"), isIn(["AWSLogDeliveryWrite20150319"]));
 
-const parsePolicy = assign({
-  policyDocument: pipe(get("policyDocument"), JSON.parse),
-});
+const parsePolicy = pipe(
+  tap(({ policyDocument }) => {
+    assert(policyDocument);
+  }),
+  evolve({
+    policyDocument: JSON.parse,
+  })
+);
 
 const decorate = () => parsePolicy;
 

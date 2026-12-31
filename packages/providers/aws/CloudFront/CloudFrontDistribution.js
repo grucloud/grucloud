@@ -562,32 +562,29 @@ export const CloudFrontDistribution = ({ compare }) => ({
         //
         pipe(get("Aliases.Items"), isEmpty),
         omit(["Aliases"]),
-        assign({
-          Aliases: pipe(
-            get("Aliases"),
-            assign({
-              Items: pipe(
-                get("Items", []),
-                map((certificateName) =>
-                  pipe(
-                    () => lives,
-                    filter(eq(get("groupType"), "ACM::Certificate")),
-                    find(eq(get("name"), certificateName)),
-                    switchCase(
-                      isEmpty,
-                      () => certificateName,
-                      (resource) =>
-                        pipe(
-                          () => resource,
-                          buildGetId({ path: "name", providerConfig }),
-                          (getId) => () => getId
-                        )()
-                    )
-                  )()
-                )
-              ),
-            })
-          ),
+        evolve({
+          Aliases: assign({
+            Items: pipe(
+              get("Items", []),
+              map((certificateName) =>
+                pipe(
+                  () => lives,
+                  filter(eq(get("groupType"), "ACM::Certificate")),
+                  find(eq(get("name"), certificateName)),
+                  switchCase(
+                    isEmpty,
+                    () => certificateName,
+                    (resource) =>
+                      pipe(
+                        () => resource,
+                        buildGetId({ path: "name", providerConfig }),
+                        (getId) => () => getId
+                      )()
+                  )
+                )()
+              )
+            ),
+          }),
         })
       ),
       evolve({

@@ -4,6 +4,7 @@ import {
   and,
   assign,
   eq,
+  evolve,
   filter,
   filterOut,
   get,
@@ -266,9 +267,8 @@ const filterModel = ({ commandOptions }) =>
       )
     ),
     map(
-      assign({
+      evolve({
         live: pipe(
-          get("live"),
           removeOurTags,
           removeTagsArray({ tagsKey: "Tags", key: "Key" }),
           removeTagsArray({ tagsKey: "TagsList", key: "Key" }),

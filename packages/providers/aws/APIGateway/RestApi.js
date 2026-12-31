@@ -258,11 +258,8 @@ const omitTransferMode = when(
 const updatePaths = (transform) =>
   when(
     get("schema.paths"),
-    assign({
-      schema: pipe(
-        get("schema"),
-        assign({ paths: pipe(get("paths"), transform) })
-      ),
+    evolve({
+      schema: evolve({ paths: transform }),
     })
   );
 
@@ -287,13 +284,10 @@ const omitDefaultTtl = when(
 
 const omitDefaultAuthorizerTtl = when(
   get(SECURITY_SCHEMES),
-  assign({
-    schema: pipe(
-      get("schema"),
-      set(
-        "components.securitySchemes",
-        pipe(get("components.securitySchemes"), map(omitDefaultTtl))
-      )
+  evolve({
+    schema: set(
+      "components.securitySchemes",
+      pipe(get("components.securitySchemes"), map(omitDefaultTtl))
     ),
   })
 );

@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   flatten,
@@ -21,6 +22,7 @@ import {
   pipe,
   pluck,
   prepend,
+  replace,
   size,
   switchCase,
   tap,
@@ -439,12 +441,11 @@ const filterItem = ({ config }) =>
       assert(config.projectId);
     }),
     omit(["disks", "networkInterfaces", "scheduling", "serviceAccounts"]),
-    assign({
-      machineType: ({ machineType }) =>
-        machineType.replace(
-          `${GCP_COMPUTE_BASE_URL}/projects/${config.projectId}/zones/${config.zone}/machineTypes/`,
-          ""
-        ),
+    evolve({
+      machineType: replace(
+        `${GCP_COMPUTE_BASE_URL}/projects/${config.projectId}/zones/${config.zone}/machineTypes/`,
+        ""
+      ),
     })
   );
 

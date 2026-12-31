@@ -329,45 +329,42 @@ export const BudgetsBudget = ({ compare }) => ({
                 ),
                 when(
                   get("SsmActionDefinition.InstanceIds"),
-                  assign({
-                    SsmActionDefinition: pipe(
-                      get("SsmActionDefinition"),
-                      assign({
-                        InstanceIds: switchCase(
-                          eq(get("ActionSubType"), "STOP_EC2_INSTANCES"),
-                          pipe(
-                            get("InstanceIds"),
-                            map(
-                              pipe(
-                                replaceWithName({
-                                  groupType: "EC2::Instance",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
+                  evolve({
+                    SsmActionDefinition: assign({
+                      InstanceIds: switchCase(
+                        eq(get("ActionSubType"), "STOP_EC2_INSTANCES"),
+                        pipe(
+                          get("InstanceIds"),
+                          map(
+                            pipe(
+                              replaceWithName({
+                                groupType: "EC2::Instance",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
                             )
-                          ),
-                          eq(get("ActionSubType"), "STOP_RDS_INSTANCES"),
-                          pipe(
-                            get("InstanceIds"),
-                            map(
-                              pipe(
-                                replaceWithName({
-                                  groupType: "RDS::Instance",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              )
-                            )
-                          ),
-                          () => {
-                            assert(false, "should be ec2 or rds");
-                          }
+                          )
                         ),
-                      })
-                    ),
+                        eq(get("ActionSubType"), "STOP_RDS_INSTANCES"),
+                        pipe(
+                          get("InstanceIds"),
+                          map(
+                            pipe(
+                              replaceWithName({
+                                groupType: "RDS::Instance",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
+                            )
+                          )
+                        ),
+                        () => {
+                          assert(false, "should be ec2 or rds");
+                        }
+                      ),
+                    }),
                   })
                 )
               ),

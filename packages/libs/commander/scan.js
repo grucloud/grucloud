@@ -131,7 +131,7 @@ const failMissing = ({ option, ...state }) => ({
   error: `option '${option.flags}' argument missing`,
 });
 
-const removeFirst = assign({ args: ({ args }) => args.slice(1) });
+const removeFirst = evolve({ args: slice(1) });
 
 const addUnknown = pipe(
   assign({ unknown: ({ unknown, args: [arg] }) => [...unknown, arg] }),

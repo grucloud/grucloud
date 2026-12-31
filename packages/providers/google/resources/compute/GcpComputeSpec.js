@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   findIndex,
@@ -122,12 +123,10 @@ export default pipe(
       filterLive: ({ providerConfig }) =>
         pipe(
           pick(["name", "sizeGb", "type"]),
-          assign({
-            type: pipe(
-              get("type"),
-              replace(`${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/diskTypes/`,
-                ""
-              )
+          evolve({
+            type: replace(
+              `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/diskTypes/`,
+              ""
             ),
           })
         ),
@@ -280,12 +279,10 @@ export default pipe(
           }),
           omit(omitProperties),
           omitIfEmpty(["tags", "description", "metadata"]),
-          assign({
-            machineType: pipe(
-              get("machineType"),
-              replace(`${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/machineTypes/`,
-                ""
-              )
+          evolve({
+            machineType: replace(
+              `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/machineTypes/`,
+              ""
             ),
           })
         ),
@@ -448,12 +445,12 @@ export default pipe(
                 )
               )(),
           }),
-          assign({
-            peerIp: ({ peerIp }) =>
+          tap(({ peerIp }) => {
+            assert(peerIp);
+          }),
+          evolve({
+            peerIp: (peerIp) =>
               pipe(
-                tap((params) => {
-                  assert(peerIp);
-                }),
                 () => lives,
                 all({
                   ec2VpnConnection: findEC2VpnConnectionByIp({ peerIp }),

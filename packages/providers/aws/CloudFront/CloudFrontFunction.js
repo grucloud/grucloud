@@ -25,15 +25,12 @@ const managedByOther = () =>
 
 const decorate = ({ endpoint, live }) =>
   pipe(
-    assign({
-      FunctionCode: ({ FunctionCode }) =>
-        pipe(
-          tap((params) => {
-            assert(FunctionCode);
-          }),
-          () => Buffer.from(FunctionCode, "base64"),
-          callProp("toString")
-        )(),
+    tap(({ FunctionCode }) => {
+      assert(FunctionCode);
+    }),
+    evolve({
+      FunctionCode: (FunctionCode) =>
+        pipe(() => Buffer.from(FunctionCode, "base64"), callProp("toString"))(),
     }),
     defaultsDeep(live)
   );

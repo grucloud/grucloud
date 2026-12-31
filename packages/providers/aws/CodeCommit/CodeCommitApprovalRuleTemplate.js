@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, assign, evolve, get, objOf, pick, pipe, tap } from "riocuru";
+import { all, evolve, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { updateByOperations } from "../updateFields.js";
@@ -16,11 +16,11 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({
-      approvalRuleTemplateContent: pipe(
-        get("approvalRuleTemplateContent"),
-        JSON.parse
-      ),
+    tap(({ approvalRuleTemplateContent }) => {
+      assert(approvalRuleTemplateContent);
+    }),
+    evolve({
+      approvalRuleTemplateContent: JSON.parse,
     })
   );
 

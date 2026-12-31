@@ -407,11 +407,8 @@ const sortStatements = pipe(
   tap(({ Statement }) => {
     assert(Statement);
   }),
-  assign({
-    Statement: pipe(
-      get("Statement"),
-      switchCase(Array.isArray, map(sortStatement), sortStatement)
-    ),
+  evolve({
+    Statement: switchCase(Array.isArray, map(sortStatement), sortStatement),
   })
 );
 

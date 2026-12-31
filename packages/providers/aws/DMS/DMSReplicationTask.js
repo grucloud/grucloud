@@ -61,17 +61,13 @@ const decorate = ({ endpoint, config }) =>
       ),
     }),
     listTagsForResource({ endpoint, buildArn: buildArn() }),
-    assign({
-      ReplicationTaskSettings: pipe(
-        get("ReplicationTaskSettings"),
-
-        JSON.parse
-      ),
-      TableMappings: pipe(
-        get("TableMappings"),
-
-        JSON.parse
-      ),
+    tap(({ ReplicationTaskSettings, TableMappings }) => {
+      assert(ReplicationTaskSettings);
+      assert(TableMappings);
+    }),
+    evolve({
+      ReplicationTaskSettings: JSON.parse,
+      TableMappings: JSON.parse,
     })
   );
 

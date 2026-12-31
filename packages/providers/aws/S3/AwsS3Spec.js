@@ -219,14 +219,11 @@ export default pipe(
                     LambdaFunctionConfigurations: map(
                       pipe(
                         omit(["Id"]),
-                        assign({
-                          LambdaFunctionArn: pipe(
-                            get("LambdaFunctionArn"),
-                            replaceArnWithAccountAndRegion({
-                              providerConfig,
-                              lives,
-                            })
-                          ),
+                        evolve({
+                          LambdaFunctionArn: replaceArnWithAccountAndRegion({
+                            providerConfig,
+                            lives,
+                          }),
                         })
                       )
                     ),
@@ -238,14 +235,11 @@ export default pipe(
                     TopicConfigurations: map(
                       pipe(
                         omit(["Id"]),
-                        assign({
-                          TopicArn: pipe(
-                            get("TopicArn"),
-                            replaceArnWithAccountAndRegion({
-                              providerConfig,
-                              lives,
-                            })
-                          ),
+                        evolve({
+                          TopicArn: replaceArnWithAccountAndRegion({
+                            providerConfig,
+                            lives,
+                          }),
                         })
                       )
                     ),
@@ -258,14 +252,11 @@ export default pipe(
           when(
             get("ReplicationConfiguration"),
             evolve({
-              ReplicationConfiguration: assign({
-                Role: pipe(
-                  get("Role"),
-                  replaceArnWithAccountAndRegion({
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              ReplicationConfiguration: evolve({
+                Role: replaceArnWithAccountAndRegion({
+                  providerConfig,
+                  lives,
+                }),
               }),
             })
           ),

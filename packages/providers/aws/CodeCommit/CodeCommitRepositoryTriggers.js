@@ -109,31 +109,28 @@ export const CodeCommitRepositoryTriggers = () => ({
     pipe(
       evolve({
         triggers: map(
-          assign({
-            destinationArn: pipe(
-              get("destinationArn"),
-              switchCase(
-                isSNSTopic,
-                replaceWithName({
-                  groupType: "SNS::Topic",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                isLambdaFunction,
-                replaceWithName({
-                  groupType: "Lambda::Function",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                (destinationArn) => {
-                  assert(
-                    false,
-                    `sns topics or lambda functions missing, destinationArn: ${destinationArn}`
-                  );
-                }
-              )
+          evolve({
+            destinationArn: switchCase(
+              isSNSTopic,
+              replaceWithName({
+                groupType: "SNS::Topic",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              isLambdaFunction,
+              replaceWithName({
+                groupType: "Lambda::Function",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              (destinationArn) => {
+                assert(
+                  false,
+                  `sns topics or lambda functions missing, destinationArn: ${destinationArn}`
+                );
+              }
             ),
           })
         ),

@@ -35,8 +35,8 @@ export default pipe(
         ),
       compare: compareGoogle({
         filterTarget: () =>
-          assign({
-            location: pipe(get("location"), toUpperCase),
+          evolve({
+            location: toUpperCase,
           }),
       }),
     },

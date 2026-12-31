@@ -44,16 +44,17 @@ import {
 const group = "Network";
 
 const assignApplicationGatewayDependencyId = ({ config }) =>
-  assign({
-    id: pipe(
-      get("id"),
-      tap((id) => {
-        assert(id);
-      }),
-      replace(config.subscriptionId, "${config.subscriptionId}"),
-      (id) => () => "`" + id + "`"
-    ),
-  });
+  pipe(
+    tap(({ id }) => {
+      assert(id);
+    }),
+    evolve({
+      id: pipe(
+        replace(config.subscriptionId, "${config.subscriptionId}"),
+        (id) => () => "`" + id + "`"
+      ),
+    })
+  );
 
 const applicationGatewayOmitIfEmpty = omitIfEmpty([
   "backendSettingsCollection",
@@ -187,31 +188,26 @@ export const fnSpecs = ({ config }) =>
         filterLive: ({ lives, providerConfig }) =>
           pipe(
             pick(["name", "sku", "tags", "properties"]),
-            assign({
+            evolve({
               properties: pipe(
-                get("properties"),
                 omit(["provisioningState", "resourceGuid", "operationalState"]),
                 applicationGatewayOmitIfEmpty,
                 evolve({
                   gatewayIPConfigurations: map(
                     pipe(
                       pick(["name", "properties"]),
-                      assign({
+                      evolve({
                         properties: pipe(
-                          get("properties"),
                           pick(["subnet"]),
-                          assign({
-                            subnet: pipe(
-                              get("subnet"),
-                              evolve({
-                                id: replaceWithName({
-                                  groupType: "Network::Subnet",
-                                  providerConfig,
-                                  lives,
-                                  path: "id",
-                                }),
-                              })
-                            ),
+                          evolve({
+                            subnet: evolve({
+                              id: replaceWithName({
+                                groupType: "Network::Subnet",
+                                providerConfig,
+                                lives,
+                                path: "id",
+                              }),
+                            }),
                           })
                         ),
                       })
@@ -220,20 +216,16 @@ export const fnSpecs = ({ config }) =>
                   frontendIPConfigurations: map(
                     pipe(
                       pick(["name", "properties"]),
-                      assign({
+                      evolve({
                         properties: pipe(
-                          get("properties"),
                           pick(["publicIPAddress"]),
-                          assign({
-                            publicIPAddress: pipe(
-                              get("publicIPAddress"),
-                              assignDependenciesId({
-                                group: "Network",
-                                type: "PublicIPAddress",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
+                          evolve({
+                            publicIPAddress: assignDependenciesId({
+                              group: "Network",
+                              type: "PublicIPAddress",
+                              providerConfig,
+                              lives,
+                            }),
                           })
                         ),
                       })
@@ -274,25 +266,19 @@ export const fnSpecs = ({ config }) =>
                   httpListeners: map(
                     pipe(
                       pick(["name", "properties"]),
-                      assign({
+                      evolve({
                         properties: pipe(
-                          get("properties"),
                           omit(["provisioningState", "requestRoutingRules"]),
-                          assign({
-                            frontendIPConfiguration: pipe(
-                              get("frontendIPConfiguration"),
+                          evolve({
+                            frontendIPConfiguration:
                               assignApplicationGatewayDependencyId({
                                 config,
-                              })
-                            ),
+                              }),
                           }),
-                          assign({
-                            frontendPort: pipe(
-                              get("frontendPort"),
-                              assignApplicationGatewayDependencyId({
-                                config,
-                              })
-                            ),
+                          evolve({
+                            frontendPort: assignApplicationGatewayDependencyId({
+                              config,
+                            }),
                           })
                         ),
                       })
@@ -301,33 +287,25 @@ export const fnSpecs = ({ config }) =>
                   requestRoutingRules: map(
                     pipe(
                       pick(["name", "properties"]),
-                      assign({
+                      evolve({
                         properties: pipe(
-                          get("properties"),
                           omit(["provisioningState"]),
-                          assign({
-                            httpListener: pipe(
-                              get("httpListener"),
-                              assignApplicationGatewayDependencyId({
-                                config,
-                              })
-                            ),
+                          evolve({
+                            httpListener: assignApplicationGatewayDependencyId({
+                              config,
+                            }),
                           }),
-                          assign({
-                            backendAddressPool: pipe(
-                              get("backendAddressPool"),
+                          evolve({
+                            backendAddressPool:
                               assignApplicationGatewayDependencyId({
                                 config,
-                              })
-                            ),
+                              }),
                           }),
-                          assign({
-                            backendHttpSettings: pipe(
-                              get("backendHttpSettings"),
+                          evolve({
+                            backendHttpSettings:
                               assignApplicationGatewayDependencyId({
                                 config,
-                              })
-                            ),
+                              }),
                           })
                         ),
                       })
@@ -419,20 +397,16 @@ export const fnSpecs = ({ config }) =>
                     map(
                       pipe(
                         pick(["name", "properties"]),
-                        assign({
+                        evolve({
                           properties: pipe(
-                            get("properties"),
                             pick(["publicIPAddress"]),
-                            assign({
-                              publicIPAddress: pipe(
-                                get("publicIPAddress"),
-                                assignDependenciesId({
-                                  group: "Network",
-                                  type: "PublicIPAddress",
-                                  providerConfig,
-                                  lives,
-                                })
-                              ),
+                            evolve({
+                              publicIPAddress: assignDependenciesId({
+                                group: "Network",
+                                type: "PublicIPAddress",
+                                providerConfig,
+                                lives,
+                              }),
                             })
                           ),
                         })
@@ -448,9 +422,8 @@ export const fnSpecs = ({ config }) =>
                     map(
                       pipe(
                         pick(["name", "properties"]),
-                        assign({
+                        evolve({
                           properties: pipe(
-                            get("properties"),
                             omit(["provisioningState", "backendAddressPool"]),
                             evolve({
                               backendAddressPools: map(
@@ -491,9 +464,8 @@ export const fnSpecs = ({ config }) =>
                     map(
                       pipe(
                         pick(["name", "properties"]),
-                        assign({
+                        evolve({
                           properties: pipe(
-                            get("properties"),
                             pick([
                               "allocatedOutboundPorts",
                               "protocol",
@@ -502,16 +474,13 @@ export const fnSpecs = ({ config }) =>
                               "backendAddressPool",
                               "frontendIPConfigurations",
                             ]),
-                            assign({
-                              backendAddressPool: pipe(
-                                get("backendAddressPool"),
-                                assignDependenciesId({
-                                  group: "Network",
-                                  type: "LoadBalancerBackendAddressPool",
-                                  providerConfig,
-                                  lives,
-                                })
-                              ),
+                            evolve({
+                              backendAddressPool: assignDependenciesId({
+                                group: "Network",
+                                type: "LoadBalancerBackendAddressPool",
+                                providerConfig,
+                                lives,
+                              }),
                             })
                           ),
                         })
@@ -523,20 +492,13 @@ export const fnSpecs = ({ config }) =>
                     map(
                       pipe(
                         pick(["name", "properties"]),
-                        assign({
+                        evolve({
                           properties: pipe(
-                            get("properties"),
                             omit(["provisioningState"]),
-                            assign({
-                              frontendIPConfiguration: pipe(
-                                get("frontendIPConfiguration"),
-                                assign({
-                                  id: pipe(
-                                    get("id"),
-                                    replaceSubscription({ providerConfig })
-                                  ),
-                                })
-                              ),
+                            evolve({
+                              frontendIPConfiguration: evolve({
+                                id: replaceSubscription({ providerConfig }),
+                              }),
                             })
                           ),
                         })
@@ -826,9 +788,8 @@ export const fnSpecs = ({ config }) =>
               assert(pickPropertiesCreate);
             }),
             pick(["name", ...pickPropertiesCreate]),
-            assign({
+            evolve({
               properties: pipe(
-                get("properties"),
                 evolve({
                   serviceEndpoints: map(omit(["provisioningState"])),
                 }),
@@ -988,58 +949,55 @@ export const fnSpecs = ({ config }) =>
           },
         },
         filterLiveExtra: ({ lives, providerConfig }) =>
-          assign({
+          evolve({
             properties: pipe(
-              get("properties"),
-              pipe(
-                tap(({ gatewayIpAddress }) => {
-                  assert(gatewayIpAddress);
-                }),
-                assign({
-                  gatewayIpAddress: ({ gatewayIpAddress }) =>
-                    pipe(
-                      () => lives,
-                      all({
-                        ec2VpnConnection: findEC2VpnConnectionByIp({
-                          gatewayIpAddress,
-                        }),
-                        googleVpnTunnel: findGcpVpnTunnelByIp({
-                          gatewayIpAddress,
-                        }),
+              tap(({ gatewayIpAddress }) => {
+                assert(gatewayIpAddress);
+              }),
+              evolve({
+                gatewayIpAddress: (gatewayIpAddress) =>
+                  pipe(
+                    () => lives,
+                    all({
+                      ec2VpnConnection: findEC2VpnConnectionByIp({
+                        gatewayIpAddress,
                       }),
-                      switchCase(
-                        get("ec2VpnConnection"),
-                        ({ ec2VpnConnection: { id, live } }) =>
-                          pipe(
-                            () => live,
-                            findVpnConnectionIndex({ gatewayIpAddress }),
-                            (index) =>
-                              pipe(
-                                () => id,
-                                replaceWithName({
-                                  groupType: "EC2::VpnConnection",
-                                  path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
-                                  providerConfig,
-                                  lives,
-                                })
-                              )()
-                          )(),
-                        get("googleVpnTunnel"),
-                        ({ googleVpnTunnel: { id, live } }) =>
-                          pipe(
-                            () => id,
-                            replaceWithName({
-                              groupType: "compute::Address",
-                              path: `live.address`,
-                              providerConfig,
-                              lives,
-                            })
-                          )(),
-                        () => gatewayIpAddress
-                      )
-                    )(),
-                })
-              )
+                      googleVpnTunnel: findGcpVpnTunnelByIp({
+                        gatewayIpAddress,
+                      }),
+                    }),
+                    switchCase(
+                      get("ec2VpnConnection"),
+                      ({ ec2VpnConnection: { id, live } }) =>
+                        pipe(
+                          () => live,
+                          findVpnConnectionIndex({ gatewayIpAddress }),
+                          (index) =>
+                            pipe(
+                              () => id,
+                              replaceWithName({
+                                groupType: "EC2::VpnConnection",
+                                path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
+                                providerConfig,
+                                lives,
+                              })
+                            )()
+                        )(),
+                      get("googleVpnTunnel"),
+                      ({ googleVpnTunnel: { id, live } }) =>
+                        pipe(
+                          () => id,
+                          replaceWithName({
+                            groupType: "compute::Address",
+                            path: `live.address`,
+                            providerConfig,
+                            lives,
+                          })
+                        )(),
+                      () => gatewayIpAddress
+                    )
+                  )(),
+              })
             ),
           }),
       },
@@ -1070,8 +1028,8 @@ export const fnSpecs = ({ config }) =>
           },
         ],
         filterLiveExtra: ({ lives, providerConfig }) =>
-          assign({
-            value: ({ value }) =>
+          evolve({
+            value: (value) =>
               pipe(
                 () => lives,
                 findEC2VpcConnection({ value }),

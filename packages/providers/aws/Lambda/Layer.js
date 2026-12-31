@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   get,
   map,
@@ -40,11 +41,8 @@ const getVersion = ({ endpoint }) =>
     pick(["Content", "Description", "LicenseInfo"]),
     when(
       get("Content.Location"),
-      assign({
-        Content: pipe(
-          get("Content"),
-          assign({ Data: pipe(get("Location"), fetchZip()) })
-        ),
+      evolve({
+        Content: assign({ Data: pipe(get("Location"), fetchZip()) }),
       })
     )
   );
@@ -249,14 +247,11 @@ const compareLayer = pipe(
   compareAws({})({
     filterTarget: () =>
       pipe(
-        assign({
-          Content: pipe(
-            get("Content"),
-            assign({
-              CodeSha256: pipe(get("ZipFile"), computeHash256),
-              CodeSize: pipe(get("ZipFile"), size),
-            })
-          ),
+        evolve({
+          Content: assign({
+            CodeSha256: pipe(get("ZipFile"), computeHash256),
+            CodeSize: pipe(get("ZipFile"), size),
+          }),
         }),
         pick([
           //"Content.CodeSha256", TODO aws returns a wrong CodeSha256

@@ -196,9 +196,8 @@ const listInlinePolicies =
           (PolicyName) => ({ RoleName, PolicyName }),
           endpoint().getRolePolicy,
           pick(["PolicyDocument", "PolicyName"]),
-          assign({
+          evolve({
             PolicyDocument: pipe(
-              get("PolicyDocument"),
               querystring.decode,
               keys,
               first,

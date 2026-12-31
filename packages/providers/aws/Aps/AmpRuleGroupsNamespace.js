@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  assign,
   callProp,
   defaultsDeep,
   eq,
@@ -55,14 +54,11 @@ const decorate = ({ endpoint, live }) =>
   );
 
 const filterPayload = pipe(
-  assign({
-    data: pipe(
-      get("data"),
-      tap((data) => {
-        assert(data);
-      }),
-      Buffer.from
-    ),
+  tap(({ data }) => {
+    assert(data);
+  }),
+  evolve({
+    data: Buffer.from,
   })
 );
 

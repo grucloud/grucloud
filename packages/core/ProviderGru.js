@@ -5,6 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -573,12 +574,9 @@ const makePlanQuery =
               pipe(all({ providerName: get("key") }), getProvider, noop)
             ),
           }),
-          assign({
-            results: pipe(
-              get("results"),
-              callProp("sort", (a, b) =>
-                a.providerName.localeCompare(b.providerName)
-              )
+          evolve({
+            results: callProp("sort", (a, b) =>
+              a.providerName.localeCompare(b.providerName)
             ),
           }),
           all({
