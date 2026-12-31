@@ -16,7 +16,7 @@ import {
   tap,
 } from "riocuru";
 import ACMPCASpec from "../ACMPCA/ACMPCASpec.js";
-import APIGatewaySpec from "../APIGateway/APIGatewaySpec.js";
+import APIGatewaySpec from "../APIGateway/ApiGatewaySpec.js";
 import AppConfigSpec from "../AppConfig/AppConfigSpec.js";
 import AppIntegrationsSpec from "../AppIntegrations/AppIntegrationsSpec.js";
 import CloudTrailSpec from "../CloudTrail/CloudTrailSpec.js";
