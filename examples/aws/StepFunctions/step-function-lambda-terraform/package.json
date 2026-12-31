@@ -20,10 +20,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-cloudwatch": "^0.2.1",
-    "@grucloud/aws-client-lambda": "^0.2.0",
-    "@grucloud/aws-client-sfn": "^0.2.1",
-    "@grucloud/aws-client-sns": "^0.3.0",
+    "@grucloud/aws-client-cloudwatch": "^0.2.2",
+    "@grucloud/aws-client-lambda": "^0.3.0",
+    "@grucloud/aws-client-sfn": "^0.3.0",
+    "@grucloud/aws-client-sns": "^0.3.1",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0"
   }
