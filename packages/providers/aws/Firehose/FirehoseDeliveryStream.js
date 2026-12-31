@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -16,16 +17,13 @@ import {
   pick,
   pipe,
   pluck,
+  replace,
   switchCase,
   tap,
   when,
-  replace,
 } from "riocuru";
-import {
-  buildTags,
-  compareAws,
-  replaceAccountAndRegion,
-} from "../AwsCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { pickModifiable } from "../updateFields.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -43,13 +41,84 @@ const buildArn = () =>
     })
   );
 
+// AWS does not give the options which are disabled, see decorate
+const DISABLED = {
+  ExtendedS3DestinationConfiguration: {
+    CloudWatchLoggingOptions: { Enabled: false },
+    ProcessingConfiguration: { Enabled: false },
+  },
+};
+
+const addDisabled = when(
+  get("ExtendedS3DestinationConfiguration"),
+  defaultsDeep(DISABLED)
+);
+
+// The backup has another name in the answers of AWS
+const renameBackup = when(
+  get("ExtendedS3DestinationConfiguration.S3BackupDescription"),
+  assign({
+    ExtendedS3DestinationConfiguration: pipe(
+      get("ExtendedS3DestinationConfiguration"),
+      ({ S3BackupDescription, ...other }) => ({
+        S3BackupConfiguration: S3BackupDescription,
+        ...other,
+      })
+    ),
+  })
+);
+
+const toExtendedS3Update = ({ S3BackupConfiguration, ...other }) => ({
+  ...other,
+  S3BackupUpdate: S3BackupConfiguration,
+});
+
+const toHttpEndpointUpdate = ({ S3Configuration, ...other }) => ({
+  ...other,
+  S3Update: S3Configuration,
+});
+
+const toDestinationUpdate = pipe(
+  pickModifiable({
+    name: "Firehose delivery stream",
+    modifiable: [
+      "ExtendedS3DestinationConfiguration",
+      "HttpEndpointDestinationConfiguration",
+    ],
+  }),
+  renameBackup,
+  all({
+    ExtendedS3DestinationUpdate: pipe(
+      get("ExtendedS3DestinationConfiguration"),
+      when(Boolean, toExtendedS3Update)
+    ),
+    HttpEndpointDestinationUpdate: pipe(
+      get("HttpEndpointDestinationConfiguration"),
+      when(Boolean, toHttpEndpointUpdate)
+    ),
+  })
+);
+
+const toUpdateDestination = pipe(
+  all({
+    destination: toDestinationUpdate,
+    live: get("live"),
+  }),
+  ({ destination, live }) => ({
+    ...destination,
+    DeliveryStreamName: live.DeliveryStreamName,
+    CurrentDeliveryStreamVersionId: live.VersionId,
+    DestinationId: live.DestinationId,
+  }),
+  filterOut(isEmpty)
+);
+
 const decorate =
   ({ endpoint }) =>
   ({ Destinations, ...other }) =>
     pipe(
       () => Destinations,
       first,
-      omit(["DestinationId"]),
       when(
         get("HttpEndpointDestinationDescription"),
         assign({
@@ -90,7 +159,7 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html
-export const FirehoseDeliveryStream = ({}) => ({
+export const FirehoseDeliveryStream = ({ compare }) => ({
   type: "DeliveryStream",
   package: "firehose",
   client: "Firehose",
@@ -98,7 +167,17 @@ export const FirehoseDeliveryStream = ({}) => ({
   findName: () => pipe(get("DeliveryStreamName")),
   findId: () => pipe(get("DeliveryStreamARN")),
   propertiesDefault: {},
-  compare: compareAws({ filterTarget: () => pipe(omit([])) }),
+  compare: compare({
+    filterLive: () => addDisabled,
+    // The access key is never given back
+    filterAll: () =>
+      pipe(
+        renameBackup,
+        omit([
+          "HttpEndpointDestinationConfiguration.EndpointConfiguration.AccessKey",
+        ])
+      ),
+  }),
   omitProperties: [
     "CreateTimestamp",
     "DeliveryStreamARN",
@@ -107,7 +186,10 @@ export const FirehoseDeliveryStream = ({}) => ({
     "VersionId",
     "LastUpdateTimestamp",
     "DeliveryStreamEncryptionConfiguration",
+    "DestinationId",
   ],
+  // It has another name in the answers of AWS
+  omitPropertiesDiff: ["DeliveryStreamEncryptionConfigurationInput"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       when(
@@ -364,9 +446,11 @@ export const FirehoseDeliveryStream = ({}) => ({
       "Firehose is unable to assume role",
     ],
   },
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#updateDestination-property
   update: {
-    method: "updateDeliveryStream",
-    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
+    method: "updateDestination",
+    filterParams: toUpdateDestination,
+    isInstanceUp: eq(get("DeliveryStreamStatus"), "ACTIVE"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#deleteDeliveryStream-property
   destroy: {

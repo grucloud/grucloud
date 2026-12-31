@@ -3,6 +3,7 @@ import { defaultsDeep, eq, get, not, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 import { Tagger } from "./RDSCommon.js";
 
@@ -107,11 +108,11 @@ export const RDSDBClusterSnapshot = ({ compare }) => ({
     pickCreated: ({ payload }) => pipe(get("DBClusterSnapshot")),
     isInstanceUp: pipe(eq(get("Status"), "available")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterSnapshot-property
-  update: {
-    method: "modifyDBClusterSnapshot",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
-  },
+  // AWS can only change who a snapshot is shared with, which is not a property here
+  update: updateByOperations({
+    name: "RDS cluster snapshot",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterSnapshot-property
   destroy: {
     method: "deleteDBClusterSnapshot",

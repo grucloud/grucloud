@@ -23,8 +23,7 @@ import { CloudTrail } from "./CloudTrail.js";
 import { CloudTrailChannel } from "./CloudTrailChannel.js";
 
 import { CloudTrailEventDataStore } from "./CloudTrailEventDataStore.js";
-// TODO
-//const { CloudTrailOrganizationDelegatedAdmin } = require("./CloudTrailOrganizationDelegatedAdmin");
+import { CloudTrailOrganizationDelegatedAdmin } from "./CloudTrailOrganizationDelegatedAdmin.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 const GROUP = "CloudTrail";
@@ -37,7 +36,7 @@ export default pipe(
     CloudTrail({ compare }),
     CloudTrailChannel({ compare }),
     CloudTrailEventDataStore({ compare }),
-    //CloudTrailOrganizationDelegatedAdmin({})
+    CloudTrailOrganizationDelegatedAdmin({}),
   ],
   map(
     pipe(

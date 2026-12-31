@@ -1,14 +1,11 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
-  filterOut,
   get,
-  isEmpty,
   isIn,
-  join,
-  keys,
   map,
   not,
   pick,
@@ -17,6 +14,7 @@ import {
   when,
 } from "riocuru";
 
+import { pickModifiable } from "../updateFields.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
@@ -45,34 +43,17 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 
 const BUSY_STATES = ["MODIFY_IN_PROGRESS", "UPDATE_IN_PROGRESS"];
 
-const MODIFIABLE = ["HsmType", "BackupRetentionPolicy"];
-
-const changedFields = pipe(
-  get("liveDiff"),
-  ({ added, updated }) => ({ ...added, ...updated }),
-  keys
-);
-
-const checkModifiable = pipe(
-  filterOut(isIn(MODIFIABLE)),
-  join(", "),
-  tap((fields) => {
-    assert(
-      isEmpty(fields),
-      `AWS cannot change ${fields} on an existing CloudHSM cluster`
-    );
-  })
-);
-
 // Only the fields which change, each one with its whole value
-const toModifyParams = ({ payload, diff, live }) =>
-  pipe(
-    diff,
-    changedFields,
-    tap(checkModifiable),
-    (fields) => pipe(payload, pick(fields)),
-    defaultsDeep(pickId(live))
-  );
+const toModifyParams = pipe(
+  all({
+    fields: pickModifiable({
+      name: "CloudHSM cluster",
+      modifiable: ["HsmType", "BackupRetentionPolicy"],
+    }),
+    id: pipe(get("live"), pickId),
+  }),
+  ({ fields, id }) => ({ ...fields, ...id })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
 export const CloudHSMV2Cluster = () => ({

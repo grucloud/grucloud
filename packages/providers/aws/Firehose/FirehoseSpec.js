@@ -14,7 +14,7 @@ const compareFirehose = compareAws({ tagsKey });
 export default pipe(
   () => [
     //
-    FirehoseDeliveryStream({}),
+    FirehoseDeliveryStream({ compare: compareFirehose }),
   ],
   map(
     pipe(

@@ -1,23 +1,58 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { createEndpoint } from "../AwsCommon.js";
+
+const SERVICE_PRINCIPAL = "cloudtrail.amazonaws.com";
+
+// Only the management account and the delegated administrators can list them
+const CANNOT_LIST = [
+  "AWSOrganizationsNotInUseException",
+  "AccessDeniedException",
+];
+
+const createOrganizations = createEndpoint({
+  packageName: "organizations",
+  entryPoint: "Organizations",
+});
+
+// CloudTrail registers the administrators, but only Organizations lists them
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#listDelegatedAdministrators-property
+const listAdmins = ({ config }) =>
+  tryCatch(
+    pipe(
+      () => ({ ServicePrincipal: SERVICE_PRINCIPAL }),
+      (params) =>
+        createOrganizations(config)().listDelegatedAdministrators(params),
+      get("DelegatedAdministrators"),
+      map(({ Id }) => ({ adminAccountId: Id }))
+    ),
+    switchCase(
+      pipe(get("name"), isIn(CANNOT_LIST)),
+      () => [],
+      (error) => Promise.reject(error)
+    )
+  );
 
 const pickId = pipe(
   tap(({ adminAccountId }) => {
     assert(adminAccountId);
   }),
-  pick(["adminAccountId"])
+  ({ adminAccountId }) => ({ DelegatedAdminAccountId: adminAccountId })
 );
-
-const decorate = ({ endpoint }) =>
-  pipe(
-    tap(({ adminAccountId }) => {
-      assert(endpoint);
-      assert(adminAccountId);
-    })
-  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrailOrganizationDelegatedAdmin = () => ({
@@ -25,7 +60,7 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
   package: "cloudtrail",
   client: "CloudTrail",
   propertiesDefault: {},
-  omitProperties: ["adminAccountId", "organizationId"],
+  omitProperties: ["adminAccountId", "MemberAccountId"],
   inferName:
     ({ dependenciesSpec: { accountAdmin } }) =>
     () =>
@@ -35,21 +70,22 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
         }),
         () => accountAdmin
       )(),
-  findName: ({ lives, config }) =>
-    pipe(
-      get("adminAccountId"),
-      tap((id) => {
-        assert(id);
-      }),
-      lives.getById({
-        type: "Account",
-        group: "Organisations",
-      }),
-      get("name"),
-      tap((name) => {
-        assert(name);
-      })
-    ),
+  // The name of the account, or its id when the accounts are not listed
+  findName:
+    ({ lives, config }) =>
+    ({ adminAccountId }) =>
+      pipe(
+        adminAccountId,
+        tap((id) => {
+          assert(id);
+        }),
+        lives.getById({
+          type: "Account",
+          group: "Organisations",
+          providerName: config.providerName,
+        }),
+        get("name", adminAccountId)
+      ),
   findId: () =>
     pipe(
       get("adminAccountId"),
@@ -71,29 +107,28 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
         ),
     },
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#listOrganizationDelegatedAdmins-property
-  getById: {
-    //TODO
-
-    method: "getOrganizationDelegatedAdmin",
-    pickId: () => ({}),
-    decorate,
-  },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#listOrganizationDelegatedAdmins-property
-  getList: {
-    //TODO
-    method: "getOrganizationDelegatedAdmin",
-    decorate,
-  },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#registerOrganizationDelegatedAdmin -property
+  getById:
+    () =>
+    ({ config }) =>
+    ({ adminAccountId }) =>
+      pipe(
+        listAdmins({ config }),
+        find(eq(get("adminAccountId"), adminAccountId))
+      )(),
+  getList:
+    () =>
+    ({ config }) =>
+      listAdmins({ config })(),
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#registerOrganizationDelegatedAdmin-property
   create: {
     method: "registerOrganizationDelegatedAdmin",
-    pickCreated: ({ payload }) => pipe(identity),
+    pickCreated:
+      ({ payload }) =>
+      () => ({ adminAccountId: payload.MemberAccountId }),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#deregisterOrganizationDelegatedAdmin-property
   destroy: {
     method: "deregisterOrganizationDelegatedAdmin",
-    // DelegatedAdminAccountId
     pickId,
   },
   getByName: getByNameCore,

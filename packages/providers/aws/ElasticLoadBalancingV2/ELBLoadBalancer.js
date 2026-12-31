@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -12,14 +13,15 @@ import {
   pipe,
   pluck,
   tap,
+  toLowerCase,
   unless,
   when,
-  toLowerCase,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
+import { sortFields, updateByOperations } from "../updateFields.js";
 import { tagResource, untagResource } from "./ELBCommon.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -33,6 +35,17 @@ const pickId = pipe(
   }),
   pick(["LoadBalancerArn"])
 );
+
+const toParams = (fields) =>
+  pipe(
+    all({
+      fields: pipe(get("payload"), pick(fields)),
+      id: pipe(get("live"), pickId),
+    }),
+    ({ fields, id }) => ({ ...fields, ...id })
+  );
+
+const sortIds = sortFields(["Subnets", "SecurityGroups"]);
 
 const assignTags = ({ endpoint }) =>
   unless(
@@ -57,7 +70,10 @@ const decorate = ({ endpoint }) =>
   pipe(
     toName,
     assignTags({ endpoint }),
-    assign({ DNSName: pipe(get("DNSName", ""), toLowerCase) })
+    assign({
+      DNSName: pipe(get("DNSName", ""), toLowerCase),
+      Subnets: pipe(get("AvailabilityZones"), pluck("SubnetId")),
+    })
   );
 
 const managedByOther = () =>
@@ -81,7 +97,7 @@ const ignoreErrorCodes = [
 // });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-export const ElasticLoadBalancingV2LoadBalancer = () => ({
+export const ElasticLoadBalancingV2LoadBalancer = ({ compare }) => ({
   type: "LoadBalancer",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
@@ -124,8 +140,8 @@ export const ElasticLoadBalancingV2LoadBalancer = () => ({
       dependencyIds: ({ lives, config }) => get("SecurityGroups"),
     },
   },
+  compare: compare({ filterAll: () => sortIds }),
   omitProperties: [
-    "Subnets",
     "LoadBalancerArn",
     "DNSName",
     "CanonicalHostedZoneId",
@@ -134,7 +150,6 @@ export const ElasticLoadBalancingV2LoadBalancer = () => ({
     "VpcId",
     "State",
     "AvailabilityZones",
-    "SecurityGroups",
   ],
   filterLive: () => pick(["Name", "Scheme", "Type", "IpAddressType"]),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#getLoadBalancer-property
@@ -170,12 +185,30 @@ export const ElasticLoadBalancingV2LoadBalancer = () => ({
     pickCreated: ({ payload }) => pipe(() => payload),
     config: { retryCount: 60 * 10, retryDelay: 10e3 },
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#updateLoadBalancer-property
-  update: {
-    method: "updateLoadBalancer",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  update: updateByOperations({
+    name: "load balancer",
+    isInstanceUp: eq(get("State.Code"), "active"),
+    operations: [
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#setSecurityGroups-property
+      {
+        fields: ["SecurityGroups"],
+        method: "setSecurityGroups",
+        toParams: toParams(["SecurityGroups"]),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#setSubnets-property
+      {
+        fields: ["Subnets"],
+        method: "setSubnets",
+        toParams: toParams(["Subnets"]),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#setIpAddressType-property
+      {
+        fields: ["IpAddressType"],
+        method: "setIpAddressType",
+        toParams: toParams(["IpAddressType"]),
+      },
+    ],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#deleteLoadBalancer-property
   destroy: {
     pickId,

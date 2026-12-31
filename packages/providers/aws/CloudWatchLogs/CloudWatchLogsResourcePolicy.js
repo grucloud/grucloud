@@ -1,14 +1,15 @@
 import assert from "node:assert";
 import {
   assign,
-  defaultsDeep,
   eq,
   find,
   get,
+  isEmpty,
   isIn,
   pick,
   pipe,
   tap,
+  unless,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -24,15 +25,11 @@ const pickId = pipe(
 const managedByOther = () =>
   pipe(get("policyName"), isIn(["AWSLogDeliveryWrite20150319"]));
 
-const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(endpoint);
-    }),
-    assign({
-      policyDocument: pipe(get("policyDocument"), JSON.parse),
-    })
-  );
+const parsePolicy = assign({
+  policyDocument: pipe(get("policyDocument"), JSON.parse),
+});
+
+const decorate = () => parsePolicy;
 
 const filterPayload = pipe(
   assign({ policyDocument: pipe(get("policyDocument"), JSON.stringify) })
@@ -45,7 +42,7 @@ export const CloudWatchLogsResourcePolicy = () => ({
   client: "CloudWatchLogs",
   propertiesDefault: {},
   // The scope cannot be set: it depends on the resourceArn.
-  omitProperties: ["lastUpdatedTime", "policyScope"],
+  omitProperties: ["lastUpdatedTime", "policyScope", "revisionId"],
   inferName: () =>
     pipe(
       get("policyName"),
@@ -81,11 +78,12 @@ export const CloudWatchLogsResourcePolicy = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#getResourcePolicy-property
   getById: {
     method: "describeResourcePolicies",
-    pickId,
+    pickId: () => ({}),
     decorate: ({ live }) =>
       pipe(
         get("resourcePolicies"),
-        find(eq(get("policyName"), live.policyName))
+        find(eq(get("policyName"), live.policyName)),
+        unless(isEmpty, parsePolicy)
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#describeResourcePolicies-property
@@ -101,11 +99,10 @@ export const CloudWatchLogsResourcePolicy = () => ({
     method: "putResourcePolicy",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#updateResourcePolicy-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putResourcePolicy-property
   update: {
-    method: "updateResourcePolicy",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
+    method: "putResourcePolicy",
+    filterParams: pipe(get("payload"), filterPayload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteResourcePolicy-property
   destroy: {

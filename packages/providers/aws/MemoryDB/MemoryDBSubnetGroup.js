@@ -1,10 +1,21 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, map, pipe, pluck, tap } from "riocuru";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags } from "../AwsCommon.js";
 
+import { sortFields } from "../updateFields.js";
 import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const pickId = pipe(
@@ -13,6 +24,8 @@ const pickId = pipe(
   }),
   ({ Name }) => ({ SubnetGroupName: Name })
 );
+
+const sortIds = sortFields(["SubnetIds"]);
 
 const buildArn = () =>
   pipe(
@@ -23,9 +36,12 @@ const buildArn = () =>
   );
 
 const decorate = ({ endpoint, config }) =>
-  pipe(assignTags({ buildArn: buildArn(config), endpoint }));
+  pipe(
+    assign({ SubnetIds: pipe(get("Subnets"), pluck("Identifier")) }),
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-export const MemoryDBSubnetGroup = ({}) => ({
+export const MemoryDBSubnetGroup = ({ compare }) => ({
   type: "SubnetGroup",
   package: "memorydb",
   client: "MemoryDB",
@@ -33,18 +49,14 @@ export const MemoryDBSubnetGroup = ({}) => ({
   findName: () => pipe(get("Name")),
   findId: () => pipe(get("Name")),
   ignoreErrorCodes: ["SubnetGroupNotFoundFault"],
-  omitProperties: [
-    "ARN",
-    "VpcId",
-    "Subnets",
-    "SubnetIds",
-    "SupportedNetworkTypes",
-  ],
+  compare: compare({ filterAll: () => sortIds }),
+  omitProperties: ["ARN", "VpcId", "Subnets", "SupportedNetworkTypes"],
   dependencies: {
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
+      pathId: "SubnetIds",
       dependencyIds: ({ lives, config }) =>
         pipe(get("Subnets"), pluck("Identifier")),
     },
@@ -71,10 +83,16 @@ export const MemoryDBSubnetGroup = ({}) => ({
     })),
     pickCreated: ({ payload }) => pipe(get("SubnetGroup")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#modifySubnetGroup-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#updateSubnetGroup-property
   update: {
-    method: "modifySubnetGroup",
-    //TODO
+    method: "updateSubnetGroup",
+    filterParams: pipe(
+      all({
+        fields: pipe(get("payload"), pick(["Description", "SubnetIds"])),
+        id: pipe(get("live"), pickId),
+      }),
+      ({ fields, id }) => ({ ...fields, ...id })
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#deleteSubnetGroup-property
   destroy: {

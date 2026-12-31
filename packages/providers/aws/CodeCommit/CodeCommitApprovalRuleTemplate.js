@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
+import { all, assign, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ approvalRuleTemplateName }) => {
@@ -86,20 +87,33 @@ export const CodeCommitApprovalRuleTemplate = () => ({
     method: "createApprovalRuleTemplate",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#updateApprovalRuleTemplate-property
-  update: {
-    method: "updateApprovalRuleTemplate",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => payload,
-        filterPayload,
-        ({ approvalRuleTemplateContent, ...other }) => ({
-          newRuleContent: approvalRuleTemplateContent,
-          ...other,
-        }),
-        defaultsDeep(pickId(live))
-      )(),
-  },
+  update: updateByOperations({
+    name: "CodeCommit approval rule template",
+    operations: [
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#updateApprovalRuleTemplateContent-property
+      {
+        fields: ["approvalRuleTemplateContent"],
+        method: "updateApprovalRuleTemplateContent",
+        toParams: pipe(
+          get("payload"),
+          filterPayload,
+          all({
+            approvalRuleTemplateName: get("approvalRuleTemplateName"),
+            newRuleContent: get("approvalRuleTemplateContent"),
+          })
+        ),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#updateApprovalRuleTemplateDescription-property
+      {
+        fields: ["approvalRuleTemplateDescription"],
+        method: "updateApprovalRuleTemplateDescription",
+        toParams: pipe(
+          get("payload"),
+          pick(["approvalRuleTemplateName", "approvalRuleTemplateDescription"])
+        ),
+      },
+    ],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#deleteApprovalRuleTemplate-property
   destroy: {
     method: "deleteApprovalRuleTemplate",

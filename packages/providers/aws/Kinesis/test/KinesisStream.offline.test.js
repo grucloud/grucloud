@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe } from "riocuru";
+import { compareAws } from "../../AwsCommon.js";
 import { KinesisStream } from "../KinesisStream.js";
 
 const PAYLOAD = {
@@ -17,7 +18,10 @@ describe("Kinesis::Stream", () => {
   it("does not send the list of tags to create a stream", () =>
     pipe(
       PAYLOAD,
-      pipe(KinesisStream({}), get("create.filterPayload")),
+      pipe(
+        KinesisStream({ compare: compareAws({}) }),
+        get("create.filterPayload")
+      ),
       assertEqual({ StreamName: "my-stream", ShardCount: 1 })
     ));
 });

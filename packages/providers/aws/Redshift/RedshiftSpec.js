@@ -29,7 +29,7 @@ export default pipe(
     RedshiftClusterSubnetGroup({ compare }),
     RedshiftEndpointAccess({}),
     RedshiftEndpointAuthorization({}),
-    RedshiftEventSubscription({}),
+    RedshiftEventSubscription({ compare }),
     RedshiftPartner({}),
     RedshiftScheduledAction({}),
     RedshiftUsageLimit({}),

@@ -1,10 +1,21 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
-import { getByNameCore } from "@grucloud/core/Common.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
+import { sortFields } from "../updateFields.js";
 import { Tagger } from "./RedshiftCommon.js";
 
 // TODO CustomerAwsId managedByOther
@@ -27,6 +38,8 @@ const assignArn = ({ config }) =>
     })
   );
 
+const sortLists = sortFields(["SourceIds", "EventCategories"]);
+
 const buildArn = () =>
   pipe(
     get("Arn"),
@@ -46,10 +59,18 @@ const toServiceIdentifier = pipe(
   tap(({ CustSubscriptionId }) => {
     assert(CustSubscriptionId);
   }),
-  ({ CustSubscriptionId, ...other }) => ({
+  ({
+    CustSubscriptionId,
+    SourceIdsList = [],
+    EventCategoriesList = [],
+    ...other
+  }) => ({
     SubscriptionName: CustSubscriptionId,
     ...other,
-  })
+    SourceIds: SourceIdsList,
+    EventCategories: EventCategoriesList,
+  }),
+  omitIfEmpty(["SourceIds", "EventCategories"])
 );
 
 const decorate = ({ endpoint, config }) =>
@@ -62,7 +83,7 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftEventSubscription = () => ({
+export const RedshiftEventSubscription = ({ compare }) => ({
   type: "EventSubscription",
   package: "redshift",
   client: "Redshift",
@@ -73,6 +94,9 @@ export const RedshiftEventSubscription = () => ({
     "CustomerAwsId",
     "SubscriptionCreationTime",
   ],
+  compare: compare({
+    filterAll: () => sortLists,
+  }),
   inferName: () =>
     pipe(
       get("SubscriptionName"),
@@ -99,7 +123,6 @@ export const RedshiftEventSubscription = () => ({
     cluster: {
       type: "Cluster",
       group: "Redshift",
-      pathId: "SourceIds",
       list: true,
       dependencyIds: ({ lives, config }) => pipe(get("SourceIds")),
     },
@@ -140,10 +163,11 @@ export const RedshiftEventSubscription = () => ({
       isIn(["no-permission", "topic-not-exist"])
     ),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateEventSubscription-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyEventSubscription-property
   update: {
-    method: "updateEventSubscription",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
+    method: "modifyEventSubscription",
+    filterParams: pipe(get("payload"), omit(["Tags"])),
+    isInstanceUp: eq(get("Status"), "active"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteEventSubscription-property
   destroy: {

@@ -1,25 +1,65 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
   get,
+  gt,
+  lt,
+  not,
   objOf,
   omit,
   pick,
   pipe,
-  size,
   tap,
   when,
 } from "riocuru";
-import { buildTags, compareAws } from "../AwsCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 import { tagResource, untagResource, assignTags } from "./KinesisCommon.js";
 
 const pickId = pipe(pick(["StreamName"]));
 
+const DEFAULTS = {
+  StreamModeDetails: {
+    StreamMode: "PROVISIONED",
+  },
+  EncryptionType: "NONE",
+  RetentionPeriodHours: 24,
+};
+
+// AWS chooses the number of shards of an on-demand stream
+const omitShardCount = when(
+  eq(get("StreamModeDetails.StreamMode"), "ON_DEMAND"),
+  omit(["ShardCount"])
+);
+
+// The shards of describeStream are limited to 100, and have the closed ones
+const assignShardCount = ({ endpoint }) =>
+  assign({
+    ShardCount: pipe(
+      pickId,
+      endpoint().describeStreamSummary,
+      get("StreamDescriptionSummary.OpenShardCount")
+    ),
+  });
+
+const getRetention = get(
+  "payload.RetentionPeriodHours",
+  DEFAULTS.RetentionPeriodHours
+);
+
+const toRetentionParams = all({
+  StreamName: get("live.StreamName"),
+  RetentionPeriodHours: getRetention,
+});
+
+const isEncrypted = eq(get("payload.EncryptionType"), "KMS");
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
-export const KinesisStream = ({}) => ({
+export const KinesisStream = ({ compare }) => ({
   type: "Stream",
   package: "kinesis",
   client: "Kinesis",
@@ -34,21 +74,9 @@ export const KinesisStream = ({}) => ({
     "Shards",
     "EnhancedMonitoring", // TODO
   ],
-  propertiesDefault: {
-    StreamModeDetails: {
-      StreamMode: "PROVISIONED",
-    },
-    EncryptionType: "NONE",
-    RetentionPeriodHours: 24,
-  },
-  compare: compareAws({ filterTarget: () => pipe(omit(["ShardCount"])) }),
-  filterLive: () =>
-    pipe(
-      when(
-        eq(get("StreamModeDetails.StreamMode"), "PROVISIONED"),
-        pipe(assign({ ShardCount: pipe(get("Shards"), size) }))
-      )
-    ),
+  propertiesDefault: DEFAULTS,
+  compare: compare({ filterAll: () => omitShardCount }),
+  filterLive: () => omitShardCount,
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ StreamName: name }), getById({})),
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -57,7 +85,8 @@ export const KinesisStream = ({}) => ({
     method: "describeStream",
     pickId,
     getField: "StreamDescription",
-    decorate: ({ endpoint }) => pipe(assignTags({ endpoint })),
+    decorate: ({ endpoint }) =>
+      pipe(assignTags({ endpoint }), assignShardCount({ endpoint })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#listStreams-property
   getList: {
@@ -77,10 +106,70 @@ export const KinesisStream = ({}) => ({
       (live) =>
         pipe(() => live, get("Tags"), tagResource({ endpoint })({ live }))(),
   },
-  update: {
-    method: "updateStream",
-    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
-  },
+  update: updateByOperations({
+    name: "Kinesis stream",
+    isInstanceUp: eq(get("StreamStatus"), "ACTIVE"),
+    operations: [
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#updateStreamMode-property
+      {
+        fields: ["StreamModeDetails"],
+        method: "updateStreamMode",
+        toParams: all({
+          StreamARN: get("live.StreamARN"),
+          StreamModeDetails: get(
+            "payload.StreamModeDetails",
+            DEFAULTS.StreamModeDetails
+          ),
+        }),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#updateShardCount-property
+      {
+        fields: ["ShardCount"],
+        method: "updateShardCount",
+        toParams: all({
+          StreamName: get("live.StreamName"),
+          TargetShardCount: get("payload.ShardCount"),
+          ScalingType: () => "UNIFORM_SCALING",
+        }),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#increaseStreamRetentionPeriod-property
+      {
+        fields: ["RetentionPeriodHours"],
+        isUsed: gt(getRetention, get("live.RetentionPeriodHours")),
+        method: "increaseStreamRetentionPeriod",
+        toParams: toRetentionParams,
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#decreaseStreamRetentionPeriod-property
+      {
+        fields: ["RetentionPeriodHours"],
+        isUsed: lt(getRetention, get("live.RetentionPeriodHours")),
+        method: "decreaseStreamRetentionPeriod",
+        toParams: toRetentionParams,
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#startStreamEncryption-property
+      {
+        fields: ["EncryptionType", "KeyId"],
+        isUsed: isEncrypted,
+        method: "startStreamEncryption",
+        toParams: all({
+          StreamName: get("live.StreamName"),
+          EncryptionType: () => "KMS",
+          KeyId: get("payload.KeyId"),
+        }),
+      },
+      // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#stopStreamEncryption-property
+      {
+        fields: ["EncryptionType", "KeyId"],
+        isUsed: not(isEncrypted),
+        method: "stopStreamEncryption",
+        toParams: all({
+          StreamName: get("live.StreamName"),
+          EncryptionType: () => "KMS",
+          KeyId: get("live.KeyId"),
+        }),
+      },
+    ],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#deleteStream-property
   destroy: {
     method: "deleteStream",

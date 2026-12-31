@@ -1,11 +1,11 @@
 import assert from "node:assert";
 import {
   assign,
-  defaultsDeep,
   flatMap,
   get,
   identity,
   map,
+  omit,
   pick,
   pipe,
   tap,
@@ -127,11 +127,13 @@ export const CostExplorerCostCategory = () => ({
     method: "createCostCategoryDefinition",
     pickCreated: ({ payload }) => pipe(identity),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostCategory-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostCategoryDefinition-property
   update: {
-    method: "updateCostCategory",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    method: "updateCostCategoryDefinition",
+    filterParams: pipe(
+      ({ payload, live }) => ({ ...payload, ...pickId(live) }),
+      omit(["Name", "ResourceTags", "Tags"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#deleteCostCategory-property
   destroy: {

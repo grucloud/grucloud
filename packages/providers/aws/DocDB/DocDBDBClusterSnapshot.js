@@ -4,6 +4,7 @@ import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { updateByOperations } from "../updateFields.js";
 
 import { Tagger, assignTags } from "./DocDBCommon.js";
 
@@ -111,13 +112,11 @@ export const DocDBDBClusterSnapshot = () => ({
     // isInstanceUp: pipe([get("Status"), isIn(["RUNNING"])]),
     // isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#modifyDBClusterSnapshot-property
-  // TODO ValuesToAdd ValuesToRemove
-  update: {
-    method: "modifyDBClusterSnapshot",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
-  },
+  // AWS can only change who a snapshot is shared with, which is not a property here
+  update: updateByOperations({
+    name: "DocDB cluster snapshot",
+    operations: [],
+  }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBClusterSnapshot-property
   destroy: {
     method: "deleteDBClusterSnapshot",

@@ -223,11 +223,14 @@ export const DMSEndpoint = ({ compare }) => ({
     pickCreated: ({ payload }) => pipe(get("Endpoint")),
     shouldRetryOnExceptionMessages: ["is not configured properly.AccessDenied"],
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#updateEndpoint-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#modifyEndpoint-property
   update: {
-    method: "updateEndpoint",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    method: "modifyEndpoint",
+    // The tags have their own operation, and the key cannot change
+    filterParams: pipe(
+      ({ payload, live }) => ({ ...payload, ...pickId(live) }),
+      omit(["Tags", "KmsKeyId"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteEndpoint-property
   destroy: {

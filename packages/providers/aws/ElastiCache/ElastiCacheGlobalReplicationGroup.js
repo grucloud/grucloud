@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -8,19 +9,20 @@ import {
   get,
   isEmpty,
   isIn,
+  join,
   not,
   omit,
   pick,
   pipe,
-  tap,
-  unless,
-  join,
   split,
+  tap,
   trim,
+  unless,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { pickModifiable } from "../updateFields.js";
 
 const pickId = pipe(
   tap(({ GlobalReplicationGroupId }) => {
@@ -157,11 +159,20 @@ export const ElastiCacheGlobalReplicationGroup = () => ({
       "Replication Group is not in a valid state",
     ],
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#updateGlobalReplicationGroup-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#modifyGlobalReplicationGroup-property
   update: {
-    method: "updateGlobalReplicationGroup",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    method: "modifyGlobalReplicationGroup",
+    filterParams: pipe(
+      all({
+        fields: pickModifiable({
+          name: "ElastiCache global replication group",
+          modifiable: ["CacheNodeType", "GlobalReplicationGroupDescription"],
+        }),
+        id: pipe(get("live"), pickId),
+      }),
+      ({ fields, id }) => ({ ...fields, ...id, ApplyImmediately: true })
+    ),
+    isInstanceUp: pipe(get("Status"), isIn(["primary-only", "available"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteGlobalReplicationGroup-property
   destroy: {

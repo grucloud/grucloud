@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -18,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
+import { pickModifiable } from "../updateFields.js";
 import { Tagger } from "./DirectConnectCommon.js";
 
 const isInstanceDown = pipe(eq(get("virtualInterfaceState"), "deleted"));
@@ -172,7 +174,7 @@ export const DirectConnectVirtualInterface = ({ compare }) => ({
           "createPrivateVirtualInterface",
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createTransitVirtualInterface-property
           eq(get("virtualInterfaceType"), "transit"),
-          "createPrivateVirtualInterface",
+          "createTransitVirtualInterface",
           (payload) => {
             assert(false, `should be public or private`);
           }
@@ -182,11 +184,25 @@ export const DirectConnectVirtualInterface = ({ compare }) => ({
     // directConnectVirtualInterfaceState available
     // stateChangeError
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateVirtualInterface-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#updateVirtualInterfaceAttributes-property
   update: {
-    method: "updateVirtualInterface",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    method: "updateVirtualInterfaceAttributes",
+    filterParams: pipe(
+      all({
+        fields: pickModifiable({
+          name: "Direct Connect virtual interface",
+          modifiable: [
+            "mtu",
+            "enableSiteLink",
+            "prefixPoolAllocatedCountIpv4",
+            "prefixPoolAllocatedCountIpv6",
+            "rateLimit",
+          ],
+        }),
+        id: pipe(get("live"), pickId),
+      }),
+      ({ fields, id }) => ({ ...fields, ...id })
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#deleteVirtualInterface-property
   destroy: {
