@@ -2,6 +2,18 @@
 
 export const createResources = () => [
   {
+    type: "Group",
+    group: "CognitoIdentityServiceProvider",
+    properties: ({}) => ({
+      Description: "The administrators",
+      GroupName: "admin",
+      Precedence: 1,
+    }),
+    dependencies: ({}) => ({
+      userPool: "cognito-user-pool-userpool",
+    }),
+  },
+  {
     type: "ResourceServer",
     group: "CognitoIdentityServiceProvider",
     properties: ({}) => ({
