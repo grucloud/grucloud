@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   get,
@@ -215,17 +216,14 @@ const s3BucketGetServerSideEncryptionConfiguration =
       pipe(
         s3().getBucketEncryption,
         get("ServerSideEncryptionConfiguration"),
-        assign({
-          Rules: pipe(
-            get("Rules"),
-            map(
-              pipe(
-                // S3 blocks SSE-C by default.
-                omit(["BlockedEncryptionTypes"]),
-                when(
-                  eq(get("BucketKeyEnabled"), false),
-                  omit(["BucketKeyEnabled"])
-                )
+        evolve({
+          Rules: map(
+            pipe(
+              // S3 blocks SSE-C by default.
+              omit(["BlockedEncryptionTypes"]),
+              when(
+                eq(get("BucketKeyEnabled"), false),
+                omit(["BucketKeyEnabled"])
               )
             )
           ),

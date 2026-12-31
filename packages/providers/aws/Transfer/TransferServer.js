@@ -45,11 +45,8 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({
-      Tags: pipe(
-        get("Tags"),
-        filterOut(eq(get("Key"), "transfer:route53HostedZoneId"))
-      ),
+    evolve({
+      Tags: filterOut(eq(get("Key"), "transfer:route53HostedZoneId")),
     })
   );
 
@@ -58,25 +55,19 @@ const onUpload = ({ providerConfig, lives }) =>
     unless(
       isEmpty,
       map(
-        assign({
-          ExecutionRole: pipe(
-            get("ExecutionRole"),
-            replaceWithName({
-              groupType: "IAM::Role",
-              path: "id",
-              providerConfig,
-              lives,
-            })
-          ),
-          WorkflowId: pipe(
-            get("WorkflowId"),
-            replaceWithName({
-              groupType: "Transfer::Workflow",
-              path: "id",
-              providerConfig,
-              lives,
-            })
-          ),
+        evolve({
+          ExecutionRole: replaceWithName({
+            groupType: "IAM::Role",
+            path: "id",
+            providerConfig,
+            lives,
+          }),
+          WorkflowId: replaceWithName({
+            groupType: "Transfer::Workflow",
+            path: "id",
+            providerConfig,
+            lives,
+          }),
         })
       )
     )

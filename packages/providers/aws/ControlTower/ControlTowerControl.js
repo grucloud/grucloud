@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   append,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -102,11 +102,8 @@ export const ControlTowerControl = () => ({
   ],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        controlIdentifier: pipe(
-          get("controlIdentifier"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        controlIdentifier: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html#listEnabledControls-property

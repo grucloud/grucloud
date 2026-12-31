@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   filter,
   filterOut,
   get,
@@ -106,38 +107,35 @@ export const CodeCommitRepositoryTriggers = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        triggers: pipe(
-          get("triggers"),
-          map(
-            assign({
-              destinationArn: pipe(
-                get("destinationArn"),
-                switchCase(
-                  isSNSTopic,
-                  replaceWithName({
-                    groupType: "SNS::Topic",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                  isLambdaFunction,
-                  replaceWithName({
-                    groupType: "Lambda::Function",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                  (destinationArn) => {
-                    assert(
-                      false,
-                      `sns topics or lambda functions missing, destinationArn: ${destinationArn}`
-                    );
-                  }
-                )
-              ),
-            })
-          )
+      evolve({
+        triggers: map(
+          assign({
+            destinationArn: pipe(
+              get("destinationArn"),
+              switchCase(
+                isSNSTopic,
+                replaceWithName({
+                  groupType: "SNS::Topic",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                isLambdaFunction,
+                replaceWithName({
+                  groupType: "Lambda::Function",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                (destinationArn) => {
+                  assert(
+                    false,
+                    `sns topics or lambda functions missing, destinationArn: ${destinationArn}`
+                  );
+                }
+              )
+            ),
+          })
         ),
       })
     ),

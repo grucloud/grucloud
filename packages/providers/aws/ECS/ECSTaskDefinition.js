@@ -61,30 +61,27 @@ const decorate = () =>
       pipe(get("requiresCompatibilities"), includes("EC2")),
       omit(["requiresAttributes"])
     ),
-    assign({
-      containerDefinitions: pipe(
-        get("containerDefinitions"),
-        map(
-          pipe(
-            omitIfEmpty([
-              "command",
-              "dnsSearchDomains",
-              "dnsServers",
-              "dockerLabels",
-              "dockerSecurityOptions",
-              "entryPoint",
-              "environment",
-              "environmentFiles",
-              "extraHosts",
-              "links",
-              "secrets",
-              "systemControls",
-              "ulimits",
-              "mountPoints",
-              "volumesFrom",
-              "logConfiguration.secretOptions",
-            ])
-          )
+    evolve({
+      containerDefinitions: map(
+        pipe(
+          omitIfEmpty([
+            "command",
+            "dnsSearchDomains",
+            "dnsServers",
+            "dockerLabels",
+            "dockerSecurityOptions",
+            "entryPoint",
+            "environment",
+            "environmentFiles",
+            "extraHosts",
+            "links",
+            "secrets",
+            "systemControls",
+            "ulimits",
+            "mountPoints",
+            "volumesFrom",
+            "logConfiguration.secretOptions",
+          ])
         )
       ),
     })
@@ -217,49 +214,43 @@ export const ECSTaskDefinition = ({ compare }) => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       omitIfEmpty(["volumes", "placementConstraints"]),
-      assign({
-        containerDefinitions: pipe(
-          get("containerDefinitions"),
-          map(
-            pipe(
-              when(
-                get("image"),
-                evolve({
-                  image: replaceAccountAndRegion({ providerConfig }),
-                })
-              ),
-              when(
-                get("logConfiguration"),
-                evolve({
-                  logConfiguration: when(
-                    get("options"),
-                    evolve({
-                      options: when(
-                        get("awslogs-region"),
-                        assign({
-                          ["awslogs-region"]: pipe(
-                            get("awslogs-region"),
-                            replaceRegion({ providerConfig })
-                          ),
-                        })
-                      ),
-                    })
-                  ),
-                })
-              ),
-              when(
-                get("environment"),
-                evolve({
-                  environment: map(
-                    assign({
-                      value: pipe(
-                        get("value"),
-                        replaceEnv({ lives, providerConfig })
-                      ),
-                    })
-                  ),
-                })
-              )
+      evolve({
+        containerDefinitions: map(
+          pipe(
+            when(
+              get("image"),
+              evolve({
+                image: replaceAccountAndRegion({ providerConfig }),
+              })
+            ),
+            when(
+              get("logConfiguration"),
+              evolve({
+                logConfiguration: when(
+                  get("options"),
+                  evolve({
+                    options: when(
+                      get("awslogs-region"),
+                      assign({
+                        ["awslogs-region"]: pipe(
+                          get("awslogs-region"),
+                          replaceRegion({ providerConfig })
+                        ),
+                      })
+                    ),
+                  })
+                ),
+              })
+            ),
+            when(
+              get("environment"),
+              evolve({
+                environment: map(
+                  evolve({
+                    value: replaceEnv({ lives, providerConfig }),
+                  })
+                ),
+              })
             )
           )
         ),
@@ -273,17 +264,14 @@ export const ECSTaskDefinition = ({ compare }) => ({
                 get("efsVolumeConfiguration"),
                 evolve({
                   efsVolumeConfiguration: pipe(
-                    assign({
-                      fileSystemId: pipe(
-                        get("fileSystemId"),
-                        replaceWithName({
-                          groupType: "EFS::FileSystem",
-                          path: "live.FileSystemId",
-                          pathLive: "live.FileSystemId",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
+                    evolve({
+                      fileSystemId: replaceWithName({
+                        groupType: "EFS::FileSystem",
+                        path: "live.FileSystemId",
+                        pathLive: "live.FileSystemId",
+                        providerConfig,
+                        lives,
+                      }),
                     }),
                     when(
                       get("authorizationConfig"),

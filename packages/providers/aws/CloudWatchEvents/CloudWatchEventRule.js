@@ -71,8 +71,8 @@ const pickId = pipe(
   pick(["Name", "EventBusName"])
 );
 
-const assignEvenPattern = assign({
-  EventPattern: pipe(get("EventPattern"), JSON.stringify),
+const assignEvenPattern = evolve({
+  EventPattern: JSON.stringify,
 });
 
 const parseEventPattern = pipe(get("EventPattern", "{}"), JSON.parse);

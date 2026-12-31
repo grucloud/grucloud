@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   omit,
@@ -114,11 +114,8 @@ export const BatchComputeEnvironment = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        serviceRole: pipe(
-          get("serviceRole"),
-          replaceAccountAndRegion({ providerConfig })
-        ),
+      evolve({
+        serviceRole: replaceAccountAndRegion({ providerConfig }),
       })
     ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ClientException"],

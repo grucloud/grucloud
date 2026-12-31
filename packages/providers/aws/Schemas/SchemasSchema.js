@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   pick,
   pipe,
@@ -43,9 +44,7 @@ const decorate = ({ endpoint, config, live }) =>
     assign({ Content: pipe(get("Content"), JSON.parse) })
   );
 
-const filterPayload = pipe(
-  assign({ Content: pipe(get("Content"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Content: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
 export const SchemasSchema = () => ({

@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   identity,
   map,
@@ -44,9 +45,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
-const filterPayload = pipe(
-  assign({ browserPolicy: pipe(get("browserPolicy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ browserPolicy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
 export const WorkSpacesWebBrowserSettings = () => ({

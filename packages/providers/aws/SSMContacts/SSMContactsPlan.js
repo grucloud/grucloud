@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   flatMap,
   get,
   map,
@@ -114,48 +115,36 @@ export const SSMContactsPlan = () => ({
       assign({
         Plan: pipe(
           get("Plan"),
-          assign({
-            Stages: pipe(
-              get("Stages"),
-              map(
-                assign({
-                  Targets: pipe(
-                    get("Targets"),
-                    map(
-                      assign({
-                        ContactTargetInfo: pipe(
-                          get("ContactTargetInfo"),
-                          assign({
-                            ContactId: pipe(
-                              get("ContactId"),
-                              replaceWithName({
-                                groupType: "SSMContacts::Contact",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        ),
-                        ChannelTargetInfo: pipe(
-                          get("ChannelTargetInfo"),
-                          assign({
-                            ContactChannelId: pipe(
-                              get("ContactChannelId"),
-                              replaceWithName({
-                                groupType: "SSMContacts::ContactChannel",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        ),
+          evolve({
+            Stages: map(
+              evolve({
+                Targets: map(
+                  assign({
+                    ContactTargetInfo: pipe(
+                      get("ContactTargetInfo"),
+                      evolve({
+                        ContactId: replaceWithName({
+                          groupType: "SSMContacts::Contact",
+                          path: "id",
+                          providerConfig,
+                          lives,
+                        }),
                       })
-                    )
-                  ),
-                })
-              )
+                    ),
+                    ChannelTargetInfo: pipe(
+                      get("ChannelTargetInfo"),
+                      evolve({
+                        ContactChannelId: replaceWithName({
+                          groupType: "SSMContacts::ContactChannel",
+                          path: "id",
+                          providerConfig,
+                          lives,
+                        }),
+                      })
+                    ),
+                  })
+                ),
+              })
             ),
           })
         ),

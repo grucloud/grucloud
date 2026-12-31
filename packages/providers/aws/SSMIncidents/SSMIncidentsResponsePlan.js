@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   identity,
   map,
@@ -110,16 +111,13 @@ export const SSMIncidentsResponsePlan = () => ({
             assign({
               ssmAutomation: pipe(
                 get("ssmAutomation"),
-                assign({
-                  roleArn: pipe(
-                    get("roleArn"),
-                    replaceWithName({
-                      groupType: "IAM::Role",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
+                evolve({
+                  roleArn: replaceWithName({
+                    groupType: "IAM::Role",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  }),
                 })
               ),
             })
@@ -127,18 +125,15 @@ export const SSMIncidentsResponsePlan = () => ({
         ),
         chatChannel: pipe(
           get("chatChannel"),
-          assign({
-            chatbotSns: pipe(
-              get("chatbotSns"),
-              map(
-                pipe(
-                  replaceWithName({
-                    groupType: "SNS::Topic",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                )
+          evolve({
+            chatbotSns: map(
+              pipe(
+                replaceWithName({
+                  groupType: "SNS::Topic",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
               )
             ),
           })
@@ -160,22 +155,16 @@ export const SSMIncidentsResponsePlan = () => ({
         // TODO Integration PagerDuty
         incidentTemplate: pipe(
           get("incidentTemplate"),
-          assign({
-            notificationTargets: pipe(
-              get("notificationTargets"),
-              map(
-                assign({
-                  snsTopicArn: pipe(
-                    get("snsTopicArn"),
-                    replaceWithName({
-                      groupType: "SNS::Topic",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              )
+          evolve({
+            notificationTargets: map(
+              evolve({
+                snsTopicArn: replaceWithName({
+                  groupType: "SNS::Topic",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              })
             ),
           })
         ),

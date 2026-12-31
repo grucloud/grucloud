@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   identity,
@@ -63,34 +64,28 @@ export const EC2ClientVpnEndpoint = ({ compare }) => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       omitIfEmpty(["Description"]),
-      assign({
-        AuthenticationOptions: pipe(
-          get("AuthenticationOptions"),
-          map(
-            pipe(
-              switchCase(
-                eq(get("Type"), "certificate-authentication"),
-                pipe(
-                  assign({
-                    MutualAuthentication: pipe(
-                      get("MutualAuthentication"),
-                      assign({
-                        ClientRootCertificateChainArn: pipe(
-                          get("ClientRootCertificateChain"),
+      evolve({
+        AuthenticationOptions: map(
+          pipe(
+            switchCase(
+              eq(get("Type"), "certificate-authentication"),
+              pipe(
+                evolve({
+                  MutualAuthentication: assign({
+                    ClientRootCertificateChainArn: pipe(
+                      get("ClientRootCertificateChain"),
 
-                          replaceWithName({
-                            groupType: "ACM::Certificate",
-                            path: "id",
-                            providerConfig,
-                            lives,
-                          })
-                        ),
+                      replaceWithName({
+                        groupType: "ACM::Certificate",
+                        path: "id",
+                        providerConfig,
+                        lives,
                       })
                     ),
-                  })
-                ),
-                identity
-              )
+                  }),
+                })
+              ),
+              identity
             )
           )
         ),

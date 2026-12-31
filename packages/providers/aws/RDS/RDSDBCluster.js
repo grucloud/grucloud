@@ -45,11 +45,8 @@ const omitDefaults = pipe(
   when(eq(get("MonitoringInterval"), 0), omit(["MonitoringInterval"])),
   when(
     eq(get("ServerlessV2ScalingConfiguration.SecondsUntilAutoPause"), 300),
-    assign({
-      ServerlessV2ScalingConfiguration: pipe(
-        get("ServerlessV2ScalingConfiguration"),
-        omit(["SecondsUntilAutoPause"])
-      ),
+    evolve({
+      ServerlessV2ScalingConfiguration: omit(["SecondsUntilAutoPause"]),
     })
   )
 );

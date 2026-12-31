@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   flatMap,
   get,
   map,
@@ -57,16 +57,13 @@ const decorate = ({ endpoint, config }) =>
 const isOfArn = (arnType) => pipe(get("Uri"), startsWith(arnType));
 
 const assignUri = ({ groupType, providerConfig, lives }) =>
-  assign({
-    Uri: pipe(
-      get("Uri"),
-      replaceWithName({
-        groupType,
-        path: "id",
-        providerConfig,
-        lives,
-      })
-    ),
+  evolve({
+    Uri: replaceWithName({
+      groupType,
+      path: "id",
+      providerConfig,
+      lives,
+    }),
   });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
 export const AppConfigExtension = () => ({
@@ -161,49 +158,43 @@ export const AppConfigExtension = () => ({
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Actions: pipe(
-          get("Actions"),
-          map(
-            pipe(
-              map(
-                pipe(
-                  assign({
-                    RoleArn: pipe(
-                      get("RoleArn"),
-                      replaceWithName({
-                        groupType: "IAM::Role",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+      evolve({
+        Actions: map(
+          pipe(
+            map(
+              pipe(
+                evolve({
+                  RoleArn: replaceWithName({
+                    groupType: "IAM::Role",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   }),
-                  when(
-                    get("Uri"),
-                    switchCase(
-                      isOfArn("arn:aws:sqs"),
-                      assignUri({
-                        groupType: "SQS::Queue",
-                        providerConfig,
-                        lives,
-                      }),
-                      isOfArn("arn:aws:sns"),
-                      assignUri({
-                        groupType: "SNS::Topic",
-                        providerConfig,
-                        lives,
-                      }),
-                      isOfArn("arn:aws:lambda"),
-                      assignUri({
-                        groupType: "Lambda::Function",
-                        providerConfig,
-                        lives,
-                      }),
-                      (arn) => {
-                        assert(false, `should be sqs, sns or lambda: "${arn}"`);
-                      }
-                    )
+                }),
+                when(
+                  get("Uri"),
+                  switchCase(
+                    isOfArn("arn:aws:sqs"),
+                    assignUri({
+                      groupType: "SQS::Queue",
+                      providerConfig,
+                      lives,
+                    }),
+                    isOfArn("arn:aws:sns"),
+                    assignUri({
+                      groupType: "SNS::Topic",
+                      providerConfig,
+                      lives,
+                    }),
+                    isOfArn("arn:aws:lambda"),
+                    assignUri({
+                      groupType: "Lambda::Function",
+                      providerConfig,
+                      lives,
+                    }),
+                    (arn) => {
+                      assert(false, `should be sqs, sns or lambda: "${arn}"`);
+                    }
                   )
                 )
               )

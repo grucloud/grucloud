@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   eq,
+  evolve,
   find,
   get,
   identity,
@@ -67,11 +67,8 @@ export const SecurityHubProductSubscription = () => ({
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        ProductArn: pipe(
-          get("ProductArn"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        ProductArn: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getProductSubscription-property

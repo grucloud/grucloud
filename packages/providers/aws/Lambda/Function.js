@@ -146,8 +146,8 @@ const decorate = ({ endpoint }) =>
           when(get("Code.ImageUri"), omit(["CodeSha256"])),
           unless(
             pipe(get("Layers"), isEmpty),
-            assign({
-              Layers: pipe(get("Layers"), pluck("Arn")),
+            evolve({
+              Layers: pluck("Arn"),
             })
           ),
           when(
@@ -333,34 +333,27 @@ export const LambdaFunction = () => ({
         when(
           get("EventInvokeConfig"),
           evolve({
-            EventInvokeConfig: assign({
+            EventInvokeConfig: evolve({
               DestinationConfig: pipe(
-                get("DestinationConfig"),
                 when(
                   get("OnSuccess"),
                   evolve({
-                    OnSuccess: assign({
-                      Destination: pipe(
-                        get("Destination"),
-                        replaceAccountAndRegion({
-                          lives,
-                          providerConfig,
-                        })
-                      ),
+                    OnSuccess: evolve({
+                      Destination: replaceAccountAndRegion({
+                        lives,
+                        providerConfig,
+                      }),
                     }),
                   })
                 ),
                 when(
                   get("OnFailure"),
                   evolve({
-                    OnFailure: assign({
-                      Destination: pipe(
-                        get("Destination"),
-                        replaceAccountAndRegion({
-                          lives,
-                          providerConfig,
-                        })
-                      ),
+                    OnFailure: evolve({
+                      Destination: replaceAccountAndRegion({
+                        lives,
+                        providerConfig,
+                      }),
                     }),
                   })
                 )
@@ -368,25 +361,21 @@ export const LambdaFunction = () => ({
             }),
           })
         ),
-        assign({
+        evolve({
           Configuration: pipe(
-            get("Configuration"),
             omit(["CodeSha256"]),
 
             unless(
               pipe(get("Layers"), isEmpty),
-              assign({
-                Layers: pipe(
-                  get("Layers"),
-                  map(
-                    replaceWithName({
-                      groupType: "Lambda::Layer",
-                      path: "live.LayerVersionArn",
-                      pathLive: "live.LayerVersionArn",
-                      providerConfig,
-                      lives,
-                    })
-                  )
+              evolve({
+                Layers: map(
+                  replaceWithName({
+                    groupType: "Lambda::Layer",
+                    path: "live.LayerVersionArn",
+                    pathLive: "live.LayerVersionArn",
+                    providerConfig,
+                    lives,
+                  })
                 ),
               })
             ),
@@ -394,16 +383,13 @@ export const LambdaFunction = () => ({
               get("FileSystemConfigs"),
               evolve({
                 FileSystemConfigs: map(
-                  assign({
-                    Arn: pipe(
-                      get("Arn"),
-                      replaceWithName({
-                        groupType: "EFS::AccessPoint",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+                  evolve({
+                    Arn: replaceWithName({
+                      groupType: "EFS::AccessPoint",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
                   })
                 ),
               })
@@ -411,11 +397,8 @@ export const LambdaFunction = () => ({
             when(
               get("Environment"),
               evolve({
-                Environment: assign({
-                  Variables: pipe(
-                    get("Variables"),
-                    map(replaceEnv({ lives, providerConfig }))
-                  ),
+                Environment: evolve({
+                  Variables: map(replaceEnv({ lives, providerConfig })),
                 }),
               })
             )

@@ -87,11 +87,8 @@ export default pipe(
         ({ providerConfig, lives }) =>
           pipe(
             pick(["PolicyName", "PolicyDocument", "Path", "Description"]),
-            assign({
-              PolicyName: pipe(
-                get("PolicyName"),
-                replaceRegion({ lives, providerConfig })
-              ),
+            evolve({
+              PolicyName: replaceRegion({ lives, providerConfig }),
             }),
             assignPolicyDocumentAccountAndRegion({ providerConfig, lives })
           )
@@ -132,11 +129,8 @@ export default pipe(
             "Policies",
             "AttachedPolicies",
           ]),
-          assign({
-            RoleName: pipe(
-              get("RoleName"),
-              replaceAccountAndRegion({ lives, providerConfig })
-            ),
+          evolve({
+            RoleName: replaceAccountAndRegion({ lives, providerConfig }),
           }),
           when(
             get("AttachedPolicies"),

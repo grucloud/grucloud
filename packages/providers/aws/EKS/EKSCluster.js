@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -154,21 +153,15 @@ export const EKSCluster = ({ compare }) => ({
         get("encryptionConfig"),
         evolve({
           encryptionConfig: map(
-            assign({
-              provider: pipe(
-                get("provider"),
-                assign({
-                  keyArn: pipe(
-                    get("keyArn"),
-                    replaceWithName({
-                      groupType: "KMS::Key",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              ),
+            evolve({
+              provider: evolve({
+                keyArn: replaceWithName({
+                  groupType: "KMS::Key",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              }),
             })
           ),
         })

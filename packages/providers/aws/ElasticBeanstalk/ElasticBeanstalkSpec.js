@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   map,
@@ -77,11 +78,8 @@ export default pipe(
             assign({
               SourceBundle: pipe(
                 get("SourceBundle"),
-                assign({
-                  S3Bucket: pipe(
-                    get("S3Bucket"),
-                    replaceAccountAndRegion({ lives, providerConfig })
-                  ),
+                evolve({
+                  S3Bucket: replaceAccountAndRegion({ lives, providerConfig }),
                 })
               ),
             })

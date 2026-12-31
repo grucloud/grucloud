@@ -3,6 +3,7 @@ import {
   append,
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   pick,
@@ -132,22 +133,16 @@ export const VpcLatticeListener = () => ({
           assign({
             forward: pipe(
               get("forward"),
-              assign({
-                targetGroups: pipe(
-                  get("targetGroups"),
-                  map(
-                    assign({
-                      targetGroupIdentifier: pipe(
-                        get("targetGroupIdentifier"),
-                        replaceWithName({
-                          groupType: "VpcLattice::TargetGroup",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
-                    })
-                  )
+              evolve({
+                targetGroups: map(
+                  evolve({
+                    targetGroupIdentifier: replaceWithName({
+                      groupType: "VpcLattice::TargetGroup",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
+                  })
                 ),
               })
             ),

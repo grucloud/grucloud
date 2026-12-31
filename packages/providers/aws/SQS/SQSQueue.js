@@ -50,10 +50,10 @@ const queueUrlToName = pipe(
   })
 );
 
-const omitDefaultPolicy = assign({
-  Attributes: pipe(
-    get("Attributes"),
-    when(eq(get("Policy.Id"), "__default_policy_ID"), omit(["Policy"]))
+const omitDefaultPolicy = evolve({
+  Attributes: when(
+    eq(get("Policy.Id"), "__default_policy_ID"),
+    omit(["Policy"])
   ),
 });
 
@@ -133,15 +133,12 @@ export const SQSQueue = () => ({
   filterLive: ({ providerConfig, lives }) =>
     pipe(
       omit(["QueueUrl"]),
-      assign({
-        Attributes: pipe(
-          get("Attributes"),
-          when(
-            get("Policy"),
-            evolve({
-              Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
-            })
-          )
+      evolve({
+        Attributes: when(
+          get("Policy"),
+          evolve({
+            Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
+          })
         ),
       })
     ),
@@ -166,13 +163,10 @@ export const SQSQueue = () => ({
       "QueueDeletedRecently",
     ],
     filterPayload: pipe(
-      assign({
-        Attributes: pipe(
-          get("Attributes"),
-          assign({
-            Policy: pipe(get("Policy"), JSON.stringify),
-          })
-        ),
+      evolve({
+        Attributes: evolve({
+          Policy: JSON.stringify,
+        }),
       })
     ),
     configIsUp: { repeatCount: 1, repeatDelay: 60e3 },

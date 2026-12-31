@@ -3,6 +3,7 @@ import {
   and,
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   isEmpty,
@@ -89,11 +90,8 @@ export const CloudTrail = ({ compare }) => ({
   filterLive: ({ providerConfig }) =>
     pipe(
       filterEventSelector,
-      assign({
-        HomeRegion: pipe(
-          get("HomeRegion"),
-          replaceRegionAll({ providerConfig })
-        ),
+      evolve({
+        HomeRegion: replaceRegionAll({ providerConfig }),
       })
     ),
   dependencies: {

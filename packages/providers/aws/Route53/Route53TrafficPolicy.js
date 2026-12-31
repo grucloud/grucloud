@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { all, assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -14,9 +23,7 @@ const pickId = pipe(
 const decorate = ({ endpoint }) =>
   pipe(assign({ Document: pipe(get("Document"), JSON.parse) }));
 
-const filterPayload = pipe(
-  assign({ Document: pipe(get("Document"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Document: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
 export const Route53TrafficPolicy = () => ({

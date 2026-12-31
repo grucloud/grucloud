@@ -104,14 +104,12 @@ export const compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
       ),
     }),
 
-    assign({
+    evolve({
       targetDiff: pipe(
-        get("targetDiff"),
         omitIfEmpty(["updated.data", "updated"]),
         omit(["added", "deleted"])
       ),
       liveDiff: pipe(
-        get("liveDiff"),
         omit(["deleted"]),
         omitIfEmpty(["added", "updated.data", "updated"])
       ),

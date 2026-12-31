@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   map,
@@ -81,24 +82,18 @@ export const CostExplorerAnomalySubscription = () => ({
   ignoreErrorCodes: ["UnknownSubscriptionException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Subscribers: pipe(
-          get("Subscribers"),
-          map(
-            when(
-              eq(get("Type"), "SNS"),
-              assign({
-                Address: pipe(
-                  get("Address"),
-                  replaceWithName({
-                    groupType: "SNS::Topic",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+      evolve({
+        Subscribers: map(
+          when(
+            eq(get("Type"), "SNS"),
+            evolve({
+              Address: replaceWithName({
+                groupType: "SNS::Topic",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            })
           )
         ),
       })

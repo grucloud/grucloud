@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, get, pipe, tap } from "riocuru";
+import { evolve, pipe, tap } from "riocuru";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -14,10 +14,7 @@ export const Tagger = createTagger({
 
 export const filterLiveDefault = ({ lives, providerConfig }) =>
   pipe(
-    assign({
-      availabilityZone: pipe(
-        get("availabilityZone"),
-        replaceAccountAndRegion({ lives, providerConfig })
-      ),
+    evolve({
+      availabilityZone: replaceAccountAndRegion({ lives, providerConfig }),
     })
   );

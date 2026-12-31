@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   identity,
@@ -244,8 +245,7 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
     },
   },
   compare: compare({
-    filterLive: () =>
-      pipe(assign({ Url: pipe(get("Url"), prepend("https://")) })),
+    filterLive: () => pipe(evolve({ Url: prepend("https://") })),
   }),
   hasNoProperty: ({ lives, resource }) =>
     pipe(

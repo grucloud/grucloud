@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   map,
@@ -102,31 +103,22 @@ export const AppConfigEnvironment = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        Monitors: pipe(
-          get("Monitors"),
-          map(
-            assign({
-              AlarmArn: pipe(
-                get("AlarmArn"),
-                replaceWithName({
-                  groupType: "CloudWatch::MetricAlarm",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-              AlarmRoleArn: pipe(
-                get("AlarmRoleArn"),
-                replaceWithName({
-                  groupType: "IAM::Role",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        Monitors: map(
+          evolve({
+            AlarmArn: replaceWithName({
+              groupType: "CloudWatch::MetricAlarm",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+            AlarmRoleArn: replaceWithName({
+              groupType: "IAM::Role",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

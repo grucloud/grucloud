@@ -4,6 +4,7 @@ import {
   assign,
   callProp,
   eq,
+  evolve,
   filter,
   filterOut,
   first,
@@ -77,8 +78,8 @@ const uniqueBy = (keyOf) =>
 
 const framesWithBoxes = pipe(
   map(
-    assign({
-      frames: pipe(get("frames"), filterOut(pipe(get("boxes"), isEmpty))),
+    evolve({
+      frames: filterOut(pipe(get("boxes"), isEmpty)),
     })
   ),
   filterOut(pipe(get("frames"), isEmpty))
@@ -277,7 +278,7 @@ const setItems = ({ frames, columns }) =>
 
 // { frames, arrows } => the same with their places
 export const layout = pipe(
-  assign({ frames: pipe(get("frames"), framesWithBoxes) }),
+  evolve({ frames: framesWithBoxes }),
   assign({ boxes: pipe(get("frames"), createBoxes) }),
   assign({ arrows: createArrows }),
   assign({

@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   filterOut,
   flatMap,
   get,
@@ -77,10 +77,9 @@ export const WAFV2LoggingConfiguration = () => ({
     ),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        LogDestinationConfigs: pipe(
-          get("LogDestinationConfigs"),
-          map(replaceAccountAndRegion({ lives, providerConfig }))
+      evolve({
+        LogDestinationConfigs: map(
+          replaceAccountAndRegion({ lives, providerConfig })
         ),
       })
     ),

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   omit,
@@ -35,17 +36,14 @@ const pickId = pipe(
 );
 
 const ReplicationTaskSettingsStringify = pipe(
-  assign({
-    ReplicationTaskSettings: pipe(
-      get("ReplicationTaskSettings"),
-      JSON.stringify
-    ),
+  evolve({
+    ReplicationTaskSettings: JSON.stringify,
   })
 );
 
 const TableMappingsStringify = pipe(
-  assign({
-    TableMappings: pipe(get("TableMappings"), JSON.stringify),
+  evolve({
+    TableMappings: JSON.stringify,
   })
 );
 

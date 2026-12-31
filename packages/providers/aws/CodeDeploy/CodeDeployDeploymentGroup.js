@@ -256,17 +256,14 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
                   targetGroups: pipe(
                     get("targetGroups", []),
                     map(
-                      assign({
-                        name: pipe(
-                          get("name"),
-                          replaceWithName({
-                            groupType: "ElasticLoadBalancingV2::TargetGroup",
-                            path: "name",
-                            pathLive: "name",
-                            providerConfig,
-                            lives,
-                          })
-                        ),
+                      evolve({
+                        name: replaceWithName({
+                          groupType: "ElasticLoadBalancingV2::TargetGroup",
+                          path: "name",
+                          pathLive: "name",
+                          providerConfig,
+                          lives,
+                        }),
                       })
                     )
                   ),

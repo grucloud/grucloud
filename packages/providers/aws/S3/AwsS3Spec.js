@@ -206,11 +206,8 @@ export default pipe(
             "LifecycleConfiguration",
             "WebsiteConfiguration",
           ]),
-          assign({
-            Name: pipe(
-              get("Name"),
-              replaceAccountAndRegion({ lives, providerConfig })
-            ),
+          evolve({
+            Name: replaceAccountAndRegion({ lives, providerConfig }),
           }),
           when(
             get("NotificationConfiguration"),

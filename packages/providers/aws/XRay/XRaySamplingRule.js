@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, evolve, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
@@ -65,11 +65,8 @@ export const XRaySamplingRule = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidRequestException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        ResourceARN: pipe(
-          get("ResourceARN"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        ResourceARN: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#getSamplingRule-property

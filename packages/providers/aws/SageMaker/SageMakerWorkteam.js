@@ -3,6 +3,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   last,
   map,
@@ -132,38 +133,27 @@ export const SageMakerWorkteam = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        MemberDefinitions: pipe(
-          get("MemberDefinitions"),
-          map(
-            assign({
-              CognitoMemberDefinition: pipe(
-                get("CognitoMemberDefinition"),
-                assign({
-                  ClientId: pipe(
-                    get("ClientId"),
-                    replaceWithName({
-                      groupType:
-                        "CognitoIdentityServiceProvider::UserPoolClient",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                  UserPool: pipe(
-                    get("UserPool"),
-                    replaceWithName({
-                      groupType:
-                        "CognitoIdentityServiceProvider::UserPoolDomain",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              ),
-            })
-          )
+      evolve({
+        MemberDefinitions: map(
+          assign({
+            CognitoMemberDefinition: pipe(
+              get("CognitoMemberDefinition"),
+              evolve({
+                ClientId: replaceWithName({
+                  groupType: "CognitoIdentityServiceProvider::UserPoolClient",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                UserPool: replaceWithName({
+                  groupType: "CognitoIdentityServiceProvider::UserPoolDomain",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              })
+            ),
+          })
         ),
       })
     ),

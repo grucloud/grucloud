@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  evolve,
   get,
   pick,
   pipe,
@@ -116,11 +117,11 @@ export const Route53QueryLog = () => ({
   ignoreErrorCodes: ["NoSuchQueryLoggingConfig"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        CloudWatchLogsLogGroupArn: pipe(
-          get("CloudWatchLogsLogGroupArn"),
-          replaceAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        CloudWatchLogsLogGroupArn: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   dependencies: {

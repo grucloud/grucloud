@@ -62,23 +62,18 @@ const kubeConfigRemove = ({ name }) =>
     )
   )();
 
-const assignContainerProp = assign({
-  agentPoolProfiles: pipe(
-    get("agentPoolProfiles"),
-    map(pipe(omit(["provisioningState", "powerState", "nodeImageVersion"])))
+const assignContainerProp = evolve({
+  agentPoolProfiles: map(
+    pipe(omit(["provisioningState", "powerState", "nodeImageVersion"]))
   ),
   addonProfiles: pipe(
-    get("addonProfiles"),
     when(
       get("ingressApplicationGateway"),
       evolve({
         ingressApplicationGateway: pipe(
           pick(["enabled", "config"]),
-          assign({
-            config: pipe(
-              get("config"),
-              pick(["applicationGatewayName", "subnetCIDR"])
-            ),
+          evolve({
+            config: pick(["applicationGatewayName", "subnetCIDR"]),
           })
         ),
       })
@@ -101,13 +96,9 @@ const assignContainerProp = assign({
     )
   ),
   networkProfile: pipe(
-    get("networkProfile"),
     omit(["podCidrs", "serviceCidrs", "ipFamilies"]),
-    assign({
-      loadBalancerProfile: pipe(
-        get("loadBalancerProfile"),
-        pick(["managedOutboundIPs"])
-      ),
+    evolve({
+      loadBalancerProfile: pick(["managedOutboundIPs"]),
     })
   ),
 });

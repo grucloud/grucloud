@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -52,31 +53,30 @@ export { isOurMinionIamBinding };
 
 const findDependencies =
   ({ config }) =>
-  ({ live, lives }) =>
-    [
-      {
-        type: "ServiceAccount",
-        group: "iam",
-        ids: pipe(
-          () => live,
-          get("members"),
-          filter(startsWith("serviceAccount:")),
-          map(
-            pipe(replace("serviceAccount:", ""), (email) =>
-              pipe(
-                lives.getByType({
-                  providerName: config.providerName,
-                  type: "ServiceAccount",
-                  group: "iam",
-                }),
-                find(eq(get("live.email"), email)),
-                get("id")
-              )()
-            )
+  ({ live, lives }) => [
+    {
+      type: "ServiceAccount",
+      group: "iam",
+      ids: pipe(
+        () => live,
+        get("members"),
+        filter(startsWith("serviceAccount:")),
+        map(
+          pipe(replace("serviceAccount:", ""), (email) =>
+            pipe(
+              lives.getByType({
+                providerName: config.providerName,
+                type: "ServiceAccount",
+                group: "iam",
+              }),
+              find(eq(get("live.email"), email)),
+              get("id")
+            )()
           )
-        )(),
-      },
-    ];
+        )
+      )(),
+    },
+  ];
 
 const configDefault = ({ name, properties, dependencies }) =>
   pipe(
@@ -204,8 +204,8 @@ const destroy =
         logger.debug(`destroy iam binding ${live.role}`);
       }),
       getIamPolicy({ httpClient, config }),
-      assign({
-        bindings: pipe(get("bindings"), filterOut(eq(get("role"), live.role))),
+      evolve({
+        bindings: filterOut(eq(get("role"), live.role)),
       }),
       (policy) => ({
         name: `destroy iam binding ${live.role}`,

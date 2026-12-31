@@ -35,13 +35,10 @@ const pickId = pipe(
 const filterPayload = ({ Tags, ...other }) =>
   pipe(
     () => other,
-    assign({
-      SecurityServicePolicyData: pipe(
-        get("SecurityServicePolicyData"),
-        assign({
-          ManagedServiceData: pipe(get("ManagedServiceData"), JSON.stringify),
-        })
-      ),
+    evolve({
+      SecurityServicePolicyData: evolve({
+        ManagedServiceData: JSON.stringify,
+      }),
     }),
     (Policy) => ({
       Policy,

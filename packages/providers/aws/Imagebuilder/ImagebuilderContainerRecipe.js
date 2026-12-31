@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   pipe,
@@ -112,23 +112,17 @@ export const ImagebuilderContainerRecipe = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        components: pipe(
-          get("components"),
-          map(
-            assign({
-              componentArn: pipe(
-                get("componentArn"),
-                replaceWithName({
-                  groupType: "Imagebuilder::Component",
-                  path: "id",
-                  pathLive: "live.id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        components: map(
+          evolve({
+            componentArn: replaceWithName({
+              groupType: "Imagebuilder::Component",
+              path: "id",
+              pathLive: "live.id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

@@ -1,8 +1,8 @@
 import {
   applyTo,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -44,17 +44,11 @@ export const EC2Ipam = ({ compare }) => ({
   filterLive: ({ providerConfig }) =>
     pipe(
       assignIpamRegion({ providerConfig }),
-      assign({
-        OperatingRegions: pipe(
-          get("OperatingRegions"),
-          map(
-            assign({
-              RegionName: pipe(
-                get("RegionName"),
-                replaceRegion({ providerConfig })
-              ),
-            })
-          )
+      evolve({
+        OperatingRegions: map(
+          evolve({
+            RegionName: replaceRegion({ providerConfig }),
+          })
         ),
       })
     ),

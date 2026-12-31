@@ -255,192 +255,160 @@ export const BudgetsBudget = ({ compare }) => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        Actions: pipe(
-          get("Actions"),
-          map(
-            pipe(
-              assign({
-                Definition: pipe(
-                  get("Definition"),
-                  when(
-                    get("IamActionDefinition.PolicyArn"),
-                    assign({
-                      IamActionDefinition: pipe(
-                        get("IamActionDefinition"),
-                        assign({
-                          PolicyArn: pipe(
-                            get("PolicyArn"),
-                            replaceWithName({
-                              groupType: "IAM::Policy",
-                              path: "id",
-                              providerConfig,
-                              lives,
-                            })
-                          ),
-                        }),
-                        when(
-                          get("Roles"),
-                          evolve({
-                            Roles: map(
-                              replaceWithName({
-                                groupType: "IAM::Role",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        ),
-                        when(
-                          get("Groups"),
-                          evolve({
-                            Groups: map(
-                              replaceWithName({
-                                groupType: "IAM::Group",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        ),
-                        when(
-                          get("Users"),
-                          evolve({
-                            Users: map(
-                              replaceWithName({
-                                groupType: "IAM::User",
-                                path: "id",
-                                providerConfig,
-                                lives,
-                              })
-                            ),
-                          })
-                        )
-                      ),
-                    })
-                  ),
-                  when(
-                    get("ScpActionDefinition.PolicyId"),
-                    assign({
-                      ScpActionDefinition: pipe(
-                        get("ScpActionDefinition"),
-                        assign({
-                          PolicyId: pipe(
-                            get("PolicyId"),
-                            replaceWithName({
-                              groupType: "Organisations::Policy",
-                              path: "id",
-                              providerConfig,
-                              lives,
-                            })
-                          ),
-                        })
-                      ),
-                    })
-                  ),
-                  when(
-                    get("SsmActionDefinition.InstanceIds"),
-                    assign({
-                      SsmActionDefinition: pipe(
-                        get("SsmActionDefinition"),
-                        assign({
-                          InstanceIds: switchCase(
-                            eq(get("ActionSubType"), "STOP_EC2_INSTANCES"),
-                            pipe(
-                              get("InstanceIds"),
-                              map(
-                                pipe(
-                                  replaceWithName({
-                                    groupType: "EC2::Instance",
-                                    path: "id",
-                                    providerConfig,
-                                    lives,
-                                  })
-                                )
-                              )
-                            ),
-                            eq(get("ActionSubType"), "STOP_RDS_INSTANCES"),
-                            pipe(
-                              get("InstanceIds"),
-                              map(
-                                pipe(
-                                  replaceWithName({
-                                    groupType: "RDS::Instance",
-                                    path: "id",
-                                    providerConfig,
-                                    lives,
-                                  })
-                                )
-                              )
-                            ),
-                            () => {
-                              assert(false, "should be ec2 or rds");
-                            }
-                          ),
-                        })
-                      ),
-                    })
-                  )
-                ),
-                ExecutionRoleArn: pipe(
-                  get("ExecutionRoleArn"),
-                  replaceWithName({
-                    groupType: "IAM::Role",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-                Subscribers: pipe(
-                  get("Subscribers"),
-                  map(
-                    when(
-                      eq(get("SubscriptionType"), "SNS"),
-                      assign({
-                        Address: pipe(
-                          get("Address"),
-                          replaceWithName({
-                            groupType: "SNS::Topic",
-                            path: "id",
-                            providerConfig,
-                            lives,
-                          })
-                        ),
-                      })
-                    )
-                  )
-                ),
-              })
-            )
-          )
-        ),
-        Notifications: pipe(
-          get("Notifications"),
-          map(
-            assign({
-              Subscribers: pipe(
-                get("Subscribers"),
-                map(
-                  when(
-                    eq(get("SubscriptionType"), "SNS"),
-                    assign({
-                      Address: pipe(
-                        get("Address"),
-                        replaceWithName({
-                          groupType: "SNS::Topic",
+      evolve({
+        Actions: map(
+          pipe(
+            evolve({
+              Definition: pipe(
+                when(
+                  get("IamActionDefinition.PolicyArn"),
+                  evolve({
+                    IamActionDefinition: pipe(
+                      evolve({
+                        PolicyArn: replaceWithName({
+                          groupType: "IAM::Policy",
                           path: "id",
                           providerConfig,
                           lives,
+                        }),
+                      }),
+                      when(
+                        get("Roles"),
+                        evolve({
+                          Roles: map(
+                            replaceWithName({
+                              groupType: "IAM::Role",
+                              path: "id",
+                              providerConfig,
+                              lives,
+                            })
+                          ),
                         })
                       ),
-                    })
-                  )
+                      when(
+                        get("Groups"),
+                        evolve({
+                          Groups: map(
+                            replaceWithName({
+                              groupType: "IAM::Group",
+                              path: "id",
+                              providerConfig,
+                              lives,
+                            })
+                          ),
+                        })
+                      ),
+                      when(
+                        get("Users"),
+                        evolve({
+                          Users: map(
+                            replaceWithName({
+                              groupType: "IAM::User",
+                              path: "id",
+                              providerConfig,
+                              lives,
+                            })
+                          ),
+                        })
+                      )
+                    ),
+                  })
+                ),
+                when(
+                  get("ScpActionDefinition.PolicyId"),
+                  evolve({
+                    ScpActionDefinition: evolve({
+                      PolicyId: replaceWithName({
+                        groupType: "Organisations::Policy",
+                        path: "id",
+                        providerConfig,
+                        lives,
+                      }),
+                    }),
+                  })
+                ),
+                when(
+                  get("SsmActionDefinition.InstanceIds"),
+                  assign({
+                    SsmActionDefinition: pipe(
+                      get("SsmActionDefinition"),
+                      assign({
+                        InstanceIds: switchCase(
+                          eq(get("ActionSubType"), "STOP_EC2_INSTANCES"),
+                          pipe(
+                            get("InstanceIds"),
+                            map(
+                              pipe(
+                                replaceWithName({
+                                  groupType: "EC2::Instance",
+                                  path: "id",
+                                  providerConfig,
+                                  lives,
+                                })
+                              )
+                            )
+                          ),
+                          eq(get("ActionSubType"), "STOP_RDS_INSTANCES"),
+                          pipe(
+                            get("InstanceIds"),
+                            map(
+                              pipe(
+                                replaceWithName({
+                                  groupType: "RDS::Instance",
+                                  path: "id",
+                                  providerConfig,
+                                  lives,
+                                })
+                              )
+                            )
+                          ),
+                          () => {
+                            assert(false, "should be ec2 or rds");
+                          }
+                        ),
+                      })
+                    ),
+                  })
+                )
+              ),
+              ExecutionRoleArn: replaceWithName({
+                groupType: "IAM::Role",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              Subscribers: map(
+                when(
+                  eq(get("SubscriptionType"), "SNS"),
+                  evolve({
+                    Address: replaceWithName({
+                      groupType: "SNS::Topic",
+                      path: "id",
+                      providerConfig,
+                      lives,
+                    }),
+                  })
                 )
               ),
             })
           )
+        ),
+        Notifications: map(
+          evolve({
+            Subscribers: map(
+              when(
+                eq(get("SubscriptionType"), "SNS"),
+                evolve({
+                  Address: replaceWithName({
+                    groupType: "SNS::Topic",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  }),
+                })
+              )
+            ),
+          })
         ),
       })
     ),

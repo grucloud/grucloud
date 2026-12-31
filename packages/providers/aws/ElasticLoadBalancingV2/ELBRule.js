@@ -234,8 +234,8 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
       ),
     filterLive: () =>
       pipe(
-        assign({
-          Conditions: pipe(get("Conditions"), map(omit(["PathPatternConfig"]))),
+        evolve({
+          Conditions: map(omit(["PathPatternConfig"])),
         })
       ),
   }),
@@ -256,11 +256,8 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
             omit(["Actions"])
           ),
           pick(["Priority", "Conditions", "Actions"]),
-          assign({
-            Conditions: pipe(
-              get("Conditions"),
-              map(omit(["PathPatternConfig"]))
-            ),
+          evolve({
+            Conditions: map(omit(["PathPatternConfig"])),
           }),
           when(
             get("Actions"),

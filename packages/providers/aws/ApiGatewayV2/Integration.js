@@ -359,11 +359,8 @@ export const ApiGatewayV2Integration = ({}) => ({
     pipe(
       switchCase(
         eq(get("IntegrationType"), "AWS"),
-        assign({
-          IntegrationUri: pipe(
-            get("IntegrationUri"),
-            replaceAccountAndRegion({ lives, providerConfig })
-          ),
+        evolve({
+          IntegrationUri: replaceAccountAndRegion({ lives, providerConfig }),
         }),
         omit(["IntegrationUri"])
       ),

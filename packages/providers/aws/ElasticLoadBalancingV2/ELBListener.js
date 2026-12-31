@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   isEmpty,
@@ -161,54 +162,41 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
     ),
   filterLive: pipe(({ providerConfig, lives }) =>
     pipe(
-      assign({
-        DefaultActions: pipe(
-          get("DefaultActions"),
-          map(
-            pipe(
-              omitDefaultStickiness,
-              when(
-                get("ForwardConfig.TargetGroups"),
-                assign({
-                  ForwardConfig: pipe(
-                    get("ForwardConfig"),
-                    assign({
-                      TargetGroups: pipe(
-                        get("TargetGroups"),
-                        map(
-                          pipe(
-                            when(eq(get("Weight"), 1), omit(["Weight"])),
-                            assign({
-                              TargetGroupArn: pipe(
-                                get("TargetGroupArn"),
-                                replaceWithName({
-                                  groupType:
-                                    "ElasticLoadBalancingV2::TargetGroup",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                })
-                              ),
-                            })
-                          )
-                        )
-                      ),
-                    })
-                  ),
-                })
-              ),
+      evolve({
+        DefaultActions: map(
+          pipe(
+            omitDefaultStickiness,
+            when(
+              get("ForwardConfig.TargetGroups"),
               assign({
-                TargetGroupArn: pipe(
-                  get("TargetGroupArn"),
-                  replaceWithName({
-                    groupType: "ElasticLoadBalancingV2::TargetGroup",
-                    path: "id",
-                    providerConfig,
-                    lives,
+                ForwardConfig: pipe(
+                  get("ForwardConfig"),
+                  evolve({
+                    TargetGroups: map(
+                      pipe(
+                        when(eq(get("Weight"), 1), omit(["Weight"])),
+                        evolve({
+                          TargetGroupArn: replaceWithName({
+                            groupType: "ElasticLoadBalancingV2::TargetGroup",
+                            path: "id",
+                            providerConfig,
+                            lives,
+                          }),
+                        })
+                      )
+                    ),
                   })
                 ),
               })
-            )
+            ),
+            evolve({
+              TargetGroupArn: replaceWithName({
+                groupType: "ElasticLoadBalancingV2::TargetGroup",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            })
           )
         ),
       })

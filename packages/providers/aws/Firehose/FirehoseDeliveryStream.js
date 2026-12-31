@@ -187,30 +187,21 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
       when(
         get("HttpEndpointDestinationConfiguration"),
         evolve({
-          HttpEndpointDestinationConfiguration: assign({
-            RoleARN: pipe(
-              get("RoleARN"),
-              replaceWithName({
+          HttpEndpointDestinationConfiguration: evolve({
+            RoleARN: replaceWithName({
+              groupType: "IAM::Role",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+            S3Configuration: evolve({
+              RoleARN: replaceWithName({
                 groupType: "IAM::Role",
                 path: "id",
                 providerConfig,
                 lives,
-              })
-            ),
-            S3Configuration: pipe(
-              get("S3Configuration"),
-              assign({
-                RoleARN: pipe(
-                  get("RoleARN"),
-                  replaceWithName({
-                    groupType: "IAM::Role",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            ),
+              }),
+            }),
           }),
         })
       ),
@@ -218,70 +209,52 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
         get("ExtendedS3DestinationConfiguration"),
         evolve({
           ExtendedS3DestinationConfiguration: pipe(
-            assign({
-              BucketARN: pipe(
-                get("BucketARN"),
-                replaceAccountAndRegion({ lives, providerConfig })
-              ),
+            evolve({
+              BucketARN: replaceAccountAndRegion({ lives, providerConfig }),
             }),
             when(
               get("ProcessingConfiguration"),
               evolve({
-                ProcessingConfiguration: assign({
-                  Processors: pipe(
-                    get("Processors"),
-                    map(
-                      assign({
-                        Parameters: pipe(
-                          get("Parameters"),
-                          map(
-                            pipe(
-                              switchCase(
-                                eq(get("ParameterName"), "LambdaArn"),
-                                assign({
-                                  ParameterValue: pipe(
-                                    get("ParameterValue"),
-                                    replaceWithName({
-                                      groupType: "Lambda::Function",
-                                      path: "id",
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
-                                }),
-                                eq(get("ParameterName"), "RoleArn"),
-                                assign({
-                                  ParameterValue: pipe(
-                                    get("ParameterValue"),
-                                    replaceWithName({
-                                      groupType: "IAM::Role",
-                                      path: "id",
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
-                                }),
-                                identity
-                              )
-                            )
+                ProcessingConfiguration: evolve({
+                  Processors: map(
+                    evolve({
+                      Parameters: map(
+                        pipe(
+                          switchCase(
+                            eq(get("ParameterName"), "LambdaArn"),
+                            evolve({
+                              ParameterValue: replaceWithName({
+                                groupType: "Lambda::Function",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              }),
+                            }),
+                            eq(get("ParameterName"), "RoleArn"),
+                            evolve({
+                              ParameterValue: replaceWithName({
+                                groupType: "IAM::Role",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              }),
+                            }),
+                            identity
                           )
-                        ),
-                      })
-                    )
+                        )
+                      ),
+                    })
                   ),
                 }),
               })
             ),
-            assign({
-              RoleARN: pipe(
-                get("RoleARN"),
-                replaceWithName({
-                  groupType: "IAM::Role",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              RoleARN: replaceWithName({
+                groupType: "IAM::Role",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
             }),
             when(
               get("S3BackupDescription"),

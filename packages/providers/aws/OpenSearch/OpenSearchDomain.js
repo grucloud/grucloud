@@ -277,16 +277,13 @@ export const OpenSearchDomain = ({ compare }) => ({
         get("LogPublishingOptions"),
         evolve({
           LogPublishingOptions: map(
-            assign({
-              CloudWatchLogsLogGroupArn: pipe(
-                get("CloudWatchLogsLogGroupArn"),
-                replaceWithName({
-                  groupType: "CloudWatchLogs::LogGroup",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              CloudWatchLogsLogGroupArn: replaceWithName({
+                groupType: "CloudWatchLogs::LogGroup",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
             })
           ),
         })

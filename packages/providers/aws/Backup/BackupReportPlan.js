@@ -4,6 +4,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   pick,
@@ -74,18 +75,15 @@ export const BackupReportPlan = ({}) => ({
       assign({
         ReportSetting: pipe(
           get("ReportSetting"),
-          assign({
-            FrameworkArns: pipe(
-              get("FrameworkArns"),
-              map(
-                pipe(
-                  replaceWithName({
-                    groupType: "Backup::Framework",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                )
+          evolve({
+            FrameworkArns: map(
+              pipe(
+                replaceWithName({
+                  groupType: "Backup::Framework",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
               )
             ),
           })

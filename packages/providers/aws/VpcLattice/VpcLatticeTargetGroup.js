@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   isEmpty,
@@ -106,50 +107,38 @@ export const VpcLatticeTargetGroup = () => ({
           assert(live.type);
         }),
         () => live,
-        assign({
-          targets: pipe(
-            get("targets"),
-            map(
-              pipe(
-                switchCase(
-                  eq(() => live.type, "LAMBDA"),
-                  assign({
-                    id: pipe(
-                      get("id"),
-                      replaceWithName({
-                        groupType: "Lambda::Function",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+        evolve({
+          targets: map(
+            pipe(
+              switchCase(
+                eq(() => live.type, "LAMBDA"),
+                evolve({
+                  id: replaceWithName({
+                    groupType: "Lambda::Function",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   }),
-                  eq(() => live.type, "INSTANCE"),
-                  assign({
-                    id: pipe(
-                      get("id"),
-                      replaceWithName({
-                        groupType: "EC2::Instance",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+                }),
+                eq(() => live.type, "INSTANCE"),
+                evolve({
+                  id: replaceWithName({
+                    groupType: "EC2::Instance",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   }),
-                  eq(() => live.type, "ALB"),
-                  assign({
-                    id: pipe(
-                      get("id"),
-                      replaceWithName({
-                        groupType: "ElasticLoadBalancingV2::LoadBalancer",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+                }),
+                eq(() => live.type, "ALB"),
+                evolve({
+                  id: replaceWithName({
+                    groupType: "ElasticLoadBalancingV2::LoadBalancer",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   }),
-                  identity
-                )
+                }),
+                identity
               )
             )
           ),

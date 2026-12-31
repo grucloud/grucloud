@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, set, tap, when } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -79,14 +89,11 @@ export const SchedulerSchedule = ({ compare }) => ({
       assign({
         Target: pipe(
           get("Target"),
-          assign({
-            Arn: pipe(
-              get("Arn"),
-              replaceAccountAndRegion({
-                providerConfig,
-                lives,
-              })
-            ),
+          evolve({
+            Arn: replaceAccountAndRegion({
+              providerConfig,
+              lives,
+            }),
           })
         ),
       })

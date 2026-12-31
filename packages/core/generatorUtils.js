@@ -7,6 +7,7 @@ import { prompt } from "@grucloud/prompts";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
 import { differenceObject, omitIfEmpty } from "./Common.js";
 import {
+  evolve,
   omit,
   all,
   and,
@@ -80,9 +81,8 @@ const ignoredTags = [
 export const filterModel = ({ field }) =>
   pipe(
     map(
-      assign({
+      evolve({
         live: pipe(
-          get("live"),
           when(
             get(field),
             assign({

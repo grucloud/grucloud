@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, evolve, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -81,10 +81,9 @@ export const MediaLiveMultiplex = () => ({
   dependencies: {},
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AvailabilityZones: pipe(
-          get("AvailabilityZones"),
-          map(replaceAccountAndRegion({ lives, providerConfig }))
+      evolve({
+        AvailabilityZones: map(
+          replaceAccountAndRegion({ lives, providerConfig })
         ),
       })
     ),

@@ -295,74 +295,64 @@ export const fnSpecs = pipe(
       ],
       compare: compareK8s({
         filterTarget: () =>
-          assign({
-            spec: pipe(
-              get("spec"),
-              assign({
-                template: pipe(
-                  get("template"),
-                  assign({
-                    spec: pipe(
-                      get("spec"),
-                      when(
-                        get("volumes"),
-                        evolve({
-                          volumes: map(
-                            pipe(
-                              when(
-                                get("configMap"),
-                                defaultsDeep({
-                                  configMap: { defaultMode: 420 },
-                                })
-                              ),
-                              when(
-                                get("secret"),
-                                defaultsDeep({
-                                  secret: { defaultMode: 420 },
-                                })
-                              )
-                            )
+          evolve({
+            spec: evolve({
+              template: evolve({
+                spec: pipe(
+                  when(
+                    get("volumes"),
+                    evolve({
+                      volumes: map(
+                        pipe(
+                          when(
+                            get("configMap"),
+                            defaultsDeep({
+                              configMap: { defaultMode: 420 },
+                            })
                           ),
-                        })
-                      ),
-                      assign({
-                        containers: pipe(
-                          get("containers"),
-                          map(
-                            pipe(
-                              omitIfEmpty(["env"]),
-                              when(
-                                get("volumeMounts"),
-                                evolve({
-                                  volumeMounts: map(
-                                    when(
-                                      eq(get("readOnly"), false),
-                                      omit(["readOnly"])
-                                    )
-                                  ),
-                                })
-                              ),
-                              when(
-                                get("ports"),
-                                evolve({
-                                  ports: map(defaultsDeep({ protocol: "TCP" })),
-                                })
-                              ),
-                              defaultsDeep({
-                                imagePullPolicy: "IfNotPresent",
-                                resources: {},
-                                terminationMessagePath: "/dev/termination-log",
-                                terminationMessagePolicy: "File",
-                              })
-                            )
+                          when(
+                            get("secret"),
+                            defaultsDeep({
+                              secret: { defaultMode: 420 },
+                            })
                           )
+                        )
+                      ),
+                    })
+                  ),
+                  evolve({
+                    containers: map(
+                      pipe(
+                        omitIfEmpty(["env"]),
+                        when(
+                          get("volumeMounts"),
+                          evolve({
+                            volumeMounts: map(
+                              when(
+                                eq(get("readOnly"), false),
+                                omit(["readOnly"])
+                              )
+                            ),
+                          })
                         ),
-                      })
+                        when(
+                          get("ports"),
+                          evolve({
+                            ports: map(defaultsDeep({ protocol: "TCP" })),
+                          })
+                        ),
+                        defaultsDeep({
+                          imagePullPolicy: "IfNotPresent",
+                          resources: {},
+                          terminationMessagePath: "/dev/termination-log",
+                          terminationMessagePolicy: "File",
+                        })
+                      )
                     ),
                   })
                 ),
-              })
-            ),
+              }),
+            }),
           }),
       }),
       Client: ({ config, spec }) =>

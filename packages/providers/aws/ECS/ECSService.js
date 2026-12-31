@@ -123,11 +123,8 @@ export const ECSService = ({ compare }) => ({
         assign({
           cluster: get("clusterArn"),
         }),
-        assign({
-          loadBalancers: pipe(
-            get("loadBalancers"),
-            map(omit(["targetGroupArn"]))
-          ),
+        evolve({
+          loadBalancers: map(omit(["targetGroupArn"])),
         }),
         omitIfEmpty(["loadBalancers", "serviceRegistries"])
       ),
@@ -140,16 +137,13 @@ export const ECSService = ({ compare }) => ({
         evolve({
           loadBalancers: map(
             pipe(
-              assign({
-                targetGroupArn: pipe(
-                  get("targetGroupArn"),
-                  replaceWithName({
-                    groupType: "ElasticLoadBalancingV2::TargetGroup",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                targetGroupArn: replaceWithName({
+                  groupType: "ElasticLoadBalancingV2::TargetGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           ),

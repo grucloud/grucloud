@@ -136,9 +136,8 @@ const filterVirtualMachineProperties =
           assign({
             osDisk: pipe(
               get("osDisk"),
-              assign({
+              evolve({
                 managedDisk: pipe(
-                  get("managedDisk"),
                   omit(["id"]),
                   when(
                     get("diskEncryptionSet"),
@@ -173,9 +172,8 @@ const filterVirtualMachineProperties =
           })
         ),
       }),
-      assign({
+      evolve({
         networkProfile: pipe(
-          get("networkProfile"),
           when(
             get("networkInterfaces"),
             evolve({
@@ -193,9 +191,8 @@ const filterVirtualMachineProperties =
             get("networkInterfaceConfigurations"),
             evolve({
               networkInterfaceConfigurations: map(
-                assign({
+                evolve({
                   properties: pipe(
-                    get("properties"),
                     when(
                       get("networkSecurityGroup"),
                       evolve({
@@ -207,136 +204,70 @@ const filterVirtualMachineProperties =
                         }),
                       })
                     ),
-                    assign({
-                      ipConfigurations: pipe(
-                        get("ipConfigurations"),
-                        map(
-                          pipe(
-                            assign({
-                              properties: pipe(
-                                get("properties"),
-                                when(
-                                  get("loadBalancerBackendAddressPools"),
-                                  evolve({
-                                    loadBalancerBackendAddressPools: map(
-                                      assign({
-                                        id: pipe(
-                                          get("id"),
-                                          replaceWithName({
-                                            groupType: "Network::LoadBalancer",
-                                            providerConfig,
-                                            lives,
-                                            path: "id",
-                                            withSuffix: true,
-                                          })
-                                        ),
-                                      })
-                                    ),
-                                  })
-                                ),
-                                when(
-                                  get("applicationGatewayBackendAddressPools"),
-                                  assign({
-                                    applicationGatewayBackendAddressPools: pipe(
-                                      get(
-                                        "applicationGatewayBackendAddressPools"
-                                      ),
-                                      map(
-                                        assignDependenciesId({
-                                          group: "Network",
-                                          type: "ApplicationGateway",
-                                          providerConfig,
-                                          lives,
-                                          withSuffix: true,
-                                        })
-                                      )
-                                    ),
-                                  })
-                                ),
-                                when(
-                                  get("loadBalancerInboundNatPools"),
-                                  evolve({
-                                    loadBalancerInboundNatPools: map(
-                                      assign({
-                                        id: pipe(
-                                          get("id"),
-                                          replaceWithName({
-                                            groupType: "Network::LoadBalancer",
-                                            providerConfig,
-                                            lives,
-                                            path: "id",
-                                            withSuffix: true,
-                                          })
-                                        ),
-                                      })
-                                    ),
-                                  })
-                                ),
-                                assign({
-                                  subnet: pipe(
-                                    get("subnet"),
-                                    assignDependenciesId({
-                                      group: "Network",
-                                      type: "Subnet",
-                                      providerConfig,
-                                      lives,
+                    evolve({
+                      ipConfigurations: map(
+                        pipe(
+                          assign({
+                            properties: pipe(
+                              get("properties"),
+                              when(
+                                get("loadBalancerBackendAddressPools"),
+                                evolve({
+                                  loadBalancerBackendAddressPools: map(
+                                    evolve({
+                                      id: replaceWithName({
+                                        groupType: "Network::LoadBalancer",
+                                        providerConfig,
+                                        lives,
+                                        path: "id",
+                                        withSuffix: true,
+                                      }),
                                     })
                                   ),
                                 })
                               ),
-                            })
-                          )
-                        )
-                      ),
-                    })
-                  ),
-                })
-              ),
-            })
-          )
-        ),
-        osProfile: pipe(
-          get("osProfile"),
-          when(
-            get("linuxConfiguration.ssh.publicKeys"),
-            assign({
-              linuxConfiguration: pipe(
-                get("linuxConfiguration"),
-                assign({
-                  ssh: pipe(
-                    get("ssh"),
-                    assign({
-                      publicKeys: pipe(
-                        get("publicKeys", []),
-                        map(
-                          assign({
-                            keyData: ({ keyData }) =>
-                              pipe(
-                                () => lives,
-                                find(
-                                  and(
-                                    eq(
-                                      get("groupType"),
-                                      "Compute::SshPublicKey"
-                                    ),
-                                    eq(
-                                      get("live.properties.publicKey"),
-                                      keyData
-                                    )
-                                  )
-                                ),
-                                get("id"),
-                                switchCase(
-                                  isEmpty,
-                                  () => keyData,
-                                  replaceWithName({
-                                    groupType: "Compute::SshPublicKey",
-                                    path: "live.properties.publicKey",
+                              when(
+                                get("applicationGatewayBackendAddressPools"),
+                                evolve({
+                                  applicationGatewayBackendAddressPools: map(
+                                    assignDependenciesId({
+                                      group: "Network",
+                                      type: "ApplicationGateway",
+                                      providerConfig,
+                                      lives,
+                                      withSuffix: true,
+                                    })
+                                  ),
+                                })
+                              ),
+                              when(
+                                get("loadBalancerInboundNatPools"),
+                                evolve({
+                                  loadBalancerInboundNatPools: map(
+                                    evolve({
+                                      id: replaceWithName({
+                                        groupType: "Network::LoadBalancer",
+                                        providerConfig,
+                                        lives,
+                                        path: "id",
+                                        withSuffix: true,
+                                      }),
+                                    })
+                                  ),
+                                })
+                              ),
+                              assign({
+                                subnet: pipe(
+                                  get("subnet"),
+                                  assignDependenciesId({
+                                    group: "Network",
+                                    type: "Subnet",
                                     providerConfig,
                                     lives,
                                   })
-                                )
-                              )(),
+                                ),
+                              })
+                            ),
                           })
                         )
                       ),
@@ -346,6 +277,49 @@ const filterVirtualMachineProperties =
               ),
             })
           )
+        ),
+        osProfile: when(
+          get("linuxConfiguration.ssh.publicKeys"),
+          assign({
+            linuxConfiguration: pipe(
+              get("linuxConfiguration"),
+              assign({
+                ssh: pipe(
+                  get("ssh"),
+                  assign({
+                    publicKeys: pipe(
+                      get("publicKeys", []),
+                      map(
+                        assign({
+                          keyData: ({ keyData }) =>
+                            pipe(
+                              () => lives,
+                              find(
+                                and(
+                                  eq(get("groupType"), "Compute::SshPublicKey"),
+                                  eq(get("live.properties.publicKey"), keyData)
+                                )
+                              ),
+                              get("id"),
+                              switchCase(
+                                isEmpty,
+                                () => keyData,
+                                replaceWithName({
+                                  groupType: "Compute::SshPublicKey",
+                                  path: "live.properties.publicKey",
+                                  providerConfig,
+                                  lives,
+                                })
+                              )
+                            )(),
+                        })
+                      )
+                    ),
+                  })
+                ),
+              })
+            ),
+          })
         ),
       }),
       omitIfEmpty(["networkProfile.networkInterfaces"]),

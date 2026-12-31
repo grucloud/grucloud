@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   identity,
   isIn,
@@ -61,27 +62,21 @@ export const EC2Fleet = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        LaunchTemplateConfigs: pipe(
-          get("LaunchTemplateConfigs"),
-          map(
-            assign({
-              LaunchTemplateSpecification: pipe(
-                get("LaunchTemplateSpecification"),
-                assign({
-                  LaunchTemplateId: pipe(
-                    get("LaunchTemplateId"),
-                    replaceWithName({
-                      groupType: "EC2::LaunchTemplate",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  ),
-                })
-              ),
-            })
-          )
+      evolve({
+        LaunchTemplateConfigs: map(
+          assign({
+            LaunchTemplateSpecification: pipe(
+              get("LaunchTemplateSpecification"),
+              evolve({
+                LaunchTemplateId: replaceWithName({
+                  groupType: "EC2::LaunchTemplate",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              })
+            ),
+          })
         ),
       })
     ),

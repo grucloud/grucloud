@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -39,7 +39,7 @@ const filterPayload = pipe(
   tap(({ PolicyDocument }) => {
     assert(PolicyDocument);
   }),
-  assign({ PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify) })
+  evolve({ PolicyDocument: JSON.stringify })
 );
 
 const findName =
@@ -93,11 +93,8 @@ export const IAMUserPolicy = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        PolicyDocument: pipe(
-          get("PolicyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        PolicyDocument: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getUserPolicy-property

@@ -96,32 +96,26 @@ const filterLiveRuleGroup = ({ providerConfig, lives }) =>
     when(
       get("IPSetReferenceStatement"),
       evolve({
-        IPSetReferenceStatement: assign({
-          ARN: pipe(
-            get("ARN"),
-            replaceWithName({
-              groupType: "WAFv2::IPSet",
-              path: "id",
-              providerConfig,
-              lives,
-            })
-          ),
+        IPSetReferenceStatement: evolve({
+          ARN: replaceWithName({
+            groupType: "WAFv2::IPSet",
+            path: "id",
+            providerConfig,
+            lives,
+          }),
         }),
       })
     ),
     when(
       get("RegexPatternSetReferenceStatement"),
       evolve({
-        RegexPatternSetReferenceStatement: assign({
-          ARN: pipe(
-            get("ARN"),
-            replaceWithName({
-              groupType: "WAFv2::RegexPatternSet",
-              path: "id",
-              providerConfig,
-              lives,
-            })
-          ),
+        RegexPatternSetReferenceStatement: evolve({
+          ARN: replaceWithName({
+            groupType: "WAFv2::RegexPatternSet",
+            path: "id",
+            providerConfig,
+            lives,
+          }),
         }),
       })
     )
@@ -144,33 +138,26 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       filterDescription,
-      assign({
-        Rules: pipe(
-          get("Rules"),
-          map(
-            assign({
-              Statement: pipe(
-                get("Statement"),
-                filterLiveRuleGroup({ providerConfig, lives }),
-                when(
-                  get("RuleGroupReferenceStatement"),
-                  evolve({
-                    RuleGroupReferenceStatement: assign({
-                      ARN: pipe(
-                        get("ARN"),
-                        replaceWithName({
-                          groupType: "WAFv2::RuleGroup",
-                          path: "id",
-                          providerConfig,
-                          lives,
-                        })
-                      ),
+      evolve({
+        Rules: map(
+          evolve({
+            Statement: pipe(
+              filterLiveRuleGroup({ providerConfig, lives }),
+              when(
+                get("RuleGroupReferenceStatement"),
+                evolve({
+                  RuleGroupReferenceStatement: evolve({
+                    ARN: replaceWithName({
+                      groupType: "WAFv2::RuleGroup",
+                      path: "id",
+                      providerConfig,
+                      lives,
                     }),
-                  })
-                )
-              ),
-            })
-          )
+                  }),
+                })
+              )
+            ),
+          })
         ),
       })
     ),

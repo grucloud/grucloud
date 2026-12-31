@@ -294,11 +294,8 @@ export const EC2VpcEndpoint = ({ compare }) => ({
           ],
         },
       }),
-      assign({
-        ServiceName: pipe(
-          get("ServiceName"),
-          replaceRegion({ providerConfig })
-        ),
+      evolve({
+        ServiceName: replaceRegion({ providerConfig }),
       }),
       when(
         get("PolicyDocument"),
@@ -330,8 +327,8 @@ export const EC2VpcEndpoint = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVpcEndpoint-property
   create: {
     method: "createVpcEndpoint",
-    filterPayload: assign({
-      PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+    filterPayload: evolve({
+      PolicyDocument: JSON.stringify,
     }),
     pickCreated: () => pipe(get("VpcEndpoint")),
   },

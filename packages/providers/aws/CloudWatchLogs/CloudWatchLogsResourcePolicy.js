@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -31,9 +32,7 @@ const parsePolicy = assign({
 
 const decorate = () => parsePolicy;
 
-const filterPayload = pipe(
-  assign({ policyDocument: pipe(get("policyDocument"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ policyDocument: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
 export const CloudWatchLogsResourcePolicy = () => ({
@@ -68,11 +67,8 @@ export const CloudWatchLogsResourcePolicy = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        policyDocument: pipe(
-          get("policyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        policyDocument: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#getResourcePolicy-property

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   pick,
   pipe,
@@ -35,8 +36,8 @@ const assignArn = ({ config }) =>
     })
   );
 
-const stringifyContent = assign({
-  Content: pipe(get("Content"), JSON.stringify),
+const stringifyContent = evolve({
+  Content: JSON.stringify,
 });
 
 const decorate =
@@ -100,14 +101,11 @@ export const SSMDocument = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        Name: pipe(
-          get("Name"),
-          replaceAccountAndRegion({
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        Name: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   ignoreErrorCodes: ["InvalidDocument"],

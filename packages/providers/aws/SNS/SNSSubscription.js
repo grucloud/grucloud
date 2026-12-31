@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   isIn,
   last,
@@ -114,13 +115,7 @@ export const SNSSubscription = () => ({
     pipe(
       all({
         topic: pipe(get("TopicArn"), split(":"), last),
-        endpoint: pipe(
-          get("Endpoint"),
-          split(":"),
-          last,
-          split("/"),
-          last
-        ),
+        endpoint: pipe(get("Endpoint"), split(":"), last, split("/"), last),
         protocol: get("Protocol"),
       }),
       ({ topic, protocol, endpoint }) =>
@@ -189,9 +184,8 @@ export const SNSSubscription = () => ({
     method: "subscribe",
     filterPayload: pipe(
       defaultsDeep({ ReturnSubscriptionArn: true }),
-      assign({
+      evolve({
         Attributes: pipe(
-          get("Attributes"),
           assignStringifyJson("DeliveryPolicy"),
           assignStringifyJson("FilterPolicy")
         ),

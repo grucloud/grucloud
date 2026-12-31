@@ -105,15 +105,12 @@ export const RolesAnywhereProfile = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        managedPolicyArns: pipe(
-          get("managedPolicyArns"),
-          map(
-            replaceAccountAndRegion({
-              providerConfig,
-              lives,
-            })
-          )
+      evolve({
+        managedPolicyArns: map(
+          replaceAccountAndRegion({
+            providerConfig,
+            lives,
+          })
         ),
       })
     ),

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   get,
@@ -245,59 +246,50 @@ export const FisExperimentTemplate = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        targets: pipe(
-          get("targets"),
-          when(
-            get("resourceArns"),
-            assign({
-              resourceArns: ({ resourceType, resourceArns }) =>
-                pipe(
-                  tap(() => {
-                    assert(resourceType);
-                  }),
-                  () => targetDependencies,
-                  find(eq(get("resourceType"), resourceType)),
-                  unless(isEmpty, ({ type, group, arnKey }) =>
-                    pipe(
-                      tap(() => {
-                        assert(arnKey);
-                        assert(type);
-                        assert(group);
-                      }),
-                      () => resourceArns,
-                      map(
-                        replaceWithName({
-                          groupType: `${group}::${type}`,
-                          path: "id",
-                          pathLive: arnKey,
-                          providerConfig,
-                          lives,
-                        })
-                      )
-                    )()
-                  )
-                )(),
-            })
-          )
+      evolve({
+        targets: when(
+          get("resourceArns"),
+          assign({
+            resourceArns: ({ resourceType, resourceArns }) =>
+              pipe(
+                tap(() => {
+                  assert(resourceType);
+                }),
+                () => targetDependencies,
+                find(eq(get("resourceType"), resourceType)),
+                unless(isEmpty, ({ type, group, arnKey }) =>
+                  pipe(
+                    tap(() => {
+                      assert(arnKey);
+                      assert(type);
+                      assert(group);
+                    }),
+                    () => resourceArns,
+                    map(
+                      replaceWithName({
+                        groupType: `${group}::${type}`,
+                        path: "id",
+                        pathLive: arnKey,
+                        providerConfig,
+                        lives,
+                      })
+                    )
+                  )()
+                )
+              )(),
+          })
         ),
-        stopConditions: pipe(
-          get("stopConditions"),
-          map(
-            when(
-              eq(get("source"), "aws:cloudwatch:alarm"),
-              assign({
-                value: pipe(
-                  get("value"),
-                  replaceWithName({
-                    groupType: "CloudWatch::MetricAlarm",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+        stopConditions: map(
+          when(
+            eq(get("source"), "aws:cloudwatch:alarm"),
+            evolve({
+              value: replaceWithName({
+                groupType: "CloudWatch::MetricAlarm",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            })
           )
         ),
       })

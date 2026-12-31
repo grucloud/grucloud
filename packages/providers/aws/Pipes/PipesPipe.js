@@ -146,47 +146,35 @@ const decorate = ({ endpoint, config }) =>
     JSON.stringify,
     JSON.parse,
     omitIfEmpty(["TargetParameters", "EnrichmentParameters"]),
-    assign({
-      SourceParameters: pipe(
-        get("SourceParameters"),
-        when(
-          get("FilterCriteria"),
-          evolve({
-            FilterCriteria: assign({
-              Filters: pipe(
-                get("Filters"),
-                map(
-                  assign({
-                    Pattern: pipe(get("Pattern"), JSON.parse),
-                  })
-                )
-              ),
-            }),
-          })
-        )
+    evolve({
+      SourceParameters: when(
+        get("FilterCriteria"),
+        evolve({
+          FilterCriteria: evolve({
+            Filters: map(
+              assign({
+                Pattern: pipe(get("Pattern"), JSON.parse),
+              })
+            ),
+          }),
+        })
       ),
     })
   );
 
 const payloadStringify = pipe(
-  assign({
-    SourceParameters: pipe(
-      get("SourceParameters"),
-      when(
-        get("FilterCriteria"),
-        evolve({
-          FilterCriteria: assign({
-            Filters: pipe(
-              get("Filters"),
-              map(
-                assign({
-                  Pattern: pipe(get("Pattern"), JSON.stringify),
-                })
-              )
-            ),
-          }),
-        })
-      )
+  evolve({
+    SourceParameters: when(
+      get("FilterCriteria"),
+      evolve({
+        FilterCriteria: evolve({
+          Filters: map(
+            evolve({
+              Pattern: JSON.stringify,
+            })
+          ),
+        }),
+      })
     ),
   })
 );
@@ -273,25 +261,19 @@ export const PipesPipe = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        SourceParameters: pipe(
-          get("SourceParameters"),
-          when(
-            get("DynamoDBStreamParameters"),
-            evolve({
-              DynamoDBStreamParameters: when(
-                get("DeadLetterConfig"),
-                evolve({
-                  DeadLetterConfig: assign({
-                    Arn: pipe(
-                      get("Arn"),
-                      replaceAccountAndRegion({ lives, providerConfig })
-                    ),
-                  }),
-                })
-              ),
-            })
-          )
+      evolve({
+        SourceParameters: when(
+          get("DynamoDBStreamParameters"),
+          evolve({
+            DynamoDBStreamParameters: when(
+              get("DeadLetterConfig"),
+              evolve({
+                DeadLetterConfig: evolve({
+                  Arn: replaceAccountAndRegion({ lives, providerConfig }),
+                }),
+              })
+            ),
+          })
         ),
       })
     ),

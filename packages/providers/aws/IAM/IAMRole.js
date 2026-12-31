@@ -354,11 +354,8 @@ const iamRoleCreate = ({ client, config }) =>
         payload,
     filterPayload: pipe(
       omit(["Policies", "AttachedPolicies"]),
-      assign({
-        AssumeRolePolicyDocument: pipe(
-          get("AssumeRolePolicyDocument"),
-          JSON.stringify
-        ),
+      evolve({
+        AssumeRolePolicyDocument: JSON.stringify,
       })
     ),
     postCreate: ({
@@ -374,8 +371,8 @@ const iamRoleCreate = ({ client, config }) =>
           map(
             pipe(
               pick(["PolicyName", "PolicyDocument"]),
-              assign({
-                PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+              evolve({
+                PolicyDocument: JSON.stringify,
               }),
               defaultsDeep({ RoleName: name }),
               endpoint().putRolePolicy

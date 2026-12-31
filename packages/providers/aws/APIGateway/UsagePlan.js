@@ -5,6 +5,7 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  evolve,
   get,
   isEmpty,
   isFunction,
@@ -61,17 +62,14 @@ export const UsagePlan = ({ compare }) => ({
         apiStages: pipe(
           get("apiStages"),
           map(
-            assign({
-              apiId: pipe(
-                get("apiId"),
-                replaceWithName({
-                  groupType: "APIGateway::RestApi",
-                  path: "id",
-                  pathLive: "live.id",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              apiId: replaceWithName({
+                groupType: "APIGateway::RestApi",
+                path: "id",
+                pathLive: "live.id",
+                providerConfig,
+                lives,
+              }),
             })
           ),
           sortByApi

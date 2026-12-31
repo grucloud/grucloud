@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   get,
   isIn,
   map,
@@ -118,14 +118,11 @@ export const MWAAEnvironment = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        ServiceRoleArn: pipe(
-          get("ServiceRoleArn"),
-          replaceAccountAndRegion({
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        ServiceRoleArn: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#getEnvironment-property

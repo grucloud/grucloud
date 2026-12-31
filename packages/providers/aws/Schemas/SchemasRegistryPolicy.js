@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import {
@@ -26,9 +26,7 @@ const decorate = ({ endpoint, live }) =>
     assign({ Policy: pipe(get("Policy"), JSON.parse, sortStatements) })
   );
 
-const filterPayload = pipe(
-  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
 export const SchemasRegistryPolicy = () => ({
@@ -64,11 +62,8 @@ export const SchemasRegistryPolicy = () => ({
     ),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Policy: pipe(
-          get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   ignoreErrorCodes,

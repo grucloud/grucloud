@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { all, assign, defaultsDeep, get, pipe, tap, when } from "riocuru";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,9 +25,7 @@ const toConstraintId = ({ ConstraintId, ...other }) => ({
   ...other,
 });
 
-const filterPayload = pipe(
-  assign({ Parameters: pipe(get("Parameters"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Parameters: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogConstraint = () => ({
@@ -113,11 +120,8 @@ export const ServiceCatalogConstraint = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Description: pipe(
-          get("Description"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        Description: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getProductPortfolioAssociation-property

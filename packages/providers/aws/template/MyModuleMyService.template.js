@@ -2,10 +2,10 @@ import assert from "node:assert";
 import {
   all,
   and,
-  assign,
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   first,
   get,
@@ -596,23 +596,17 @@ export const MyModuleMyResource = () => ({
 
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        apiStages: pipe(
-          get("apiStages"),
-          map(
-            assign({
-              apiId: pipe(
-                get("apiId"),
-                replaceWithName({
-                  groupType: "APIGateway::RestApi",
-                  path: "id",
-                  pathLive: "live.id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        apiStages: map(
+          evolve({
+            apiId: replaceWithName({
+              groupType: "APIGateway::RestApi",
+              path: "id",
+              pathLive: "live.id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

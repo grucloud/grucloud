@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   and,
-  assign,
   callProp,
   eq,
   evolve,
@@ -128,7 +127,7 @@ const azFilterModel = ({ providerConfig }) =>
   pipe(
     filterModel({ field: "tags" }),
 
-    map(assign({ live: pipe(get("live"), replaceLocation(providerConfig)) }))
+    map(evolve({ live: replaceLocation(providerConfig) }))
   );
 
 export const generateCode = ({

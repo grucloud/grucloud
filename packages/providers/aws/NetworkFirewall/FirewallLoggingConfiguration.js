@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   pick,
@@ -75,28 +76,25 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
       assign({
         LoggingConfiguration: pipe(
           get("LoggingConfiguration"),
-          assign({
-            LogDestinationConfigs: pipe(
-              get("LogDestinationConfigs"),
-              map(
-                pipe(
-                  assign({
-                    LogDestination: pipe(
-                      get("LogDestination")
-                      // when(
-                      //   get("logGroup"),
-                      //   assign({
-                      //     logGroup: pipe([
-                      //       get("logGroup"),
-                      //       tap((params) => {
-                      //         assert(true);
-                      //       }),
-                      //     ]),
-                      //   })
-                      // ),
-                    ),
-                  })
-                )
+          evolve({
+            LogDestinationConfigs: map(
+              pipe(
+                assign({
+                  LogDestination: pipe(
+                    get("LogDestination")
+                    // when(
+                    //   get("logGroup"),
+                    //   assign({
+                    //     logGroup: pipe([
+                    //       get("logGroup"),
+                    //       tap((params) => {
+                    //         assert(true);
+                    //       }),
+                    //     ]),
+                    //   })
+                    // ),
+                  ),
+                })
               )
             ),
           })

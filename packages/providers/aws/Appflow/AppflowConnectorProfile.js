@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -218,31 +217,22 @@ export const AppflowConnectorProfile = ({ compare }) => ({
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        connectorProfileConfig: pipe(
-          get("connectorProfileConfig"),
-          assign({
-            connectorProfileProperties: pipe(
-              get("connectorProfileProperties"),
-              when(
-                get("Redshift"),
-                evolve({
-                  Redshift: assign({
-                    roleArn: pipe(
-                      get("roleArn"),
-                      replaceWithName({
-                        groupType: "IAM::Role",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
-                  }),
-                })
-              )
-            ),
-          })
-        ),
+      evolve({
+        connectorProfileConfig: evolve({
+          connectorProfileProperties: when(
+            get("Redshift"),
+            evolve({
+              Redshift: evolve({
+                roleArn: replaceWithName({
+                  groupType: "IAM::Role",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+              }),
+            })
+          ),
+        }),
       })
     ),
   configDefault: ({

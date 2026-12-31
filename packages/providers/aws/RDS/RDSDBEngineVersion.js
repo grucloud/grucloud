@@ -56,8 +56,8 @@ const decorate = ({ endpoint, config }) =>
     renameTagList
   );
 
-const filterPayload = assign({
-  Manifest: pipe(get("Manifest"), JSON.stringify),
+const filterPayload = evolve({
+  Manifest: JSON.stringify,
 });
 
 const findName =

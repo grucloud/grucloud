@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   filter,
   filterOut,
   flatMap,
@@ -33,9 +33,7 @@ const decorate = ({ endpoint }) =>
     })
   );
 
-const filterPayload = pipe(
-  assign({ policy: pipe(get("policy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ policy: JSON.stringify }));
 
 const findName =
   () =>

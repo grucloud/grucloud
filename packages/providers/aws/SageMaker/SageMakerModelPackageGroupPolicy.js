@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -27,8 +27,8 @@ const filterPayload = pipe(
   tap(({ ResourcePolicy }) => {
     assert(ResourcePolicy);
   }),
-  assign({
-    ResourcePolicy: pipe(get("ResourcePolicy"), JSON.stringify),
+  evolve({
+    ResourcePolicy: JSON.stringify,
   })
 );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html

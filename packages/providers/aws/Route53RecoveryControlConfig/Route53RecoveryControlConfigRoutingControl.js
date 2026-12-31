@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, evolve, get, omit, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceRegion } from "../AwsCommon.js";
@@ -36,11 +36,8 @@ export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
   omitProperties: ["ControlPanelArn", "ClusterArn"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        RoutingControlName: pipe(
-          get("RoutingControlName"),
-          replaceRegion({ providerConfig })
-        ),
+      evolve({
+        RoutingControlName: replaceRegion({ providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listRoutingControls-property

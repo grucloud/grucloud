@@ -146,36 +146,27 @@ export const CognitoIdentityIdentityPool = ({ compare }) => ({
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        IdentityPoolName: pipe(
-          get("IdentityPoolName"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        IdentityPoolName: replaceAccountAndRegion({ lives, providerConfig }),
       }),
       when(
         get("CognitoIdentityProviders"),
         evolve({
           CognitoIdentityProviders: map(
-            assign({
-              ClientId: pipe(
-                get("ClientId"),
-                replaceWithName({
-                  groupType: "CognitoIdentityServiceProvider::UserPoolClient",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-              ProviderName: pipe(
-                get("ProviderName"),
-                replaceWithName({
-                  groupType: "CognitoIdentityServiceProvider::UserPool",
-                  path: "live.ProviderName",
-                  pathLive: "live.ProviderName",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              ClientId: replaceWithName({
+                groupType: "CognitoIdentityServiceProvider::UserPoolClient",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              ProviderName: replaceWithName({
+                groupType: "CognitoIdentityServiceProvider::UserPool",
+                path: "live.ProviderName",
+                pathLive: "live.ProviderName",
+                providerConfig,
+                lives,
+              }),
             })
           ),
         })

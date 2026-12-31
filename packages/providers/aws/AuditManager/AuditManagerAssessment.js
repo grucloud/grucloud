@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   flatten,
   get,
   map,
@@ -82,22 +82,16 @@ export const AuditManagerAssessment = () => ({
     ),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        roles: pipe(
-          get("roles"),
-          map(
-            assign({
-              roleArn: pipe(
-                get("roleArn"),
-                replaceWithName({
-                  groupType: "IAM::Role",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        roles: map(
+          evolve({
+            roleArn: replaceWithName({
+              groupType: "IAM::Role",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

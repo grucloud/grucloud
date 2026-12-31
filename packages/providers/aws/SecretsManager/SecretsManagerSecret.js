@@ -172,24 +172,20 @@ export const SecretsManagerSecret = ({ compare }) => ({
           AddReplicaRegions: map(
             pipe(
               pick(["KmsKeyId", "Region"]),
-              assign({
-                KmsKeyId: pipe(
-                  get("KmsKeyId"),
-                  replaceWithName({
-                    groupType: "KMS::Key",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                KmsKeyId: replaceWithName({
+                  groupType: "KMS::Key",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           ),
         })
       ),
-      assign({
+      evolve({
         SecretString: pipe(
-          get("SecretString"),
           assignGeneratePassword("SecretString"),
           assignGeneratePassword("password")
         ),
@@ -233,8 +229,8 @@ export const SecretsManagerSecret = ({ compare }) => ({
               pipe(
                 () => payload,
                 pick(["SecretString", "SecretBinary"]),
-                assign({
-                  SecretString: pipe(get("SecretString"), JSON.stringify),
+                evolve({
+                  SecretString: JSON.stringify,
                 })
               )()
             ),

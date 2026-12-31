@@ -1,9 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   callProp,
   defaultsDeep,
-  get,
+  evolve,
   identity,
   map,
   pick,
@@ -50,17 +49,14 @@ export const LakeFormationDataLakeSettings = () => ({
   ignoreErrorCodes: ["EntityNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        DataLakeAdmins: pipe(
-          get("DataLakeAdmins"),
-          map(
-            assign({
-              DataLakePrincipalIdentifier: pipe(
-                get("DataLakePrincipalIdentifier"),
-                replaceAccountAndRegion({ lives, providerConfig })
-              ),
-            })
-          )
+      evolve({
+        DataLakeAdmins: map(
+          evolve({
+            DataLakePrincipalIdentifier: replaceAccountAndRegion({
+              lives,
+              providerConfig,
+            }),
+          })
         ),
       })
     ),

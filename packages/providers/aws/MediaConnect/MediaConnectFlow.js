@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  defaultsDeep,
-  evolve,
-  get,
-  pick,
-  pipe,
-  tap,
-  when,
-} from "riocuru";
+import { defaultsDeep, evolve, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -87,11 +78,8 @@ export const MediaConnectFlow = () => ({
   ignoreErrorCodes: ["NotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AvailabilityZone: pipe(
-          get("AvailabilityZone"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        AvailabilityZone: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   dependencies: {},

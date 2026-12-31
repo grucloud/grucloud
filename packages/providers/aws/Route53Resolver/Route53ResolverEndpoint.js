@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   first,
   get,
@@ -105,24 +106,21 @@ export const Route53ResolverEndpoint = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        IpAddresses: pipe(
-          get("IpAddresses"),
-          map(
-            all({
-              SubnetId: pipe(
-                get("SubnetId"),
-                replaceWithName({
-                  type: "Subnet",
-                  group: "EC2",
-                  pathLive: "id",
-                  path: "id",
-                  lives,
-                  providerConfig,
-                })
-              ),
-            })
-          )
+      evolve({
+        IpAddresses: map(
+          all({
+            SubnetId: pipe(
+              get("SubnetId"),
+              replaceWithName({
+                type: "Subnet",
+                group: "EC2",
+                pathLive: "id",
+                path: "id",
+                lives,
+                providerConfig,
+              })
+            ),
+          })
         ),
       })
     ),

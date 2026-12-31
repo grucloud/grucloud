@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   isEmpty,
@@ -100,7 +101,7 @@ const parseJsonContent = pipe(
 const stringifyJsonContent = pipe(
   when(
     eq(get("ContentType"), "application/json"),
-    assign({ Content: pipe(get("Content"), JSON.stringify) })
+    evolve({ Content: JSON.stringify })
   )
 );
 

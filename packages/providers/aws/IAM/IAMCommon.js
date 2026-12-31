@@ -264,16 +264,13 @@ const replaceStatement = ({ providerConfig, lives }) =>
           switchCase(
             pipe(get("Federated"), includes("oidc-provider")),
             pipe(
-              assign({
-                Federated: pipe(
-                  get("Federated"),
-                  replaceWithName({
-                    groupType: "IAM::OpenIDConnectProvider",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                Federated: replaceWithName({
+                  groupType: "IAM::OpenIDConnectProvider",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             ),
             replacePrincipal({
@@ -369,15 +366,11 @@ const replaceStatement = ({ providerConfig, lives }) =>
 
 const assignPolicyAccountAndRegion = ({ providerConfig, lives }) =>
   pipe(
-    assign({
-      Statement: pipe(
-        get("Statement"),
-
-        switchCase(
-          Array.isArray,
-          map(replaceStatement({ providerConfig, lives })),
-          replaceStatement({ providerConfig, lives })
-        )
+    evolve({
+      Statement: switchCase(
+        Array.isArray,
+        map(replaceStatement({ providerConfig, lives })),
+        replaceStatement({ providerConfig, lives })
       ),
     })
   );
@@ -388,29 +381,23 @@ export const assignPolicyDocumentAccountAndRegion = ({
   providerConfig,
   lives,
 }) =>
-  assign({
-    PolicyDocument: pipe(
-      get("PolicyDocument"),
-      assignPolicyAccountAndRegion({ providerConfig, lives })
-    ),
+  evolve({
+    PolicyDocument: assignPolicyAccountAndRegion({ providerConfig, lives }),
   });
 
 const sortStatement = pipe(
   tap((param) => {
     assert(param);
   }),
-  assign({
-    Principal: pipe(
-      get("Principal"),
-      when(
-        get("Service"),
-        evolve({
-          Service: when(
-            Array.isArray,
-            pipe(callProp("sort", (a, b) => a.localeCompare(b)))
-          ),
-        })
-      )
+  evolve({
+    Principal: when(
+      get("Service"),
+      evolve({
+        Service: when(
+          Array.isArray,
+          pipe(callProp("sort", (a, b) => a.localeCompare(b)))
+        ),
+      })
     ),
   }),
   when(get("Condition"), evolve({ Condition: map(sortObject) }))
@@ -574,12 +561,9 @@ export const sortPolicies = callProp("sort", (a, b) =>
 
 export const filterAttachedPolicies = ({ lives }) =>
   pipe(
-    assign({
-      AttachedPolicies: pipe(
-        get("AttachedPolicies"),
-        filterOut(({ PolicyArn }) =>
-          pipe(() => lives, some(eq(get("id"), PolicyArn)))()
-        )
+    evolve({
+      AttachedPolicies: filterOut(({ PolicyArn }) =>
+        pipe(() => lives, some(eq(get("id"), PolicyArn)))()
       ),
     }),
     omitIfEmpty(["AttachedPolicies"])

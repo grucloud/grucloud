@@ -3,6 +3,7 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  evolve,
   filter,
   get,
   includes,
@@ -162,10 +163,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
   },
   compare: compare({
     filterLive: () =>
-      pipe(
-        omitIfEmpty(["LoadBalancerNames"]),
-        assign({ Tags: pipe(get("Tags"), filterTags) })
-      ),
+      pipe(omitIfEmpty(["LoadBalancerNames"]), evolve({ Tags: filterTags })),
   }),
   filterLive: () =>
     pick([

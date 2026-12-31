@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -19,9 +19,7 @@ const decorate = ({ endpoint, config }) =>
     assign({ Policy: pipe(get("Policy"), JSON.parse) })
   );
 
-const filterPayload = pipe(
-  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html
 export const OAMSinkPolicy = () => ({

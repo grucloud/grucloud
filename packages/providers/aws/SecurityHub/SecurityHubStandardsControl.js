@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -89,11 +89,8 @@ export const SecurityHubStandardsControl = () => ({
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        StandardsControlArn: pipe(
-          get("StandardsControlArn"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        StandardsControlArn: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#describeStandardsControls-property

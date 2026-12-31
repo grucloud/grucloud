@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   get,
   identity,
@@ -71,12 +72,9 @@ const decorate = ({ endpoint, config, live }) =>
     omit(["Status"]),
     assignArn({ config }),
     // Remove read only features
-    assign({
-      Features: pipe(
-        get("Features"),
-        filterOut(
-          pipe(get("Name"), isIn(["CLOUD_TRAIL", "DNS_LOGS", "FLOW_LOGS"]))
-        )
+    evolve({
+      Features: filterOut(
+        pipe(get("Name"), isIn(["CLOUD_TRAIL", "DNS_LOGS", "FLOW_LOGS"]))
       ),
     })
   );

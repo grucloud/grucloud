@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   pick,
@@ -57,11 +58,8 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
   filterLive: ({ providerConfig, lives }) =>
     pipe(
       pick(["PrefixListName", "AddressFamily", "MaxEntries", "Entries"]),
-      assign({
-        PrefixListName: pipe(
-          get("PrefixListName"),
-          replaceRegion({ providerConfig })
-        ),
+      evolve({
+        PrefixListName: replaceRegion({ providerConfig }),
       })
     ),
   ignoreErrorCodes,

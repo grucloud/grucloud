@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   get,
   pipe,
@@ -70,11 +70,8 @@ export const KmsReplicaKey = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        Policy: pipe(
-          get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#getReplicaKey-property
@@ -119,7 +116,7 @@ export const KmsReplicaKey = () => ({
                 KeyId: kmsKey.live.KeyId,
                 ReplicaRegion: config.region,
               }),
-              assign({ Policy: pipe(get("Policy"), JSON.stringify) }),
+              evolve({ Policy: JSON.stringify }),
               assignTags,
               endpoint().replicateKey
             ),

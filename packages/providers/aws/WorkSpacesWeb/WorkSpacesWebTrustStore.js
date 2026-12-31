@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   identity,
   map,
@@ -36,9 +37,7 @@ const pickId = pipe(
   pick(["trustStoreArn"])
 );
 
-const filterPayload = pipe(
-  assign({ certificateList: pipe(get("certificateList"), pluck("body")) })
-);
+const filterPayload = pipe(evolve({ certificateList: pluck("body") }));
 
 const decorate = ({ endpoint, config }) =>
   pipe(

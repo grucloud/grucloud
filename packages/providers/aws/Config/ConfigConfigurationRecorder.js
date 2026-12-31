@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   get,
   includes,
   objOf,
@@ -52,19 +52,16 @@ export const ConfigConfigurationRecorder = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        roleARN: pipe(
-          get("roleARN"),
-          switchCase(
-            includes("AWSServiceRoleForConfig"),
-            replaceAccountAndRegion({ lives, providerConfig }),
-            replaceWithName({
-              groupType: "IAM::Role",
-              path: "id",
-              providerConfig,
-              lives,
-            })
-          )
+      evolve({
+        roleARN: switchCase(
+          includes("AWSServiceRoleForConfig"),
+          replaceAccountAndRegion({ lives, providerConfig }),
+          replaceWithName({
+            groupType: "IAM::Role",
+            path: "id",
+            providerConfig,
+            lives,
+          })
         ),
       })
     ),

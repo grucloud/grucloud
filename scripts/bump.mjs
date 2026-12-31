@@ -3,6 +3,7 @@ import {
   all,
   assign,
   callProp,
+  evolve,
   match,
   eq,
   filter,
@@ -30,10 +31,10 @@ const parseVersion = (version) =>
       assert(match, `"${version}" is not major, minor, patch or x.y.z`);
     }),
     get("groups"),
-    assign({
-      major: pipe(get("major"), Number),
-      minor: pipe(get("minor"), Number),
-      patch: pipe(get("patch"), Number),
+    evolve({
+      major: Number,
+      minor: Number,
+      patch: Number,
     })
   );
 

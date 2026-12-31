@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   flatMap,
@@ -82,14 +82,11 @@ export const CloudHSMV2Hsm = () => ({
   ],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AvailabilityZone: pipe(
-          get("AvailabilityZone"),
-          replaceAccountAndRegion({
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        AvailabilityZone: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   getById:

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -161,61 +160,43 @@ export const CodePipelinePipeline = ({}) => ({
   propertiesDefault: {},
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        pipeline: pipe(
-          get("pipeline"),
-          assign({
-            artifactStore: pipe(
-              get("artifactStore"),
-              assign({
-                location: pipe(
-                  get("location"),
-                  replaceAccountAndRegion({ lives, providerConfig })
-                ),
-              })
-            ),
-            stages: pipe(
-              get("stages"),
-              map(
-                assign({
-                  actions: pipe(
-                    get("actions"),
-                    map(
-                      pipe(
-                        when(
-                          get("roleArn"),
-                          evolve({
-                            roleArn: replaceAccountAndRegion({
-                              providerConfig,
-                              lives,
-                            }),
-                          })
-                        ),
-                        assign({
-                          configuration: pipe(
-                            get("configuration"),
-                            when(
-                              get("ConnectionArn"),
-                              evolve({
-                                ConnectionArn: replaceWithName({
-                                  groupType: "CodeStarConnections::Connection",
-                                  path: "id",
-                                  pathLive: "id",
-                                  providerConfig,
-                                  lives,
-                                }),
-                              })
-                            )
-                          ),
-                        })
-                      )
-                    )
+      evolve({
+        pipeline: evolve({
+          artifactStore: evolve({
+            location: replaceAccountAndRegion({ lives, providerConfig }),
+          }),
+          stages: map(
+            evolve({
+              actions: map(
+                pipe(
+                  when(
+                    get("roleArn"),
+                    evolve({
+                      roleArn: replaceAccountAndRegion({
+                        providerConfig,
+                        lives,
+                      }),
+                    })
                   ),
-                })
-              )
-            ),
-          })
-        ),
+                  evolve({
+                    configuration: when(
+                      get("ConnectionArn"),
+                      evolve({
+                        ConnectionArn: replaceWithName({
+                          groupType: "CodeStarConnections::Connection",
+                          path: "id",
+                          pathLive: "id",
+                          providerConfig,
+                          lives,
+                        }),
+                      })
+                    ),
+                  })
+                )
+              ),
+            })
+          ),
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#getPipeline-property

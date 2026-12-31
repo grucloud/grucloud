@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   and,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   get,
   isEmpty,
@@ -120,11 +120,8 @@ export const KmsKey = () => ({
       pipe(
         //TODO no pick
         pick(["Enabled", "Description", "Policy", "MultiRegion"]),
-        assign({
-          Policy: pipe(
-            get("Policy"),
-            assignPolicyAccountAndRegion({ providerConfig, lives })
-          ),
+        evolve({
+          Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
         })
       )
     ),

@@ -984,49 +984,46 @@ export const RestApi = ({ compare }) => ({
                 ),
               })
             ),
-            assign({
-              paths: pipe(
-                get("paths"),
-                map(
-                  pipe(
-                    map(
-                      pipe(
-                        when(
-                          get("x-amazon-apigateway-integration"),
-                          evolve({
-                            "x-amazon-apigateway-integration": pipe(
-                              when(
-                                get("requestTemplates"),
-                                evolve({
-                                  requestTemplates: map(
-                                    replaceAccountAndRegion({
-                                      providerConfig,
-                                      lives,
-                                    })
-                                  ),
-                                })
-                              ),
-                              when(
-                                get("credentials"),
-                                evolve({
-                                  credentials: replaceAccountAndRegion({
+            evolve({
+              paths: map(
+                pipe(
+                  map(
+                    pipe(
+                      when(
+                        get("x-amazon-apigateway-integration"),
+                        evolve({
+                          "x-amazon-apigateway-integration": pipe(
+                            when(
+                              get("requestTemplates"),
+                              evolve({
+                                requestTemplates: map(
+                                  replaceAccountAndRegion({
                                     providerConfig,
                                     lives,
-                                  }),
-                                })
-                              ),
-                              when(
-                                get("uri"),
-                                evolve({
-                                  uri: replaceAccountAndRegion({
-                                    providerConfig,
-                                    lives,
-                                  }),
-                                })
-                              )
+                                  })
+                                ),
+                              })
                             ),
-                          })
-                        )
+                            when(
+                              get("credentials"),
+                              evolve({
+                                credentials: replaceAccountAndRegion({
+                                  providerConfig,
+                                  lives,
+                                }),
+                              })
+                            ),
+                            when(
+                              get("uri"),
+                              evolve({
+                                uri: replaceAccountAndRegion({
+                                  providerConfig,
+                                  lives,
+                                }),
+                              })
+                            )
+                          ),
+                        })
                       )
                     )
                   )

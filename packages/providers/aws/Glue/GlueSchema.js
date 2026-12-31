@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   isIn,
@@ -57,8 +58,8 @@ const filterPayload = pipe(
   }),
   when(
     eq(get("DataFormat"), "JSON"),
-    assign({
-      SchemaDefinition: pipe(get("SchemaDefinition"), JSON.stringify),
+    evolve({
+      SchemaDefinition: JSON.stringify,
     })
   )
 );

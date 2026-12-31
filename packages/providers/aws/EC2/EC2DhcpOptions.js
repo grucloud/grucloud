@@ -2,9 +2,9 @@ import assert from "node:assert";
 import {
   and,
   append,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isDeepEqual,
@@ -101,14 +101,11 @@ export const EC2DhcpOptions = ({ compare }) => ({
     getParam: "DhcpOptions",
     decorate: ({ endpoint, getById }) =>
       pipe(
-        assign({
-          DhcpConfigurations: pipe(
-            get("DhcpConfigurations"),
-            map(
-              assign({
-                Values: pipe(get("Values"), map(pipe(get("Value")))),
-              })
-            )
+        evolve({
+          DhcpConfigurations: map(
+            evolve({
+              Values: map(pipe(get("Value"))),
+            })
           ),
         })
       ),

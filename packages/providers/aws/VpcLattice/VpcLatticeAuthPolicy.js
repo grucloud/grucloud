@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  evolve,
   filterOut,
   flatMap,
   get,
@@ -42,8 +43,8 @@ const filterPayload = pipe(
   tap(({ policy }) => {
     assert(policy);
   }),
-  assign({
-    policy: pipe(get("policy"), JSON.stringify),
+  evolve({
+    policy: JSON.stringify,
   })
 );
 

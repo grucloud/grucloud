@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, evolve, get, map, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -71,18 +71,11 @@ export const CloudWatchCompositeAlarm = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AlarmActions: pipe(
-          get("AlarmActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
-        ),
-        OKActions: pipe(
-          get("OKActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
-        ),
-        InsufficientDataActions: pipe(
-          get("InsufficientDataActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
+      evolve({
+        AlarmActions: map(replaceAccountAndRegion({ providerConfig })),
+        OKActions: map(replaceAccountAndRegion({ providerConfig })),
+        InsufficientDataActions: map(
+          replaceAccountAndRegion({ providerConfig })
         ),
       })
     ),

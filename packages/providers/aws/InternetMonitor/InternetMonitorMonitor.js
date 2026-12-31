@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   callProp,
   defaultsDeep,
   eq,
@@ -126,39 +125,36 @@ export const InternetMonitorMonitor = ({ compare }) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Resources: pipe(
-          get("Resources"),
-          map(
-            pipe(
-              switchCase(
-                startsWith("arn:aws:cloudfront"),
-                replaceWithName({
-                  groupType: "CloudFront::Distribution",
-                  path: "live.VpcArn",
-                  pathLive: "live.VpcArn",
-                  providerConfig,
-                  lives,
-                }),
-                startsWith("arn:aws:ec2"),
-                replaceWithName({
-                  groupType: "EC2::Vpc",
-                  path: "live.VpcArn",
-                  pathLive: "live.VpcArn",
-                  providerConfig,
-                  lives,
-                }),
-                startsWith("arn:aws:workspace"),
-                replaceWithName({
-                  groupType: "Workspaces::Workspace",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                }),
-                () => {
-                  assert(false);
-                }
-              )
+      evolve({
+        Resources: map(
+          pipe(
+            switchCase(
+              startsWith("arn:aws:cloudfront"),
+              replaceWithName({
+                groupType: "CloudFront::Distribution",
+                path: "live.VpcArn",
+                pathLive: "live.VpcArn",
+                providerConfig,
+                lives,
+              }),
+              startsWith("arn:aws:ec2"),
+              replaceWithName({
+                groupType: "EC2::Vpc",
+                path: "live.VpcArn",
+                pathLive: "live.VpcArn",
+                providerConfig,
+                lives,
+              }),
+              startsWith("arn:aws:workspace"),
+              replaceWithName({
+                groupType: "Workspaces::Workspace",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+              () => {
+                assert(false);
+              }
             )
           )
         ),

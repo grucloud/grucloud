@@ -6,6 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isEmpty,
@@ -21,8 +22,8 @@ const filterPayload = pipe(
   tap(({ PolicyDocument }) => {
     assert(PolicyDocument);
   }),
-  assign({
-    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+  evolve({
+    PolicyDocument: JSON.stringify,
   })
 );
 

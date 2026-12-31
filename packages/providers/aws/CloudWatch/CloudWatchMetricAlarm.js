@@ -160,18 +160,11 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AlarmActions: pipe(
-          get("AlarmActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
-        ),
-        OKActions: pipe(
-          get("OKActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
-        ),
-        InsufficientDataActions: pipe(
-          get("InsufficientDataActions"),
-          map(replaceAccountAndRegion({ providerConfig }))
+      evolve({
+        AlarmActions: map(replaceAccountAndRegion({ providerConfig })),
+        OKActions: map(replaceAccountAndRegion({ providerConfig })),
+        InsufficientDataActions: map(
+          replaceAccountAndRegion({ providerConfig })
         ),
       }),
       when(

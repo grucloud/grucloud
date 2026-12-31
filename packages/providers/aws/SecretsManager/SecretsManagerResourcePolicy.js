@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   omit,
   pipe,
@@ -29,15 +30,12 @@ const managedByOther = ({ lives, config }) =>
     get("managedByOther")
   );
 
-const stringifyResourcePolicy = assign({
-  ResourcePolicy: pipe(get("ResourcePolicy"), JSON.stringify),
+const stringifyResourcePolicy = evolve({
+  ResourcePolicy: JSON.stringify,
 });
 
-const parseResourcePolicy = assign({
-  ResourcePolicy: pipe(
-    get("ResourcePolicy"),
-    tryCatch(JSON.parse, (error, payload) => payload)
-  ),
+const parseResourcePolicy = evolve({
+  ResourcePolicy: tryCatch(JSON.parse, (error, payload) => payload),
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
@@ -71,11 +69,8 @@ export const SecretsManagerResourcePolicy = () => ({
   }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        ResourcePolicy: pipe(
-          get("ResourcePolicy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        ResourcePolicy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   getById: {

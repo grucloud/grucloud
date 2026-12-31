@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -323,17 +322,14 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
         get("SourceAccessConfigurations"),
         evolve({
           SourceAccessConfigurations: map(
-            assign({
-              URI: pipe(
-                get("URI"),
-                replaceWithName({
-                  groupType: "SecretsManager::Secret",
-                  pathLive: "id",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              URI: replaceWithName({
+                groupType: "SecretsManager::Secret",
+                pathLive: "id",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
             })
           ),
         })

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   evolve,
   flatten,
@@ -161,9 +160,8 @@ export default pipe(
       filterLive: ({ lives, providerConfig }) =>
         pipe(
           pick(["LaunchTemplateData"]),
-          assign({
+          evolve({
             LaunchTemplateData: pipe(
-              get("LaunchTemplateData"),
               omitIfEmpty([
                 "BlockDeviceMappings",
                 "ElasticGpuSpecifications",

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   map,
@@ -43,15 +44,9 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     toChannelId,
-    assign({
-      Destinations: pipe(
-        get("Destinations"),
-        map(pipe(omitIfEmpty(["MediaPackageSettings"])))
-      ),
-      EncoderSettings: pipe(
-        get("EncoderSettings"),
-        map(pipe(omitIfEmpty(["CaptionDescriptions"])))
-      ),
+    evolve({
+      Destinations: map(pipe(omitIfEmpty(["MediaPackageSettings"]))),
+      EncoderSettings: map(pipe(omitIfEmpty(["CaptionDescriptions"]))),
     }),
     omitIfEmpty(["AvailBlanking"])
   );
@@ -125,23 +120,17 @@ export const MediaLiveChannel = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        InputAttachments: pipe(
-          get("InputAttachments"),
-          map(
-            assign({
-              InputId: pipe(
-                get("InputId"),
-                replaceWithName({
-                  groupType: "MediaLive::Input",
-                  path: "id",
-                  //pathLive: "live.InputId",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        InputAttachments: map(
+          evolve({
+            InputId: replaceWithName({
+              groupType: "MediaLive::Input",
+              path: "id",
+              //pathLive: "live.InputId",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

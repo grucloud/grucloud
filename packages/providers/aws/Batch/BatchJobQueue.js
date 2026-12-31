@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   pipe,
@@ -53,22 +54,16 @@ export const BatchJobQueue = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        computeEnvironmentOrder: pipe(
-          get("computeEnvironmentOrder"),
-          map(
-            assign({
-              computeEnvironment: pipe(
-                get("computeEnvironment"),
-                replaceWithName({
-                  groupType: "Batch::ComputeEnvironment",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        computeEnvironmentOrder: map(
+          evolve({
+            computeEnvironment: replaceWithName({
+              groupType: "Batch::ComputeEnvironment",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       }),
       omitIfEmpty(["jobStateTimeLimitActions", "serviceEnvironmentOrder"])

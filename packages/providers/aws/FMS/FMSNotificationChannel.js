@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pipe, tap, when } from "riocuru";
+import { defaultsDeep, evolve, get, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -55,14 +55,11 @@ export const FMSNotificationChannel = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        SnsRoleName: pipe(
-          get("SnsRoleName"),
-          replaceAccountAndRegion({
-            providerConfig,
-            lives,
-          })
-        ),
+      evolve({
+        SnsRoleName: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getNotificationChannel-property

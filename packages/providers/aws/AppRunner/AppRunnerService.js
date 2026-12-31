@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -206,44 +205,34 @@ export const AppRunnerService = ({ compare }) => ({
       omit(["SourceConfiguration.AuthenticationConfiguration"]),
       when(
         get("ObservabilityConfiguration.ObservabilityConfigurationArn"),
-        assign({
-          ObservabilityConfiguration: pipe(
-            get("ObservabilityConfiguration"),
-            assign({
-              ObservabilityConfigurationArn: pipe(
-                get("ObservabilityConfigurationArn"),
-                replaceAccountAndRegion({ lives, providerConfig })
-              ),
-            })
-          ),
+        evolve({
+          ObservabilityConfiguration: evolve({
+            ObservabilityConfigurationArn: replaceAccountAndRegion({
+              lives,
+              providerConfig,
+            }),
+          }),
         })
       ),
-      assign({
+      evolve({
         SourceConfiguration: pipe(
-          get("SourceConfiguration"),
           when(
             get("CodeRepository"),
             evolve({
-              CodeRepository: assign({
-                CodeConfiguration: pipe(
-                  get("CodeConfiguration"),
-                  assign({
-                    CodeConfigurationValues: pipe(
-                      get("CodeConfigurationValues"),
-                      when(
-                        get("RuntimeEnvironmentSecrets"),
-                        evolve({
-                          RuntimeEnvironmentSecrets: map(
-                            replaceRuntimeEnvironment({
-                              lives,
-                              providerConfig,
-                            })
-                          ),
+              CodeRepository: evolve({
+                CodeConfiguration: evolve({
+                  CodeConfigurationValues: when(
+                    get("RuntimeEnvironmentSecrets"),
+                    evolve({
+                      RuntimeEnvironmentSecrets: map(
+                        replaceRuntimeEnvironment({
+                          lives,
+                          providerConfig,
                         })
-                      )
-                    ),
-                  })
-                ),
+                      ),
+                    })
+                  ),
+                }),
               }),
             })
           ),
@@ -251,20 +240,17 @@ export const AppRunnerService = ({ compare }) => ({
             get("ImageRepository"),
             evolve({
               ImageRepository: pipe(
-                assign({
-                  ImageConfiguration: pipe(
-                    get("ImageConfiguration"),
-                    when(
-                      get("RuntimeEnvironmentSecrets"),
-                      evolve({
-                        RuntimeEnvironmentSecrets: map(
-                          replaceRuntimeEnvironment({
-                            lives,
-                            providerConfig,
-                          })
-                        ),
-                      })
-                    )
+                evolve({
+                  ImageConfiguration: when(
+                    get("RuntimeEnvironmentSecrets"),
+                    evolve({
+                      RuntimeEnvironmentSecrets: map(
+                        replaceRuntimeEnvironment({
+                          lives,
+                          providerConfig,
+                        })
+                      ),
+                    })
                   ),
                 }),
                 when(

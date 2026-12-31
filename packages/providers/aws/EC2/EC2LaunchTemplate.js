@@ -3,6 +3,7 @@ import {
   and,
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   includes,
@@ -100,9 +101,8 @@ const ec2LaunchTemplateDecorate =
       ec2().describeLaunchTemplateVersions,
       get("LaunchTemplateVersions"),
       first,
-      assign({
+      evolve({
         LaunchTemplateData: pipe(
-          get("LaunchTemplateData"),
           when(
             get("ImageId"),
             assign({ Image: imageDescriptionFromId({ config }) })
@@ -142,11 +142,8 @@ const ec2LaunchTemplateCreate = ({ client, config }) =>
   client.create({
     method: "createLaunchTemplate",
     filterPayload: pipe(
-      assign({
-        LaunchTemplateData: pipe(
-          get("LaunchTemplateData"),
-          assignUserDataToBase64
-        ),
+      evolve({
+        LaunchTemplateData: assignUserDataToBase64,
       })
     ),
     config,

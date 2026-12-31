@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -18,7 +18,7 @@ const filterPayload = pipe(
   tap(({ PolicyInJson }) => {
     assert(PolicyInJson);
   }),
-  assign({ PolicyInJson: pipe(get("PolicyInJson"), JSON.stringify) })
+  evolve({ PolicyInJson: JSON.stringify })
 );
 
 const findName = () => pipe(() => "default");

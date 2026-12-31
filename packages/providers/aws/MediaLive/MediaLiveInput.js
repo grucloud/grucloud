@@ -98,16 +98,13 @@ export const MediaLiveInput = () => ({
         get("MediaConnectFlows"),
         evolve({
           MediaConnectFlows: map(
-            assign({
-              FlowArn: pipe(
-                get("FlowArn"),
-                replaceWithName({
-                  groupType: "MediaConnect::Flow",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
+            evolve({
+              FlowArn: replaceWithName({
+                groupType: "MediaConnect::Flow",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
             })
           ),
         })

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   pick,
@@ -78,21 +79,12 @@ export const S3ControlMultiRegionAccessPoint = () => ({
   ignoreErrorCodes: ["PermanentRedirect", "NoSuchMultiRegionAccessPoint"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Regions: pipe(
-          get("Regions"),
-          map(
-            assign({
-              Bucket: pipe(
-                get("Bucket"),
-                replaceAccountAndRegion({ lives, providerConfig })
-              ),
-              BucketAccountId: pipe(
-                get("BucketAccountId"),
-                replaceAccountAndRegion({ lives, providerConfig })
-              ),
-            })
-          )
+      evolve({
+        Regions: map(
+          evolve({
+            Bucket: replaceAccountAndRegion({ lives, providerConfig }),
+            BucketAccountId: replaceAccountAndRegion({ lives, providerConfig }),
+          })
         ),
       })
     ),

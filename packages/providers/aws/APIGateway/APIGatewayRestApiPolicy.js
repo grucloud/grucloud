@@ -3,6 +3,7 @@ import {
   and,
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   includes,
@@ -86,11 +87,8 @@ export const APIGatewayRestApiPolicy = () => ({
     ),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        policy: pipe(
-          get("policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   ignoreErrorCodes,

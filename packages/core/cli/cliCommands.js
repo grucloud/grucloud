@@ -12,6 +12,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   find,
   filterOut,
@@ -481,10 +482,7 @@ const planQuery = ({
   )();
 
 const commandToFunction = pipe(
-  all([
-    pipe(callProp("charAt", 0), toUpperCase),
-    slice(1),
-  ]),
+  all([pipe(callProp("charAt", 0), toUpperCase), slice(1)]),
   join(""),
   prepend("run")
 );
@@ -949,22 +947,19 @@ const hasPlansToDestroy = pipe(get("plans"), not(isEmpty));
 const selectPlans = ({ onlyProvidersWithPlans }) =>
   when(
     () => onlyProvidersWithPlans,
-    assign({ results: pipe(get("results"), filter(hasPlansToDestroy)) })
+    evolve({ results: filter(hasPlansToDestroy) })
   );
 
 const selectStacks = ({ commandOptions = {}, resultQueryDestroy }) =>
   when(
     () => commandOptions.onlyProvidersWithPlans,
-    assign({
-      stacks: pipe(
-        get("stacks"),
-        filter(({ provider }) =>
-          pipe(
-            resultQueryDestroy,
-            get("results"),
-            filter(hasPlansToDestroy),
-            some(eq(get("providerName"), provider.name))
-          )
+    evolve({
+      stacks: filter(({ provider }) =>
+        pipe(
+          resultQueryDestroy,
+          get("results"),
+          filter(hasPlansToDestroy),
+          some(eq(get("providerName"), provider.name))
         )
       ),
     })
@@ -1056,11 +1051,8 @@ const processDestroyPlans = ({
           providerGru,
           resultQueryDestroy,
         }),
-        assign({
-          resultQueryDestroy: pipe(
-            get("resultQueryDestroy"),
-            selectPlans(commandOptions)
-          ),
+        evolve({
+          resultQueryDestroy: selectPlans(commandOptions),
         }),
         doPlansDestroy
       ),
@@ -1252,23 +1244,19 @@ const filterShow = pipe(
   tap(({ results }) => {
     assert(results);
   }),
-  assign({
-    results: pipe(
-      get("results"),
-      map(
-        assign({
-          results: pipe(
-            get("results"),
-            map(
-              assign({
-                resources: ({ providerName, resources, type, error }) =>
-                  pipe(() => resources, filter(get("show")))(),
-              })
-            ),
-            filter(or(get("error"), pipe(get("resources"), not(isEmpty))))
+  evolve({
+    results: map(
+      evolve({
+        results: pipe(
+          map(
+            assign({
+              resources: ({ providerName, resources, type, error }) =>
+                pipe(() => resources, filter(get("show")))(),
+            })
           ),
-        })
-      )
+          filter(or(get("error"), pipe(get("resources"), not(isEmpty))))
+        ),
+      })
     ),
   })
 );
@@ -1829,27 +1817,24 @@ export const Cli = ({
           hookGlobal,
           stacks: [{ ...stack }],
         })),
-        assign({
-          stacks: pipe(
-            get("stacks"),
-            map(
-              when(
-                get("providerFactory"),
-                pipe(
-                  assign({
-                    provider: ({ providerFactory, ...other }) =>
-                      pipe(() =>
-                        createProviderMaker({
-                          createResources,
-                          programOptions,
-                          config,
-                          configs,
-                          stage,
-                          mapGloblalNameToResource,
-                        })(providerFactory, other)
-                      )(),
-                  })
-                )
+        evolve({
+          stacks: map(
+            when(
+              get("providerFactory"),
+              pipe(
+                assign({
+                  provider: ({ providerFactory, ...other }) =>
+                    pipe(() =>
+                      createProviderMaker({
+                        createResources,
+                        programOptions,
+                        config,
+                        configs,
+                        stage,
+                        mapGloblalNameToResource,
+                      })(providerFactory, other)
+                    )(),
+                })
               )
             )
           ),

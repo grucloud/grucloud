@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   map,
   pick,
@@ -25,12 +25,9 @@ export const fnSpecs = ({ config }) =>
         omitPropertiesDiff: ["properties.reserved"],
         filterLive: ({ pickPropertiesCreate }) =>
           pipe(
-            assign({
+            evolve({
               //reserved is not returned correctly so set it manually for linux.
-              properties: pipe(
-                get("properties"),
-                when(eq(get("kind"), "linux"), set("reserved", true))
-              ),
+              properties: when(eq(get("kind"), "linux"), set("reserved", true)),
             }),
             pick(["name", ...pickPropertiesCreate])
           ),

@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   get,
   map,
@@ -19,9 +20,7 @@ const ignoreErrorMessages = ["Backup vault does not exist"];
 const decorate = () =>
   pipe(assign({ Policy: pipe(get("Policy"), JSON.parse) }));
 
-const filterPayload = pipe(
-  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 
 export const BackupBackupVaultPolicy = ({}) => ({
   type: "BackupVaultPolicy",
@@ -41,11 +40,8 @@ export const BackupBackupVaultPolicy = ({}) => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        Policy: pipe(
-          get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   getByName: ({ getById }) =>

@@ -6,6 +6,7 @@ import {
   and,
   applyTo,
   assign,
+  evolve,
   filter,
   filterOut,
   first,
@@ -89,7 +90,7 @@ const readDefault = ({ operations, dependencies = {} }) =>
       config: CONFIG,
       lives: {},
     },
-    assign({ dependencies: pipe(get("dependencies"), fakeDependencies) }),
+    evolve({ dependencies: fakeDependencies }),
     operations.configDefault
   );
 

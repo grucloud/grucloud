@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   filterOut,
   flatMap,
   get,
@@ -87,17 +87,11 @@ export const WAFV2RuleGroup = () => ({
   dependencies: dependenciesRuleGroup,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Rules: pipe(
-          get("Rules"),
-          map(
-            assign({
-              Statement: pipe(
-                get("Statement"),
-                filterLiveRuleGroup({ providerConfig, lives })
-              ),
-            })
-          )
+      evolve({
+        Rules: map(
+          evolve({
+            Statement: filterLiveRuleGroup({ providerConfig, lives }),
+          })
         ),
       })
     ),

@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   last,
@@ -125,11 +126,11 @@ export const EFSMountTarget = ({ compare }) => ({
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      assign({
-        AvailabilityZoneName: pipe(
-          get("AvailabilityZoneName"),
-          replaceAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        AvailabilityZoneName: replaceAccountAndRegion({
+          providerConfig,
+          lives,
+        }),
       })
     ),
   getById: {

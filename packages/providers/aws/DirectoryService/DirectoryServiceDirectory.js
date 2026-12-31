@@ -197,14 +197,11 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
       when(
         get("RegionsInfo"),
         evolve({
-          RegionsInfo: assign({
-            PrimaryRegion: pipe(
-              get("PrimaryRegion"),
-              replaceAccountAndRegion({
-                providerConfig,
-                lives,
-              })
-            ),
+          RegionsInfo: evolve({
+            PrimaryRegion: replaceAccountAndRegion({
+              providerConfig,
+              lives,
+            }),
           }),
         })
       )

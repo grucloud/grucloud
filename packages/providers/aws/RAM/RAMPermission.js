@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  isIn,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -42,8 +51,8 @@ const filterPayload = pipe(
   tap(({ policyTemplate }) => {
     assert(policyTemplate);
   }),
-  assign({
-    policyTemplate: pipe(get("policyTemplate"), JSON.stringify),
+  evolve({
+    policyTemplate: JSON.stringify,
   })
 );
 

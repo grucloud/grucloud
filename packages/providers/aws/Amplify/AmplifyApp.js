@@ -117,14 +117,11 @@ export const AmplifyApp = ({ compare }) => ({
       when(
         get("productionBranch"),
         evolve({
-          productionBranch: assign({
-            thumbnailUrl: pipe(
-              get("thumbnailUrl"),
-              replaceAccountAndRegion({
-                providerConfig,
-                lives,
-              })
-            ),
+          productionBranch: evolve({
+            thumbnailUrl: replaceAccountAndRegion({
+              providerConfig,
+              lives,
+            }),
           }),
         })
       )

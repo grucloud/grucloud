@@ -4,6 +4,7 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  evolve,
   get,
   pick,
   pipe,
@@ -93,10 +94,7 @@ const decorate = ({ endpoint, config }) =>
 const setVaultAccessPolicy = ({ endpoint }) =>
   pipe(
     assign({
-      policy: pipe(
-        get("policy"),
-        assign({ Policy: pipe(get("Policy"), JSON.stringify) })
-      ),
+      policy: pipe(get("policy"), evolve({ Policy: JSON.stringify })),
     }),
     endpoint().setVaultAccessPolicy
   );
@@ -153,11 +151,8 @@ export const GlacierVault = () => ({
       assign({
         policy: pipe(
           get("policy"),
-          assign({
-            Policy: pipe(
-              get("Policy"),
-              assignPolicyAccountAndRegion({ providerConfig, lives })
-            ),
+          evolve({
+            Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
           })
         ),
       })

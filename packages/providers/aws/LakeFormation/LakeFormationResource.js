@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   get,
   identity,
   pick,
@@ -76,11 +76,8 @@ export const LakeFormationResource = () => ({
   //   }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        RoleArn: pipe(
-          get("RoleArn"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        RoleArn: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   dependencies: {

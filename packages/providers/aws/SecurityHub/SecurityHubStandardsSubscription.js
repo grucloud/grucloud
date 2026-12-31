@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, first, get, pipe, tap } from "riocuru";
+import { defaultsDeep, evolve, first, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
@@ -58,11 +58,8 @@ export const SecurityHubStandardsSubscription = () => ({
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        StandardsArn: pipe(
-          get("StandardsArn"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        StandardsArn: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getStandardsSubscription-property

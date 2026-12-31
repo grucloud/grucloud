@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   flatMap,
   get,
   isEmpty,
@@ -29,8 +30,8 @@ const pickId = pipe(pick(["PolicyId"]));
 
 const buildArn = () => pipe(get("PolicyId"));
 
-const stringifyContent = assign({
-  Content: pipe(get("Content"), JSON.stringify),
+const stringifyContent = evolve({
+  Content: JSON.stringify,
 });
 
 const cannotBeDeleted = () => pipe(eq(get("AwsManaged"), true));

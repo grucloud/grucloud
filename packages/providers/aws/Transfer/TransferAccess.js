@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  evolve,
   find,
   get,
   identity,
@@ -139,18 +140,15 @@ export const TransferAccess = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        HomeDirectory: pipe(
-          get("HomeDirectory"),
-          replaceWithName({
-            groupType: "EFS::FileSystem",
-            path: "live.FileSystemId",
-            pathLive: "live.FileSystemId",
-            providerConfig,
-            lives,
-            withSuffix: true,
-          })
-        ),
+      evolve({
+        HomeDirectory: replaceWithName({
+          groupType: "EFS::FileSystem",
+          path: "live.FileSystemId",
+          pathLive: "live.FileSystemId",
+          providerConfig,
+          lives,
+          withSuffix: true,
+        }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#describeAccess-property

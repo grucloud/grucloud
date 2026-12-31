@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   get,
   identity,
@@ -153,40 +154,37 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        EndpointConfigurations: pipe(
-          get("EndpointConfigurations"),
-          map(
-            assign({
-              EndpointId: pipe(
-                get("EndpointId"),
-                switchCase(
-                  startsWith("arn:aws:elasticloadbalancing"),
-                  replaceWithName({
-                    groupType: "ElasticLoadBalancingV2::LoadBalancer",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                  startsWith("eipalloc-"),
-                  replaceWithName({
-                    groupType: "EC2::ElasticIpAddress",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                  startsWith("i-"),
-                  replaceWithName({
-                    groupType: "EC2::Instance",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  }),
-                  identity
-                )
-              ),
-            })
-          )
+      evolve({
+        EndpointConfigurations: map(
+          assign({
+            EndpointId: pipe(
+              get("EndpointId"),
+              switchCase(
+                startsWith("arn:aws:elasticloadbalancing"),
+                replaceWithName({
+                  groupType: "ElasticLoadBalancingV2::LoadBalancer",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                startsWith("eipalloc-"),
+                replaceWithName({
+                  groupType: "EC2::ElasticIpAddress",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                startsWith("i-"),
+                replaceWithName({
+                  groupType: "EC2::Instance",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
+                identity
+              )
+            ),
+          })
         ),
       })
     ),

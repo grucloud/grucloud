@@ -3,6 +3,7 @@ import {
   append,
   assign,
   eq,
+  evolve,
   find,
   findIndex,
   first,
@@ -157,8 +158,8 @@ const addRest = ({ args, ...state }) =>
     state,
     switchCase(
       get("unknown.length"),
-      assign({ unknown: pipe(get("unknown"), append(args)) }),
-      assign({ operands: pipe(get("operands"), append(args.slice(1))) })
+      evolve({ unknown: append(args) }),
+      evolve({ operands: append(args.slice(1)) })
     ),
     set("args", [])
   );

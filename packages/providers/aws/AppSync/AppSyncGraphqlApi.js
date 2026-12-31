@@ -182,8 +182,8 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     filterTarget: () => pipe(omit(["schemaFile"])),
     filterLive: () =>
       pipe(
-        assign({
-          apiKeys: pipe(get("apiKeys"), map(pick(["description"]))),
+        evolve({
+          apiKeys: map(pick(["description"])),
         })
       ),
   }),
@@ -210,21 +210,15 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         get("additionalAuthenticationProviders"),
         evolve({
           additionalAuthenticationProviders: map(
-            assign({
-              userPoolConfig: pipe(
-                get("userPoolConfig"),
-                assign({
-                  awsRegion: pipe(get("awsRegion"), replaceRegionAll(input)),
-                  userPoolId: pipe(
-                    get("userPoolId"),
-                    replaceWithName({
-                      groupType: "CognitoIdentityServiceProvider::UserPool",
-                      path: "id",
-                      ...input,
-                    })
-                  ),
-                })
-              ),
+            evolve({
+              userPoolConfig: evolve({
+                awsRegion: replaceRegionAll(input),
+                userPoolId: replaceWithName({
+                  groupType: "CognitoIdentityServiceProvider::UserPool",
+                  path: "id",
+                  ...input,
+                }),
+              }),
             })
           ),
         })

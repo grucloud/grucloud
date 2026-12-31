@@ -4,6 +4,7 @@ import {
   all,
   assign,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -159,12 +160,9 @@ export const Lister =
         pipe(
           () => inputs,
           map(
-            assign({
-              dependsOn: pipe(
-                get("dependsOn"),
-                filter((dependsOn) =>
-                  pipe(() => inputs, find(eq(get("key"), dependsOn)))()
-                )
+            evolve({
+              dependsOn: filter((dependsOn) =>
+                pipe(() => inputs, find(eq(get("key"), dependsOn)))()
               ),
             })
           ),

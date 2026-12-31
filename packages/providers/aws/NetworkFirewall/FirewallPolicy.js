@@ -1,4 +1,13 @@
-import { assign, defaultsDeep, get, map, pick, pipe, pluck } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  evolve,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -41,41 +50,29 @@ export const FirewallPolicy = ({ compare }) => ({
       assign({
         FirewallPolicy: pipe(
           get("FirewallPolicy"),
-          assign({
-            StatefulRuleGroupReferences: pipe(
-              get("StatefulRuleGroupReferences"),
-              map(
-                pipe(
-                  assign({
-                    ResourceArn: pipe(
-                      get("ResourceArn"),
-                      replaceWithName({
-                        groupType: "NetworkFirewall::RuleGroup",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
-                  })
-                )
+          evolve({
+            StatefulRuleGroupReferences: map(
+              pipe(
+                evolve({
+                  ResourceArn: replaceWithName({
+                    groupType: "NetworkFirewall::RuleGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  }),
+                })
               )
             ),
-            StatelessRuleGroupReferences: pipe(
-              get("StatelessRuleGroupReferences"),
-              map(
-                pipe(
-                  assign({
-                    ResourceArn: pipe(
-                      get("ResourceArn"),
-                      replaceWithName({
-                        groupType: "NetworkFirewall::RuleGroup",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
-                  })
-                )
+            StatelessRuleGroupReferences: map(
+              pipe(
+                evolve({
+                  ResourceArn: replaceWithName({
+                    groupType: "NetworkFirewall::RuleGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  }),
+                })
               )
             ),
           })

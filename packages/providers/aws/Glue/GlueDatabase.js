@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   pick,
   pipe,
@@ -97,11 +98,8 @@ export const GlueDatabase = () => ({
   ignoreErrorCodes: ["EntityNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        CatalogId: pipe(
-          get("CatalogId"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        CatalogId: replaceAccountAndRegion({ lives, providerConfig }),
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getDatabase-property

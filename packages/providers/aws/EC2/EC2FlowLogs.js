@@ -255,16 +255,13 @@ export const EC2FlowLogs = ({ compare }) => ({
       when(
         eq(get("LogDestinationType"), "s3"),
         pipe(
-          assign({
-            LogDestination: pipe(
-              get("LogDestination"),
-              replaceWithName({
-                groupType: "S3::Bucket",
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            ),
+          evolve({
+            LogDestination: replaceWithName({
+              groupType: "S3::Bucket",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
           })
         )
       )

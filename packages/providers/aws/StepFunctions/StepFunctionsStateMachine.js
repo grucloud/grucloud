@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isIn,
@@ -223,67 +224,55 @@ export const StepFunctionsStateMachine = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        definition: pipe(
-          get("definition"),
-          map.deep(
-            when(
-              and(
-                isString,
-                or(
-                  startsWith("https://"),
-                  startsWith("arn:"),
-                  endsWith(".amazonaws.com")
-                )
-              ),
-              replaceEnv({
-                providerConfig,
-                lives,
-                dependenciesOveride: {
-                  apiGatewayRestApis: {
-                    pathLive: "live.endpoint",
-                    type: "RestApi",
-                    group: "APIGateway",
-                  },
+      evolve({
+        definition: map.deep(
+          when(
+            and(
+              isString,
+              or(
+                startsWith("https://"),
+                startsWith("arn:"),
+                endsWith(".amazonaws.com")
+              )
+            ),
+            replaceEnv({
+              providerConfig,
+              lives,
+              dependenciesOveride: {
+                apiGatewayRestApis: {
+                  pathLive: "live.endpoint",
+                  type: "RestApi",
+                  group: "APIGateway",
                 },
-              })
-            )
+              },
+            })
           )
         ),
       }),
-      assign({
-        loggingConfiguration: pipe(
-          get("loggingConfiguration"),
-          when(
-            get("destinations"),
-            pipe(
-              assign({
-                destinations: pipe(
-                  get("destinations"),
-                  map(
-                    assign({
-                      cloudWatchLogsLogGroup: pipe(
-                        get("cloudWatchLogsLogGroup"),
-                        assign({
-                          logGroupArn: pipe(
-                            get("logGroupArn"),
-                            replaceWithName({
-                              groupType: "CloudWatchLogs::LogGroup",
-                              path: "id",
-                              providerConfig,
-                              lives,
-                              withSuffix: true,
-                            })
-                          ),
-                        })
-                      ),
+      evolve({
+        loggingConfiguration: when(
+          get("destinations"),
+          pipe(
+            evolve({
+              destinations: map(
+                assign({
+                  cloudWatchLogsLogGroup: pipe(
+                    get("cloudWatchLogsLogGroup"),
+                    evolve({
+                      logGroupArn: replaceWithName({
+                        groupType: "CloudWatchLogs::LogGroup",
+                        path: "id",
+                        providerConfig,
+                        lives,
+                        withSuffix: true,
+                      }),
                     })
-                  )
-                ),
-              }),
-              // AWS and the AWS Emulator do not return the keys in the same order
-              sortObject
-            )
+                  ),
+                })
+              ),
+            }),
+            // AWS and the AWS Emulator do not return the keys in the same order
+            sortObject
           )
         ),
       })
@@ -302,8 +291,8 @@ export const StepFunctionsStateMachine = () => ({
   create: {
     method: "createStateMachine",
     filterPayload: pipe(
-      assign({
-        definition: pipe(get("definition"), JSON.stringify),
+      evolve({
+        definition: JSON.stringify,
       })
     ),
     shouldRetryOnExceptionCodes: ["AccessDeniedException"],

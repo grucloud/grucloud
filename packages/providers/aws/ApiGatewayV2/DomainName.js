@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   and,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   first,
   get,
   map,
@@ -66,22 +66,16 @@ export const ApiGatewayV2DomainName = () => ({
         eq(get("ApiMappingSelectionExpression"), "$request.basepath"),
         omit(["ApiMappingSelectionExpression"])
       ),
-      assign({
-        DomainNameConfigurations: pipe(
-          get("DomainNameConfigurations"),
-          map(
-            assign({
-              CertificateArn: pipe(
-                get("CertificateArn"),
-                replaceWithName({
-                  groupType: "ACM::Certificate",
-                  path: "id",
-                  providerConfig,
-                  lives,
-                })
-              ),
-            })
-          )
+      evolve({
+        DomainNameConfigurations: map(
+          evolve({
+            CertificateArn: replaceWithName({
+              groupType: "ACM::Certificate",
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+          })
         ),
       })
     ),

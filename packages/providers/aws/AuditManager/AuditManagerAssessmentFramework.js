@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   flatten,
   get,
   map,
@@ -39,14 +39,11 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    assign({
-      controlSets: pipe(
-        get("controlSets"),
-        map(
-          assign({
-            controls: pipe(get("controls"), map(pick(["name", "id"]))),
-          })
-        )
+    evolve({
+      controlSets: map(
+        evolve({
+          controls: map(pick(["name", "id"])),
+        })
       ),
     })
   );
@@ -81,31 +78,24 @@ export const AuditManagerAssessmentFramework = () => ({
     ),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        controlSets: pipe(
-          get("controlSets"),
-
-          map(
-            assign({
-              controls: pipe(
-                get("controls"),
-                map(
-                  all({
-                    name: get("name"),
-                    id: pipe(
-                      get("id"),
-                      replaceWithName({
-                        groupType: "AuditManager::Control",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    ),
+      evolve({
+        controlSets: map(
+          evolve({
+            controls: map(
+              all({
+                name: get("name"),
+                id: pipe(
+                  get("id"),
+                  replaceWithName({
+                    groupType: "AuditManager::Control",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   })
-                )
-              ),
-            })
-          )
+                ),
+              })
+            ),
+          })
         ),
       })
     ),

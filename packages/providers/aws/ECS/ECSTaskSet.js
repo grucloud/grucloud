@@ -100,16 +100,13 @@ export const ECSTaskSet = ({ compare }) => ({
         evolve({
           serviceRegistries: map(
             pipe(
-              assign({
-                registryArn: pipe(
-                  get("registryArn"),
-                  replaceWithName({
-                    groupType: "ServiceDiscovery::Service",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                registryArn: replaceWithName({
+                  groupType: "ServiceDiscovery::Service",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           ),
@@ -120,16 +117,13 @@ export const ECSTaskSet = ({ compare }) => ({
         evolve({
           loadBalancers: map(
             pipe(
-              assign({
-                targetGroupArn: pipe(
-                  get("targetGroupArn"),
-                  replaceWithName({
-                    groupType: "ElasticLoadBalancingV2::TargetGroup",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                targetGroupArn: replaceWithName({
+                  groupType: "ElasticLoadBalancingV2::TargetGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                }),
               })
             )
           ),

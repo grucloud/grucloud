@@ -5,6 +5,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   isIn,
@@ -195,10 +196,9 @@ export const DocDBDBCluster = ({ compare }) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        AvailabilityZones: pipe(
-          get("AvailabilityZones"),
-          map(replaceAccountAndRegion({ lives, providerConfig }))
+      evolve({
+        AvailabilityZones: map(
+          replaceAccountAndRegion({ lives, providerConfig })
         ),
       })
     ),

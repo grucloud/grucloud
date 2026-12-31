@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   pick,
@@ -123,18 +123,15 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Roles: pipe(
-          get("Roles"),
-          map(
-            pipe(
-              replaceWithName({
-                groupType: "IAM::Role",
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            )
+      evolve({
+        Roles: map(
+          pipe(
+            replaceWithName({
+              groupType: "IAM::Role",
+              path: "id",
+              providerConfig,
+              lives,
+            })
           )
         ),
       })

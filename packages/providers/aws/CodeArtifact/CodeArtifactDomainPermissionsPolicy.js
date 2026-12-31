@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   pick,
   pipe,
@@ -19,15 +19,12 @@ const toPolicyDocument = ({ document, ...other }) => ({
   ...other,
 });
 
-const stringifyResourcePolicy = assign({
-  policyDocument: pipe(get("policyDocument"), JSON.stringify),
+const stringifyResourcePolicy = evolve({
+  policyDocument: JSON.stringify,
 });
 
-const parseResourcePolicy = assign({
-  policyDocument: pipe(
-    get("policyDocument"),
-    tryCatch(JSON.parse, (error, payload) => payload)
-  ),
+const parseResourcePolicy = evolve({
+  policyDocument: tryCatch(JSON.parse, (error, payload) => payload),
 });
 
 const decorate = ({ live }) =>
@@ -72,11 +69,8 @@ export const CodeArtifactDomainPermissionsPolicy = () => ({
   omitProperties: ["domain", "resourceArn", "revision"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        policyDocument: pipe(
-          get("policyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        policyDocument: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   getById: {

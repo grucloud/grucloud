@@ -9,6 +9,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   flatMap,
   forEach,
@@ -208,7 +209,7 @@ const waitHealthy = (state) =>
       failWithLogs,
       pipe(
         tap(({ pause }) => pause(1e3)),
-        assign({ attempt: ({ attempt }) => attempt + 1 }),
+        evolve({ attempt: (attempt) => attempt + 1 }),
         waitHealthy
       )
     )

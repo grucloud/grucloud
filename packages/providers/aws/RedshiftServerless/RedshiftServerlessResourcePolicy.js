@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   first,
   get,
   omit,
@@ -45,9 +46,7 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
-const filterPayload = pipe(
-  assign({ policy: pipe(get("policy"), JSON.stringify) })
-);
+const filterPayload = pipe(evolve({ policy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
 export const RedshiftServerlessResourcePolicy = () => ({
@@ -81,12 +80,8 @@ export const RedshiftServerlessResourcePolicy = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        policy: pipe(
-          get("policy"),
-
-          assignPolicyAccountAndRegion({ providerConfig, lives })
-        ),
+      evolve({
+        policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
       })
     ),
   dependencies: {

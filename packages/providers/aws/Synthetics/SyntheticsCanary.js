@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   first,
   get,
@@ -66,8 +67,8 @@ const decorate = ({ endpoint, lives, config }) =>
       assert(config);
     }),
     assignArn({ config }),
-    assign({
-      ArtifactS3Location: pipe(get("ArtifactS3Location"), prepend("s3://")),
+    evolve({
+      ArtifactS3Location: prepend("s3://"),
     }),
     when(
       get("EngineArn"),
@@ -197,11 +198,8 @@ export const SyntheticsCanary = () => ({
       tap((params) => {
         assert(programOptions);
       }),
-      assign({
-        ArtifactS3Location: pipe(
-          get("ArtifactS3Location"),
-          replaceAccountAndRegion({ lives, providerConfig })
-        ),
+      evolve({
+        ArtifactS3Location: replaceAccountAndRegion({ lives, providerConfig }),
       }),
       tap(
         when(get("Code.Data"), ({ Code, Name }) =>

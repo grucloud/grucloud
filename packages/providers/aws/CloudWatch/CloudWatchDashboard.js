@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, get, omit, pick, pipe, tap, defaultsDeep } from "riocuru";
+import {
+  assign,
+  evolve,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  defaultsDeep,
+} from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./CloudWatchCommon.js";
 
@@ -11,8 +20,8 @@ const decorate = ({ endpoint }) =>
     assignTags({ buildArn: buildArn(), endpoint })
   );
 
-const stringifyDashboardBody = assign({
-  DashboardBody: pipe(get("DashboardBody"), JSON.stringify),
+const stringifyDashboardBody = evolve({
+  DashboardBody: JSON.stringify,
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html

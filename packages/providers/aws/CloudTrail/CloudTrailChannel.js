@@ -3,6 +3,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   get,
   identity,
@@ -138,24 +139,18 @@ export const CloudTrailChannel = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Destinations: pipe(
-          get("Destinations"),
-          map(
-            when(
-              eq(get("Type"), "EVENT_DATA_STORE"),
-              assign({
-                Location: pipe(
-                  get("Location"),
-                  replaceWithName({
-                    groupType: "CloudTrail::EventDataStore",
-                    path: "id",
-                    providerConfig,
-                    lives,
-                  })
-                ),
-              })
-            )
+      evolve({
+        Destinations: map(
+          when(
+            eq(get("Type"), "EVENT_DATA_STORE"),
+            evolve({
+              Location: replaceWithName({
+                groupType: "CloudTrail::EventDataStore",
+                path: "id",
+                providerConfig,
+                lives,
+              }),
+            })
           )
         ),
       })

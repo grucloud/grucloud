@@ -199,16 +199,13 @@ export const LambdaPermission = ({ compare }) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Permissions: pipe(
-          get("Permissions"),
-          map(
-            when(
-              get("SourceArn"),
-              evolve({
-                SourceArn: replacePolicy({ lives, providerConfig }),
-              })
-            )
+      evolve({
+        Permissions: map(
+          when(
+            get("SourceArn"),
+            evolve({
+              SourceArn: replacePolicy({ lives, providerConfig }),
+            })
           )
         ),
       })

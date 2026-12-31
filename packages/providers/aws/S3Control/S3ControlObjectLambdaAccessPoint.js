@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   omit,
@@ -92,25 +93,22 @@ export const S3ControlObjectLambdaAccessPoint = () => ({
       assign({
         Configuration: pipe(
           get("Configuration"),
-          assign({
-            SupportingAccessPoint: pipe(
-              get("SupportingAccessPoint"),
-              replaceAccountAndRegion({ providerConfig, lives })
-            ),
-            TransformationConfigurations: pipe(
-              get("TransformationConfigurations"),
-              map(
-                set(
-                  "ContentTransformation.AwsLambda.FunctionArn",
-                  pipe(
-                    get("ContentTransformation.AwsLambda.FunctionArn"),
-                    replaceWithName({
-                      groupType: "Lambda::Function",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  )
+          evolve({
+            SupportingAccessPoint: replaceAccountAndRegion({
+              providerConfig,
+              lives,
+            }),
+            TransformationConfigurations: map(
+              set(
+                "ContentTransformation.AwsLambda.FunctionArn",
+                pipe(
+                  get("ContentTransformation.AwsLambda.FunctionArn"),
+                  replaceWithName({
+                    groupType: "Lambda::Function",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
                 )
               )
             ),

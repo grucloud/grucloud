@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   isEmpty,
   map,
@@ -46,27 +46,21 @@ const pickId = pipe(
 
 const filterLiveRule = ({ lives, providerConfig }) =>
   pipe(
-    assign({
-      AssertedControls: pipe(
-        get("AssertedControls"),
-        map(
-          replaceWithName({
-            groupType: "Route53RecoveryControlConfig::RoutingControl",
-            providerConfig,
-            lives,
-            path: "id",
-          })
-        )
-      ),
-      ControlPanelArn: pipe(
-        get("ControlPanelArn"),
+    evolve({
+      AssertedControls: map(
         replaceWithName({
-          groupType: "Route53RecoveryControlConfig::ControlPanel",
+          groupType: "Route53RecoveryControlConfig::RoutingControl",
           providerConfig,
           lives,
           path: "id",
         })
       ),
+      ControlPanelArn: replaceWithName({
+        groupType: "Route53RecoveryControlConfig::ControlPanel",
+        providerConfig,
+        lives,
+        path: "id",
+      }),
     })
   );
 
@@ -140,18 +134,12 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
     pipe(
       switchCase(
         get("AssertionRule"),
-        assign({
-          AssertionRule: pipe(
-            get("AssertionRule"),
-            filterLiveRule({ lives, providerConfig })
-          ),
+        evolve({
+          AssertionRule: filterLiveRule({ lives, providerConfig }),
         }),
         get("GatingRule"),
-        assign({
-          GatingRule: pipe(
-            get("GatingRule"),
-            filterLiveRule({ lives, providerConfig })
-          ),
+        evolve({
+          GatingRule: filterLiveRule({ lives, providerConfig }),
         }),
         (live) => {
           assert(false, "AssertionRule or GatingRule");

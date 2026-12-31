@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -117,69 +116,51 @@ export const MSKClusterV2 = ({}) => ({
       when(
         get("Provisioned"),
         evolve({
-          Provisioned: assign({
-            BrokerNodeGroupInfo: pipe(
-              get("BrokerNodeGroupInfo"),
-              assign({
-                ClientSubnets: pipe(
-                  get("ClientSubnets"),
-                  map(
-                    replaceWithName({
-                      groupType: "EC2::Subnet",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  )
-                ),
-                SecurityGroups: pipe(
-                  get("SecurityGroups"),
-                  map(
-                    replaceWithName({
-                      groupType: "EC2::SecurityGroup",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    })
-                  )
-                ),
-              })
-            ),
+          Provisioned: evolve({
+            BrokerNodeGroupInfo: evolve({
+              ClientSubnets: map(
+                replaceWithName({
+                  groupType: "EC2::Subnet",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+              SecurityGroups: map(
+                replaceWithName({
+                  groupType: "EC2::SecurityGroup",
+                  path: "id",
+                  providerConfig,
+                  lives,
+                })
+              ),
+            }),
           }),
         })
       ),
       when(
         get("Serverless"),
         evolve({
-          Serverless: assign({
-            VpcConfigs: pipe(
-              get("VpcConfigs"),
-              map(
-                assign({
-                  SubnetIds: pipe(
-                    get("SubnetIds"),
-                    map(
-                      replaceWithName({
-                        groupType: "EC2::Subnet",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    )
-                  ),
-                  SecurityGroupIds: pipe(
-                    get("SecurityGroupIds"),
-                    map(
-                      replaceWithName({
-                        groupType: "EC2::SecurityGroup",
-                        path: "id",
-                        providerConfig,
-                        lives,
-                      })
-                    )
-                  ),
-                })
-              )
+          Serverless: evolve({
+            VpcConfigs: map(
+              evolve({
+                SubnetIds: map(
+                  replaceWithName({
+                    groupType: "EC2::Subnet",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+                SecurityGroupIds: map(
+                  replaceWithName({
+                    groupType: "EC2::SecurityGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
+                  })
+                ),
+              })
             ),
           }),
         })

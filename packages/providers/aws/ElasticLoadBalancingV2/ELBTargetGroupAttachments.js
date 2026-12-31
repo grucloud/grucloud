@@ -125,19 +125,16 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        Targets: pipe(
-          get("Targets"),
-          map(
-            when(
-              get("Id"),
-              evolve({
-                Id: replaceArnWithAccountAndRegion({
-                  providerConfig,
-                  lives,
-                }),
-              })
-            )
+      evolve({
+        Targets: map(
+          when(
+            get("Id"),
+            evolve({
+              Id: replaceArnWithAccountAndRegion({
+                providerConfig,
+                lives,
+              }),
+            })
           )
         ),
       })

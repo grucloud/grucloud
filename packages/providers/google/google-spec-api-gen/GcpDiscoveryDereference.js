@@ -1,8 +1,7 @@
 import assert from "node:assert";
 import {
-  assign,
   eq,
-  get,
+  evolve,
   identity,
   isObject,
   map,
@@ -50,17 +49,13 @@ const dereference = ({ schemas }) =>
 export const discoveryDereference = ({ schemas }) =>
   pipe(
     map(
-      assign({
-        methods: ({ methods }) =>
+      evolve({
+        methods: (methods) =>
           pipe(
             () => methods,
             map(
-              assign({
-                response: pipe(
-                  get("response"),
-
-                  dereference({ schemas })
-                ),
+              evolve({
+                response: dereference({ schemas }),
               })
             )
           )(),

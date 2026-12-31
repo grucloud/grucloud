@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, isIn, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, evolve, get, isIn, pipe, tap } from "riocuru";
 import { randomUUID } from "node:crypto";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -98,27 +98,21 @@ export const EKSIdentityProviderConfig = () => ({
           tap((oidc) => {
             assert(oidc);
           }),
-          assign({
-            clientId: pipe(
-              get("clientId"),
-              replaceWithName({
-                groupType: "EKS::Cluster",
-                path: "live.identity.oidc.clientId",
-                pathLive: "live.identity.oidc.clientId",
-                providerConfig,
-                lives,
-              })
-            ),
-            issuerUrl: pipe(
-              get("issuerUrl"),
-              replaceWithName({
-                groupType: "EKS::Cluster",
-                path: "live.identity.oidc.issuer",
-                pathLive: "live.identity.oidc.issuer",
-                providerConfig,
-                lives,
-              })
-            ),
+          evolve({
+            clientId: replaceWithName({
+              groupType: "EKS::Cluster",
+              path: "live.identity.oidc.clientId",
+              pathLive: "live.identity.oidc.clientId",
+              providerConfig,
+              lives,
+            }),
+            issuerUrl: replaceWithName({
+              groupType: "EKS::Cluster",
+              path: "live.identity.oidc.issuer",
+              pathLive: "live.identity.oidc.issuer",
+              providerConfig,
+              lives,
+            }),
           })
         ),
       })

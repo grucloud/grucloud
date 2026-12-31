@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   evolve,
   get,
@@ -66,7 +65,7 @@ const decorate = ({ endpoint, config }) =>
 const putAccessPointPolicy = ({ endpoint }) =>
   pipe(
     pick(["Name", "AccountId", "Policy"]),
-    assign({ Policy: pipe(get("Policy"), JSON.stringify) }),
+    evolve({ Policy: JSON.stringify }),
     endpoint().putAccessPointPolicy
   );
 

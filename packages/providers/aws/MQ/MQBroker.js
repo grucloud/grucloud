@@ -1,4 +1,5 @@
 import {
+  evolve,
   omit,
   assign,
   defaultsDeep,
@@ -86,23 +87,20 @@ export const MQBroker = ({ compare }) => ({
     (live) =>
       pipe(
         () => live,
-        assign({
-          Users: pipe(
-            get("Users"),
-            map((user, index) =>
-              pipe(
-                () => user,
-                assign({
-                  Password: pipe(
-                    () => () =>
-                      `JSON.parse(process.env.${envVarName({
-                        name: live.BrokerName,
-                        suffix: `PASSWORD`,
-                      })})[${index}]`
-                  ),
-                })
-              )()
-            )
+        evolve({
+          Users: map((user, index) =>
+            pipe(
+              () => user,
+              assign({
+                Password: pipe(
+                  () => () =>
+                    `JSON.parse(process.env.${envVarName({
+                      name: live.BrokerName,
+                      suffix: `PASSWORD`,
+                    })})[${index}]`
+                ),
+              })
+            )()
           ),
         })
       )(),

@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  evolve,
   filter,
   filterOut,
   get,
@@ -203,8 +204,8 @@ const iamPolicyGetById = ({
       ),
   });
 
-const iamPolicyFilterPayload = assign({
-  PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+const iamPolicyFilterPayload = evolve({
+  PolicyDocument: JSON.stringify,
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicy-property

@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   find,
   get,
   last,
@@ -159,8 +160,8 @@ export const SNSTopic = ({ compare }) => ({
   compare: compare({
     filterLive: () =>
       pipe(
-        assign({
-          Attributes: pipe(get("Attributes"), omitDefaultPolicy),
+        evolve({
+          Attributes: omitDefaultPolicy,
         })
       ),
   }),
@@ -169,11 +170,8 @@ export const SNSTopic = ({ compare }) => ({
       assign({
         Attributes: pipe(
           get("Attributes"),
-          assign({
-            Policy: pipe(
-              get("Policy"),
-              assignPolicyAccountAndRegion({ providerConfig, lives })
-            ),
+          evolve({
+            Policy: assignPolicyAccountAndRegion({ providerConfig, lives }),
           }),
           omitDefaultPolicy
         ),
@@ -199,9 +197,9 @@ export const SNSTopic = ({ compare }) => ({
       assign({
         Attributes: pipe(
           get("Attributes"),
-          assign({
-            Policy: pipe(get("Policy"), JSON.stringify),
-            DeliveryPolicy: pipe(get("DeliveryPolicy"), JSON.stringify),
+          evolve({
+            Policy: JSON.stringify,
+            DeliveryPolicy: JSON.stringify,
           })
         ),
       })

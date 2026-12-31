@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  evolve,
   get,
   map,
   omit,
@@ -45,8 +46,8 @@ export const Route53RecoveryReadinessCell = ({}) => ({
   omitProperties: ["Cells"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      assign({
-        CellName: pipe(get("CellName"), replaceRegion({ providerConfig })),
+      evolve({
+        CellName: replaceRegion({ providerConfig }),
       })
     ),
   ignoreErrorCodes: ["ResourceNotFoundException"],

@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
+  evolve,
   filterOut,
   flatMap,
   get,
@@ -112,36 +112,27 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
     (live) =>
       pipe(
         () => live,
-        assign({
-          Resources: pipe(
-            get("Resources"),
-            map(
-              assign({
-                ReadinessScopes: pipe(
-                  get("ReadinessScopes"),
-                  map(
-                    replaceWithName({
-                      groupType: "Route53RecoveryReadiness::Cell",
-                      providerConfig,
-                      lives,
-                      path: "id",
-                    })
-                  )
-                ),
-                ResourceArn: pipe(
-                  get("ResourceArn"),
-                  replaceWithName({
-                    groupType: pipe(
-                      () => live.ResourceSetType,
-                      replace("AWS::", "")
-                    )(),
-                    providerConfig,
-                    lives,
-                    path: "id",
-                  })
-                ),
-              })
-            )
+        evolve({
+          Resources: map(
+            evolve({
+              ReadinessScopes: map(
+                replaceWithName({
+                  groupType: "Route53RecoveryReadiness::Cell",
+                  providerConfig,
+                  lives,
+                  path: "id",
+                })
+              ),
+              ResourceArn: replaceWithName({
+                groupType: pipe(
+                  () => live.ResourceSetType,
+                  replace("AWS::", "")
+                )(),
+                providerConfig,
+                lives,
+                path: "id",
+              }),
+            })
           ),
         })
       )(),

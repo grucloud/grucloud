@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   filter,
   filterOut,
   find,
@@ -118,17 +119,14 @@ const assignResourceRecords = ({ lives, providerConfig }) =>
               tap((params) => {
                 assert(resource.groupType);
               }),
-              assign({
-                Value: pipe(
-                  get("Value"),
-                  replaceWithName({
-                    groupType: resource.groupType,
-                    path: getPathlive(resource),
-                    pathLive: getPathlive(resource),
-                    providerConfig,
-                    lives,
-                  })
-                ),
+              evolve({
+                Value: replaceWithName({
+                  groupType: resource.groupType,
+                  path: getPathlive(resource),
+                  pathLive: getPathlive(resource),
+                  providerConfig,
+                  lives,
+                }),
               })
             )()
         )
@@ -223,8 +221,8 @@ export default pipe(
         pipe(
           pick(["Name", "HostedZoneConfig.Comment"]),
           omitHostedZoneConfigComment,
-          assign({
-            Name: pipe(get("Name"), replaceRegion({ lives, providerConfig })),
+          evolve({
+            Name: replaceRegion({ lives, providerConfig }),
           })
         ),
     },

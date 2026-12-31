@@ -119,16 +119,10 @@ export const AppSyncDataSource = ({ compare }) => ({
             assign({
               authorizationConfig: pipe(
                 get(["authorizationConfig"]),
-                assign({
-                  awsIamConfig: pipe(
-                    get("awsIamConfig"),
-                    assign({
-                      signingRegion: pipe(
-                        get("signingRegion"),
-                        replaceRegion({ providerConfig })
-                      ),
-                    })
-                  ),
+                evolve({
+                  awsIamConfig: evolve({
+                    signingRegion: replaceRegion({ providerConfig }),
+                  }),
                 })
               ),
               endpoint: pipe(

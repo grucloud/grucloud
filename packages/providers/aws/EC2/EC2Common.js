@@ -78,8 +78,8 @@ export const replacePeeringInfo = ({ resourceType, providerConfig }) =>
   );
 
 export const assignIpamRegion = ({ providerConfig }) =>
-  assign({
-    IpamRegion: pipe(get("IpamRegion"), replaceRegion({ providerConfig })),
+  evolve({
+    IpamRegion: replaceRegion({ providerConfig }),
   });
 
 export const getResourceNameFromTag =
