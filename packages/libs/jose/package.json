@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/jose",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "description": "Sign and decode JSON Web Tokens",
   "type": "module",
   "main": "jose.js",

@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-module-k8s-prometheus",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "description": "Example of the GruCloud module for Prometheus",
   "main": "iac.js",
   "private": true,
@@ -28,8 +28,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
-    "@grucloud/core": "^14.8.0",
-    "@grucloud/module-k8s-prometheus": "^14.8.0",
-    "@grucloud/provider-k8s": "^14.8.0"
+    "@grucloud/core": "^14.8.1",
+    "@grucloud/module-k8s-prometheus": "^14.8.1",
+    "@grucloud/provider-k8s": "^14.8.1"
   }
 }

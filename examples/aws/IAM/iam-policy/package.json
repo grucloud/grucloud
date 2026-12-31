@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-iam-policy",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -18,7 +18,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.8.0",
-    "@grucloud/provider-aws": "^14.8.0"
+    "@grucloud/core": "^14.8.1",
+    "@grucloud/provider-aws": "^14.8.1"
   }
 }

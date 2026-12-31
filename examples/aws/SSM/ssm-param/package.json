@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-ssm-parameter",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -21,7 +21,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-ssm": "^0.3.0",
-    "@grucloud/core": "^14.8.0",
-    "@grucloud/provider-aws": "^14.8.0"
+    "@grucloud/core": "^14.8.1",
+    "@grucloud/provider-aws": "^14.8.1"
   }
 }

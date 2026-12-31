@@ -1,6 +1,6 @@
 {
   "name": "apigw-dynamodb-terraform",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-api-gateway": "^0.2.2",
     "@grucloud/aws-client-dynamodb": "^0.3.0",
-    "@grucloud/core": "^14.8.0",
-    "@grucloud/provider-aws": "^14.8.0"
+    "@grucloud/core": "^14.8.1",
+    "@grucloud/provider-aws": "^14.8.1"
   }
 }

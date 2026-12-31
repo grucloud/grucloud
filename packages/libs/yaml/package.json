@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/yaml",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "description": "Read YAML documents",
   "type": "module",
   "main": "yaml.js",

@@ -1,6 +1,6 @@
 {
   "name": "aws-route53-recovery-control",
-  "version": "14.8.0",
+  "version": "14.8.1",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -33,8 +33,8 @@
     "@grucloud/aws-client-route53-recovery-control-config": "^0.3.0",
     "@grucloud/aws-client-route53-recovery-readiness": "^0.2.1",
     "@grucloud/aws-client-s3": "^0.4.0",
-    "@grucloud/core": "^14.8.0",
-    "@grucloud/provider-aws": "^14.8.0",
+    "@grucloud/core": "^14.8.1",
+    "@grucloud/provider-aws": "^14.8.1",
     "riocuru": "0.22.0"
   }
 }
