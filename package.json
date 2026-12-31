@@ -39,11 +39,11 @@
   "license": "ISC",
   "devDependencies": {
     "eslint": "10.17.0",
-    "eslint-plugin-riocuru": "0.71.0",
+    "eslint-plugin-riocuru": "0.73.0",
     "eslint-scope": "7.2.2",
     "espree": "9.6.1",
     "jscpd": "3.5.4",
-    "riocuru": "0.22.0"
+    "riocuru": "0.24.0"
   },
   "repository": {
     "type": "git",

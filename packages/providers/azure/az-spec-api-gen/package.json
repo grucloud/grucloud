@@ -15,7 +15,7 @@
     "@grucloud/js-format": "^14.8.1",
     "@grucloud/pluralize": "^14.8.1",
     "azure-rest-api-specs": "https://github.com/Azure/azure-rest-api-specs.git#2feaf7f24cc26a7274c9fd79015ae62b1d273986",
-    "riocuru": "0.22.0"
+    "riocuru": "0.24.0"
   },
   "repository": {
     "type": "git",

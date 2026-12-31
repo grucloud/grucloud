@@ -149,7 +149,7 @@
     "@grucloud/node-config-provider": "^0.2.0",
     "@grucloud/node-http-handler": "^0.2.0",
     "@grucloud/yaml": "^14.8.1",
-    "riocuru": "0.22.0"
+    "riocuru": "0.24.0"
   },
   "devDependencies": {
     "@grucloud/aws-client-accessanalyzer": "^0.3.0",
