@@ -98,11 +98,7 @@ const assertFails = (pattern) =>
   });
 
 const assertDestroyedThenGenerated = tap(
-  pipe(
-    get("names"),
-    slice(-2),
-    assertDeepEqual(["planDestroy", "genCode"])
-  )
+  pipe(get("names"), slice(-2), assertDeepEqual(["planDestroy", "genCode"]))
 );
 
 describe("testEnd2End", { concurrency: true }, () => {
@@ -235,7 +231,8 @@ const restoreEnv = (previous) =>
   );
 
 describe("testEnd2End on emulator", () => {
-  it("writes gencode to artifacts when AWS_ENDPOINT_URL is set", () =>
+  it(
+    "writes gencode to artifacts when AWS_ENDPOINT_URL is set",
     pipe(
       () => process.env.AWS_ENDPOINT_URL,
       (previous) =>
@@ -254,8 +251,9 @@ describe("testEnd2End on emulator", () => {
               )
             )
           ),
-          undefined,
+          reject,
           restoreEnv(previous)
         )()
-    ));
+    )
+  );
 });

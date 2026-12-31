@@ -278,6 +278,28 @@ const restoreEmulatorEnv = (previous) =>
   );
 
 describe("Retry on emulator", () => {
+  it("waits for a resource that is ready after 5 seconds, with a small retryCount", (t) =>
+    pipe(
+      () => process.env.AWS_ENDPOINT_URL,
+      (previous) =>
+        tryCatch(
+          pipe(
+            tap(() => {
+              process.env.AWS_ENDPOINT_URL = "https://127.0.0.1:9297";
+            }),
+            () => ({
+              seq: [...Array(50).fill({ return: false }), { return: "ready" }],
+            }),
+            assign({ fn: createMock, timer: () => mockTimer(t) }),
+            assign({ config: () => ({ retryCount: 2, retryDelay: 5e3 }) }),
+            retryCall,
+            assertEqual("ready")
+          ),
+          reject,
+          restoreEmulatorEnv(previous)
+        )()
+    )());
+
   it("skips repeatCount and caps retryDelay at 100ms when AWS_ENDPOINT_URL is set", (t) =>
     pipe(
       () => process.env.AWS_ENDPOINT_URL,
@@ -302,8 +324,8 @@ describe("Retry on emulator", () => {
             pluck("arguments[1]"),
             assertEqual([100])
           ),
-          undefined,
+          reject,
           restoreEmulatorEnv(previous)
         )()
-    ));
+    )());
 });

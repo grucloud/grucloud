@@ -23,6 +23,8 @@ const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 // Often, the resource is ready much sooner than retryDelay
 const FIRST_DELAY = 1e3;
 const EMULATOR_DELAY = 100;
+// 10 seconds: the emulator takes 3 seconds to create an AppSync schema
+const EMULATOR_RETRY_COUNT = 100;
 
 const isEmulator = () => process.env.AWS_ENDPOINT_URL;
 
@@ -44,6 +46,8 @@ const forEmulator = switchCase(
   assign({
     repeatCount: 0,
     retryDelay: ({ retryDelay }) => Math.min(retryDelay, EMULATOR_DELAY),
+    // The delays are shorter: keep enough of them for a slow resource
+    retryCount: ({ retryCount }) => Math.max(retryCount, EMULATOR_RETRY_COUNT),
   }),
   identity
 );
