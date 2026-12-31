@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { InternetMonitorMonitor } from "./InternetMonitorMonitor.js";
 
@@ -19,6 +19,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

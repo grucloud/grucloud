@@ -43,7 +43,7 @@ export const ApiGatewayV2Authorizer = () => ({
   findId,
   propertiesDefault: {},
   ignoreErrorCodes,
-  omitProperties: ["AuthorizerId", "ApiName"],
+  omitProperties: ["ApiName"],
   filterLive: () =>
     pipe(
       pick([

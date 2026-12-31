@@ -100,7 +100,8 @@ const lambdaRemovePermission = ({ endpoint, config }) =>
         assign({
           FunctionName: pipe(
             get("IntegrationUri"),
-            replace(`arn:${config.partition}:apigateway:${config.region}:lambda:path/2015-03-31/functions/`,
+            replace(
+              `arn:${config.partition}:apigateway:${config.region}:lambda:path/2015-03-31/functions/`,
               ""
             ),
             replace(`/invocations`, "")
@@ -226,10 +227,8 @@ export const ApiGatewayV2Integration = ({}) => ({
   ignoreErrorCodes,
   propertiesDefault: { TimeoutInMillis: 30e3, Description: "" },
   omitProperties: [
-    "ApiGatewayManaged",
     "RouteId",
     "ConnectionId",
-    "IntegrationId",
     "ApiName",
     "RequestParameters.EventBusName",
     "CredentialsArn",

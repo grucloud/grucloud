@@ -44,16 +44,7 @@ export const DMSEventSubscription = ({ compare }) => ({
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},
-  omitProperties: [
-    "EventSubscriptionArn",
-    "SnsTopicArn",
-    "CustomerAwsId",
-    "CustSubscriptionId",
-    "SubscriptionCreationTime",
-    "Status",
-    "EventCategoriesList",
-    "SourceIdsList",
-  ],
+  omitProperties: ["EventSubscriptionArn", "SnsTopicArn"],
   inferName: () =>
     pipe(
       get("SubscriptionName"),

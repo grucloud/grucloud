@@ -186,14 +186,9 @@ export const FisExperimentTemplate = () => ({
   client: "Fis",
   propertiesDefault: {},
   omitProperties: [
-    "id",
-    "arn",
-    "creationTime",
-    "lastUpdateTime",
     "logConfiguration.cloudWatchLogsConfiguration.logGroupArn",
     "roleArn",
     "experimentOptions",
-    "targetAccountConfigurationsCount",
   ],
   inferName: () =>
     pipe(

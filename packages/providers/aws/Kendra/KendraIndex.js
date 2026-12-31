@@ -62,18 +62,7 @@ export const KendraIndex = () => ({
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "Id",
-    "Status",
-    "CreatedAt",
-    "UpdatedAt",
-    "Search",
-    "IndexStatistics",
-    "ErrorMessage",
-    "DocumentMetadataConfigurations",
-    "RoleArn",
-  ],
+  omitProperties: ["Arn", "Search", "RoleArn"],
   inferName: () =>
     pipe(
       get("Name"),

@@ -62,7 +62,7 @@ export const ApiGatewayV2ApiMapping = ({}) => ({
     ),
   findId,
   ignoreErrorCodes,
-  omitProperties: ["ApiMappingId", "ApiName"],
+  omitProperties: ["ApiName"],
   filterLive: () => pipe(pick(["ApiMappingKey"])),
   dependencies: {
     domainName: {

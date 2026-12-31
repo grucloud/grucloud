@@ -5,6 +5,7 @@ import createDynamoDB from "../DynamoDB/DynamoDBSpec.js";
 import createEFS from "../EFS/EFSSpec.js";
 import createKinesis from "../Kinesis/KinesisSpec.js";
 import createKMS from "../KMS/KmsSpec.js";
+import createMacie2 from "../Macie2/Macie2Spec.js";
 import { findReadOnlyFields } from "../scripts/readOnlyFields.js";
 
 const REQUIRED = { traits: { "smithy.api#required": {} } };
@@ -117,4 +118,14 @@ describe("read-only fields", () => {
       assert(omitted.includes("KeyState"));
       assert(!omitted.includes("Enabled"));
     }));
+
+  it("keeps the email of a Macie member, which create accepts in its account", () =>
+    pipe(
+      { createSpecs: createMacie2, type: "Member" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("relationshipStatus"));
+        assert(!omitted.includes("email"));
+      }
+    ));
 });

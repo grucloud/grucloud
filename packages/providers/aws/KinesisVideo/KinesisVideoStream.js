@@ -65,13 +65,7 @@ export const KinesisVideoStream = () => ({
   package: "kinesis-video",
   client: "KinesisVideo",
   propertiesDefault: {},
-  omitProperties: [
-    "KmsKeyId",
-    "StreamARN",
-    "Status",
-    "CreationTime",
-    "Version",
-  ],
+  omitProperties: ["KmsKeyId", "StreamARN"],
   inferName: () =>
     pipe(
       get("StreamName"),

@@ -52,13 +52,6 @@ export const DocDBElasticCluster = ({ compare }) => ({
   package: "docdb-elastic",
   client: "DocDBElastic",
   propertiesDefault: { authType: "PLAIN_TEXT" },
-  omitProperties: [
-    "clusterArn",
-    "status",
-    "clusterEndpoint",
-    "createTime",
-    "shards",
-  ],
   inferName: () =>
     pipe(
       get("clusterName"),

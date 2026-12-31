@@ -1,0 +1,83 @@
+{
+  "model": "route53resolver/service/2018-04-01/route53resolver-2018-04-01.json",
+  "resources": {
+    "Config": [
+      "AutodefinedReverse",
+      "Id",
+      "OwnerId"
+    ],
+    "DnssecConfig": [
+      "Id",
+      "OwnerId",
+      "ValidationStatus"
+    ],
+    "Endpoint": [
+      "Arn",
+      "CreationTime",
+      "HostVPCId",
+      "Id",
+      "IpAddressCount",
+      "ModificationTime",
+      "Status",
+      "StatusMessage"
+    ],
+    "FirewallConfig": [
+      "Id",
+      "OwnerId"
+    ],
+    "FirewallDomainList": [
+      "Arn",
+      "Category",
+      "CreationTime",
+      "DomainCount",
+      "Id",
+      "ManagedListType",
+      "ManagedOwnerName",
+      "ModificationTime",
+      "Status",
+      "StatusMessage"
+    ],
+    "FirewallRuleGroup": [
+      "Arn",
+      "CreationTime",
+      "Id",
+      "ModificationTime",
+      "OwnerId",
+      "RuleCount",
+      "ShareStatus",
+      "Status",
+      "StatusMessage"
+    ],
+    "QueryLogConfig": [
+      "Arn",
+      "AssociationCount",
+      "CreationTime",
+      "Id",
+      "OwnerId",
+      "ShareStatus",
+      "Status"
+    ],
+    "QueryLogConfigAssociation": [
+      "CreationTime",
+      "Error",
+      "ErrorMessage",
+      "Id",
+      "Status"
+    ],
+    "Rule": [
+      "Arn",
+      "CreationTime",
+      "Id",
+      "ModificationTime",
+      "OwnerId",
+      "ShareStatus",
+      "Status",
+      "StatusMessage"
+    ],
+    "RuleAssociation": [
+      "Id",
+      "Status",
+      "StatusMessage"
+    ]
+  }
+}

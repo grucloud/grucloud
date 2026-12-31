@@ -1,0 +1,12 @@
+{
+  "model": "rbin/service/2021-06-15/rbin-2021-06-15.json",
+  "resources": {
+    "Rule": [
+      "Identifier",
+      "LockEndTime",
+      "LockState",
+      "RuleArn",
+      "Status"
+    ]
+  }
+}

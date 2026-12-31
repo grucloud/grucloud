@@ -43,7 +43,6 @@ export const IVSRecordingConfiguration = ({ compare }) => ({
       targetIntervalSeconds: 60,
     },
   },
-  omitProperties: ["arn", "state"],
   inferName: () =>
     pipe(
       get("name"),

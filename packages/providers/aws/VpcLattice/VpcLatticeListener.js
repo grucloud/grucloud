@@ -61,15 +61,7 @@ export const VpcLatticeListener = () => ({
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "listenerIdentifier",
-    "serviceIdentifier",
-    "serviceArn",
-    "serviceId",
-    "createdAt",
-    "lastUpdatedAt",
-  ],
+  omitProperties: ["listenerIdentifier", "serviceIdentifier"],
   inferName:
     ({ dependenciesSpec: { service } }) =>
     ({ name }) =>

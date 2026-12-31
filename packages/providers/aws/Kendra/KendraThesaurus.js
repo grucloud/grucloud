@@ -63,18 +63,7 @@ export const KendraThesaurus = () => ({
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "Id",
-    "IndexId",
-    "Status",
-    "CreatedAt",
-    "UpdatedAt",
-    "RoleArn",
-    "FileSizeBytes",
-    "TermCount",
-    "SynonymRuleCount",
-  ],
+  omitProperties: ["Arn", "IndexId", "RoleArn"],
   inferName: () =>
     pipe(
       get("Name"),

@@ -73,15 +73,7 @@ export const RbinRule = ({}) => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: [
-    "Arn",
-    "RuleArn",
-    "Identifier",
-    "Status",
-    "LockState",
-    "LockEndTime",
-    "ExcludeResourceTags",
-  ],
+  omitProperties: ["Arn", "ExcludeResourceTags"],
   propertiesDefault: {},
   dependencies: {},
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rbin.html#getRule-property

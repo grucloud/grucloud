@@ -116,13 +116,6 @@ export const AmpWorkspace = () => ({
   client: "Amp",
   propertiesDefault: {},
   propertiesRemovable: ["logGroupArn"],
-  omitProperties: [
-    "arn",
-    "createdAt",
-    "prometheusEndpoint",
-    "status",
-    "workspaceId",
-  ],
   inferName: () =>
     pipe(
       get("alias"),

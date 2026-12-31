@@ -37,15 +37,8 @@ export const EventBridgeEndpoint = () => ({
   client: "EventBridge",
   propertiesDefault: {},
   omitProperties: [
-    "Arn",
     "EventBuses",
     "RoleArn",
-    "EndpointId",
-    "EndpointUrl",
-    "State",
-    "StateReason",
-    "CreationTime",
-    "LastModifiedTime",
     "RoutingConfig.FailoverConfig.Primary.HealthCheck",
   ],
   inferName: () =>

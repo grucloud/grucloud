@@ -51,14 +51,7 @@ export const IvschatRoom = ({ compare }) => ({
       uri: "",
     },
   },
-  omitProperties: [
-    "identifier",
-    "arn",
-    "createTime",
-    "id",
-    "loggingConfigurationIdentifiers",
-    "updateTime",
-  ],
+  omitProperties: ["identifier", "loggingConfigurationIdentifiers"],
   inferName: () =>
     pipe(
       get("name"),

@@ -47,15 +47,7 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
       dependencyIds: ({ lives, config }) => get("SecurityGroupIds"),
     },
   },
-  omitProperties: [
-    "CreatedDate",
-    "SecurityGroupIds",
-    "SubnetIds",
-    "VpcLinkId",
-    "VpcLinkStatus",
-    "VpcLinkStatusMessage",
-    "VpcLinkVersion",
-  ],
+  omitProperties: ["SecurityGroupIds", "SubnetIds"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getVpcLink-property
   getById: {
     method: "getVpcLink",

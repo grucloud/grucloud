@@ -89,18 +89,7 @@ export const Route53ResolverRule = ({ spec, config }) => ({
           )(),
     },
   },
-  omitProperties: [
-    "Id",
-    "CreatorRequestId",
-    "StatusMessage",
-    "Status",
-    "Arn",
-    "ResolverEndpointId",
-    "OwnerId",
-    "ShareStatus",
-    "CreationTime",
-    "ModificationTime",
-  ],
+  omitProperties: ["CreatorRequestId", "ResolverEndpointId"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       when(

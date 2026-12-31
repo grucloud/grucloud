@@ -44,7 +44,6 @@ export const SchedulerScheduleGroup = ({ compare }) => ({
   client: "Scheduler",
   ignoreErrorCodes: ["ResourceNotFoundException"],
   propertiesDefault: {},
-  omitProperties: ["Arn", "CreationDate", "LastModificationDate", "State"],
   inferName: () => get("Name"),
   // compare: compare({
   //   filterAll: () => pipe([() => ({})]),

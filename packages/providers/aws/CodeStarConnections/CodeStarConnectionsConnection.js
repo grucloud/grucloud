@@ -38,12 +38,7 @@ export const CodeStarConnectionsConnection = ({}) => ({
   findId: () => pipe(get("ConnectionArn")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: [
-    "ConnectionArn",
-    "ConnectionStatus",
-    "OwnerAccountId",
-    "HostArn",
-  ],
+  omitProperties: ["HostArn"],
   //TODO Host
   //dependencies: { type: "Host", group: GROUP },
   propertiesDefault: {},

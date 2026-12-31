@@ -1,0 +1,12 @@
+{
+  "model": "internetmonitor/service/2021-06-03/internetmonitor-2021-06-03.json",
+  "resources": {
+    "Monitor": [
+      "CreatedAt",
+      "ModifiedAt",
+      "MonitorArn",
+      "ProcessingStatus",
+      "ProcessingStatusInfo"
+    ]
+  }
+}

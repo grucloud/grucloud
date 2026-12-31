@@ -33,7 +33,6 @@ export const Macie2AllowList = () => ({
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},
-  omitProperties: ["id", "arn", "createdAt", "updatedAt", "status"],
   inferName: () =>
     pipe(
       get("name"),

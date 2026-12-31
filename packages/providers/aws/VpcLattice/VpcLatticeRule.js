@@ -55,12 +55,8 @@ export const VpcLatticeRule = () => ({
   client: "VPCLattice",
   propertiesDefault: {},
   omitProperties: [
-    "arn",
     "listenerIdentifier",
     "serviceIdentifier", //
-    "isDefault",
-    "lastUpdatedAt",
-    "createdAt",
   ],
   inferName:
     ({ dependenciesSpec: { listener } }) =>

@@ -43,10 +43,6 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
     "ResourceId",
     "DestinationArn",
     "CreatorRequestId",
-    "CreationTime",
-    "Status",
-    "Error",
-    "ErrorMessage",
   ],
   inferName:
     ({ dependenciesSpec: { queryLogConfig, vpc } }) =>

@@ -1,0 +1,23 @@
+{
+  "model": "amp/service/2020-08-01/amp-2020-08-01.json",
+  "resources": {
+    "AlertManagerDefinition": [
+      "createdAt",
+      "modifiedAt",
+      "status"
+    ],
+    "RuleGroupsNamespace": [
+      "arn",
+      "createdAt",
+      "modifiedAt",
+      "status"
+    ],
+    "Workspace": [
+      "arn",
+      "createdAt",
+      "prometheusEndpoint",
+      "status",
+      "workspaceId"
+    ]
+  }
+}

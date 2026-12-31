@@ -66,7 +66,7 @@ export const ApiGatewayV2RouteResponse = ({}) => ({
     ),
   ignoreErrorCodes,
   propertiesDefault: {},
-  omitProperties: ["ApiId", "RouteId", "RouteResponseId"],
+  omitProperties: ["ApiId", "RouteId"],
   dependencies: {
     route: {
       type: "Route",

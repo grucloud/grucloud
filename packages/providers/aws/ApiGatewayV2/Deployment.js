@@ -98,15 +98,7 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
       get("ids"),
       isEmpty
     ),
-  omitProperties: [
-    "StageName",
-    "CreatedDate",
-    "DeploymentId",
-    "DeploymentStatus",
-    "DeploymentStatusMessage",
-    "ApiName",
-    "AutoDeployed",
-  ],
+  omitProperties: ["StageName", "ApiName"],
   propertiesDefault: { Description: "" },
   filterLive: () => pick(["Description"]),
   compare: compare({ filterAll: omitAutomaticDescription }),

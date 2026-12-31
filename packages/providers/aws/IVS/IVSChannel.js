@@ -49,16 +49,14 @@ export const IVSChannel = ({ compare }) => ({
   },
   omitProperties: [
     "adConfigurationArn",
-    "arn",
     "containerFormat",
     "failoverSlateConfigurationArn",
-    "ingestEndpoint",
     "multitrackInputConfiguration",
     "playbackRestrictionPolicyArn",
-    "playbackUrl",
     "preset",
     "recordingConfigurationArn",
-    "srt", // Has a passphrase, created by AWS
+    // Also in readOnlyFields.json, but it has a passphrase: do not depend on the schema
+    "srt",
     "streamKeys",
   ],
   inferName: () =>

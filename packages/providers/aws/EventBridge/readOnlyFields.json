@@ -1,0 +1,14 @@
+{
+  "model": "eventbridge/service/2015-10-07/eventbridge-2015-10-07.json",
+  "resources": {
+    "Endpoint": [
+      "Arn",
+      "CreationTime",
+      "EndpointId",
+      "EndpointUrl",
+      "LastModifiedTime",
+      "State",
+      "StateReason"
+    ]
+  }
+}

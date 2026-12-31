@@ -53,7 +53,6 @@ export const AmpAlertManagerDefinition = () => ({
   package: "amp",
   client: "Amp",
   propertiesDefault: {},
-  omitProperties: ["createdAt", "modifiedAt", "status"],
   inferName:
     ({ dependenciesSpec: { workspace } }) =>
     () =>

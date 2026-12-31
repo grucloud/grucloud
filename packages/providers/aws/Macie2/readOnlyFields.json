@@ -1,0 +1,55 @@
+{
+  "model": "macie2/service/2020-01-01/macie2-2020-01-01.json",
+  "resources": {
+    "Account": [
+      "createdAt",
+      "serviceRole",
+      "updatedAt"
+    ],
+    "AllowList": [
+      "arn",
+      "createdAt",
+      "id",
+      "status",
+      "updatedAt"
+    ],
+    "ClassificationJob": [
+      "createdAt",
+      "jobArn",
+      "jobId",
+      "jobStatus",
+      "lastRunErrorStatus",
+      "lastRunTime",
+      "statistics",
+      "userPausedDetails"
+    ],
+    "CustomDataIdentifier": [
+      "arn",
+      "createdAt",
+      "deleted",
+      "id"
+    ],
+    "FindingsFilter": [
+      "arn",
+      "id"
+    ],
+    "InvitationAccepter": [
+      "invitations",
+      "nextToken"
+    ],
+    "Member": [
+      "accountId",
+      "administratorAccountId",
+      "arn",
+      "email",
+      "invitedAt",
+      "masterAccountId",
+      "relationshipStatus",
+      "updatedAt"
+    ],
+    "OrganizationAdminAccount": [
+      "adminAccounts",
+      "nextToken"
+    ]
+  }
+}

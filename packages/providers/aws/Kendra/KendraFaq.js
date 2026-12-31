@@ -64,16 +64,7 @@ export const KendraFaq = () => ({
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "Id",
-    "IndexId",
-    "RoleArn",
-    "Status",
-    "UpdatedAt",
-    "CreatedAt",
-    "ErrorMessage",
-  ],
+  omitProperties: ["Arn", "IndexId", "RoleArn"],
   inferName: () =>
     pipe(
       get("Name"),

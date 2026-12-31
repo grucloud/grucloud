@@ -100,11 +100,8 @@ export const DMSEndpoint = ({ compare }) => ({
     SslMode: "none",
   },
   omitProperties: [
-    "EndpointArn",
     "ServiceAccessRoleArn",
     "KmsKeyId",
-    "Status",
-    "IsReadOnly",
     "S3Settings.ServiceAccessRoleArn",
     "MySQLSettings.AuthenticationMethod",
     "MySQLSettings.SecretsManagerAccessRoleArn",

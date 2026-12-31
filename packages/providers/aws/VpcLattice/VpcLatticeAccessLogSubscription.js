@@ -72,13 +72,6 @@ export const VpcLatticeAccessLogSubscription = () => ({
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "createdAt",
-    "lastUpdatedAt",
-    "resourceArn",
-    "resourceId",
-  ],
   inferName:
     ({ dependenciesSpec: { service, serviceNetwork } }) =>
     ({}) =>

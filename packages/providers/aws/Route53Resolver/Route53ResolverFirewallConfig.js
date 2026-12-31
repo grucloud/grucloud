@@ -38,7 +38,7 @@ export const Route53ResolverFirewallConfig = () => ({
   propertiesDefault: {},
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  omitProperties: ["Id", "ResourceId", "OwnerId"],
+  omitProperties: ["ResourceId"],
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>

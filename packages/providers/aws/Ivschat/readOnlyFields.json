@@ -1,0 +1,18 @@
+{
+  "model": "ivschat/service/2020-07-14/ivschat-2020-07-14.json",
+  "resources": {
+    "Room": [
+      "arn",
+      "createTime",
+      "id",
+      "updateTime"
+    ],
+    "LoggingConfiguration": [
+      "arn",
+      "createTime",
+      "id",
+      "state",
+      "updateTime"
+    ]
+  }
+}

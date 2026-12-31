@@ -63,14 +63,7 @@ export const ApiGatewayV2Route = () => ({
     ApiKeyRequired: false,
     AuthorizationType: "NONE",
   },
-  omitProperties: [
-    "RouteId",
-    "ApiName",
-    "ApiId",
-    "Target",
-    "AuthorizerId",
-    "ApiGatewayManaged",
-  ],
+  omitProperties: ["ApiName", "ApiId", "Target", "AuthorizerId"],
   dependencies: {
     api: {
       type: "Api",

@@ -1,0 +1,63 @@
+{
+  "model": "database-migration-service/service/2016-01-01/database-migration-service-2016-01-01.json",
+  "resources": {
+    "Certificate": [
+      "CertificateArn",
+      "CertificateCreationDate",
+      "CertificateOwner",
+      "KeyLength",
+      "SigningAlgorithm",
+      "ValidFromDate",
+      "ValidToDate"
+    ],
+    "Endpoint": [
+      "EndpointArn",
+      "EngineDisplayName",
+      "ExternalId",
+      "IsReadOnly",
+      "LakehouseSettings",
+      "Status"
+    ],
+    "EventSubscription": [
+      "CustSubscriptionId",
+      "CustomerAwsId",
+      "EventCategoriesList",
+      "SourceIdsList",
+      "Status",
+      "SubscriptionCreationTime"
+    ],
+    "ReplicationInstance": [
+      "FreeUntil",
+      "InstanceCreateTime",
+      "PendingModifiedValues",
+      "ReplicationInstanceArn",
+      "ReplicationInstanceIpv6Addresses",
+      "ReplicationInstancePrivateIpAddress",
+      "ReplicationInstancePrivateIpAddresses",
+      "ReplicationInstancePublicIpAddress",
+      "ReplicationInstancePublicIpAddresses",
+      "ReplicationInstanceStatus",
+      "ReplicationSubnetGroup",
+      "SecondaryAvailabilityZone",
+      "VpcSecurityGroups"
+    ],
+    "ReplicationSubnetGroup": [
+      "IsReadOnly",
+      "SubnetGroupStatus",
+      "Subnets",
+      "SupportedNetworkTypes",
+      "VpcId"
+    ],
+    "ReplicationTask": [
+      "LastFailureMessage",
+      "RecoveryCheckpoint",
+      "ReplicationTaskArn",
+      "ReplicationTaskCreationDate",
+      "ReplicationTaskStartDate",
+      "ReplicationTaskStats",
+      "Status",
+      "StopReason",
+      "TargetReplicationInstanceArn"
+    ]
+  }
+}

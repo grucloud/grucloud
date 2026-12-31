@@ -63,16 +63,7 @@ export const Route53ResolverQueryLogConfig = () => ({
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},
-  omitProperties: [
-    "ResolverQueryLogConfigId",
-    "OwnerId",
-    "Status",
-    "ShareStatus",
-    "AssociationCount",
-    "Arn",
-    "CreatorRequestId",
-    "CreationTime",
-  ],
+  omitProperties: ["ResolverQueryLogConfigId", "CreatorRequestId"],
   inferName: () =>
     pipe(
       get("Name"),

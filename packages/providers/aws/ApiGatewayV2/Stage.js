@@ -96,15 +96,7 @@ export const ApiGatewayV2Stage = () => ({
     },
     StageVariables: {},
   },
-  omitProperties: [
-    "CreatedDate",
-    "DeploymentId",
-    "LastUpdatedDate",
-    "AccessLogSettings.DestinationArn",
-    "LastDeploymentStatusMessage",
-    "ApiId",
-    "ApiGatewayManaged",
-  ],
+  omitProperties: ["DeploymentId", "AccessLogSettings.DestinationArn", "ApiId"],
   filterLive: () => pipe(omitIfEmpty(["StageVariables"])),
   dependencies: {
     api: {

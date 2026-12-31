@@ -63,18 +63,7 @@ export const KendraQuerySuggestionsBlockList = () => ({
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "Id",
-    "IndexId",
-    "Status",
-    "CreatedAt",
-    "UpdatedAt",
-    "RoleArn",
-    "ItemCount",
-    "FileSizeBytes",
-    "ErrorMessage",
-  ],
+  omitProperties: ["Arn", "IndexId", "RoleArn"],
   inferName: () =>
     pipe(
       get("Name"),

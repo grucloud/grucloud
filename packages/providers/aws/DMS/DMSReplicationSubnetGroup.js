@@ -54,13 +54,7 @@ export const DMSReplicationSubnetGroup = ({ compare }) => ({
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},
-  omitProperties: [
-    "ReplicationSubnetGroupArn",
-    "VpcId",
-    "SubnetGroupStatus",
-    "SubnetIds",
-    "IsReadOnly",
-  ],
+  omitProperties: ["ReplicationSubnetGroupArn", "SubnetIds"],
   inferName: () =>
     pipe(
       get("ReplicationSubnetGroupIdentifier"),

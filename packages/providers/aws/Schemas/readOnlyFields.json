@@ -1,0 +1,19 @@
+{
+  "model": "schemas/service/2019-12-02/schemas-2019-12-02.json",
+  "resources": {
+    "Discoverer": [
+      "DiscovererArn",
+      "DiscovererId",
+      "State"
+    ],
+    "Registry": [
+      "RegistryArn"
+    ],
+    "Schema": [
+      "LastModified",
+      "SchemaArn",
+      "SchemaVersion",
+      "VersionCreatedDate"
+    ]
+  }
+}

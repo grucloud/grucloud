@@ -1,0 +1,12 @@
+{
+  "model": "fis/service/2020-12-01/fis-2020-12-01.json",
+  "resources": {
+    "ExperimentTemplate": [
+      "arn",
+      "creationTime",
+      "id",
+      "lastUpdateTime",
+      "targetAccountConfigurationsCount"
+    ]
+  }
+}

@@ -67,14 +67,10 @@ export const KendraDataSource = () => ({
   propertiesDefault: {},
   omitProperties: [
     "Arn",
-    "Id",
     "IndexId",
     "Endpoints",
     "RoleArn",
     "VpcConfiguration",
-    "Status",
-    "UpdatedAt",
-    "CreatedAt",
   ],
   inferName: () =>
     pipe(

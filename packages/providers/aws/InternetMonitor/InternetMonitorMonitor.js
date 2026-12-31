@@ -60,14 +60,7 @@ export const InternetMonitorMonitor = ({ compare }) => ({
   propertiesDefault: {},
   // AWS returns the resources in another order
   compare: compare({ filterAll: () => sortResources }),
-  omitProperties: [
-    "MonitorArn",
-    "Status",
-    "CreatedAt",
-    "ModifiedAt",
-    "ProcessingStatus",
-    "ProcessingStatusInfo",
-  ],
+  omitProperties: ["Status"],
   inferName: () =>
     pipe(
       get("MonitorName"),

@@ -21,7 +21,6 @@ export const Macie2Account = () => ({
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},
-  omitProperties: ["createdAt", "serviceRole", "updatedAt"],
   inferName: findName,
   findName,
   findId: findName,

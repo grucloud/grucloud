@@ -71,7 +71,7 @@ export const AmpRuleGroupsNamespace = () => ({
   package: "amp",
   client: "Amp",
   propertiesDefault: {},
-  omitProperties: ["arn", "createdAt", "status", "modifiedAt", "workspaceId"],
+  omitProperties: ["workspaceId"],
   inferName:
     ({ dependenciesSpec: { workspace } }) =>
     ({ name }) =>

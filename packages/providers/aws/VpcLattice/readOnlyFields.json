@@ -1,0 +1,92 @@
+{
+  "model": "vpc-lattice/service/2022-11-30/vpc-lattice-2022-11-30.json",
+  "resources": {
+    "AccessLogSubscription": [
+      "arn",
+      "createdAt",
+      "id",
+      "lastUpdatedAt",
+      "resourceArn",
+      "resourceId"
+    ],
+    "AuthPolicy": [
+      "createdAt",
+      "lastUpdatedAt",
+      "state"
+    ],
+    "Listener": [
+      "arn",
+      "createdAt",
+      "id",
+      "lastUpdatedAt",
+      "serviceArn",
+      "serviceId"
+    ],
+    "Rule": [
+      "arn",
+      "createdAt",
+      "id",
+      "isDefault",
+      "lastUpdatedAt"
+    ],
+    "Service": [
+      "arn",
+      "createdAt",
+      "dnsEntry",
+      "failureCode",
+      "failureMessage",
+      "id",
+      "lastUpdatedAt",
+      "status"
+    ],
+    "ServiceNetwork": [
+      "arn",
+      "createdAt",
+      "id",
+      "lastUpdatedAt",
+      "numberOfAssociatedServices",
+      "numberOfAssociatedVPCs"
+    ],
+    "ServiceNetworkServiceAssociation": [
+      "arn",
+      "createdAt",
+      "createdBy",
+      "customDomainName",
+      "dnsEntry",
+      "failureCode",
+      "failureMessage",
+      "id",
+      "serviceArn",
+      "serviceId",
+      "serviceName",
+      "serviceNetworkArn",
+      "serviceNetworkId",
+      "serviceNetworkName",
+      "status"
+    ],
+    "ServiceNetworkVpcAssociation": [
+      "arn",
+      "createdAt",
+      "createdBy",
+      "failureCode",
+      "failureMessage",
+      "id",
+      "lastUpdatedAt",
+      "serviceNetworkArn",
+      "serviceNetworkId",
+      "serviceNetworkName",
+      "status",
+      "vpcId"
+    ],
+    "TargetGroup": [
+      "arn",
+      "createdAt",
+      "failureCode",
+      "failureMessage",
+      "id",
+      "lastUpdatedAt",
+      "serviceArns",
+      "status"
+    ]
+  }
+}

@@ -46,7 +46,7 @@ export const Route53ResolverConfig = () => ({
   propertiesDefault: {},
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  omitProperties: ["Id", "ResourceId", "OwnerId", "AutodefinedReverse"],
+  omitProperties: ["ResourceId"],
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>

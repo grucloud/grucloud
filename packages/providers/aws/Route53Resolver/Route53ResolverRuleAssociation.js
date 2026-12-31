@@ -98,7 +98,7 @@ export const Route53ResolverRuleAssociation = ({}) => ({
       dependencyId: ({ lives, config }) => get("VPCId"),
     },
   },
-  omitProperties: ["Id", "Status", "ResolverRuleId", "VPCId", "StatusMessage"],
+  omitProperties: ["ResolverRuleId", "VPCId"],
   // listResolverRuleAssociations with Name as a filter does not work
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getResolverRuleAssociation-property

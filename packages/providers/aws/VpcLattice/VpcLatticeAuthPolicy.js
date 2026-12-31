@@ -53,7 +53,7 @@ export const VpcLatticeAuthPolicy = () => ({
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},
-  omitProperties: ["resourceIdentifier", "createdAt", "lastUpdatedAt", "state"],
+  omitProperties: ["resourceIdentifier"],
   inferName:
     ({ dependenciesSpec: { service, serviceNetwork } }) =>
     ({}) =>

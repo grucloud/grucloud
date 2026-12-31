@@ -202,18 +202,7 @@ export const PipesPipe = () => ({
   package: "pipes",
   client: "Pipes",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "CreationTime",
-    "CurrentState",
-    "DesiredState",
-    "LastModifiedTime",
-    "Source",
-    "StateReason",
-    "Target",
-    "RoleArn",
-    "Enrichment",
-  ],
+  omitProperties: ["DesiredState", "Source", "Target", "RoleArn", "Enrichment"],
   inferName: () =>
     pipe(
       get("Name"),
@@ -246,12 +235,7 @@ export const PipesPipe = () => ({
       type: "Table",
       group: "DynamoDB",
       dependencyId: () =>
-        pipe(
-          get("Source"),
-          split("/"),
-          slice(0, -2),
-          join("/")
-        ),
+        pipe(get("Source"), split("/"), slice(0, -2), join("/")),
     },
     sqsQueueDeadLetter: {
       type: "Queue",
@@ -276,11 +260,7 @@ export const PipesPipe = () => ({
         pipe(
           get("Target"),
 
-          switchCase(
-            startsWith("arn:aws:logs"),
-            replace(":*", ""),
-            undefined
-          )
+          switchCase(startsWith("arn:aws:logs"), replace(":*", ""), undefined)
         ),
     },
     ...buildDependencies({

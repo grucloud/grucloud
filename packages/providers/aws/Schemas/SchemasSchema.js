@@ -16,8 +16,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
 
-const cannotBeDeleted = () =>
-  pipe(get("SchemaName", ""), startsWith("aws"));
+const cannotBeDeleted = () => pipe(get("SchemaName", ""), startsWith("aws"));
 
 const buildArn = () =>
   pipe(
@@ -54,13 +53,7 @@ export const SchemasSchema = () => ({
   package: "schemas",
   client: "Schemas",
   propertiesDefault: {},
-  omitProperties: [
-    "VersionCreatedDate",
-    "SchemaArn",
-    "RegistryName",
-    "LastModified",
-    "SchemaVersion",
-  ],
+  omitProperties: ["RegistryName"],
   inferName:
     ({ dependenciesSpec: { registry } }) =>
     ({ SchemaName }) =>

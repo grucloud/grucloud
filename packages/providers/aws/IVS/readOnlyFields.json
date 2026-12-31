@@ -1,0 +1,19 @@
+{
+  "model": "ivs/service/2020-07-14/ivs-2020-07-14.json",
+  "resources": {
+    "Channel": [
+      "arn",
+      "ingestEndpoint",
+      "playbackUrl",
+      "srt"
+    ],
+    "PlaybackKeyPair": [
+      "arn",
+      "fingerprint"
+    ],
+    "RecordingConfiguration": [
+      "arn",
+      "state"
+    ]
+  }
+}

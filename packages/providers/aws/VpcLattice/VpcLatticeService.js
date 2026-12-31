@@ -56,17 +56,7 @@ export const VpcLatticeService = () => ({
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "certificateArn",
-    "serviceIdentifier",
-    "status",
-    "failureMessage",
-    "failureCode",
-    "dnsEntry",
-    "lastUpdatedAt",
-    "createdAt",
-  ],
+  omitProperties: ["certificateArn", "serviceIdentifier"],
   inferName: () =>
     pipe(
       get("name"),

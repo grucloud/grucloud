@@ -44,16 +44,7 @@ export const DMSCertificate = ({ compare }) => ({
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},
-  omitProperties: [
-    "CertificateCreationDate",
-    "CertificateArn",
-    "CertificateOwner",
-    "KmsKeyId",
-    "ValidFromDate",
-    "ValidToDate",
-    "SigningAlgorithm",
-    "KeyLength",
-  ],
+  omitProperties: ["KmsKeyId"],
   inferName: () =>
     pipe(
       get("CertificateIdentifier"),

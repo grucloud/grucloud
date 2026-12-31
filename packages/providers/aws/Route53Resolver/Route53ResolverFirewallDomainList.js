@@ -44,17 +44,7 @@ export const Route53ResolverFirewallDomainList = () => ({
   propertiesDefault: {},
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  omitProperties: [
-    "Id",
-    "Arn",
-    "DomainCount",
-    "Status",
-    "StatusMessage",
-    "ManagedOwnerName",
-    "CreatorRequestId",
-    "CreationTime",
-    "ModificationTime",
-  ],
+  omitProperties: ["CreatorRequestId"],
   inferName: () => get("Name"),
   findName: () => get("Name"),
   findId: () =>

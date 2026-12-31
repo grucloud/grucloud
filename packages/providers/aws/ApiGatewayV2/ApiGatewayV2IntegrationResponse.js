@@ -66,7 +66,7 @@ export const ApiGatewayV2IntegrationResponse = ({}) => ({
     ),
   ignoreErrorCodes,
   propertiesDefault: {},
-  omitProperties: ["ApiId", "IntegrationId", "IntegrationResponseId"],
+  omitProperties: ["ApiId", "IntegrationId"],
   dependencies: {
     integration: {
       type: "Integration",

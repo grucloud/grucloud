@@ -85,17 +85,9 @@ export const DMSReplicationTask = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: [
     "Arn",
-    "Status",
     "ReplicationInstanceArn",
     "TargetEndpointArn",
     "SourceEndpointArn",
-    "LastFailureMessage",
-    "StopReason",
-    "ReplicationTaskCreationDate",
-    "ReplicationTaskStartDate",
-    "ReplicationTaskArn",
-    "ReplicationTaskStats",
-    "TargetReplicationInstanceArn",
   ],
   inferName: () =>
     pipe(

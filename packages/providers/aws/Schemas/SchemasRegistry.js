@@ -37,7 +37,6 @@ export const SchemasRegistry = () => ({
   package: "schemas",
   client: "Schemas",
   propertiesDefault: {},
-  omitProperties: ["RegistryArn"],
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   inferName: () =>

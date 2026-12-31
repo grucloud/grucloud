@@ -1,0 +1,10 @@
+{
+  "model": "kinesis-video/service/2017-09-30/kinesis-video-2017-09-30.json",
+  "resources": {
+    "Stream": [
+      "CreationTime",
+      "Status",
+      "Version"
+    ]
+  }
+}

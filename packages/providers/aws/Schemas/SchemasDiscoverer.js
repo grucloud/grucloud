@@ -35,7 +35,7 @@ export const SchemasDiscoverer = () => ({
   package: "schemas",
   client: "Schemas",
   propertiesDefault: {},
-  omitProperties: ["DiscovererArn", "State", "DiscovererId", "SourceArn"],
+  omitProperties: ["SourceArn"],
   inferName:
     ({ dependenciesSpec: { eventBus } }) =>
     ({}) =>

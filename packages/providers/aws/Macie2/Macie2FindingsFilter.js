@@ -33,7 +33,7 @@ export const Macie2FindingsFilter = () => ({
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},
-  omitProperties: ["id", "arn", "createdAt", ""],
+  omitProperties: ["createdAt"],
   inferName: () =>
     pipe(
       get("name"),

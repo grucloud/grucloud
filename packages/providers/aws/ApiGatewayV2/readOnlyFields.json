@@ -1,0 +1,59 @@
+{
+  "model": "apigatewayv2/service/2018-11-29/apigatewayv2-2018-11-29.json",
+  "resources": {
+    "Api": [
+      "ApiEndpoint",
+      "ApiGatewayManaged",
+      "ApiId",
+      "CreatedDate",
+      "ImportInfo",
+      "Warnings"
+    ],
+    "ApiMapping": [
+      "ApiMappingId"
+    ],
+    "Authorizer": [
+      "AuthorizerId"
+    ],
+    "Deployment": [
+      "AutoDeployed",
+      "CreatedDate",
+      "DeploymentId",
+      "DeploymentStatus",
+      "DeploymentStatusMessage"
+    ],
+    "DomainName": [
+      "ApiMappingSelectionExpression",
+      "DomainNameArn",
+      "MutualTlsAuthentication.TruststoreWarnings"
+    ],
+    "Integration": [
+      "ApiGatewayManaged",
+      "IntegrationId",
+      "IntegrationResponseSelectionExpression"
+    ],
+    "IntegrationResponse": [
+      "IntegrationResponseId"
+    ],
+    "Route": [
+      "ApiGatewayManaged",
+      "RouteId"
+    ],
+    "RouteResponse": [
+      "RouteResponseId"
+    ],
+    "Stage": [
+      "ApiGatewayManaged",
+      "CreatedDate",
+      "LastDeploymentStatusMessage",
+      "LastUpdatedDate"
+    ],
+    "VpcLink": [
+      "CreatedDate",
+      "VpcLinkId",
+      "VpcLinkStatus",
+      "VpcLinkStatusMessage",
+      "VpcLinkVersion"
+    ]
+  }
+}

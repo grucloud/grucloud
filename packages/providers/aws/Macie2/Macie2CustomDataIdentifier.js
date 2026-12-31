@@ -36,7 +36,6 @@ export const Macie2CustomDataIdentifier = () => ({
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},
-  omitProperties: ["id", "arn", "createdAt"],
   inferName: () =>
     pipe(
       get("name"),

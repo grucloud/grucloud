@@ -34,7 +34,6 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
   package: "ivs",
   client: "Ivs",
   propertiesDefault: {},
-  omitProperties: ["arn", "fingerprint"],
   // Only sent to AWS, which gives the fingerprint back
   omitPropertiesDiff: ["publicKeyMaterial"],
   environmentVariables: [

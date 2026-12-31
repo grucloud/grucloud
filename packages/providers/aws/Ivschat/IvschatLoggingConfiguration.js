@@ -33,7 +33,6 @@ export const IvschatLoggingConfiguration = ({ compare }) => ({
   package: "ivschat",
   client: "Ivschat",
   propertiesDefault: {},
-  omitProperties: ["arn", "createTime", "id", "state", "updateTime"],
   inferName: () =>
     pipe(
       get("name"),

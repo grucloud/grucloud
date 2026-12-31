@@ -37,16 +37,9 @@ export const Macie2ClassificationJob = () => ({
   omitProperties: [
     "allowListIds",
     "clientToken",
-    "createdAt",
     "customDataIdentifierIds",
-    "jobId",
-    "jobArn",
-    "jobStatus",
-    "lastRunErrorStatus",
-    "lastRunTime",
     "managedDataIdentifierIds",
     "managedDataIdentifierSelector", //TODO
-    "userPausedDetails",
   ],
   inferName: () =>
     pipe(

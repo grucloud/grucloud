@@ -39,14 +39,6 @@ export const Macie2Member = () => ({
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},
-  omitProperties: [
-    "accountId",
-    "administratorAccountId",
-    "arn",
-    "invitedAt",
-    "masterAccountId",
-    "relationshipStatus",
-  ],
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>
@@ -93,6 +85,8 @@ export const Macie2Member = () => ({
         ),
     },
   },
+  // createMember accepts it in "account"
+  keepProperties: ["email"],
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#getMembers-property
   getById: {

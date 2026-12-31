@@ -1,0 +1,55 @@
+{
+  "model": "kendra/service/2019-02-03/kendra-2019-02-03.json",
+  "resources": {
+    "DataSource": [
+      "CreatedAt",
+      "ErrorMessage",
+      "Id",
+      "Status",
+      "UpdatedAt"
+    ],
+    "Experience": [
+      "CreatedAt",
+      "Endpoints",
+      "ErrorMessage",
+      "Id",
+      "Status",
+      "UpdatedAt"
+    ],
+    "Faq": [
+      "CreatedAt",
+      "ErrorMessage",
+      "Id",
+      "Status",
+      "UpdatedAt"
+    ],
+    "Index": [
+      "CreatedAt",
+      "DocumentMetadataConfigurations",
+      "ErrorMessage",
+      "Id",
+      "IndexStatistics",
+      "Status",
+      "UpdatedAt"
+    ],
+    "QuerySuggestionsBlockList": [
+      "CreatedAt",
+      "ErrorMessage",
+      "FileSizeBytes",
+      "Id",
+      "ItemCount",
+      "Status",
+      "UpdatedAt"
+    ],
+    "Thesaurus": [
+      "CreatedAt",
+      "ErrorMessage",
+      "FileSizeBytes",
+      "Id",
+      "Status",
+      "SynonymRuleCount",
+      "TermCount",
+      "UpdatedAt"
+    ]
+  }
+}

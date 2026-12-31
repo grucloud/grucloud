@@ -20,7 +20,7 @@ const GROUP = "VpcLattice";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 export default pipe(
   () => [
@@ -38,6 +38,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,
