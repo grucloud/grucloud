@@ -3,8 +3,14 @@ import {
   assign,
   defaultsDeep,
   eq,
+  filterOut,
   get,
+  isEmpty,
+  isIn,
+  join,
+  keys,
   map,
+  not,
   pick,
   pipe,
   tap,
@@ -36,6 +42,37 @@ const tagsToPayload = ({ Tags, ...other }) => ({
   ...other,
   TagList: Tags,
 });
+
+const BUSY_STATES = ["MODIFY_IN_PROGRESS", "UPDATE_IN_PROGRESS"];
+
+const MODIFIABLE = ["HsmType", "BackupRetentionPolicy"];
+
+const changedFields = pipe(
+  get("liveDiff"),
+  ({ added, updated }) => ({ ...added, ...updated }),
+  keys
+);
+
+const checkModifiable = pipe(
+  filterOut(isIn(MODIFIABLE)),
+  join(", "),
+  tap((fields) => {
+    assert(
+      isEmpty(fields),
+      `AWS cannot change ${fields} on an existing CloudHSM cluster`
+    );
+  })
+);
+
+// Only the fields which change, each one with its whole value
+const toModifyParams = ({ payload, diff, live }) =>
+  pipe(
+    diff,
+    changedFields,
+    tap(checkModifiable),
+    (fields) => pipe(payload, pick(fields)),
+    defaultsDeep(pickId(live))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
 export const CloudHSMV2Cluster = () => ({
@@ -112,11 +149,11 @@ export const CloudHSMV2Cluster = () => ({
     pickCreated: ({ payload }) => pipe(get("Cluster")),
     isInstanceUp: pipe(eq(get("State"), "UNINITIALIZED")),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#updateCluster-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#modifyCluster-property
   update: {
-    method: "updateCluster",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    method: "modifyCluster",
+    filterParams: toModifyParams,
+    isInstanceUp: pipe(get("State"), not(isIn(BUSY_STATES))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#deleteCluster-property
   destroy: {
