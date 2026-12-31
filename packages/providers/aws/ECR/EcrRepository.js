@@ -137,7 +137,7 @@ export const ECRRepository = () => ({
   package: "ecr",
   client: "ECR",
   propertiesDefault: {},
-  omitProperties: ["repositoryArn", "registryId", "repositoryUri", "createdAt"],
+  omitProperties: ["registryId"],
   inferName: findName,
   findName,
   findId,

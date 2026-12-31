@@ -1,31 +1,34 @@
 {
-  "FileSystem": [
-    "AvailabilityZoneId",
-    "CreationTime",
-    "FileSystemArn",
-    "FileSystemId",
-    "FileSystemProtection",
-    "LifeCycleState",
-    "Name",
-    "NumberOfMountTargets",
-    "OwnerId",
-    "SizeInBytes"
-  ],
-  "AccessPoint": [
-    "AccessPointArn",
-    "AccessPointId",
-    "LifeCycleState",
-    "Name",
-    "OwnerId"
-  ],
-  "MountTarget": [
-    "AvailabilityZoneId",
-    "AvailabilityZoneName",
-    "LifeCycleState",
-    "MountTargetId",
-    "NetworkInterfaceId",
-    "OwnerId",
-    "StatusMessage",
-    "VpcId"
-  ]
+  "model": "efs/service/2015-02-01/efs-2015-02-01.json",
+  "resources": {
+    "FileSystem": [
+      "AvailabilityZoneId",
+      "CreationTime",
+      "FileSystemArn",
+      "FileSystemId",
+      "FileSystemProtection",
+      "LifeCycleState",
+      "Name",
+      "NumberOfMountTargets",
+      "OwnerId",
+      "SizeInBytes"
+    ],
+    "AccessPoint": [
+      "AccessPointArn",
+      "AccessPointId",
+      "LifeCycleState",
+      "Name",
+      "OwnerId"
+    ],
+    "MountTarget": [
+      "AvailabilityZoneId",
+      "AvailabilityZoneName",
+      "LifeCycleState",
+      "MountTargetId",
+      "NetworkInterfaceId",
+      "OwnerId",
+      "StatusMessage",
+      "VpcId"
+    ]
+  }
 }

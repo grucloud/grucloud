@@ -30,7 +30,6 @@ import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 import {
   tagResource,
   untagResource,
-  omitProperties,
   pickId,
   findId,
   findName,
@@ -95,10 +94,11 @@ export const KmsKey = () => ({
   client: "KMS",
   cannotBeDeleted,
   managedByOther,
-  omitProperties,
+  // The update enables and disables the key
+  keepProperties: ["Enabled"],
+  omitProperties: ["Alias", "CustomerMasterKeySpec", "Origin"],
   propertiesDefault: {
     Enabled: true,
-    KeyManager: "CUSTOMER",
     KeySpec: "SYMMETRIC_DEFAULT",
     // You cannot specify KeySpec and CustomerMasterKeySpec in the same request. CustomerMasterKeySpec is deprecated
     //CustomerMasterKeySpec: "SYMMETRIC_DEFAULT",
@@ -106,7 +106,6 @@ export const KmsKey = () => ({
     Origin: "AWS_KMS",
     Description: "",
     KeyUsage: "ENCRYPT_DECRYPT",
-    EncryptionAlgorithms: ["SYMMETRIC_DEFAULT"],
   },
   filterLive: ({ providerConfig, lives }) =>
     switchCase(

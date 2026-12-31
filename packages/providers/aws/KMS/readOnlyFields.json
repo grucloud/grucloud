@@ -1,0 +1,27 @@
+{
+  "model": "kms/service/2014-11-01/kms-2014-11-01.json",
+  "resources": {
+    "Key": [
+      "AWSAccountId",
+      "Arn",
+      "CloudHsmClusterId",
+      "CreationDate",
+      "CurrentKeyMaterialId",
+      "DeletionDate",
+      "Enabled",
+      "EncapsulationAlgorithms",
+      "EncryptionAlgorithms",
+      "ExpirationModel",
+      "KeyAgreementAlgorithms",
+      "KeyId",
+      "KeyManager",
+      "KeyState",
+      "MacAlgorithms",
+      "MultiRegionConfiguration",
+      "PendingDeletionWindowInDays",
+      "SigningAlgorithms",
+      "ValidTo",
+      "XksKeyConfiguration"
+    ]
+  }
+}

@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import { eq, find, get, pipe } from "riocuru";
 import createDynamoDB from "../DynamoDB/DynamoDBSpec.js";
 import createEFS from "../EFS/EFSSpec.js";
+import createKinesis from "../Kinesis/KinesisSpec.js";
+import createKMS from "../KMS/KmsSpec.js";
 import { findReadOnlyFields } from "../scripts/readOnlyFields.js";
 
 const REQUIRED = { traits: { "smithy.api#required": {} } };
@@ -97,4 +99,22 @@ describe("read-only fields", () => {
         assert(!omitted.includes("MultiRegionConsistency"));
       }
     ));
+
+  it("keeps the retention and the encryption of a Kinesis stream", () =>
+    pipe(
+      { createSpecs: createKinesis, type: "Stream" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("StreamStatus"));
+        assert(!omitted.includes("RetentionPeriodHours"));
+        assert(!omitted.includes("EncryptionType"));
+        assert(!omitted.includes("KeyId"));
+      }
+    ));
+
+  it("keeps the state of a KMS key, which can be disabled", () =>
+    pipe({ createSpecs: createKMS, type: "Key" }, getOmitted, (omitted) => {
+      assert(omitted.includes("KeyState"));
+      assert(!omitted.includes("Enabled"));
+    }));
 });

@@ -14,13 +14,15 @@ Explore the numerous AWS examples [here](https://github.com/grucloud/grucloud/tr
 
 ### Read-only fields
 
-The `readOnlyFields.json` of a service, such as [the one of EFS](./EFS/readOnlyFields.json), lists the fields that AWS gives and does not accept, such as the status of a resource. They are left out of the comparison and of the generated code, together with the `omitProperties` of the resource. Only DynamoDB and EFS have one. This command downloads their [schemas](https://github.com/aws/api-models-aws) from AWS, and writes the files:
+The `readOnlyFields.json` of a service, such as [the one of EFS](./EFS/readOnlyFields.json), lists the fields that AWS gives and does not accept, such as the status of a resource. They are left out of the comparison and of the generated code, together with the `omitProperties` of the resource. This command downloads the [schemas](https://github.com/aws/api-models-aws) of the services which have this file, and updates it:
 
 ```sh
 pnpm run read-only-fields
 ```
 
-Read the changes before committing them. When a resource needs one of these fields, in its name for instance, add it to its `keepProperties`. Keep in `omitProperties` what the schemas do not tell: the ids which come from a dependency, for instance.
+Read the changes before committing them. When a resource needs one of these fields, add it to its `keepProperties`: the ones used in its name, and the ones which another operation changes, such as the retention period of a Kinesis stream. Keep in `omitProperties` what the schemas do not tell: the ids which come from a dependency, for instance.
+
+To add a service, create its `readOnlyFields.json` with the path of its schema, `{ "model": "efs/service/2015-02-01/efs-2015-02-01.json" }` for EFS, call `withReadOnlyFields(import.meta.dirname)` in its `Spec.js`, and run the command.
 
 ### Size
 

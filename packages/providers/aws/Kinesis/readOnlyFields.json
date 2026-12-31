@@ -1,0 +1,21 @@
+{
+  "model": "kinesis/service/2013-12-02/kinesis-2013-12-02.json",
+  "resources": {
+    "Stream": [
+      "EncryptionType",
+      "EnhancedMonitoring",
+      "HasMoreShards",
+      "KeyId",
+      "RetentionPeriodHours",
+      "Shards",
+      "StreamARN",
+      "StreamCreationTimestamp",
+      "StreamStatus"
+    ],
+    "StreamConsumer": [
+      "ConsumerARN",
+      "ConsumerCreationTimestamp",
+      "ConsumerStatus"
+    ]
+  }
+}

@@ -3,7 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { ECRRepository } from "./EcrRepository.js";
 import { ECRRegistry } from "./EcrRegistry.js";
@@ -21,6 +21,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

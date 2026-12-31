@@ -285,19 +285,6 @@ export const update =
       })
     )();
 
-export const omitProperties = [
-  "AWSAccountId",
-  "KeyId",
-  "Arn",
-  "Alias",
-  "CreationDate",
-  "DeletionDate",
-  "KeyState",
-  "CustomerMasterKeySpec",
-  "MultiRegionConfiguration",
-  "Origin",
-];
-
 export const getById = {
   pickId,
   method: "describeKey",

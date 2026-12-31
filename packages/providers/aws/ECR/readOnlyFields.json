@@ -1,0 +1,10 @@
+{
+  "model": "ecr/service/2015-09-21/ecr-2015-09-21.json",
+  "resources": {
+    "Repository": [
+      "createdAt",
+      "repositoryArn",
+      "repositoryUri"
+    ]
+  }
+}

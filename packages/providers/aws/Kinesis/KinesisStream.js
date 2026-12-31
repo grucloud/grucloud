@@ -66,14 +66,8 @@ export const KinesisStream = ({ compare }) => ({
   inferName: () => get("StreamName"),
   findName: () => pipe(get("StreamName")),
   findId: () => pipe(get("StreamARN")),
-  omitProperties: [
-    "StreamARN",
-    "StreamCreationTimestamp",
-    "StreamStatus",
-    "HasMoreShards",
-    "Shards",
-    "EnhancedMonitoring", // TODO
-  ],
+  // Not in createStream, the update changes them
+  keepProperties: ["RetentionPeriodHours", "EncryptionType", "KeyId"],
   propertiesDefault: DEFAULTS,
   compare: compare({ filterAll: () => omitShardCount }),
   filterLive: () => omitShardCount,

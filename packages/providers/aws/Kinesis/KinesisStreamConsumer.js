@@ -59,12 +59,7 @@ export const KinesisStreamConsumer = ({}) => ({
       )(),
 
   findId: () => pipe(get("ConsumerARN")),
-  omitProperties: [
-    "ConsumerARN",
-    "ConsumerStatus",
-    "ConsumerCreationTimestamp",
-    "StreamARN",
-  ],
+  omitProperties: ["StreamARN"],
   dependencies: {
     stream: {
       type: "Stream",

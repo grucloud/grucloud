@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { KmsKey } from "./KmsKey.js";
 import { KmsReplicaKey } from "./KmsReplicaKey.js";
@@ -21,6 +21,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({ group: GROUP, tagsKey, compare: compare({}) })
     )

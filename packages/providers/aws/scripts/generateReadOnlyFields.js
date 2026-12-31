@@ -1,12 +1,16 @@
-// Writes the readOnlyFields.json of the services below: the fields that AWS gives, and that it
+// Writes the readOnlyFields.json of the services which have one: the fields that AWS gives, and that it
 // does not accept. They are omitted from the comparison and from the generated code.
 //
 // pnpm run read-only-fields: the schemas are downloaded from github.com/aws/api-models-aws
 //
 // Read the changes before committing them. A field that the resource needs, in its name for
 // instance, goes in its "keepProperties".
+//
+// To add a service: create its readOnlyFields.json with the "model", which is the path of its
+// schema, and call withReadOnlyFields in its Spec.js.
+// Not SQS: its attributes are a map, whose schema does not tell which ones are read-only.
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { glob, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   all,
@@ -15,36 +19,41 @@ import {
   callProp,
   filter,
   filterOut,
+  first,
   forEach,
   get,
+  identity,
   isEmpty,
   last,
   map,
   pipe,
   tap,
 } from "riocuru";
-import createDynamoDB from "../DynamoDB/DynamoDBSpec.js";
-import createEFS from "../EFS/EFSSpec.js";
 import { findReadOnlyFields } from "./readOnlyFields.js";
 
 const MODELS =
   "https://raw.githubusercontent.com/aws/api-models-aws/main/models";
 
-// To add a service: start with a readOnlyFields.json which contains {}, and call
-// withReadOnlyFields in its Spec.js.
-// Not SQS: its attributes are a map, whose schema does not tell which ones are read-only.
-const SERVICES = [
-  {
-    directory: "DynamoDB",
-    createSpecs: createDynamoDB,
-    model: "dynamodb/service/2012-08-10/dynamodb-2012-08-10.json",
-  },
-  {
-    directory: "EFS",
-    createSpecs: createEFS,
-    model: "efs/service/2015-02-01/efs-2015-02-01.json",
-  },
-];
+const PROVIDER = path.join(import.meta.dirname, "..");
+
+const findFiles = (pattern) =>
+  Array.fromAsync(glob(pattern, { cwd: PROVIDER }));
+
+const inProvider = (file) => path.join(PROVIDER, file);
+
+const readText = (file) => readFile(file, "utf8");
+
+const readModel = pipe(inProvider, readText, JSON.parse, get("model"));
+
+const importSpecs = pipe(
+  (file) => `${path.dirname(file)}/*Spec.js`,
+  findFiles,
+  tap((files) => assert.equal(files.length, 1, `one Spec.js: ${files}`)),
+  first,
+  inProvider,
+  (file) => import(file),
+  ({ default: createSpecs }) => createSpecs({})
+);
 
 const readShapes = pipe(
   ({ model }) => `${MODELS}/${model}`,
@@ -87,21 +96,20 @@ const findFields = ({ specs, shapes }) =>
     Object.fromEntries
   );
 
-const writeFields = ({ directory, fields }) =>
+const writeFields = ({ file, model, resources }) =>
   writeFile(
-    path.join(import.meta.dirname, "..", directory, "readOnlyFields.json"),
-    `${JSON.stringify(fields, undefined, 2)}\n`
+    inProvider(file),
+    `${JSON.stringify({ model, resources }, undefined, 2)}\n`
   );
 
 pipe(
-  () => SERVICES,
+  () => "*/readOnlyFields.json",
+  findFiles,
   forEach(
     pipe(
-      assign({
-        specs: ({ createSpecs }) => createSpecs({}),
-        shapes: readShapes,
-      }),
-      assign({ fields: findFields }),
+      all({ file: identity, model: readModel, specs: importSpecs }),
+      assign({ shapes: readShapes }),
+      assign({ resources: findFields }),
       writeFields
     )
   )

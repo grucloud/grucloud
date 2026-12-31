@@ -11,8 +11,8 @@ const toFieldsFile = (directory) => path.join(directory, "readOnlyFields.json");
 
 // withReadOnlyFields(import.meta.dirname): gives to the resources of a service their fields in its
 // readOnlyFields.json, which scripts/generateReadOnlyFields.js writes from the schema of AWS
-export const withReadOnlyFields = pipe(toFieldsFile, require, (fields) =>
-  assign({ readOnlyFields: ({ type }) => fields[type] })
+export const withReadOnlyFields = pipe(toFieldsFile, require, ({ resources }) =>
+  assign({ readOnlyFields: ({ type }) => resources?.[type] })
 );
 
 // The fields which are read-only on AWS, and the ones which are omitted for another reason
@@ -39,7 +39,7 @@ export const createAwsService = ({
   propertiesDefault,
   omitProperties = [],
   readOnlyFields = [],
-  // Read-only on AWS, but needed in the code: to name the resource, for instance
+  // Read-only in the schema, but needed: to name the resource, or changed by another operation
   keepProperties = [],
   inferName,
   dependencies,
