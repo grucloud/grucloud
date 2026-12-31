@@ -29,8 +29,10 @@ const buildPerType = ({ options, type, depth = 4, symbol, resources }) =>
   pipe(
     () => resources,
     all({
-      typeLabel: (resources) =>
-        `${repeat({ depth, symbol })} ${type} (${size(resources)})`,
+      typeLabel: pipe(
+        size,
+        (count) => `${repeat({ depth, symbol })} ${type} (${count})`
+      ),
       resourcesLabel: pipe(
         pluck("name"),
         map(prepend(`${repeat({ depth: depth + 1, symbol })} `))

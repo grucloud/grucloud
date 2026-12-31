@@ -6,13 +6,13 @@ import { fetchServiceAvailability } from "../AwsServiceAvailability.js";
 const root = "/aws/service/global-infrastructure/regions";
 const pages = {
   [root]: { Parameters: [{ Value: "us-west-2" }], NextToken: "more" },
-  [root + "/more"]: { Parameters: [{ Value: "eu-west-1" }] },
-  [root + "/us-west-2/services"]: {
+  [`${root}/more`]: { Parameters: [{ Value: "eu-west-1" }] },
+  [`${root}/us-west-2/services`]: {
     Parameters: [{ Value: "s3" }],
     NextToken: "next",
   },
-  [root + "/us-west-2/services/next"]: { Parameters: [{ Value: "ec2" }] },
-  [root + "/eu-west-1/services"]: { Parameters: [{ Value: "sts" }] },
+  [`${root}/us-west-2/services/next`]: { Parameters: [{ Value: "ec2" }] },
+  [`${root}/eu-west-1/services`]: { Parameters: [{ Value: "sts" }] },
 };
 
 const answer = (...[url, { body, headers }]) =>

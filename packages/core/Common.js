@@ -185,7 +185,7 @@ const replaceNameWith = ({ region, accountId }) =>
       replace(accountId, "${config.accountId()}"),
       (resource) => "`" + resource + "`"
     ),
-    (resource) => "'" + resource + "'"
+    (resource) => `'${resource}'`
   );
 
 const replaceName = ({

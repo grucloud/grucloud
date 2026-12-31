@@ -39,7 +39,7 @@ const toYaml = (params) =>
     typeOf,
     (type) => pipe(handlers, get([type], handlers.object)),
     tap((handler) => {
-      assert(handler, "what the crap: " + typeOf(params.value));
+      assert(handler, `what the crap: ${typeOf(params.value)}`);
     }),
     applyTo(params)
   );

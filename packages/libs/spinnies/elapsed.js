@@ -28,7 +28,7 @@ const formatDuration = switchCase(
 const elapsedText = switchCase(
   gt(MIN_SECONDS),
   "",
-  (seconds) => ` (${formatDuration(seconds)})`
+  pipe(formatDuration, (duration) => ` (${duration})`)
 );
 
 const secondsSince = (startedAt) => Math.floor((Date.now() - startedAt) / 1000);

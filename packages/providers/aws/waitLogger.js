@@ -5,6 +5,7 @@ import {
   lte,
   pick,
   pipe,
+  prepend,
   switchCase,
   tap,
 } from "riocuru";
@@ -14,7 +15,7 @@ const MINUTE = 60e3;
 const formatState = pipe(
   (live = {}) => live,
   pick(["State", "ServiceState", "Status", "status", "state", "LastError"]),
-  switchCase(isEmpty, "", (state) => ` ${JSON.stringify(state)}`)
+  switchCase(isEmpty, "", pipe(JSON.stringify, prepend(" ")))
 );
 
 const elapsedSince = (time) => Date.now() - time;

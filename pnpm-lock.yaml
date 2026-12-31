@@ -12,8 +12,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(supports-color@7.2.0)
       eslint-plugin-riocuru:
-        specifier: 0.69.0
-        version: 0.69.0(eslint@10.17.0(supports-color@7.2.0))
+        specifier: 0.71.0
+        version: 0.71.0(eslint@10.17.0(supports-color@7.2.0))
       eslint-scope:
         specifier: 7.2.2
         version: 7.2.2
@@ -13758,8 +13758,8 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  eslint-plugin-riocuru@0.69.0:
-    resolution: {integrity: sha512-VRj2BXFZgfIJ3bdbt0djQKFK/MW9QBXwWArITEdCDF3Jj8kxfYeUaem2Hl+Bx9175QlRorc7+1pqZOMMF1dnYQ==}
+  eslint-plugin-riocuru@0.71.0:
+    resolution: {integrity: sha512-PL8xzrmu7zXaBc9YjB4UAmFvaPZVwBDdaOEtY5GmuIDQPiYWbWEgxZqx70iXLly38AYcb1u5Snfjl0CjtE1ZLg==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -16638,7 +16638,7 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-plugin-riocuru@0.69.0(eslint@10.17.0(supports-color@7.2.0)):
+  eslint-plugin-riocuru@0.71.0(eslint@10.17.0(supports-color@7.2.0)):
     dependencies:
       eslint: 10.17.0(supports-color@7.2.0)
       riocuru: 0.21.0
