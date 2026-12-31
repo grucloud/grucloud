@@ -22,11 +22,11 @@
   "dependencies": {
     "@grucloud/aws-client-auto-scaling": "^0.2.0",
     "@grucloud/aws-client-ec2": "^0.3.0",
-    "@grucloud/aws-client-ecr": "^0.2.0",
+    "@grucloud/aws-client-ecr": "^0.2.1",
     "@grucloud/aws-client-elastic-load-balancing-v2": "^0.2.0",
     "@grucloud/aws-client-kms": "^0.2.0",
     "@grucloud/aws-client-lambda": "^0.2.0",
-    "@grucloud/aws-client-route-53": "^0.2.0",
+    "@grucloud/aws-client-route-53": "^0.2.1",
     "@grucloud/aws-client-servicediscovery": "^0.2.0",
     "@grucloud/aws-client-ssm": "^0.2.0",
     "@grucloud/core": "^14.3.0",

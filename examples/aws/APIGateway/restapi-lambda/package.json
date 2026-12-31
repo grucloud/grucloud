@@ -20,7 +20,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-api-gateway": "^0.2.0",
+    "@grucloud/aws-client-api-gateway": "^0.2.1",
     "@grucloud/aws-client-cloudwatch-logs": "^0.2.0",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0",

@@ -24,7 +24,7 @@
     "@grucloud/aws-client-codebuild": "^0.2.0",
     "@grucloud/aws-client-codepipeline": "^0.2.0",
     "@grucloud/aws-client-codestar-connections": "^0.2.0",
-    "@grucloud/aws-client-s3": "^0.3.0",
+    "@grucloud/aws-client-s3": "^0.3.1",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0"
   }

@@ -20,9 +20,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-acm": "^0.2.0",
-    "@grucloud/aws-client-cognito-identity-provider": "^0.2.0",
-    "@grucloud/aws-client-route-53": "^0.2.0",
+    "@grucloud/aws-client-acm": "^0.2.1",
+    "@grucloud/aws-client-cognito-identity-provider": "^0.2.1",
+    "@grucloud/aws-client-route-53": "^0.2.1",
     "@grucloud/core": "^14.3.0",
     "@grucloud/provider-aws": "^14.3.0"
   }
