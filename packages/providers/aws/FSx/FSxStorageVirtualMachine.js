@@ -55,16 +55,7 @@ export const FSxStorageVirtualMachine = () => ({
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},
-  omitProperties: [
-    "StorageVirtualMachineId",
-    "OwnerId",
-    "CreationTime",
-    "Endpoints",
-    "FileSystemId",
-    "ResourceARN",
-    "Lifecycle",
-    "UUID",
-  ],
+  omitProperties: ["OwnerId", "FileSystemId"],
   inferName:
     ({ dependenciesSpec: { fileSystem } }) =>
     ({ Name }) =>

@@ -35,15 +35,7 @@ export const FSxSnapshot = () => ({
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},
-  omitProperties: [
-    "SnapshotId",
-    "OwnerId",
-    "CreationTime",
-    "Lifecycle",
-    "FailureDetails",
-    "ResourceARN",
-    "VolumeId",
-  ],
+  omitProperties: ["OwnerId", "FailureDetails", "VolumeId"],
   inferName: () =>
     pipe(
       get("Name"),

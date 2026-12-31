@@ -41,14 +41,7 @@ export const SageMakerImage = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "ImageArn",
-    "ImageStatus",
-    "RoleArn",
-    "CreationTime",
-    "FailureReason",
-    "LastModifiedTime",
-  ],
+  omitProperties: ["RoleArn"],
   inferName: () =>
     pipe(
       get("ImageName"),

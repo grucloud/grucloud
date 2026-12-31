@@ -54,15 +54,7 @@ export const QuickSightFolder = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "CreatedTime",
-    "LastUpdatedTime",
-    "Version",
-    "AwsAccountId",
-    "ParentFolderArn",
-    "FolderPath",
-  ],
+  omitProperties: ["Version", "AwsAccountId", "ParentFolderArn"],
   inferName: () =>
     pipe(
       get("Name"),

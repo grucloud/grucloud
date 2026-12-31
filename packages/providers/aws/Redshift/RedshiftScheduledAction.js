@@ -42,7 +42,9 @@ export const RedshiftScheduledAction = () => ({
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
-  omitProperties: ["NextInvocations", "StartTime"],
+  // create and update accept it as Enable
+  keepProperties: ["State"],
+  omitProperties: ["StartTime"],
   inferName: () =>
     pipe(
       get("ScheduledActionName"),

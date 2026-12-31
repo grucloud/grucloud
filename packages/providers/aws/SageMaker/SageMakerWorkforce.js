@@ -37,10 +37,8 @@ export const SageMakerWorkforce = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
-    "WorkforceArn",
     "CreationTime",
     "LastModifiedTime",
-    "FailureReason",
     "WorkforceStatus",
     "SubnetId",
     "SecurityGroups",
@@ -95,6 +93,7 @@ export const SageMakerWorkforce = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeWorkforce-property
   getById: {
     method: "describeWorkforce",
+    getField: "Workforce",
     pickId,
     decorate,
   },

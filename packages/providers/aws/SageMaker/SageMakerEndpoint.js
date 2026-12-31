@@ -35,19 +35,6 @@ export const SageMakerEndpoint = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "EndpointArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "EndpointStatus",
-    "FailureReason",
-    "LastDeploymentConfig",
-    "DataCaptureConfig",
-    "ExplainerConfig",
-    "PendingDeploymentSummary",
-    "ProductionVariants",
-    "ShadowProductionVariants",
-  ],
   inferName: () =>
     pipe(
       get("EndpointName"),

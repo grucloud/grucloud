@@ -45,7 +45,7 @@ export const SSMMaintenanceWindowTarget = () => ({
     ),
   inferName: () => get("Name"),
   propertiesDefault: { Enabled: true },
-  omitProperties: ["WindowTargetId", "WindowId"],
+  omitProperties: ["WindowId"],
   ignoreErrorCodes: ["DoesNotExistException"],
   dependencies: {
     maintenanceWindow: {

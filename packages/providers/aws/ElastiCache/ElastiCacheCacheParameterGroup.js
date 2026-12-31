@@ -53,7 +53,6 @@ export const ElastiCacheCacheParameterGroup = () => ({
   ],
   findName: () => pipe(get("CacheParameterGroupName")),
   findId: () => pipe(get("CacheParameterGroupName")),
-  omitProperties: ["ARN", "IsGlobal"],
   inferName: () => get("CacheParameterGroupName"),
   managedByOther,
   cannotBeDeleted: managedByOther,

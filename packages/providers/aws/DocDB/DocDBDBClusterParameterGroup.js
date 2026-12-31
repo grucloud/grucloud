@@ -61,7 +61,6 @@ export const DocDBDBClusterParameterGroup = () => ({
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {},
-  omitProperties: ["DBClusterParameterGroupArn"],
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>

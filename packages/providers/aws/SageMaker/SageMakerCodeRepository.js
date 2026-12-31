@@ -45,12 +45,7 @@ export const SageMakerCodeRepository = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "CodeRepositoryArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "GitConfig.SecretArn",
-  ],
+  omitProperties: ["GitConfig.SecretArn"],
   inferName: () =>
     pipe(
       get("CodeRepositoryName"),

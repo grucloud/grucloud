@@ -1,0 +1,83 @@
+{
+  "model": "elasticache/service/2015-02-02/elasticache-2015-02-02.json",
+  "resources": {
+    "CacheCluster": [
+      "ARN",
+      "AtRestEncryptionEnabled",
+      "AuthTokenEnabled",
+      "AuthTokenLastModifiedDate",
+      "CacheClusterCreateTime",
+      "CacheClusterStatus",
+      "CacheNodes",
+      "CacheParameterGroup",
+      "CacheSecurityGroups",
+      "ClientDownloadLandingPage",
+      "ConfigurationEndpoint",
+      "LogDeliveryConfigurations[].Message",
+      "LogDeliveryConfigurations[].Status",
+      "NotificationConfiguration",
+      "PendingModifiedValues",
+      "ReplicationGroupLogDeliveryEnabled",
+      "SecurityGroups",
+      "TransitEncryptionMode"
+    ],
+    "CacheParameterGroup": [
+      "ARN",
+      "IsGlobal"
+    ],
+    "CacheSubnetGroup": [
+      "ARN",
+      "Subnets",
+      "SupportedNetworkTypes",
+      "VpcId"
+    ],
+    "GlobalReplicationGroup": [
+      "ARN",
+      "AtRestEncryptionEnabled",
+      "AuthTokenEnabled",
+      "ClusterEnabled",
+      "GlobalNodeGroups",
+      "GlobalReplicationGroupId",
+      "Members",
+      "Status",
+      "TransitEncryptionEnabled"
+    ],
+    "ReplicationGroup": [
+      "ARN",
+      "AuthTokenEnabled",
+      "AuthTokenLastModifiedDate",
+      "AutomaticFailover",
+      "ClusterEnabled",
+      "ConfigurationEndpoint",
+      "DataTiering",
+      "Description",
+      "EffectiveDurability",
+      "GlobalReplicationGroupInfo",
+      "LogDeliveryConfigurations[].Message",
+      "LogDeliveryConfigurations[].Status",
+      "MemberClusters",
+      "MemberClustersOutpostArns",
+      "MultiAZ",
+      "NodeGroups",
+      "PendingModifiedValues",
+      "ReplicationGroupCreateTime",
+      "Status",
+      "StorageEncryptionType"
+    ],
+    "User": [
+      "ARN",
+      "Authentication",
+      "MinimumEngineVersion",
+      "Status",
+      "UserGroupIds"
+    ],
+    "UserGroup": [
+      "ARN",
+      "MinimumEngineVersion",
+      "PendingChanges",
+      "ReplicationGroups",
+      "ServerlessCaches",
+      "Status"
+    ]
+  }
+}

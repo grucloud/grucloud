@@ -25,7 +25,7 @@ export const QuickSightGroup = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["Arn", "AwsAccountId"],
+  omitProperties: ["AwsAccountId"],
   inferName: () =>
     pipe(
       get("GroupName"),

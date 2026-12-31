@@ -27,12 +27,7 @@ export const QuickSightIAMPolicyAssignment = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: [
-    "AwsAccountId",
-    "AssignmentId",
-    "AssignmentStatus",
-    "PolicyArn",
-  ],
+  omitProperties: ["AwsAccountId", "AssignmentStatus", "PolicyArn"],
   inferName: () =>
     pipe(
       get("AssignmentName"),

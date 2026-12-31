@@ -39,14 +39,7 @@ export const QuickSightTheme = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: [
-    "AwsAccountId",
-    "Arn",
-    "CreatedTime",
-    "LastUpdatedTime",
-    "Version",
-    "Type",
-  ],
+  omitProperties: ["AwsAccountId"],
   inferName: () =>
     pipe(
       get("Name"),

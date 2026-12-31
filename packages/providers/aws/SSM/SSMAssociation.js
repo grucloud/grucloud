@@ -68,16 +68,7 @@ export const SSMAssociation = () => ({
     ),
   inferName: () => get("AssociationName"),
   propertiesDefault: { RegistrationLimit: 1 },
-  omitProperties: [
-    "AssociationId",
-    "LastExecutionDate",
-    "Overview",
-    "LastSuccessfulExecutionDate",
-    "LastUpdateAssociationDate",
-    "Date",
-    "AssociationVersion",
-    "DocumentVersion",
-  ],
+  omitProperties: ["AssociationVersion", "DocumentVersion"],
   ignoreErrorCodes: ["AssociationDoesNotExist"],
   dependencies: {
     alarms: {

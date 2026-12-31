@@ -25,15 +25,7 @@ export const SageMakerImageVersion = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "ImageName",
-    "ImageVersionArn",
-    "ImageVersionStatus",
-    "CreationTime",
-    "FailureReason",
-    "LastModifiedTime",
-    "LastModifiedTime",
-  ],
+  omitProperties: ["ImageName"],
   inferName:
     ({ dependenciesSpec: { image } }) =>
     ({ Version }) =>

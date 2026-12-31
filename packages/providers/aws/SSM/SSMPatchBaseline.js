@@ -126,7 +126,6 @@ export const SSMPatchBaseline = () => ({
     ApprovedPatchesComplianceLevel: "UNSPECIFIED",
     ApprovedPatchesEnableNonSecurity: false,
   },
-  omitProperties: ["BaselineId", "CreatedDate", "ModifiedDate"],
   ignoreErrorCodes: ["DoesNotExistException"],
   getById: {
     pickId,

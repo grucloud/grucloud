@@ -37,12 +37,7 @@ export const SageMakerEndpointConfig = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "EndpointConfigArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "KmsKeyId",
-  ],
+  omitProperties: ["LastModifiedTime", "KmsKeyId"],
   inferName: () =>
     pipe(
       get("EndpointConfigName"),

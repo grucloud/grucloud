@@ -24,7 +24,8 @@ export const SageMakerServiceCatalogPortfolio = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [],
+  // The update enables and disables the portfolio
+  keepProperties: ["Status"],
   inferName: findName,
   findName,
   findId: findName,

@@ -56,17 +56,7 @@ export const FSxBackup = () => ({
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},
-  omitProperties: [
-    "BackupId",
-    "OwnerId",
-    "CreationTime",
-    "Lifecycle",
-    "FailureDetails",
-    "ResourceARN",
-    "KmsKeyId",
-    "FileSystem",
-    "FileSystemId",
-  ],
+  omitProperties: ["FileSystemId"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   dependencies: {

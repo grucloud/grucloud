@@ -45,11 +45,6 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "NotebookInstanceLifecycleConfigArn",
-    "CreationTime",
-    "LastModifiedTime",
-  ],
   inferName: () =>
     pipe(
       get("NotebookInstanceLifecycleConfigName"),

@@ -66,8 +66,7 @@ export const SSMParameter = () => ({
       })
     ),
   inferName: () => get("Name"),
-  ignoreResource: () =>
-    pipe(get("name"), startsWith("/cdk-bootstrap/")),
+  ignoreResource: () => pipe(get("name"), startsWith("/cdk-bootstrap/")),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -75,15 +74,7 @@ export const SSMParameter = () => ({
       dependencyId: ({ lives, config }) => get("KeyId"),
     },
   },
-  omitProperties: [
-    "Version",
-    "LastModifiedDate",
-    "ARN",
-    "Tier",
-    "LastModifiedUser",
-    "KeyId",
-    "Policies",
-  ],
+  omitProperties: ["Tier", "KeyId", "Policies"],
   // The value of a SecureString is decrypted by getParameter: never write it in resources.js
   environmentVariables: [
     {

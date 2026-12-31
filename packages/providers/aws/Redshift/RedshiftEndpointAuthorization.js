@@ -41,16 +41,7 @@ export const RedshiftEndpointAuthorization = () => ({
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
-  omitProperties: [
-    "AuthorizeTime",
-    "ClusterStatus",
-    "Status",
-    "EndpointCount",
-    "ClusterIdentifier",
-    "Grantor",
-    "Account",
-    "AllowedAllVPCs",
-  ],
+  omitProperties: ["ClusterIdentifier", "Account"],
   inferName: ({ dependenciesSpec: { account, cluster } }) =>
     pipe(
       tap((param) => {

@@ -29,15 +29,7 @@ export const QuickSightIngestion = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: [
-    "DataSetId",
-    "Arn",
-    "CreatedTime",
-    "LastUpdatedTime",
-    "IngestionSizeInBytes",
-    "IngestionStatus",
-    "AwsAccountId",
-  ],
+  omitProperties: ["DataSetId", "LastUpdatedTime", "AwsAccountId"],
   inferName: () =>
     pipe(
       get("IngestionId"),

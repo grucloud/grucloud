@@ -35,14 +35,7 @@ export const SageMakerHumanTaskUi = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "HumanTaskUiArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "HumanTaskUiStatus",
-    "UiTemplate.ContentSha256",
-    "UiTemplate.Url",
-  ],
+  omitProperties: ["LastModifiedTime"],
   inferName: () =>
     pipe(
       get("HumanTaskUiName"),

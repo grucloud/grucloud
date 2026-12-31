@@ -1,0 +1,117 @@
+{
+  "model": "quicksight/service/2018-04-01/quicksight-2018-04-01.json",
+  "resources": {
+    "AccountSubscription": [
+      "AccountSubscriptionStatus",
+      "AuthenticationType"
+    ],
+    "Analysis": [
+      "Arn",
+      "CreatedTime",
+      "DataSetArns",
+      "Errors",
+      "LastUpdatedTime",
+      "Sheets",
+      "Status",
+      "TopicArns"
+    ],
+    "Dashboard": [
+      "Arn",
+      "CreatedTime",
+      "LastPublishedTime",
+      "LastUpdatedTime",
+      "Version"
+    ],
+    "DataSet": [
+      "Arn",
+      "ConsumedSpiceCapacityInBytes",
+      "CreatedTime",
+      "LastUpdatedTime",
+      "OutputColumns"
+    ],
+    "DataSource": [
+      "AlternateDataSourceParameters",
+      "Arn",
+      "CreatedTime",
+      "CredentialStatus",
+      "ErrorInfo",
+      "LastCredentialVerifiedAt",
+      "LastUpdatedTime",
+      "SecretArn",
+      "Status"
+    ],
+    "Folder": [
+      "Arn",
+      "CreatedTime",
+      "FolderPath",
+      "LastUpdatedTime"
+    ],
+    "FolderMembership": [
+      "FolderMemberList",
+      "NextToken",
+      "RequestId",
+      "Status"
+    ],
+    "IAMPolicyAssignment": [
+      "AssignmentId"
+    ],
+    "Ingestion": [
+      "Arn",
+      "CreatedTime",
+      "ErrorInfo",
+      "IngestionSizeInBytes",
+      "IngestionStatus",
+      "IngestionTimeInSeconds",
+      "QueueInfo",
+      "RequestSource",
+      "RequestType",
+      "RowInfo"
+    ],
+    "Group": [
+      "Arn",
+      "PrincipalId"
+    ],
+    "GroupMembership": [
+      "Arn"
+    ],
+    "RefreshSchedule": [
+      "Arn",
+      "RefreshType",
+      "ScheduleFrequency",
+      "ScheduleId",
+      "StartAfterDateTime"
+    ],
+    "Template": [
+      "Arn",
+      "CreatedTime",
+      "LastUpdatedTime",
+      "Version"
+    ],
+    "TemplateAlias": [
+      "Arn"
+    ],
+    "Theme": [
+      "Arn",
+      "CreatedTime",
+      "LastUpdatedTime",
+      "Type",
+      "Version"
+    ],
+    "User": [
+      "Active",
+      "Arn",
+      "ExternalLoginFederationProviderUrl",
+      "PrincipalId",
+      "Role"
+    ],
+    "VPCConnection": [
+      "Arn",
+      "AvailabilityStatus",
+      "CreatedTime",
+      "LastUpdatedTime",
+      "NetworkInterfaces",
+      "Status",
+      "VPCId"
+    ]
+  }
+}

@@ -38,14 +38,7 @@ export const RedshiftEndpointAccess = () => ({
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
-  omitProperties: [
-    "EndpointStatus",
-    "ResourceOwner",
-    "EndpointCreateTime",
-    "Address",
-    "VpcSecurityGroups",
-    "VpcEndpoint",
-  ],
+  omitProperties: ["ResourceOwner"],
   inferName: () =>
     pipe(
       get("EndpointName"),

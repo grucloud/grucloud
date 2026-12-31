@@ -67,7 +67,6 @@ export const SSMServiceSetting = () => ({
         assert(id);
       })
     ),
-  omitProperties: ["LastModifiedDate", "LastModifiedUser", "ARN", "Status"],
   ignoreErrorCodes: ["ValidationException"],
   getById: {
     method: "getServiceSetting",

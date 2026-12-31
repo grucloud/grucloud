@@ -47,6 +47,8 @@ export const QuickSightDataSource = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
+  // create and update accept it in Credentials
+  keepProperties: ["SecretArn"],
   omitProperties: ["DataSourceId", "AwsAccountId"],
   inferName: () =>
     pipe(

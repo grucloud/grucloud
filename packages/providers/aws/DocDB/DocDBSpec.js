@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { DocDBDBCluster } from "./DocDBDBCluster.js";
 import { DocDBDBClusterParameterGroup } from "./DocDBDBClusterParameterGroup.js";
@@ -27,6 +27,10 @@ export default pipe(
     DocDBGlobalCluster({}),
   ],
   map(
-    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare({}) }))
+    pipe(
+      withReadOnlyFields(import.meta.dirname),
+      createAwsService,
+      defaultsDeep({ group: GROUP, compare: compare({}) })
+    )
   )
 );

@@ -36,12 +36,6 @@ export const SageMakerModelPackageGroup = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "ModelPackageGroupArn",
-    "CreationTime",
-    "CreatedBy",
-    "ModelPackageGroupStatus",
-  ],
   inferName: () =>
     pipe(
       get("ModelPackageGroupName"),

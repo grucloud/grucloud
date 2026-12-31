@@ -60,11 +60,6 @@ export const SageMakerStudioLifecycleConfig = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "StudioLifecycleConfigArn",
-    "CreationTime",
-    "LastModifiedTime",
-  ],
   inferName: () =>
     pipe(
       get("StudioLifecycleConfigName"),

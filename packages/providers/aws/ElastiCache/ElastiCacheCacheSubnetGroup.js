@@ -35,7 +35,7 @@ export const ElastiCacheCacheSubnetGroup = () => ({
   findName: () => pipe(get("CacheSubnetGroupName")),
   findId: () => pipe(get("CacheSubnetGroupName")),
   propertiesDefault: { SupportedNetworkTypes: ["ipv4"] },
-  omitProperties: ["ARN", "VpcId", "Subnets", "SubnetIds"],
+  omitProperties: ["SubnetIds"],
   dependencies: {
     subnets: {
       type: "Subnet",

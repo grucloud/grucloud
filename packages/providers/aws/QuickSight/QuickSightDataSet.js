@@ -47,15 +47,7 @@ export const QuickSightDataSet = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: [
-    "DataSetId",
-    "Arn",
-    "ConsumedSpiceCapacityInBytes",
-    "OutputColumns",
-    "CreatedTime",
-    "LastUpdatedTime",
-    "AwsAccountId",
-  ],
+  omitProperties: ["DataSetId", "AwsAccountId"],
   inferName: () =>
     pipe(
       get("Name"),

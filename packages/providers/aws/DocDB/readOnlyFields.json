@@ -1,0 +1,96 @@
+{
+  "model": "docdb/service/2014-10-31/docdb-2014-10-31.json",
+  "resources": {
+    "DBCluster": [
+      "AssociatedRoles",
+      "CloneGroupId",
+      "ClusterCreateTime",
+      "DBClusterArn",
+      "DBClusterMembers",
+      "DBClusterParameterGroup",
+      "DBSubnetGroup",
+      "DbClusterResourceId",
+      "EarliestRestorableTime",
+      "EnabledCloudwatchLogsExports",
+      "Endpoint",
+      "HostedZoneId",
+      "IOOptimizedNextAllowedModificationTime",
+      "LatestRestorableTime",
+      "MasterUserSecret",
+      "MultiAZ",
+      "PercentProgress",
+      "ReadReplicaIdentifiers",
+      "ReaderEndpoint",
+      "ReplicationSourceIdentifier",
+      "ServerlessV2PlatformVersion",
+      "Status",
+      "VpcSecurityGroups"
+    ],
+    "DBClusterParameterGroup": [
+      "DBClusterParameterGroupArn"
+    ],
+    "DBClusterSnapshot": [
+      "AvailabilityZones",
+      "ClusterCreateTime",
+      "DBClusterSnapshotArn",
+      "Engine",
+      "EngineVersion",
+      "KmsKeyId",
+      "MasterUsername",
+      "PercentProgress",
+      "Port",
+      "SnapshotCreateTime",
+      "SnapshotType",
+      "SourceDBClusterSnapshotArn",
+      "Status",
+      "StorageEncrypted",
+      "StorageType",
+      "VpcId"
+    ],
+    "DBInstance": [
+      "BackupRetentionPeriod",
+      "CertificateDetails",
+      "DBInstanceArn",
+      "DBInstanceStatus",
+      "DBSubnetGroup",
+      "DbiResourceId",
+      "EnabledCloudwatchLogsExports",
+      "Endpoint",
+      "EngineVersion",
+      "InstanceCreateTime",
+      "KmsKeyId",
+      "LatestRestorableTime",
+      "PendingModifiedValues",
+      "PerformanceInsightsEnabled",
+      "PreferredBackupWindow",
+      "PubliclyAccessible",
+      "StatusInfos",
+      "StorageEncrypted",
+      "VpcSecurityGroups"
+    ],
+    "DBSubnetGroup": [
+      "DBSubnetGroupArn",
+      "SubnetGroupStatus",
+      "Subnets",
+      "SupportedNetworkTypes",
+      "VpcId"
+    ],
+    "EventSubscription": [
+      "CustSubscriptionId",
+      "CustomerAwsId",
+      "EventCategoriesList",
+      "EventSubscriptionArn",
+      "SourceIdsList",
+      "Status",
+      "SubscriptionCreationTime"
+    ],
+    "GlobalCluster": [
+      "FailoverState",
+      "GlobalClusterArn",
+      "GlobalClusterMembers",
+      "GlobalClusterResourceId",
+      "Status",
+      "TagList"
+    ]
+  }
+}

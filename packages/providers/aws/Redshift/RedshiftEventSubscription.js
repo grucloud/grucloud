@@ -88,12 +88,7 @@ export const RedshiftEventSubscription = ({ compare }) => ({
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "Status",
-    "CustomerAwsId",
-    "SubscriptionCreationTime",
-  ],
+  omitProperties: ["Arn"],
   compare: compare({
     filterAll: () => sortLists,
   }),

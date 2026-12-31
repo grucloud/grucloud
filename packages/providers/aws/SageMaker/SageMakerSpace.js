@@ -42,15 +42,7 @@ export const SageMakerSpace = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "DomainId",
-    "SpaceArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "Status",
-    "CreatedBy",
-    "LastModifiedBy",
-  ],
+  omitProperties: ["DomainId", "CreatedBy", "LastModifiedBy"],
   inferName: () =>
     pipe(
       get("SpaceName"),

@@ -38,7 +38,7 @@ export const RedshiftClusterSubnetGroup = ({ compare }) => ({
   package: "redshift",
   client: "Redshift",
   ignoreErrorCodes: ["ClusterSubnetGroupNotFoundFault"],
-  omitProperties: ["VpcId", "SubnetGroupStatus", "Subnets", "SubnetIds"],
+  omitProperties: ["SubnetIds"],
   inferName: () => get("ClusterSubnetGroupName"),
   dependencies: {
     subnets: {

@@ -39,7 +39,6 @@ export const SageMakerDataQualityJobDefinition = () => ({
   propertiesDefault: {},
   omitProperties: [
     "DataQualityJobDefinitionArn",
-    "CreationTime",
     "LastModifiedTime",
     "DataQualityJobOutputConfig.MonitoringOutputs.KmsKeyId",
     "JobResources.ClusterConfig.VolumeKmsKeyId",

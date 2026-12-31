@@ -47,14 +47,7 @@ export const SSMActivation = () => ({
     ),
   inferName: () => get("Description"),
   propertiesDefault: { RegistrationLimit: 1 },
-  omitProperties: [
-    "ActivationId",
-    "CreatedDate",
-    "Expired",
-    "IamRole",
-    "RegistrationsCount",
-    "ExpirationDate",
-  ],
+  omitProperties: ["IamRole", "ExpirationDate"],
   ignoreErrorCodes: ["InvalidActivation"],
   dependencies: {
     iamRole: {

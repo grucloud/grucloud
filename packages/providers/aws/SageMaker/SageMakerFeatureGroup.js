@@ -36,12 +36,7 @@ export const SageMakerFeatureGroup = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "FeatureGroupArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "KmsKeyId",
-  ],
+  omitProperties: ["KmsKeyId"],
   inferName: () =>
     pipe(
       get("FeatureGroupName"),

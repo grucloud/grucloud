@@ -38,11 +38,8 @@ export const SageMakerFlowDefinition = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
-    "FlowDefinitionArn",
-    "CreationTime",
     "LastModifiedTime",
     "KmsKeyId",
-    "FlowDefinitionStatus",
     "RoleArn",
     "HumanLoopConfig.HumanTaskUiArn",
     "HumanLoopConfig.WorkteamArn",

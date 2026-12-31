@@ -44,13 +44,8 @@ export const QuickSightAnalysis = () => ({
   client: "QuickSight",
   propertiesDefault: {},
   omitProperties: [
-    "Arn",
-    "CreatedTime",
-    "LastUpdatedTime",
     "AwsAccountId",
     "ThemeArn",
-    "Status",
-    "Errors",
     "SourceEntity.SourceTemplate.Arn",
   ],
   inferName: () =>

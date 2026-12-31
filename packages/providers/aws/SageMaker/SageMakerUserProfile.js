@@ -37,15 +37,7 @@ export const SageMakerUserProfile = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "UserProfileArn",
-    "HomeEfsFileSystemUid",
-    "Status",
-    "LastModifiedTime",
-    "CreationTime",
-    "FailureReason",
-    "UserSettings.ExecutionRole",
-  ],
+  omitProperties: ["UserSettings.ExecutionRole"],
   inferName:
     ({ dependenciesSpec: { domain } }) =>
     ({ UserProfileName }) =>

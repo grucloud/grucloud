@@ -35,7 +35,6 @@ export const SageMakerAppImageConfig = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: ["AppImageConfigArn", "CreationTime", "LastModifiedTime"],
   inferName: () =>
     pipe(
       get("AppImageConfigName"),

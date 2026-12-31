@@ -1,0 +1,201 @@
+{
+  "model": "sagemaker/service/2017-07-24/sagemaker-2017-07-24.json",
+  "resources": {
+    "App": [
+      "AppArn",
+      "BuiltInLifecycleConfigArn",
+      "CreationTime",
+      "EffectiveTrustedIdentityPropagationStatus",
+      "FailureReason",
+      "LastHealthCheckTimestamp",
+      "LastUserActivityTimestamp",
+      "Status"
+    ],
+    "AppImageConfig": [
+      "AppImageConfigArn",
+      "CreationTime",
+      "LastModifiedTime"
+    ],
+    "CodeRepository": [
+      "CodeRepositoryArn",
+      "CreationTime",
+      "LastModifiedTime"
+    ],
+    "DeviceFleet": [
+      "CreationTime",
+      "DeviceFleetArn",
+      "IotRoleAlias",
+      "LastModifiedTime"
+    ],
+    "DataQualityJobDefinition": [
+      "CreationTime",
+      "JobDefinitionArn"
+    ],
+    "Domain": [
+      "CreationTime",
+      "DomainArn",
+      "DomainId",
+      "FailureReason",
+      "HomeEfsFileSystemId",
+      "LastModifiedTime",
+      "SecurityGroupIdForDomainBoundary",
+      "SingleSignOnApplicationArn",
+      "SingleSignOnManagedApplicationInstanceId",
+      "Status",
+      "Url"
+    ],
+    "Endpoint": [
+      "AsyncInferenceConfig",
+      "CreationTime",
+      "CrossRegionTrafficConfig",
+      "DataCaptureConfig",
+      "EndpointArn",
+      "EndpointStatus",
+      "ExplainerConfig",
+      "FailureReason",
+      "LastDeploymentConfig",
+      "LastModifiedTime",
+      "MetricsConfig",
+      "PendingDeploymentSummary",
+      "ProductionVariants",
+      "ShadowProductionVariants",
+      "TracingConfig"
+    ],
+    "EndpointConfig": [
+      "CreationTime",
+      "EndpointConfigArn"
+    ],
+    "FeatureGroup": [
+      "CreationTime",
+      "FailureReason",
+      "FeatureGroupArn",
+      "FeatureGroupStatus",
+      "LastModifiedTime",
+      "LastUpdateStatus",
+      "NextToken",
+      "OfflineStoreStatus",
+      "OnlineStoreTotalSizeBytes"
+    ],
+    "FlowDefinition": [
+      "CreationTime",
+      "FailureReason",
+      "FlowDefinitionArn",
+      "FlowDefinitionStatus"
+    ],
+    "HumanTaskUi": [
+      "CreationTime",
+      "HumanTaskUiArn",
+      "HumanTaskUiStatus",
+      "UiTemplate.ContentSha256",
+      "UiTemplate.Url"
+    ],
+    "Image": [
+      "CreationTime",
+      "FailureReason",
+      "ImageArn",
+      "ImageStatus",
+      "LastModifiedTime"
+    ],
+    "ImageVersion": [
+      "ContainerImage",
+      "CreationTime",
+      "FailureReason",
+      "ImageArn",
+      "ImageVersionArn",
+      "ImageVersionStatus",
+      "LastModifiedTime"
+    ],
+    "Model": [
+      "CreationTime",
+      "DeploymentRecommendation",
+      "ModelArn"
+    ],
+    "ModelPackageGroup": [
+      "CreatedBy",
+      "CreationTime",
+      "ModelPackageGroupArn",
+      "ModelPackageGroupStatus"
+    ],
+    "MonitoringSchedule": [
+      "CreationTime",
+      "EndpointName",
+      "FailureReason",
+      "LastModifiedTime",
+      "LastMonitoringExecutionSummary",
+      "MonitoringScheduleArn",
+      "MonitoringScheduleStatus",
+      "MonitoringType"
+    ],
+    "NotebookInstance": [
+      "CreationTime",
+      "FailureReason",
+      "LastModifiedTime",
+      "NetworkInterfaceId",
+      "NotebookInstanceArn",
+      "NotebookInstanceLifecycleConfigName",
+      "NotebookInstanceStatus",
+      "SecurityGroups",
+      "Url"
+    ],
+    "NotebookInstanceLifecycleConfig": [
+      "CreationTime",
+      "LastModifiedTime",
+      "NotebookInstanceLifecycleConfigArn"
+    ],
+    "Project": [
+      "CreatedBy",
+      "CreationTime",
+      "LastModifiedBy",
+      "LastModifiedTime",
+      "ProjectArn",
+      "ProjectConfigDetails",
+      "ProjectId",
+      "ProjectStatus",
+      "ProjectType",
+      "ServiceCatalogProvisionedProductDetails",
+      "TemplateProviderDetails"
+    ],
+    "ServiceCatalogPortfolio": [
+      "Status"
+    ],
+    "Space": [
+      "CreationTime",
+      "FailureReason",
+      "HomeEfsFileSystemUid",
+      "LastModifiedTime",
+      "SpaceArn",
+      "Status",
+      "Url"
+    ],
+    "StudioLifecycleConfig": [
+      "CreationTime",
+      "LastModifiedTime",
+      "StudioLifecycleConfigArn"
+    ],
+    "UserProfile": [
+      "CreationTime",
+      "FailureReason",
+      "HomeEfsFileSystemUid",
+      "LastModifiedTime",
+      "Status",
+      "UserProfileArn"
+    ],
+    "Workforce": [
+      "CreateDate",
+      "FailureReason",
+      "LastUpdatedDate",
+      "Status",
+      "SubDomain",
+      "WorkforceArn",
+      "WorkforceVpcConfig.VpcEndpointId"
+    ],
+    "Workteam": [
+      "CreateDate",
+      "LastUpdatedDate",
+      "ProductListingIds",
+      "SubDomain",
+      "WorkforceArn",
+      "WorkteamArn"
+    ]
+  }
+}

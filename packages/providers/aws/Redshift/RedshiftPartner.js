@@ -28,13 +28,7 @@ export const RedshiftPartner = () => ({
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
-  omitProperties: [
-    "ClusterIdentifier",
-    "Status",
-    "StatusMessage",
-    "CreatedAt",
-    "UpdatedAt",
-  ],
+  omitProperties: ["ClusterIdentifier"],
   inferName:
     ({ dependenciesSpec: { cluster } }) =>
     ({ PartnerName }) =>

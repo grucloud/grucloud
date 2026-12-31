@@ -108,7 +108,6 @@ export const SSMMaintenanceWindowTask = () => ({
     pipe(get("Name"), prepend(`${maintenanceWindow}::`)),
   propertiesDefault: { Enabled: true },
   omitProperties: [
-    "WindowTaskId",
     "WindowId",
     "ServiceRoleArn",
     "TaskInvocationParameters.RunCommand.ServiceRoleArn",

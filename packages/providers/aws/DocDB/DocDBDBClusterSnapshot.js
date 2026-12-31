@@ -37,16 +37,7 @@ export const DocDBDBClusterSnapshot = () => ({
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {},
-  omitProperties: [
-    "DBClusterIdentifier",
-    "SnapshotCreateTime",
-    "Status",
-    "VpcId",
-    "ClusterCreateTime",
-    "PercentProgress",
-    "DBClusterSnapshotArn",
-    "SourceDBClusterSnapshotArn",
-  ],
+  omitProperties: ["DBClusterIdentifier"],
   inferName: () =>
     pipe(
       get("DBClusterSnapshotIdentifier"),

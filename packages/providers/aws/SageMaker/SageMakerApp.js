@@ -41,15 +41,10 @@ export const SageMakerApp = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
-    "AppArn",
     "DomainId",
-    "Status",
-    "LastHealthCheckTimestamp",
-    "LastUserActivityTimestamp",
     "ResourceSpec.SageMakerImageArn",
     "ResourceSpec.SageMakerImageVersionArn",
     "ResourceSpec.LifecycleConfigArn",
-    "CreationTime",
     "UserProfileName",
   ],
   inferName: () =>

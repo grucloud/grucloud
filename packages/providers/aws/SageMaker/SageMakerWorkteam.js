@@ -4,10 +4,12 @@ import {
   assign,
   defaultsDeep,
   get,
+  last,
   map,
   pick,
   pipe,
   pluck,
+  split,
   tap,
   when,
 } from "riocuru";
@@ -33,11 +35,15 @@ const pickId = pipe(
   pick(["WorkteamName"])
 );
 
+// "arn:aws:sagemaker:us-east-1:123456789012:workforce/private" => "private"
+const readWorkforceName = pipe(get("WorkforceArn"), split("/"), last);
+
 const decorate = ({ endpoint, config }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
     }),
+    assign({ WorkforceName: readWorkforceName }),
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
@@ -48,13 +54,8 @@ export const SageMakerWorkteam = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
-    "WorkteamArn",
-    "WorkforceArn",
-    "ProductListingIds",
     "CreationTime",
-    "LastUpdatedDate",
     "NotificationConfiguration",
-    "SubDomain",
     "WorkforceName",
   ],
   inferName: () =>
@@ -169,6 +170,7 @@ export const SageMakerWorkteam = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeWorkteam-property
   getById: {
     method: "describeWorkteam",
+    getField: "Workteam",
     pickId,
     decorate,
   },

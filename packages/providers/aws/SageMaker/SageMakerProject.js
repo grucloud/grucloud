@@ -35,15 +35,8 @@ export const SageMakerProject = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "ProjectArn",
-    "ProjectId",
-    "CreationTime",
-    "LastModifiedTime",
-    "ProjectStatus",
-    "CreatedBy",
-    "LastModifiedBy",
-  ],
+  // create and update accept it as TemplateProviders
+  keepProperties: ["TemplateProviderDetails"],
   inferName: () =>
     pipe(
       get("ProjectName"),

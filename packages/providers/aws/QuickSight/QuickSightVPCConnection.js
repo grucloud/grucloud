@@ -50,14 +50,8 @@ export const QuickSightVPCConnection = () => ({
   omitProperties: [
     "AwsAccountId",
     "VPCConnectionId",
-    "Arn",
-    "CreatedTime",
-    "LastUpdatedTime",
     "RoleArn",
-    "VPCId",
     "SecurityGroupIds",
-    "Status",
-    "NetworkInterfaces",
   ],
   inferName: () =>
     pipe(

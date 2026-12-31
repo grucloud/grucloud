@@ -11,6 +11,8 @@ import { LakeFormationResourceLFTags } from "../LakeFormation/LakeFormationResou
 import { LexModelsV2BotAlias } from "../LexModelsV2/LexModelsV2BotAlias.js";
 import { QuickSightTemplate } from "../QuickSight/QuickSightTemplate.js";
 import { QuickSightTemplateAlias } from "../QuickSight/QuickSightTemplateAlias.js";
+import { SageMakerWorkforce } from "../SageMaker/SageMakerWorkforce.js";
+import { SageMakerWorkteam } from "../SageMaker/SageMakerWorkteam.js";
 
 const config = {
   region: "us-east-1",
@@ -26,7 +28,10 @@ const answer = (output) => () => Promise.resolve(output);
 const createReader = ({ spec, output }) =>
   createClient({
     spec,
-    operations: { [spec.getById.method]: answer(output) },
+    operations: {
+      [spec.getById.method]: answer(output),
+      listTags: answer({ Tags: [] }),
+    },
   }).getById(spec.getById)({});
 
 const readById = pipe(
@@ -95,6 +100,25 @@ const RESOURCES = [
     live: { AwsAccountId: "123456789012", TemplateId: "t", AliasName: "v1" },
     output: { TemplateAlias: { AliasName: "v1" } },
     expected: { AliasName: "v1", TemplateId: "t" },
+  },
+  {
+    createSpec: SageMakerWorkforce,
+    live: { WorkforceName: "private" },
+    output: { Workforce: { WorkforceName: "private", WorkforceArn: "arn" } },
+    expected: { WorkforceArn: "arn" },
+  },
+  {
+    // AWS gives the ARN of the workforce, and not its name
+    createSpec: SageMakerWorkteam,
+    live: { WorkteamName: "team" },
+    output: {
+      Workteam: {
+        WorkteamName: "team",
+        WorkteamArn: "arn",
+        WorkforceArn: "arn:aws:sagemaker:us-east-1:1:workforce/private",
+      },
+    },
+    expected: { WorkteamArn: "arn", WorkforceName: "private" },
   },
 ];
 

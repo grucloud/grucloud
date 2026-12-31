@@ -23,12 +23,6 @@ export const DocDBGlobalCluster = () => ({
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {},
-  omitProperties: [
-    "Status",
-    "GlobalClusterMembers",
-    "GlobalClusterArn",
-    "GlobalClusterResourceId",
-  ],
   inferName: () =>
     pipe(
       get("GlobalClusterIdentifier"),

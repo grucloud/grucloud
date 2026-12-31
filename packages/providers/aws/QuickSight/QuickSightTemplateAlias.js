@@ -31,7 +31,7 @@ export const QuickSightTemplateAlias = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["TemplateId", "Arn"],
+  omitProperties: ["TemplateId"],
   inferName:
     ({ dependenciesSpec: { template } }) =>
     ({ AliasName }) =>

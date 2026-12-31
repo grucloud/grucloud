@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { get, pipe } from "riocuru";
-import { compareAws } from "../../AwsCommon.js";
-import { DocDBDBInstance } from "../DocDBDBInstance.js";
+import { eq, find, get, pipe } from "riocuru";
+import createDocDB from "../DocDBSpec.js";
 
-const spec = { compare: compareAws({})({}), ...DocDBDBInstance() };
+// With its readOnlyFields.json
+const spec = pipe({}, createDocDB, find(eq(get("type"), "DBInstance")));
 
 const hasDiff = ({ target, live }) =>
   pipe({ ...spec, target, live }, spec.compare, get("hasDataDiff"));

@@ -36,20 +36,9 @@ export const SageMakerNotebookInstance = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "NotebookInstanceArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "FailureReason",
-    "NotebookInstanceStatus",
-    "Url",
-    "SubnetId",
-    "SecurityGroups",
-    "RoleArn",
-    "KmsKeyId",
-    "NetworkInterfaceId",
-    "DefaultCodeRepository",
-  ],
+  // create and update accept it as LifecycleConfigName
+  keepProperties: ["NotebookInstanceLifecycleConfigName"],
+  omitProperties: ["SubnetId", "RoleArn", "KmsKeyId", "DefaultCodeRepository"],
   inferName: () =>
     pipe(
       get("NotebookInstanceName"),

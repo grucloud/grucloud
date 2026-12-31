@@ -1,0 +1,78 @@
+{
+  "model": "ssm/service/2014-11-06/ssm-2014-11-06.json",
+  "resources": {
+    "Activation": [
+      "ActivationId",
+      "CreatedDate",
+      "Expired",
+      "RegistrationsCount"
+    ],
+    "Association": [
+      "AssociationId",
+      "Date",
+      "LastExecutionDate",
+      "LastSuccessfulExecutionDate",
+      "LastUpdateAssociationDate",
+      "Overview",
+      "Status",
+      "TriggeredAlarms"
+    ],
+    "Document": [
+      "ApprovedVersion",
+      "AttachmentsInformation",
+      "Author",
+      "Category",
+      "CategoryEnum",
+      "CreatedDate",
+      "DefaultVersion",
+      "Description",
+      "Hash",
+      "HashType",
+      "LatestVersion",
+      "Owner",
+      "Parameters",
+      "PendingReviewVersion",
+      "PlatformTypes",
+      "ReviewInformation",
+      "ReviewStatus",
+      "SchemaVersion",
+      "Sha1",
+      "Status",
+      "StatusInformation"
+    ],
+    "MaintenanceWindow": [
+      "CreatedDate",
+      "ModifiedDate",
+      "NextExecutionTime",
+      "WindowId"
+    ],
+    "MaintenanceWindowTarget": [
+      "WindowTargetId"
+    ],
+    "MaintenanceWindowTask": [
+      "WindowTaskId"
+    ],
+    "Parameter": [
+      "ARN",
+      "LastModifiedDate",
+      "LastModifiedUser",
+      "Version"
+    ],
+    "PatchBaseline": [
+      "BaselineId",
+      "CreatedDate",
+      "ModifiedDate",
+      "PatchGroups"
+    ],
+    "ResourceDataSync": [
+      "NextToken",
+      "ResourceDataSyncItems"
+    ],
+    "ServiceSetting": [
+      "ARN",
+      "LastModifiedDate",
+      "LastModifiedUser",
+      "Status"
+    ]
+  }
+}

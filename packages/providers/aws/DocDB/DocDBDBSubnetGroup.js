@@ -57,12 +57,7 @@ export const DocDBDBSubnetGroup = () => ({
   client: "DocDB",
   propertiesDefault: {},
   omitProperties: [
-    "SubnetGroupStatus",
-    "Subnets",
-    "DBSubnetGroupArn",
-    "VpcId",
     "SubnetIds", //TODO
-    "SupportedNetworkTypes",
   ],
   inferName: () =>
     pipe(

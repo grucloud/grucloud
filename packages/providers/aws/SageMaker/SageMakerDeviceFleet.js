@@ -37,14 +37,7 @@ export const SageMakerDeviceFleet = () => ({
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
-  omitProperties: [
-    "DeviceFleetArn",
-    "CreationTime",
-    "LastModifiedTime",
-    "RoleArn",
-    "IotRoleAlias",
-    "OutputConfig.KmsKeyId",
-  ],
+  omitProperties: ["RoleArn", "OutputConfig.KmsKeyId"],
   inferName: () =>
     pipe(
       get("DeviceFleetName"),

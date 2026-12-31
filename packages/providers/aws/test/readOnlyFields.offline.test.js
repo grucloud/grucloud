@@ -6,6 +6,7 @@ import createEFS from "../EFS/EFSSpec.js";
 import createKinesis from "../Kinesis/KinesisSpec.js";
 import createKMS from "../KMS/KmsSpec.js";
 import createMacie2 from "../Macie2/Macie2Spec.js";
+import createQuickSight from "../QuickSight/QuickSightSpec.js";
 import { findReadOnlyFields } from "../scripts/readOnlyFields.js";
 
 const REQUIRED = { traits: { "smithy.api#required": {} } };
@@ -126,6 +127,17 @@ describe("read-only fields", () => {
       (omitted) => {
         assert(omitted.includes("relationshipStatus"));
         assert(!omitted.includes("email"));
+      }
+    ));
+
+  it("keeps the schedule of a QuickSight refresh, which create nests", () =>
+    pipe(
+      { createSpecs: createQuickSight, type: "RefreshSchedule" },
+      getOmitted,
+      (omitted) => {
+        assert(omitted.includes("Arn"));
+        assert(!omitted.includes("ScheduleFrequency"));
+        assert(!omitted.includes("RefreshType"));
       }
     ));
 });

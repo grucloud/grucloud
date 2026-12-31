@@ -29,7 +29,9 @@ export const QuickSightAccountSubscription = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["AwsAccountId", "AccountSubscriptionStatus"],
+  // create accepts it as AuthenticationMethod
+  keepProperties: ["AuthenticationType"],
+  omitProperties: ["AwsAccountId"],
   inferName: findName,
   findName,
   findId: findName,

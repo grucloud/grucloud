@@ -38,8 +38,6 @@ export const SageMakerModel = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
-    "ModelArn",
-    "CreationTime",
     "LastModifiedTime",
     "VpcConfig.Subnets",
     "VpcConfig.SecurityGroupIds",

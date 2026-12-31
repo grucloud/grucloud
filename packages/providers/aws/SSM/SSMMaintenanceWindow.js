@@ -48,12 +48,6 @@ export const SSMMaintenanceWindow = () => ({
     ),
   inferName: () => get("Name"),
   propertiesDefault: { Enabled: true },
-  omitProperties: [
-    "NextExecutionTime",
-    "WindowId",
-    "CreatedDate",
-    "ModifiedDate",
-  ],
   ignoreErrorCodes: ["DoesNotExistException"],
   getById: {
     pickId,
