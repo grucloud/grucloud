@@ -1,12 +1,13 @@
 import assert from "node:assert";
 import {
-  AbortMultipartUploadCommand,
-  CompleteMultipartUploadCommand,
-  CreateMultipartUploadCommand,
-  PutObjectCommand,
-  S3Client,
-  UploadPartCommand,
-} from "@grucloud/aws-client-s3/v3";
+  AbortMultipartUpload,
+  CompleteMultipartUpload,
+  CreateMultipartUpload,
+  PutObject,
+  s3,
+  UploadPart,
+} from "@grucloud/aws-client-s3";
+import { fromNodeProviderChain } from "@grucloud/credential-providers";
 import {
   all,
   assign,
@@ -42,17 +43,18 @@ export const createS3Client = (env) =>
         },
       })
     ),
-    (params) => new S3Client(params)
+    assign({
+      credentials: get("credentials", () => fromNodeProviderChain()),
+      endpoint: () => env.AWS_ENDPOINT_URL_S3 ?? env.AWS_ENDPOINT_URL,
+    }),
+    s3
   );
 
 const toBuffer = unless(Buffer.isBuffer, (chunk) => Buffer.from(chunk));
 
 const sendPart = ({ s3Client, Bucket, Key, UploadId, PartNumber, Body }) =>
   pipe(
-    () =>
-      s3Client.send(
-        new UploadPartCommand({ Bucket, Key, UploadId, PartNumber, Body })
-      ),
+    () => s3Client(UploadPart, { Bucket, Key, UploadId, PartNumber, Body }),
     all({ ETag: get("ETag"), PartNumber })
   )();
 
@@ -62,13 +64,11 @@ const ensureUploadId = (ctx) =>
     assign({
       uploadId: pipe(
         () =>
-          ctx.s3Client.send(
-            new CreateMultipartUploadCommand({
-              Bucket: ctx.Bucket,
-              Key: ctx.Key,
-              ContentType: ctx.ContentType,
-            })
-          ),
+          ctx.s3Client(CreateMultipartUpload, {
+            Bucket: ctx.Bucket,
+            Key: ctx.Key,
+            ContentType: ctx.ContentType,
+          }),
         get("UploadId"),
         tap((id) => {
           ctx.uploadId = id;
@@ -116,28 +116,21 @@ const finishUpload = ({ s3Client, Bucket, Key, ContentType, partSize }) =>
         )
       ),
       ({ uploadId, parts }) =>
-        s3Client.send(
-          new CompleteMultipartUploadCommand({
-            Bucket,
-            Key,
-            UploadId: uploadId,
-            MultipartUpload: { Parts: parts },
-          })
-        )
+        s3Client(CompleteMultipartUpload, {
+          Bucket,
+          Key,
+          UploadId: uploadId,
+          MultipartUpload: { Parts: parts },
+        })
     ),
     ({ buffer }) =>
-      s3Client.send(
-        new PutObjectCommand({ Bucket, Key, Body: buffer, ContentType })
-      )
+      s3Client(PutObject, { Bucket, Key, Body: buffer, ContentType })
   );
 
 const abortIfStarted = ({ s3Client, Bucket, Key, uploadId }) =>
   when(
     () => uploadId,
-    () =>
-      s3Client.send(
-        new AbortMultipartUploadCommand({ Bucket, Key, UploadId: uploadId })
-      )
+    () => s3Client(AbortMultipartUpload, { Bucket, Key, UploadId: uploadId })
   );
 
 const appendChunk = (chunk) =>

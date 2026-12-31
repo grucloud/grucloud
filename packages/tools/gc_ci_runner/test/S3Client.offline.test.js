@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { PassThrough } from "node:stream";
-import { createUploadStream } from "../src/S3Client.js";
+import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
-import { pipe, tap, switchCase, eq, get, map, reject } from "riocuru";
+import { all, pipe, tap, switchCase, eq, get, map, reject } from "riocuru";
 
-const commandName = get("constructor.name");
+const actionOf = get("action");
 
 const send = (failPart) =>
   switchCase(
-    eq(commandName, "CreateMultipartUploadCommand"),
+    eq(actionOf, "CreateMultipartUpload"),
     () => ({ UploadId: "upload-123" }),
-    eq(commandName, "UploadPartCommand"),
+    eq(actionOf, "UploadPart"),
     switchCase(
       () => failPart,
       () => reject(new Error("part failed")),
@@ -31,14 +31,15 @@ const upload = ({
 }) =>
   pipe(
     {
-      s3Client: {
-        send: pipe(
-          tap((command) => {
-            calls.push(command);
+      s3Client: (...[operation, input]) =>
+        pipe(
+          operation,
+          all({ action: get("action"), input }),
+          tap((request) => {
+            calls.push(request);
           }),
           send(failPart)
         ),
-      },
       stream,
       S3_BUCKET: "my-bucket",
       S3_BUCKET_KEY: key,
@@ -58,13 +59,13 @@ const upload = ({
   );
 
 describe("createUploadStream", () => {
-  it("uses PutObjectCommand for streams smaller than partSize", () =>
+  it("uses PutObject for streams smaller than partSize", () =>
     pipe(
       { partSize: 16, key: "logs/run.txt", first: "hello ", last: "world" },
       upload,
       tap((calls) => {
         assert.equal(calls.length, 1);
-        assert.equal(calls[0].constructor.name, "PutObjectCommand");
+        assert.equal(calls[0].action, "PutObject");
         assert.equal(calls[0].input.Bucket, "my-bucket");
         assert.equal(calls[0].input.Key, "logs/run.txt");
         assert.equal(calls[0].input.ContentType, "text/plain");
@@ -77,12 +78,12 @@ describe("createUploadStream", () => {
       { partSize: 5, key: "logs/big.txt", first: "1234567", last: "890ab" },
       upload,
       tap((calls) => {
-        assert.deepEqual(pipe(calls, map(commandName)), [
-          "CreateMultipartUploadCommand",
-          "UploadPartCommand",
-          "UploadPartCommand",
-          "UploadPartCommand",
-          "CompleteMultipartUploadCommand",
+        assert.deepEqual(pipe(calls, map(actionOf)), [
+          "CreateMultipartUpload",
+          "UploadPart",
+          "UploadPart",
+          "UploadPart",
+          "CompleteMultipartUpload",
         ]);
         assert.equal(calls[1].input.Body.toString(), "12345");
         assert.equal(calls[2].input.Body.toString(), "67890");
@@ -99,13 +100,13 @@ describe("createUploadStream", () => {
     pipe(
       { partSize: 4, key: "logs/full.txt", first: "1234", last: "5678" },
       upload,
-      map(commandName),
+      map(actionOf),
       tap((names) => {
         assert.deepEqual(names, [
-          "CreateMultipartUploadCommand",
-          "UploadPartCommand",
-          "UploadPartCommand",
-          "CompleteMultipartUploadCommand",
+          "CreateMultipartUpload",
+          "UploadPart",
+          "UploadPart",
+          "CompleteMultipartUpload",
         ]);
       })
     ));
@@ -120,13 +121,48 @@ describe("createUploadStream", () => {
         failPart: true,
       },
       upload,
-      map(commandName),
+      map(actionOf),
       tap((names) => {
         assert.deepEqual(names, [
-          "CreateMultipartUploadCommand",
-          "UploadPartCommand",
-          "AbortMultipartUploadCommand",
+          "CreateMultipartUpload",
+          "UploadPart",
+          "AbortMultipartUpload",
         ]);
       })
     ));
 });
+
+const put = (...[url, { method, headers, body }]) =>
+  pipe(
+    body,
+    tap(() => {
+      assert.equal(method, "PUT");
+      assert.equal(url.hostname, "s3.example.org");
+      assert.equal(url.pathname, "/my-bucket/log.txt");
+      assert.match(headers.authorization, /Credential=TEST\//);
+      assert.deepEqual(body, new TextEncoder().encode("hello"));
+    }),
+    () => new Response(null, { headers: { etag: '"uploaded"' } })
+  );
+
+it("signs a small upload with the native S3 client", (context) =>
+  pipe(
+    tap(() => {
+      context.mock.method(globalThis, "fetch", put);
+    }),
+    createS3Client({
+      S3_AWS_REGION: "us-east-1",
+      S3_AWSAccessKeyId: "TEST",
+      S3_AWSSecretKey: "secret",
+      AWS_ENDPOINT_URL_S3: "https://s3.example.org",
+    }),
+    (s3Client) => ({
+      s3Client,
+      stream: PassThrough.from([Buffer.from("hello")]),
+      S3_BUCKET: "my-bucket",
+      S3_BUCKET_KEY: "log.txt",
+    }),
+    createUploadStream,
+    ({ done }) => done(),
+    (result) => assert.equal(result.ETag, '"uploaded"')
+  )());

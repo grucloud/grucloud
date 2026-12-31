@@ -1,13 +1,15 @@
-import { eq, get, pipe } from "riocuru";
-import { STS } from "@grucloud/aws-client-sts/v3";
+import { assign, eq, get, pipe } from "riocuru";
+import { sts, GetCallerIdentity } from "@grucloud/aws-client-sts";
+import { fromNodeProviderChain } from "@grucloud/credential-providers";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { createEndpointOption } from "./AwsCommon.js";
-import { createRequestHandler } from "./requestHandler.js";
+import { createStsFetch } from "./requestHandler.js";
 
 // Only a connection which is dropped: without network, gc must fail at once.
 const isReset = eq(get("error.code"), "ECONNRESET");
 
-const RETRY = { retryCount: 5, retryDelay: 1e3 };
+// Native STS has no internal retries. Allow the previous five groups of three attempts.
+const RETRY = { retryCount: 15, retryDelay: 1e3 };
 
 // fetchAccountId({ name: "aws" })(config) => "123456789012"
 export const fetchAccountId =
@@ -15,11 +17,14 @@ export const fetchAccountId =
   (config) =>
     pipe(
       createEndpointOption(config),
-      (options) =>
-        new STS({ requestHandler: createRequestHandler(), ...options }),
+      assign({
+        credentials: get("credentials", () => fromNodeProviderChain()),
+        fetch: () => createStsFetch(),
+      }),
+      sts,
       (client) => ({
         name: `fetchAccountId ${name}`,
-        fn: () => client.getCallerIdentity(),
+        fn: () => client(GetCallerIdentity),
         shouldRetryOnException: isReset,
         config: RETRY,
       }),

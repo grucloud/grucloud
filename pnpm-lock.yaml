@@ -11122,6 +11122,9 @@ importers:
       '@grucloud/aws-client-s3':
         specifier: ^0.3.0
         version: 0.3.0(@grucloud/credential-providers@0.2.3)
+      '@grucloud/credential-providers':
+        specifier: ^0.2.3
+        version: 0.2.3
       postgres:
         specifier: 3.3.5
         version: 3.3.5

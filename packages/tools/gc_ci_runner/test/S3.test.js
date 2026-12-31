@@ -2,10 +2,9 @@ import assert from "assert";
 import { describe, it } from "node:test";
 import Stream from "node:stream";
 import { pipe, tap } from "riocuru";
-import { ListObjectsV2Command } from "@grucloud/aws-client-s3/v3";
+import { ListObjectsV2 } from "@grucloud/aws-client-s3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
-const send = (s3Client) => (cmd) => s3Client.send(cmd);
 const S3_BUCKET = process.env.S3_BUCKET;
 const stream = new Stream.PassThrough();
 
@@ -17,15 +16,7 @@ describe("S3", () => {
     pipe(
       () => ({}),
       createS3Client(process.env),
-      (s3Client) =>
-        pipe(
-          () =>
-            new ListObjectsV2Command({
-              Bucket: S3_BUCKET,
-              MaxKeys: 1,
-            }),
-          send(s3Client)
-        )()
+      (s3Client) => s3Client(ListObjectsV2, { Bucket: S3_BUCKET, MaxKeys: 1 })
     )
   );
 

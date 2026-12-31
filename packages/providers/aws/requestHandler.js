@@ -55,3 +55,27 @@ export const createRequestHandler = (options) =>
         )(),
     })
   );
+
+// Native STS sends form-encoded POST requests through a fetch transport.
+// Keep the shared agents, connection timeout and socket error codes.
+export const createStsFetch =
+  (handler = createRequestHandler()) =>
+  (...[url, { method, headers, body, signal }]) =>
+    pipe(
+      url,
+      ({ protocol, hostname, port, pathname, search }) => ({
+        protocol,
+        hostname,
+        port,
+        path: pathname + search,
+        method,
+        headers,
+        body,
+      }),
+      (request) => handler.handle(request, { abortSignal: signal }),
+      ({ response }) =>
+        new Response(response.body, {
+          status: response.statusCode,
+          headers: response.headers,
+        })
+    );
