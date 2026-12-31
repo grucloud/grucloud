@@ -1,5 +1,19 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { randomUUID } from "node:crypto";
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  identity,
+  not,
+  pick,
+  pipe,
+  split,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,20 +25,37 @@ const pickId = pipe(
   pick(["VolumeARN"])
 );
 
-const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(endpoint);
-    })
-  );
+// AWS gives neither the gateway, which is in the ARN, nor the network interface at the top level
+// arn:aws:storagegateway:us-east-1:111122223333:gateway/sgw-12A3456B/volume/vol-1122AABB
+const decorate = () =>
+  assign({
+    GatewayARN: pipe(get("VolumeARN"), split("/volume/"), first),
+    NetworkInterfaceId: get("VolumeiSCSIAttributes.NetworkInterfaceId"),
+  });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
+// Only the cached volumes: the stored ones have other operations
 export const StorageGatewayVolume = () => ({
   type: "Volume",
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},
-  omitProperties: ["VolumeARN"],
+  omitProperties: [
+    "ClientToken",
+    "CreatedDate",
+    "GatewayARN",
+    "SourceSnapshotId",
+    "VolumeARN",
+    "VolumeAttachmentStatus",
+    "VolumeId",
+    "VolumeProgress",
+    "VolumeStatus",
+    "VolumeType",
+    "VolumeUsedInBytes",
+    "VolumeiSCSIAttributes",
+  ],
+  // Only used by the creation
+  omitPropertiesDiff: ["KMSEncrypted", "SnapshotId", "SourceVolumeARN"],
   dependencies: {
     gateway: {
       type: "Gateway",
@@ -35,21 +66,22 @@ export const StorageGatewayVolume = () => ({
   },
   inferName: () =>
     pipe(
-      get("Name"),
-      tap((Name) => {
-        assert(Name);
+      get("TargetName"),
+      tap((TargetName) => {
+        assert(TargetName);
       })
     ),
+  // A detached volume has no TargetName
   findName: () =>
     pipe(
-      get("Name"),
+      ({ TargetName, VolumeId }) => TargetName ?? VolumeId,
       tap((name) => {
         assert(name);
       })
     ),
   findId: () =>
     pipe(
-      get("Arn"),
+      get("VolumeARN"),
       tap((id) => {
         assert(id);
       })
@@ -61,6 +93,7 @@ export const StorageGatewayVolume = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#describeCachediSCSIVolumes-property
   getById: {
     method: "describeCachediSCSIVolumes",
+    getField: "CachediSCSIVolumes",
     pickId: pipe(
       tap(({ VolumeARN }) => {
         assert(VolumeARN);
@@ -78,19 +111,18 @@ export const StorageGatewayVolume = () => ({
         method: "listVolumes",
         getParam: "VolumeInfos",
         config,
-        decorate: () =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            })
-          ),
+        decorate: getById,
       },
       client.getListWithParent
     ),
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#createVolume-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#createCachediSCSIVolume-property
   create: {
-    method: "createVolume",
-    pickCreated: ({ payload }) => pipe(get("Volume")),
+    method: "createCachediSCSIVolume",
+    pickCreated: () => identity,
+    isInstanceUp: and(
+      get("VolumeStatus"),
+      not(eq(get("VolumeStatus"), "CREATING"))
+    ),
     // TOOO attachVolume https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#attachVolume-property
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#updateVolume-property
@@ -115,6 +147,9 @@ export const StorageGatewayVolume = () => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({ GatewayARN: getField(gateway, "GatewayARN") })
+      defaultsDeep({
+        GatewayARN: getField(gateway, "GatewayARN"),
+        ClientToken: randomUUID(),
+      })
     )(),
 });

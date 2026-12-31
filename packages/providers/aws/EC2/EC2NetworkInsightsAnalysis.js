@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -42,11 +42,23 @@ export const EC2NetworkInsightsAnalysis = () => ({
     "NetworkPathFound",
     "CreatedDate",
     "UpdatedDate",
+    "ForwardPathComponents",
+    "ReturnPathComponents",
+    "Explanations",
+    "AlternatePathHints",
+    "SuggestedAccounts",
   ],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParameterValue"],
-  dependencies: {},
+  dependencies: {
+    networkInsightsPath: {
+      type: "NetworkInsightsPath",
+      group: "EC2",
+      required: true,
+      dependencyId: () => get("NetworkInsightsPathId"),
+    },
+  },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeNetworkInsightsAnalyses-property
   getById: {
     method: "describeNetworkInsightsAnalyses",
@@ -67,10 +79,13 @@ export const EC2NetworkInsightsAnalysis = () => ({
     getParam: "NetworkInsightsAnalyses",
     decorate,
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkInsightsAnalysis-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#startNetworkInsightsAnalysis-property
   create: {
-    method: "createNetworkInsightsAnalysis",
-    pickCreated: ({ payload }) => pipe(get("NetworkInsightsAnalysis")),
+    method: "startNetworkInsightsAnalysis",
+    pickCreated: () => get("NetworkInsightsAnalysis"),
+    isInstanceUp: eq(get("Status"), "succeeded"),
+    isInstanceError: eq(get("Status"), "failed"),
+    getErrorMessage: get("StatusMessage", "failed"),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteNetworkInsightsAnalysis-property
@@ -84,12 +99,19 @@ export const EC2NetworkInsightsAnalysis = () => ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
-    dependencies: {},
+    dependencies: { networkInsightsPath },
     config,
   }) =>
     pipe(
+      tap(() => {
+        assert(networkInsightsPath);
+      }),
       () => otherProps,
       defaultsDeep({
+        NetworkInsightsPathId: getField(
+          networkInsightsPath,
+          "NetworkInsightsPathId"
+        ),
         TagSpecifications: [
           {
             ResourceType: "network-insights-analysis",

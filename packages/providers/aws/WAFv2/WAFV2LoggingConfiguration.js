@@ -8,6 +8,7 @@ import {
   get,
   isEmpty,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -36,7 +37,11 @@ export const WAFV2LoggingConfiguration = () => ({
   type: "LoggingConfiguration",
   package: "wafv2",
   client: "WAFV2",
-  propertiesDefault: {},
+  propertiesDefault: {
+    LogScope: "CUSTOMER",
+    LogType: "WAF_LOGS",
+    ManagedByFirewallManager: false,
+  },
   omitProperties: [],
   inferName:
     ({ dependenciesSpec: { webAcl } }) =>
@@ -82,7 +87,7 @@ export const WAFV2LoggingConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#getLoggingConfiguration-property
   getById: {
     method: "getLoggingConfiguration",
-    //getField: "LoggingConfiguration",
+    getField: "LoggingConfiguration",
     pickId,
     decorate,
   },
@@ -145,15 +150,16 @@ export const WAFV2LoggingConfiguration = () => ({
       ),
       filterOut(isEmpty)
     ),
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createLoggingConfiguration-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#putLoggingConfiguration-property
   create: {
-    method: "createLoggingConfiguration",
+    method: "putLoggingConfiguration",
+    filterPayload: objOf("LoggingConfiguration"),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#putLoggingConfiguration-property
   update: {
     method: "putLoggingConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
+    filterParams: pipe(get("payload"), objOf("LoggingConfiguration")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#deleteLoggingConfiguration-property
   destroy: {
@@ -165,14 +171,14 @@ export const WAFV2LoggingConfiguration = () => ({
     name,
     namespace,
     properties: { ...otherProps },
-    dependencies: { webACL },
+    dependencies: { webAcl },
     config,
   }) =>
     pipe(
       tap((params) => {
-        assert(webACL);
+        assert(webAcl);
       }),
       () => otherProps,
-      defaultsDeep({ ResourceArn: getField(webACL, "ARN") })
+      defaultsDeep({ ResourceArn: getField(webAcl, "ARN") })
     )(),
 });

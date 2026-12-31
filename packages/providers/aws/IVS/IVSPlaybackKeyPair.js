@@ -1,5 +1,4 @@
 import assert from "node:assert";
-import { getField } from "@grucloud/core/ProviderCommon.js";
 import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -34,7 +33,12 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
   package: "ivs",
   client: "Ivs",
   propertiesDefault: {},
-  omitProperties: ["arn"],
+  omitProperties: ["arn", "fingerprint"],
+  // Only sent to AWS, which gives the fingerprint back
+  omitPropertiesDiff: ["publicKeyMaterial"],
+  environmentVariables: [
+    { path: "publicKeyMaterial", suffix: "PUBLIC_KEY_MATERIAL" },
+  ],
   inferName: () =>
     pipe(
       get("name"),
@@ -71,9 +75,9 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
     getParam: "keyPairs",
     decorate: get("getById"),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createPlaybackKeyPair-property
+  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#importPlaybackKeyPair-property
   create: {
-    method: "createPlaybackKeyPair",
+    method: "importPlaybackKeyPair",
     pickCreated: ({ payload }) => pipe(get("keyPair")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#updatePlaybackKeyPair-property
@@ -97,14 +101,13 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
   configDefault: ({
     name,
     namespace,
-    properties: { recordingConfiguration, tags, ...otherProps },
+    properties: { tags, ...otherProps },
     dependencies: {},
     config,
   }) =>
     pipe(
       () => otherProps,
       defaultsDeep({
-        recordingConfigurationArn: getField(recordingConfiguration, "arn"),
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
       })
     )(),
