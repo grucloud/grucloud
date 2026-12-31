@@ -37,6 +37,15 @@ const pickId = pipe(
   pick(["AccountId", "ConfigId"])
 );
 
+// AWS wants the settings in StorageLensConfiguration, with the id repeated
+const toInput = ({ AccountId, ConfigId, ...configuration }) => ({
+  AccountId,
+  ConfigId,
+  StorageLensConfiguration: { Id: ConfigId, ...configuration },
+});
+
+const pickKept = pick(["AccountId", "ConfigId", "AwsOrg"]);
+
 const isDefault = () => eq(get("ConfigId"), "default-account-dashboard");
 
 const decorate = ({ endpoint, config }) =>
@@ -54,7 +63,7 @@ export const S3ControlStorageLensConfiguration = () => ({
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
-  omitProperties: ["AwsOrg", "ConfigId", "AccountId"],
+  omitProperties: ["AwsOrg", "AccountId", "StorageLensArn"],
   isDefault,
   cannotBeDeleted: isDefault,
   inferName: () =>
@@ -78,7 +87,7 @@ export const S3ControlStorageLensConfiguration = () => ({
         assert(id);
       })
     ),
-  ignoreErrorCodes: ["NotFound"],
+  ignoreErrorCodes: ["NotFound", "NoSuchConfiguration"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#getStorageLensConfiguration-property
   getById: {
     method: "getStorageLensConfiguration",
@@ -104,13 +113,15 @@ export const S3ControlStorageLensConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#putStorageLensConfiguration-property
   create: {
     method: "putStorageLensConfiguration",
+    filterPayload: toInput,
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#putStorageLensConfiguration-property
   update: {
     method: "putStorageLensConfiguration",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, defaultsDeep(pickId(live)))(),
+    // The update replaces everything: without AwsOrg, the dashboard would leave the organization
+    filterParams: ({ payload, live }) =>
+      pipe(payload, defaultsDeep(pickKept(live)), toInput),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#deleteStorageLensConfiguration-property
   destroy: {

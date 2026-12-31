@@ -3,9 +3,13 @@ import {
   applyTo,
   assign,
   defaultsDeep,
+  eq,
   get,
+  isIn,
+  map,
   pick,
   pipe,
+  replace,
   tap,
   when,
   omit,
@@ -15,8 +19,8 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 import {
   conformancePackdependencies,
-  conformanceDecorate,
-  conformanceCreate,
+  readConformanceStatus,
+  stringifyTemplate,
   Tagger,
   assignTags,
 } from "./ConfigServiceCommon.js";
@@ -31,16 +35,58 @@ const pickId = pipe(
   pick(["ConformancePackName"])
 );
 
-const decorateStatus = conformanceDecorate({
-  describeConformancePackStatus: "describeConformancePackStatus",
-  ConformancePackStatusDetails: "ConformancePackStatusDetails",
+const pickNames = ({ ConformancePackName }) => ({
+  ConformancePackNames: [ConformancePackName],
 });
+
+const decorateStatus = readConformanceStatus({
+  method: "describeConformancePackStatus",
+  field: "ConformancePackStatusDetails",
+  pickNames,
+});
+
+const isInstanceUp = pipe(
+  get("ConformancePackState"),
+  isIn(["CREATE_COMPLETE", "UPDATE_COMPLETE"])
+);
+
+const toStackName = ({ ConformancePackName, ConformancePackId }) =>
+  `awsconfigconforms-${ConformancePackName}-${ConformancePackId}`;
+
+// AWS does not give the template: it is the one of the stack of the pack
+const assignTemplate = ({ lives, config }) =>
+  assign({
+    TemplateBody: ({ ConformancePackId, ...live }) =>
+      pipe(
+        { ConformancePackId, ...live },
+        toStackName,
+        lives.getByName({
+          type: "Stack",
+          group: "CloudFormation",
+          providerName: config.providerName,
+        }),
+        get("live.TemplateBody"),
+        // CloudFormation appends the conformance pack ID to rule names.
+        map.deep(
+          when(
+            eq((value, key) => key, "ConfigRuleName"),
+            replace(`-${ConformancePackId}`, "")
+          )
+        )
+      ),
+  });
 
 const readTags = ({ endpoint }) =>
   assignTags({ buildArn: buildArn(), endpoint });
 
 const decorate = (params) => (live) =>
-  pipe(params, decorateStatus, applyTo(live), readTags(params));
+  pipe(
+    params,
+    decorateStatus,
+    applyTo(live),
+    assignTemplate(params),
+    readTags(params)
+  );
 
 export const ConfigConformancePack = ({}) => ({
   type: "ConformancePack",
@@ -52,6 +98,8 @@ export const ConfigConformancePack = ({}) => ({
   ignoreErrorCodes: ["NoSuchConformancePackException"],
   propertiesDefault: {},
   omitProperties: [
+    // Never given by AWS
+    "TemplateS3Uri",
     "ConformancePackState",
     "ConformancePackStatusReason",
     "LastUpdateCompletedTime",
@@ -67,9 +115,7 @@ export const ConfigConformancePack = ({}) => ({
       tap(({ ConformancePackName }) => {
         assert(ConformancePackName);
       }),
-      ({ ConformancePackName }) => ({
-        ConformancePackNames: [ConformancePackName],
-      })
+      pickNames
     ),
     getField: "ConformancePackDetails",
     decorate,
@@ -80,11 +126,20 @@ export const ConfigConformancePack = ({}) => ({
     getParam: "ConformancePackDetails",
     decorate,
   },
-  create: conformanceCreate({ putConformancePack: "putConformancePack" }),
+  create: {
+    method: "putConformancePack",
+    filterPayload: stringifyTemplate,
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp,
+    isInstanceError: pipe(get("ConformancePackState"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: get("ConformancePackStatusReason", "FAILED"),
+  },
   update: {
     method: "putConformancePack",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(() => payload, omit(["Tags"]))(),
+    filterParams: pipe(get("payload"), omit(["Tags"]), stringifyTemplate),
+    isInstanceUp,
+    // The stacks are not read again during an update: the live template is still the old one
+    filterAll: () => omit(["TemplateBody"]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConformancePack-property
   destroy: {
@@ -102,7 +157,7 @@ export const ConfigConformancePack = ({}) => ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
-    dependencies: { s3BucketDelivery, s3BucketTemplate },
+    dependencies: { s3BucketDelivery },
     config,
   }) =>
     pipe(
@@ -113,10 +168,6 @@ export const ConfigConformancePack = ({}) => ({
       when(
         () => s3BucketDelivery,
         assign({ DeliveryS3Bucket: () => s3BucketDelivery.config.Name })
-      ),
-      when(
-        () => s3BucketTemplate,
-        assign({ TemplateS3Uri: () => s3BucketTemplate.config.Name })
       )
     )(),
 });

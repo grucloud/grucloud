@@ -46,6 +46,15 @@ GruCloud sets the tags of these resources when it creates them, or not at all, a
 - `CloudFormation::Stack`, `CloudFormation::StackSet` and `ServiceCatalog::ProvisionedProduct`: AWS needs a complete update of the resource.
 - `S3Control::StorageLensConfiguration` and `ElastiCache::GlobalReplicationGroup`: not supported yet.
 
+### Changes which are not detected
+
+AWS does not give these properties back: GruCloud sends them when it creates or updates the resource, but `gc plan` does not see that they changed.
+
+- `Config::ConformancePack`: `TemplateS3Uri`. A change of `TemplateBody` is detected.
+- `Config::OrganizationConformancePack`: `TemplateBody` and `TemplateS3Uri`.
+
+`gc plan` also ignores a change of `AwsOrg` on `S3Control::StorageLensConfiguration`, and `gc gencode` does not write it. An update keeps the organization of the dashboard.
+
 ### Size
 
 This provider uses [`@grucloud/aws-client-*`](https://github.com/grucloud/aws-client) instead of `@aws-sdk/*`:

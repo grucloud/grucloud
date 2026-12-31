@@ -1,18 +1,10 @@
-import assert from "node:assert";
-
 import {
-  eq,
-  replace,
-  map,
-  all,
   assign,
   defaultsDeep,
   first,
   get,
-  isIn,
   objOf,
   pipe,
-  tap,
   tryCatch,
   when,
 } from "riocuru";
@@ -62,69 +54,22 @@ export const conformancePackdependencies = {
   },
 };
 
-export const conformanceDecorate =
-  ({ describeConformancePackStatus, ConformancePackStatusDetails }) =>
-  ({ endpoint, parent, lives, config }) =>
+// The status of a conformance pack, which AWS gives with another operation
+export const readConformanceStatus =
+  ({ method, field, pickNames }) =>
+  ({ endpoint }) =>
   (live) =>
     pipe(
-      tap((params) => {
-        assert(lives);
-      }),
-      () => live,
-      all({
-        TemplateBody: pipe(
-          ({ ConformancePackName, ConformancePackId }) =>
-            `awsconfigconforms-${ConformancePackName}-${ConformancePackId}`,
-          lives.getByName({
-            type: "Stack",
-            group: "CloudFormation",
-            providerName: config.providerName,
-          }),
-          get("live.TemplateBody"),
-          // CloudFormation appends the conformance pack ID to rule names.
-          map.deep(
-            when(
-              eq((value, key) => key, "ConfigRuleName"),
-              replace(`-${live.ConformancePackId}`, "")
-            )
-          )
-        ),
-        Details: pipe(
-          ({ ConformancePackName }) => ({
-            ConformancePackNames: [ConformancePackName],
-          }),
-          endpoint()[describeConformancePackStatus],
-          get(ConformancePackStatusDetails),
-          first
-        ),
-        // Rules: pipe([
-        //   pickId,
-        //   endpoint().describeConformancePackCompliance,
-        //   get("ConformancePackRuleComplianceList"),
-        // ]),
-      }),
-      ({ Details, ...other }) => ({ ...Details, ...other }),
-
+      live,
+      pickNames,
+      endpoint()[method],
+      get(field),
+      first,
       defaultsDeep(live)
-    )();
+    );
 
-const filterPayload = pipe(
-  assign({
-    TemplateBody: pipe(
-      get("TemplateBody"),
-      tap((TemplateBody) => {
-        assert(TemplateBody);
-      }),
-      Json2yaml.stringify
-    ),
-  })
+// AWS wants the template as a string. A pack may have its template on S3 instead.
+export const stringifyTemplate = when(
+  get("TemplateBody"),
+  assign({ TemplateBody: pipe(get("TemplateBody"), Json2yaml.stringify) })
 );
-
-export const conformanceCreate = ({ putConformancePack }) => ({
-  filterPayload,
-  method: putConformancePack,
-  pickCreated: ({ payload }) => pipe(() => payload),
-  isInstanceUp: pipe(get("ConformancePackState"), isIn(["CREATE_COMPLETE"])),
-  isInstanceError: pipe(get("ConformancePackState"), isIn(["FAILED"])),
-  getErrorMessage: pipe(get("ConformancePackStatusReason", "FAILED")),
-});
