@@ -9,9 +9,9 @@
 // - pnpm-lock.yaml is updated;
 // - the result is committed and tagged v13.3.0. Nothing is pushed or published.
 //
-// Then, from main: git push --follow-tags && pnpm release:publish
-// pnpm publishes the packages whose version is not on npm yet, so it can be run again after a
-// failure. A prerelease, 14.0.0-alpha.0, needs: pnpm release:publish --tag next
+// release.mjs runs it after the tests, then pushes main and the tag: use pnpm release instead.
+// The tag starts .github/workflows/publish.yml, which publishes the packages whose version is not
+// on npm yet, so it can be run again after a failure.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -105,7 +105,7 @@ const commit = pipe(
   tap(pipe(({ tag }) => ["tag", "--annotate", tag, "--message", tag], git)),
   tap(({ tag }) => {
     console.log(
-      `Committed and tagged ${tag}. From main: git push --follow-tags && pnpm release:publish`
+      `Committed and tagged ${tag}. From main: git push --follow-tags`
     );
   })
 );

@@ -47,7 +47,7 @@ export default [
     ...config,
     files: [
       ...riocuruPackages.map((dir) => `${dir}/**/*.js`),
-      "scripts/{bump,version}*.mjs",
+      "scripts/{bump,release,version}*.mjs",
     ],
   })),
 ];
