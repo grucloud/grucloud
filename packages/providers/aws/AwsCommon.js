@@ -1,5 +1,4 @@
 import assert from "node:assert";
-import { createRequire } from "node:module";
 import {
   all,
   and,
@@ -22,6 +21,7 @@ import {
   isObject,
   keys,
   last,
+  lt,
   map,
   not,
   objOf,
@@ -53,7 +53,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsCommon" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCall } from "@grucloud/core/Retry.js";
-import { findClientPackage, omitNewFields } from "./ownClients.js";
+import { loadClient, omitNewFields, sdkClient } from "./ownClients.js";
 import { createRequestHandler } from "./requestHandler.js";
 import {
   configProviderDefault,
@@ -412,68 +412,83 @@ export const compareAws =
       assignHasDiff
     );
 
-const proxyHandler = ({ endpointName, endpoint, convert }) => ({
-  get: (target, name, receiver) =>
-    switchCase(eq(name, "then"), undefined, () =>
-      pipe(
-        tap(() => {
-          //assert(endpointName);
-          assert(endpoint);
-          assert(isFunction(endpoint[name]), `${name} is not a function`);
-        }),
-        () =>
-          (...args) =>
-            retryCall({
-              name: `${endpointName}.${name}`,
-              //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
-              fn: pipe(
-                () => endpoint[name](...args),
+// In addition to GruCloud's long backoff for throttling, replace the two
+// transient retries previously supplied by the v3 client.
+const transient = or(
+  pipe(get("error.code"), isIn(["EPIPE", "ETIMEDOUT", "ECONNREFUSED"])),
+  pipe(get("error.$metadata.httpStatusCode"), isIn([429, 500, 502, 503, 504]))
+);
 
-                omit(["$metadata"]),
-                convert
-              ),
-              isExpectedResult: () => true,
-              config: { retryDelay: 30e3 },
-              shouldRetryOnException: ({ error, name }) =>
-                pipe(
-                  or(
-                    pipe(
-                      () => error.code,
-                      isIn([
-                        "ECONNRESET",
-                        "ERR_HTTP2_STREAM_CANCEL",
-                        "ENETDOWN",
-                        "EPROTO",
-                        "ENOTFOUND",
-                        "EHOSTUNREACH",
-                        "ERR_SOCKET_CONNECTION_TIMEOUT",
-                      ])
-                    ),
-                    pipe(
-                      () => error.name,
-                      isIn([
-                        "Throttling",
-                        "ThrottlingException",
-                        "UnknownEndpoint",
-                        "TooManyRequestsException",
-                        "OperationAborted",
-                        "TimeoutError",
-                        "ServiceUnavailable",
-                        "RequestLimitExceeded",
-                        "SyntaxError", // SDK v3 JSON.parse exception
-                        "InvalidSignatureException",
-                      ])
-                    )
-                  ),
-                  tap.if(identity, () => {
-                    logger.info(
-                      `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
-                    );
-                  })
-                )(),
-            })
-      )()
-    )(),
+const shouldRetry = ({ name, remaining = 2 }) =>
+  pipe(
+    or(
+      pipe(
+        get("error.code"),
+        isIn([
+          "ECONNRESET",
+          "ERR_HTTP2_STREAM_CANCEL",
+          "ENETDOWN",
+          "EPROTO",
+          "ENOTFOUND",
+          "EHOSTUNREACH",
+          "ERR_SOCKET_CONNECTION_TIMEOUT",
+        ])
+      ),
+      pipe(
+        get("error.name"),
+        isIn([
+          "Throttling",
+          "ThrottlingException",
+          "UnknownEndpoint",
+          "TooManyRequestsException",
+          "OperationAborted",
+          "TimeoutError",
+          "ServiceUnavailable",
+          "RequestLimitExceeded",
+          "SyntaxError",
+          "InvalidSignatureException",
+        ])
+      ),
+      and(
+        transient,
+        pipe(() => remaining--, lt(0))
+      )
+    ),
+    tap.if(identity, () => {
+      logger.info(`Retrying ${name}`);
+    })
+  );
+
+const invokeMethod =
+  ({ name, convert }) =>
+  (prepare) =>
+  (...args) =>
+    pipe(
+      args,
+      prepare,
+      (send) => ({
+        name,
+        fn: pipe(send, omit(["$metadata"]), convert),
+        isExpectedResult: () => true,
+        config: { retryDelay: 30e3 },
+        shouldRetryOnException: shouldRetry({ name }),
+      }),
+      retryCall
+    );
+
+const proxyHandler = ({ endpointName, resolve, convert }) => ({
+  get: (target, name) =>
+    pipe(
+      name,
+      switchCase(
+        eq("then"),
+        undefined,
+        pipe(
+          resolve,
+          invokeMethod({ name: `${endpointName}.${String(name)}`, convert })
+        )
+      )
+    ),
 });
 
 // The options to call an emulator of AWS instead of AWS, if any.
@@ -535,60 +550,48 @@ const createEndpointOption = (config) =>
 
 export { createEndpointOption };
 
-const requestHandlerOptions = () => ({
-  requestHandler: createRequestHandler(),
-});
-
-// client: a class of the AWS SDK, or of aws-client
-// convert: applied to the output of each operation
-export const createEndpointProxy =
-  (regionForce, convert = identity) =>
-  (client) =>
+const endpointProxy =
+  ({ regionForce, connect, endpointName, convert }) =>
   (config) =>
   (configOverride = {}) =>
     pipe(
-      tap((params) => {
-        assert(client);
+      tap(() => {
         assert(config);
         assert(config.region);
         assert(configOverride);
       }),
       () => regionForce,
       createEndpointOption(config),
-      tap(({ region }) => {
-        assert(region);
+      tap(pipe(get("region"), assert)),
+      (options) => ({
+        requestHandler: createRequestHandler(),
+        ...options,
+        ...configOverride,
       }),
-      (options) =>
-        new client({
-          ...requestHandlerOptions(client),
-          ...options,
-          ...configOverride,
-        }),
-      (endpoint) =>
-        new Proxy(
-          {},
-          proxyHandler({ endpointName: client.name, endpoint, convert })
-        )
+      connect,
+      (resolve) =>
+        new Proxy({}, proxyHandler({ endpointName, resolve, convert }))
     )();
 
-// The client of a group is loaded on demand.
-const require = createRequire(import.meta.url);
+// For callers supplying an AWS SDK class directly.
+export const createEndpointProxy =
+  (regionForce, convert = identity) =>
+  (Client) =>
+    endpointProxy({
+      regionForce,
+      connect: sdkClient(Client),
+      endpointName: Client.name,
+      convert,
+    });
 
-// { packageName: "ec2", entryPoint: "EC2" } => (config) => (options) => the client
+// Load only the requested service.
 export const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
-  pipe(
-    tap((params) => {
-      assert(packageName);
-    }),
-    () => packageName,
-    findClientPackage,
-    require,
-    get(entryPoint),
-    tap((endpoint) => {
-      assert(endpoint, `no endpoint ${packageName}:${entryPoint}`);
-    }),
-    createEndpointProxy(regionForce, omitNewFields(packageName))
-  )();
+  endpointProxy({
+    regionForce,
+    connect: (options) => loadClient({ packageName, entryPoint })(options),
+    endpointName: entryPoint,
+    convert: omitNewFields(packageName),
+  });
 
 export const DecodeUserData = when(
   get("UserData"),

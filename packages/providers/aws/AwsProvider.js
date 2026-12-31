@@ -31,7 +31,7 @@ const logger = Logger({ prefix: "AwsProvider" });
 import CoreProvider from "@grucloud/core/CoreProvider.js";
 import { emulatorOptions } from "./AwsCommon.js";
 import { fetchAccountId } from "./fetchAccountId.js";
-import { createStsFetch } from "./requestHandler.js";
+import { createAwsFetch } from "./requestHandler.js";
 import { getListHof } from "./getListHof.js";
 import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
@@ -103,7 +103,7 @@ const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
     (input) =>
       sts({
         region: "us-east-1",
-        fetch: createStsFetch(),
+        fetch: createAwsFetch(),
         ...emulatorOptions(),
       })(AssumeRoleWithWebIdentity, input),
     get("Credentials"),

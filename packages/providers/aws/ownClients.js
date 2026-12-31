@@ -1,6 +1,17 @@
+import assert from "node:assert/strict";
+import { fromNodeProviderChain } from "@grucloud/credential-providers";
+import { createAwsFetch } from "./requestHandler.js";
 import { createRequire } from "node:module";
 import {
   applyTo,
+  assign,
+  eq,
+  isFunction,
+  noop,
+  replace,
+  startsWith,
+  tap,
+  toUpperCase,
   filterOut,
   first,
   get,
@@ -20,7 +31,7 @@ const require = createRequire(import.meta.url);
 // differences in a plan. "Subnets.Type" is only the Type of Subnets.
 const NEW_FIELDS = require("./newFields.json");
 
-const toPackage = (service) => `@grucloud/aws-client-${service}/v3`;
+const toPackage = prepend("@grucloud/aws-client-");
 
 // "sns" => true when @grucloud/aws-client-sns is installed: it replaces @aws-sdk/client-sns.
 export const hasOwnClient = tryCatch(
@@ -28,7 +39,7 @@ export const hasOwnClient = tryCatch(
   () => false
 );
 
-// "sns" => the package with the classes of the client
+// "sns" => the native package, falling back to the AWS SDK
 export const findClientPackage = switchCase(
   hasOwnClient,
   toPackage,
@@ -67,4 +78,84 @@ export const omitNewFields = (service) =>
     omitFields,
     // The fields of the output itself have no parent: ".ConfigSha256"
     applyTo("")
+  );
+
+const operationName = replace(/^./, toUpperCase);
+const factoryName = replace(/-(\w)/g, (...[, letter]) => letter.toUpperCase());
+
+const nativeMethod = ({ service, operations, prepare }) =>
+  pipe(operationName, (action) =>
+    pipe(
+      operations,
+      get([action]),
+      tap((operation) =>
+        assert.equal(
+          operation?.action,
+          action,
+          `Unknown ${service} operation ${action}`
+        )
+      ),
+      (operation) =>
+        ([input = {}, { abortSignal, ...handlerOptions } = {}]) =>
+          prepare(operation, input, { abortSignal, handlerOptions })
+    )
+  );
+
+const nativeClient =
+  (service) =>
+  (operations) =>
+  ({ requestHandler, ...options }) =>
+    pipe(
+      options,
+      assign({
+        credentials: get("credentials", () => fromNodeProviderChain()),
+        fetch: () => createAwsFetch(requestHandler),
+      }),
+      (config) => operations[factoryName(service)](config),
+      (send) =>
+        switchCase(
+          eq("destroy"),
+          () => () => noop,
+          nativeMethod({
+            service,
+            operations,
+            // Older native clients only expose the direct send function.
+            prepare:
+              send.prepare ??
+              ((...args) =>
+                () =>
+                  send(...args)),
+          })
+        )
+    );
+
+// Keep the receiver for methods of an AWS SDK aggregate client.
+export const sdkClient = (Client) =>
+  pipe(
+    (config) => new Client(config),
+    (endpoint) => (method) =>
+      pipe(
+        endpoint,
+        get([method]),
+        tap((fn) => assert(isFunction(fn), `${method} is not a function`)),
+        (fn) => (args) => () => fn.apply(endpoint, args)
+      )
+  );
+
+export const loadClient = ({ packageName, entryPoint }) =>
+  pipe(
+    packageName,
+    findClientPackage,
+    switchCase(
+      startsWith("@grucloud/"),
+      pipe(require, nativeClient(packageName)),
+      pipe(
+        require,
+        get(entryPoint),
+        tap((Client) =>
+          assert(Client, `no endpoint ${packageName}:${entryPoint}`)
+        ),
+        sdkClient
+      )
+    )
   );

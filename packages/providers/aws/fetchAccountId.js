@@ -3,7 +3,7 @@ import { sts, GetCallerIdentity } from "@grucloud/aws-client-sts";
 import { fromNodeProviderChain } from "@grucloud/credential-providers";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { createEndpointOption } from "./AwsCommon.js";
-import { createStsFetch } from "./requestHandler.js";
+import { createAwsFetch } from "./requestHandler.js";
 
 // Only a connection which is dropped: without network, gc must fail at once.
 const isReset = eq(get("error.code"), "ECONNRESET");
@@ -19,7 +19,7 @@ export const fetchAccountId =
       createEndpointOption(config),
       assign({
         credentials: get("credentials", () => fromNodeProviderChain()),
-        fetch: () => createStsFetch(),
+        fetch: () => createAwsFetch(),
       }),
       sts,
       (client) => ({
