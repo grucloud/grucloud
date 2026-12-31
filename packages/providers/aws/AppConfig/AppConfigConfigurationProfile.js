@@ -63,7 +63,7 @@ export const AppConfigConfigurationProfile = () => ({
   package: "appconfig",
   client: "AppConfig",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: ["Id", "ApplicationId", "Arn"],
+  omitProperties: ["ApplicationId", "Arn"],
   inferName:
     ({ dependenciesSpec }) =>
     ({ Name }) =>

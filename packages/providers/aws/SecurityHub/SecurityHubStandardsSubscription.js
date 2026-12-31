@@ -27,7 +27,6 @@ export const SecurityHubStandardsSubscription = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: ["StandardsSubscriptionArn", "StandardsStatus"],
   inferName: () =>
     pipe(
       get("StandardsArn"),

@@ -25,7 +25,7 @@ export const DirectoryServiceConditionalForwarder = () => ({
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},
-  omitProperties: ["DirectoryId", "ReplicationScope"],
+  omitProperties: ["DirectoryId"],
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     ({ RemoteDomainName }) =>

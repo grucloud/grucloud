@@ -34,7 +34,6 @@ export const LocationPlaceIndex = () => ({
   package: "location",
   client: "Location",
   propertiesDefault: {},
-  omitProperties: ["IndexArn", "CreateTime", "UpdateTime"],
   inferName: () =>
     pipe(
       get("IndexName"),

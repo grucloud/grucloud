@@ -66,14 +66,10 @@ export const RolesAnywhereProfile = () => ({
   type: "Profile",
   package: "rolesanywhere",
   client: "RolesAnywhere",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["attributeMappings"],
   propertiesDefault: {},
-  omitProperties: [
-    "profileId",
-    "roleArns",
-    "createdAt",
-    "createdBy",
-    "updatedAt",
-  ],
+  omitProperties: ["roleArns"],
   inferName: () =>
     pipe(
       get("name"),

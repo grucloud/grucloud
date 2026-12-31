@@ -1,0 +1,50 @@
+{
+  "model": "cloudformation/service/2010-05-15/cloudformation-2010-05-15.json",
+  "resources": {
+    "Stack": [
+      "AliasName",
+      "ChangeSetId",
+      "CreationTime",
+      "DeletionTime",
+      "Description",
+      "DetailedStatus",
+      "DriftInformation",
+      "LastOperations",
+      "LastUpdatedTime",
+      "Outputs",
+      "ParentId",
+      "RootId",
+      "StackId",
+      "StackStatus",
+      "StackStatusReason"
+    ],
+    "StackSet": [
+      "StackSetARN",
+      "StackSetDriftDetectionDetails",
+      "StackSetId",
+      "Status"
+    ],
+    "Type": [
+      "Arn",
+      "ConfigurationSchema",
+      "DefaultVersionId",
+      "DeprecatedStatus",
+      "Description",
+      "DocumentationUrl",
+      "IsActivated",
+      "IsDefaultVersion",
+      "LastUpdated",
+      "LatestPublicVersion",
+      "OriginalTypeArn",
+      "OriginalTypeName",
+      "ProvisioningType",
+      "PublicVersionNumber",
+      "Schema",
+      "SourceUrl",
+      "TimeCreated",
+      "TypeTestsStatus",
+      "TypeTestsStatusDescription",
+      "Visibility"
+    ]
+  }
+}

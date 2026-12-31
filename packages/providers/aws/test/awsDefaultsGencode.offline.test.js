@@ -9,14 +9,30 @@ import { CloudWatchLogsSubscriptionFilter } from "../CloudWatchLogs/CloudWatchLo
 import { CognitoIdentityServiceProviderUserPool } from "../CognitoIdentityServiceProvider/CognitoIdentityServiceProviderUserPool.js";
 import { CognitoIdentityServiceProviderUserPoolDomain } from "../CognitoIdentityServiceProvider/CognitoIdentityServiceProviderUserPoolDomain.js";
 import { LightsailDatabase } from "../Lightsail/LightsailDatabase.js";
+import createBatch from "../Batch/BatchSpec.js";
+import createCloudWatchLogs from "../CloudWatchLogs/CloudWatchLogsSpec.js";
+import createCognito from "../CognitoIdentityServiceProvider/CognitoIdentityServiceProviderSpec.js";
+import createLightsail from "../Lightsail/LightsailSpec.js";
 import { generateCode } from "../gencodeTester.js";
+import { readOmitted } from "../omittedTester.js";
 
 const compare = () => identity;
+
+const SERVICES = {
+  Batch: createBatch,
+  CloudWatchLogs: createCloudWatchLogs,
+  CognitoIdentityServiceProvider: createCognito,
+  Lightsail: createLightsail,
+};
 
 const createSpec = ({ createResource, group }) =>
   pipe(
     { compare },
     createResource,
+    (spec) => ({
+      ...spec,
+      ...readOmitted({ createSpecs: SERVICES[group], type: spec.type }),
+    }),
     assign({
       group: () => group,
       groupType: ({ type }) => `${group}::${type}`,

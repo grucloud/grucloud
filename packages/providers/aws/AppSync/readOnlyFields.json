@@ -1,0 +1,23 @@
+{
+  "model": "appsync/service/2017-07-25/appsync-2017-07-25.json",
+  "resources": {
+    "DataSource": [
+      "dataSourceArn"
+    ],
+    "Function": [
+      "functionArn",
+      "functionId"
+    ],
+    "GraphqlApi": [
+      "apiId",
+      "arn",
+      "dns",
+      "owner",
+      "uris",
+      "wafWebAclArn"
+    ],
+    "Resolver": [
+      "resolverArn"
+    ]
+  }
+}

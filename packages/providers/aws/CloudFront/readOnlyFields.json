@@ -1,0 +1,42 @@
+{
+  "model": "cloudfront/service/2020-05-31/cloudfront-2020-05-31.json",
+  "resources": {
+    "ContinuousDeploymentPolicy": [
+      "ETag"
+    ],
+    "CachePolicy": [
+      "ETag"
+    ],
+    "Distribution": [
+      "ARN",
+      "AliasICPRecordals",
+      "DomainName",
+      "Id",
+      "InProgressInvalidationBatches",
+      "LastModifiedTime",
+      "Status"
+    ],
+    "Function": [
+      "ContentType",
+      "ETag"
+    ],
+    "KeyGroup": [
+      "ETag"
+    ],
+    "OriginAccessControl": [
+      "ETag"
+    ],
+    "OriginRequestPolicy": [
+      "ETag"
+    ],
+    "OriginAccessIdentity": [
+      "ETag"
+    ],
+    "PublicKey": [
+      "ETag"
+    ],
+    "ResponseHeadersPolicy": [
+      "ETag"
+    ]
+  }
+}

@@ -48,14 +48,8 @@ export const KinesisAnalyticsV2Application = () => ({
   client: "KinesisAnalyticsV2",
   propertiesDefault: {},
   omitProperties: [
-    "ApplicationStatus",
-    "ApplicationARN",
     "ApplicationVersionId",
     // Chosen by AWS, an application cannot be created with it
-    "ApplicationMaintenanceConfigurationDescription",
-    "CreateTimestamp",
-    "LastUpdateTimestamp",
-    "ApplicationVersionCreateTimestamp",
     "VpcConfigurationDescriptions",
     "ConditionalToken",
     "ServiceExecutionRole",

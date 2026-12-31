@@ -39,6 +39,29 @@ const SHAPES = {
   Rule: toStructure({ Port: TEXT, State: TEXT }),
 };
 
+// create wants { GroupName, Settings: { Size }, Memory }
+const WRAPPED_SHAPES = {
+  "my#CreateGroup": { input: { target: "CreateGroupInput" } },
+  "my#DescribeGroup": { output: { target: "DescribeGroupOutput" } },
+  "my#ListGroups": { output: { target: "ListGroupsOutput" } },
+  CreateGroupInput: toStructure({
+    GroupName: TEXT,
+    Settings: { target: "Settings" },
+    Memory: TEXT,
+  }),
+  Settings: toStructure({ Size: TEXT }),
+  DescribeGroupOutput: toStructure({ Group: { target: "Group" } }),
+  Group: toStructure({
+    Name: TEXT,
+    Size: TEXT,
+    Configuration: { target: "Configuration" },
+    Tags: TEXT,
+    CreatedAt: TEXT,
+  }),
+  Configuration: toStructure({ Memory: TEXT }),
+  ListGroupsOutput: toStructure({ Items: TEXT, NextToken: TEXT }),
+};
+
 const READ = { method: "describeThings", field: "Things" };
 
 const assertEqual = (expected) => (actual) =>
@@ -70,6 +93,34 @@ describe("read-only fields", () => {
       },
       findReadOnlyFields,
       assertEqual(["ThingId", "Mode", "Status", "Rules[].State"])
+    ));
+
+  it("leaves the fields which create accepts elsewhere, and the tags", () =>
+    pipe(
+      {
+        shapes: WRAPPED_SHAPES,
+        operations: {
+          create: "createGroup",
+          read: { method: "describeGroup", field: "Group" },
+          update: "updateNone",
+        },
+      },
+      findReadOnlyFields,
+      assertEqual(["CreatedAt"])
+    ));
+
+  it("does not take a page for a resource", () =>
+    pipe(
+      {
+        shapes: WRAPPED_SHAPES,
+        operations: {
+          create: "createGroup",
+          read: { method: "listGroups" },
+          update: "updateNone",
+        },
+      },
+      findReadOnlyFields,
+      assertEqual([])
     ));
 
   it("omits the read-only fields, and the ones of the resource", () =>

@@ -42,6 +42,8 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
   type: "IdentityPoolProviderPrincipalTag",
   package: "cognito-identity",
   client: "CognitoIdentity",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Roles", "RoleMappings"],
   propertiesDefault: {},
   omitProperties: ["IdentityPoolId", "IdentityProviderName"],
   // AWS and the AWS Emulator do not return the keys in the same order

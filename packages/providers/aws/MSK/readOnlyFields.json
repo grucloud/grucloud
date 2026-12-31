@@ -1,0 +1,21 @@
+{
+  "model": "kafka/service/2018-11-14/kafka-2018-11-14.json",
+  "resources": {
+    "Configuration": [
+      "Arn",
+      "CreationTime",
+      "State"
+    ],
+    "ClusterV2": [
+      "ActiveOperationArn",
+      "ClusterArn",
+      "ClusterType",
+      "CreationTime",
+      "CurrentVersion",
+      "Provisioned.ZookeeperConnectString",
+      "Provisioned.ZookeeperConnectStringTls",
+      "State",
+      "StateInfo"
+    ]
+  }
+}

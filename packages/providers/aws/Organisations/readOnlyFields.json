@@ -1,0 +1,27 @@
+{
+  "model": "organizations/service/2016-11-28/organizations-2016-11-28.json",
+  "resources": {
+    "Account": [
+      "Arn",
+      "Id",
+      "JoinedMethod",
+      "JoinedTimestamp",
+      "Paths",
+      "State",
+      "Status"
+    ],
+    "Organisation": [
+      "Arn",
+      "AvailablePolicyTypes",
+      "Id",
+      "MasterAccountArn",
+      "MasterAccountEmail",
+      "MasterAccountId"
+    ],
+    "OrganisationalUnit": [
+      "Arn",
+      "Id",
+      "Path"
+    ]
+  }
+}

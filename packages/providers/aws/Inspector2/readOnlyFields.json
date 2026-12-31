@@ -1,0 +1,12 @@
+{
+  "model": "inspector2/service/2020-06-08/inspector2-2020-06-08.json",
+  "resources": {
+    "Enabler": [
+      "accounts",
+      "failedAccounts"
+    ],
+    "OrganizationConfiguration": [
+      "maxAccountLimitReached"
+    ]
+  }
+}

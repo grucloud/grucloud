@@ -40,13 +40,7 @@ export const CloudFrontKeyGroup = ({ compare }) => ({
       })
     ),
   ignoreErrorCodes: ["NoSuchResource", "InvalidIfMatchVersion"],
-  omitProperties: [
-    "Id",
-    "Type",
-    "ETag",
-    "LastModifiedTime",
-    "KeyGroupConfig.Items",
-  ],
+  omitProperties: ["Id", "Type", "LastModifiedTime", "KeyGroupConfig.Items"],
   dependencies: {
     publicKeys: {
       type: "PublicKey",

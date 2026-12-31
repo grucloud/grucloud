@@ -1,0 +1,42 @@
+{
+  "model": "storage-gateway/service/2013-06-30/storage-gateway-2013-06-30.json",
+  "resources": {
+    "Cache": [
+      "CacheAllocatedInBytes",
+      "CacheDirtyPercentage",
+      "CacheHitPercentage",
+      "CacheMissPercentage",
+      "CacheUsedPercentage"
+    ],
+    "Gateway": [
+      "DeprecationDate",
+      "Ec2InstanceId",
+      "Ec2InstanceRegion",
+      "EndpointType",
+      "GatewayARN",
+      "GatewayId",
+      "GatewayNetworkInterfaces",
+      "GatewayState",
+      "HostEnvironment",
+      "HostEnvironmentId",
+      "LastSoftwareUpdate",
+      "NextUpdateAvailabilityDate",
+      "SoftwareUpdatesEndDate",
+      "SoftwareVersion",
+      "VPCEndpoint"
+    ],
+    "TapePool": [
+      "PoolARN",
+      "PoolStatus"
+    ],
+    "Volume": [
+      "CreatedDate",
+      "VolumeAttachmentStatus",
+      "VolumeId",
+      "VolumeProgress",
+      "VolumeStatus",
+      "VolumeType",
+      "VolumeUsedInBytes"
+    ]
+  }
+}

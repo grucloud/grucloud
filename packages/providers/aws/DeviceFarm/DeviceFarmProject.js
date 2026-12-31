@@ -58,7 +58,7 @@ export const DeviceFarmProject = () => ({
   package: "device-farm",
   client: "DeviceFarm",
   propertiesDefault: {},
-  omitProperties: ["created", "vpcConfig"],
+  omitProperties: ["vpcConfig"],
   region: "us-west-2",
   inferName: () =>
     pipe(

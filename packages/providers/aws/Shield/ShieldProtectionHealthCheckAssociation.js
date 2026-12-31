@@ -29,9 +29,7 @@ const pickId = pipe(
 
 const healthCheckIdToArn = prepend("arn:aws:route53:::healthcheck/");
 
-const healthCheckArnToId = replace("arn:aws:route53:::healthcheck/",
-  ""
-);
+const healthCheckArnToId = replace("arn:aws:route53:::healthcheck/", "");
 
 const findName =
   ({ lives, config }) =>
@@ -68,6 +66,8 @@ export const ShieldProtectionHealthCheckAssociation = () => ({
   type: "ProtectionHealthCheckAssociation",
   package: "shield",
   client: "Shield",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["HealthCheckIds"],
   propertiesDefault: {},
   omitProperties: ["ProtectionId", "HealthCheckArn"],
   inferName:

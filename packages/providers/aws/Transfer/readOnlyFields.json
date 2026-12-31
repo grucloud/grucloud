@@ -1,0 +1,19 @@
+{
+  "model": "transfer/service/2018-11-05/transfer-2018-11-05.json",
+  "resources": {
+    "Server": [
+      "Arn",
+      "As2ServiceManagedEgressIpAddresses",
+      "ServerId",
+      "State",
+      "UserCount"
+    ],
+    "User": [
+      "Arn"
+    ],
+    "Workflow": [
+      "Arn",
+      "WorkflowId"
+    ]
+  }
+}

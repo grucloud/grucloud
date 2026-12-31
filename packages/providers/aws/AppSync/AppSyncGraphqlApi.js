@@ -176,13 +176,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
   client: "AppSync",
   propertiesDefault: {},
   inferName: () => get("name"),
-  omitProperties: [
-    "apiId",
-    "arn",
-    "uris",
-    "wafWebAclArn",
-    "logConfig.cloudWatchLogsRoleArn",
-  ],
+  omitProperties: ["logConfig.cloudWatchLogsRoleArn"],
   compare: compare({
     filterTarget: () => pipe(omit(["schemaFile"])),
     filterLive: () =>

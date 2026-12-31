@@ -563,15 +563,8 @@ export const CloudFrontDistribution = ({ compare }) => ({
     filterAll: () => pipe(omitIfEmpty(["WebACLId"])),
   }),
   omitProperties: [
-    "Id",
     "ETag",
-    "InProgressInvalidationBatches",
-    "ARN",
-    "Status",
-    "LastModifiedTime",
-    "DomainName",
     "CallerReference",
-    "AliasICPRecordals",
     "Origins.Quantity",
     "ViewerCertificate.ACMCertificateArn",
     "ViewerCertificate.Certificate",
@@ -585,7 +578,6 @@ export const CloudFrontDistribution = ({ compare }) => ({
     "CacheBehaviors.Items[].LambdaFunctionAssociations.Quantity",
     "ActiveTrustedKeyGroups",
     "ActiveTrustedSigners",
-    "AliasICPRecordals",
     "ContinuousDeploymentPolicyId",
   ],
   filterLive: ({ lives, providerConfig }) =>

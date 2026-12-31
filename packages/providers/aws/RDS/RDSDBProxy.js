@@ -54,17 +54,7 @@ export const RDSDBProxy = () => ({
   inferName: () => get("DBProxyName"),
   findName: () => get("DBProxyName"),
   findId: () => get("DBProxyArn"),
-  omitProperties: [
-    "DBProxyArn",
-    "VpcSubnetIds",
-    "VpcSecurityGroupIds",
-    "RoleArn",
-    "VpcId",
-    "CreatedDate",
-    "UpdatedDate",
-    "Status",
-    "Endpoint",
-  ],
+  omitProperties: ["VpcSubnetIds", "VpcSecurityGroupIds", "RoleArn"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       when(

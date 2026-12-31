@@ -80,19 +80,10 @@ export const MemoryDBCluster = ({}) => ({
     DataTiering: "false",
   },
   omitProperties: [
-    "ARN",
-    "AvailabilityMode",
-    "SecurityGroups",
-    "EnginePatchVersion",
     "KmsKeyId",
-    "Status",
-    "PendingUpdates",
     "ClusterEndpoint",
-    "ParameterGroupStatus",
     "SnsTopicStatus",
     "SubnetGroupName",
-    "NumberOfShards",
-    "SecurityGroups",
   ],
   dependencies: {
     acl: {

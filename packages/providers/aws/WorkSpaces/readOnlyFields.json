@@ -1,0 +1,41 @@
+{
+  "model": "workspaces/service/2015-04-08/workspaces-2015-04-08.json",
+  "resources": {
+    "Directory": [
+      "Alias",
+      "CertificateBasedAuthProperties",
+      "CustomerUserName",
+      "DirectoryName",
+      "DnsIpAddresses",
+      "DnsIpv6Addresses",
+      "EndpointEncryptionMode",
+      "ErrorMessage",
+      "IDCConfig",
+      "IamProperties",
+      "IamRoleId",
+      "RegistrationCode",
+      "SamlProperties",
+      "SelfservicePermissions",
+      "State",
+      "StreamingProperties",
+      "WorkspaceAccessProperties",
+      "WorkspaceCreationProperties",
+      "WorkspaceSecurityGroupId",
+      "ipGroupIds"
+    ],
+    "IpGroup": [
+      "groupId"
+    ],
+    "Workspace": [
+      "ComputerName",
+      "ErrorCode",
+      "ErrorMessage",
+      "IpAddress",
+      "ModificationStates",
+      "State",
+      "SubnetId",
+      "WorkspaceCategory",
+      "WorkspaceId"
+    ]
+  }
+}

@@ -19,14 +19,6 @@ export const CloudWatchEventConnection = ({ compare }) => ({
       dependencyId: ({ lives, config }) => get("SecretArn"),
     },
   },
-  omitProperties: [
-    "ConnectionArn",
-    "CreationTime",
-    "LastAuthorizedTime",
-    "LastModifiedTime",
-    "ConnectionState",
-    "SecretArn",
-  ],
   environmentVariables: [
     {
       path: "AuthParameters.ApiKeyAuthParameters.ApiKeyValue",

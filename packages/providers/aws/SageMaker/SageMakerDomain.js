@@ -52,6 +52,9 @@ export const SageMakerDomain = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
+    "DomainId",
+    "SingleSignOnApplicationArn",
+    "Status",
     "SubnetIds",
     "VpcId",
     "KmsKeyId",

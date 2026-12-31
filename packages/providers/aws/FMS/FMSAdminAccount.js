@@ -24,7 +24,6 @@ export const FMSAdminAccount = () => ({
   package: "fms",
   client: "FMS",
   propertiesDefault: {},
-  omitProperties: [],
   findName: () => pipe(() => "default"),
   findId: () => pipe(() => "default"),
   inferName: () => () => "default",

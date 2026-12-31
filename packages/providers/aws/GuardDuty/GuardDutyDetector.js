@@ -89,12 +89,8 @@ export const GuardDutyDetector = () => ({
   propertiesDefault: { Enable: true },
   omitProperties: [
     "DetectorId",
-    "CreatedAt",
-    "ServiceRole",
-    "UpdatedAt",
     "Arn",
     "DataSources",
-    "Features[].UpdatedAt",
     "Features[].AdditionalConfiguration.UpdatedAt",
   ],
   inferName: () =>

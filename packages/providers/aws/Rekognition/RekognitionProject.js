@@ -23,7 +23,6 @@ export const RekognitionProject = () => ({
   package: "rekognition",
   client: "Rekognition",
   propertiesDefault: {},
-  omitProperties: ["ProjectArn", "CreationTimestamp", "Status"],
   inferName: () =>
     pipe(
       get("ProjectName"),

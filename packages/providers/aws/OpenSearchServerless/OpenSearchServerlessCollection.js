@@ -51,18 +51,7 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
   propertiesDefault: {
     standbyReplicas: "ENABLED",
   },
-  omitProperties: [
-    "id",
-    "arn",
-    "status",
-    "lastModifiedDate",
-    "kmsKeyArn",
-    "createdDate",
-    "collectionEndpoint",
-    "dashboardEndpoint",
-    "deletionProtection",
-    "fipsEndpoints",
-  ],
+  omitProperties: ["kmsKeyArn", "deletionProtection"],
   inferName: () => pipe(get("name")),
   findName: () => pipe(get("name")),
   findId: () =>

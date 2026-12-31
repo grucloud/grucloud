@@ -51,10 +51,7 @@ export const S3ControlMultiRegionAccessPoint = () => ({
   omitProperties: [
     "Arn",
     "AccountId",
-    "CreatedAt",
     "MultiRegionAccessPointArn",
-    "Status",
-    "Alias",
     "Regions[].Region",
   ],
   inferName: () =>

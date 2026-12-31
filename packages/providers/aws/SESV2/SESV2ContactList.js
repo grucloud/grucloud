@@ -50,7 +50,7 @@ export const SESV2ContactList = () => ({
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
-  omitProperties: ["Arn", "CreatedTimestamp", "LastUpdatedTimestamp"],
+  omitProperties: ["Arn"],
   inferName: () =>
     pipe(
       get("ContactListName"),

@@ -1,0 +1,32 @@
+{
+  "model": "route-53/service/2013-04-01/route-53-2013-04-01.json",
+  "resources": {
+    "DelegationSet": [
+      "Id",
+      "NameServers"
+    ],
+    "DNSSEC": [
+      "KeySigningKeys",
+      "Status"
+    ],
+    "HealthCheck": [
+      "CloudWatchAlarmConfiguration",
+      "Id",
+      "LinkedService"
+    ],
+    "QueryLog": [
+      "Id"
+    ],
+    "TrafficPolicy": [
+      "Id",
+      "Type",
+      "Version"
+    ],
+    "TrafficPolicyInstance": [
+      "Id",
+      "Message",
+      "State",
+      "TrafficPolicyType"
+    ]
+  }
+}

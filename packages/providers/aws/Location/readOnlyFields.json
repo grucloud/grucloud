@@ -1,0 +1,32 @@
+{
+  "model": "location/service/2020-11-19/location-2020-11-19.json",
+  "resources": {
+    "GeofenceCollection": [
+      "CollectionArn",
+      "CreateTime",
+      "GeofenceCount",
+      "UpdateTime"
+    ],
+    "Map": [
+      "CreateTime",
+      "DataSource",
+      "MapArn",
+      "UpdateTime"
+    ],
+    "PlaceIndex": [
+      "CreateTime",
+      "IndexArn",
+      "UpdateTime"
+    ],
+    "RouteCalculator": [
+      "CalculatorArn",
+      "CreateTime",
+      "UpdateTime"
+    ],
+    "Tracker": [
+      "CreateTime",
+      "TrackerArn",
+      "UpdateTime"
+    ]
+  }
+}

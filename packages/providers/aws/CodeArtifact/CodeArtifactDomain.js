@@ -42,17 +42,10 @@ export const CodeArtifactDomain = () => ({
   type: "Domain",
   package: "codeartifact",
   client: "Codeartifact",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["name"],
   propertiesDefault: {},
-  omitProperties: [
-    "status",
-    "arn",
-    "createdTime",
-    "owner",
-    "encryptionKey",
-    "repositoryCount",
-    "assetSizeBytes",
-    "s3BucketArn",
-  ],
+  omitProperties: ["encryptionKey"],
   inferName: () =>
     pipe(
       get("domain"),

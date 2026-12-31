@@ -66,17 +66,7 @@ export const CloudHSMV2Cluster = () => ({
     Mode: "FIPS",
     NetworkType: "IPV4",
   },
-  omitProperties: [
-    "ClusterId",
-    "CreateTimestamp",
-    "SecurityGroup",
-    "State",
-    "VpcId",
-    "SubnetIds",
-    "Certificates",
-    "ClusterName",
-    "Hsms",
-  ],
+  omitProperties: ["SubnetIds", "ClusterName", "Hsms"],
   inferName: ({ dependenciesSpec: { vpc } }) => pipe(() => `cluster::${vpc}`),
   findName: () =>
     pipe(

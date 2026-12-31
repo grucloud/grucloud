@@ -26,7 +26,6 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
   findId: () => pipe(get("PolicyARN")),
   ignoreErrorCodes: ["ObjectNotFoundException"],
   propertiesDefault: {},
-  omitProperties: ["Alarms", "PolicyARN", "CreationTime"],
   inferName: () =>
     pipe(
       ({ ResourceId, ScalableDimension, PolicyName }) =>

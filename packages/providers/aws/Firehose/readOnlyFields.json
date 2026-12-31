@@ -1,0 +1,14 @@
+{
+  "model": "firehose/service/2015-08-04/firehose-2015-08-04.json",
+  "resources": {
+    "DeliveryStream": [
+      "CreateTimestamp",
+      "DeliveryStreamARN",
+      "DeliveryStreamStatus",
+      "Destinations",
+      "HasMoreDestinations",
+      "LastUpdateTimestamp",
+      "VersionId"
+    ]
+  }
+}

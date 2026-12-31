@@ -3,9 +3,7 @@
   "resources": {
     "Pipe": [
       "Arn",
-      "CreationTime",
       "CurrentState",
-      "LastModifiedTime",
       "StateReason"
     ]
   }

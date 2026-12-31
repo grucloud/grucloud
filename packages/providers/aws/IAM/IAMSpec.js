@@ -20,7 +20,7 @@ import {
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { IAMGroup } from "./IAMGroup.js";
 import { IAMGroupPolicy } from "./IAMGroupPolicy.js";
@@ -51,12 +51,17 @@ const GROUP = "IAM";
 
 const compare = compareAws({});
 
+const createResource = pipe(
+  withReadOnlyFields(import.meta.dirname),
+  createAwsService
+);
+
 export default pipe(
   () => [
-    createAwsService(IAMGroup({ compare })),
-    createAwsService(IAMGroupPolicy({ compare })),
-    createAwsService(IAMInstanceProfile({ compare })),
-    createAwsService(IAMOpenIDConnectProvider({ compare })),
+    createResource(IAMGroup({ compare })),
+    createResource(IAMGroupPolicy({ compare })),
+    createResource(IAMInstanceProfile({ compare })),
+    createResource(IAMOpenIDConnectProvider({ compare })),
     {
       type: "Policy",
       Client: IAMPolicy,
@@ -225,10 +230,10 @@ export default pipe(
         ...findDependenciesRole(),
       },
     },
-    createAwsService(IAMSAMLProvider({ compare })),
-    createAwsService(IAMUser({ compare })),
-    createAwsService(IAMUserPolicy({ compare })),
-    createAwsService(IAMVirtualMFADevice({ compare })),
+    createResource(IAMSAMLProvider({ compare })),
+    createResource(IAMUser({ compare })),
+    createResource(IAMUserPolicy({ compare })),
+    createResource(IAMVirtualMFADevice({ compare })),
   ],
   map(defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) }))
 );

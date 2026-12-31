@@ -33,14 +33,7 @@ export const OpenSearchVpcEndpoint = ({ compare }) => ({
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {},
-  omitProperties: [
-    "VpcEndpointId",
-    "VpcOptions",
-    "Status",
-    "DomainArn",
-    "VpcEndpointOwner",
-    "Endpoint",
-  ],
+  omitProperties: ["VpcOptions", "DomainArn"],
   inferName: ({ dependenciesSpec: { openSearchDomain, vpc } }) =>
     pipe(
       tap((params) => {

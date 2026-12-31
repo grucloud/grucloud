@@ -79,14 +79,9 @@ export const CloudTrail = ({ compare }) => ({
   propertiesDefault: { RecursiveLogging: true },
   omitProperties: [
     "S3BucketName",
-    "SnsTopicARN",
-    "TrailARN",
     "CloudWatchLogsLogGroupArn",
     "CloudWatchLogsRoleArn",
     "KmsKeyId",
-    "HasCustomEventSelectors",
-    "LogFileValidationEnabled",
-    "HasInsightSelectors",
   ],
   compare: compare({
     filterLive: () => pipe(filterEventSelector),

@@ -250,18 +250,14 @@ export const EC2VpcEndpoint = ({ compare }) => ({
           )
         )
       )(),
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["PayerResponsibilities"],
   omitProperties: [
-    "VpcEndpointId",
     "VpcId",
-    "State",
     "RouteTableIds",
     "SubnetIds",
-    "Groups",
     "SecurityGroupIds",
     "NetworkInterfaceIds",
-    "DnsEntries",
-    "CreationTimestamp",
-    "OwnerId",
   ],
   propertiesDefault: {
     PrivateDnsEnabled: false,

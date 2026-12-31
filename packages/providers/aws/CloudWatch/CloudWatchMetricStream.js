@@ -36,14 +36,7 @@ export const CloudWatchMetricStream = () => ({
   package: "cloudwatch",
   client: "CloudWatch",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "FirehoseArn",
-    "RoleArn",
-    "State",
-    "CreationDate",
-    "LastUpdateDate",
-  ],
+  omitProperties: ["FirehoseArn", "RoleArn"],
   inferName: () =>
     pipe(
       get("Name"),

@@ -23,7 +23,6 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},
-  omitProperties: ["id", "createdDate", "lastModifiedDate"],
   inferName: () => pipe(get("name")),
   findName: () => pipe(get("name")),
   findId: () =>

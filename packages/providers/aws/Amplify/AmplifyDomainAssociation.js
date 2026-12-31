@@ -27,16 +27,7 @@ export const AmplifyDomainAssociation = () => ({
   package: "amplify",
   client: "Amplify",
   propertiesDefault: {},
-  omitProperties: [
-    "appId",
-    "appName",
-    "domainAssociationArn",
-    "domainStatus",
-    "updateStatus",
-    "statusReason",
-    "certificate",
-    "certificateVerificationDNSRecord",
-  ],
+  omitProperties: ["appId", "appName", "certificate"],
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ domainName }) =>

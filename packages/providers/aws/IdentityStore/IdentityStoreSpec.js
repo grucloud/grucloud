@@ -8,7 +8,7 @@ const GROUP = "IdentityStore";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { IdentityStoreGroupMembership } from "./IdentityStoreGroupMembership.js";
 import { IdentityStoreGroup } from "./IdentityStoreGroup.js";
@@ -20,7 +20,7 @@ export default pipe(
     IdentityStoreUser({}),
     IdentityStoreGroup({}),
   ],
-  map(createAwsService),
+  map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({
       group: GROUP,

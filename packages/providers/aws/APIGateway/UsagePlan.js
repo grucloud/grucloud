@@ -44,7 +44,6 @@ export const UsagePlan = ({ compare }) => ({
   inferName: () => get("name"),
   findName: () => pipe(get("name")),
   findId: () => pipe(get("id")),
-  omitProperties: ["id"],
   propertiesDefault: {},
   compare: compare({
     filterAll: () =>

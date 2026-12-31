@@ -1,0 +1,20 @@
+{
+  "model": "mwaa/service/2020-07-01/mwaa-2020-07-01.json",
+  "resources": {
+    "Environment": [
+      "Arn",
+      "CeleryExecutorQueue",
+      "CreatedAt",
+      "DatabaseVpcEndpointService",
+      "LoggingConfiguration.DagProcessingLogs.CloudWatchLogGroupArn",
+      "LoggingConfiguration.SchedulerLogs.CloudWatchLogGroupArn",
+      "LoggingConfiguration.TaskLogs.CloudWatchLogGroupArn",
+      "LoggingConfiguration.WebserverLogs.CloudWatchLogGroupArn",
+      "LoggingConfiguration.WorkerLogs.CloudWatchLogGroupArn",
+      "ServiceRoleArn",
+      "Status",
+      "WebserverUrl",
+      "WebserverVpcEndpointService"
+    ]
+  }
+}

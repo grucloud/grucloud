@@ -7,7 +7,6 @@
       "EndpointId",
       "EndpointUrl",
       "LastModifiedTime",
-      "State",
       "StateReason"
     ]
   }

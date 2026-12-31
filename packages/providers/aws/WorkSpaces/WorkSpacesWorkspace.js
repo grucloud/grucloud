@@ -65,16 +65,8 @@ export const WorkSpacesWorkspace = () => ({
   omitProperties: [
     "Arn",
     "DirectoryId",
-    "WorkspaceId",
     "VolumeEncryptionKey",
-    "IpAddress",
-    "State",
-    "ErrorMessage",
-    "ErrorCode",
-    "ComputerName",
-    "ModificationStates",
     "RelatedWorkspaces",
-    "SubnetId",
   ],
   // TODO add directory name as prefix ?
   inferName: () =>

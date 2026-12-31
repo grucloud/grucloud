@@ -23,7 +23,6 @@ export const ServiceCatalogTagOption = () => ({
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: { Active: true },
-  omitProperties: ["Id", "Owner"],
   inferName: () =>
     pipe(
       get("Key"),

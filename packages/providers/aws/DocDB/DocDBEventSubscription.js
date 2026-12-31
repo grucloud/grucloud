@@ -61,9 +61,8 @@ export const DocDBEventSubscription = () => ({
   type: "EventSubscription",
   package: "docdb",
   client: "DocDB",
+  omitProperties: ["EventCategoriesList"],
   propertiesDefault: {},
-  // create accepts it as SourceIds
-  keepProperties: ["SourceIdsList"],
   inferName: () =>
     pipe(
       get("SubscriptionName"),

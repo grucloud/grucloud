@@ -27,7 +27,6 @@ export const CodeDeployDeploymentConfig = () => ({
   package: "codedeploy",
   client: "CodeDeploy",
   propertiesDefault: {},
-  omitProperties: ["deploymentConfigId", "createTime"],
   inferName: () =>
     pipe(
       get("deploymentConfigName"),

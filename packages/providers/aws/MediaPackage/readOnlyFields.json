@@ -1,0 +1,18 @@
+{
+  "model": "mediapackage/service/2017-10-12/mediapackage-2017-10-12.json",
+  "resources": {
+    "Channel": [
+      "Arn",
+      "CreatedAt",
+      "EgressAccessLogs",
+      "HlsIngest",
+      "IngressAccessLogs"
+    ],
+    "OriginEndpoint": [
+      "Arn",
+      "CmafPackage.HlsManifests[].Url",
+      "CreatedAt",
+      "Url"
+    ]
+  }
+}

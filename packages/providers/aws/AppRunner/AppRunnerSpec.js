@@ -3,7 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 import { AppRunnerAutoScalingConfiguration } from "./AppRunnerAutoScalingConfiguration.js";
 
 import { AppRunnerConnection } from "./AppRunnerConnection.js";
@@ -31,6 +31,10 @@ export default pipe(
     AppRunnerVpcIngressConnection({}),
   ],
   map(
-    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare() }))
+    pipe(
+      withReadOnlyFields(import.meta.dirname),
+      createAwsService,
+      defaultsDeep({ group: GROUP, compare: compare() })
+    )
   )
 );

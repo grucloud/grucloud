@@ -35,7 +35,7 @@ export const AppIntegrationsEventIntegration = () => ({
   package: "appintegrations",
   client: "AppIntegrations",
   propertiesDefault: {},
-  omitProperties: ["EventIntegrationArn", "EventBridgeBus"],
+  omitProperties: ["EventBridgeBus"],
   inferName: () =>
     pipe(
       get("Name"),

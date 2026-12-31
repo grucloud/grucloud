@@ -10,7 +10,7 @@ import {
   unless,
 } from "riocuru";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws, isOurMinion } from "../AwsCommon.js";
 
@@ -34,6 +34,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

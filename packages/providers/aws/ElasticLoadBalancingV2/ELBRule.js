@@ -209,7 +209,6 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
     },
   },
   omitProperties: [
-    "RuleArn",
     "TargetGroupName",
     "HealthCheckProtocol",
     "LoadBalancerArns",

@@ -1,0 +1,58 @@
+{
+  "model": "backup/service/2018-11-15/backup-2018-11-15.json",
+  "resources": {
+    "BackupVault": [
+      "ApplianceArn",
+      "BackupVaultArn",
+      "CreationDate",
+      "EncryptionKeyType",
+      "LatestMpaApprovalTeamUpdate",
+      "LockDate",
+      "Locked",
+      "MaxRetentionDays",
+      "MinRetentionDays",
+      "MpaApprovalTeamArn",
+      "MpaSessionArn",
+      "NumberOfRecoveryPoints",
+      "SourceBackupVaultArn",
+      "VaultState",
+      "VaultType"
+    ],
+    "BackupVaultLockConfiguration": [
+      "ApplianceArn",
+      "BackupVaultArn",
+      "CreationDate",
+      "CreatorRequestId",
+      "EncryptionKeyArn",
+      "EncryptionKeyType",
+      "LatestMpaApprovalTeamUpdate",
+      "LockDate",
+      "Locked",
+      "MpaApprovalTeamArn",
+      "MpaSessionArn",
+      "NumberOfRecoveryPoints",
+      "SourceBackupVaultArn",
+      "VaultState",
+      "VaultType"
+    ],
+    "BackupVaultNotification": [
+      "BackupVaultArn"
+    ],
+    "BackupVaultPolicy": [
+      "BackupVaultArn"
+    ],
+    "Framework": [
+      "CreationTime",
+      "DeploymentStatus",
+      "FrameworkArn",
+      "FrameworkStatus"
+    ],
+    "ReportPlan": [
+      "CreationTime",
+      "DeploymentStatus",
+      "LastAttemptedExecutionTime",
+      "LastSuccessfulExecutionTime",
+      "ReportPlanArn"
+    ]
+  }
+}

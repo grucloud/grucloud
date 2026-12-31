@@ -36,7 +36,6 @@ export const CodeBuildReportGroup = () => ({
   package: "codebuild",
   client: "CodeBuild",
   propertiesDefault: {},
-  omitProperties: ["status", "arn", "created", "lastModified"],
   inferName: () =>
     pipe(
       get("name"),

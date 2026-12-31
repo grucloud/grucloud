@@ -35,20 +35,7 @@ export const LexModelsV2BotLocale = () => ({
   package: "lex-models-v2",
   client: "LexModelsV2",
   propertiesDefault: {},
-  omitProperties: [
-    "botId",
-    "creationDateTime",
-    "failureReasons",
-    "intentsCount",
-    "botLocaleStatus",
-    "lastUpdatedDateTime",
-    "lastBuildSubmittedDateTime",
-    "slotTypesCount",
-    "botLocaleHistoryEvents",
-    "recommendedActions",
-    "speechDetectionSensitivity",
-    "localeName",
-  ],
+  omitProperties: ["botId", "speechDetectionSensitivity"],
   inferName:
     ({ dependenciesSpec: { bot } }) =>
     ({ localeId }) =>

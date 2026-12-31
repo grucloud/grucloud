@@ -55,7 +55,6 @@ export const CodeCommitRepositoryTriggers = () => ({
   package: "codecommit",
   client: "CodeCommit",
   propertiesDefault: {},
-  omitProperties: ["configurationId"],
   inferName: ({ dependenciesSpec: { repository } }) =>
     pipe(
       tap((params) => {

@@ -79,12 +79,10 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
-    "LaunchConfigurationARN",
     "KeyName",
     "ClassicLinkVPCSecurityGroups",
     "KernelId",
     "RamdiskId",
-    "CreatedTime",
     "ImageId",
     "SecurityGroups",
     "IamInstanceProfile",

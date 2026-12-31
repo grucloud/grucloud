@@ -36,7 +36,7 @@ export const EFSFileSystem = ({ compare }) => ({
   findName: findNameInTagsOrId({ findId: () => get("FileSystemId") }),
   findId: () => pipe(get("FileSystemArn")),
   ignoreErrorCodes: ["FileSystemNotFound", "BadRequest"],
-  omitProperties: ["CreationToken", "KmsKeyId"],
+  omitProperties: ["CreationToken", "KmsKeyId", "SizeInBytes"],
   propertiesDefault: {
     Encrypted: true,
     PerformanceMode: "generalPurpose",

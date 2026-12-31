@@ -62,6 +62,8 @@ export const GuardDutyThreatIntelSet = () => ({
   type: "ThreatIntelSet",
   package: "guardduty",
   client: "GuardDuty",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Status"],
   propertiesDefault: {},
   omitProperties: ["Arn", "DetectorId", "ThreatIntelSetId"],
   inferName:

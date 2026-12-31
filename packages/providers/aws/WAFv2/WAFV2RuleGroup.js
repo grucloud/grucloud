@@ -67,14 +67,7 @@ export const WAFV2RuleGroup = () => ({
   package: "wafv2",
   client: "WAFV2",
   propertiesDefault: {},
-  omitProperties: [
-    "ARN",
-    "Id",
-    "LockToken",
-    "ConsumedLabels",
-    "AvailableLabels",
-    "LabelNamespace",
-  ],
+  omitProperties: ["LockToken", "ConsumedLabels", "AvailableLabels"],
   inferName: () =>
     pipe(
       get("Name"),

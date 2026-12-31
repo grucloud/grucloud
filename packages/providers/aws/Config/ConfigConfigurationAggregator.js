@@ -56,13 +56,7 @@ export const ConfigConfigurationAggregator = () => ({
   package: "config-service",
   client: "ConfigService",
   propertiesDefault: {},
-  omitProperties: [
-    "ConfigurationAggregatorArn",
-    "CreationTime",
-    "LastUpdatedTime",
-    "CreatedBy",
-    "AccountAggregationSources.AccountIds",
-  ],
+  omitProperties: ["AccountAggregationSources.AccountIds"],
   inferName: () =>
     pipe(
       get("ConfigurationAggregatorName"),

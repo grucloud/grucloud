@@ -35,7 +35,6 @@ export const StepFunctionsActivity = () => ({
   package: "sfn",
   client: "SFN",
   propertiesDefault: {},
-  omitProperties: ["activityArn", "creationDate"],
   inferName: () =>
     pipe(
       get("name"),

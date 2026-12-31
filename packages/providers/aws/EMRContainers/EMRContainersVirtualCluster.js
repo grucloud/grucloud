@@ -53,7 +53,7 @@ export const EMRContainersVirtualCluster = ({}) => ({
     ),
   findId: () => pipe(get("id")),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
-  omitProperties: ["arn", "id", "createdAt", "state", "containerProvider.id"],
+  omitProperties: ["id", "containerProvider.id"],
   propertiesDefault: {},
   dependencies: {
     eksCluster: {

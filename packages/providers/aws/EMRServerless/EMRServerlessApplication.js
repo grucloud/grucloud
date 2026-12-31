@@ -35,14 +35,6 @@ export const EMRServerlessApplication = ({}) => ({
   findName: () => pipe(get("name")),
   findId: () => pipe(get("applicationId")),
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: [
-    "arn",
-    "applicationId",
-    "state",
-    "stateDetails",
-    "createdAt",
-    "updatedAt",
-  ],
   propertiesDefault: {
     autoStartConfiguration: {
       enabled: true,

@@ -57,7 +57,7 @@ export const CloudFrontResponseHeadersPolicy = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NoSuchResponseHeadersPolicy"],
-  omitProperties: ["Id", "Type", "ETag", "LastModifiedTime"],
+  omitProperties: ["Id", "Type", "LastModifiedTime"],
   compare: compare({}),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getResponseHeadersPolicy-property
   getById: {

@@ -1,0 +1,26 @@
+{
+  "model": "lambda/service/2015-03-31/lambda-2015-03-31.json",
+  "resources": {
+    "Alias": [
+      "AliasArn"
+    ],
+    "EventSourceMapping": [
+      "EventSourceMappingArn",
+      "FilterCriteriaError",
+      "FunctionArn",
+      "LastModified",
+      "LastProcessingResult",
+      "State",
+      "StateTransitionReason",
+      "UUID"
+    ],
+    "Function": [
+      "Code.Location",
+      "Code.RepositoryType"
+    ],
+    "Layer": [
+      "CreatedDate",
+      "LayerVersionArn"
+    ]
+  }
+}

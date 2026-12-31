@@ -1,0 +1,26 @@
+{
+  "model": "cloudtrail/service/2013-11-01/cloudtrail-2013-11-01.json",
+  "resources": {
+    "Trail": [
+      "HasCustomEventSelectors",
+      "HasInsightSelectors",
+      "HomeRegion",
+      "LogFileValidationEnabled",
+      "SnsTopicARN",
+      "TrailARN"
+    ],
+    "Channel": [
+      "ChannelArn",
+      "IngestionStatus",
+      "SourceConfig"
+    ],
+    "EventDataStore": [
+      "CreatedTimestamp",
+      "EventDataStoreArn",
+      "FederationRoleArn",
+      "FederationStatus",
+      "Status",
+      "UpdatedTimestamp"
+    ]
+  }
+}

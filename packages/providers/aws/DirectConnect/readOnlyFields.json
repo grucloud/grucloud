@@ -1,0 +1,54 @@
+{
+  "model": "direct-connect/service/2012-10-25/direct-connect-2012-10-25.json",
+  "resources": {
+    "Connection": [
+      "awsDevice",
+      "awsDeviceV2",
+      "awsLogicalDeviceId",
+      "connectionId",
+      "connectionState",
+      "hasLogicalRedundancy",
+      "jumboFrameCapable",
+      "loaIssueTime",
+      "macSecCapable",
+      "macSecKeys",
+      "ownerAccount",
+      "partnerInterconnectMacSecCapable",
+      "partnerName",
+      "portEncryptionStatus",
+      "prefixPoolSizeIpv4",
+      "prefixPoolSizeIpv6",
+      "prefixPoolUnallocatedCountIpv4",
+      "prefixPoolUnallocatedCountIpv6",
+      "rateLimiterStatus",
+      "region",
+      "vlan"
+    ],
+    "Gateway": [
+      "directConnectGatewayId",
+      "directConnectGatewayState",
+      "ownerAccount",
+      "stateChangeError",
+      "totalPrefixPoolAllocations"
+    ],
+    "Lag": [
+      "allowsHostedConnections",
+      "awsDevice",
+      "awsDeviceV2",
+      "awsLogicalDeviceId",
+      "hasLogicalRedundancy",
+      "jumboFrameCapable",
+      "lagId",
+      "lagState",
+      "macSecCapable",
+      "macSecKeys",
+      "ownerAccount",
+      "prefixPoolSizeIpv4",
+      "prefixPoolSizeIpv6",
+      "prefixPoolUnallocatedCountIpv4",
+      "prefixPoolUnallocatedCountIpv6",
+      "rateLimiterStatus",
+      "region"
+    ]
+  }
+}

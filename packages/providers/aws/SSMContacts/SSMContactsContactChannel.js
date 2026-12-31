@@ -25,7 +25,7 @@ export const SSMContactsContactChannel = () => ({
   package: "ssm-contacts",
   client: "SSMContacts",
   propertiesDefault: {},
-  omitProperties: ["ContactChannelArn", "ContactId"],
+  omitProperties: ["ContactId"],
   inferName: () =>
     pipe(
       get("Name"),

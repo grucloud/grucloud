@@ -34,13 +34,6 @@ export const ResilienceHubApp = () => ({
   package: "resiliencehub",
   client: "Resiliencehub",
   propertiesDefault: {},
-  omitProperties: [
-    "appArn",
-    "status",
-    "resiliencyScore",
-    "creationTime",
-    "complianceStatus",
-  ],
   inferName: () =>
     pipe(
       get("name"),

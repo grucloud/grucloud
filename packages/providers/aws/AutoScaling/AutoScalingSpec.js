@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe } from "riocuru";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { AutoScalingAttachment } from "./AutoScalingAttachment.js";
 import { AutoScalingAutoScalingGroup } from "./AutoScalingAutoScalingGroup.js";
@@ -26,6 +26,10 @@ export default pipe(
     //AutoScalingWarmPool({})
   ],
   map(
-    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare({}) }))
+    pipe(
+      withReadOnlyFields(import.meta.dirname),
+      createAwsService,
+      defaultsDeep({ group: GROUP, compare: compare({}) })
+    )
   )
 );

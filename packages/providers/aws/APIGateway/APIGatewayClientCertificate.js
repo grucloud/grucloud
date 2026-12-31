@@ -60,13 +60,7 @@ export const APIGatewayClientCertificate = ({}) => ({
   findName,
   findId,
   ignoreErrorCodes,
-  omitProperties: [
-    "clientCertificateId",
-    "arn",
-    "createdDate",
-    "expirationDate",
-    "pemEncodedCertificate",
-  ],
+  omitProperties: ["arn"],
   propertiesDefault: {},
   getById: {
     method: "getClientCertificate",

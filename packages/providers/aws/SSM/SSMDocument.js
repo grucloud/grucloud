@@ -72,6 +72,13 @@ export const SSMDocument = () => ({
       get("Arn")
     ),
   omitProperties: [
+    "ApprovedVersion",
+    "AttachmentsInformation",
+    "DefaultVersion",
+    "LatestVersion",
+    "Parameters",
+    "PendingReviewVersion",
+    "SchemaVersion",
     "Arn",
     "Content.assumeRole",
     "DocumentVersion",

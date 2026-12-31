@@ -76,7 +76,7 @@ export const AppConfigEnvironment = () => ({
       )(),
   findId: () => pipe(get("Id")),
   propertiesDefault: { Monitors: [] },
-  omitProperties: ["Id", "ApplicationId", "State", "Arn"],
+  omitProperties: ["ApplicationId", "Arn"],
 
   dependencies: {
     application: {

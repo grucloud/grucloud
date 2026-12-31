@@ -63,9 +63,6 @@ export const EC2IpamPool = ({ compare }) => ({
     "IpamPoolId",
     "IpamScopeId",
     "IpamScopeArn",
-    "PoolDepth",
-    "OwnerId",
-    "State",
     "Allocations",
   ],
   compare: compare({

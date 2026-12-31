@@ -41,6 +41,7 @@ export const SageMakerApp = () => ({
   client: "SageMaker",
   propertiesDefault: {},
   omitProperties: [
+    "BuiltInLifecycleConfigArn",
     "DomainId",
     "ResourceSpec.SageMakerImageArn",
     "ResourceSpec.SageMakerImageVersionArn",

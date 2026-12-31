@@ -38,7 +38,14 @@ export const QuickSightDashboard = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["DashboardId", "Status", "SecretArn", "AwsAccountId"],
+  omitProperties: [
+    "DashboardId",
+    "Status",
+    "SecretArn",
+    "AwsAccountId",
+    "Arn",
+    "Version",
+  ],
   inferName: () =>
     pipe(
       get("Name"),

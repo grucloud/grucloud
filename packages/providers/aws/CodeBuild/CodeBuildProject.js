@@ -8,6 +8,8 @@ export const CodeBuildProject = ({}) => ({
   type: "Project",
   package: "codebuild",
   client: "CodeBuild",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["projectVisibility"],
   inferName: () => pipe(get("name")),
   findName: () => pipe(get("name")),
   findId: () => pipe(get("arn")),
@@ -36,13 +38,7 @@ export const CodeBuildProject = ({}) => ({
         get("vpcConfig.securityGroupIds", []),
     },
   },
-  omitProperties: [
-    "arn",
-    "created",
-    "encryptionKey",
-    "lastModified",
-    "serviceRole",
-  ],
+  omitProperties: ["encryptionKey", "serviceRole"],
   propertiesDefault: {
     badge: {
       badgeEnabled: false,

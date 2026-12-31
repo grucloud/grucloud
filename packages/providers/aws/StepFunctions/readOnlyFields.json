@@ -1,0 +1,17 @@
+{
+  "model": "sfn/service/2016-11-23/sfn-2016-11-23.json",
+  "resources": {
+    "Activity": [
+      "activityArn",
+      "creationDate"
+    ],
+    "StateMachine": [
+      "creationDate",
+      "label",
+      "revisionId",
+      "stateMachineArn",
+      "status",
+      "variableReferences"
+    ]
+  }
+}

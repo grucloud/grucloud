@@ -89,13 +89,7 @@ export const RDSEventSubscription = ({ compare }) => ({
   client: "RDS",
   ignoreErrorCodes: ["SubscriptionNotFoundFault"],
   propertiesDefault: { Enabled: true },
-  omitProperties: [
-    "CustomerAwsId",
-    "SnsTopicArn",
-    "Status",
-    "SubscriptionCreationTime",
-    "EventSubscriptionArn",
-  ],
+  omitProperties: ["SnsTopicArn"],
   // modifyEventSubscription does not change the sources
   omitPropertiesDiff: ["SourceIds"],
   inferName: () => get("SubscriptionName"),

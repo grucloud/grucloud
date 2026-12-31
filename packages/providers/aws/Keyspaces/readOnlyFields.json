@@ -1,0 +1,16 @@
+{
+  "model": "keyspaces/service/2022-02-10/keyspaces-2022-02-10.json",
+  "resources": {
+    "Keyspace": [
+      "replicationRegions",
+      "resourceArn"
+    ],
+    "Table": [
+      "capacitySpecification.lastUpdateToPayPerRequestTimestamp",
+      "creationTimestamp",
+      "latestStreamArn",
+      "pointInTimeRecovery.earliestRestorableTimestamp",
+      "resourceArn"
+    ]
+  }
+}

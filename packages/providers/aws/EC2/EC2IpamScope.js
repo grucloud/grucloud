@@ -66,15 +66,7 @@ export const EC2IpamScope = ({ compare }) => ({
   findId,
   cannotBeDeleted: managedByOther,
   managedByOther,
-  omitProperties: [
-    "OwnerId",
-    "IpamId",
-    "IpamScopeId",
-    "IpamScopeArn",
-    "IpamArn",
-    "State",
-    "PoolCount",
-  ],
+  omitProperties: ["IpamId", "IpamScopeId", "IpamScopeArn", "IpamArn"],
   filterLive: ({ providerConfig }) =>
     pipe(assignIpamRegion({ providerConfig })),
   dependencies: {

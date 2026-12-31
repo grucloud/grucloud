@@ -59,15 +59,10 @@ export const GlueTable = () => ({
   omitProperties: [
     "Arn",
     "Owner",
-    "CreateTime",
-    "UpdateTime",
     "LastAccessTime",
     "LastAnalyzedTime",
-    "CreatedBy",
     "DatabaseName",
     "VersionId",
-    "IsMaterializedView",
-    "IsMultiDialectView",
   ],
   inferName: () =>
     pipe(

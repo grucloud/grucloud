@@ -1,0 +1,56 @@
+{
+  "model": "apprunner/service/2020-05-15/apprunner-2020-05-15.json",
+  "resources": {
+    "AutoScalingConfiguration": [
+      "AutoScalingConfigurationArn",
+      "AutoScalingConfigurationRevision",
+      "CreatedAt",
+      "DeletedAt",
+      "HasAssociatedService",
+      "IsDefault",
+      "Latest",
+      "Status"
+    ],
+    "CustomDomain": [
+      "DNSTarget",
+      "NextToken"
+    ],
+    "Connection": [
+      "ConnectionArn",
+      "CreatedAt",
+      "Status"
+    ],
+    "ObservabilityConfiguration": [
+      "CreatedAt",
+      "DeletedAt",
+      "Latest",
+      "ObservabilityConfigurationArn",
+      "ObservabilityConfigurationRevision",
+      "Status"
+    ],
+    "Service": [
+      "CreatedAt",
+      "DeletedAt",
+      "ServiceArn",
+      "ServiceId",
+      "ServiceUrl",
+      "Status",
+      "UpdatedAt"
+    ],
+    "VpcConnector": [
+      "CreatedAt",
+      "DeletedAt",
+      "Status",
+      "VpcConnectorArn",
+      "VpcConnectorRevision"
+    ],
+    "VpcIngressConnection": [
+      "AccountId",
+      "CreatedAt",
+      "DeletedAt",
+      "DomainName",
+      "Status",
+      "VpcIngressConnectionArn"
+    ]
+  }
+}

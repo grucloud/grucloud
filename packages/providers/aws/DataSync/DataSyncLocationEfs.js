@@ -49,11 +49,8 @@ export const DataSyncLocationEfs = () => ({
   client: "DataSync",
   propertiesDefault: {},
   omitProperties: [
-    "LocationArn",
-    "LocationUri",
     "Ec2Config",
     "EfsFilesystemArn",
-    "CreationTime",
     "AccessPointArn",
     "EfsFilesystemArn",
     "FileSystemAccessRoleArn",

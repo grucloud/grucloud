@@ -23,7 +23,6 @@ export const CloudWatchLogsQueryDefinition = () => ({
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   propertiesDefault: {},
-  omitProperties: ["lastModified"],
   inferName: () =>
     pipe(
       get("name"),

@@ -38,14 +38,6 @@ export const LightsailKeyPair = () => ({
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "fingerprint",
-    "location",
-  ],
   inferName: () => get("keyPairName"),
   findName: () =>
     pipe(

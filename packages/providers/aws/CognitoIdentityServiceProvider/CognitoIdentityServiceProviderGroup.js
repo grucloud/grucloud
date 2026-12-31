@@ -45,7 +45,7 @@ export const CognitoIdentityServiceProviderGroup = () => ({
         assert(id);
       })
     ),
-  omitProperties: ["RoleArn", "UserPoolId", "LastModifiedDate", "CreationDate"],
+  omitProperties: ["RoleArn", "UserPoolId"],
   propertiesDefault: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {

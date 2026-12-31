@@ -41,11 +41,7 @@ export const WorkSpacesWebUserAccessLoggingSettings = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: [
-    "userAccessLoggingSettingsArn",
-    "associatedPortalArns",
-    "kinesisStreamArn",
-  ],
+  omitProperties: ["kinesisStreamArn"],
   // TODO
   inferName:
     ({}) =>

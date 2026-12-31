@@ -49,18 +49,7 @@ export const LightsailBucket = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "createdAt",
-    "arn",
-    "url",
-    "supportCode",
-    "resourceType",
-    "ableToUpdateBundle",
-    "readonlyAccessAccounts",
-    "resourcesReceivingAccess",
-    "state",
-    "operations",
-  ],
+  omitProperties: ["readonlyAccessAccounts", "operations"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getBucket-property
   getById: {
     method: "getBuckets",

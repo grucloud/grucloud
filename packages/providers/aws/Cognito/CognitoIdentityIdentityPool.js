@@ -77,7 +77,6 @@ export const CognitoIdentityIdentityPool = ({ compare }) => ({
   client: "CognitoIdentity",
   propertiesDefault: {},
   omitProperties: [
-    "IdentityPoolId",
     "Arn",
     "CreationDate",
     "IdentityPoolArn",

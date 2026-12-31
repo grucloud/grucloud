@@ -23,7 +23,7 @@ export const LicenseManagerLicense = () => ({
   package: "license-manager",
   client: "LicenseManager",
   propertiesDefault: {},
-  omitProperties: ["Issuer", "Status", "CreateTime", "Version"],
+  omitProperties: ["Issuer"],
   inferName: () =>
     pipe(
       get("LicenseName"),

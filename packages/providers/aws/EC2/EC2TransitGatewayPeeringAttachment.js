@@ -108,12 +108,9 @@ export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
   }),
   ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   omitProperties: [
-    "TransitGatewayAttachmentId",
     "RequesterTgwInfo.TransitGatewayId",
     "AccepterTgwInfo.TransitGatewayId",
     "Status",
-    "State",
-    "CreationTime",
   ],
   dependencies: {
     transitGateway: {

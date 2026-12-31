@@ -1,0 +1,25 @@
+{
+  "model": "mediaconnect/service/2018-11-14/mediaconnect-2018-11-14.json",
+  "resources": {
+    "Flow": [
+      "EgressIp",
+      "FlowArn",
+      "MediaStreams[].Fmt",
+      "Outputs[].BridgePorts",
+      "Outputs[].ConnectedRouterInputArn",
+      "Outputs[].MediaLiveInputArn",
+      "Outputs[].MediaStreamOutputConfigurations[].DestinationConfigurations[].OutboundIp",
+      "Outputs[].OutputArn",
+      "Outputs[].PeerIpAddress",
+      "Source.ConnectedRouterOutputArn",
+      "Source.IngestIp",
+      "Source.MediaStreamSourceConfigurations[].InputConfigurations[].InputIp",
+      "Source.PeerIpAddress",
+      "Sources[].ConnectedRouterOutputArn",
+      "Sources[].IngestIp",
+      "Sources[].MediaStreamSourceConfigurations[].InputConfigurations[].InputIp",
+      "Sources[].PeerIpAddress",
+      "VpcInterfaces[].NetworkInterfaceIds"
+    ]
+  }
+}

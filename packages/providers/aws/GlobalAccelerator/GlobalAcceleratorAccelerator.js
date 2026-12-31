@@ -81,16 +81,7 @@ export const GlobalAcceleratorAccelerator = () => ({
       })
     ),
   propertiesDefault: { Enabled: true, IpAddressType: "IPV4" },
-  omitProperties: [
-    "AcceleratorArn",
-    "DnsName",
-    "Status",
-    "CreatedTime",
-    "LastModifiedTime",
-    "DualStackDnsName",
-    "Events",
-    "IpSets",
-  ],
+  omitProperties: ["IpSets"],
   dependencies: {
     s3Bucket: {
       type: "Bucket",

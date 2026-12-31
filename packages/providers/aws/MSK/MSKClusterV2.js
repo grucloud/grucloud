@@ -54,18 +54,7 @@ export const MSKClusterV2 = ({}) => ({
   inferName: () => get("ClusterName"),
   findName: () => pipe(get("ClusterName")),
   findId: () => pipe(get("ClusterArn")),
-  omitProperties: [
-    "ClusterArn",
-    "CreationTime",
-    "State",
-    "StateInfo",
-    "ActiveOperationArn",
-    "CurrentVersion",
-    "Provisioned.EncryptionInfo.EncryptionAtRest",
-    "Provisioned.ZookeeperConnectString",
-    "Provisioned.ZookeeperConnectStringTls",
-    "ClusterType",
-  ],
+  omitProperties: ["Provisioned.EncryptionInfo.EncryptionAtRest"],
   propertiesDefault: {},
   dependencies: {
     kmsKey: {

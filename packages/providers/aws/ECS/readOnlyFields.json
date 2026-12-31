@@ -1,0 +1,65 @@
+{
+  "model": "ecs/service/2014-11-13/ecs-2014-11-13.json",
+  "resources": {
+    "CapacityProvider": [
+      "capacityProviderArn",
+      "updateStatus",
+      "updateStatusReason"
+    ],
+    "Cluster": [
+      "activeServicesCount",
+      "attachments",
+      "attachmentsStatus",
+      "clusterArn",
+      "pendingTasksCount",
+      "registeredContainerInstancesCount",
+      "runningTasksCount",
+      "status"
+    ],
+    "Service": [
+      "createdAt",
+      "createdBy",
+      "events",
+      "pendingCount",
+      "platformFamily",
+      "runningCount",
+      "status"
+    ],
+    "Task": [
+      "availabilityZone",
+      "connectivity",
+      "connectivityAt",
+      "containerInstanceArn",
+      "createdAt",
+      "desiredStatus",
+      "executionStoppedAt",
+      "healthStatus",
+      "lastStatus",
+      "platformFamily",
+      "pullStartedAt",
+      "pullStoppedAt",
+      "startedAt",
+      "stopCode",
+      "stoppedAt",
+      "stoppedReason",
+      "stoppingAt",
+      "taskArn",
+      "trustedExecutionSummary",
+      "version"
+    ],
+    "TaskSet": [
+      "computedDesiredCount",
+      "createdAt",
+      "id",
+      "pendingCount",
+      "platformFamily",
+      "runningCount",
+      "stabilityStatus",
+      "stabilityStatusAt",
+      "startedBy",
+      "status",
+      "taskSetArn",
+      "updatedAt"
+    ]
+  }
+}

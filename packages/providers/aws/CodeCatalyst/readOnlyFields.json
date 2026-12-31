@@ -1,0 +1,8 @@
+{
+  "model": "codecatalyst/service/2022-09-28/codecatalyst-2022-09-28.json",
+  "resources": {
+    "Project": [
+      "name"
+    ]
+  }
+}

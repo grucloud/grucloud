@@ -1,0 +1,27 @@
+{
+  "model": "elastic-load-balancing-v2/service/2015-12-01/elastic-load-balancing-v2-2015-12-01.json",
+  "resources": {
+    "Listener": [
+      "ListenerArn"
+    ],
+    "LoadBalancer": [
+      "CanonicalHostedZoneId",
+      "CreatedTime",
+      "EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic",
+      "LoadBalancerArn",
+      "State",
+      "VpcId"
+    ],
+    "Rule": [
+      "IsDefault",
+      "RuleArn"
+    ],
+    "TargetGroup": [
+      "LoadBalancerArns",
+      "TargetGroupArn"
+    ],
+    "TargetGroupAttachments": [
+      "TargetHealthDescriptions"
+    ]
+  }
+}

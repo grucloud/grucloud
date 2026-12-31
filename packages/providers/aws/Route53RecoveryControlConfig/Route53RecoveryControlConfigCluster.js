@@ -37,7 +37,6 @@ export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   findName: () => pipe(get("ClusterName")),
   findId,
   propertiesDefault: { NetworkType: "IPV4" },
-  omitProperties: ["ClusterArn", "Status", "ClusterEndpoints", "Owner"],
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeCluster-property
   getById: {

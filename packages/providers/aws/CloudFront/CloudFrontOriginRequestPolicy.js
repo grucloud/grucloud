@@ -49,7 +49,7 @@ export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NoSuchOriginRequestPolicy"],
-  omitProperties: ["Id", "Type", "ETag", "LastModifiedTime"],
+  omitProperties: ["Id", "Type", "LastModifiedTime"],
   compare: compare({}),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getOriginRequestPolicy-property
   getById: {

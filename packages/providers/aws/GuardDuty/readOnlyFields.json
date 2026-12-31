@@ -1,0 +1,42 @@
+{
+  "model": "guardduty/service/2017-11-28/guardduty-2017-11-28.json",
+  "resources": {
+    "Detector": [
+      "CreatedAt",
+      "DataSources.MalwareProtection.ServiceRole",
+      "Features[].AdditionalConfiguration[].ManagedBy",
+      "Features[].AdditionalConfiguration[].UpdatedAt",
+      "Features[].ManagedBy",
+      "Features[].UpdatedAt",
+      "ServiceRole",
+      "UpdatedAt"
+    ],
+    "Filter": [
+      "CreatedAt",
+      "UpdatedAt",
+      "Version"
+    ],
+    "IPSet": [
+      "Status"
+    ],
+    "Member": [
+      "AdministratorId",
+      "InvitedAt",
+      "MasterId",
+      "RelationshipStatus",
+      "UpdatedAt"
+    ],
+    "OrganizationConfiguration": [
+      "MemberAccountLimitReached",
+      "NextToken"
+    ],
+    "PublishingDestination": [
+      "DestinationId",
+      "PublishingFailureStartTimestamp",
+      "Status"
+    ],
+    "ThreatIntelSet": [
+      "Status"
+    ]
+  }
+}

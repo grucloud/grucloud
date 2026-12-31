@@ -61,7 +61,7 @@ export const EC2VpnGatewayAttachment = ({ compare }) => ({
   findId,
   pickId,
   ignoreResource: () => pipe(get("live"), eq(get("State"), "detached")),
-  omitProperties: ["VpnGatewayId", "VpcId", "State"],
+  omitProperties: ["VpnGatewayId", "VpcId"],
   compare: compare({ filterAll: () => pick([]) }),
   inferName:
     ({ dependenciesSpec: { vpc, vpnGateway } }) =>

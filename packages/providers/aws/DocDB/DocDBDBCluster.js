@@ -97,7 +97,14 @@ export const DocDBDBCluster = ({ compare }) => ({
     NetworkType: "IPV4",
     Port: 27017,
   },
-  omitProperties: ["PreSignedUrl", "KmsKeyId", "AvailabilityZones"],
+  omitProperties: [
+    "PreSignedUrl",
+    "KmsKeyId",
+    "AvailabilityZones",
+    "DBClusterParameterGroup",
+    "DBSubnetGroup",
+    "MasterUserSecret",
+  ],
   compare: compare({
     filterTarget: () =>
       pipe(omit(["MasterUserPassword", "GlobalClusterIdentifier"])),

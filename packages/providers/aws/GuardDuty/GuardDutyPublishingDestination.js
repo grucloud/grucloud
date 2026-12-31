@@ -49,12 +49,7 @@ export const GuardDutyPublishingDestination = () => ({
   package: "guardduty",
   client: "GuardDuty",
   propertiesDefault: { DestinationType: "S3" },
-  omitProperties: [
-    "DetectorId",
-    "DestinationId",
-    "Status",
-    "DestinationProperties.KmsKeyArn",
-  ],
+  omitProperties: ["DetectorId", "DestinationProperties.KmsKeyArn"],
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     (live) =>

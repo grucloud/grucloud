@@ -82,7 +82,6 @@ export const GlobalAcceleratorEndpointGroup = () => ({
   omitProperties: [
     "ListenerArn",
     "HealthState",
-    "EndpointGroupArn",
     "EndpointConfigurations[].HealthState",
     "EndpointConfigurations[].HealthReason",
   ],

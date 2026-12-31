@@ -34,14 +34,15 @@ const decorate = ({ endpoint }) =>
     )
   );
 
-const managedByOther = () =>
-  pipe(get("SecretId"), startsWith("rds!"));
+const managedByOther = () => pipe(get("SecretId"), startsWith("rds!"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
 export const SecretsManagerSecretRotation = ({ compare }) => ({
   type: "SecretRotation",
   package: "secrets-manager",
   client: "SecretsManager",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Name"],
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
@@ -85,7 +86,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
       dependencyId: ({ lives, config }) => pipe(get("RotationLambdaARN")),
     },
   },
-  omitProperties: ["RotationLambdaARN", "ARN"],
+  omitProperties: ["RotationLambdaARN"],
   getById: {
     method: "describeSecret",
     pickId,

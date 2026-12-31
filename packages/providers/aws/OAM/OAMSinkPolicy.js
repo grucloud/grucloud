@@ -29,7 +29,7 @@ export const OAMSinkPolicy = () => ({
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
-  omitProperties: ["SinkArn", "SinkId"],
+  omitProperties: ["SinkId"],
   cannotBeDeleted: () => () => true,
   inferName:
     ({ dependenciesSpec: { sink } }) =>

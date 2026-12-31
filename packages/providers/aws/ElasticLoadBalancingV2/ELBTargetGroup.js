@@ -122,8 +122,6 @@ export const ElasticLoadBalancingV2TargetGroup = () => ({
   },
   omitProperties: [
     "Targets",
-    "TargetGroupArn",
-    "LoadBalancerArns",
     "UnhealthyThresholdCount",
     "HealthyThresholdCount",
     "VpcId",

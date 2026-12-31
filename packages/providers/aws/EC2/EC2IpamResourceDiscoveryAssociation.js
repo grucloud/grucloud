@@ -92,16 +92,12 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
   cannotBeDeleted: managedByOther,
   managedByOther,
   omitProperties: [
-    "OwnerId",
     "IpamResourceDiscoveryAssociationId",
     "IpamResourceDiscoveryAssociationArn",
-    "ResourceDiscoveryStatus",
     "IpamResourceDiscoveryArn",
     "IpamResourceDiscoveryId",
     "IpamId",
     "IpamArn",
-    "State",
-    "OwnerId",
   ],
   filterLive: ({ providerConfig }) =>
     pipe(

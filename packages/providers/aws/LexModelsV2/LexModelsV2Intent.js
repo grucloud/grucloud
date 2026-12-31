@@ -53,15 +53,7 @@ export const LexModelsV2Intent = () => ({
   package: "lex-models-v2",
   client: "LexModelsV2",
   propertiesDefault: {},
-  omitProperties: [
-    "intentId",
-    "creationDateTime",
-    "localeId",
-    "botId",
-    "botVersion",
-    "lastUpdatedDateTime",
-    "arn",
-  ],
+  omitProperties: ["intentId", "localeId", "botId", "botVersion", "arn"],
   inferName: () =>
     pipe(
       get("intentName"),

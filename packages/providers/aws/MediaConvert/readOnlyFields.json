@@ -1,0 +1,22 @@
+{
+  "model": "mediaconvert/service/2017-08-29/mediaconvert-2017-08-29.json",
+  "resources": {
+    "JobTemplate": [
+      "Arn",
+      "CreatedAt",
+      "LastUpdated"
+    ],
+    "Preset": [
+      "Arn",
+      "CreatedAt",
+      "LastUpdated"
+    ],
+    "Queue": [
+      "Arn",
+      "CreatedAt",
+      "LastUpdated",
+      "ProgressingJobsCount",
+      "SubmittedJobsCount"
+    ]
+  }
+}

@@ -24,7 +24,6 @@ export const SecurityHubActionTarget = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: ["ActionTargetArn"],
   inferName: () =>
     pipe(
       get("Name"),

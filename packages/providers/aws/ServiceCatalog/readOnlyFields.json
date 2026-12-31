@@ -1,0 +1,36 @@
+{
+  "model": "service-catalog/service/2015-12-10/service-catalog-2015-12-10.json",
+  "resources": {
+    "Constraint": [
+      "Status"
+    ],
+    "Portfolio": [
+      "Budgets"
+    ],
+    "Product": [
+      "Budgets"
+    ],
+    "ProvisionedProduct": [
+      "Arn",
+      "Id",
+      "IdempotencyToken",
+      "LastProvisioningRecordId",
+      "LastRecordId",
+      "LastSuccessfulProvisioningRecordId",
+      "LaunchRoleArn",
+      "Status",
+      "StatusMessage"
+    ],
+    "ProvisioningArtifact": [
+      "Status"
+    ],
+    "TagOption": [
+      "Id",
+      "Owner"
+    ],
+    "TagOptionResourceAssociation": [
+      "PageToken",
+      "ResourceDetails"
+    ]
+  }
+}

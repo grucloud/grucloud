@@ -37,11 +37,7 @@ export const ConfigOrganizationConformancePack = () => ({
   package: "config-service",
   client: "ConfigService",
   propertiesDefault: {},
-  omitProperties: [
-    "OrganizationConformancePackArn",
-    "ExcludedAccounts",
-    "LastUpdateTime",
-  ],
+  omitProperties: ["ExcludedAccounts"],
   inferName: () =>
     pipe(
       get("OrganizationConformancePackName"),

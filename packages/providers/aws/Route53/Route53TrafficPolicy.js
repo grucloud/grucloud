@@ -24,7 +24,6 @@ export const Route53TrafficPolicy = () => ({
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
-  omitProperties: ["Id", "Version"],
   inferName: () =>
     pipe(
       get("Name"),

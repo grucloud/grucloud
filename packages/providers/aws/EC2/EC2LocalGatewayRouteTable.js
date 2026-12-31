@@ -29,14 +29,7 @@ export const EC2LocalGatewayRouteTable = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: [
-    "LocalGatewayRouteTableId",
-    "LocalGatewayRouteTableArn",
-    "LocalGatewayId",
-    "OutpostArn",
-    "OwnerId",
-    "State",
-  ],
+  omitProperties: ["LocalGatewayId"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: [

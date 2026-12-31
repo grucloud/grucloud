@@ -52,16 +52,7 @@ export const AppflowFlow = () => ({
   package: "appflow",
   client: "Appflow",
   propertiesDefault: {},
-  omitProperties: [
-    "createdAt",
-    "createdBy",
-    "flowArn",
-    "flowStatus",
-    "lastRunExecutionDetails",
-    "lastUpdatedAt",
-    "lastUpdatedBy",
-    "kmsArn",
-  ],
+  omitProperties: ["kmsArn"],
   inferName: () =>
     pipe(
       get("flowName"),

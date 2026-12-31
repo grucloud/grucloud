@@ -73,7 +73,6 @@ export const CloudFrontContinuousDeploymentPolicy = ({ compare }) => ({
   ],
   omitProperties: [
     "Id",
-    "ETag",
     "LastModifiedTime",
     "ContinuousDeploymentPolicyConfig.StagingDistributionDnsNames",
   ],

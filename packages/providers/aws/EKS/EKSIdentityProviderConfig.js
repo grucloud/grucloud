@@ -50,11 +50,7 @@ export const EKSIdentityProviderConfig = () => ({
   package: "eks",
   client: "EKS",
   propertiesDefault: {},
-  omitProperties: [
-    "status",
-    "oidc.identityProviderConfigArn",
-    "clientRequestToken",
-  ],
+  omitProperties: ["status", "clientRequestToken"],
   inferName: () =>
     pipe(
       get("oidc.identityProviderConfigName"),

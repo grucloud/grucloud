@@ -12,15 +12,21 @@ import {
   get,
   gt,
   isEmpty,
+  isIn,
   keys,
   last,
+  lte,
   map,
   not,
   objOf,
+  or,
   pipe,
+  size,
+  some,
   split,
   switchCase,
   toLowerCase,
+  uniq,
   unless,
   when,
 } from "riocuru";
@@ -64,7 +70,7 @@ export const readOutput = ({ shapes, method, field }) =>
 
 const isRequired = pipe(last, get(["traits", "smithy.api#required"]));
 
-const isIn = (shape) => (name) => pipe(shape, get(["members", name]));
+const isMemberOf = (shape) => (name) => pipe(shape, get(["members", name]));
 
 // A field which update requires, and which create does not have, is the id of the resource
 const omitIds = ({ create, update }) =>
@@ -72,13 +78,87 @@ const omitIds = ({ create, update }) =>
     update,
     get("members"),
     Object.entries,
-    filterOut(and(isRequired, not(pipe(first, isIn(create))))),
+    filterOut(and(isRequired, not(pipe(first, isMemberOf(create))))),
     Object.fromEntries,
     objOf("members")
   );
 
 // A structure may contain itself
 const MAX_DEPTH = 5;
+
+// Enough for the settings that create wants in another structure
+const MAX_NAMES_DEPTH = 3;
+
+const findMemberNames =
+  ({ shapes, depth }) =>
+  ([name, { target }]) => [
+    name,
+    ...findNames({ shapes, shape: shapes[target], depth: depth + 1 }),
+  ];
+
+// The names of the fields at all the levels of a shape
+const findNames = switchCase(
+  pipe(get("depth"), gt(MAX_NAMES_DEPTH)),
+  ({ shapes, shape, depth }) =>
+    pipe(
+      shape,
+      toItem(shapes),
+      get("members", {}),
+      Object.entries,
+      flatMap(findMemberNames({ shapes, depth }))
+    ),
+  () => []
+);
+
+const isTags = pipe(toLowerCase, isIn(["tags", "taglist", "tagset"]));
+
+const MIN_LENGTH = 4;
+
+const isLong = pipe(size, lte(MIN_LENGTH));
+
+const contains = ({ longer, shorter }) =>
+  longer.toLowerCase().includes(shorter.toLowerCase());
+
+// "State" and "DesiredState"
+const isLike = (name) =>
+  and(
+    () => isLong(name),
+    isLong,
+    or(
+      (accepted) => contains({ longer: accepted, shorter: name }),
+      (accepted) => contains({ longer: name, shorter: accepted })
+    )
+  );
+
+// create wants the "Name" of an ACL as "ACLName", which AWS does not give
+const isRenamed = ({ live, name, accepted }) =>
+  pipe(accepted, filterOut(isMemberOf(live)), some(isLike(name)));
+
+// create wants the fields of "Configuration" without "Configuration"
+const isUnwrapped = ({ shapes, live, name, accepted }) =>
+  pipe(
+    live,
+    readMember({ shapes, name }),
+    toItem(shapes),
+    get("members", {}),
+    keys,
+    some(isIn(accepted))
+  );
+
+// create or update may accept the field elsewhere, or under another name: when in doubt, it is
+// not read-only
+const isAcceptedElsewhere = or(
+  pipe(get("name"), isTags),
+  ({ name, accepted }) => pipe(name, isIn(accepted)),
+  isRenamed,
+  isUnwrapped
+);
+
+const toReadOnly = switchCase(
+  isAcceptedElsewhere,
+  () => [],
+  ({ parent, name }) => [`${parent}${name}`]
+);
 
 const readMember = ({ shapes, name }) =>
   followTarget({ shapes, path: ["members", name] });
@@ -91,7 +171,15 @@ const toParent = ({ parent, name }) =>
   );
 
 // The fields of a member, once AWS accepts the member itself
-const findInMember = ({ shapes, live, inputs, name, parent, depth }) =>
+const findInMember = ({
+  shapes,
+  live,
+  inputs,
+  accepted,
+  name,
+  parent,
+  depth,
+}) =>
   pipe(
     live,
     readMember({ shapes, name }),
@@ -104,6 +192,7 @@ const findInMember = ({ shapes, live, inputs, name, parent, depth }) =>
           map(pipe(readMember({ shapes, name }), toItem(shapes))),
           filter(isStructure)
         ),
+      accepted: () => accepted,
       parent: toParent({ parent, name }),
       depth: () => depth + 1,
     }),
@@ -118,7 +207,7 @@ const findMember =
       filter(get(["members", name])),
       switchCase(
         isEmpty,
-        () => [`${options.parent}${name}`],
+        () => pipe(options, assign({ name: () => name }), toReadOnly),
         pipe(objOf("inputs"), defaultsDeep({ ...options, name }), findInMember)
       )
     );
@@ -134,6 +223,27 @@ const findFields = switchCase(
   (options) =>
     pipe(options, get("live.members"), keys, flatMap(findMember(options))),
   () => []
+);
+
+const findAccepted = (shapes) =>
+  pipe(
+    flatMap((shape) => findNames({ shapes, shape, depth: 0 })),
+    uniq
+  );
+
+// The items, the token, and maybe the id of the request and its status
+const MAX_PAGE_SIZE = 5;
+
+const isToken = pipe(toLowerCase, isIn(["nexttoken", "nextpagetoken"]));
+
+// The resource reads a list, and finds itself in it: the schema does not tell where
+const isListing = and(
+  not(get("operations.read.field")),
+  pipe(
+    get("live.members", {}),
+    keys,
+    and(some(isToken), pipe(size, gt(MAX_PAGE_SIZE)))
+  )
 );
 
 // The fields that AWS gives, and that neither create nor update accepts:
@@ -158,10 +268,13 @@ export const findReadOnlyFields = ({ shapes, operations }) =>
     assign({ update: omitIds }),
     ({ live, create, update }) => ({
       shapes,
+      operations,
       live,
       inputs: [create, update],
+      accepted: pipe([create, update], findAccepted(shapes)),
       parent: "",
       depth: 0,
     }),
-    findFields
+    unless(isListing, findFields),
+    unless(Array.isArray, () => [])
   );

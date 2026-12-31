@@ -1,0 +1,20 @@
+{
+  "model": "codedeploy/service/2014-10-06/codedeploy-2014-10-06.json",
+  "resources": {
+    "Application": [
+      "applicationId",
+      "createTime",
+      "gitHubAccountName",
+      "linkedToGitHub"
+    ],
+    "DeploymentConfig": [
+      "createTime",
+      "deploymentConfigId"
+    ],
+    "DeploymentGroup": [
+      "computePlatform",
+      "deploymentGroupId",
+      "targetRevision"
+    ]
+  }
+}

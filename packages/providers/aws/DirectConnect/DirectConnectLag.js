@@ -63,21 +63,10 @@ export const DirectConnectLag = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: [
     "arn",
-    "lagId",
-    "ownerAccount",
-    "lagState",
-    "awsLogicalDeviceId",
     "connections",
-    "awsDevice",
-    "awsDeviceV2",
-    "macSecCapable",
     "encryptionMode",
-    "hasLogicalRedundancy",
-    "jumboFrameCapable",
-    "region",
     "minimumLinks",
     "connectionId",
-    "macSecKeys",
   ],
   inferName: () =>
     pipe(

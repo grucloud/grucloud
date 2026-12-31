@@ -40,7 +40,6 @@ export const GluePartition = () => ({
     "DatabaseName",
     "TableName",
     "CatalogId",
-    "CreationTime",
     "LastAccessTime",
     "LastAnalyzedTime",
   ],

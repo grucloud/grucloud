@@ -96,7 +96,7 @@ export const CloudFrontFunction = ({ compare }) => ({
       Comment: "",
     },
   },
-  omitProperties: ["ContentType", "ETag", "FunctionMetadata", "Status"],
+  omitProperties: ["FunctionMetadata", "Status"],
   //compare: compare,
   //cannotBeDeleted,
   managedByOther,

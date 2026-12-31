@@ -34,16 +34,7 @@ export const AuditManagerControl = () => ({
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "id",
-    "createdAt",
-    "lastUpdatedAt",
-    "createdBy",
-    "lastUpdatedBy",
-    "controlMappingSources[].sourceId",
-    "type",
-  ],
+  omitProperties: ["controlMappingSources[].sourceId", "type"],
   inferName: () =>
     pipe(
       get("name"),

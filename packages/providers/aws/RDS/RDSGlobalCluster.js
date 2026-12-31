@@ -48,13 +48,6 @@ export const RDSGlobalCluster = ({ compare }) => ({
   findName: () => get("GlobalClusterIdentifier"),
   findId: () => get("GlobalClusterArn"),
   dependencies: {},
-  omitProperties: [
-    "GlobalClusterResourceId",
-    "GlobalClusterArn",
-    "Status",
-    "GlobalClusterMembers",
-    "FailoverState",
-  ],
   propertiesDefault: {},
   ignoreErrorCodes,
   getById: {

@@ -26,12 +26,7 @@ export const EMRStudioSessionMapping = () => ({
   package: "emr",
   client: "EMR",
   propertiesDefault: {},
-  omitProperties: [
-    "StudioId",
-    "SessionPolicyArn",
-    "CreationTime",
-    "LastModifiedTime",
-  ],
+  omitProperties: ["StudioId", "SessionPolicyArn"],
   inferName:
     ({ dependenciesSpec: { studio, sessionPolicy } }) =>
     () =>

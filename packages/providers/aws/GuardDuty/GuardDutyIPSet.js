@@ -62,6 +62,8 @@ export const GuardDutyIPSet = () => ({
   type: "IPSet",
   package: "guardduty",
   client: "GuardDuty",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Status"],
   propertiesDefault: {},
   omitProperties: ["Arn", "DetectorId", "IpSetId"],
   inferName:

@@ -69,7 +69,6 @@ export const EC2VolumeAttachment = () => ({
   client: "EC2",
   findName,
   findId,
-  omitProperties: [],
   ignoreErrorCodes: ["InvalidVolume.NotFound"],
   dependencies: {
     volume: {

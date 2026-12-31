@@ -44,7 +44,6 @@ export const EC2KeyPair = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: { KeyType: "rsa" },
-  omitProperties: ["KeyPairId", "KeyFingerprint", "CreateTime"],
   // inferName: () =>
   //   pipe([
   //     get("KeyName"),

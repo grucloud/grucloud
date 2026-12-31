@@ -38,16 +38,7 @@ export const ServiceDiscoveryPublicDnsNamespace = () => ({
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},
-  omitProperties: [
-    "CreateDate",
-    "Id",
-    "Arn",
-    "Properties.DnsProperties.HostedZoneId",
-    "Properties.HttpProperties",
-    "Type",
-    "ServiceCount",
-    "ResourceOwner",
-  ],
+  omitProperties: ["Properties.HttpProperties"],
   inferName: () =>
     pipe(
       get("Name"),

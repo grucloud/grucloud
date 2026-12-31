@@ -22,14 +22,7 @@ import { createTagger } from "../AwsTagger.js";
 
 const filterDescription = omitIfEmpty(["Description"]);
 
-const omitPropertiesWebACL = [
-  "ARN",
-  "Id",
-  "LockToken",
-  "LabelNamespace",
-  "RetrofittedByFirewallManager",
-  "OnSourceDDoSProtectionConfig",
-];
+const omitPropertiesWebACL = ["LockToken", "OnSourceDDoSProtectionConfig"];
 
 const Tagger = createTagger({
   methodTagResource: "tagResource",

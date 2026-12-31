@@ -138,6 +138,8 @@ export const CloudWatchLogsLogGroup = ({ compare }) => ({
   type: "LogGroup",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["retentionInDays"],
   //pickPropertiesCreate: ["retentionInDays"],
   inferName: () => get("logGroupName"),
   compare: compare({
@@ -155,7 +157,6 @@ export const CloudWatchLogsLogGroup = ({ compare }) => ({
   },
   ignoreErrorCodes,
   propertiesRemovable: ["dataProtectionPolicy", "retentionInDays"],
-  omitProperties: [],
   managedByOther,
   findName,
   findId,

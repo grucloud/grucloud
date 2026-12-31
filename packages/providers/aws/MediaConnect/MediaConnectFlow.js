@@ -47,14 +47,11 @@ export const MediaConnectFlow = () => ({
   client: "MediaConnect",
   propertiesDefault: {},
   omitProperties: [
-    "FlowArn",
     "Status",
-    "EgressIp",
-    "Source.IngestIp",
     "Source.SourceArn",
     "Outputs",
-    //"Outputs[].MediaLiveInputArn",
-    //"Outputs[].OutputArn",
+    //
+    //
     "Sources",
   ],
   inferName: () =>

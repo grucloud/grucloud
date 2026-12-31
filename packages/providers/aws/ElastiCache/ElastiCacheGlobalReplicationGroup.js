@@ -89,7 +89,12 @@ export const ElastiCacheGlobalReplicationGroup = () => ({
   package: "elasticache",
   client: "ElastiCache",
   propertiesDefault: {},
-  omitProperties: ["PrimaryReplicationGroupId", "Engine", "EngineVersion"],
+  omitProperties: [
+    "PrimaryReplicationGroupId",
+    "Engine",
+    "EngineVersion",
+    "GlobalReplicationGroupId",
+  ],
   inferName: () =>
     pipe(
       get("GlobalReplicationGroupIdSuffix"),

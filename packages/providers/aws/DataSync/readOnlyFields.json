@@ -1,0 +1,38 @@
+{
+  "model": "datasync/service/2018-11-09/datasync-2018-11-09.json",
+  "resources": {
+    "LocationEfs": [
+      "CreationTime",
+      "LocationArn",
+      "LocationUri"
+    ],
+    "LocationFsxLustre": [
+      "CreationTime",
+      "LocationArn",
+      "LocationUri"
+    ],
+    "LocationFsxOpenZfs": [
+      "CreationTime",
+      "LocationArn",
+      "LocationUri"
+    ],
+    "LocationFsxWindows": [
+      "CreationTime",
+      "LocationArn",
+      "LocationUri"
+    ],
+    "LocationS3": [
+      "CreationTime",
+      "LocationArn",
+      "LocationUri"
+    ],
+    "Task": [
+      "CreationTime",
+      "CurrentTaskExecutionArn",
+      "ErrorCode",
+      "ErrorDetail",
+      "ScheduleDetails",
+      "TaskArn"
+    ]
+  }
+}

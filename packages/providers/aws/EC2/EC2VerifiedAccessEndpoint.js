@@ -34,11 +34,7 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     assign({
-      EndpointDomainPrefix: pipe(
-        get("EndpointDomain"),
-        split("."),
-        first
-      ),
+      EndpointDomainPrefix: pipe(get("EndpointDomain"), split("."), first),
     })
   );
 
@@ -51,13 +47,8 @@ export const EC2VerifiedAccessEndpoint = () => ({
   omitProperties: [
     "VerifiedAccessInstanceId",
     "VerifiedAccessGroupId",
-    "VerifiedAccessEndpointId",
     "Status",
-    "CreationTime",
-    "LastUpdatedTime",
-    "DeletionTime",
     "EndpointDomain",
-    "DeviceValidationDomain",
     "DomainCertificateArn",
     "SecurityGroupIds",
     "NetworkInterfaceOptions.NetworkInterfaceId",

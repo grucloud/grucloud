@@ -108,9 +108,6 @@ export const AppConfigExtensionAssociation = () => ({
   cannotBeDeleted: managedByOther,
   omitProperties: [
     "ExtensionAssociationId",
-    "Arn",
-    "ExtensionArn",
-    "ResourceArn",
     "ExtensionVersionNumber",
     "ExtensionIdentifier",
     "ResourceIdentifier",

@@ -1,0 +1,32 @@
+{
+  "model": "identitystore/service/2020-06-15/identitystore-2020-06-15.json",
+  "resources": {
+    "GroupMembership": [
+      "CreatedAt",
+      "CreatedBy",
+      "MembershipArn",
+      "MembershipId",
+      "UpdatedAt",
+      "UpdatedBy"
+    ],
+    "User": [
+      "CreatedAt",
+      "CreatedBy",
+      "ExternalIds",
+      "UpdatedAt",
+      "UpdatedBy",
+      "UserArn",
+      "UserId",
+      "UserStatus"
+    ],
+    "Group": [
+      "CreatedAt",
+      "CreatedBy",
+      "ExternalIds",
+      "GroupArn",
+      "GroupId",
+      "UpdatedAt",
+      "UpdatedBy"
+    ]
+  }
+}

@@ -31,9 +31,7 @@ export const BatchJobQueue = ({}) => ({
     state: "ENABLED",
   },
   omitProperties: [
-    "status",
     "statusReason",
-    "jobQueueArn",
     "schedulingPolicyArn",
     // AWS deduces it from the compute environments.
     "jobQueueType",

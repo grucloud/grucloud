@@ -36,10 +36,7 @@ const buildArn = () =>
     })
   );
 
-const SSEDescriptionToSpecification = pipe(
-  get("Status"),
-  startsWith("ENA")
-);
+const SSEDescriptionToSpecification = pipe(get("Status"), startsWith("ENA"));
 
 const decorate = ({ endpoint, config }) =>
   pipe(
@@ -86,15 +83,8 @@ export const DAXCluster = ({ compare }) => ({
     ),
   propertiesDefault: { NetworkType: "ipv4" },
   omitProperties: [
-    "ClusterArn",
-    "TotalNodes",
-    "ActiveNodes",
     "Status",
-    "ClusterDiscoveryEndpoint",
-    "NodeIdsToRemove",
-    "Nodes",
     "NotificationTopicArn",
-    "SSEDescription",
     "IamRoleArn",
     "VpcId",
     "SecurityGroupIds", //TODO

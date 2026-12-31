@@ -84,7 +84,7 @@ export const APIGatewayAuthorizer = ({}) => ({
   cannotBeDeleted: managedByOther,
   getByName: getByNameCore,
   ignoreErrorCodes,
-  omitProperties: ["id", "arn", "restApiId", "providerARNs"],
+  omitProperties: ["arn", "restApiId", "providerARNs"],
   // The AWS Emulator returns it, AWS does not.
   propertiesDefault: { authorizerResultTtlInSeconds: 300 },
   dependencies: {

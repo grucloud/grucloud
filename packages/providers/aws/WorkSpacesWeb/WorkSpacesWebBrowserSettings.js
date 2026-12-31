@@ -54,7 +54,6 @@ export const WorkSpacesWebBrowserSettings = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: ["browserSettingsArn", "associatedPortalArns"],
   inferName: () => pipe(() => "default"),
   findName: () => pipe(() => "default"),
   findId: () =>

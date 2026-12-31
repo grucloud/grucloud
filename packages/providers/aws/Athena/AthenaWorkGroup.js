@@ -36,7 +36,7 @@ export const AthenaWorkGroup = ({ compare }) => ({
   package: "athena",
   client: "Athena",
   propertiesDefault: {},
-  omitProperties: ["CreationTime", "ResultConfiguration.ExecutionRole"],
+  omitProperties: ["ResultConfiguration.ExecutionRole"],
   inferName: () => get("WorkGroup"),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,

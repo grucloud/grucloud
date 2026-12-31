@@ -65,12 +65,9 @@ export const MediaLiveChannel = () => ({
   omitProperties: [
     "RoleArn",
     "ChannelId",
-    "Arn",
     "State",
     "Vpc",
-    "PipelinesRunningCount",
     "PipelineDetails",
-    "EgressEndpoints",
     "EncoderSettings.MotionGraphicsConfiguration",
     "EncoderSettings.AvailBlanking",
     "EncoderSettings.BlackoutSlate",

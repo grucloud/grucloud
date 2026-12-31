@@ -48,11 +48,8 @@ export const EKSFargateProfile = () => ({
   propertiesDefault: {},
   omitProperties: [
     "clusterName",
-    "status",
-    "createdAt",
     "modifiedAt",
     "podExecutionRoleArn",
-    "fargateProfileArn",
     "subnets",
   ],
   inferName:

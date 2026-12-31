@@ -52,13 +52,7 @@ export const GlueWorkflow = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "CreatedOn",
-    "LastModifiedOn",
-    "LastModifiedOn",
-    "BlueprintDetails",
-  ],
+  omitProperties: ["Arn"],
   inferName: () =>
     pipe(
       get("Name"),

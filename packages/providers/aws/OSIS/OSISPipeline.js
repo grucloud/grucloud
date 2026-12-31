@@ -37,14 +37,6 @@ export const OSISPipeline = () => ({
   package: "osis",
   client: "OSIS",
   propertiesDefault: {},
-  omitProperties: [
-    "LastUpdatedAt",
-    "CreatedAt",
-    "PipelineArn",
-    "Status",
-    "StatusReason",
-    "IngestEndpointUrls",
-  ],
   inferName: () =>
     pipe(
       get("PipelineName"),

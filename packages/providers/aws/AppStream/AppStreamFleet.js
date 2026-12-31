@@ -129,12 +129,9 @@ export const AppStreamFleet = () => ({
       })
     ),
   omitProperties: [
-    "Arn",
-    "CreatedTime",
     "IamRoleArn",
     "VpcConfig",
     "ComputeCapacityStatus",
-    "State",
     "ApplicationFleetAssociations",
     "ImageArn",
   ],

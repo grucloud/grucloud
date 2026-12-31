@@ -34,10 +34,7 @@ export const EC2ClientVpnEndpoint = ({ compare }) => ({
   findId,
   cannotBeDeleted: () => eq(get("Status.Code"), "deleted"),
   omitProperties: [
-    "ClientVpnEndpointId",
-    "CreationTime",
     "ServerCertificateArn",
-    "DnsName",
     "SecurityGroupIds",
     "VpcId",
     "Status",

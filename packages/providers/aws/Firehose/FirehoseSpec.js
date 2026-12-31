@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { isOurMinion, compareAws } from "../AwsCommon.js";
 import { FirehoseDeliveryStream } from "./FirehoseDeliveryStream.js";
@@ -18,6 +18,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

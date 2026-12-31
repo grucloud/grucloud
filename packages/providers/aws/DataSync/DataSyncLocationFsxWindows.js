@@ -47,13 +47,7 @@ export const DataSyncLocationFsxWindows = ({ compare }) => ({
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {},
-  omitProperties: [
-    "LocationArn",
-    "LocationUri",
-    "CreationTime",
-    "SecurityGroupArns",
-    "FsxFilesystemArn",
-  ],
+  omitProperties: ["SecurityGroupArns", "FsxFilesystemArn"],
   inferName: ({ dependenciesSpec: { fsxFileSystem } }) =>
     pipe(
       tap((params) => {

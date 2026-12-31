@@ -45,7 +45,7 @@ export const AppSyncFunction = ({ compare }) => ({
   package: "appsync",
   client: "AppSync",
   propertiesDefault: {},
-  omitProperties: ["apiId", "functionId", "functionArn"],
+  omitProperties: ["apiId"],
   inferName:
     ({ dependenciesSpec: { graphqlApi } }) =>
     ({ name }) =>

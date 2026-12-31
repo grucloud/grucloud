@@ -88,17 +88,7 @@ export const GlueCrawler = () => ({
       UpdateBehavior: "UPDATE_IN_DATABASE",
     },
   },
-  omitProperties: [
-    "Arn",
-    "CatalogId",
-    "DatabaseName",
-    "CreationTime",
-    "CrawlElapsedTime",
-    "LastUpdated",
-    "State",
-    "Version",
-    "Role",
-  ],
+  omitProperties: ["Arn", "CatalogId", "DatabaseName", "Role"],
   inferName: () =>
     pipe(
       get("Name"),

@@ -46,7 +46,7 @@ export const Route53ResolverDnssecConfig = () => ({
   propertiesDefault: {},
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  omitProperties: ["ResourceId"],
+  omitProperties: ["ValidationStatus", "ResourceId"],
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>

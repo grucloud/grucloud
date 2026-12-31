@@ -40,7 +40,7 @@ export const OAMLink = () => ({
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
-  omitProperties: ["Arn", "Id", "SinkIdentifier"],
+  omitProperties: ["SinkIdentifier"],
   inferName: () =>
     pipe(
       get("LabelTemplate"),

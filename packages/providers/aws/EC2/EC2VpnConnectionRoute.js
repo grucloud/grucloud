@@ -55,7 +55,7 @@ export const EC2VpnConnectionRoute = ({ compare }) => ({
     ({ dependenciesSpec: { vpnConnection } }) =>
     ({ DestinationCidrBlock }) =>
       `vpn-conn-route::${vpnConnection}::${DestinationCidrBlock}`,
-  omitProperties: ["VpnConnectionId", "State"],
+  omitProperties: ["VpnConnectionId"],
   dependencies: {
     vpnConnection: {
       type: "VpnConnection",

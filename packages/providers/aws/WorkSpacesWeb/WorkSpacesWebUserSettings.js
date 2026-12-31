@@ -40,7 +40,6 @@ export const WorkSpacesWebUserSettings = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: ["userSettingsArn", "associatedPortalArns"],
   // TODO
   inferName:
     ({}) =>

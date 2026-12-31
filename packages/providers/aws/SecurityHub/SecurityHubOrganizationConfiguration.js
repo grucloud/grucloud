@@ -30,7 +30,6 @@ export const SecurityHubOrganizationConfiguration = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: ["MemberAccountLimitReached"],
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   inferName: () => pipe(() => "default"),

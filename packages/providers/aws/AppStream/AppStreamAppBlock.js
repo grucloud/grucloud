@@ -56,7 +56,6 @@ export const AppStreamAppBlock = () => ({
         assert(id);
       })
     ),
-  omitProperties: ["Arn", "CreatedTime"],
   dependencies: {
     s3BucketScript: {
       type: "Bucket",

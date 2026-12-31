@@ -58,23 +58,6 @@ export const RDSDBClusterSnapshot = ({ compare }) => ({
   omitProperties: [
     "DBClusterIdentifier",
     "DBClusterSnapshotResourceIdentifier",
-    "SnapshotCreateTime",
-    "Status",
-    "DBClusterSnapshotArn",
-    "AvailabilityZones",
-    "Engine",
-    "EngineMode",
-    "AllocatedStorage",
-    "Port",
-    "VpcId",
-    "ClusterCreateTime",
-    "MasterUsername",
-    "EngineVersion",
-    "LicenseModel",
-    "SnapshotType",
-    "PercentProgress",
-    "StorageEncrypted",
-    "KmsKeyId",
   ],
   dependencies: {
     cluster: {

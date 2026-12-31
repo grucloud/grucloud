@@ -1,0 +1,15 @@
+{
+  "model": "emr-serverless/service/2021-07-13/emr-serverless-2021-07-13.json",
+  "resources": {
+    "Application": [
+      "applicationId",
+      "arn",
+      "createdAt",
+      "identityCenterConfiguration.identityCenterApplicationArn",
+      "imageConfiguration.resolvedImageDigest",
+      "state",
+      "stateDetails",
+      "updatedAt"
+    ]
+  }
+}

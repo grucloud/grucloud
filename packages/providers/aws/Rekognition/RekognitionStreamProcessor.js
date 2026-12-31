@@ -50,14 +50,10 @@ export const RekognitionStreamProcessor = () => ({
   client: "Rekognition",
   propertiesDefault: {},
   omitProperties: [
-    "StreamProcessorArn",
-    "Status",
     "RoleArn",
     "Input",
     "Output.KinesisDataStream",
     "NotificationChannel",
-    "LastUpdateTimestamp",
-    "CreationTimestamp",
   ],
   inferName: () =>
     pipe(

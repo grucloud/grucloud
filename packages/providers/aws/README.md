@@ -20,7 +20,9 @@ The `readOnlyFields.json` of a service, such as [the one of EFS](./EFS/readOnlyF
 pnpm run read-only-fields
 ```
 
-Read the changes before committing them. When a resource needs one of these fields, add it to its `keepProperties`: the ones used in its name, and the ones which another operation changes, such as the retention period of a Kinesis stream. Keep in `omitProperties` what the schemas do not tell: the ids which come from a dependency, for instance.
+A field is only in this file when nothing like it can be sent to AWS. The tags, and the fields that the create or update operation accepts in another structure or under a similar name, are not: AWS gives the `ACLName` of a MemoryDB ACL as `Name`, for instance. Add them to `omitProperties` by hand when they are read-only.
+
+Read the changes before committing them. When a resource needs one of these fields, add it to its `keepProperties`: the ones used in its name, and the ones which another operation changes, such as the retention period of a Kinesis stream. Keep in `omitProperties` what the schemas do not tell: the ids which come from a dependency, for instance, and the secrets, which must not depend on the schema.
 
 To add a service, create its `readOnlyFields.json` with the path of its schema, `{ "model": "efs/service/2015-02-01/efs-2015-02-01.json" }` for EFS, call `withReadOnlyFields(import.meta.dirname)` in its `Spec.js`, and run the command.
 

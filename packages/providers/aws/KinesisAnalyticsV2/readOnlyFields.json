@@ -1,0 +1,16 @@
+{
+  "model": "kinesis-analytics-v2/service/2018-05-23/kinesis-analytics-v2-2018-05-23.json",
+  "resources": {
+    "Application": [
+      "ApplicationARN",
+      "ApplicationMaintenanceConfigurationDescription",
+      "ApplicationStatus",
+      "ApplicationVersionCreateTimestamp",
+      "ApplicationVersionRolledBackFrom",
+      "ApplicationVersionRolledBackTo",
+      "ApplicationVersionUpdatedFrom",
+      "CreateTimestamp",
+      "LastUpdateTimestamp"
+    ]
+  }
+}

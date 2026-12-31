@@ -290,6 +290,15 @@ export const EC2Subnet = ({ compare }) => ({
   type: "Subnet",
   package: "ec2",
   client: "EC2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: [
+    "AssignIpv6AddressOnCreation",
+    "CustomerOwnedIpv4Pool",
+    "EnableDns64",
+    "EnableLniAtDeviceIndex",
+    "MapCustomerOwnedIpOnLaunch",
+    "MapPublicIpOnLaunch",
+  ],
   findName,
   findId,
   ignoreErrorCodes: ["InvalidSubnetID.NotFound"],
@@ -325,16 +334,11 @@ export const EC2Subnet = ({ compare }) => ({
   omitProperties: [
     "VpcId",
     "AvailabilityZoneId",
-    "AvailableIpAddressCount",
-    "DefaultForAz",
-    "State",
     "SubnetId",
-    "OwnerId",
     "Ipv6CidrBlockAssociationSet",
     "SubnetArn",
     "OutpostArn",
     //TODO
-    "PrivateDnsNameOptionsOnLaunch",
     "DistinctName",
     "Arn",
   ],

@@ -1,0 +1,44 @@
+{
+  "model": "eks/service/2017-11-01/eks-2017-11-01.json",
+  "resources": {
+    "Addon": [
+      "addonArn",
+      "createdAt",
+      "health",
+      "marketplaceInformation",
+      "modifiedAt",
+      "owner",
+      "publisher",
+      "status"
+    ],
+    "Cluster": [
+      "arn",
+      "certificateAuthority",
+      "createdAt",
+      "health",
+      "id",
+      "identity",
+      "platformVersion",
+      "resourcesVpcConfig.clusterSecurityGroupId",
+      "resourcesVpcConfig.vpcId",
+      "status"
+    ],
+    "FargateProfile": [
+      "createdAt",
+      "fargateProfileArn",
+      "health",
+      "status"
+    ],
+    "IdentityProviderConfig": [
+      "oidc.identityProviderConfigArn",
+      "oidc.status"
+    ],
+    "NodeGroup": [
+      "createdAt",
+      "modifiedAt",
+      "nodegroupArn",
+      "resources",
+      "status"
+    ]
+  }
+}

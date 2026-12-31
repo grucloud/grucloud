@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compare } from "@grucloud/core/Common.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { ServiceCatalogBudgetResourceAssociation } from "./ServiceCatalogBudgetResourceAssociation.js";
 import { ServiceCatalogConstraint } from "./ServiceCatalogConstraint.js";
@@ -39,6 +39,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

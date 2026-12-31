@@ -29,12 +29,6 @@ export const EC2NetworkInsightsAccessScope = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: [
-    "NetworkInsightsAccessScopeArn",
-    "NetworkInsightsAccessScopeId",
-    "CreatedDate",
-    "UpdatedDate",
-  ],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParameterValue"],

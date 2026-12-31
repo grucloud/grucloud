@@ -96,7 +96,13 @@ export const KmsKey = () => ({
   managedByOther,
   // The update enables and disables the key
   keepProperties: ["Enabled"],
-  omitProperties: ["Alias", "CustomerMasterKeySpec", "Origin"],
+  omitProperties: [
+    "Alias",
+    "CustomerMasterKeySpec",
+    "Origin",
+    "EncryptionAlgorithms",
+    "KeyId",
+  ],
   propertiesDefault: {
     Enabled: true,
     KeySpec: "SYMMETRIC_DEFAULT",

@@ -50,7 +50,7 @@ export const AppStreamDirectoryConfig = ({ compare }) => ({
         assert(id);
       })
     ),
-  omitProperties: ["CreatedTime", "CertificateBasedAuthProperties"],
+  omitProperties: ["CertificateBasedAuthProperties"],
   dependencies: {
     certificateAuthority: {
       type: "CertificateAuthority",

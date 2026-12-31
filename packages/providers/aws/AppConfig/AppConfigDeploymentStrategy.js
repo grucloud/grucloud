@@ -27,14 +27,12 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn({ config }), endpoint })
   );
 
-const managedByOther = () =>
-  pipe(get("Name"), startsWith("AppConfig."));
+const managedByOther = () => pipe(get("Name"), startsWith("AppConfig."));
 
 export const AppConfigDeploymentStrategy = () => ({
   type: "DeploymentStrategy",
   package: "appconfig",
   client: "AppConfig",
-  omitProperties: ["Id"],
   inferName: () => get("Name"),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   findName: () => pipe(get("Name")),

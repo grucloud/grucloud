@@ -35,14 +35,7 @@ export const LocationTracker = () => ({
   package: "location",
   client: "Location",
   propertiesDefault: {},
-  omitProperties: [
-    "CreateTime",
-    "KmsKeyId",
-    "PricingPlanDataSource",
-    "TrackerArn",
-    "UpdateTime",
-    "EventBridgeEnabled",
-  ],
+  omitProperties: ["KmsKeyId", "PricingPlanDataSource", "EventBridgeEnabled"],
   inferName: () =>
     pipe(
       get("TrackerName"),

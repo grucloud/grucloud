@@ -37,7 +37,7 @@ export const WorkSpacesWebIdentityProvider = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: ["identityProviderArn", "associatedPortalArns", "portalArn"],
+  omitProperties: ["associatedPortalArns", "portalArn"],
   inferName: () =>
     pipe(
       get("identityProviderName"),

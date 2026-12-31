@@ -156,9 +156,7 @@ export const Route53HealthCheck = ({ compare }) => ({
   },
   omitProperties: [
     "Arn",
-    "Id",
     "CallerReference",
-    "LinkedService",
     "HealthCheckConfig.RoutingControlArn",
     "HealthCheckVersion",
   ],

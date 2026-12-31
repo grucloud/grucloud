@@ -148,12 +148,7 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
         pipe(get("Certificates"), pluck("CertificateArn")),
     },
   },
-  omitProperties: [
-    "ListenerArn",
-    "SslPolicy",
-    "LoadBalancerArn",
-    "Certificates",
-  ],
+  omitProperties: ["SslPolicy", "LoadBalancerArn", "Certificates"],
   managedByOther: ({ lives, config }) =>
     pipe(
       get("LoadBalancerArn"),

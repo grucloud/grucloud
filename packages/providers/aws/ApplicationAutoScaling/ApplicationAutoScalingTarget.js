@@ -89,12 +89,7 @@ export const ApplicationAutoScalingTarget = ({}) => ({
   findName,
   findId: findName,
   propertiesDefault: {},
-  omitProperties: [
-    "RoleARN",
-    "CreationTime",
-    "SuspendedState",
-    "ScalableTargetARN",
-  ],
+  omitProperties: ["RoleARN", "SuspendedState"],
   dependencies: {
     role: {
       type: "Role",

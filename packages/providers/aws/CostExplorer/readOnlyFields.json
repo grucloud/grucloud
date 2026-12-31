@@ -1,0 +1,10 @@
+{
+  "model": "cost-explorer/service/2017-10-25/cost-explorer-2017-10-25.json",
+  "resources": {
+    "CostCategory": [
+      "CostCategoryArn",
+      "EffectiveEnd",
+      "ProcessingStatus"
+    ]
+  }
+}

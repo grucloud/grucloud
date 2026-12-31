@@ -122,7 +122,7 @@ export const CloudTrailChannel = ({}) => ({
     ),
   ignoreErrorCodes: ["ChannelNotFoundException"],
   propertiesRemovable: ["ResourcePolicy"],
-  omitProperties: ["ChannelArn", "IngestionStatus", "Policy"],
+  omitProperties: ["Policy"],
   dependencies: {
     eventDataStores: {
       type: "EventDataStore",

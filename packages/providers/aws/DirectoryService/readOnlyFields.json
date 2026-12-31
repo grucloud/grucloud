@@ -1,0 +1,29 @@
+{
+  "model": "directory-service/service/2015-04-16/directory-service-2015-04-16.json",
+  "resources": {
+    "ConditionalForwarder": [
+      "ReplicationScope"
+    ],
+    "Region": [
+      "DesiredNumberOfDomainControllers",
+      "LastUpdatedDateTime",
+      "LaunchTime",
+      "RegionType",
+      "Status",
+      "StatusLastUpdatedDateTime"
+    ],
+    "SharedDirectory": [
+      "CreatedDateTime",
+      "LastUpdatedDateTime",
+      "ShareStatus"
+    ],
+    "Trust": [
+      "CreatedDateTime",
+      "LastUpdatedDateTime",
+      "StateLastUpdatedDateTime",
+      "TrustId",
+      "TrustState",
+      "TrustStateReason"
+    ]
+  }
+}

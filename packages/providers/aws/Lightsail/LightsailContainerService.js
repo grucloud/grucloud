@@ -37,20 +37,7 @@ export const LightsailContainerService = () => ({
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: { isDisabled: false },
-  omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "powerId",
-    "state",
-    "location",
-    "stateDetail",
-    "url",
-    "principalArn",
-    "privateDomainName",
-    "nextDeployment",
-  ],
+  omitProperties: ["supportCode", "nextDeployment"],
   inferName: () => get("serviceName"),
   dependencies: {
     certificate: {

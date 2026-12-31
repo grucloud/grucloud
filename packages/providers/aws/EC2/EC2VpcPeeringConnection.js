@@ -113,8 +113,6 @@ export const EC2VpcPeeringConnection = ({ compare }) => ({
     pipe(get("live.Status.Code"), isIn(["deleted", "failed"])),
   omitProperties: [
     "Status",
-    "ExpirationTime",
-    "VpcPeeringConnectionId",
     "AccepterVpcInfo.VpcId",
     "RequesterVpcInfo.CidrBlock",
     "RequesterVpcInfo.CidrBlockSet",

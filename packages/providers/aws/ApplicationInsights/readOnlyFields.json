@@ -1,0 +1,10 @@
+{
+  "model": "application-insights/service/2018-11-25/application-insights-2018-11-25.json",
+  "resources": {
+    "Application": [
+      "AccountId",
+      "LifeCycle",
+      "Remarks"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "model": "api-gateway/service/2015-07-09/api-gateway-2015-07-09.json",
+  "resources": {
+    "ApiKey": [
+      "createdDate",
+      "id",
+      "lastUpdatedDate"
+    ],
+    "Authorizer": [
+      "id",
+      "jwtConfiguration.issuers[].jwksUri"
+    ],
+    "ClientCertificate": [
+      "clientCertificateId",
+      "createdDate",
+      "expirationDate",
+      "pemEncodedCertificate"
+    ],
+    "RestApi": [
+      "apiStatus",
+      "apiStatusMessage",
+      "createdDate",
+      "id",
+      "rootResourceId",
+      "warnings"
+    ],
+    "RestApiPolicy": [
+      "apiKeySource",
+      "apiStatus",
+      "apiStatusMessage",
+      "binaryMediaTypes",
+      "createdDate",
+      "description",
+      "disableExecuteApiEndpoint",
+      "endpointAccessMode",
+      "endpointConfiguration",
+      "id",
+      "minimumCompressionSize",
+      "name",
+      "policy",
+      "rootResourceId",
+      "securityPolicy",
+      "version",
+      "warnings"
+    ],
+    "RequestValidator": [
+      "id"
+    ],
+    "Stage": [
+      "accessLogSettings",
+      "cacheClusterStatus",
+      "clientCertificateId",
+      "createdDate",
+      "lastUpdatedDate",
+      "methodSettings",
+      "webAclArn"
+    ],
+    "UsagePlan": [
+      "id",
+      "productCode"
+    ],
+    "UsagePlanKey": [
+      "id",
+      "name",
+      "value"
+    ]
+  }
+}

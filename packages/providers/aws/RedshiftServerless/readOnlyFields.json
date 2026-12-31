@@ -1,0 +1,60 @@
+{
+  "model": "redshift-serverless/service/2021-04-21/redshift-serverless-2021-04-21.json",
+  "resources": {
+    "EndpointAccess": [
+      "address",
+      "endpointArn",
+      "endpointCreateTime",
+      "endpointStatus",
+      "port",
+      "vpcEndpoint",
+      "vpcSecurityGroups"
+    ],
+    "Namespace": [
+      "adminPasswordSecretArn",
+      "catalogArn",
+      "creationDate",
+      "lakehouseRegistrationStatus",
+      "namespaceArn",
+      "namespaceId",
+      "status"
+    ],
+    "Snapshot": [
+      "accountsWithProvisionedRestoreAccess",
+      "accountsWithRestoreAccess",
+      "actualIncrementalBackupSizeInMegaBytes",
+      "adminPasswordSecretArn",
+      "adminPasswordSecretKmsKeyId",
+      "adminUsername",
+      "backupProgressInMegaBytes",
+      "currentBackupRateInMegaBytesPerSecond",
+      "elapsedTimeInSeconds",
+      "estimatedSecondsToCompletion",
+      "kmsKeyId",
+      "namespaceArn",
+      "ownerAccount",
+      "snapshotArn",
+      "snapshotCreateTime",
+      "snapshotRemainingDays",
+      "snapshotRetentionStartTime",
+      "status",
+      "totalBackupSizeInMegaBytes"
+    ],
+    "UsageLimit": [
+      "usageLimitArn",
+      "usageLimitId"
+    ],
+    "Workgroup": [
+      "creationDate",
+      "crossAccountVpcs",
+      "customDomainCertificateArn",
+      "customDomainCertificateExpiryTime",
+      "customDomainName",
+      "patchVersion",
+      "pendingTrackName",
+      "workgroupArn",
+      "workgroupId",
+      "workgroupVersion"
+    ]
+  }
+}

@@ -10,7 +10,6 @@
       "arn",
       "createdAt",
       "id",
-      "status",
       "updatedAt"
     ],
     "ClassificationJob": [
@@ -33,23 +32,11 @@
       "arn",
       "id"
     ],
-    "InvitationAccepter": [
-      "invitations",
-      "nextToken"
-    ],
     "Member": [
-      "accountId",
-      "administratorAccountId",
       "arn",
-      "email",
       "invitedAt",
-      "masterAccountId",
       "relationshipStatus",
       "updatedAt"
-    ],
-    "OrganizationAdminAccount": [
-      "adminAccounts",
-      "nextToken"
     ]
   }
 }

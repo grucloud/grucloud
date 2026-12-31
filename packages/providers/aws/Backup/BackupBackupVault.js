@@ -43,16 +43,7 @@ export const BackupBackupVault = ({ spec, config }) => ({
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   propertiesDefault: {},
-  omitProperties: [
-    "BackupVaultArn",
-    "EncryptionKeyArn",
-    "CreationDate",
-    "NumberOfRecoveryPoints",
-    "Locked",
-    "CreatorRequestId",
-    "MaxRetentionDays",
-    "MinRetentionDays",
-  ],
+  omitProperties: ["EncryptionKeyArn", "CreatorRequestId"],
   dependencies: {
     kmsKey: {
       type: "Key",

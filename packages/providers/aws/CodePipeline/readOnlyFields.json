@@ -1,0 +1,8 @@
+{
+  "model": "codepipeline/service/2015-07-09/codepipeline-2015-07-09.json",
+  "resources": {
+    "Pipeline": [
+      "metadata"
+    ]
+  }
+}

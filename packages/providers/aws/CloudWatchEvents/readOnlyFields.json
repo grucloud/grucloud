@@ -1,0 +1,29 @@
+{
+  "model": "cloudwatch-events/service/2015-10-07/cloudwatch-events-2015-10-07.json",
+  "resources": {
+    "ApiDestination": [
+      "ApiDestinationArn",
+      "ApiDestinationState",
+      "CreationTime",
+      "LastModifiedTime"
+    ],
+    "Connection": [
+      "ConnectionArn",
+      "ConnectionState",
+      "CreationTime",
+      "LastAuthorizedTime",
+      "LastModifiedTime",
+      "SecretArn",
+      "StateReason"
+    ],
+    "EventBus": [
+      "Arn",
+      "Policy"
+    ],
+    "Rule": [
+      "Arn",
+      "CreatedBy",
+      "ManagedBy"
+    ]
+  }
+}

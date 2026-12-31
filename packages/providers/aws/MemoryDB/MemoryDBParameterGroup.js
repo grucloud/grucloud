@@ -379,10 +379,7 @@ const readParameters = ({ endpoint }) =>
   );
 
 // "memorydb_redis7" => "default.memorydb-redis7"
-const toDefaultGroupName = pipe(
-  replaceAll("_", "-"),
-  prepend("default.")
-);
+const toDefaultGroupName = pipe(replaceAll("_", "-"), prepend("default."));
 
 // The parameters of the default group. AWS adds some over time, the list of gc is
 // only for an account without this group.
@@ -447,7 +444,6 @@ export const MemoryDBParameterGroup = ({}) => ({
   findId: findName,
   managedByOther,
   cannotBeDeleted: managedByOther,
-  omitProperties: ["ARN"],
   ignoreErrorCodes: ["ParameterGroupNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#describeParameterGroups-property
   getById: {

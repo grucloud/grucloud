@@ -36,15 +36,7 @@ export const EKSAddon = () => ({
   package: "eks",
   client: "EKS",
   propertiesDefault: {},
-  omitProperties: [
-    "addonArn",
-    "clusterName",
-    "health",
-    "status",
-    "createdAt",
-    "modifiedAt",
-    "serviceAccountRoleArn",
-  ],
+  omitProperties: ["clusterName", "serviceAccountRoleArn"],
   inferName:
     ({ dependenciesSpec: { cluster } }) =>
     ({ addonName }) =>

@@ -32,7 +32,6 @@ export const EC2TrafficMirrorSession = () => ({
   client: "EC2",
   // AWS gives 8500 when the whole packets are mirrored.
   propertiesDefault: { PacketLength: 8500 },
-  omitProperties: ["TrafficMirrorSessionId", "OwnerId"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: [

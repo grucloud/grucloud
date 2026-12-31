@@ -14,7 +14,6 @@ export const BatchSchedulingPolicy = ({}) => ({
   findName: () => pipe(get("name")),
   findId: () => pipe(get("arn")),
   getByName: getByNameCore,
-  omitProperties: ["arn"],
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeSchedulingPolicies-property
   getById: {

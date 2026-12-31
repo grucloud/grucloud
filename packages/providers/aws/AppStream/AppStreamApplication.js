@@ -59,7 +59,7 @@ export const AppStreamApplication = () => ({
         assert(id);
       })
     ),
-  omitProperties: ["AppBlockArn", "Arn", "CreatedTime"],
+  omitProperties: ["AppBlockArn"],
   dependencies: {
     appBlock: {
       type: "AppBlock",

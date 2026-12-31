@@ -27,21 +27,10 @@ export const CloudFormationType = () => ({
   client: "CloudFormation",
   propertiesDefault: {},
   omitProperties: [
-    "Arn",
-    "TypeTestsStatus",
     "TypeArn",
-    "DefaultVersionId",
     "VersionId",
-    "DeprecatedStatus",
-    "SourceUrl",
-    "DocumentationUrl",
     "ExecutionRoleArn",
     "LoggingConfig.LogRoleArn",
-    "IsDefaultVersion",
-    "TimeCreated",
-    "OriginalTypeArn",
-    "LatestPublicVersion",
-    "IsActivated",
   ],
   inferName: () =>
     pipe(

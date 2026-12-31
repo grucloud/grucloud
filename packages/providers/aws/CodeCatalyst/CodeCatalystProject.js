@@ -71,6 +71,8 @@ export const CodeCatalystProject = () => ({
   type: "Project",
   package: "codecatalyst",
   client: "CodeCatalyst",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["name"],
   propertiesDefault: {},
   omitProperties: ["spaceName"],
   inferName:

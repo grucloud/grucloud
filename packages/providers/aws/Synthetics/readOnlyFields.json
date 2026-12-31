@@ -1,0 +1,18 @@
+{
+  "model": "synthetics/service/2017-10-11/synthetics-2017-10-11.json",
+  "resources": {
+    "Canary": [
+      "EngineArn",
+      "Id",
+      "Status",
+      "Timeline",
+      "VpcConfig.VpcId"
+    ],
+    "Group": [
+      "Arn",
+      "CreatedTime",
+      "Id",
+      "LastModifiedTime"
+    ]
+  }
+}

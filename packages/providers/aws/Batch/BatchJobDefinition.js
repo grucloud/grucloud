@@ -76,13 +76,7 @@ export const BatchJobDefinition = ({}) => ({
       },
     },
   },
-  omitProperties: [
-    "status",
-    "revision",
-    "jobDefinitionArn",
-    "containerProperties.executionRoleArn",
-    "latest",
-  ],
+  omitProperties: ["status", "containerProperties.executionRoleArn", "latest"],
   dependencies: {
     roleExecution: {
       type: "Role",

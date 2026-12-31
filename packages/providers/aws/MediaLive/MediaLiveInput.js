@@ -64,13 +64,10 @@ export const MediaLiveInput = () => ({
   omitProperties: [
     "RoleArn",
     "InputId",
-    "Arn",
-    "State",
     "Vpc",
     "PipelinesRunningCount",
     "PipelineDetails",
     "Destinations",
-    "AttachedChannels",
     "InputSecurityGroups",
   ],
   inferName: () =>

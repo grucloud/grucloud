@@ -33,13 +33,7 @@ export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
       dependencyId: ({ lives, config }) => get("ControlPanelArn"),
     },
   },
-  omitProperties: [
-    "RoutingControlArn",
-    "ControlPanelArn",
-    "ClusterArn",
-    "Owner",
-    "Status",
-  ],
+  omitProperties: ["ControlPanelArn", "ClusterArn"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       assign({

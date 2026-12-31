@@ -53,7 +53,7 @@ export const Route53QueryLog = () => ({
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
-  omitProperties: ["Id", "Arn"],
+  omitProperties: ["Arn"],
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup, hostedZone } }) =>
     ({}) =>

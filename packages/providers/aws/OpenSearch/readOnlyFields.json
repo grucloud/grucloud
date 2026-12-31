@@ -1,0 +1,37 @@
+{
+  "model": "opensearch/service/2021-01-01/opensearch-2021-01-01.json",
+  "resources": {
+    "Domain": [
+      "AIMLOptions.NaturalLanguageQueryGenerationOptions.CurrentState",
+      "ARN",
+      "AutoTuneOptions.ErrorMessage",
+      "Created",
+      "Deleted",
+      "DomainEndpointV2HostedZoneId",
+      "DomainId",
+      "DomainProcessingStatus",
+      "EndpointV2",
+      "Endpoints",
+      "IdentityCenterOptions.IdentityCenterApplicationARN",
+      "IdentityCenterOptions.IdentityStoreId",
+      "ModifyingProperties",
+      "Processing",
+      "ServiceSoftwareOptions",
+      "UpgradeProcessing",
+      "VPCOptions.AvailabilityZones",
+      "VPCOptions.VPCId"
+    ],
+    "OutboundConnection": [
+      "ConnectionId",
+      "ConnectionStatus"
+    ],
+    "VpcEndpoint": [
+      "Endpoint",
+      "Status",
+      "VpcEndpointId",
+      "VpcEndpointOwner",
+      "VpcOptions.AvailabilityZones",
+      "VpcOptions.VPCId"
+    ]
+  }
+}

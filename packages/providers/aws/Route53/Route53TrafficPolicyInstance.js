@@ -23,8 +23,10 @@ export const Route53TrafficPolicyInstance = () => ({
   type: "TrafficPolicyInstance",
   package: "route-53",
   client: "Route53",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["TrafficPolicyType"],
   propertiesDefault: {},
-  omitProperties: ["Id", "HostedZoneId", "State", "Message", "TrafficPolicyId"],
+  omitProperties: ["HostedZoneId", "TrafficPolicyId"],
   inferName:
     ({ dependenciesSpec: { hostedZone } }) =>
     ({ Name, TrafficPolicyType }) =>

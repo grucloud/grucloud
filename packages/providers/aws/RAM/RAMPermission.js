@@ -52,16 +52,10 @@ export const RAMPermission = () => ({
   type: "Permission",
   package: "ram",
   client: "RAM",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["permission"],
   propertiesDefault: {},
-  omitProperties: [
-    "permissionArn",
-    "status",
-    "isResourceTypeDefault",
-    "lastUpdatedTime",
-    "creationTime",
-    "defaultVersion",
-    "version",
-  ],
+  omitProperties: ["permissionArn", "isResourceTypeDefault"],
   inferName: () =>
     pipe(
       get("name"),

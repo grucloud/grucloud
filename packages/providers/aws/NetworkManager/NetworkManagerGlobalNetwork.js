@@ -21,7 +21,6 @@ export const NetworkManagerGlobalNetwork = () => ({
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: ["GlobalNetworkId", "GlobalNetworkArn", "State", "CreatedAt"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   pickId: pipe(pick(["GlobalNetworkArn"])),

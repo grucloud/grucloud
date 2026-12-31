@@ -25,13 +25,7 @@ export const EC2IpamPoolCidr = ({ compare }) => ({
   client: "EC2",
   //TODO what is cidr does not exist
   ignoreErrorCodes: ["InvalidIpamPoolId.NotFound"],
-  omitProperties: [
-    "IpamPoolId",
-    "State",
-    "FailureReason",
-    "IpamPoolCidrId",
-    "NetmaskLength",
-  ],
+  omitProperties: ["IpamPoolId", "FailureReason", "NetmaskLength"],
   inferName: () => pipe(get("Cidr")),
   findName: findNameInTagsOrId({ findId }),
   findId,

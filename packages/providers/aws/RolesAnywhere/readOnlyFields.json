@@ -1,0 +1,32 @@
+{
+  "model": "rolesanywhere/service/2018-05-10/rolesanywhere-2018-05-10.json",
+  "resources": {
+    "CRL": [
+      "aliasArn",
+      "createdAt",
+      "crlArn",
+      "crlId",
+      "previousAliasName",
+      "updatedAt"
+    ],
+    "Profile": [
+      "aliasArn",
+      "attributeMappings",
+      "createdAt",
+      "createdBy",
+      "previousAliasName",
+      "profileArn",
+      "profileId",
+      "updatedAt"
+    ],
+    "TrustAnchor": [
+      "aliasArn",
+      "createdAt",
+      "notificationSettings[].configuredBy",
+      "previousAliasName",
+      "trustAnchorArn",
+      "trustAnchorId",
+      "updatedAt"
+    ]
+  }
+}

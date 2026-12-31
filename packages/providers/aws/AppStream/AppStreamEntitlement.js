@@ -45,7 +45,7 @@ export const AppStreamEntitlement = () => ({
         assert(id);
       })
     ),
-  omitProperties: ["StackName", "CreatedTime", "LastModifiedTime"],
+  omitProperties: ["StackName"],
   dependencies: {
     stack: {
       type: "Stack",

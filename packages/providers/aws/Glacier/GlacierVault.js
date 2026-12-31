@@ -117,13 +117,7 @@ export const GlacierVault = () => ({
   client: "Glacier",
   propertiesDefault: { accountId: "-" },
   propertiesRemovable: ["policy", "vaultNotificationConfig"],
-  omitProperties: [
-    "CreationDate",
-    "SizeInBytes",
-    "VaultARN",
-    "NumberOfArchives",
-    "vaultNotificationConfig.SNSTopic",
-  ],
+  omitProperties: ["vaultNotificationConfig.SNSTopic"],
   inferName: () =>
     pipe(
       get("vaultName"),

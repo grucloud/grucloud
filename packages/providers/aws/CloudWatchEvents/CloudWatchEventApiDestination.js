@@ -22,13 +22,7 @@ export const CloudWatchEventApiDestination = ({}) => ({
       dependencyId: ({ lives, config }) => get("ConnectionArn"),
     },
   },
-  omitProperties: [
-    "ConnectionArn",
-    "ApiDestinationArn",
-    "ApiDestinationState",
-    "CreationTime",
-    "LastModifiedTime",
-  ],
+  omitProperties: ["ConnectionArn"],
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {

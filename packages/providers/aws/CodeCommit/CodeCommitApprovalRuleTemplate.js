@@ -39,13 +39,6 @@ export const CodeCommitApprovalRuleTemplate = () => ({
   package: "codecommit",
   client: "CodeCommit",
   propertiesDefault: {},
-  omitProperties: [
-    "approvalRuleTemplateId",
-    "ruleContentSha256",
-    "lastModifiedDate",
-    "creationDate",
-    "lastModifiedUser",
-  ],
   inferName: () =>
     pipe(
       get("approvalRuleTemplateName"),

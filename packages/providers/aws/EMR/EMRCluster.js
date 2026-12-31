@@ -165,6 +165,8 @@ export const EMRCluster = ({}) => ({
   type: "Cluster",
   package: "emr",
   client: "EMR",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["AutoTerminate", "InstanceCollectionType"],
   inferName: () =>
     pipe(
       get("Name"),
@@ -181,11 +183,8 @@ export const EMRCluster = ({}) => ({
   ],
   omitProperties: [
     "ClusterId",
-    "Status",
     "Timeline",
     "ClusterArn",
-    "OutpostArn",
-    "NormalizedInstanceHours",
     "LogUri",
     "LogEncryptionKmsKeyId",
     "RequestedAmiVersion",

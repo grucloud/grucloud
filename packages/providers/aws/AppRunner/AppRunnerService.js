@@ -185,12 +185,6 @@ export const AppRunnerService = ({ compare }) => ({
     },
   },
   omitProperties: [
-    "ServiceId",
-    "ServiceArn",
-    "ServiceUrl",
-    "CreatedAt",
-    "UpdatedAt",
-    "Status",
     "NetworkConfiguration.EgressConfiguration.VpcConnectorArn",
     "EncryptionConfiguration.KmsKey",
     "AutoScalingConfigurationSummary.AutoScalingConfigurationArn",

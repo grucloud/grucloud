@@ -24,7 +24,6 @@ export const GlueSecurityConfiguration = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["CreatedTimeStamp"],
   inferName: () =>
     pipe(
       get("Name"),

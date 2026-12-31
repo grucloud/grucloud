@@ -1,0 +1,23 @@
+{
+  "model": "appflow/service/2020-08-23/appflow-2020-08-23.json",
+  "resources": {
+    "Flow": [
+      "createdAt",
+      "createdBy",
+      "flowArn",
+      "flowStatus",
+      "flowStatusMessage",
+      "lastRunExecutionDetails",
+      "lastRunMetadataCatalogDetails",
+      "lastUpdatedAt",
+      "lastUpdatedBy",
+      "schemaVersion"
+    ],
+    "ConnectorProfile": [
+      "connectorProfileArn",
+      "createdAt",
+      "credentialsArn",
+      "lastUpdatedAt"
+    ]
+  }
+}

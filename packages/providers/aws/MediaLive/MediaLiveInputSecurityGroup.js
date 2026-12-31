@@ -40,7 +40,7 @@ export const MediaLiveInputSecurityGroup = () => ({
   package: "medialive",
   client: "MediaLive",
   propertiesDefault: {},
-  omitProperties: ["InputSecurityGroupId", "Arn", "Inputs", "State"],
+  omitProperties: ["InputSecurityGroupId"],
   inferName: () =>
     pipe(
       () => "isg",

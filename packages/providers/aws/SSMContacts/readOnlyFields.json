@@ -1,0 +1,18 @@
+{
+  "model": "ssm-contacts/service/2021-05-03/ssm-contacts-2021-05-03.json",
+  "resources": {
+    "Contact": [
+      "ContactArn"
+    ],
+    "ContactChannel": [
+      "ActivationStatus",
+      "ContactArn",
+      "ContactChannelArn"
+    ],
+    "Plan": [
+      "Alias",
+      "ContactArn",
+      "Type"
+    ]
+  }
+}

@@ -59,6 +59,13 @@ export const DynamoDBTable = () => ({
   type: "Table",
   package: "dynamodb",
   client: "DynamoDB",
+  omitProperties: [
+    "BillingModeSummary",
+    "GlobalTableWitnesses",
+    "Replicas",
+    "SSEDescription",
+    "TableClassSummary",
+  ],
   propertiesDefault: { DeletionProtectionEnabled: false },
   inferName: findName,
   findName,

@@ -6,38 +6,24 @@
       "AuthenticationType"
     ],
     "Analysis": [
-      "Arn",
       "CreatedTime",
-      "DataSetArns",
       "Errors",
-      "LastUpdatedTime",
-      "Sheets",
-      "Status",
-      "TopicArns"
+      "LastUpdatedTime"
     ],
     "Dashboard": [
-      "Arn",
       "CreatedTime",
       "LastPublishedTime",
-      "LastUpdatedTime",
-      "Version"
+      "LastUpdatedTime"
     ],
     "DataSet": [
-      "Arn",
-      "ConsumedSpiceCapacityInBytes",
       "CreatedTime",
-      "LastUpdatedTime",
-      "OutputColumns"
+      "LastUpdatedTime"
     ],
     "DataSource": [
-      "AlternateDataSourceParameters",
       "Arn",
       "CreatedTime",
-      "CredentialStatus",
-      "ErrorInfo",
       "LastCredentialVerifiedAt",
       "LastUpdatedTime",
-      "SecretArn",
       "Status"
     ],
     "Folder": [
@@ -45,12 +31,6 @@
       "CreatedTime",
       "FolderPath",
       "LastUpdatedTime"
-    ],
-    "FolderMembership": [
-      "FolderMemberList",
-      "NextToken",
-      "RequestId",
-      "Status"
     ],
     "IAMPolicyAssignment": [
       "AssignmentId"
@@ -64,7 +44,6 @@
       "IngestionTimeInSeconds",
       "QueueInfo",
       "RequestSource",
-      "RequestType",
       "RowInfo"
     ],
     "Group": [
@@ -74,18 +53,9 @@
     "GroupMembership": [
       "Arn"
     ],
-    "RefreshSchedule": [
-      "Arn",
-      "RefreshType",
-      "ScheduleFrequency",
-      "ScheduleId",
-      "StartAfterDateTime"
-    ],
     "Template": [
-      "Arn",
       "CreatedTime",
-      "LastUpdatedTime",
-      "Version"
+      "LastUpdatedTime"
     ],
     "TemplateAlias": [
       "Arn"
@@ -94,15 +64,13 @@
       "Arn",
       "CreatedTime",
       "LastUpdatedTime",
-      "Type",
-      "Version"
+      "Type"
     ],
     "User": [
       "Active",
       "Arn",
       "ExternalLoginFederationProviderUrl",
-      "PrincipalId",
-      "Role"
+      "PrincipalId"
     ],
     "VPCConnection": [
       "Arn",

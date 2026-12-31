@@ -70,14 +70,7 @@ export const S3ControlAccessPoint = () => ({
   client: "S3Control",
   propertiesDefault: {},
   propertiesRemovable: ["Policy"],
-  omitProperties: [
-    "Alias",
-    "AccountId",
-    "CreationDate",
-    "AccessPointArn",
-    "Endpoints",
-    "BucketAccountId",
-  ],
+  omitProperties: ["AccountId", "BucketAccountId"],
   inferName: () =>
     pipe(
       get("Name"),

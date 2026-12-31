@@ -1,0 +1,46 @@
+{
+  "model": "appstream/service/2016-12-01/appstream-2016-12-01.json",
+  "resources": {
+    "AppBlock": [
+      "AppBlockErrors",
+      "Arn",
+      "CreatedTime",
+      "State"
+    ],
+    "Application": [
+      "Arn",
+      "CreatedTime",
+      "Enabled",
+      "IconURL",
+      "Metadata"
+    ],
+    "DirectoryConfig": [
+      "CreatedTime"
+    ],
+    "Entitlement": [
+      "CreatedTime",
+      "LastModifiedTime"
+    ],
+    "Fleet": [
+      "Arn",
+      "CreatedTime",
+      "FleetErrors",
+      "State"
+    ],
+    "ImageBuilder": [
+      "Arn",
+      "CreatedTime",
+      "ImageBuilderErrors",
+      "LatestAppstreamAgentVersion",
+      "NetworkAccessConfiguration",
+      "Platform",
+      "State",
+      "StateChangeReason"
+    ],
+    "Stack": [
+      "Arn",
+      "CreatedTime",
+      "StackErrors"
+    ]
+  }
+}

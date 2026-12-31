@@ -82,6 +82,14 @@ export const RedshiftCluster = ({ compare }) => ({
   // create accepts it as ClusterParameterGroupName
   keepProperties: ["ClusterParameterGroups"],
   omitProperties: [
+    "AquaConfiguration",
+    "AvailabilityZoneRelocationStatus",
+    "ClusterSnapshotCopyStatus",
+    "ElasticIpStatus",
+    "Endpoint",
+    "HsmStatus",
+    "MultiAZSecondary",
+    "PendingModifiedValues",
     "Arn",
     "ClusterSecurityGroups",
     "KmsKeyId",

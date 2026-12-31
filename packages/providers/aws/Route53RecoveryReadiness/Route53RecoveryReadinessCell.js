@@ -42,7 +42,7 @@ export const Route53RecoveryReadinessCell = ({}) => ({
       dependencyIds: ({ lives, config }) => get("Cells"),
     },
   },
-  omitProperties: ["CellArn", "ParentReadinessScopes", "Cells"],
+  omitProperties: ["Cells"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
       assign({

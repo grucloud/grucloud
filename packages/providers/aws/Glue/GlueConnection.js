@@ -61,9 +61,6 @@ export const GlueConnection = () => ({
   propertiesDefault: {},
   omitProperties: [
     "Arn",
-    "CreationTime",
-    "LastUpdatedTime",
-    "LastUpdatedBy",
     "ConnectionProperties.ENCRYPTED_PASSWORD",
     "ConnectionProperties.ENCRYPTED_KAFKA_CLIENT_KEYSTORE_PASSWORD",
     "PhysicalConnectionRequirements.AvailabilityZone",

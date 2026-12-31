@@ -35,16 +35,10 @@ export const DirectoryServiceRegion = () => ({
   type: "Region",
   package: "directory-service",
   client: "DirectoryService",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["DesiredNumberOfDomainControllers"],
   propertiesDefault: {},
-  omitProperties: [
-    "DirectoryId",
-    "Status",
-    "RegionType",
-    "VpcSettings",
-    "LaunchTime",
-    "StatusLastUpdatedDateTime",
-    "LastUpdatedDateTime",
-  ],
+  omitProperties: ["DirectoryId", "VpcSettings"],
   inferName:
     ({ dependenciesSpec: { directory } }) =>
     ({ RegionName }) =>

@@ -34,7 +34,6 @@ export const ResilienceHubResiliencyPolicy = () => ({
   package: "resiliencehub",
   client: "Resiliencehub",
   propertiesDefault: {},
-  omitProperties: ["policyArn", "creationTime"],
   inferName: () =>
     pipe(
       get("policyName"),

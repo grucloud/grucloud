@@ -34,7 +34,6 @@ export const TransferWorkflow = () => ({
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},
-  omitProperties: ["WorkflowId", "Arn"],
   inferName: () =>
     pipe(
       get("Description"),

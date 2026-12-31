@@ -1,0 +1,32 @@
+{
+  "model": "securityhub/service/2018-10-26/securityhub-2018-10-26.json",
+  "resources": {
+    "ActionTarget": [
+      "ActionTargetArn"
+    ],
+    "FindingAggregator": [
+      "FindingAggregationRegion",
+      "FindingAggregatorArn"
+    ],
+    "Insight": [
+      "InsightArn"
+    ],
+    "Member": [
+      "AdministratorId",
+      "InvitedAt",
+      "MasterId",
+      "MemberStatus",
+      "UpdatedAt"
+    ],
+    "OrganizationConfiguration": [
+      "MemberAccountLimitReached"
+    ],
+    "StandardsSubscription": [
+      "Provider",
+      "StandardsControlsUpdatable",
+      "StandardsStatus",
+      "StandardsStatusReason",
+      "StandardsSubscriptionArn"
+    ]
+  }
+}

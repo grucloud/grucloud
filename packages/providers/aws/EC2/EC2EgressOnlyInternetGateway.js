@@ -16,12 +16,7 @@ export const EC2EgressOnlyInternetGateway = () => ({
   ignoreErrorCodes: ["InvalidGatewayID.NotFound"],
   findName: pipe(findNameInTagsOrId({ findId })),
   findId,
-  omitProperties: [
-    "Attachments",
-    "EgressOnlyInternetGatewayId",
-    "OwnerId",
-    "VpcId",
-  ],
+  omitProperties: ["Attachments", "OwnerId", "VpcId"],
   dependencies: {
     vpc: {
       type: "Vpc",

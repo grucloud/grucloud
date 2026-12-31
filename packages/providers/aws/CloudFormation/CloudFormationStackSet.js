@@ -15,8 +15,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const managedByOther = () =>
-  pipe(get("StackSetName"), startsWith("AWS-"));
+const managedByOther = () => pipe(get("StackSetName"), startsWith("AWS-"));
 
 const pickId = pipe(
   tap(({ StackSetName }) => {
@@ -38,14 +37,7 @@ export const CloudFormationStackSet = () => ({
   package: "cloudformation",
   client: "CloudFormation",
   propertiesDefault: {},
-  omitProperties: [
-    "AdministrationRoleARN",
-    "StackSetId",
-    "Status",
-    "StackSetARN",
-    "StackSetDriftDetectionDetails",
-    "OrganizationalUnitIds",
-  ],
+  omitProperties: ["AdministrationRoleARN", "OrganizationalUnitIds"],
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>

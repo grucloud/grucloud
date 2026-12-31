@@ -43,16 +43,9 @@ export const StorageGatewayVolume = () => ({
   propertiesDefault: {},
   omitProperties: [
     "ClientToken",
-    "CreatedDate",
     "GatewayARN",
     "SourceSnapshotId",
     "VolumeARN",
-    "VolumeAttachmentStatus",
-    "VolumeId",
-    "VolumeProgress",
-    "VolumeStatus",
-    "VolumeType",
-    "VolumeUsedInBytes",
     "VolumeiSCSIAttributes",
   ],
   // Only used by the creation

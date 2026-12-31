@@ -57,9 +57,6 @@ export const StepFunctionsStateMachine = () => ({
   findId: () => get("stateMachineArn"),
   omitProperties: [
     "roleArn",
-    "creationDate",
-    "stateMachineArn",
-    "status",
     "loggingConfiguration.__type",
     "tracingConfiguration.__type",
   ],

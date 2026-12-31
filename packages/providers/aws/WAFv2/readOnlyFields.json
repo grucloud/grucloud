@@ -1,0 +1,34 @@
+{
+  "model": "wafv2/service/2019-07-29/wafv2-2019-07-29.json",
+  "resources": {
+    "IPSet": [
+      "ARN",
+      "Id"
+    ],
+    "RuleGroup": [
+      "ARN",
+      "Id",
+      "LabelNamespace"
+    ],
+    "RegexPatternSet": [
+      "ARN",
+      "Id"
+    ],
+    "WebACL": [
+      "ARN",
+      "Capacity",
+      "Id",
+      "LabelNamespace",
+      "ManagedByFirewallManager",
+      "RetrofittedByFirewallManager"
+    ],
+    "WebACLCloudFront": [
+      "ARN",
+      "Capacity",
+      "Id",
+      "LabelNamespace",
+      "ManagedByFirewallManager",
+      "RetrofittedByFirewallManager"
+    ]
+  }
+}

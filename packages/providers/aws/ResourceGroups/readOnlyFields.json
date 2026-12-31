@@ -1,0 +1,8 @@
+{
+  "model": "resource-groups/service/2017-11-27/resource-groups-2017-11-27.json",
+  "resources": {
+    "Group": [
+      "ApplicationTag"
+    ]
+  }
+}

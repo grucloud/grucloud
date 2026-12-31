@@ -149,7 +149,6 @@ export const EKSNodeGroup = ({ compare }) => ({
   },
   omitProperties: [
     "arn",
-    "createdAt",
     "endpoint",
     "resourcesVpcConfig.clusterSecurityGroupId",
     "resourcesVpcConfig.vpcId",
@@ -158,7 +157,6 @@ export const EKSNodeGroup = ({ compare }) => ({
     "kubernetesNetworkConfig",
     "identity",
     "logging",
-    "status",
     "certificateAuthority",
     "clientRequestToken",
     "eks.2",

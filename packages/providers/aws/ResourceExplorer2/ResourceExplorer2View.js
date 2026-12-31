@@ -47,7 +47,7 @@ export const ResourceExplorer2View = () => ({
   package: "resource-explorer-2",
   client: "ResourceExplorer2",
   propertiesDefault: {},
-  omitProperties: ["ViewArn", "LastUpdatedAt", "Owner", "Scope"],
+  omitProperties: ["Scope"],
   inferName: () =>
     pipe(
       get("ViewName"),

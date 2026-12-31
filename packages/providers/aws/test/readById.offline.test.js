@@ -13,6 +13,7 @@ import { QuickSightTemplate } from "../QuickSight/QuickSightTemplate.js";
 import { QuickSightTemplateAlias } from "../QuickSight/QuickSightTemplateAlias.js";
 import { SageMakerWorkforce } from "../SageMaker/SageMakerWorkforce.js";
 import { SageMakerWorkteam } from "../SageMaker/SageMakerWorkteam.js";
+import { SSMIncidentsReplicationSet } from "../SSMIncidents/SSMIncidentsReplicationSet.js";
 
 const config = {
   region: "us-east-1",
@@ -31,6 +32,7 @@ const createReader = ({ spec, output }) =>
     operations: {
       [spec.getById.method]: answer(output),
       listTags: answer({ Tags: [] }),
+      listTagsForResource: answer({ tags: {} }),
     },
   }).getById(spec.getById)({});
 
@@ -119,6 +121,12 @@ const RESOURCES = [
       },
     },
     expected: { WorkteamArn: "arn", WorkforceName: "private" },
+  },
+  {
+    createSpec: SSMIncidentsReplicationSet,
+    live: { arn: "arn" },
+    output: { replicationSet: { arn: "arn", regionMap: { "us-east-1": {} } } },
+    expected: { regionMap: { "us-east-1": {} } },
   },
 ];
 

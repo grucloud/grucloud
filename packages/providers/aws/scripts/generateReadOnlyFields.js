@@ -4,7 +4,8 @@
 // pnpm run read-only-fields: the schemas are downloaded from github.com/aws/api-models-aws
 //
 // Read the changes before committing them. A field that the resource needs, in its name for
-// instance, goes in its "keepProperties".
+// instance, goes in its "keepProperties". Keep the secrets in "omitProperties": they must not
+// depend on the schema.
 //
 // To add a service: create its readOnlyFields.json with the "model", which is the path of its
 // schema, and call withReadOnlyFields in its Spec.js.
@@ -24,6 +25,7 @@ import {
   get,
   identity,
   isEmpty,
+  isString,
   last,
   map,
   pipe,
@@ -55,8 +57,8 @@ const importSpecs = pipe(
 
 // The other ones have their own functions to read, or to create
 const hasOperations = and(
-  get("operations.create"),
-  get("operations.read.method")
+  pipe(get("operations.create"), isString),
+  pipe(get("operations.read.method"), isString)
 );
 
 // Some resources have their own function to update: "Table" => "updateTable"

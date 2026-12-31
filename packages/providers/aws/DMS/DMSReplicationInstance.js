@@ -70,6 +70,8 @@ export const DMSReplicationInstance = ({ compare }) => ({
     "ReplicationSubnetGroupIdentifier",
     "DnsNameServers",
     "VpcSecurityGroupIds",
+    "PendingModifiedValues",
+    "ReplicationSubnetGroup",
   ],
   inferName: () =>
     pipe(

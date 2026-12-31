@@ -1,0 +1,46 @@
+{
+  "model": "amplify/service/2017-07-25/amplify-2017-07-25.json",
+  "resources": {
+    "App": [
+      "appArn",
+      "appId",
+      "createTime",
+      "defaultDomain",
+      "repositoryCloneMethod",
+      "updateTime",
+      "wafConfiguration",
+      "webhookCreateTime"
+    ],
+    "BackendEnvironment": [
+      "backendEnvironmentArn",
+      "createTime",
+      "updateTime"
+    ],
+    "Branch": [
+      "activeJobId",
+      "associatedResources",
+      "branchArn",
+      "createTime",
+      "customDomains",
+      "destinationBranch",
+      "sourceBranch",
+      "thumbnailUrl",
+      "totalNumberOfJobs",
+      "updateTime"
+    ],
+    "DomainAssociation": [
+      "certificateVerificationDNSRecord",
+      "domainAssociationArn",
+      "domainStatus",
+      "statusReason",
+      "updateStatus"
+    ],
+    "Webhook": [
+      "createTime",
+      "updateTime",
+      "webhookArn",
+      "webhookId",
+      "webhookUrl"
+    ]
+  }
+}

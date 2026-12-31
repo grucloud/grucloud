@@ -39,7 +39,6 @@ export const CognitoIdentityServiceProviderIdentityProvider = () => ({
         assert(id);
       })
     ),
-  omitProperties: [],
   propertiesDefault: {},
   dependencies: {
     userPool: {

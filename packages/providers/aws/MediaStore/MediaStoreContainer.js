@@ -53,13 +53,6 @@ export const MediaStoreContainer = () => ({
   package: "mediastore",
   client: "MediaStore",
   propertiesDefault: {},
-  omitProperties: [
-    "ARN",
-    "Endpoint",
-    "CreationTime",
-    "Status",
-    "AccessLoggingEnabled",
-  ],
   inferName: () =>
     pipe(
       get("ContainerName"),

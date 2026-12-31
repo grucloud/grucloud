@@ -30,13 +30,7 @@ export const SecurityHubMember = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: [
-    "AccountId",
-    "AdministratorId",
-    "MasterId",
-    "MemberStatus",
-    "UpdatedAt",
-  ],
+  omitProperties: ["AccountId"],
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>

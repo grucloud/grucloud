@@ -36,7 +36,7 @@ export const LakeFormationResource = () => ({
   package: "lakeformation",
   client: "LakeFormation",
   propertiesDefault: {},
-  omitProperties: ["ResourceArn", "LastModified"],
+  omitProperties: ["ResourceArn"],
   inferName: ({ dependenciesSpec: { s3Bucket } }) =>
     pipe(
       tap((s3Bucket) => {

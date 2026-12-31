@@ -84,7 +84,7 @@ export const OrganisationsOrganisationalUnit = ({}) => ({
       dependencyId: ({ lives, config }) => get("ParentId"),
     },
   },
-  omitProperties: ["Id", "Arn", "ParentId"],
+  omitProperties: ["ParentId"],
   inferName: () => get("Name"),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#describeOrganizationalUnit-property
   getById: {

@@ -34,6 +34,13 @@ export const SageMakerEndpoint = () => ({
   type: "Endpoint",
   package: "sagemaker",
   client: "SageMaker",
+  omitProperties: [
+    "DataCaptureConfig",
+    "LastDeploymentConfig",
+    "PendingDeploymentSummary",
+    "ProductionVariants",
+    "ShadowProductionVariants",
+  ],
   propertiesDefault: {},
   inferName: () =>
     pipe(

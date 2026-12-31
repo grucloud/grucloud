@@ -1,0 +1,18 @@
+{
+  "model": "oam/service/2022-06-10/oam-2022-06-10.json",
+  "resources": {
+    "Link": [
+      "Arn",
+      "Id",
+      "Label",
+      "SinkArn"
+    ],
+    "Sink": [
+      "Arn",
+      "Id"
+    ],
+    "SinkPolicy": [
+      "SinkArn"
+    ]
+  }
+}

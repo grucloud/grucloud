@@ -76,7 +76,6 @@ export const ServiceCatalogProvisioningArtifact = () => ({
     "ProductId",
     "ProvisioningArtifactId",
     "CreatedTime",
-    "Status",
     "Active",
     "Guidance",
     "Parameters.Info.LoadTemplateFromURL",
@@ -155,10 +154,7 @@ export const ServiceCatalogProvisioningArtifact = () => ({
                 providerName: config.providerName,
               }),
               find(
-                pipe(
-                  get("live.signedUrl"),
-                  startsWith(LoadTemplateFromURL)
-                )
+                pipe(get("live.signedUrl"), startsWith(LoadTemplateFromURL))
               ),
               get("id")
             )()

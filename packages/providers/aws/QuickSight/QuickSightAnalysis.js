@@ -47,6 +47,11 @@ export const QuickSightAnalysis = () => ({
     "AwsAccountId",
     "ThemeArn",
     "SourceEntity.SourceTemplate.Arn",
+    "Arn",
+    "DataSetArns",
+    "Sheets",
+    "Status",
+    "TopicArns",
   ],
   inferName: () =>
     pipe(

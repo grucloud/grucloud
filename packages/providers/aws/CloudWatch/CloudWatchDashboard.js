@@ -17,7 +17,6 @@ export const CloudWatchDashboard = ({}) => ({
   findName: () => pipe(get("DashboardName")),
   findId: () => pipe(get("DashboardArn")),
   ignoreErrorCodes: ["ResourceNotFound", "DashboardNotFoundError"],
-  omitProperties: ["DashboardArn"],
   propertiesDefault: {},
   filterLive: ({ lives, providerConfig }) =>
     pipe(

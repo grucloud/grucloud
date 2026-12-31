@@ -34,7 +34,6 @@ export const LocationRouteCalculator = () => ({
   package: "location",
   client: "Location",
   propertiesDefault: {},
-  omitProperties: ["CalculatorArn", "CreateTime", "UpdateTime"],
   inferName: () =>
     pipe(
       get("CalculatorName"),

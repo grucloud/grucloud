@@ -35,7 +35,6 @@ export const MediaConvertPreset = () => ({
   package: "mediaconvert",
   client: "MediaConvert",
   propertiesDefault: {},
-  omitProperties: ["Arn", "CreatedAt", "LastUpdated"],
   getEndpointConfig: identity,
   inferName: () =>
     pipe(

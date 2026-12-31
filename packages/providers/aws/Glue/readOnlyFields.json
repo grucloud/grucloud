@@ -1,0 +1,112 @@
+{
+  "model": "glue/service/2017-03-31/glue-2017-03-31.json",
+  "resources": {
+    "Classifier": [
+      "CsvClassifier.CreationTime",
+      "CsvClassifier.LastUpdated",
+      "CsvClassifier.Version",
+      "GrokClassifier.CreationTime",
+      "GrokClassifier.LastUpdated",
+      "GrokClassifier.Version",
+      "JsonClassifier.CreationTime",
+      "JsonClassifier.LastUpdated",
+      "JsonClassifier.Version",
+      "XMLClassifier.CreationTime",
+      "XMLClassifier.LastUpdated",
+      "XMLClassifier.Version"
+    ],
+    "Connection": [
+      "ConnectionSchemaVersion",
+      "CreationTime",
+      "LastConnectionValidationTime",
+      "LastUpdatedBy",
+      "LastUpdatedTime",
+      "Status",
+      "StatusReason"
+    ],
+    "Crawler": [
+      "CrawlElapsedTime",
+      "CreationTime",
+      "LastCrawl",
+      "LastUpdated",
+      "State",
+      "Version"
+    ],
+    "Database": [
+      "CreateTime"
+    ],
+    "DevEndpoint": [
+      "AvailabilityZone",
+      "CreatedTimestamp",
+      "FailureReason",
+      "LastModifiedTimestamp",
+      "LastUpdateStatus",
+      "PrivateAddress",
+      "PublicAddress",
+      "Status",
+      "VpcId",
+      "YarnEndpointAddress",
+      "ZeppelinRemoteSparkInterpreterPort"
+    ],
+    "Job": [
+      "AutoUpgradeMetadata",
+      "CreatedOn",
+      "LastModifiedOn",
+      "ProfileName"
+    ],
+    "MLTransform": [
+      "CreatedOn",
+      "LabelCount",
+      "LastModifiedOn",
+      "Status",
+      "TransformId"
+    ],
+    "Partition": [
+      "CreationTime"
+    ],
+    "Registry": [
+      "CreatedTime",
+      "RegistryArn",
+      "Status",
+      "UpdatedTime"
+    ],
+    "ResourcePolicy": [
+      "CreateTime",
+      "UpdateTime"
+    ],
+    "Schema": [
+      "CreatedTime",
+      "LatestSchemaVersion",
+      "NextSchemaVersion",
+      "SchemaArn",
+      "SchemaCheckpoint",
+      "SchemaStatus",
+      "UpdatedTime"
+    ],
+    "SecurityConfiguration": [
+      "CreatedTimeStamp"
+    ],
+    "Table": [
+      "CreateTime",
+      "CreatedBy",
+      "IsMaterializedView",
+      "IsMultiDialectView",
+      "IsRegisteredWithLakeFormation",
+      "RLSProperties",
+      "Status",
+      "UpdateTime"
+    ],
+    "Trigger": [
+      "Id"
+    ],
+    "UserDefinedFunction": [
+      "CreateTime"
+    ],
+    "Workflow": [
+      "BlueprintDetails",
+      "CreatedOn",
+      "Graph",
+      "LastModifiedOn"
+    ]
+  }
+}

@@ -51,15 +51,10 @@ export const MediaLiveMultiplex = () => ({
   omitProperties: [
     "RoleArn",
     "MultiplexId",
-    "Arn",
-    "State",
     "Vpc",
-    "PipelinesRunningCount",
     "PipelineDetails",
-    "Destinations",
     "AttachedChannels",
     "MultiplexSecurityGroups",
-    "ProgramCount",
   ],
   inferName: () =>
     pipe(

@@ -1,0 +1,18 @@
+{
+  "model": "codebuild/service/2016-10-06/codebuild-2016-10-06.json",
+  "resources": {
+    "Project": [
+      "arn",
+      "created",
+      "lastModified",
+      "projectVisibility",
+      "publicProjectAlias"
+    ],
+    "ReportGroup": [
+      "arn",
+      "created",
+      "lastModified",
+      "status"
+    ]
+  }
+}

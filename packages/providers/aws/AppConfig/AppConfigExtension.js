@@ -74,7 +74,7 @@ export const AppConfigExtension = () => ({
   package: "appconfig",
   client: "AppConfig",
   propertiesDefault: {},
-  omitProperties: ["ExtensionIdentifier", "Arn"],
+  omitProperties: ["ExtensionIdentifier"],
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>

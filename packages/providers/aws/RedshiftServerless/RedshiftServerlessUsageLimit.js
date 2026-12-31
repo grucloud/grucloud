@@ -25,7 +25,7 @@ export const RedshiftServerlessUsageLimit = () => ({
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},
-  omitProperties: ["usageLimitArn", "usageLimitId", "resourceArn"],
+  omitProperties: ["resourceArn"],
   inferName:
     ({ dependenciesSpec: { workgroup } }) =>
     ({ usageType }) =>

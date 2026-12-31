@@ -22,6 +22,7 @@ export const DocDBGlobalCluster = () => ({
   type: "GlobalCluster",
   package: "docdb",
   client: "DocDB",
+  omitProperties: ["TagList"],
   propertiesDefault: {},
   inferName: () =>
     pipe(

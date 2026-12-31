@@ -72,7 +72,7 @@ export const SyntheticsGroup = () => ({
   package: "synthetics",
   client: "Synthetics",
   propertiesDefault: {},
-  omitProperties: ["Id", "Arn", "CreatedTime", "LastModifiedTime", "Canaries"],
+  omitProperties: ["Canaries"],
   inferName: () =>
     pipe(
       get("Name"),

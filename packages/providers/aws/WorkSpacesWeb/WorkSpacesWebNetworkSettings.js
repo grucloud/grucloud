@@ -50,13 +50,7 @@ export const WorkSpacesWebNetworkSettings = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: [
-    "networkSettingsArn",
-    "associatedPortalArns",
-    "vpcId",
-    "subnetIds",
-    "securityGroupIds",
-  ],
+  omitProperties: ["vpcId", "subnetIds", "securityGroupIds"],
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>

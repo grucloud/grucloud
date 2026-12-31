@@ -85,10 +85,6 @@ export const RUMAppMonitor = () => ({
     CwLogEnabled: false,
   },
   omitProperties: [
-    "Created",
-    "Id",
-    "LastModified",
-    "State",
     "AppMonitorConfiguration.GuestRoleArn",
     "AppMonitorConfiguration.IdentityPoolId",
     "Arn",

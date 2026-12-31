@@ -72,16 +72,7 @@ export const AppStreamImageBuilder = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "IamRoleArn",
-    "VpcConfig",
-    "State",
-    "StateChangeReason",
-    "CreatedTime",
-    "NetworkAccessConfiguration",
-    "ImageBuilderErrors",
-    "AccessEndpoints.VpceId",
-  ],
+  omitProperties: ["IamRoleArn", "VpcConfig", "AccessEndpoints.VpceId"],
   dependencies: {
     iamRole: {
       type: "Role",

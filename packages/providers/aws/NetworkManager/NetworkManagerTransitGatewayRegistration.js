@@ -19,7 +19,7 @@ export const NetworkManagerTransitGatewayRegistration = () => ({
   client: "NetworkManager",
   ignoreErrorCodes: ["ValidationException"],
   ignoreErrorMessages: ["Incorrect input"],
-  omitProperties: ["GlobalNetworkId", "TransitGatewayArn", "State"],
+  omitProperties: ["GlobalNetworkId", "TransitGatewayArn"],
   inferName: ({ dependenciesSpec: { globalNetwork, transitGateway } }) =>
     pipe(
       tap(() => {

@@ -116,14 +116,7 @@ export const AppflowConnectorProfile = ({ compare }) => ({
   package: "appflow",
   client: "Appflow",
   propertiesDefault: {},
-  omitProperties: [
-    "connectorProfileArn",
-    "createdAt",
-    "credentialsArn",
-    "lastUpdatedAt",
-    "privateConnectionProvisioningState",
-    "kmsArn",
-  ],
+  omitProperties: ["privateConnectionProvisioningState", "kmsArn"],
   inferName: () =>
     pipe(
       get("connectorProfileName"),

@@ -1,0 +1,17 @@
+{
+  "model": "cloudhsm-v2/service/2017-04-28/cloudhsm-v2-2017-04-28.json",
+  "resources": {
+    "Cluster": [
+      "BackupPolicy",
+      "Certificates",
+      "ClusterId",
+      "CreateTimestamp",
+      "PreCoPassword",
+      "SecurityGroup",
+      "State",
+      "StateMessage",
+      "SubnetMapping",
+      "VpcId"
+    ]
+  }
+}

@@ -36,7 +36,6 @@ export const RolesAnywhereTrustAnchor = () => ({
   package: "rolesanywhere",
   client: "RolesAnywhere",
   propertiesDefault: {},
-  omitProperties: ["trustAnchorId", "createdAt", "trustAnchorArn", "updatedAt"],
   inferName: () =>
     pipe(
       get("name"),

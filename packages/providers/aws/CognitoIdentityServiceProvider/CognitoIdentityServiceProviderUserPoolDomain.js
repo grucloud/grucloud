@@ -40,15 +40,7 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "AWSAccountId",
-    "CloudFrontDistribution",
-    "S3Bucket",
-    "Status",
-    "UserPoolId",
-    "Version",
-    "CustomDomainConfig",
-  ],
+  omitProperties: ["UserPoolId", "CustomDomainConfig"],
   propertiesDefault: { ManagedLoginVersion: 1 },
   dependencies: {
     userPool: {

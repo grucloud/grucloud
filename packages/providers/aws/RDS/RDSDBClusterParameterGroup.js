@@ -61,12 +61,7 @@ export const RDSDBClusterParameterGroup = ({ compare }) => ({
   client: "RDS",
   ignoreErrorCodes: ["DBParameterGroupNotFoundFault"],
   propertiesDefault: {},
-  omitProperties: [
-    "SubnetGroupStatus",
-    "VpcId",
-    "DBClusterParameterGroupArn",
-    "SubnetIds",
-  ],
+  omitProperties: ["SubnetGroupStatus", "VpcId", "SubnetIds"],
   inferName: () => get("DBClusterParameterGroupName"),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),

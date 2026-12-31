@@ -64,7 +64,12 @@ export const SchedulerSchedule = ({ compare }) => ({
   client: "Scheduler",
   ignoreErrorCodes: ["ResourceNotFoundException"],
   propertiesDefault: { State: "ENABLED", ActionAfterCompletion: "NONE" },
-  omitProperties: ["KmsKeyArn", "Target.DeadLetterConfig", "Target.RoleArn"],
+  omitProperties: [
+    "Arn",
+    "KmsKeyArn",
+    "Target.DeadLetterConfig",
+    "Target.RoleArn",
+  ],
   inferName: () => get("Name"),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),

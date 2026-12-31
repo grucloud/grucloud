@@ -13,29 +13,20 @@
       "LastExecutionDate",
       "LastSuccessfulExecutionDate",
       "LastUpdateAssociationDate",
-      "Overview",
-      "Status",
-      "TriggeredAlarms"
+      "Overview"
     ],
     "Document": [
-      "ApprovedVersion",
-      "AttachmentsInformation",
       "Author",
       "Category",
       "CategoryEnum",
       "CreatedDate",
-      "DefaultVersion",
       "Description",
       "Hash",
       "HashType",
-      "LatestVersion",
       "Owner",
-      "Parameters",
-      "PendingReviewVersion",
       "PlatformTypes",
       "ReviewInformation",
       "ReviewStatus",
-      "SchemaVersion",
       "Sha1",
       "Status",
       "StatusInformation"
@@ -63,10 +54,6 @@
       "CreatedDate",
       "ModifiedDate",
       "PatchGroups"
-    ],
-    "ResourceDataSync": [
-      "NextToken",
-      "ResourceDataSyncItems"
     ],
     "ServiceSetting": [
       "ARN",

@@ -1,0 +1,25 @@
+{
+  "model": "rekognition/service/2016-06-27/rekognition-2016-06-27.json",
+  "resources": {
+    "Collection": [
+      "CollectionARN",
+      "CreationTimestamp",
+      "FaceCount",
+      "FaceModelVersion",
+      "UserCount"
+    ],
+    "Project": [
+      "CreationTimestamp",
+      "Datasets",
+      "ProjectArn",
+      "Status"
+    ],
+    "StreamProcessor": [
+      "CreationTimestamp",
+      "LastUpdateTimestamp",
+      "Status",
+      "StatusMessage",
+      "StreamProcessorArn"
+    ]
+  }
+}

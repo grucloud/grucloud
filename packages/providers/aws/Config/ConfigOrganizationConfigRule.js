@@ -24,11 +24,7 @@ export const ConfigOrganizationConfigRule = () => ({
   package: "config-service",
   client: "ConfigService",
   propertiesDefault: {},
-  omitProperties: [
-    "OrganizationConfigRuleArn",
-    "ExcludedAccounts",
-    "LastUpdateTime",
-  ],
+  omitProperties: ["ExcludedAccounts"],
   inferName: () =>
     pipe(
       get("OrganizationConfigRuleName"),

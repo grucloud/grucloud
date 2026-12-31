@@ -1,0 +1,25 @@
+{
+  "model": "codecommit/service/2015-04-13/codecommit-2015-04-13.json",
+  "resources": {
+    "ApprovalRuleTemplate": [
+      "approvalRuleTemplateId",
+      "creationDate",
+      "lastModifiedDate",
+      "lastModifiedUser",
+      "ruleContentSha256"
+    ],
+    "Repository": [
+      "Arn",
+      "accountId",
+      "cloneUrlHttp",
+      "cloneUrlSsh",
+      "creationDate",
+      "defaultBranch",
+      "lastModifiedDate",
+      "repositoryId"
+    ],
+    "RepositoryTriggers": [
+      "configurationId"
+    ]
+  }
+}

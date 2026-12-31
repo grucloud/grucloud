@@ -6,7 +6,6 @@
       "CreationTime",
       "DirectoryInformation",
       "FailureDetails",
-      "FileSystem",
       "KmsKeyId",
       "Lifecycle",
       "OwnerId",
@@ -16,8 +15,7 @@
       "SizeInBytes",
       "SourceBackupId",
       "SourceBackupRegion",
-      "Type",
-      "Volume"
+      "Type"
     ],
     "DataRepositoryAssociation": [
       "AssociationId",
@@ -27,7 +25,6 @@
       "FileCacheId",
       "FileCachePath",
       "Lifecycle",
-      "NFS",
       "ResourceARN"
     ],
     "FileCache": [
@@ -51,7 +48,6 @@
       "FailureDetails",
       "FileSystemId",
       "Lifecycle",
-      "LustreConfiguration.DataRepositoryConfiguration",
       "LustreConfiguration.MountName",
       "NetworkInterfaceIds",
       "OntapConfiguration.Endpoints",
@@ -94,19 +90,15 @@
       "Lifecycle",
       "LifecycleTransitionReason",
       "OntapConfiguration.AggregateConfiguration.TotalConstituents",
-      "OntapConfiguration.FlexCacheEndpointType",
       "OntapConfiguration.StorageVirtualMachineRoot",
       "OntapConfiguration.UUID",
-      "OpenZFSConfiguration.CopyStrategy",
       "OpenZFSConfiguration.DeleteClonedVolumes",
       "OpenZFSConfiguration.DeleteIntermediateData",
       "OpenZFSConfiguration.DeleteIntermediateSnaphots",
       "OpenZFSConfiguration.DestinationSnapshot",
       "OpenZFSConfiguration.RestoreToSnapshot",
-      "OpenZFSConfiguration.SourceSnapshotARN",
       "OpenZFSConfiguration.VolumePath",
-      "ResourceARN",
-      "VolumeId"
+      "ResourceARN"
     ]
   }
 }

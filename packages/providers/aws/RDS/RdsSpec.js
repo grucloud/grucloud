@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { isOurMinionFactory, compareAws } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { RDSDBCluster } from "./RDSDBCluster.js";
 import { RDSDBClusterEndpoint } from "./RDSDBClusterEndpoint.js";
@@ -40,6 +40,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

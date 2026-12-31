@@ -1,13 +1,20 @@
 import assert from "node:assert";
-import { defaultsDeep, get, isEmpty, pick, pipe, tap, startsWith } from "riocuru";
+import {
+  defaultsDeep,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  startsWith,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./KeyspacesCommon.js";
 
-const cannotBeDeleted = () =>
-  pipe(get("keyspaceName"), startsWith("system"));
+const cannotBeDeleted = () => pipe(get("keyspaceName"), startsWith("system"));
 
 const buildArn = () =>
   pipe(
@@ -35,8 +42,9 @@ export const KeyspacesKeyspace = () => ({
   type: "Keyspace",
   package: "keyspaces",
   client: "Keyspaces",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["replicationRegions"],
   propertiesDefault: {},
-  omitProperties: ["resourceArn"],
   inferName: () =>
     pipe(
       get("keyspaceName"),

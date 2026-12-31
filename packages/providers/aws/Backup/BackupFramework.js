@@ -21,13 +21,7 @@ export const BackupFramework = ({}) => ({
   findName: () => pipe(get("FrameworkName")),
   findId: () => pipe(get("FrameworkArn")),
   propertiesDefault: {},
-  omitProperties: [
-    "FrameworkStatus",
-    "FrameworkArn",
-    "DeploymentStatus",
-    "NumberOfControls",
-    "CreationTime",
-  ],
+  omitProperties: ["NumberOfControls"],
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {

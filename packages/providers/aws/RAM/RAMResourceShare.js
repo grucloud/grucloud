@@ -84,13 +84,7 @@ export const RAMResourceShare = ({}) => ({
   managedByOther: managedByOtherAccount,
   cannotBeDeleted: managedByOtherAccount,
   ignoreErrorCodes: ["UnknownResourceException"],
-  omitProperties: [
-    "creationTime",
-    "lastUpdatedTime",
-    "owningAccountId",
-    "resourceShareArn",
-    "status",
-  ],
+  omitProperties: ["resourceShareArn"],
   propertiesDefault: { allowExternalPrincipals: false },
   dependencies: {
     permissions: {

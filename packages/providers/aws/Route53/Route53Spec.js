@@ -28,7 +28,7 @@ import {
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import {
   isOurMinion,
@@ -136,13 +136,18 @@ const assignResourceRecords = ({ lives, providerConfig }) =>
     )
   );
 
+const createResource = pipe(
+  withReadOnlyFields(import.meta.dirname),
+  createAwsService
+);
+
 export default pipe(
   () => [
-    createAwsService(Route53CidrCollection({ compare })),
-    //createAwsService(Route53CidrLocation({ compare })),
-    createAwsService(Route53DelegationSet({ compare })),
-    createAwsService(Route53DNSSEC({ compare })),
-    createAwsService(Route53HealthCheck({ compare })),
+    createResource(Route53CidrCollection({ compare })),
+    //createResource(Route53CidrLocation({ compare })),
+    createResource(Route53DelegationSet({ compare })),
+    createResource(Route53DNSSEC({ compare })),
+    createResource(Route53HealthCheck({ compare })),
     {
       type: "HostedZone",
       dependencies: {
@@ -223,8 +228,8 @@ export default pipe(
           })
         ),
     },
-    createAwsService(Route53KeySigningKey({ compare })),
-    createAwsService(Route53QueryLog({ compare })),
+    createResource(Route53KeySigningKey({ compare })),
+    createResource(Route53QueryLog({ compare })),
     {
       type: "Record",
       dependencies: {
@@ -318,10 +323,7 @@ export default pipe(
       filterLive: ({ lives, providerConfig }) =>
         pipe(
           unless(
-            pipe(
-              get("AliasTarget.DNSName", ""),
-              startsWith("s3-website")
-            ),
+            pipe(get("AliasTarget.DNSName", ""), startsWith("s3-website")),
             omit(["AliasTarget.DNSName", "AliasTarget.HostedZoneId"])
           ),
           assign({
@@ -352,10 +354,10 @@ export default pipe(
       //TODO remove ?
       ignoreResource: () => get("cannotBeDeleted"),
     },
-    createAwsService(Route53TrafficPolicy({ compare })),
-    createAwsService(Route53TrafficPolicyInstance({ compare })),
-    createAwsService(Route53ZoneVpcAssociation({ compare })),
-    createAwsService(Route53VpcAssociationAuthorization({ compare })),
+    createResource(Route53TrafficPolicy({ compare })),
+    createResource(Route53TrafficPolicyInstance({ compare })),
+    createResource(Route53ZoneVpcAssociation({ compare })),
+    createResource(Route53VpcAssociationAuthorization({ compare })),
   ],
   map(defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion }))
 );

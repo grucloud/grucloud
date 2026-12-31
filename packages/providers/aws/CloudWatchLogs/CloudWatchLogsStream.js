@@ -59,7 +59,6 @@ export const CloudWatchLogsStream = ({ compare }) => ({
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: [],
   managedByOther,
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup } }) =>

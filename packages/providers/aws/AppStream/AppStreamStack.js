@@ -128,8 +128,6 @@ export const AppStreamStack = () => ({
       })
     ),
   omitProperties: [
-    "Arn",
-    "CreatedTime",
     "ApplicationSettings.S3BucketName",
     "StorageConnectors[].ResourceIdentifier",
   ],

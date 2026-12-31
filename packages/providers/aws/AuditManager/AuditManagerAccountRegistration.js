@@ -35,7 +35,7 @@ export const AuditManagerAccountRegistration = () => ({
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},
-  omitProperties: ["kmsKey", "delegatedAdminAccount", "status"],
+  omitProperties: ["kmsKey", "delegatedAdminAccount"],
   inferName: findName,
   findName: findName,
   findId: findName,

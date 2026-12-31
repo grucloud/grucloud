@@ -75,7 +75,6 @@ export const TransferUser = () => ({
   propertiesDefault: {},
   propertiesRemovable: ["SshPublicKeys"],
   omitProperties: [
-    "Arn",
     "Role",
     "SshPublicKeyCount",
     "SshPublicKeys[].DateImported",

@@ -87,7 +87,6 @@ export const EC2TrafficMirrorFilter = () => ({
   propertiesDefault: {},
   propertiesRemovable: ["EgressFilterRules", "IngressFilterRules"],
   omitProperties: [
-    "TrafficMirrorFilterId",
     "EgressFilterRules[].TrafficDirection",
     "EgressFilterRules[].TrafficMirrorFilterId",
     "EgressFilterRules[].TrafficMirrorFilterRuleId",

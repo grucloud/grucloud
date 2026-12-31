@@ -1,0 +1,29 @@
+{
+  "model": "secrets-manager/service/2017-10-17/secrets-manager-2017-10-17.json",
+  "resources": {
+    "SecretRotation": [
+      "ARN",
+      "CreatedDate",
+      "CrossAccountPrimary",
+      "CrossAccountReplicas",
+      "DeletedDate",
+      "Description",
+      "KmsKeyId",
+      "LastAccessedDate",
+      "LastChangedDate",
+      "LastRotatedDate",
+      "Name",
+      "NextRotationDate",
+      "OwningService",
+      "PrimaryRegion",
+      "ReplicationStatus",
+      "RotationEnabled",
+      "Type",
+      "VersionIdsToStages"
+    ],
+    "ResourcePolicy": [
+      "ARN",
+      "Name"
+    ]
+  }
+}

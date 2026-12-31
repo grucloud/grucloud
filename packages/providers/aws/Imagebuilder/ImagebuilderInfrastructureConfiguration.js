@@ -62,14 +62,7 @@ export const ImagebuilderInfrastructureConfiguration = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "arn",
-    "dateCreated",
-    "dateUpdated",
-    "securityGroupIds",
-    "subnetId",
-    "instanceProfileName",
-  ],
+  omitProperties: ["securityGroupIds", "subnetId", "instanceProfileName"],
   dependencies: {
     instanceProfile: {
       type: "InstanceProfile",

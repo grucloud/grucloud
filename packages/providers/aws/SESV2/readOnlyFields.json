@@ -1,0 +1,22 @@
+{
+  "model": "sesv2/service/2019-09-27/sesv2-2019-09-27.json",
+  "resources": {
+    "ContactList": [
+      "CreatedTimestamp",
+      "LastUpdatedTimestamp"
+    ],
+    "DedicatedIp": [
+      "WarmupPercentage",
+      "WarmupStatus"
+    ],
+    "EmailIdentity": [
+      "FeedbackForwardingStatus",
+      "IdentityType",
+      "MailFromAttributes",
+      "Policies",
+      "VerificationInfo",
+      "VerificationStatus",
+      "VerifiedForSendingStatus"
+    ]
+  }
+}

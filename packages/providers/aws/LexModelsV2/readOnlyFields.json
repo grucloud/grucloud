@@ -1,0 +1,34 @@
+{
+  "model": "lex-models-v2/service/2020-08-07/lex-models-v2-2020-08-07.json",
+  "resources": {
+    "Bot": [
+      "botId",
+      "botStatus",
+      "creationDateTime",
+      "failureReasons",
+      "lastUpdatedDateTime"
+    ],
+    "BotAlias": [
+      "botAliasId",
+      "botAliasStatus",
+      "creationDateTime",
+      "lastUpdatedDateTime"
+    ],
+    "BotLocale": [
+      "botLocaleHistoryEvents",
+      "botLocaleStatus",
+      "creationDateTime",
+      "failureReasons",
+      "intentsCount",
+      "lastBuildSubmittedDateTime",
+      "lastUpdatedDateTime",
+      "localeName",
+      "recommendedActions",
+      "slotTypesCount"
+    ],
+    "Intent": [
+      "creationDateTime",
+      "lastUpdatedDateTime"
+    ]
+  }
+}

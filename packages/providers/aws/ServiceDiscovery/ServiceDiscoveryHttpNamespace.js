@@ -38,7 +38,6 @@ export const ServiceDiscoveryHttpNamespace = () => ({
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},
-  omitProperties: ["CreateDate", "Id", "Arn", "Type"],
   inferName: () =>
     pipe(
       get("Name"),

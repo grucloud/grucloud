@@ -3,7 +3,6 @@
   "resources": {
     "App": [
       "AppArn",
-      "BuiltInLifecycleConfigArn",
       "CreationTime",
       "EffectiveTrustedIdentityPropagationStatus",
       "FailureReason",
@@ -24,7 +23,6 @@
     "DeviceFleet": [
       "CreationTime",
       "DeviceFleetArn",
-      "IotRoleAlias",
       "LastModifiedTime"
     ],
     "DataQualityJobDefinition": [
@@ -34,31 +32,23 @@
     "Domain": [
       "CreationTime",
       "DomainArn",
-      "DomainId",
       "FailureReason",
       "HomeEfsFileSystemId",
       "LastModifiedTime",
       "SecurityGroupIdForDomainBoundary",
-      "SingleSignOnApplicationArn",
       "SingleSignOnManagedApplicationInstanceId",
-      "Status",
       "Url"
     ],
     "Endpoint": [
       "AsyncInferenceConfig",
       "CreationTime",
       "CrossRegionTrafficConfig",
-      "DataCaptureConfig",
       "EndpointArn",
       "EndpointStatus",
       "ExplainerConfig",
       "FailureReason",
-      "LastDeploymentConfig",
       "LastModifiedTime",
       "MetricsConfig",
-      "PendingDeploymentSummary",
-      "ProductionVariants",
-      "ShadowProductionVariants",
       "TracingConfig"
     ],
     "EndpointConfig": [
@@ -86,7 +76,6 @@
       "CreationTime",
       "HumanTaskUiArn",
       "HumanTaskUiStatus",
-      "UiTemplate.ContentSha256",
       "UiTemplate.Url"
     ],
     "Image": [
@@ -107,8 +96,7 @@
     ],
     "Model": [
       "CreationTime",
-      "DeploymentRecommendation",
-      "ModelArn"
+      "DeploymentRecommendation"
     ],
     "ModelPackageGroup": [
       "CreatedBy",
@@ -121,10 +109,8 @@
       "EndpointName",
       "FailureReason",
       "LastModifiedTime",
-      "LastMonitoringExecutionSummary",
       "MonitoringScheduleArn",
-      "MonitoringScheduleStatus",
-      "MonitoringType"
+      "MonitoringScheduleStatus"
     ],
     "NotebookInstance": [
       "CreationTime",
@@ -132,7 +118,6 @@
       "LastModifiedTime",
       "NetworkInterfaceId",
       "NotebookInstanceArn",
-      "NotebookInstanceLifecycleConfigName",
       "NotebookInstanceStatus",
       "SecurityGroups",
       "Url"
@@ -148,7 +133,6 @@
       "LastModifiedBy",
       "LastModifiedTime",
       "ProjectArn",
-      "ProjectConfigDetails",
       "ProjectId",
       "ProjectStatus",
       "ProjectType",
@@ -161,7 +145,6 @@
     "Space": [
       "CreationTime",
       "FailureReason",
-      "HomeEfsFileSystemUid",
       "LastModifiedTime",
       "SpaceArn",
       "Status",
@@ -177,7 +160,6 @@
       "FailureReason",
       "HomeEfsFileSystemUid",
       "LastModifiedTime",
-      "Status",
       "UserProfileArn"
     ],
     "Workforce": [

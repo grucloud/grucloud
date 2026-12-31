@@ -32,7 +32,6 @@ export const SecurityHubFindingAggregator = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: ["FindingAggregatorArn"],
   inferName: () =>
     pipe(
       extractName,

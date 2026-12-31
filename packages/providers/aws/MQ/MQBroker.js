@@ -30,19 +30,7 @@ export const MQBroker = ({ compare }) => ({
   inferName: () => get("BrokerName"),
   findName: () => pipe(get("BrokerName")),
   findId: () => pipe(get("BrokerArn")),
-  omitProperties: [
-    "ActionsRequired",
-    "BrokerArn",
-    "BrokerId",
-    "BrokerState",
-    "Created",
-    "SubnetIds",
-    "SecurityGroups",
-    "BrokerInstances",
-    "Configuration",
-    "Logs.AuditLogGroup",
-    "Logs.GeneralLogGroup",
-  ],
+  omitProperties: ["BrokerArn", "SubnetIds", "SecurityGroups", "Configuration"],
   propertiesDefault: {},
   dependencies: {
     configuration: {

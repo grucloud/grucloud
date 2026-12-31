@@ -51,12 +51,6 @@ export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
   managedByOther: cannotBeDeleted,
   dependencies: {},
   propertiesDefault: {},
-  omitProperties: [
-    "AutoScalingConfigurationArn",
-    "Status",
-    "CreatedAt",
-    "DeletedAt",
-  ],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#describeAutoScalingConfiguration-property
   getById: {
     method: "describeAutoScalingConfiguration",

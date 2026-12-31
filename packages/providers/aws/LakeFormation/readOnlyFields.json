@@ -1,0 +1,9 @@
+{
+  "model": "lakeformation/service/2017-03-31/lakeformation-2017-03-31.json",
+  "resources": {
+    "Resource": [
+      "LastModified",
+      "VerificationStatus"
+    ]
+  }
+}

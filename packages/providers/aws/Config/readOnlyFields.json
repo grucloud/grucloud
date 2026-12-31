@@ -1,0 +1,26 @@
+{
+  "model": "config-service/service/2014-11-12/config-service-2014-11-12.json",
+  "resources": {
+    "ConfigurationAggregator": [
+      "ConfigurationAggregatorArn",
+      "CreatedBy",
+      "CreationTime",
+      "LastUpdatedTime"
+    ],
+    "ConformancePack": [
+      "ConformancePackArn",
+      "ConformancePackId",
+      "CreatedBy",
+      "LastUpdateRequestedTime",
+      "Type"
+    ],
+    "OrganizationConfigRule": [
+      "LastUpdateTime",
+      "OrganizationConfigRuleArn"
+    ],
+    "OrganizationConformancePack": [
+      "LastUpdateTime",
+      "OrganizationConformancePackArn"
+    ]
+  }
+}

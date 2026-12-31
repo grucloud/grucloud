@@ -24,14 +24,7 @@ export const OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},
-  omitProperties: [
-    "vpcId",
-    "subnetIds",
-    "securityGroupIds",
-    "createdDate",
-    "id",
-    "status",
-  ],
+  omitProperties: ["vpcId", "subnetIds", "securityGroupIds"],
   inferName: () => pipe(get("name")),
   findName: () => pipe(get("name")),
   findId: () =>

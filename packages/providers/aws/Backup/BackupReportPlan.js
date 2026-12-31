@@ -52,14 +52,7 @@ export const BackupReportPlan = ({}) => ({
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   propertiesDefault: {},
-  omitProperties: [
-    "ReportPlanArn",
-    "CreationTime",
-    "DeploymentStatus",
-    "LastAttemptedExecutionTime",
-    "LastSuccessfulExecutionTime",
-    "ReportSetting.NumberOfFrameworks",
-  ],
+  omitProperties: ["ReportSetting.NumberOfFrameworks"],
 
   dependencies: {
     s3Bucket: {

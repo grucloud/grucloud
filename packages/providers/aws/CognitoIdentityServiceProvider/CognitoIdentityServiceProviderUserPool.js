@@ -75,15 +75,9 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
       })
     ),
   omitProperties: [
-    "Arn",
     "ProviderName",
-    "CreationDate",
     "EstimatedNumberOfUsers",
-    "LastModifiedDate",
-    "Id",
     "AdminCreateUserConfig.UnusedAccountValidityDays",
-    "Domain",
-    "CustomDomain",
     "SchemaAttributes",
     "AcrConfiguration",
     "IssuerConfiguration",

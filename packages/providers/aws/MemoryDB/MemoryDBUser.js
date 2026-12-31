@@ -29,13 +29,7 @@ export const MemoryDBUser = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["UserNotFoundFault"],
-  omitProperties: [
-    "ACLNames",
-    "ARN",
-    "MinimumEngineVersion",
-    "Status",
-    "AuthenticationMode.PasswordCount",
-  ],
+  omitProperties: ["AuthenticationMode.PasswordCount"],
   environmentVariables: [
     {
       path: "AuthenticationMode.Passwords",

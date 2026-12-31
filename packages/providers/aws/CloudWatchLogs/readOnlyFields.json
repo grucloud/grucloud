@@ -1,0 +1,46 @@
+{
+  "model": "cloudwatch-logs/service/2014-03-28/cloudwatch-logs-2014-03-28.json",
+  "resources": {
+    "Destination": [
+      "accessPolicy",
+      "arn",
+      "creationTime"
+    ],
+    "DestinationPolicy": [
+      "arn",
+      "creationTime",
+      "roleArn",
+      "targetArn"
+    ],
+    "LogGroup": [
+      "arn",
+      "bearerTokenAuthenticationEnabled",
+      "creationTime",
+      "dataProtectionStatus",
+      "inheritedProperties",
+      "logGroupArn",
+      "metricFilterCount",
+      "retentionInDays",
+      "retentionPolicyName",
+      "storedBytes"
+    ],
+    "MetricFilter": [
+      "creationTime"
+    ],
+    "QueryDefinition": [
+      "lastModified"
+    ],
+    "LogStream": [
+      "arn",
+      "creationTime",
+      "firstEventTimestamp",
+      "lastEventTimestamp",
+      "lastIngestionTime",
+      "storedBytes",
+      "uploadSequenceToken"
+    ],
+    "SubscriptionFilter": [
+      "creationTime"
+    ]
+  }
+}

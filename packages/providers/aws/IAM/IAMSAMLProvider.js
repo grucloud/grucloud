@@ -72,7 +72,7 @@ export const IAMSAMLProvider = () => ({
   propertiesDefault: {},
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  omitProperties: ["CreateDate", "ValidUntil", "SAMLProviderArn"],
+  omitProperties: ["SAMLProviderArn"],
   inferName: () =>
     pipe(
       get("Name"),

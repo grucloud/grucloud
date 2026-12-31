@@ -34,6 +34,7 @@ export const SageMakerProject = () => ({
   type: "Project",
   package: "sagemaker",
   client: "SageMaker",
+  omitProperties: ["ProjectConfigDetails"],
   propertiesDefault: {},
   // create and update accept it as TemplateProviders
   keepProperties: ["TemplateProviderDetails"],

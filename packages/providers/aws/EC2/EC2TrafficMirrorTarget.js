@@ -31,7 +31,6 @@ export const EC2TrafficMirrorTarget = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: ["TrafficMirrorTargetId", "OwnerId"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: [

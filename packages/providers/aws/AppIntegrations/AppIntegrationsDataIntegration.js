@@ -48,7 +48,6 @@ export const AppIntegrationsDataIntegration = () => ({
   package: "appintegrations",
   client: "AppIntegrations",
   propertiesDefault: {},
-  omitProperties: ["Arn"],
   inferName: () =>
     pipe(
       get("Name"),

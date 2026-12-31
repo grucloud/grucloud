@@ -1,0 +1,13 @@
+{
+  "model": "emr-containers/service/2020-10-01/emr-containers-2020-10-01.json",
+  "resources": {
+    "VirtualCluster": [
+      "arn",
+      "createdAt",
+      "failureReason",
+      "schedulerStatus",
+      "state",
+      "stateDetails"
+    ]
+  }
+}

@@ -177,16 +177,10 @@ export const RDSOptionGroup = ({ compare }) => ({
   type: "OptionGroup",
   package: "rds",
   client: "RDS",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Options"],
   propertiesDefault: {},
   propertiesRemovable: ["Options"],
-  omitProperties: [
-    "VpcId",
-    "AllowsVpcAndNonVpcInstanceMemberships",
-    "OptionGroupArn",
-    "SourceAccountId",
-    "SourceOptionGroup",
-    "CopyTimestamp",
-  ],
   inferName: () =>
     pipe(
       get("OptionGroupName"),

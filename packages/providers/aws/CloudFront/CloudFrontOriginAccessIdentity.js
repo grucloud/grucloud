@@ -48,7 +48,6 @@ export const CloudFrontOriginAccessIdentity = ({ compare }) => ({
   omitProperties: [
     "Id",
     "Type",
-    "ETag",
     "LastModifiedTime",
     "CloudFrontOriginAccessIdentityConfig.CallerReference",
   ],

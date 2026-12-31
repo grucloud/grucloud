@@ -86,6 +86,8 @@ export const RAMPrincipalAssociation = ({}) => ({
   type: "PrincipalAssociation",
   package: "ram",
   client: "RAM",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["associatedEntity"],
   inferName:
     ({ dependenciesSpec: { resourceShare, ...dependencies } }) =>
     ({ associatedEntity }) =>
@@ -143,21 +145,11 @@ export const RAMPrincipalAssociation = ({}) => ({
     },
     ...PrincipalAssociationDependencies,
   },
-  omitProperties: [
-    "creationTime",
-    "lastUpdatedTime",
-    "associationType",
-    "resourceShareName",
-    "resourceShareArn",
-    "status",
-  ],
+  omitProperties: ["resourceShareName", "resourceShareArn"],
   filterLive: ({ providerConfig }) =>
     pipe(
       switchCase(
-        pipe(
-          get("associatedEntity"),
-          startsWith("arn:aws:organizations")
-        ),
+        pipe(get("associatedEntity"), startsWith("arn:aws:organizations")),
         omit(["associatedEntity"]),
         assignValueFromConfig({ providerConfig, key: "associatedEntity" })
       )

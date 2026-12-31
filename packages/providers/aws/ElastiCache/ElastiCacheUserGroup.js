@@ -31,6 +31,7 @@ export const ElastiCacheUserGroup = () => ({
   type: "UserGroup",
   package: "elasticache",
   client: "ElastiCache",
+  omitProperties: ["PendingChanges"],
   ignoreErrorCodes: ["UserGroupNotFound", "UserGroupNotFoundFault"],
   inferName: () => get("UserGroupId"),
   findName: () => pipe(get("UserGroupId")),

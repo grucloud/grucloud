@@ -24,7 +24,6 @@ export const DirectoryServiceTrust = () => ({
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},
-  omitProperties: ["TrustId"],
   inferName: () =>
     pipe(
       get("RemoteDomainName"),

@@ -23,10 +23,12 @@ export const UsagePlanKey = ({}) => ({
   type: "UsagePlanKey",
   package: "api-gateway",
   client: "APIGateway",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["name"],
   findName: () => pipe(get("name")),
   findId,
   getByName: getByNameCore,
-  omitProperties: ["id", "keyId", "usagePlanId"],
+  omitProperties: ["keyId", "usagePlanId"],
   inferName: () => pipe(get("name")),
   propertiesDefault: { keyType: "API_KEY" },
   dependencies: {

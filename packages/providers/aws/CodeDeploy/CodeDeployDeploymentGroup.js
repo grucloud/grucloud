@@ -289,7 +289,7 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
         })
       )
     ),
-  omitProperties: ["deploymentGroupId", "serviceRoleArn"],
+  omitProperties: ["serviceRoleArn"],
   propertiesDefault: {
     outdatedInstancesStrategy: "UPDATE",
     terminationHookEnabled: false,

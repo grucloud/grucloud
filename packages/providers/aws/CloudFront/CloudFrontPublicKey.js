@@ -44,7 +44,6 @@ export const CloudFrontPublicKey = ({ compare }) => ({
   omitProperties: [
     "Id",
     "Type",
-    "ETag",
     "LastModifiedTime",
     "PublicKeyConfig.CallerReference",
   ],

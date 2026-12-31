@@ -33,8 +33,7 @@ const pickId = pipe(
   pick(["keyspaceName", "tableName"])
 );
 
-const cannotBeDeleted = () =>
-  pipe(get("keyspaceName"), startsWith("system"));
+const cannotBeDeleted = () => pipe(get("keyspaceName"), startsWith("system"));
 
 const decorate = ({ endpoint, config }) =>
   pipe(
@@ -57,11 +56,8 @@ export const KeyspacesTable = () => ({
   },
   omitProperties: [
     "keyspaceName",
-    "resourceArn",
-    "creationTimestamp",
     "status",
     "encryptionSpecification.kmsKeyIdentifier",
-    "capacitySpecification.lastUpdateToPayPerRequestTimestamp",
     "warmThroughputSpecification",
   ],
   inferName:

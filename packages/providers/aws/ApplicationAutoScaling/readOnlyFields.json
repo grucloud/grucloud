@@ -1,0 +1,15 @@
+{
+  "model": "application-auto-scaling/service/2016-02-06/application-auto-scaling-2016-02-06.json",
+  "resources": {
+    "Policy": [
+      "Alarms",
+      "CreationTime",
+      "PolicyARN"
+    ],
+    "Target": [
+      "CreationTime",
+      "PredictedCapacity",
+      "ScalableTargetARN"
+    ]
+  }
+}

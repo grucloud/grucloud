@@ -157,12 +157,7 @@ export const SSOAdminPermissionSet = ({}) => ({
     "InlinePolicy",
     "ManagedPolicies",
   ],
-  omitProperties: [
-    "PermissionSetArn",
-    "CreatedDate",
-    "InstanceArn",
-    "AccountIds",
-  ],
+  omitProperties: ["InstanceArn", "AccountIds"],
   inferName: () =>
     pipe(
       get("Name"),

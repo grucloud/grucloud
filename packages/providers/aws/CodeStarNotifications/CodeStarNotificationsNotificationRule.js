@@ -44,6 +44,8 @@ export const CodeStarNotificationsNotificationRule = ({}) => ({
   type: "NotificationRule",
   package: "codestar-notifications",
   client: "CodestarNotifications",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["EventTypes"],
   inferName: () =>
     pipe(
       get("Name"),
@@ -61,14 +63,7 @@ export const CodeStarNotificationsNotificationRule = ({}) => ({
   findId: () => pipe(get("Arn")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: [
-    "Arn",
-    "Id",
-    "Targets[].TargetStatus",
-    "CreatedBy",
-    "CreatedTimestamp",
-    "LastModifiedTimestamp",
-  ],
+  omitProperties: ["Id", "Targets[].TargetStatus"],
   dependencies: {
     codeCommitRepository: {
       type: "Repository",

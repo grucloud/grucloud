@@ -1,0 +1,11 @@
+{
+  "model": "ssm-incidents/service/2018-05-10/ssm-incidents-2018-05-10.json",
+  "resources": {
+    "ReplicationSet": [
+      "replicationSet"
+    ],
+    "ResponsePlan": [
+      "arn"
+    ]
+  }
+}

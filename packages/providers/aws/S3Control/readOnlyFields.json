@@ -1,0 +1,23 @@
+{
+  "model": "s3-control/service/2018-08-20/s3-control-2018-08-20.json",
+  "resources": {
+    "AccessPoint": [
+      "AccessPointArn",
+      "Alias",
+      "CreationDate",
+      "DataSourceId",
+      "DataSourceType",
+      "Endpoints",
+      "NetworkOrigin"
+    ],
+    "MultiRegionAccessPoint": [
+      "Alias",
+      "CreatedAt",
+      "Status"
+    ],
+    "ObjectLambdaAccessPoint": [
+      "Alias",
+      "CreationDate"
+    ]
+  }
+}

@@ -39,12 +39,7 @@ export const MediaConvertQueue = () => ({
   client: "MediaConvert",
   propertiesDefault: {},
   omitProperties: [
-    "Arn",
-    "CreatedAt",
-    "LastUpdated",
-    "ProgressingJobsCount",
     "Status",
-    "SubmittedJobsCount",
     "Type",
     "ConcurrentJobs",
     "MaximumConcurrentFeeds",

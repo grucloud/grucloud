@@ -43,13 +43,7 @@ export const MSKConfiguration = ({}) => ({
   inferName: () => get("Name"),
   findName: () => pipe(get("Name")),
   findId: () => pipe(get("Arn")),
-  omitProperties: [
-    "Arn",
-    "CreationTime",
-    "State",
-    "LatestRevision",
-    "Revision",
-  ],
+  omitProperties: ["LatestRevision", "Revision"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(omitIfEmpty(["KafkaVersions"])),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#describeConfiguration-property

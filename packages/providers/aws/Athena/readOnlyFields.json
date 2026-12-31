@@ -1,0 +1,24 @@
+{
+  "model": "athena/service/2017-05-18/athena-2017-05-18.json",
+  "resources": {
+    "Database": [
+      "Description"
+    ],
+    "DataCatalog": [
+      "ConnectionType",
+      "Error",
+      "Status"
+    ],
+    "NamedQuery": [
+      "CompatibilityResult",
+      "NamedQueryId"
+    ],
+    "PreparedStatement": [
+      "LastModifiedTime"
+    ],
+    "WorkGroup": [
+      "CreationTime",
+      "IdentityCenterApplicationArn"
+    ]
+  }
+}

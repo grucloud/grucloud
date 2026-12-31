@@ -47,7 +47,6 @@ export const SSMIncidentsResponsePlan = () => ({
   package: "ssm-incidents",
   client: "SSMIncidents",
   propertiesDefault: {},
-  omitProperties: ["arn"],
   inferName: () =>
     pipe(
       get("name"),

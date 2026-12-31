@@ -64,6 +64,8 @@ export const CloudWatchEventBus = () => ({
   type: "EventBus",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Policy"],
   inferName: () => get("Name", "default"),
   findName: () => get("Name", "default"),
   findId: () =>
@@ -74,7 +76,6 @@ export const CloudWatchEventBus = () => ({
       })
     ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: ["Arn"],
   filterLive: () => pipe(pick(["Name"])),
   cannotBeDeleted: isDefault,
   managedByOther: isDefault,

@@ -57,14 +57,7 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
   client: "RDS",
   ignoreErrorCodes: ["DBClusterEndpointNotFoundFault"],
   propertiesDefault: {},
-  omitProperties: [
-    "DBClusterIdentifier",
-    "DBClusterEndpointResourceIdentifier",
-    "Endpoint",
-    "Status",
-    "DBClusterEndpointArn",
-    "CustomEndpointType",
-  ],
+  omitProperties: ["DBClusterIdentifier"],
   inferName: () => get("DBClusterEndpointIdentifier"),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),

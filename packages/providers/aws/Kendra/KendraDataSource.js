@@ -71,6 +71,7 @@ export const KendraDataSource = () => ({
     "Endpoints",
     "RoleArn",
     "VpcConfiguration",
+    "Status",
   ],
   inferName: () =>
     pipe(

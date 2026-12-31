@@ -58,15 +58,7 @@ export const LexModelsV2BotAlias = () => ({
   package: "lex-models-v2",
   client: "LexModelsV2",
   propertiesDefault: {},
-  omitProperties: [
-    "botId",
-    "botAliasId",
-    "botAliasStatus",
-    "botAliasHistoryEvents",
-    "creationDateTime",
-    "lastUpdatedDateTime",
-    "parentBotNetworks",
-  ],
+  omitProperties: ["botId", "botAliasHistoryEvents", "parentBotNetworks"],
   inferName: () =>
     pipe(
       get("botAliasName"),

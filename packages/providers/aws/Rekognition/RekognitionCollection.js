@@ -35,12 +35,6 @@ export const RekognitionCollection = () => ({
   package: "rekognition",
   client: "Rekognition",
   propertiesDefault: {},
-  omitProperties: [
-    "CollectionARN",
-    "CreationTimestamp",
-    "FaceModelVersion",
-    "FaceCount",
-  ],
   inferName: () =>
     pipe(
       get("CollectionId"),

@@ -28,15 +28,7 @@ export const EC2PublicIpv4Pool = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: [
-    "PoolId",
-    "CreatedDate",
-    "UpdatedDate",
-    "PoolAddressRanges",
-    "TotalAddressCount",
-    "TotalAvailableAddressCount",
-    "NetworkBorderGroup",
-  ],
+  omitProperties: ["CreatedDate", "UpdatedDate", "NetworkBorderGroup"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: [

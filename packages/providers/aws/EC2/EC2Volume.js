@@ -177,14 +177,11 @@ export const EC2Volume = () => ({
   ignoreErrorCodes: ["InvalidVolume.NotFound"],
   omitProperties: [
     "Attachments",
-    "CreateTime",
     "Encrypted",
     "SnapshotId",
-    "State",
     "VolumeId",
     "Device",
     "Arn",
-    "FastRestored",
   ],
   propertiesDefault: {
     MultiAttachEnabled: false,

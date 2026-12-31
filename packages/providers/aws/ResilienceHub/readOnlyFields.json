@@ -1,0 +1,23 @@
+{
+  "model": "resiliencehub/service/2020-04-30/resiliencehub-2020-04-30.json",
+  "resources": {
+    "App": [
+      "appArn",
+      "complianceStatus",
+      "creationTime",
+      "driftStatus",
+      "lastAppComplianceEvaluationTime",
+      "lastDriftEvaluationTime",
+      "lastResiliencyScoreEvaluationTime",
+      "resiliencyScore",
+      "rpoInSecs",
+      "rtoInSecs",
+      "status"
+    ],
+    "ResiliencyPolicy": [
+      "creationTime",
+      "estimatedCostTier",
+      "policyArn"
+    ]
+  }
+}

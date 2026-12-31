@@ -97,11 +97,7 @@ export const SyntheticsCanary = () => ({
   propertiesDefault: {},
   omitProperties: [
     "Arn",
-    "Id",
     "ExecutionRoleArn",
-    "Status",
-    "Timeline",
-    "EngineArn",
     "Code.SourceLocationArn",
     "Code.ZipFile",
     "Code.Data",

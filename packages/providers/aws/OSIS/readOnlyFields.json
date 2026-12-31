@@ -1,0 +1,14 @@
+{
+  "model": "osis/service/2022-01-01/osis-2022-01-01.json",
+  "resources": {
+    "Pipeline": [
+      "CreatedAt",
+      "Destinations",
+      "IngestEndpointUrls",
+      "LastUpdatedAt",
+      "PipelineArn",
+      "Status",
+      "StatusReason"
+    ]
+  }
+}

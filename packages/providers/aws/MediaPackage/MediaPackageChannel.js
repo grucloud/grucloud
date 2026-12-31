@@ -34,8 +34,9 @@ export const MediaPackageChannel = () => ({
   type: "Channel",
   package: "mediapackage",
   client: "MediaPackage",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["EgressAccessLogs", "IngressAccessLogs"],
   propertiesDefault: {},
-  omitProperties: ["Arn", "HlsIngest", "CreatedAt"],
   inferName: () =>
     pipe(
       get("Id"),

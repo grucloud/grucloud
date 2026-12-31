@@ -178,16 +178,7 @@ export const FirehoseDeliveryStream = ({ compare }) => ({
         ])
       ),
   }),
-  omitProperties: [
-    "CreateTimestamp",
-    "DeliveryStreamARN",
-    "DeliveryStreamStatus",
-    "HasMoreDestinations",
-    "VersionId",
-    "LastUpdateTimestamp",
-    "DeliveryStreamEncryptionConfiguration",
-    "DestinationId",
-  ],
+  omitProperties: ["DeliveryStreamEncryptionConfiguration", "DestinationId"],
   // It has another name in the answers of AWS
   omitPropertiesDiff: ["DeliveryStreamEncryptionConfigurationInput"],
   filterLive: ({ lives, providerConfig }) =>

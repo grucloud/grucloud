@@ -1,0 +1,29 @@
+{
+  "model": "route53-recovery-control-config/service/2020-11-02/route53-recovery-control-config-2020-11-02.json",
+  "resources": {
+    "Cluster": [
+      "ClusterArn",
+      "ClusterEndpoints",
+      "Owner",
+      "Status"
+    ],
+    "ControlPanel": [
+      "ControlPanelArn",
+      "DefaultControlPanel",
+      "Owner",
+      "RoutingControlCount",
+      "Status"
+    ],
+    "RoutingControl": [
+      "Owner",
+      "RoutingControlArn",
+      "Status"
+    ],
+    "SafetyRule": [
+      "AssertionRule.Owner",
+      "AssertionRule.Status",
+      "GatingRule.Owner",
+      "GatingRule.Status"
+    ]
+  }
+}

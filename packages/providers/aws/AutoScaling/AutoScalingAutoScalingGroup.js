@@ -108,16 +108,15 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
       group: "EC2",
       dependencyIds:
         ({ lives, config }) =>
-        (live) =>
-          [
-            pipe(() => live, get("LaunchTemplate.LaunchTemplateId"))(),
-            pipe(
-              () => live,
-              get(
-                "MixedInstancesPolicy.LaunchTemplate.LaunchTemplateSpecification.LaunchTemplateId"
-              )
-            )(),
-          ],
+        (live) => [
+          pipe(() => live, get("LaunchTemplate.LaunchTemplateId"))(),
+          pipe(
+            () => live,
+            get(
+              "MixedInstancesPolicy.LaunchTemplate.LaunchTemplateSpecification.LaunchTemplateId"
+            )
+          )(),
+        ],
     },
     launchConfiguration: {
       type: "LaunchConfiguration",
@@ -146,12 +145,8 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
     },
   },
   omitProperties: [
-    "AutoScalingGroupARN",
     "AvailabilityZones",
     "Instances",
-    "CreatedTime",
-    "SuspendedProcesses",
-    "EnabledMetrics", //TODO
     "TerminationPolicies", //TODO
     "NewInstancesProtectedFromScaleIn", //TODO
     "LaunchTemplate.LaunchTemplateName",

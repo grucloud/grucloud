@@ -39,7 +39,7 @@ export const OAMSink = () => ({
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
-  omitProperties: ["Arn", "Identifier"],
+  omitProperties: ["Identifier"],
   inferName: () =>
     pipe(
       get("Name"),

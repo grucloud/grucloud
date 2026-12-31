@@ -49,8 +49,6 @@ export const Firewall = ({ compare }) => ({
   filterLive: ({ resource, programOptions }) =>
     pipe(omitEncryptionConfiguration),
   omitProperties: [
-    "UpdateToken",
-    "FirewallStatus",
     "FirewallArn",
     "FirewallId",
     "FirewallPolicyArn",

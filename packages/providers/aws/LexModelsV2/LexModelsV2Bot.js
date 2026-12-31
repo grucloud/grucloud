@@ -67,14 +67,7 @@ export const LexModelsV2Bot = () => ({
   package: "lex-models-v2",
   client: "LexModelsV2",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "roleArn",
-    "botStatus",
-    "creationDateTime",
-    "lastUpdatedDateTime",
-    "botId",
-  ],
+  omitProperties: ["arn", "roleArn"],
   inferName: () =>
     pipe(
       get("botName"),

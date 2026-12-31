@@ -1,0 +1,46 @@
+{
+  "model": "auditmanager/service/2017-07-25/auditmanager-2017-07-25.json",
+  "resources": {
+    "AccountRegistration": [
+      "status"
+    ],
+    "Assessment": [
+      "arn"
+    ],
+    "AssessmentReport": [
+      "preSignedUrl"
+    ],
+    "Control": [
+      "arn",
+      "controlSources",
+      "createdAt",
+      "createdBy",
+      "id",
+      "lastUpdatedAt",
+      "lastUpdatedBy",
+      "state"
+    ],
+    "AssessmentFramework": [
+      "arn",
+      "controlSets[].controls[].actionPlanInstructions",
+      "controlSets[].controls[].actionPlanTitle",
+      "controlSets[].controls[].arn",
+      "controlSets[].controls[].controlMappingSources",
+      "controlSets[].controls[].createdAt",
+      "controlSets[].controls[].createdBy",
+      "controlSets[].controls[].lastUpdatedAt",
+      "controlSets[].controls[].lastUpdatedBy",
+      "controlSets[].controls[].state",
+      "controlSets[].controls[].testingInformation",
+      "createdAt",
+      "createdBy",
+      "lastUpdatedAt",
+      "lastUpdatedBy",
+      "logo",
+      "type"
+    ],
+    "OrganizationAdminAccount": [
+      "organizationId"
+    ]
+  }
+}

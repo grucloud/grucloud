@@ -201,7 +201,7 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
   client: "IAM",
   propertiesDefault: {},
   propertiesRemovable: ["ClientIDList"],
-  omitProperties: ["ThumbprintList", "CreateDate", "OpenIDConnectProviderArn"],
+  omitProperties: ["ThumbprintList", "OpenIDConnectProviderArn"],
   inferName:
     ({ dependenciesSpec }) =>
     (properties) =>

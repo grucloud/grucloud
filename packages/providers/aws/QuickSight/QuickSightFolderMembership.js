@@ -69,7 +69,7 @@ export const QuickSightFolderMembership = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  omitProperties: ["Arn", "AwsAccountId", "FolderId"],
+  omitProperties: ["Arn", "AwsAccountId", "FolderId", "Status"],
   inferName:
     ({ dependenciesSpec: { folder, analysis, dashboard, dataSet } }) =>
     () =>

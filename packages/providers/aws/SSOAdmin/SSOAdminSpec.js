@@ -12,7 +12,7 @@ import { SSOAdminAccountAssignment } from "./SSOAdminAccountAssignment.js";
 import { SSOAdminInstance } from "./SSOAdminInstance.js";
 import { SSOAdminInstanceAccessControlAttribute } from "./SSOAdminInstanceAccessControlAttribute.js";
 import { SSOAdminPermissionSet } from "./SSOAdminPermissionSet.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 export default pipe(
   () => [
@@ -21,7 +21,7 @@ export default pipe(
     SSOAdminInstanceAccessControlAttribute({}),
     SSOAdminPermissionSet({}),
   ],
-  map(createAwsService),
+  map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({
       group: GROUP,

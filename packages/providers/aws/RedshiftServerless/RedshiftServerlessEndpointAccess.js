@@ -49,15 +49,7 @@ export const RedshiftServerlessEndpointAccess = () => ({
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},
-  omitProperties: [
-    "address",
-    "endpointArn",
-    "endpointCreateTime",
-    "endpointStatus",
-    "subnetIds",
-    "vpcSecurityGroupIds",
-    "port",
-  ],
+  omitProperties: ["subnetIds", "vpcSecurityGroupIds"],
   inferName: () =>
     pipe(
       get("endpointName"),

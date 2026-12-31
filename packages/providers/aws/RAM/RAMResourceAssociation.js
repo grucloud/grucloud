@@ -225,15 +225,7 @@ export const RAMResourceAssociation = ({}) => ({
     },
     ...RamResourceDependencies,
   },
-  omitProperties: [
-    "associatedEntity",
-    "creationTime",
-    "lastUpdatedTime",
-    "associationType",
-    "resourceShareName",
-    "resourceShareArn",
-    "status",
-  ],
+  omitProperties: ["resourceShareName", "resourceShareArn"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#getResourceShareAssociations-property
   getById: {
     method: "getResourceShareAssociations",

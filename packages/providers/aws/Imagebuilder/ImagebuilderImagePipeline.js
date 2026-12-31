@@ -64,15 +64,10 @@ export const ImagebuilderImagePipeline = () => ({
       })
     ),
   omitProperties: [
-    "arn",
     "imageRecipeArn",
     "containerRecipeArn",
     "infrastructureConfigurationArn",
     "distributionConfigurationArn",
-    "dateCreated",
-    "dateUpdated",
-    "dateLastRun",
-    "dateNextRun",
   ],
   dependencies: {
     containerRecipe: {

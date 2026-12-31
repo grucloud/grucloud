@@ -49,13 +49,7 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
       dependencyId: ({ lives, config }) => get("ClusterArn"),
     },
   },
-  omitProperties: [
-    "ClusterArn",
-    "ControlPanelArn",
-    "Owner",
-    "Status",
-    "RoutingControlCount",
-  ],
+  omitProperties: ["ClusterArn"],
   propertiesDefault: { DefaultControlPanel: false },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listControlPanels-property
   getList: ({ client, endpoint, getById, config }) =>
@@ -77,10 +71,13 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
         method: "listControlPanels",
         getParam: "ControlPanels",
         decorate: ({ lives, parent }) =>
-          pipe(assignTags({ findId: findId(), endpoint }), ({ Name, ...other }) => ({
-            ControlPanelName: Name,
-            ...other,
-          })),
+          pipe(
+            assignTags({ findId: findId(), endpoint }),
+            ({ Name, ...other }) => ({
+              ControlPanelName: Name,
+              ...other,
+            })
+          ),
         config,
       }),
       client.getListWithParent

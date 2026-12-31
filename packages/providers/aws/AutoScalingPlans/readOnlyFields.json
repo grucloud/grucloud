@@ -1,0 +1,12 @@
+{
+  "model": "auto-scaling-plans/service/2018-01-06/auto-scaling-plans-2018-01-06.json",
+  "resources": {
+    "ScalingPlan": [
+      "CreationTime",
+      "ScalingPlanVersion",
+      "StatusCode",
+      "StatusMessage",
+      "StatusStartTime"
+    ]
+  }
+}

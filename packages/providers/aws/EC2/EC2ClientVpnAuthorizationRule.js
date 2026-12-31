@@ -51,7 +51,7 @@ export const EC2ClientVpnAuthorizationRule = ({ compare }) => ({
           `client-vpn-rule-assoc::${clientVpnEndpoint}::${live.TargetNetworkCidr}`
       )(),
   findId,
-  omitProperties: ["ClientVpnEndpointId", "Status"],
+  omitProperties: ["ClientVpnEndpointId"],
   inferName:
     ({ dependenciesSpec: { clientVpnEndpoint } }) =>
     ({ TargetNetworkCidr }) =>

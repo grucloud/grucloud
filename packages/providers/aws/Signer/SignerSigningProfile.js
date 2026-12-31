@@ -52,13 +52,8 @@ export const SignerSigningProfile = () => ({
   //TODO
   cannotBeDeleted: () => () => true,
   omitProperties: [
-    "profileVersion",
-    "profileVersionArn",
     "revocationRecord.revokedAt",
     "revocationRecord.revokedBy",
-    "arn",
-    "status",
-    "statusReason",
     "signingMaterial",
   ],
   inferName: () =>

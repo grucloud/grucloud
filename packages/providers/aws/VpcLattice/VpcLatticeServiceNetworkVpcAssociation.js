@@ -73,6 +73,8 @@ export const VpcLatticeServiceNetworkVpcAssociation = () => ({
   client: "VPCLattice",
   propertiesDefault: {},
   omitProperties: [
+    "serviceNetworkId",
+    "vpcId",
     "customDomainName",
     "vpcIdentifier",
     "serviceNetworkVpcAssociationIdentifier",

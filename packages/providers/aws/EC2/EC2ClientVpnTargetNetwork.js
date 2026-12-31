@@ -56,14 +56,7 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
           `client-vpn-target-assoc::${clientVpnEndpoint}::${subnet}`
       )(),
   findId,
-  omitProperties: [
-    "ClientVpnEndpointId",
-    "AssociationId",
-    "SubnetId",
-    "VpcId",
-    "Status",
-    "SecurityGroups",
-  ],
+  omitProperties: ["ClientVpnEndpointId", "SubnetId"],
   inferName: ({ dependenciesSpec: { clientVpnEndpoint, subnet } }) =>
     pipe(
       tap((params) => {

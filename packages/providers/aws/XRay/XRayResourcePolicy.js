@@ -50,7 +50,7 @@ export const XRayResourcePolicy = () => ({
   package: "xray",
   client: "XRay",
   propertiesDefault: {},
-  omitProperties: ["LastUpdatedTime", "PolicyRevisionId"],
+  omitProperties: ["PolicyRevisionId"],
   inferName: () =>
     pipe(
       get("PolicyName"),

@@ -47,20 +47,9 @@ export const LightsailLoadBalancer = () => ({
   type: "LoadBalancer",
   package: "lightsail",
   client: "Lightsail",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["configurationOptions", "httpsRedirectionEnabled"],
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "dnsName",
-    "instanceHealthSummary",
-    "state",
-    "tlsCertificateSummaries",
-    "publicPorts",
-    "protocol",
-    "location",
-  ],
   inferName: () => get("loadBalancerName"),
   findName: () =>
     pipe(

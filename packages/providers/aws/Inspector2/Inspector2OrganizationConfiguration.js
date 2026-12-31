@@ -18,7 +18,6 @@ export const Inspector2OrganizationConfiguration = ({}) => ({
   findName: () => pipe(() => "default"),
   findId: () => pipe(() => "default"),
   cannotBeDeleted,
-  omitProperties: ["maxAccountLimitReached"],
   ignoreResource: () =>
     pipe(get("live.autoEnable"), (autoEnable) =>
       isDeepEqual(autoEnable)({

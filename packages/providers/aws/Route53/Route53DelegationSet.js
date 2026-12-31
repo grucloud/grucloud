@@ -23,7 +23,6 @@ export const Route53DelegationSet = () => ({
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},
-  omitProperties: ["Id", "NameServers"],
   inferName: () =>
     pipe(
       get("CallerReference"),

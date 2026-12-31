@@ -39,15 +39,7 @@ export const LicenseManagerGrant = () => ({
   package: "license-manager",
   client: "LicenseManager",
   propertiesDefault: {},
-  omitProperties: [
-    "LicenseArn",
-    "GrantArn",
-    "ParentArn",
-    "GrantStatus",
-    "StatusReason",
-    "Version",
-    "GrantedOperations",
-  ],
+  omitProperties: ["LicenseArn", "GrantStatus", "GrantedOperations"],
   inferName: () =>
     pipe(
       get("GrantName"),

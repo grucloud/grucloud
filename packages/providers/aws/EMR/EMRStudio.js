@@ -46,16 +46,12 @@ export const EMRStudio = () => ({
   client: "EMR",
   propertiesDefault: {},
   omitProperties: [
-    "StudioId",
-    "StudioArn",
     "EngineSecurityGroupId",
     "ServiceRole",
     "UserRole",
     "VpcId",
     "SubnetIds",
     "WorkspaceSecurityGroupId",
-    "CreationTime",
-    "Url",
   ],
   inferName: () =>
     pipe(

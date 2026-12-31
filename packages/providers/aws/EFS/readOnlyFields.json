@@ -10,8 +10,7 @@
       "LifeCycleState",
       "Name",
       "NumberOfMountTargets",
-      "OwnerId",
-      "SizeInBytes"
+      "OwnerId"
     ],
     "AccessPoint": [
       "AccessPointArn",

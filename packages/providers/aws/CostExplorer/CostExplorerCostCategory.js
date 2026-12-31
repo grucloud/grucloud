@@ -39,12 +39,7 @@ export const CostExplorerCostCategory = () => ({
   package: "cost-explorer",
   client: "CostExplorer",
   propertiesDefault: {},
-  omitProperties: [
-    "CostCategoryArn",
-    "ProcessingStatus",
-    "NumberOfRules",
-    "ProcessingStatus",
-  ],
+  omitProperties: ["NumberOfRules"],
   inferName: () =>
     pipe(
       get("Name"),

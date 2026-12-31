@@ -1,0 +1,41 @@
+{
+  "model": "networkmanager/service/2019-07-05/networkmanager-2019-07-05.json",
+  "resources": {
+    "CoreNetwork": [
+      "CoreNetworkArn",
+      "CoreNetworkId",
+      "CreatedAt",
+      "Edges",
+      "NetworkFunctionGroups",
+      "Segments",
+      "State"
+    ],
+    "Device": [
+      "CreatedAt",
+      "DeviceArn",
+      "DeviceId",
+      "State"
+    ],
+    "GlobalNetwork": [
+      "CreatedAt",
+      "GlobalNetworkArn",
+      "GlobalNetworkId",
+      "State"
+    ],
+    "Link": [
+      "CreatedAt",
+      "LinkArn",
+      "LinkId",
+      "State"
+    ],
+    "Site": [
+      "CreatedAt",
+      "SiteArn",
+      "SiteId",
+      "State"
+    ],
+    "TransitGatewayRegistration": [
+      "State"
+    ]
+  }
+}

@@ -37,15 +37,10 @@ export const ServiceDiscoveryService = () => ({
   client: "ServiceDiscovery",
   propertiesDefault: {},
   omitProperties: [
-    "CreateDate",
-    "Id",
-    "Arn",
     "Type",
     "CreatorRequestId",
     "NamespaceId",
     "DnsConfig.NamespaceId",
-    "CreatedByAccount",
-    "ResourceOwner",
   ],
   inferName: () =>
     pipe(

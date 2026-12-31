@@ -55,7 +55,7 @@ export const FSxDataRepositoryAssociation = () => ({
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},
-  omitProperties: ["FileSystemId", "OwnerId"],
+  omitProperties: ["FileSystemId", "OwnerId", "NFS"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   dependencies: {

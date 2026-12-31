@@ -40,18 +40,7 @@ export const EC2Ipam = ({ compare }) => ({
   ignoreErrorCodes: ["InvalidIpamId.NotFound"],
   findName,
   findId,
-  omitProperties: [
-    "IpamArn",
-    "IpamId",
-    "PublicDefaultScopeId",
-    "PrivateDefaultScopeId",
-    "ScopeCount",
-    "OwnerId",
-    "State",
-    "DefaultResourceDiscoveryAssociationId",
-    "DefaultResourceDiscoveryId",
-    "ResourceDiscoveryAssociationCount",
-  ],
+  omitProperties: ["IpamArn", "IpamId"],
   filterLive: ({ providerConfig }) =>
     pipe(
       assignIpamRegion({ providerConfig }),

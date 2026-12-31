@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe } from "riocuru";
 import { compareAws, isOurMinion } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { ElasticLoadBalancingV2LoadBalancer } from "./ELBLoadBalancer.js";
 
@@ -24,6 +24,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion })
     )

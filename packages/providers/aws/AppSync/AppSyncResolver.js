@@ -59,13 +59,7 @@ export const AppSyncResolver = ({ compare }) => ({
   package: "appsync",
   client: "AppSync",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "resolverArn",
-    "apiId",
-    "dataSourceName",
-    "pipelineConfig",
-  ],
+  omitProperties: ["arn", "apiId", "dataSourceName", "pipelineConfig"],
   inferName:
     () =>
     ({ typeName, fieldName }) =>

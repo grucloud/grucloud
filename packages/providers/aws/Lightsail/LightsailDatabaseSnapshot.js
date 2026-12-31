@@ -38,7 +38,6 @@ export const LightsailDatabaseSnapshot = ({ compare }) => ({
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
-  omitProperties: ["arn", "supportCode", "createdAt", "resourceType", "state"],
   inferName: () => get("relationalDatabaseSnapshotName"),
   ignoreResource: () => () => true,
   findName: () =>

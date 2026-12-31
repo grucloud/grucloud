@@ -50,8 +50,9 @@ export const APIGatewayRestApiPolicy = () => ({
   type: "RestApiPolicy",
   package: "api-gateway",
   client: "APIGateway",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["policy", "name"],
   propertiesDefault: {},
-  omitProperties: ["id"],
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({}) =>

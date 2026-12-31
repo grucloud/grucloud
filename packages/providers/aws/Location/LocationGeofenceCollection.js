@@ -35,13 +35,7 @@ export const LocationGeofenceCollection = () => ({
   package: "location",
   client: "Location",
   propertiesDefault: {},
-  omitProperties: [
-    "CollectionArn",
-    "KmsKeyId",
-    "UpdateTime",
-    "CreateTime",
-    "GeofenceCount",
-  ],
+  omitProperties: ["KmsKeyId"],
   inferName: () =>
     pipe(
       get("CollectionName"),

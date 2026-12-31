@@ -51,7 +51,6 @@ export const CloudWatchLogsDestination = () => ({
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   propertiesDefault: {},
-  omitProperties: ["arn", "creationTime", "accessPolicy"],
   inferName: () =>
     pipe(
       get("destinationName"),

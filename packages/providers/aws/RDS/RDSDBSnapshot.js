@@ -56,9 +56,6 @@ export const RDSDBSnapshot = ({ compare }) => ({
   omitProperties: [
     "DBInstanceIdentifier",
     "DBSnapshotResourceIdentifier",
-    "SnapshotCreateTime",
-    "Status",
-    "DBSnapshotArn",
     "AvailabilityZones",
   ],
   dependencies: {

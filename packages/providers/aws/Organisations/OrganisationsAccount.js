@@ -19,7 +19,6 @@ export const OrganisationsAccount = ({}) => ({
   ignoreErrorCodes: ["AccountNotFoundException"],
   managedByOther: () => () => true,
   cannotBeDeleted: () => () => true,
-  omitProperties: ["Arn", "Id", "Status", "JoinedTimestamp", "JoinedMethod"],
   inferName: () => get("Name"),
   findName: () => pipe(get("Name")),
   findId: () => pipe(get("Id")),

@@ -64,22 +64,7 @@ export const GlueDevEndpoint = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: [
-    "Arn",
-    "RoleArn",
-    "SecurityGroupIds",
-    "SubnetId",
-    "YarnEndpointAddress",
-    "PrivateAddress",
-    "PublicAddress",
-    "Status",
-    "AvailabilityZone",
-    "VpcId",
-    "FailureReason",
-    "LastUpdateStatus",
-    "CreatedTimestamp",
-    "LastModifiedTimestamp",
-  ],
+  omitProperties: ["Arn", "RoleArn", "SecurityGroupIds", "SubnetId"],
   inferName: () =>
     pipe(
       get("EndpointName"),

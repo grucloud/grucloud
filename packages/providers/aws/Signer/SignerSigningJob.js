@@ -23,22 +23,7 @@ export const SignerSigningJob = () => ({
   package: "signer",
   client: "Signer",
   propertiesDefault: {},
-  omitProperties: [
-    "jobId",
-    "platformId",
-    "createdAt",
-    "completedAt",
-    "signatureExpiresAt",
-    "requestedBy",
-    "revocationRecord",
-    "status",
-    "statusReason",
-    "jobOwner",
-    "jobInvoker",
-    "signingMaterial",
-    "profileVersion",
-    "profileName",
-  ],
+  omitProperties: ["profileVersion", "profileName"],
   inferName:
     ({ dependenciesSpec: { signingProfile } }) =>
     ({ source }) =>

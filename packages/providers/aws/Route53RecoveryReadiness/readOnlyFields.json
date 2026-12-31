@@ -1,0 +1,18 @@
+{
+  "model": "route53-recovery-readiness/service/2019-12-02/route53-recovery-readiness-2019-12-02.json",
+  "resources": {
+    "Cell": [
+      "CellArn",
+      "ParentReadinessScopes"
+    ],
+    "ReadinessCheck": [
+      "ReadinessCheckArn"
+    ],
+    "RecoveryGroup": [
+      "RecoveryGroupArn"
+    ],
+    "ResourceSet": [
+      "ResourceSetArn"
+    ]
+  }
+}

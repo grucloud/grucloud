@@ -37,7 +37,6 @@ export const CodeDeployApplication = ({}) => ({
   findName: () => pipe(get("applicationName")),
   findId: () => pipe(get("applicationId")),
   ignoreErrorCodes: ["ApplicationDoesNotExistException"],
-  omitProperties: ["applicationId", "createTime", "linkedToGitHub"],
   propertiesDefault: {},
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#getApplication-property
   getById: {

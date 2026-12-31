@@ -59,7 +59,7 @@ export const GlueDatabase = () => ({
       },
     ],
   },
-  omitProperties: ["CreateTime", "CatalogId", "Arn"],
+  omitProperties: ["CatalogId", "Arn"],
   inferName: () =>
     pipe(
       get("Name"),

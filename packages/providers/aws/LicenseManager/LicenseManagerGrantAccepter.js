@@ -26,17 +26,9 @@ export const LicenseManagerGrantAccepter = () => ({
   type: "GrantAccepter",
   package: "license-manager",
   client: "LicenseManager",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["GrantName"],
   propertiesDefault: {},
-  omitProperties: [
-    "LicenseArn",
-    "ParentArn",
-    "GrantStatus",
-    "StatusReason",
-    "GranteePrincipalArn",
-    "HomeRegion",
-    "Version",
-    "GrantedOperations",
-  ],
   inferName: ({ dependenciesSpec: {} }) =>
     pipe(
       get("GrantName"),

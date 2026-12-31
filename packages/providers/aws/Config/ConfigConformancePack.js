@@ -31,9 +31,6 @@ export const ConfigConformancePack = ({}) => ({
   ignoreErrorCodes: ["NoSuchConformancePackException"],
   propertiesDefault: {},
   omitProperties: [
-    "LastUpdateRequestedTime",
-    "ConformancePackArn",
-    "ConformancePackId",
     "ConformancePackState",
     "ConformancePackStatusReason",
     "LastUpdateCompletedTime",

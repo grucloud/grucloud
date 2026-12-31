@@ -1,0 +1,25 @@
+{
+  "model": "mq/service/2017-11-27/mq-2017-11-27.json",
+  "resources": {
+    "Broker": [
+      "ActionsRequired",
+      "BrokerId",
+      "BrokerInstances",
+      "BrokerState",
+      "Created",
+      "DataReplicationMetadata",
+      "Logs.AuditLogGroup",
+      "Logs.GeneralLogGroup",
+      "PendingDataReplicationMetadata",
+      "PendingEngineVersion",
+      "PendingHostInstanceType",
+      "PendingStorageSize",
+      "Users[].PendingChange"
+    ],
+    "Configuration": [
+      "Arn",
+      "Created",
+      "Id"
+    ]
+  }
+}

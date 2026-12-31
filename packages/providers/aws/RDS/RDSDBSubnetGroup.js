@@ -69,12 +69,7 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
   client: "RDS",
   ignoreErrorCodes: [NOT_FOUND],
   propertiesDefault: { SupportedNetworkTypes: ["IPV4"] },
-  omitProperties: [
-    "SubnetGroupStatus",
-    "VpcId",
-    "DBSubnetGroupArn",
-    "SubnetIds",
-  ],
+  omitProperties: ["SubnetIds"],
   inferName: () =>
     pipe(
       get("DBSubnetGroupName"),

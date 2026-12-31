@@ -1,0 +1,23 @@
+{
+  "model": "batch/service/2016-08-10/batch-2016-08-10.json",
+  "resources": {
+    "ComputeEnvironment": [
+      "computeEnvironmentArn",
+      "containerOrchestrationType",
+      "ecsClusterArn",
+      "statusReason",
+      "uuid"
+    ],
+    "JobDefinition": [
+      "jobDefinitionArn",
+      "revision"
+    ],
+    "JobQueue": [
+      "jobQueueArn",
+      "status"
+    ],
+    "SchedulingPolicy": [
+      "arn"
+    ]
+  }
+}

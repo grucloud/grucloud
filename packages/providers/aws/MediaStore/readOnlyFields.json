@@ -1,0 +1,12 @@
+{
+  "model": "mediastore/service/2017-09-01/mediastore-2017-09-01.json",
+  "resources": {
+    "Container": [
+      "ARN",
+      "AccessLoggingEnabled",
+      "CreationTime",
+      "Endpoint",
+      "Status"
+    ]
+  }
+}

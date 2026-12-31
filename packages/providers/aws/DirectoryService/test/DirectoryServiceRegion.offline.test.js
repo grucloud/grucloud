@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, get, identity, includes, pipe } from "riocuru";
+import { readOmitted } from "../../omittedTester.js";
 import { DirectoryServiceRegion } from "../DirectoryServiceRegion.js";
+import createDirectoryService from "../DirectoryServiceSpec.js";
 
 const spec = DirectoryServiceRegion();
 
@@ -34,7 +36,8 @@ describe("DirectoryService::Region", () => {
 
   it("does not write the dates", () =>
     pipe(
-      spec,
+      { createSpecs: createDirectoryService, type: "Region" },
+      readOmitted,
       get("omitProperties"),
       includes("LaunchTime"),
       assertEqual(true)

@@ -38,7 +38,7 @@ export const CloudFrontOriginAccessControl = ({ compare }) => ({
       })
     ),
   ignoreErrorCodes: ["NoSuchOriginAccessControl", "InvalidIfMatchVersion"],
-  omitProperties: ["Id", "ETag", "LastModifiedTime"],
+  omitProperties: ["Id", "LastModifiedTime"],
   compare: compare({}),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getOriginAccessControlConfig-property
   getById: {

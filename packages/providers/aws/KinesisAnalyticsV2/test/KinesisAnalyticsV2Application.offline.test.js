@@ -2,11 +2,17 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
+import { readOmitted } from "../../omittedTester.js";
 import { KinesisAnalyticsV2Application } from "../KinesisAnalyticsV2Application.js";
+import createKinesisAnalyticsV2 from "../KinesisAnalyticsV2Spec.js";
 
 const spec = {
   compare: compareAws({})({}),
   ...KinesisAnalyticsV2Application(),
+  ...readOmitted({
+    createSpecs: createKinesisAnalyticsV2,
+    type: "Application",
+  }),
 };
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);

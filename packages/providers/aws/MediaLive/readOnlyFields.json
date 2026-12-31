@@ -1,0 +1,44 @@
+{
+  "model": "medialive/service/2017-10-14/medialive-2017-10-14.json",
+  "resources": {
+    "Channel": [
+      "Arn",
+      "ChannelEngineVersion.ExpirationDate",
+      "EgressEndpoints",
+      "LinkedChannelSettings.PrimaryChannelSettings.FollowingChannelArns",
+      "PipelinesRunningCount",
+      "Vpc.AvailabilityZones",
+      "Vpc.NetworkInterfaceIds"
+    ],
+    "Input": [
+      "Arn",
+      "AttachedChannels",
+      "Destinations[].Ip",
+      "InputClass",
+      "InputPartnerIds",
+      "InputSourceType",
+      "RouterSettings.Destinations[].RouterOutputArn",
+      "State"
+    ],
+    "InputSecurityGroup": [
+      "Arn",
+      "Channels",
+      "Id",
+      "Inputs",
+      "State"
+    ],
+    "Multiplex": [
+      "Arn",
+      "Destinations",
+      "Id",
+      "PipelinesRunningCount",
+      "ProgramCount",
+      "State"
+    ],
+    "MultiplexProgram": [
+      "ChannelId",
+      "PacketIdentifiersMap",
+      "PipelineDetails"
+    ]
+  }
+}

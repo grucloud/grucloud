@@ -45,7 +45,6 @@ export const MediaConvertJobTemplate = () => ({
     },
     Priority: 0,
   },
-  omitProperties: ["Arn", "CreatedAt", "LastUpdated"],
   getEndpointConfig: identity,
   inferName: () =>
     pipe(

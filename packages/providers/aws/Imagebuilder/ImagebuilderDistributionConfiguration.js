@@ -67,14 +67,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "owner",
-    "arn",
-    "state",
-    "kmsKeyId",
-    "dateCreated",
-    "dateUpdated",
-  ],
+  omitProperties: ["owner", "state", "kmsKeyId"],
   dependencies: {
     iamRoles: {
       type: "Role",

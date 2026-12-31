@@ -80,16 +80,7 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
       })
     ),
   propertiesDefault: { Enabled: true, IpAddressType: "IPV4" },
-  omitProperties: [
-    "AcceleratorArn",
-    "DnsName",
-    "Status",
-    "CreatedTime",
-    "LastModifiedTime",
-    "DualStackDnsName",
-    "Events",
-    "IpSets",
-  ],
+  omitProperties: ["DualStackDnsName", "Events", "IpSets"],
   dependencies: {
     s3Bucket: {
       type: "Bucket",

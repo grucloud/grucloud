@@ -35,7 +35,6 @@ export const CloudWatchLogsMetricFilter = () => ({
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   propertiesDefault: {},
-  omitProperties: [],
   inferName:
     ({ dependenciesSpec: { cloudWatchLogGroup } }) =>
     ({ filterName }) =>

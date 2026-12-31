@@ -28,7 +28,7 @@ export const LambdaAlias = () => ({
   package: "lambda",
   client: "Lambda",
   propertiesDefault: {},
-  omitProperties: ["FunctionName", "AliasArn", "RevisionId"],
+  omitProperties: ["FunctionName", "RevisionId"],
   inferName:
     ({ dependenciesSpec: { lambdaFunction } }) =>
     ({ Name }) =>

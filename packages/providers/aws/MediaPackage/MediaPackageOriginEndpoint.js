@@ -57,15 +57,7 @@ export const MediaPackageOriginEndpoint = () => ({
     StartoverWindowSeconds: 0,
     TimeDelaySeconds: 0,
   },
-  omitProperties: [
-    "Arn",
-    "ChannelId",
-    "Authorization",
-    "DomainName",
-    "Url",
-    "CmafPackage.HlsManifests[].Url",
-    "CreatedAt",
-  ],
+  omitProperties: ["ChannelId", "Authorization", "DomainName"],
   inferName: () =>
     pipe(
       get("Id"),

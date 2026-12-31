@@ -21,15 +21,7 @@ export const AppRunnerVpcIngressConnection = () => ({
   findName: () => pipe(get("VpcIngressConnectionName")),
   findId: () => pipe(get("VpcIngressConnectionArn")),
   inferName: () => get("VpcIngressConnectionName"),
-  omitProperties: [
-    "VpcIngressConnectionArn",
-    "Status",
-    "CreatedAt",
-    "AccountId",
-    "DomainName",
-    "IngressVpcConfiguration",
-    "ServiceArn",
-  ],
+  omitProperties: ["IngressVpcConfiguration", "ServiceArn"],
   dependencies: {
     service: {
       type: "Service",

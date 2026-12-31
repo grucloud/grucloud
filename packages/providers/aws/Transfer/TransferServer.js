@@ -95,8 +95,6 @@ export const TransferServer = () => ({
     SecurityPolicyName: "TransferSecurityPolicy-2020-06",
   },
   omitProperties: [
-    "Arn",
-    "ServerId",
     "Certificate",
     "EndpointDetails",
     "HostKeyFingerprint",
@@ -105,11 +103,9 @@ export const TransferServer = () => ({
     "ProtocolDetails.ProxyConfig",
     "ProtocolDetails.SftpPorts",
     "S3StorageOptions",
-    "State",
     "IdentityProviderDetails.DirectoryId",
     "IdentityProviderDetails.Function",
     "VpcEndpointId",
-    "UserCount",
   ],
   inferName:
     () =>

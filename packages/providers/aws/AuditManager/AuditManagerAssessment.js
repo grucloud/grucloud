@@ -52,7 +52,6 @@ export const AuditManagerAssessment = () => ({
   client: "AuditManager",
   propertiesDefault: {},
   omitProperties: [
-    "arn",
     "awsAccount",
     "id",
     "status",

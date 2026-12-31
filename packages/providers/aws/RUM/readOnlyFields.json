@@ -1,0 +1,20 @@
+{
+  "model": "rum/service/2018-05-10/rum-2018-05-10.json",
+  "resources": {
+    "AppMonitor": [
+      "Created",
+      "DataStorage",
+      "Id",
+      "LastModified",
+      "State"
+    ],
+    "MetricsDestination": [
+      "DimensionKeys",
+      "EventPattern",
+      "MetricDefinitionId",
+      "Namespace",
+      "UnitLabel",
+      "ValueKey"
+    ]
+  }
+}

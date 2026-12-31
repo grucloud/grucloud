@@ -47,17 +47,6 @@ export const WorkSpacesWebPortal = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: [
-    "portalArn",
-    "browserSettingsArn",
-    "creationDate",
-    "networkSettingsArn",
-    "portalEndpoint",
-    "portalStatus",
-    "trustStoreArn",
-    "userAccessLoggingSettingsArn",
-    "userSettingsArn",
-  ],
   inferName: () =>
     pipe(
       get("displayName"),

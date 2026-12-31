@@ -45,10 +45,7 @@ const decorate = ({ endpoint }) =>
       assert(endpoint);
     })
   );
-const isGitRepo = pipe(
-  get("repository"),
-  startsWith("https://github.com/")
-);
+const isGitRepo = pipe(get("repository"), startsWith("https://github.com/"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
 export const AmplifyApp = ({ compare }) => ({
@@ -56,14 +53,7 @@ export const AmplifyApp = ({ compare }) => ({
   package: "amplify",
   client: "Amplify",
   propertiesDefault: {},
-  omitProperties: [
-    "appArn",
-    "appId",
-    "createTime",
-    "updateTime",
-    "iamServiceRoleArn",
-    "defaultDomain",
-  ],
+  omitProperties: ["iamServiceRoleArn"],
   inferName: () =>
     pipe(
       get("name"),

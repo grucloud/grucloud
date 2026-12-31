@@ -1,0 +1,19 @@
+{
+  "model": "resource-explorer-2/service/2022-07-28/resource-explorer-2-2022-07-28.json",
+  "resources": {
+    "Index": [
+      "Arn",
+      "CreatedAt",
+      "LastUpdatedAt",
+      "ReplicatingFrom",
+      "ReplicatingTo",
+      "State",
+      "Type"
+    ],
+    "View": [
+      "LastUpdatedAt",
+      "Owner",
+      "ViewArn"
+    ]
+  }
+}

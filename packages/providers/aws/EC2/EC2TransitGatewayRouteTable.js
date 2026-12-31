@@ -60,12 +60,7 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
     })
   ),
   findId,
-  omitProperties: [
-    "TransitGatewayRouteTableId",
-    "TransitGatewayId",
-    "CreationTime",
-    "State",
-  ],
+  omitProperties: ["TransitGatewayId"],
   dependencies: {
     transitGateway: {
       type: "TransitGateway",

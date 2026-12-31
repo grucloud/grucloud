@@ -48,14 +48,7 @@ export const DataSyncLocationS3 = () => ({
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {},
-  omitProperties: [
-    "LocationArn",
-    "LocationUri",
-    "S3BucketArn",
-    "S3Config",
-    "CreationTime",
-    "AgentArns",
-  ],
+  omitProperties: ["S3BucketArn", "S3Config", "AgentArns"],
   inferName: ({ dependenciesSpec: { s3Bucket } }) =>
     pipe(
       tap((params) => {

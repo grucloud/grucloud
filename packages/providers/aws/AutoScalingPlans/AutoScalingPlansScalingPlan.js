@@ -26,13 +26,7 @@ export const AutoScalingPlansScalingPlan = () => ({
   package: "auto-scaling-plans",
   client: "AutoScalingPlans",
   propertiesDefault: {},
-  omitProperties: [
-    "CreationTime",
-    "StatusStartTime",
-    "StatusMessage",
-    "StatusCode",
-    "ApplicationSource.CloudFormationStackARN",
-  ],
+  omitProperties: ["ApplicationSource.CloudFormationStackARN"],
   inferName: () =>
     pipe(
       get("ScalingPlanName"),

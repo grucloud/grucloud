@@ -48,7 +48,6 @@ export const AthenaDatabase = () => ({
   package: "athena",
   client: "Athena",
   propertiesDefault: {},
-  omitProperties: [],
   inferName:
     ({ dependenciesSpec: { dataCatalog } }) =>
     ({ DatabaseName }) =>
@@ -80,10 +79,7 @@ export const AthenaDatabase = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe(
-          get("ResultConfiguration.OutputLocation"),
-          replace("s3://", "")
-        ),
+        pipe(get("ResultConfiguration.OutputLocation"), replace("s3://", "")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#getDatabase-property

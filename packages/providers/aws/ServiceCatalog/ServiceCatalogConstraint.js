@@ -31,7 +31,6 @@ export const ServiceCatalogConstraint = () => ({
     "ProductId",
     "Id",
     "Owner",
-    "Status",
     "Parameters.RoleArn",
   ],
   inferName:

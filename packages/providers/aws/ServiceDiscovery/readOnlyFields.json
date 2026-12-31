@@ -1,0 +1,44 @@
+{
+  "model": "servicediscovery/service/2017-03-14/servicediscovery-2017-03-14.json",
+  "resources": {
+    "HttpNamespace": [
+      "Arn",
+      "CreateDate",
+      "Id",
+      "Properties",
+      "ResourceOwner",
+      "ServiceCount",
+      "Type"
+    ],
+    "Instance": [
+      "CreatedByAccount",
+      "Id"
+    ],
+    "PrivateDnsNamespace": [
+      "Arn",
+      "CreateDate",
+      "Id",
+      "Properties.DnsProperties.HostedZoneId",
+      "ResourceOwner",
+      "ServiceCount",
+      "Type"
+    ],
+    "PublicDnsNamespace": [
+      "Arn",
+      "CreateDate",
+      "Id",
+      "Properties.DnsProperties.HostedZoneId",
+      "ResourceOwner",
+      "ServiceCount",
+      "Type"
+    ],
+    "Service": [
+      "Arn",
+      "CreateDate",
+      "CreatedByAccount",
+      "Id",
+      "InstanceCount",
+      "ResourceOwner"
+    ]
+  }
+}

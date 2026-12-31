@@ -1,0 +1,22 @@
+{
+  "model": "shield/service/2016-06-02/shield-2016-06-02.json",
+  "resources": {
+    "Protection": [
+      "ApplicationLayerAutomaticResponseConfiguration",
+      "HealthCheckIds",
+      "Id",
+      "ProtectionArn"
+    ],
+    "ProtectionGroup": [
+      "ProtectionGroupArn"
+    ],
+    "ProtectionHealthCheckAssociation": [
+      "ApplicationLayerAutomaticResponseConfiguration",
+      "HealthCheckIds",
+      "Id",
+      "Name",
+      "ProtectionArn",
+      "ResourceArn"
+    ]
+  }
+}

@@ -191,10 +191,7 @@ export const EC2FlowLogs = ({ compare }) => ({
         pipe(
           switchCase(
             eq(get("LogDestinationType"), "s3"),
-            pipe(
-              get("LogDestination"),
-              replace("arn:aws:s3:::", "")
-            ),
+            pipe(get("LogDestination"), replace("arn:aws:s3:::", "")),
             undefined
           )
         ),
@@ -206,12 +203,7 @@ export const EC2FlowLogs = ({ compare }) => ({
   },
   omitProperties: [
     "ResourceId",
-    "CreationTime",
-    "DeliverLogsStatus",
-    "DeliverLogsErrorMessage",
     "LogGroupName",
-    "FlowLogId",
-    "FlowLogStatus",
     "LogDestinationType",
     "LogDestination",
   ],

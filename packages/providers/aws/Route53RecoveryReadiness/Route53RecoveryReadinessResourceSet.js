@@ -107,7 +107,6 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
     ...resourceDependencies,
   },
 
-  omitProperties: ["ResourceSetArn"],
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>

@@ -25,14 +25,7 @@ export const NetworkManagerDevice = () => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   pickId: pipe(pick(["DeviceArn"])),
-  omitProperties: [
-    "GlobalNetworkId",
-    "SiteId",
-    "DeviceId",
-    "DeviceArn",
-    "CreatedAt",
-    "State",
-  ],
+  omitProperties: ["GlobalNetworkId", "SiteId"],
   dependencies: {
     globalNetwork: {
       type: "GlobalNetwork",

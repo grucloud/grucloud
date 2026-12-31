@@ -87,7 +87,7 @@ export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
     filterAll: () => pipe(pick([])),
   }),
   propertiesDefault: { applyOnTransformedLogs: false },
-  omitProperties: ["destinationArn", "roleArn", "logGroupName", "creationTime"],
+  omitProperties: ["destinationArn", "roleArn", "logGroupName"],
   dependencies: {
     cloudWatchLogGroup: {
       type: "LogGroup",

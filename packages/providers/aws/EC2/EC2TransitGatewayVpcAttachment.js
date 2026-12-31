@@ -83,15 +83,7 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
   pickId,
   // TODO remove this
   ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
-  omitProperties: [
-    "TransitGatewayAttachmentId",
-    "TransitGatewayId",
-    "VpcId",
-    "VpcOwnerId",
-    "SubnetIds",
-    "CreationTime",
-    "State",
-  ],
+  omitProperties: ["TransitGatewayId", "VpcId", "SubnetIds"],
   dependencies: {
     transitGateway: {
       type: "TransitGateway",

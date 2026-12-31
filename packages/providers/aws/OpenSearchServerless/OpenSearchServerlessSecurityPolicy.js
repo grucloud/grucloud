@@ -48,7 +48,7 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},
-  omitProperties: ["id", "createdDate", "lastModifiedDate", "policyVersion"],
+  omitProperties: ["id"],
   inferName: findName,
   findName,
   findId: findName,

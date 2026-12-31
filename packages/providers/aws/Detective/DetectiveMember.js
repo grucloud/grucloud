@@ -40,22 +40,7 @@ export const DetectiveMember = () => ({
   package: "detective",
   client: "Detective",
   propertiesDefault: {},
-  omitProperties: [
-    "GraphArn",
-    "AccountId",
-    "AdministratorId",
-    "MasterId",
-    "Status",
-    "InvitedTime",
-    "UpdatedTime",
-    "VolumeUsageInBytes",
-    "VolumeUsageUpdatedTime",
-    "PercentOfGraphUtilization",
-    "PercentOfGraphUtilizationUpdatedTime",
-    "InvitationType",
-    "VolumeUsageByDatasourcePackage",
-    "DatasourcePackageIngestStates",
-  ],
+  omitProperties: ["GraphArn", "AccountId"],
   inferName: () =>
     pipe(
       get("EmailAddress"),

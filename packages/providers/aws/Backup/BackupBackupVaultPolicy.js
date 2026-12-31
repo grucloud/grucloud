@@ -30,7 +30,7 @@ export const BackupBackupVaultPolicy = ({}) => ({
   inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),
   findName: () => pipe(get("BackupVaultName")),
   findId: () => pipe(get("BackupVaultName")),
-  omitProperties: ["BackupVaultName", "BackupVaultArn"],
+  omitProperties: ["BackupVaultName"],
   dependencies: {
     backupVault: {
       type: "BackupVault",

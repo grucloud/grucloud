@@ -1,0 +1,380 @@
+{
+  "model": "ec2/service/2016-11-15/ec2-2016-11-15.json",
+  "resources": {
+    "ClientVpnAuthorizationRule": [
+      "AccessAll",
+      "DestinationCidr",
+      "Status"
+    ],
+    "ClientVpnEndpoint": [
+      "AssociatedTargetNetworks",
+      "ClientVpnEndpointId",
+      "CreationTime",
+      "DeletionTime",
+      "DnsName",
+      "TransitGatewayConfiguration.TransitGatewayAttachmentId",
+      "VpnProtocol"
+    ],
+    "ClientVpnTargetNetwork": [
+      "AssociationId",
+      "SecurityGroups",
+      "Status",
+      "TargetNetworkId",
+      "VpcId"
+    ],
+    "CoipPool": [
+      "PoolArn",
+      "PoolCidrs",
+      "PoolId"
+    ],
+    "CustomerGateway": [
+      "CustomerGatewayId",
+      "State"
+    ],
+    "EgressOnlyInternetGateway": [
+      "EgressOnlyInternetGatewayId"
+    ],
+    "ElasticIpAddress": [
+      "AllocationId",
+      "AssociationId",
+      "CarrierIp",
+      "CustomerOwnedIp",
+      "NetworkInterfaceId",
+      "NetworkInterfaceOwnerId",
+      "PublicIp",
+      "ServiceManaged"
+    ],
+    "Fleet": [
+      "ActivityStatus",
+      "CreateTime",
+      "Errors",
+      "FulfilledCapacity",
+      "FulfilledOnDemandCapacity"
+    ],
+    "FlowLogs": [
+      "CreationTime",
+      "DeliverLogsErrorMessage",
+      "DeliverLogsStatus",
+      "FlowLogId",
+      "FlowLogStatus"
+    ],
+    "Instance": [
+      "OwnerId",
+      "RequesterId"
+    ],
+    "InternetGateway": [
+      "Attachments",
+      "InternetGatewayId",
+      "OwnerId"
+    ],
+    "Ipam": [
+      "DefaultResourceDiscoveryAssociationId",
+      "DefaultResourceDiscoveryId",
+      "OwnerId",
+      "PrivateDefaultScopeId",
+      "PublicDefaultScopeId",
+      "ResourceDiscoveryAssociationCount",
+      "ScopeCount",
+      "State",
+      "StateMessage"
+    ],
+    "IpamPool": [
+      "OwnerId",
+      "PoolDepth",
+      "State",
+      "StateMessage"
+    ],
+    "IpamPoolCidr": [
+      "IpamPoolCidrId",
+      "State"
+    ],
+    "IpamResourceDiscovery": [
+      "IsDefault",
+      "OrganizationalUnitExclusions",
+      "OwnerId",
+      "State"
+    ],
+    "IpamResourceDiscoveryAssociation": [
+      "IsDefault",
+      "OwnerId",
+      "ResourceDiscoveryStatus",
+      "State"
+    ],
+    "IpamScope": [
+      "IsDefault",
+      "OwnerId",
+      "PoolCount",
+      "State"
+    ],
+    "KeyPair": [
+      "CreateTime",
+      "KeyFingerprint",
+      "KeyPairId",
+      "PublicKey"
+    ],
+    "LocalGatewayRouteTable": [
+      "LocalGatewayRouteTableArn",
+      "LocalGatewayRouteTableId",
+      "OutpostArn",
+      "OwnerId",
+      "State",
+      "StateReason"
+    ],
+    "ManagedPrefixList": [
+      "OwnerId",
+      "PrefixListArn",
+      "PrefixListId",
+      "State",
+      "StateMessage"
+    ],
+    "NatGateway": [
+      "AttachedAppliances",
+      "AutoProvisionZones",
+      "AutoScalingIps",
+      "CreateTime",
+      "DeleteTime",
+      "FailureCode",
+      "FailureMessage",
+      "ProvisionedBandwidth",
+      "RouteTableId",
+      "State"
+    ],
+    "NetworkInsightsAccessScope": [
+      "CreatedDate",
+      "NetworkInsightsAccessScopeArn",
+      "NetworkInsightsAccessScopeId",
+      "UpdatedDate"
+    ],
+    "NetworkInsightsAnalysis": [
+      "AlternatePathHints",
+      "Explanations",
+      "ForwardPathComponents",
+      "NetworkInsightsAnalysisArn",
+      "NetworkInsightsAnalysisId",
+      "NetworkPathFound",
+      "ReturnPathComponents",
+      "StartDate",
+      "StatusMessage",
+      "SuggestedAccounts",
+      "WarningMessage"
+    ],
+    "NetworkInsightsPath": [
+      "CreatedDate",
+      "DestinationArn",
+      "NetworkInsightsPathArn",
+      "NetworkInsightsPathId",
+      "SourceArn"
+    ],
+    "PublicIpv4Pool": [
+      "Description",
+      "PoolAddressRanges",
+      "PoolId",
+      "TotalAddressCount",
+      "TotalAvailableAddressCount"
+    ],
+    "SecurityGroup": [
+      "GroupId",
+      "IpPermissions",
+      "IpPermissionsEgress",
+      "OwnerId",
+      "SecurityGroupArn"
+    ],
+    "Subnet": [
+      "AssignIpv6AddressOnCreation",
+      "AvailableIpAddressCount",
+      "BlockPublicAccessStates",
+      "CustomerOwnedIpv4Pool",
+      "DefaultForAz",
+      "EnableDns64",
+      "EnableLniAtDeviceIndex",
+      "MapCustomerOwnedIpOnLaunch",
+      "MapPublicIpOnLaunch",
+      "NetworkFirewallConnectivityType",
+      "OwnerId",
+      "PrivateDnsNameOptionsOnLaunch",
+      "State"
+    ],
+    "TrafficMirrorFilter": [
+      "NetworkServices",
+      "TrafficMirrorFilterId"
+    ],
+    "TrafficMirrorSession": [
+      "OwnerId",
+      "TrafficMirrorSessionId"
+    ],
+    "TrafficMirrorTarget": [
+      "OwnerId",
+      "TrafficMirrorTargetId"
+    ],
+    "TransitGateway": [
+      "CreationTime",
+      "Options.AssociationDefaultRouteTableId",
+      "Options.EncryptionSupport",
+      "Options.PropagationDefaultRouteTableId",
+      "OwnerId",
+      "State",
+      "TransitGatewayArn",
+      "TransitGatewayId"
+    ],
+    "TransitGatewayPeeringAttachment": [
+      "AccepterTransitGatewayAttachmentId",
+      "CreationTime",
+      "Options.MultipathResilienceStatus",
+      "State",
+      "TransitGatewayAttachmentId"
+    ],
+    "TransitGatewayRouteTable": [
+      "CreationTime",
+      "DefaultAssociationRouteTable",
+      "DefaultPropagationRouteTable",
+      "State",
+      "TransitGatewayRouteTableId"
+    ],
+    "TransitGatewayVpcAttachment": [
+      "CreationTime",
+      "State",
+      "TransitGatewayAttachmentId",
+      "VpcOwnerId"
+    ],
+    "VerifiedAccessEndpoint": [
+      "CreationTime",
+      "DeletionTime",
+      "DeviceValidationDomain",
+      "LastUpdatedTime",
+      "VerifiedAccessEndpointId"
+    ],
+    "VerifiedAccessGroup": [
+      "CreationTime",
+      "DeletionTime",
+      "LastUpdatedTime",
+      "Owner",
+      "VerifiedAccessGroupArn",
+      "VerifiedAccessGroupId"
+    ],
+    "VerifiedAccessInstance": [
+      "CreationTime",
+      "LastUpdatedTime"
+    ],
+    "VerifiedAccessTrustProvider": [
+      "CreationTime",
+      "LastUpdatedTime",
+      "VerifiedAccessTrustProviderId"
+    ],
+    "Volume": [
+      "CreateTime",
+      "FastRestored",
+      "Operator.HiddenByDefault",
+      "Operator.Managed",
+      "OwnerId",
+      "SseType",
+      "State"
+    ],
+    "VolumeAttachment": [
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "CreateTime",
+      "Encrypted",
+      "FastRestored",
+      "Iops",
+      "KmsKeyId",
+      "MultiAttachEnabled",
+      "MultiAvailabilityZoneConfiguration",
+      "Operator",
+      "OutpostArn",
+      "OwnerId",
+      "Size",
+      "SnapshotId",
+      "SourceVolumeId",
+      "SseType",
+      "State",
+      "Throughput",
+      "TrimOnAttach",
+      "VolumeArn",
+      "VolumeInitializationRate",
+      "VolumePlacement",
+      "VolumeType"
+    ],
+    "Vpc": [
+      "BlockPublicAccessStates",
+      "DhcpOptionsId",
+      "NetworkFirewallAssociations",
+      "OwnerId",
+      "State",
+      "VpcId"
+    ],
+    "VpcEndpoint": [
+      "CreationTimestamp",
+      "DnsEntries",
+      "FailureReason",
+      "Groups",
+      "LastError",
+      "OwnerId",
+      "PayerResponsibilities",
+      "RequesterManaged",
+      "State",
+      "VpcEndpointId"
+    ],
+    "VpcEndpointService": [
+      "AvailabilityZoneIds",
+      "AvailabilityZones",
+      "BaseEndpointDnsNames",
+      "ManagesVpcEndpoints",
+      "PayerResponsibility",
+      "RemoteAccessEnabled",
+      "ServiceId",
+      "ServiceName",
+      "ServiceState",
+      "ServiceType"
+    ],
+    "VpcIpv4CidrBlockAssociation": [
+      "BlockPublicAccessStates",
+      "DhcpOptionsId",
+      "InstanceTenancy",
+      "IsDefault",
+      "NetworkFirewallAssociations",
+      "OwnerId",
+      "State"
+    ],
+    "VpcPeeringConnection": [
+      "ExpirationTime",
+      "MultipathResilienceStatus",
+      "VpcPeeringConnectionId"
+    ],
+    "VpnConnection": [
+      "CoreNetworkArn",
+      "CoreNetworkAttachmentArn",
+      "CustomerGatewayConfiguration",
+      "GatewayAssociationState",
+      "State",
+      "VgwTelemetry",
+      "VpnConnectionId"
+    ],
+    "VpnConnectionRoute": [
+      "Category",
+      "CoreNetworkArn",
+      "CoreNetworkAttachmentArn",
+      "CustomerGatewayConfiguration",
+      "CustomerGatewayId",
+      "GatewayAssociationState",
+      "Options",
+      "PreSharedKeyArn",
+      "State",
+      "TransitGatewayId",
+      "Type",
+      "VgwTelemetry",
+      "VpnConcentratorId",
+      "VpnGatewayId"
+    ],
+    "VpnGateway": [
+      "State",
+      "VpcAttachments",
+      "VpnGatewayId"
+    ],
+    "VpnGatewayAttachment": [
+      "AmazonSideAsn",
+      "AvailabilityZone",
+      "State",
+      "Type"
+    ]
+  }
+}

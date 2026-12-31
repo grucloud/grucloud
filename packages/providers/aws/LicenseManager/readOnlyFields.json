@@ -1,0 +1,39 @@
+{
+  "model": "license-manager/service/2018-08-01/license-manager-2018-08-01.json",
+  "resources": {
+    "Grant": [
+      "GrantArn",
+      "GranteePrincipalArn",
+      "ParentArn",
+      "StatusReason",
+      "Version"
+    ],
+    "GrantAccepter": [
+      "GrantName",
+      "GrantStatus",
+      "GrantType",
+      "GrantedOperations",
+      "GranteePrincipalArn",
+      "HomeRegion",
+      "LicenseArn",
+      "Options",
+      "ParentArn",
+      "StatusReason",
+      "Version"
+    ],
+    "License": [
+      "CreateTime",
+      "Issuer.KeyFingerprint",
+      "LicenseArn",
+      "Status",
+      "Version"
+    ],
+    "LicenseConfiguration": [
+      "AutomatedDiscoveryInformation",
+      "ConsumedLicenses",
+      "LicenseConfigurationArn",
+      "LicenseConfigurationId",
+      "OwnerAccountId"
+    ]
+  }
+}

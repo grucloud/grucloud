@@ -73,12 +73,7 @@ export const ECSCapacityProvider = ({ compare }) => ({
   findName,
   findId,
   ignoreErrorCodes: ["ClusterNotFoundException", "InvalidParameterException"],
-  omitProperties: [
-    "capacityProviderArn",
-    "status",
-    "updateStatus",
-    "autoScalingGroupProvider.autoScalingGroupArn",
-  ],
+  omitProperties: ["status", "autoScalingGroupProvider.autoScalingGroupArn"],
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   compare: compare({}),

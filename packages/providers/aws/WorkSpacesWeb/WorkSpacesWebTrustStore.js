@@ -74,7 +74,6 @@ export const WorkSpacesWebTrustStore = () => ({
   package: "workspaces-web",
   client: "WorkSpacesWeb",
   propertiesDefault: {},
-  omitProperties: ["trustStoreArn", "associatedPortalArns"],
   // TODO
   inferName:
     ({}) =>

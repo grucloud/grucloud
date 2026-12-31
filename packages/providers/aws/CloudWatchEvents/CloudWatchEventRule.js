@@ -115,7 +115,7 @@ export const CloudWatchEventRule = ({ compare }) => ({
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: ["Arn", "CreatedBy", "EventBusName"],
+  omitProperties: ["EventBusName"],
   compare: compare({
     filterTarget: () => pipe(defaultsDeep({ EventBusName: "default" })),
   }),

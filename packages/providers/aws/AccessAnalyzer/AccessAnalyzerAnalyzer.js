@@ -27,14 +27,6 @@ export const AccessAnalyzerAnalyzer = ({ compare }) => ({
   findName: () => pipe(get("analyzerName")),
   findId: () => pipe(get("analyzerName")),
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "createdAt",
-    "lastResourceAnalyzed",
-    "lastResourceAnalyzedAt",
-    "status",
-    "statusReason",
-  ],
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#getAnalyzer-property
   getById: {

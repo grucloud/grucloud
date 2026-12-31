@@ -103,12 +103,7 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
   omitProperties: [
     "Arn",
     "InstanceId",
-    "PublicIp",
-    "AllocationId",
-    "AssociationId",
-    "NetworkInterfaceId",
     "NetworkInterfaceDescription",
-    "NetworkInterfaceOwnerId",
     "PrivateIpAddress",
     "PublicIpv4Pool",
     "NetworkBorderGroup",

@@ -808,18 +808,14 @@ export const RestApi = ({ compare }) => ({
   findId,
   getByName: getByNameCore,
   omitProperties: [
-    "id",
     "arn",
     "arnv2",
     "endpoint",
     "url",
-    "createdDate",
     "deployments",
     "version",
     "endpointConfiguration.vpcEndpointIds",
     "policy",
-    "rootResourceId",
-    "apiStatus",
   ],
   propertiesDefault: {
     disableExecuteApiEndpoint: false,

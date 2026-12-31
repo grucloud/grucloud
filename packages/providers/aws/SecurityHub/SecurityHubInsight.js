@@ -31,7 +31,6 @@ export const SecurityHubInsight = () => ({
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},
-  omitProperties: ["InsightArn"],
   inferName: () => pipe(extractName),
   findName: () => pipe(extractName),
   findId: () =>

@@ -7,8 +7,6 @@
       "ClusterCreateTime",
       "DBClusterArn",
       "DBClusterMembers",
-      "DBClusterParameterGroup",
-      "DBSubnetGroup",
       "DbClusterResourceId",
       "EarliestRestorableTime",
       "EnabledCloudwatchLogsExports",
@@ -16,7 +14,6 @@
       "HostedZoneId",
       "IOOptimizedNextAllowedModificationTime",
       "LatestRestorableTime",
-      "MasterUserSecret",
       "MultiAZ",
       "PercentProgress",
       "ReadReplicaIdentifiers",
@@ -60,7 +57,6 @@
       "InstanceCreateTime",
       "KmsKeyId",
       "LatestRestorableTime",
-      "PendingModifiedValues",
       "PerformanceInsightsEnabled",
       "PreferredBackupWindow",
       "PubliclyAccessible",
@@ -78,9 +74,7 @@
     "EventSubscription": [
       "CustSubscriptionId",
       "CustomerAwsId",
-      "EventCategoriesList",
       "EventSubscriptionArn",
-      "SourceIdsList",
       "Status",
       "SubscriptionCreationTime"
     ],
@@ -89,8 +83,7 @@
       "GlobalClusterArn",
       "GlobalClusterMembers",
       "GlobalClusterResourceId",
-      "Status",
-      "TagList"
+      "Status"
     ]
   }
 }

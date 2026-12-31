@@ -35,7 +35,6 @@ export const EMRBlockPublicAccessConfiguration = () => ({
   package: "emr",
   client: "EMR",
   propertiesDefault: {},
-  omitProperties: ["BlockPublicAccessConfigurationMetadata"],
   inferName: findName,
   findName,
   findId: findName,

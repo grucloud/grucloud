@@ -38,17 +38,7 @@ export const CloudWatchCompositeAlarm = () => ({
     InsufficientDataActions: [],
     AlarmActions: [],
   },
-  omitProperties: [
-    "AlarmArn",
-    "AlarmConfigurationUpdatedTimestamp",
-    "StateReason",
-    "StateReasonData",
-    "StateUpdatedTimestamp",
-    "StateTransitionedTimestamp",
-    "StateValue",
-    "ActionsSuppressedBy",
-    "ActionsSuppressedReason",
-  ],
+  omitProperties: ["StateValue"],
   inferName: () =>
     pipe(
       get("AlarmName"),

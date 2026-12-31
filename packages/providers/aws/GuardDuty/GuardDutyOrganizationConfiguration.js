@@ -52,7 +52,7 @@ export const GuardDutyOrganizationConfiguration = () => ({
   package: "guardduty",
   client: "GuardDuty",
   propertiesDefault: { AutoEnableOrganizationMembers: "NONE" },
-  omitProperties: ["DetectorId", "MemberAccountLimitReached", "DataSources"],
+  omitProperties: ["DetectorId", "DataSources"],
   cannotBeDeleted,
   inferName:
     ({ dependenciesSpec: { detector } }) =>

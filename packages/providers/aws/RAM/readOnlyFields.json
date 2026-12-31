@@ -1,0 +1,42 @@
+{
+  "model": "ram/service/2018-01-04/ram-2018-01-04.json",
+  "resources": {
+    "Permission": [
+      "arn",
+      "creationTime",
+      "defaultVersion",
+      "featureSet",
+      "lastUpdatedTime",
+      "permission",
+      "resourceOwner",
+      "status",
+      "version"
+    ],
+    "PrincipalAssociation": [
+      "associatedEntity",
+      "associationType",
+      "creationTime",
+      "external",
+      "lastUpdatedTime",
+      "status",
+      "statusMessage"
+    ],
+    "ResourceAssociation": [
+      "associatedEntity",
+      "associationType",
+      "creationTime",
+      "external",
+      "lastUpdatedTime",
+      "status",
+      "statusMessage"
+    ],
+    "ResourceShare": [
+      "creationTime",
+      "featureSet",
+      "lastUpdatedTime",
+      "owningAccountId",
+      "status",
+      "statusMessage"
+    ]
+  }
+}

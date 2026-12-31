@@ -29,12 +29,7 @@ export const EC2NetworkInsightsPath = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: [
-    "NetworkInsightsPathArn",
-    "NetworkInsightsPathId",
-    "CreatedDate",
-    "UpdatedDate",
-  ],
+  omitProperties: ["UpdatedDate"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParameterValue"],

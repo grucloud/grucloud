@@ -1,0 +1,12 @@
+{
+  "model": "appintegrations/service/2020-07-29/appintegrations-2020-07-29.json",
+  "resources": {
+    "EventIntegration": [
+      "EventIntegrationArn"
+    ],
+    "DataIntegration": [
+      "Arn",
+      "Id"
+    ]
+  }
+}

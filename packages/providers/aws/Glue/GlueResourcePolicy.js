@@ -38,7 +38,7 @@ export const GlueResourcePolicy = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["CreateTime", "UpdateTime", "PolicyHash"],
+  omitProperties: ["PolicyHash"],
   inferName: findName,
   findName,
   findId: findName,

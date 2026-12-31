@@ -40,6 +40,7 @@ export const EventBridgeEndpoint = () => ({
     "EventBuses",
     "RoleArn",
     "RoutingConfig.FailoverConfig.Primary.HealthCheck",
+    "State",
   ],
   inferName: () =>
     pipe(

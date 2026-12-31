@@ -33,14 +33,7 @@ export const RDSExportTask = () => ({
   package: "rds",
   client: "RDS",
   propertiesDefault: {},
-  omitProperties: [
-    "FailureCause",
-    "TotalExtractedDataInGB",
-    "PercentProgress",
-    "Status",
-    "WarningMessage",
-    "SourceArn",
-  ],
+  omitProperties: ["SourceArn"],
   inferName: () =>
     pipe(
       get("ExportTaskIdentifier"),

@@ -75,14 +75,7 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "ClientId",
-    "UserPoolId",
-    "CreationDate",
-    "LastModifiedDate",
-    "AnalyticsConfiguration.ApplicationArn",
-    "ClientType",
-  ],
+  omitProperties: ["UserPoolId", "AnalyticsConfiguration.ApplicationArn"],
   propertiesDefault: {
     AccessTokenValidity: 60,
     AllowedOAuthFlowsUserPoolClient: false,

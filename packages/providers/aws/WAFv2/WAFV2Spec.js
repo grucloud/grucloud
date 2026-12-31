@@ -17,7 +17,7 @@ const GROUP = "WAFv2";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 export default pipe(
   () => [
@@ -31,6 +31,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

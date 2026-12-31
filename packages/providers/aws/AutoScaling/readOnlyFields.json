@@ -1,0 +1,21 @@
+{
+  "model": "auto-scaling/service/2011-01-01/auto-scaling-2011-01-01.json",
+  "resources": {
+    "AutoScalingGroup": [
+      "AutoScalingGroupARN",
+      "CreatedTime",
+      "EnabledMetrics",
+      "PredictedCapacity",
+      "Status",
+      "SuspendedProcesses",
+      "WarmPoolSize"
+    ],
+    "LaunchConfiguration": [
+      "CreatedTime",
+      "LaunchConfigurationARN"
+    ],
+    "ScheduledAction": [
+      "ScheduledActionARN"
+    ]
+  }
+}

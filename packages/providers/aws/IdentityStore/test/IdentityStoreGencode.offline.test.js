@@ -4,8 +4,10 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { get, noop, pipe, tap } from "riocuru";
 import { generateCode } from "../../gencodeTester.js";
+import { readOmitted } from "../../omittedTester.js";
 import { IdentityStoreGroup } from "../IdentityStoreGroup.js";
 import { IdentityStoreGroupMembership } from "../IdentityStoreGroupMembership.js";
+import createIdentityStore from "../IdentityStoreSpec.js";
 import { IdentityStoreUser } from "../IdentityStoreUser.js";
 
 const readCode = (directory) =>
@@ -16,6 +18,7 @@ const toSpec = (spec) => ({
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
   ...spec,
+  ...readOmitted({ createSpecs: createIdentityStore, type: spec.type }),
   group: "IdentityStore",
   groupType: `IdentityStore::${spec.type}`,
   // The names come from the dependencies, there are none here

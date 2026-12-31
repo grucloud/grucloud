@@ -21,15 +21,12 @@
     "EventSubscription": [
       "CustSubscriptionId",
       "CustomerAwsId",
-      "EventCategoriesList",
-      "SourceIdsList",
       "Status",
       "SubscriptionCreationTime"
     ],
     "ReplicationInstance": [
       "FreeUntil",
       "InstanceCreateTime",
-      "PendingModifiedValues",
       "ReplicationInstanceArn",
       "ReplicationInstanceIpv6Addresses",
       "ReplicationInstancePrivateIpAddress",
@@ -37,7 +34,6 @@
       "ReplicationInstancePublicIpAddress",
       "ReplicationInstancePublicIpAddresses",
       "ReplicationInstanceStatus",
-      "ReplicationSubnetGroup",
       "SecondaryAvailabilityZone",
       "VpcSecurityGroups"
     ],

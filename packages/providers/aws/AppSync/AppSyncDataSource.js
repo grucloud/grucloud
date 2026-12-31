@@ -81,7 +81,6 @@ export const AppSyncDataSource = ({ compare }) => ({
   omitProperties: [
     "apiId",
     "serviceRoleArn",
-    "dataSourceArn",
     "eventBridgeConfig.eventBusArn",
     "relationalDatabaseConfig.rdsHttpEndpointConfig.dbClusterIdentifier",
     "relationalDatabaseConfig.rdsHttpEndpointConfig.awsSecretStoreArn",

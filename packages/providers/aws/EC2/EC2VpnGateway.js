@@ -14,7 +14,6 @@ export const EC2VpnGateway = ({ compare }) => ({
   client: "EC2",
   findName: findNameInTagsOrId({ findId }),
   findId,
-  omitProperties: ["VpnGatewayId", "State", "VpcAttachments"],
   propertiesDefault: { Type: "ipsec.1" },
   compare: compare({ filterAll: () => pick([]) }),
   ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),

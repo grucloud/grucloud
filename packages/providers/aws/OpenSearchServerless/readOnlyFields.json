@@ -1,0 +1,41 @@
+{
+  "model": "opensearchserverless/service/2021-11-01/opensearchserverless-2021-11-01.json",
+  "resources": {
+    "AccessPolicy": [
+      "createdDate",
+      "lastModifiedDate",
+      "policyVersion"
+    ],
+    "Collection": [
+      "arn",
+      "collectionEndpoint",
+      "createdDate",
+      "dashboardEndpoint",
+      "failureCode",
+      "failureMessage",
+      "fipsEndpoints",
+      "id",
+      "lastModifiedDate",
+      "status"
+    ],
+    "SecurityConfig": [
+      "configVersion",
+      "createdDate",
+      "iamIdentityCenterOptions.applicationArn",
+      "id",
+      "lastModifiedDate"
+    ],
+    "SecurityPolicy": [
+      "createdDate",
+      "lastModifiedDate",
+      "policyVersion"
+    ],
+    "VpcEndpoint": [
+      "createdDate",
+      "failureCode",
+      "failureMessage",
+      "id",
+      "status"
+    ]
+  }
+}

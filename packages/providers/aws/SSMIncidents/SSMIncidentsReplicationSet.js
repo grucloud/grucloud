@@ -118,6 +118,7 @@ export const SSMIncidentsReplicationSet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html#getReplicationSet-property
   getById: {
     method: "getReplicationSet",
+    getField: "replicationSet",
     pickId,
     decorate,
   },

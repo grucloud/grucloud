@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { SignerSigningJob } from "./SignerSigningJob.js";
 import { SignerSigningProfile } from "./SignerSigningProfile.js";
@@ -22,6 +22,7 @@ export default pipe(
   ],
   map(
     pipe(
+      withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,

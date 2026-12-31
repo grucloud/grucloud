@@ -24,13 +24,7 @@ export const MemoryDBACL = ({}) => ({
   findId: () => pipe(get("Name")),
   managedByOther,
   cannotBeDeleted: managedByOther,
-  omitProperties: [
-    "Status",
-    "Clusters",
-    "ARN",
-    "MinimumEngineVersion",
-    "UserNames",
-  ],
+  omitProperties: ["UserNames"],
   dependencies: {
     users: {
       type: "User",

@@ -71,14 +71,7 @@ export const GlueJob = () => ({
   inferName: () => get("Name"),
   findName: () => pipe(get("Name")),
   findId,
-  omitProperties: [
-    "CreatedOn",
-    "LastModifiedOn",
-    "AllocatedCapacity",
-    "MaxCapacity",
-    "Role",
-    "Arn",
-  ],
+  omitProperties: ["AllocatedCapacity", "MaxCapacity", "Role", "Arn"],
   propertiesDefault: {
     JobMode: "SCRIPT",
     JobRunQueuingEnabled: false,

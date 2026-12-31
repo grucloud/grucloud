@@ -18,7 +18,6 @@ export const AppRunnerConnection = ({ compare }) => ({
   inferName: () => get("ConnectionName"),
   findName: () => pipe(get("ConnectionName")),
   findId: () => pipe(get("ConnectionArn")),
-  omitProperties: ["ConnectionArn", "Status", "CreatedAt"],
   filterLive: () => pipe(pick(["ConnectionName", "ProviderType"])),
   getById: {
     method: "listConnections",

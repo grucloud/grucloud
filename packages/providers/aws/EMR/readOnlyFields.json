@@ -1,0 +1,26 @@
+{
+  "model": "emr/service/2009-03-31/emr-2009-03-31.json",
+  "resources": {
+    "BlockPublicAccessConfiguration": [
+      "BlockPublicAccessConfigurationMetadata"
+    ],
+    "Cluster": [
+      "AutoTerminate",
+      "Id",
+      "InstanceCollectionType",
+      "NormalizedInstanceHours",
+      "OutpostArn",
+      "Status"
+    ],
+    "Studio": [
+      "CreationTime",
+      "StudioArn",
+      "StudioId",
+      "Url"
+    ],
+    "StudioSessionMapping": [
+      "CreationTime",
+      "LastModifiedTime"
+    ]
+  }
+}

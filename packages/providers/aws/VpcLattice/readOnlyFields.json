@@ -6,8 +6,7 @@
       "createdAt",
       "id",
       "lastUpdatedAt",
-      "resourceArn",
-      "resourceId"
+      "resourceArn"
     ],
     "AuthPolicy": [
       "createdAt",
@@ -19,8 +18,7 @@
       "createdAt",
       "id",
       "lastUpdatedAt",
-      "serviceArn",
-      "serviceId"
+      "serviceArn"
     ],
     "Rule": [
       "arn",
@@ -57,10 +55,8 @@
       "failureMessage",
       "id",
       "serviceArn",
-      "serviceId",
       "serviceName",
       "serviceNetworkArn",
-      "serviceNetworkId",
       "serviceNetworkName",
       "status"
     ],
@@ -73,10 +69,8 @@
       "id",
       "lastUpdatedAt",
       "serviceNetworkArn",
-      "serviceNetworkId",
       "serviceNetworkName",
-      "status",
-      "vpcId"
+      "status"
     ],
     "TargetGroup": [
       "arn",

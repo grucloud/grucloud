@@ -52,7 +52,7 @@ export const GlueTrigger = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["Id", "State", "Arn"],
+  omitProperties: ["State", "Arn"],
   inferName: () =>
     pipe(
       get("Name"),

@@ -51,7 +51,7 @@ export const ElastiCacheUser = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["UserNotFound", "UserNotFoundFault"],
-  omitProperties: ["AuthenticationMode.PasswordCount"],
+  omitProperties: ["AuthenticationMode.PasswordCount", "Authentication"],
   environmentVariables: [
     {
       path: "Passwords",

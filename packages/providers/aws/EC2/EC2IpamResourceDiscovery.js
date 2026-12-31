@@ -48,18 +48,15 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
   type: "IpamResourceDiscovery",
   package: "ec2",
   client: "EC2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["OrganizationalUnitExclusions"],
   ignoreErrorCodes: ["InvalidIpamResourceDiscoveryId.NotFound"],
   findName: ({ lives, config }) =>
     pipe(switchCase(get("IsDefault"), "default", findName({ lives, config }))),
   findId,
   cannotBeDeleted: managedByOther,
   managedByOther,
-  omitProperties: [
-    "OwnerId",
-    "IpamResourceDiscoveryId",
-    "IpamResourceDiscoveryArn",
-    "State",
-  ],
+  omitProperties: ["IpamResourceDiscoveryId", "IpamResourceDiscoveryArn"],
   filterLive: ({ providerConfig }) =>
     pipe(
       tap((params) => {

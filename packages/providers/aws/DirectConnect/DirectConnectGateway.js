@@ -25,13 +25,7 @@ export const DirectConnectGateway = () => ({
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},
-  omitProperties: [
-    "ownerAccount",
-    "directConnectGatewayId",
-    "directConnectGatewayState",
-    "stateChangeError",
-    "directConnectGatewayArn",
-  ],
+  omitProperties: ["directConnectGatewayArn"],
   inferName: () =>
     pipe(
       get("directConnectGatewayName"),

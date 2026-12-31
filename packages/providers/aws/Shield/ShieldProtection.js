@@ -72,13 +72,7 @@ export const ShieldProtection = pipe(() => ({
   package: "shield",
   client: "Shield",
   propertiesDefault: {},
-  omitProperties: [
-    "ProtectionId",
-    "ProtectionArn",
-    "ApplicationLayerAutomaticResponseConfiguration",
-    "ResourceArn",
-    "HealthCheckIds",
-  ],
+  omitProperties: ["ProtectionId", "ResourceArn"],
   inferName: () =>
     pipe(
       get("Name"),

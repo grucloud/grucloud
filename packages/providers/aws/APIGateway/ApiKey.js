@@ -28,7 +28,7 @@ export const ApiKey = ({}) => ({
   findName,
   findId,
   ignoreErrorCodes,
-  omitProperties: ["id", "createdDate", "lastUpdatedDate", "stageKeys"],
+  omitProperties: ["stageKeys"],
   propertiesDefault: { enabled: true },
   getById: {
     method: "getApiKey",

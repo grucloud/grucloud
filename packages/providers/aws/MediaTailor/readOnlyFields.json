@@ -1,0 +1,16 @@
+{
+  "model": "mediatailor/service/2018-04-23/mediatailor-2018-04-23.json",
+  "resources": {
+    "PlaybackConfiguration": [
+      "DashConfiguration.DualStackManifestEndpointPrefix",
+      "DashConfiguration.ManifestEndpointPrefix",
+      "DualStackPlaybackEndpointPrefix",
+      "DualStackSessionInitializationEndpointPrefix",
+      "HlsConfiguration",
+      "LogConfiguration",
+      "PlaybackConfigurationArn",
+      "PlaybackEndpointPrefix",
+      "SessionInitializationEndpointPrefix"
+    ]
+  }
+}

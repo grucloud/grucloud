@@ -73,18 +73,11 @@ export const EC2TransitGateway = ({ compare }) => ({
   type: "TransitGateway",
   package: "ec2",
   client: "EC2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Options.EncryptionSupport"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   cannotBeDeleted: () => eq(get("State"), "deleted"),
-  omitProperties: [
-    "TransitGatewayId",
-    "TransitGatewayArn",
-    "State",
-    "OwnerId",
-    "CreationTime",
-    "Options.AssociationDefaultRouteTableId",
-    "Options.PropagationDefaultRouteTableId",
-  ],
   ignoreErrorCodes: ["InvalidTransitGatewayID.NotFound"],
   getById: {
     method: "describeTransitGateways",

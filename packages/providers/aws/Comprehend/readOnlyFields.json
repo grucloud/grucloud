@@ -1,0 +1,29 @@
+{
+  "model": "comprehend/service/2017-11-27/comprehend-2017-11-27.json",
+  "resources": {
+    "DocumentClassifier": [
+      "ClassifierMetadata",
+      "DocumentClassifierArn",
+      "EndTime",
+      "FlywheelArn",
+      "Message",
+      "SourceModelArn",
+      "Status",
+      "SubmitTime",
+      "TrainingEndTime",
+      "TrainingStartTime"
+    ],
+    "EntityRecognizer": [
+      "EndTime",
+      "EntityRecognizerArn",
+      "FlywheelArn",
+      "Message",
+      "OutputDataConfig",
+      "SourceModelArn",
+      "Status",
+      "SubmitTime",
+      "TrainingEndTime",
+      "TrainingStartTime"
+    ]
+  }
+}

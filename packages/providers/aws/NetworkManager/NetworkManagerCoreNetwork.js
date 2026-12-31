@@ -127,16 +127,7 @@ export const NetworkManagerCoreNetwork = () => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   pickId: pipe(pick(["CoreNetworkArn"])),
-  omitProperties: [
-    "GlobalNetworkId",
-    "CoreNetworkId",
-    "CoreNetworkArn",
-    "CreatedAt",
-    "State",
-    "Segments",
-    "Edges",
-    "PolicyVersionId",
-  ],
+  omitProperties: ["GlobalNetworkId", "PolicyVersionId"],
   dependencies: {
     globalNetwork: {
       type: "GlobalNetwork",

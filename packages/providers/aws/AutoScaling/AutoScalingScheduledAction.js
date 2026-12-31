@@ -24,7 +24,7 @@ export const AutoScalingScheduledAction = () => ({
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},
-  omitProperties: ["Time", "ScheduledActionARN", "StartTime"],
+  omitProperties: ["Time", "StartTime"],
   inferName:
     ({ dependenciesSpec: { autoScalingGroup } }) =>
     ({ ScheduledActionName }) =>

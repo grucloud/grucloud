@@ -47,7 +47,7 @@ export const GlobalAcceleratorListener = () => ({
       })
     ),
   propertiesDefault: { ClientAffinity: "NONE" },
-  omitProperties: ["AcceleratorArn", "ListenerArn"],
+  omitProperties: ["AcceleratorArn"],
   dependencies: {
     accelerator: {
       type: "Accelerator",

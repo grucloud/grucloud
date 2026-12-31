@@ -1,0 +1,15 @@
+{
+  "model": "acm-pca/service/2017-08-22/acm-pca-2017-08-22.json",
+  "resources": {
+    "CertificateAuthority": [
+      "Arn",
+      "CreatedAt",
+      "FailureReason",
+      "MultiRegionConfiguration",
+      "NotAfter",
+      "NotBefore",
+      "OwnerAccount",
+      "RestorableUntil"
+    ]
+  }
+}

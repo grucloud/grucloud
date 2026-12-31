@@ -49,20 +49,6 @@ export const GlueClassifier = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: [
-    "CsvClassifier.CreationTime",
-    "CsvClassifier.LastUpdated",
-    "CsvClassifier.Version",
-    "GrokClassifier.CreationTime",
-    "GrokClassifier.LastUpdated",
-    "GrokClassifier.Version",
-    "JsonClassifier.CreationTime",
-    "JsonClassifier.LastUpdated",
-    "JsonClassifier.Version",
-    "XMLClassifier.CreationTime",
-    "XMLClassifier.LastUpdated",
-    "XMLClassifier.Version",
-  ],
   inferName: () => pipe(getName),
   findName: () =>
     pipe(

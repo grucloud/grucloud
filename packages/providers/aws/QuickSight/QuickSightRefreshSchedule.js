@@ -38,9 +38,7 @@ export const QuickSightRefreshSchedule = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},
-  // create and update accept them in Schedule
-  keepProperties: ["ScheduleFrequency", "StartAfterDateTime", "RefreshType"],
-  omitProperties: ["AwsAccountId", "DataSetId"],
+  omitProperties: ["AwsAccountId", "DataSetId", "Arn", "ScheduleId"],
   inferName:
     ({ dependenciesSpec: { dataSet } }) =>
     () =>

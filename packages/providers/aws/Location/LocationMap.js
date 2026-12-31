@@ -34,7 +34,7 @@ export const LocationMap = () => ({
   package: "location",
   client: "Location",
   propertiesDefault: {},
-  omitProperties: ["CreateTime", "UpdateTime", "PricingPlan", "MapArn"],
+  omitProperties: ["PricingPlan"],
   inferName: () =>
     pipe(
       get("MapName"),

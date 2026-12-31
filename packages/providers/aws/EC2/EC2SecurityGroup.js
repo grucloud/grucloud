@@ -92,17 +92,11 @@ const cannotBeDeleted = () =>
 
 const managedByOther = ({ lives, config }) =>
   or(
-    pipe(
-      get("Description"),
-      startsWith("AWS created security group")
-    ), // Directory Service
+    pipe(get("Description"), startsWith("AWS created security group")), // Directory Service
     pipe(get("GroupName"), startsWith("cloudhsm-cluster-")), // CloudHSM
     pipe(get("GroupName"), startsWith("aws-cloud9-")), // Cloud9
     // WorkSpaces
-    pipe(
-      get("Description"),
-      startsWith("Amazon WorkSpaces Security Group")
-    ),
+    pipe(get("Description"), startsWith("Amazon WorkSpaces Security Group")),
     hasKeyInTags({
       key: "aws:eks:cluster-name",
     }),
@@ -308,8 +302,9 @@ export const EC2SecurityGroup = ({ compare }) => ({
   type: "SecurityGroup",
   package: "ec2",
   client: "EC2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["IpPermissions", "IpPermissionsEgress"],
   propertiesDefault: {},
-  omitProperties: [],
   inferName:
     ({ resourceName, properties, dependenciesSpec: { vpc } }) =>
     ({ GroupName }) =>

@@ -36,7 +36,7 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
   findName,
   findId: findName,
   propertiesDefault: {},
-  omitProperties: ["createdAt", "updatedAt", "analyzerName"],
+  omitProperties: ["analyzerName"],
   dependencies: {
     analyzer: {
       type: "Analyzer",

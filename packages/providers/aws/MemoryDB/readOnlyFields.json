@@ -1,0 +1,36 @@
+{
+  "model": "memorydb/service/2021-01-01/memorydb-2021-01-01.json",
+  "resources": {
+    "ACL": [
+      "ARN",
+      "Clusters",
+      "MinimumEngineVersion",
+      "Status"
+    ],
+    "Cluster": [
+      "ARN",
+      "AvailabilityMode",
+      "EnginePatchVersion",
+      "NumberOfShards",
+      "ParameterGroupStatus",
+      "PendingUpdates",
+      "SecurityGroups",
+      "Status"
+    ],
+    "ParameterGroup": [
+      "ARN"
+    ],
+    "SubnetGroup": [
+      "ARN",
+      "Subnets",
+      "SupportedNetworkTypes",
+      "VpcId"
+    ],
+    "User": [
+      "ACLNames",
+      "ARN",
+      "MinimumEngineVersion",
+      "Status"
+    ]
+  }
+}

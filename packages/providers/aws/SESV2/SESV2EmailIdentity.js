@@ -62,10 +62,14 @@ export const SESV2EmailIdentity = ({ compare }) => ({
   type: "EmailIdentity",
   package: "sesv2",
   client: "SESv2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: [
+    "FeedbackForwardingStatus",
+    "MailFromAttributes",
+    "Policies",
+  ],
   propertiesDefault: {},
   omitProperties: [
-    "VerificationInfo",
-    "VerificationStatus",
     "ConfigurationSetName",
     "DkimAttributes.Status",
     "MailFromAttributes.MailFromDomainStatus",

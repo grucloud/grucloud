@@ -116,17 +116,12 @@ export const DataSyncTask = () => ({
     },
   },
   omitProperties: [
-    "TaskArn",
     "Status",
-    "CurrentTaskExecutionArn",
     "SourceLocationArn",
     "DestinationLocationArn",
     "CloudWatchLogGroupArn",
     "SourceNetworkInterfaceArns",
     "DestinationNetworkInterfaceArns",
-    "ErrorCode",
-    "ErrorDetail",
-    "CreationTime",
     "Options.PreserveNfsAcls",
   ],
   inferName: () =>

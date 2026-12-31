@@ -63,8 +63,6 @@ export const EC2VerifiedAccessInstance = () => ({
     "VerifiedAccessTrustProviders",
     "Owner",
     "VerifiedAccessInstanceArn",
-    "CreationTime",
-    "LastUpdatedTime",
   ],
   findName: findNameInTagsOrId({ findId }),
   findId,

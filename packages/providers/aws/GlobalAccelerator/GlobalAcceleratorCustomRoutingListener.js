@@ -47,7 +47,7 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
       })
     ),
   propertiesDefault: { ClientAffinity: "NONE" },
-  omitProperties: ["AcceleratorArn", "ListenerArn"],
+  omitProperties: ["AcceleratorArn"],
   dependencies: {
     accelerator: {
       type: "CustomRoutingAccelerator",

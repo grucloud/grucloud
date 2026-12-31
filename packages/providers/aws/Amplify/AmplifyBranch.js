@@ -56,16 +56,7 @@ export const AmplifyBranch = () => ({
     enablePullRequestPreview: false,
     ttl: "5",
   },
-  omitProperties: [
-    "branchArn",
-    "appId",
-    "createTime",
-    "updateTime",
-    "activeJobId",
-    "backendEnvironmentArn",
-    "thumbnailUrl",
-    "totalNumberOfJobs",
-  ],
+  omitProperties: ["appId", "backendEnvironmentArn"],
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ branchName }) =>

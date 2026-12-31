@@ -35,6 +35,7 @@ export const SageMakerMonitoringSchedule = () => ({
   type: "MonitoringSchedule",
   package: "sagemaker",
   client: "SageMaker",
+  omitProperties: ["LastMonitoringExecutionSummary", "MonitoringType"],
   propertiesDefault: {},
   inferName: () =>
     pipe(

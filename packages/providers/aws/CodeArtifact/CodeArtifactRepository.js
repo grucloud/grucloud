@@ -64,14 +64,13 @@ export const CodeArtifactRepository = () => ({
   type: "Repository",
   package: "codeartifact",
   client: "Codeartifact",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["externalConnections"],
   propertiesDefault: {},
   omitProperties: [
     "domainOwner",
-    "administratorAccount",
-    "arn",
     "externalConnections[].packageFormat",
     "externalConnections[].status",
-    "createdTime",
   ],
   inferName: () =>
     pipe(

@@ -38,7 +38,7 @@ export const Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
       dependencyIds: ({ lives, config }) => get("Cells"),
     },
   },
-  omitProperties: ["RecoveryGroupArn", "Cells"],
+  omitProperties: ["Cells"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#getRecoveryGroup-property
   getById: {
     method: "getRecoveryGroup",

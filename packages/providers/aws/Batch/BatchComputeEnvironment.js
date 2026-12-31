@@ -45,17 +45,13 @@ export const BatchComputeEnvironment = ({}) => ({
   },
   omitProperties: [
     "status",
-    "statusReason",
-    "ecsClusterArn",
     "eksConfiguration.eksClusterArn",
-    "computeEnvironmentArn",
     "computeResources.ec2KeyPair",
     "computeResources.instanceRole",
     "computeResources.launchTemplate",
     "computeResources.placementGroup",
     "computeResources.securityGroupIds",
     "computeResources.subnets",
-    "uuid",
   ],
 
   dependencies: {

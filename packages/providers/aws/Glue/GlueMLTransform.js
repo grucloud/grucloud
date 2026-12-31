@@ -63,7 +63,7 @@ export const GlueMLTransform = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["Arn", "Status", "CreatedOn", "LastModifiedOn"],
+  omitProperties: ["Arn"],
   inferName: () =>
     pipe(
       get("Name"),

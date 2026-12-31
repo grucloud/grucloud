@@ -1,0 +1,12 @@
+{
+  "model": "codestar-notifications/service/2019-10-15/codestar-notifications-2019-10-15.json",
+  "resources": {
+    "NotificationRule": [
+      "Arn",
+      "CreatedBy",
+      "CreatedTimestamp",
+      "EventTypes",
+      "LastModifiedTimestamp"
+    ]
+  }
+}

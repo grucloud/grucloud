@@ -1,0 +1,12 @@
+{
+  "model": "network-firewall/service/2020-11-12/network-firewall-2020-11-12.json",
+  "resources": {
+    "Firewall": [
+      "FirewallStatus",
+      "UpdateToken"
+    ],
+    "Policy": [
+      "UpdateToken"
+    ]
+  }
+}

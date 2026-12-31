@@ -108,15 +108,7 @@ export const MQConfiguration = ({}) => ({
           )
         )
       )(),
-  omitProperties: [
-    "Arn",
-    "ConfigurationId",
-    "Id",
-    "Created",
-    "State",
-    "LatestRevision",
-    "Revision",
-  ],
+  omitProperties: ["ConfigurationId", "State", "LatestRevision", "Revision"],
   propertiesDefault: {},
   ignoreErrorCodes,
   cannotBeDeleted: () => () => true,

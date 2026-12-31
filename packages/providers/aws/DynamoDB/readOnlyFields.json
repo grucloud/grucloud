@@ -3,7 +3,6 @@
   "resources": {
     "Table": [
       "ArchivalSummary",
-      "BillingModeSummary",
       "CreationDateTime",
       "GlobalSecondaryIndexes[].Backfilling",
       "GlobalSecondaryIndexes[].IndexArn",
@@ -15,7 +14,6 @@
       "GlobalSecondaryIndexes[].ProvisionedThroughput.NumberOfDecreasesToday",
       "GlobalSecondaryIndexes[].WarmThroughput.Status",
       "GlobalTableVersion",
-      "GlobalTableWitnesses",
       "ItemCount",
       "LatestStreamArn",
       "LatestStreamLabel",
@@ -25,11 +23,8 @@
       "ProvisionedThroughput.LastDecreaseDateTime",
       "ProvisionedThroughput.LastIncreaseDateTime",
       "ProvisionedThroughput.NumberOfDecreasesToday",
-      "Replicas",
       "RestoreSummary",
-      "SSEDescription",
       "TableArn",
-      "TableClassSummary",
       "TableId",
       "TableSizeBytes",
       "TableStatus",

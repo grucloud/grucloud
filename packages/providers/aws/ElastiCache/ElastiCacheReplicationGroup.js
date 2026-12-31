@@ -108,8 +108,6 @@ export const ElastiCacheReplicationGroup = () => ({
     Engine: "redis",
     ClusterMode: "disabled",
   },
-  // create accepts an AuthToken, and DataTieringEnabled
-  keepProperties: ["AuthTokenEnabled", "DataTiering"],
   omitProperties: [
     "SecurityGroups",
     "SnapshottingClusterId",
@@ -119,6 +117,18 @@ export const ElastiCacheReplicationGroup = () => ({
     "SnapshotRetentionLimit",
     "GlobalReplicationGroupId",
     "GlobalReplicationGroupMemberRole",
+    "AuthTokenLastModifiedDate",
+    "AutomaticFailover",
+    "ClusterEnabled",
+    "ConfigurationEndpoint",
+    "Description",
+    "EffectiveDurability",
+    "GlobalReplicationGroupInfo",
+    "LogDeliveryConfigurations[].Status",
+    "MultiAZ",
+    "NodeGroups",
+    "PendingModifiedValues",
+    "Status",
   ],
   inferName: () => get("ReplicationGroupId"),
   //TODO check all deps

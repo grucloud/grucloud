@@ -53,6 +53,8 @@ export const MediaTailorPlaybackConfiguration = () => ({
   type: "PlaybackConfiguration",
   package: "mediatailor",
   client: "MediaTailor",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["LogConfiguration"],
   propertiesDefault: {},
   omitProperties: [
     "Arn",

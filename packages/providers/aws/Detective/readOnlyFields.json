@@ -1,0 +1,20 @@
+{
+  "model": "detective/service/2018-10-26/detective-2018-10-26.json",
+  "resources": {
+    "Member": [
+      "AdministratorId",
+      "DatasourcePackageIngestStates",
+      "DisabledReason",
+      "InvitationType",
+      "InvitedTime",
+      "MasterId",
+      "PercentOfGraphUtilization",
+      "PercentOfGraphUtilizationUpdatedTime",
+      "Status",
+      "UpdatedTime",
+      "VolumeUsageByDatasourcePackage",
+      "VolumeUsageInBytes",
+      "VolumeUsageUpdatedTime"
+    ]
+  }
+}

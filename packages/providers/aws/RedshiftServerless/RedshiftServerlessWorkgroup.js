@@ -67,14 +67,11 @@ export const RedshiftServerlessWorkgroup = () => ({
     ],
   },
   omitProperties: [
-    "workgroupArn",
-    "creationDate",
     "endpoint",
     "namespaceName",
     "securityGroupIds",
     "status",
     "subnetIds",
-    "workgroupId",
   ],
   inferName: () =>
     pipe(

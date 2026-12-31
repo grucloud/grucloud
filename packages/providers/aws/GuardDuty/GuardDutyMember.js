@@ -37,12 +37,7 @@ export const GuardDutyMember = () => ({
     "DetectorId",
     "DetectorIdMember",
     "AccountId",
-    "AdministratorId",
-    "MasterId",
     "MemberStatus",
-    "UpdatedAt",
-    "InvitedAt",
-    "RelationshipStatus",
   ],
   inferName:
     ({ dependenciesSpec: { account } }) =>

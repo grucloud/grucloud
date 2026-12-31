@@ -1,0 +1,9 @@
+{
+  "model": "device-farm/service/2015-06-23/device-farm-2015-06-23.json",
+  "resources": {
+    "Project": [
+      "arn",
+      "created"
+    ]
+  }
+}

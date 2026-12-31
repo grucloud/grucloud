@@ -1,0 +1,12 @@
+{
+  "model": "cognito-identity/service/2014-06-30/cognito-identity-2014-06-30.json",
+  "resources": {
+    "IdentityPool": [
+      "IdentityPoolId"
+    ],
+    "IdentityPoolProviderPrincipalTag": [
+      "RoleMappings",
+      "Roles"
+    ]
+  }
+}

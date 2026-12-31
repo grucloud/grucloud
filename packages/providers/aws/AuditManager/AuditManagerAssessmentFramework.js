@@ -57,17 +57,7 @@ export const AuditManagerAssessmentFramework = () => ({
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "id",
-    "createdAt",
-    "lastUpdatedAt",
-    "createdBy",
-    "lastUpdatedBy",
-    "type",
-    "controlSources",
-    "controlSets[].id",
-  ],
+  omitProperties: ["id", "controlSources", "controlSets[].id"],
   inferName: () =>
     pipe(
       get("name"),

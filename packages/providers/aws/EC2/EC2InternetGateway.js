@@ -68,7 +68,6 @@ export const EC2InternetGateway = ({ compare }) => ({
   ],
   findName,
   findId,
-  omitProperties: ["Attachments", "InternetGatewayId", "OwnerId"],
   isDefault,
   cannotBeDeleted: isDefault,
   managedByOther: isDefault,

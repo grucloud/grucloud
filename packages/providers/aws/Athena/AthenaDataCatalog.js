@@ -35,7 +35,6 @@ export const AthenaDataCatalog = ({ compare }) => ({
   package: "athena",
   client: "Athena",
   propertiesDefault: {},
-  omitProperties: [],
   inferName: () => get("Name"),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,

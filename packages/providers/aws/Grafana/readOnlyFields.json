@@ -1,0 +1,18 @@
+{
+  "model": "grafana/service/2020-08-18/grafana-2020-08-18.json",
+  "resources": {
+    "Workspace": [
+      "created",
+      "degradedWorkspaceReason",
+      "endpoint",
+      "freeTrialConsumed",
+      "freeTrialExpiration",
+      "grafanaToken",
+      "id",
+      "licenseExpiration",
+      "licenseType",
+      "modified",
+      "status"
+    ]
+  }
+}

@@ -69,17 +69,7 @@ export const GlueSchema = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: [
-    "SchemaArn",
-    "RegistryName",
-    "RegistryArn",
-    "SchemaStatus",
-    "CreatedTime",
-    "UpdatedTime",
-    "SchemaCheckpoint",
-    "LatestSchemaVersion",
-    "NextSchemaVersion",
-  ],
+  omitProperties: ["RegistryName", "RegistryArn"],
   inferName:
     ({ dependenciesSpec: { registry } }) =>
     ({ SchemaName }) =>

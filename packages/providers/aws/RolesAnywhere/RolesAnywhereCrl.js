@@ -36,13 +36,7 @@ export const RolesAnywhereCrl = () => ({
   package: "rolesanywhere",
   client: "RolesAnywhere",
   propertiesDefault: {},
-  omitProperties: [
-    "crlId",
-    "crlArn",
-    "createdAt",
-    "updatedAt",
-    "trustAnchorArn",
-  ],
+  omitProperties: ["trustAnchorArn"],
   inferName: () =>
     pipe(
       get("name"),

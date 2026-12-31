@@ -50,9 +50,17 @@ export const ElastiCacheCacheCluster = () => ({
     IpDiscovery: "ipv4",
     NetworkType: "ipv4",
   },
-  // create accepts an AuthToken
-  keepProperties: ["AuthTokenEnabled"],
-  omitProperties: ["PreferredOutpostArn", "ReplicationGroupId"],
+  omitProperties: [
+    "PreferredOutpostArn",
+    "ReplicationGroupId",
+    "AtRestEncryptionEnabled",
+    "AuthTokenLastModifiedDate",
+    "CacheParameterGroup",
+    "ConfigurationEndpoint",
+    "LogDeliveryConfigurations[].Status",
+    "PendingModifiedValues",
+    "ReplicationGroupLogDeliveryEnabled",
+  ],
   dependencies: {
     ...cloudWatchLogGroupsDeps,
     ...firehoseDeliveryStreamsDeps,

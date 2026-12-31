@@ -1,0 +1,21 @@
+{
+  "model": "dax/service/2017-04-19/dax-2017-04-19.json",
+  "resources": {
+    "Cluster": [
+      "ActiveNodes",
+      "ClusterArn",
+      "ClusterDiscoveryEndpoint",
+      "NodeIdsToRemove",
+      "Nodes",
+      "NotificationConfiguration",
+      "SSEDescription",
+      "SecurityGroups",
+      "TotalNodes"
+    ],
+    "SubnetGroup": [
+      "Subnets",
+      "SupportedNetworkTypes",
+      "VpcId"
+    ]
+  }
+}

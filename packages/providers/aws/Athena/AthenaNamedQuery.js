@@ -27,7 +27,7 @@ export const AthenaNamedQuery = ({ compare }) => ({
   package: "athena",
   client: "Athena",
   propertiesDefault: {},
-  omitProperties: ["NamedQueryId", "WorkGroup"],
+  omitProperties: ["WorkGroup"],
   inferName: () =>
     pipe(
       get("Name"),

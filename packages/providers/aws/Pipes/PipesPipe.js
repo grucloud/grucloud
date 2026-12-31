@@ -202,7 +202,15 @@ export const PipesPipe = () => ({
   package: "pipes",
   client: "Pipes",
   propertiesDefault: {},
-  omitProperties: ["DesiredState", "Source", "Target", "RoleArn", "Enrichment"],
+  omitProperties: [
+    "DesiredState",
+    "Source",
+    "Target",
+    "RoleArn",
+    "Enrichment",
+    "CreationTime",
+    "LastModifiedTime",
+  ],
   inferName: () =>
     pipe(
       get("Name"),

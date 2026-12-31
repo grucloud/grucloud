@@ -112,7 +112,6 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
   omitProperties: [
     "ListenerArn",
     "HealthState",
-    "EndpointGroupArn",
     "EndpointConfigurations[].HealthState",
     "EndpointConfigurations[].HealthReason",
   ],

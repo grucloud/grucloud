@@ -1,0 +1,14 @@
+{
+  "model": "fms/service/2018-01-01/fms-2018-01-01.json",
+  "resources": {
+    "AdminAccount": [
+      "RoleStatus"
+    ],
+    "Policy": [
+      "PolicyArn"
+    ],
+    "ProtocolsList": [
+      "ProtocolsListArn"
+    ]
+  }
+}

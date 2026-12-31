@@ -35,14 +35,9 @@ export const LicenseManagerLicenseConfiguration = () => ({
   client: "LicenseManager",
   propertiesDefault: {},
   omitProperties: [
-    "LicenseConfigurationArn",
-    "LicenseConfigurationId",
-    "ConsumedLicenses",
     "Status",
-    "OwnerAccountId",
     "ManagedResourceSummaryList",
     "ConsumedLicenseSummaryList",
-    "AutomatedDiscoveryInformation",
   ],
   inferName: () =>
     pipe(

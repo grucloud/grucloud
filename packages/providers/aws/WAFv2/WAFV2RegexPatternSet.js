@@ -61,7 +61,7 @@ export const WAFV2RegexPatternSet = () => ({
   package: "wafv2",
   client: "WAFV2",
   propertiesDefault: {},
-  omitProperties: ["ARN", "Id", "LockToken"],
+  omitProperties: ["LockToken"],
   inferName: () =>
     pipe(
       get("Name"),

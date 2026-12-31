@@ -1,0 +1,21 @@
+{
+  "model": "codeartifact/service/2018-09-22/codeartifact-2018-09-22.json",
+  "resources": {
+    "Domain": [
+      "arn",
+      "assetSizeBytes",
+      "createdTime",
+      "name",
+      "owner",
+      "repositoryCount",
+      "s3BucketArn",
+      "status"
+    ],
+    "Repository": [
+      "administratorAccount",
+      "arn",
+      "createdTime",
+      "externalConnections"
+    ]
+  }
+}

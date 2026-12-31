@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { get, noop, pipe, set, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
+import { readOmitted } from "../../omittedTester.js";
+import createEC2 from "../EC2Spec.js";
 import { EC2TrafficMirrorSession } from "../EC2TrafficMirrorSession.js";
 
 const spec = {
@@ -13,6 +15,7 @@ const spec = {
   propertiesDefaultArray: [],
   compare: compareAws({})({}),
   ...EC2TrafficMirrorSession(),
+  ...readOmitted({ createSpecs: createEC2, type: "TrafficMirrorSession" }),
   findName: () => get("TrafficMirrorSessionId"),
   group: "EC2",
   groupType: "EC2::TrafficMirrorSession",

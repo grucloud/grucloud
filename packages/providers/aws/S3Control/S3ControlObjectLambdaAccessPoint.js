@@ -46,12 +46,7 @@ export const S3ControlObjectLambdaAccessPoint = () => ({
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
-  omitProperties: [
-    "ObjectLambdaAccessPointArn",
-    "CreationDate",
-    "AccountId",
-    "Alias",
-  ],
+  omitProperties: ["ObjectLambdaAccessPointArn", "AccountId"],
   inferName: () =>
     pipe(
       get("Name"),

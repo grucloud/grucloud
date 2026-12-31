@@ -46,7 +46,7 @@ export const AppConfigApplication = () => ({
   package: "appconfig",
   client: "AppConfig",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  omitProperties: ["Id", "Arn"],
+  omitProperties: ["Arn"],
   inferName: () => get("Name"),
   findName: () =>
     pipe(

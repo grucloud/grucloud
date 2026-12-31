@@ -90,7 +90,7 @@ export const FMSPolicy = () => ({
   package: "fms",
   client: "FMS",
   propertiesDefault: {},
-  omitProperties: ["PolicyId", "PolicyArn", "PolicyUpdateToken"],
+  omitProperties: ["PolicyId", "PolicyUpdateToken"],
   inferName: () =>
     pipe(
       get("PolicyName"),

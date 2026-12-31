@@ -42,7 +42,7 @@ export const CloudFrontCachePolicy = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NoSuchCachePolicy"],
-  omitProperties: ["Id", "Type", "ETag"],
+  omitProperties: ["Id", "Type"],
   compare: compare({}),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#getCachePolicy-property
   getById: {

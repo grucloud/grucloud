@@ -1,0 +1,32 @@
+{
+  "model": "iam/service/2010-05-08/iam-2010-05-08.json",
+  "resources": {
+    "Group": [
+      "Arn",
+      "CreateDate",
+      "GroupId"
+    ],
+    "OpenIDConnectProvider": [
+      "CreateDate",
+      "IdentityStoreArn"
+    ],
+    "SAMLProvider": [
+      "CreateDate",
+      "IdentityStoreArn",
+      "PrivateKeyList",
+      "SAMLKeyHashes",
+      "SAMLProviderUUID",
+      "ValidUntil"
+    ],
+    "User": [
+      "Arn",
+      "CreateDate",
+      "PasswordLastUsed",
+      "UserId"
+    ],
+    "VirtualMFADevice": [
+      "IsTruncated",
+      "Marker"
+    ]
+  }
+}

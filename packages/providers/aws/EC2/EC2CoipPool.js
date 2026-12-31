@@ -29,12 +29,7 @@ export const EC2CoipPool = () => ({
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},
-  omitProperties: [
-    "PoolId",
-    "PoolCidrs",
-    "LocalGatewayRouteTableId",
-    "PoolArn",
-  ],
+  omitProperties: ["LocalGatewayRouteTableId"],
   findName: findNameInTagsOrId({ findId }),
   findId,
   ignoreErrorCodes: [

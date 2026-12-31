@@ -1,0 +1,28 @@
+{
+  "model": "cloudwatch/service/2010-08-01/cloudwatch-2010-08-01.json",
+  "resources": {
+    "CompositeAlarm": [
+      "ActionsSuppressedBy",
+      "ActionsSuppressedReason",
+      "AlarmArn",
+      "AlarmConfigurationUpdatedTimestamp",
+      "StateReason",
+      "StateReasonData",
+      "StateTransitionedTimestamp",
+      "StateUpdatedTimestamp"
+    ],
+    "Dashboard": [
+      "DashboardArn"
+    ],
+    "MetricAlarm": [
+      "AlarmArn",
+      "AlarmConfigurationUpdatedTimestamp"
+    ],
+    "MetricStream": [
+      "Arn",
+      "CreationDate",
+      "LastUpdateDate",
+      "State"
+    ]
+  }
+}

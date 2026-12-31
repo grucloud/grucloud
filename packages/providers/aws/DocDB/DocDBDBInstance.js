@@ -47,7 +47,7 @@ export const DocDBDBInstance = () => ({
   package: "docdb",
   client: "DocDB",
   propertiesDefault: { Engine: "docdb" },
-  omitProperties: ["CACertificateIdentifier"],
+  omitProperties: ["CACertificateIdentifier", "PendingModifiedValues"],
   inferName: () =>
     pipe(
       get("DBInstanceIdentifier"),

@@ -113,10 +113,7 @@ const AlarmDependenciesDimensions = {
 const managedByOther = () =>
   pipe(
     or(
-      pipe(
-        get("AlarmDescription", ""),
-        startsWith("DO NOT EDIT OR DELETE")
-      ),
+      pipe(get("AlarmDescription", ""), startsWith("DO NOT EDIT OR DELETE")),
       pipe(get("AlarmName", ""), startsWith("awseb-"))
     )
   );
@@ -144,8 +141,6 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
-    "AlarmArn",
-    "AlarmConfigurationUpdatedTimestamp",
     "StateValue",
     "StateReason",
     "StateReasonData",

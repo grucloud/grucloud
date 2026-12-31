@@ -29,16 +29,9 @@ export const CodeCommitRepository = () => ({
   type: "Repository",
   package: "codecommit",
   client: "CodeCommit",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["defaultBranch"],
   propertiesDefault: {},
-  omitProperties: [
-    "accountId",
-    "repositoryId",
-    "lastModifiedDate",
-    "creationDate",
-    "cloneUrlHttp",
-    "cloneUrlSsh",
-    "Arn",
-  ],
   inferName: () =>
     pipe(
       get("repositoryName"),

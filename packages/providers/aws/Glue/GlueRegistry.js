@@ -35,7 +35,6 @@ export const GlueRegistry = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["RegistryArn", "Status", "CreatedTime", "UpdatedTime"],
   inferName: () =>
     pipe(
       get("RegistryName"),

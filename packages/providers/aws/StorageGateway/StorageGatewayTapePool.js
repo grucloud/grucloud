@@ -34,7 +34,7 @@ export const StorageGatewayTapePool = () => ({
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},
-  omitProperties: ["PoolARN", "PoolStatus", "RetentionLockTimeInDays"],
+  omitProperties: ["RetentionLockTimeInDays"],
   inferName: () =>
     pipe(
       get("PoolName"),

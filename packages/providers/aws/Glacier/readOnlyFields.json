@@ -1,0 +1,12 @@
+{
+  "model": "glacier/service/2012-06-01/glacier-2012-06-01.json",
+  "resources": {
+    "Vault": [
+      "CreationDate",
+      "LastInventoryDate",
+      "NumberOfArchives",
+      "SizeInBytes",
+      "VaultARN"
+    ]
+  }
+}

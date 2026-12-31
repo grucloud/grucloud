@@ -1,0 +1,64 @@
+{
+  "model": "imagebuilder/service/2019-12-02/imagebuilder-2019-12-02.json",
+  "resources": {
+    "Component": [
+      "arn",
+      "dateCreated",
+      "encrypted",
+      "obfuscate",
+      "owner",
+      "productCodes",
+      "publisher",
+      "state",
+      "type"
+    ],
+    "ContainerRecipe": [
+      "arn",
+      "dateCreated",
+      "encrypted",
+      "owner"
+    ],
+    "DistributionConfiguration": [
+      "arn",
+      "dateCreated",
+      "dateUpdated",
+      "timeoutMinutes"
+    ],
+    "Image": [
+      "arn",
+      "buildType",
+      "dateCreated",
+      "deprecationTime",
+      "imageSource",
+      "lifecycleExecutionId",
+      "osVersion",
+      "outputResources",
+      "platform",
+      "scanState",
+      "sourcePipelineArn",
+      "sourcePipelineName",
+      "state",
+      "version"
+    ],
+    "ImagePipeline": [
+      "arn",
+      "consecutiveFailures",
+      "dateCreated",
+      "dateLastRun",
+      "dateNextRun",
+      "dateUpdated",
+      "platform"
+    ],
+    "ImageRecipe": [
+      "arn",
+      "dateCreated",
+      "owner",
+      "platform"
+    ],
+    "InfrastructureConfiguration": [
+      "arn",
+      "dateCreated",
+      "dateUpdated"
+    ]
+  }
+}

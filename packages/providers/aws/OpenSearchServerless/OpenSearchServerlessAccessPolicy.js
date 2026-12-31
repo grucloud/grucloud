@@ -39,7 +39,6 @@ export const OpenSearchServerlessAccessPolicy = () => ({
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},
-  omitProperties: ["createdDate", "lastModifiedDate", "policyVersion"],
   inferName: () =>
     pipe(
       get("name"),

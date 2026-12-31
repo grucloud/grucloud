@@ -53,13 +53,7 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
   compare: compare({
     filterAll: () => pipe(pick(["Entries", "MaxEntries"])),
   }),
-  omitProperties: [
-    "PrefixListId",
-    "State",
-    "PrefixListArn",
-    "Version",
-    "OwnerId",
-  ],
+  omitProperties: ["Version"],
   filterLive: ({ providerConfig, lives }) =>
     pipe(
       pick(["PrefixListName", "AddressFamily", "MaxEntries", "Entries"]),

@@ -26,8 +26,6 @@ export const QuickSightUser = () => ({
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: { Namespace: "default" },
-  // create accepts it as UserRole, and update as Role
-  keepProperties: ["Role"],
   omitProperties: ["IamArn", "AwsAccountId"],
   inferName: () =>
     pipe(

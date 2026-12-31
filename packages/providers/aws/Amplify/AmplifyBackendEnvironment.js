@@ -27,12 +27,7 @@ export const AmplifyBackendEnvironment = () => ({
   package: "amplify",
   client: "Amplify",
   propertiesDefault: {},
-  omitProperties: [
-    "backendEnvironmentArn",
-    "appId",
-    "createTime",
-    "updateTime",
-  ],
+  omitProperties: ["appId"],
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ environmentName }) =>

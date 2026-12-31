@@ -227,15 +227,7 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "EventSourceArn",
-    "UUID",
-    "FunctionArn",
-    "LastModified",
-    "LastProcessingResult",
-    "StateTransitionReason",
-    "State",
-  ],
+  omitProperties: ["EventSourceArn"],
   compare: compare({
     filterTarget: () => pipe(omit(["FunctionName"])),
   }),
@@ -302,12 +294,7 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("SourceAccessConfigurations"),
-          filter(
-            pipe(
-              get("URI", ""),
-              startsWith("arn:aws:secretsmanager:")
-            )
-          ),
+          filter(pipe(get("URI", ""), startsWith("arn:aws:secretsmanager:"))),
           pluck("URI")
         ),
     },

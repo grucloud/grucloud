@@ -41,18 +41,6 @@ export const LightsailDisk = ({ compare }) => ({
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "state",
-    "attachedTo",
-    "isAttached",
-    "attachmentState",
-    "gbInUse",
-    "isSystemDisk",
-  ],
   compare: compare({
     filterAll: () => pipe(omit(["path"])),
   }),

@@ -152,7 +152,6 @@ export const CodePipelinePipeline = ({}) => ({
     },
   },
   omitProperties: [
-    "metadata",
     "pipeline.roleArn",
     "pipeline.artifactStore.encryptionKey",
     "pipeline.executionMode",

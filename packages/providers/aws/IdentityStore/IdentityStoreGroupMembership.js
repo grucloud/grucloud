@@ -25,18 +25,7 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
   package: "identitystore",
   client: "Identitystore",
   propertiesDefault: {},
-  omitProperties: [
-    "GroupId",
-    "IdentityStoreId",
-    "InstanceArn",
-    "MembershipId",
-    "MemberId",
-    "MembershipArn",
-    "CreatedAt",
-    "CreatedBy",
-    "UpdatedAt",
-    "UpdatedBy",
-  ],
+  omitProperties: ["GroupId", "IdentityStoreId", "InstanceArn", "MemberId"],
   inferName:
     ({ dependenciesSpec: { group, user } }) =>
     () =>

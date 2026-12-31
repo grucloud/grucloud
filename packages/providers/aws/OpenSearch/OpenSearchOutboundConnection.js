@@ -23,7 +23,7 @@ export const OpenSearchOutboundConnection = () => ({
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {},
-  omitProperties: ["ConnectionStatus", "ConnectionId", "ConnectionProperties"],
+  omitProperties: ["ConnectionProperties"],
   inferName: () =>
     pipe(
       get("ConnectionAlias"),

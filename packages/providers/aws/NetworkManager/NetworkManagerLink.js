@@ -26,14 +26,7 @@ export const NetworkManagerLink = () => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   pickId: pipe(pick(["LinkArn"])),
-  omitProperties: [
-    "GlobalNetworkId",
-    "SiteId",
-    "CreatedAt",
-    "State",
-    "LinkArn",
-    "LinkId",
-  ],
+  omitProperties: ["GlobalNetworkId", "SiteId"],
   dependencies: {
     globalNetwork: {
       type: "GlobalNetwork",

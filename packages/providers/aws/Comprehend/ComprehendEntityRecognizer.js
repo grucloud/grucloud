@@ -53,16 +53,10 @@ export const ComprehendEntityRecognizer = () => ({
   type: "EntityRecognizer",
   package: "comprehend",
   client: "Comprehend",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["OutputDataConfig"],
   propertiesDefault: {},
   omitProperties: [
-    "EntityRecognizerArn",
-    "Status",
-    "Message",
-    "SubmitTime",
-    "EndTime",
-    "TrainingStartTime",
-    "TrainingEndTime",
-    "SourceModelArn",
     "DataAccessRoleArn",
     "ModelKmsKeyId",
     "VolumeKmsKeyId",

@@ -25,7 +25,7 @@ export const SESV2DedicatedIp = () => ({
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},
-  omitProperties: ["PoolName", "WarmupStatus", "WarmupPercentage"],
+  omitProperties: ["PoolName"],
   inferName: () =>
     pipe(
       get("Ip"),

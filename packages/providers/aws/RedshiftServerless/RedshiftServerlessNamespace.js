@@ -49,13 +49,9 @@ export const RedshiftServerlessNamespace = ({ compare }) => ({
   client: "RedshiftServerless",
   propertiesDefault: {},
   omitProperties: [
-    "creationDate",
     "defaultIamRoleArn",
     "iamRoles",
     "kmsKeyId",
-    "namespaceArn",
-    "namespaceId",
-    "status",
     //"adminUserPassword",
   ],
   inferName: () =>

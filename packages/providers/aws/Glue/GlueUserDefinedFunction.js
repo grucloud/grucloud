@@ -44,7 +44,7 @@ export const GlueUserDefinedFunction = () => ({
   package: "glue",
   client: "Glue",
   propertiesDefault: {},
-  omitProperties: ["DatabaseName", "CreateTime"],
+  omitProperties: ["DatabaseName"],
   inferName:
     ({ dependenciesSpec: { database } }) =>
     ({ FunctionName }) =>

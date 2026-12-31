@@ -1,0 +1,45 @@
+{
+  "model": "workspaces-web/service/2020-07-08/workspaces-web-2020-07-08.json",
+  "resources": {
+    "BrowserSettings": [
+      "associatedPortalArns",
+      "browserSettingsArn"
+    ],
+    "IdentityProvider": [
+      "identityProviderArn"
+    ],
+    "NetworkSettings": [
+      "associatedPortalArns",
+      "networkSettingsArn"
+    ],
+    "Portal": [
+      "browserSettingsArn",
+      "browserType",
+      "creationDate",
+      "dataProtectionSettingsArn",
+      "ipAccessSettingsArn",
+      "networkSettingsArn",
+      "portalArn",
+      "portalEndpoint",
+      "portalStatus",
+      "rendererType",
+      "sessionLoggerArn",
+      "statusReason",
+      "trustStoreArn",
+      "userAccessLoggingSettingsArn",
+      "userSettingsArn"
+    ],
+    "TrustStore": [
+      "associatedPortalArns",
+      "trustStoreArn"
+    ],
+    "UserAccessLoggingSettings": [
+      "associatedPortalArns",
+      "userAccessLoggingSettingsArn"
+    ],
+    "UserSettings": [
+      "associatedPortalArns",
+      "userSettingsArn"
+    ]
+  }
+}

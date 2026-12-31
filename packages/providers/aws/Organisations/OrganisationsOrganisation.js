@@ -16,11 +16,12 @@ export const OrganisationsOrganisation = ({}) => ({
   type: "Organisation",
   package: "organizations",
   client: "Organizations",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["MasterAccountEmail"],
   ignoreErrorCodes: [],
   inferName: () => get("MasterAccountEmail"),
   findName: () => pipe(get("MasterAccountEmail")),
   findId: () => pipe(get("Id")),
-  omitProperties: ["Arn", "Id", "MasterAccountArn", "MasterAccountId"],
   managedByOther: () => () => true,
   cannotBeDeleted: () => () => true,
   getById: {

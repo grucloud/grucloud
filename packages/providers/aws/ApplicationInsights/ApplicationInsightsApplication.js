@@ -59,9 +59,6 @@ export const ApplicationInsightsApplication = () => ({
   omitProperties: [
     "Arn",
     "OpsItemSNSTopicArn",
-    "LifeCycle",
-    "Remarks",
-    "AccountId",
     "ConfigurationHistoryEventErrorCount",
     "ConfigurationHistoryEventInfoCount",
     "ConfigurationHistoryEventWarnCount",

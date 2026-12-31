@@ -66,8 +66,6 @@ export const FSxFileSystem = () => ({
   package: "fsx",
   client: "FSx",
   propertiesDefault: { NetworkType: "IPV4" },
-  // create accepts its fields in LustreConfiguration
-  keepProperties: ["LustreConfiguration.DataRepositoryConfiguration"],
   omitProperties: [
     "KmsKeyId",
     "SubnetIds",

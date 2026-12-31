@@ -38,20 +38,7 @@ export const StorageGatewayGateway = () => ({
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},
-  omitProperties: [
-    "GatewayId",
-    "GatewayARN",
-    "Ec2InstanceId",
-    "GatewayNetworkInterfaces",
-    "GatewayState",
-    "HostEnvironmentId",
-    "LastSoftwareUpdate",
-    "NextUpdateAvailabilityDate",
-    "GatewayNetworkInterfaces",
-    "LocalDisks",
-    "LastSoftwareUpdate",
-    "NextUpdateAvailabilityDate",
-  ],
+  omitProperties: ["LocalDisks"],
   inferName: () =>
     pipe(
       get("GatewayName"),

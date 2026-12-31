@@ -26,7 +26,7 @@ export const AuditManagerOrganizationAdminAccount = () => ({
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},
-  omitProperties: ["adminAccountId", "organizationId"],
+  omitProperties: ["adminAccountId"],
   inferName:
     ({ dependenciesSpec: { accountAdmin } }) =>
     () =>

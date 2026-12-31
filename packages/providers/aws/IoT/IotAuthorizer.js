@@ -36,7 +36,7 @@ export const IotAuthorizer = () => ({
   package: "iot",
   client: "IoT",
   propertiesDefault: {},
-  omitProperties: ["authorizerFunctionArn", "authorizerArn"],
+  omitProperties: ["authorizerFunctionArn"],
   inferName: () =>
     pipe(
       get("authorizerName"),

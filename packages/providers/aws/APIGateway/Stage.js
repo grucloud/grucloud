@@ -79,6 +79,8 @@ export const Stage = ({ compare }) => ({
   type: "Stage",
   package: "api-gateway",
   client: "APIGateway",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["methodSettings"],
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({ stageName }) =>
@@ -113,12 +115,6 @@ export const Stage = ({ compare }) => ({
   findId: ({ config }) => pipe(buildArn({ config })),
   omitProperties: [
     "deploymentId",
-    "clientCertificateId",
-    "createdDate",
-    "lastUpdatedDate",
-    "cacheClusterStatus",
-    "webAclArn",
-    "accessLogSettings",
     "restApiId",
     "restApiName",
     "canarySettings.deploymentId",

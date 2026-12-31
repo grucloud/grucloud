@@ -35,7 +35,7 @@ export const EC2CustomerGateway = ({ compare }) => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   cannotBeDeleted: () => eq(get("State"), "deleted"),
-  omitProperties: ["CustomerGatewayId", "CertificateArn", "State"],
+  omitProperties: ["CertificateArn"],
   ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   propertiesDefault: { Type: "ipsec.1" },
   compare: compare({ filterAll: () => pick([]) }),

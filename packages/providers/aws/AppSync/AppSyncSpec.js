@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
 
-import { createAwsService } from "../AwsService.js";
+import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 import { compareAws, isOurMinionObject } from "../AwsCommon.js";
 
 import { AppSyncFunction } from "./AppSyncFunction.js";
@@ -18,12 +18,17 @@ const compare = compareAws({ tagsKey });
 const isOurMinion = ({ live, config }) =>
   isOurMinionObject({ tags: live.tags, config });
 
+const createResource = pipe(
+  withReadOnlyFields(import.meta.dirname),
+  createAwsService
+);
+
 export default pipe(
   () => [
-    createAwsService(AppSyncDataSource({ compare })),
-    createAwsService(AppSyncFunction({})),
-    createAwsService(AppSyncGraphqlApi({ compare })),
-    createAwsService(AppSyncResolver({ compare })),
+    createResource(AppSyncDataSource({ compare })),
+    createResource(AppSyncFunction({})),
+    createResource(AppSyncGraphqlApi({ compare })),
+    createResource(AppSyncResolver({ compare })),
   ],
   map(
     defaultsDeep({ group: GROUP, tagsKey, isOurMinion, compare: compare({}) })

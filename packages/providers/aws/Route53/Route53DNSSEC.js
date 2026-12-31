@@ -36,8 +36,10 @@ export const Route53DNSSEC = () => ({
   type: "DNSSEC",
   package: "route-53",
   client: "Route53",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["Status"],
   propertiesDefault: {},
-  omitProperties: ["KeySigningKeys", "Status.StatusMessage"],
+  omitProperties: ["Status.StatusMessage"],
   inferName:
     ({ dependenciesSpec: { hostedZone } }) =>
     ({}) =>

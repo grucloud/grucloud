@@ -25,16 +25,10 @@ export const AmplifyWebhook = () => ({
   type: "Webhook",
   package: "amplify",
   client: "Amplify",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["webhookUrl"],
   propertiesDefault: {},
-  omitProperties: [
-    "webhookArn",
-    "webhookId",
-    "branchName",
-    "appId",
-    "appName",
-    "createTime",
-    "updateTime",
-  ],
+  omitProperties: ["branchName", "appId", "appName"],
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ webhookUrl }) =>

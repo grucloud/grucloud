@@ -52,7 +52,7 @@ export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
         ),
     },
   },
-  omitProperties: ["ReadinessCheckArn", "ResourceSetName"],
+  omitProperties: ["ResourceSetName"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#getReadinessCheck-property
   getById: {
     method: "getReadinessCheck",

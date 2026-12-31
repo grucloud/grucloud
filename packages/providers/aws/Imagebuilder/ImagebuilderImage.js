@@ -73,14 +73,7 @@ export const ImagebuilderImage = () => ({
         assert(id);
       })
     ),
-  omitProperties: [
-    "owner",
-    "arn",
-    "state",
-    "kmsKeyId",
-    "dateCreated",
-    "dateUpdated",
-  ],
+  omitProperties: ["owner", "kmsKeyId", "dateUpdated"],
   dependencies: {
     containerRecipe: {
       type: "ContainerRecipe",

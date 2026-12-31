@@ -32,25 +32,17 @@ export const LightsailDatabase = ({ compare }) => ({
   type: "Database",
   package: "lightsail",
   client: "Lightsail",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["backupRetentionEnabled"],
   propertiesDefault: {
     publiclyAccessible: false,
     backupRetentionEnabled: true,
   },
   omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "state",
-    "masterEndpoint",
-    "pendingMaintenanceActions",
     "caCertificateIdentifier",
     "masterUserPassword",
-    "parameterApplyStatus",
     "pendingModifiedValues",
-    "latestRestorableTime",
     // It comes from relationalDatabaseBlueprintId, and AWS upgrades it.
-    "engineVersion",
   ],
   inferName: () => get("relationalDatabaseName"),
   environmentVariables: [

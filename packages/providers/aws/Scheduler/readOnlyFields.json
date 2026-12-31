@@ -2,7 +2,6 @@
   "model": "scheduler/service/2021-06-30/scheduler-2021-06-30.json",
   "resources": {
     "Schedule": [
-      "Arn",
       "CreationDate",
       "LastModificationDate"
     ],

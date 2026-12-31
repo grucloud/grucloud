@@ -1,0 +1,34 @@
+{
+  "model": "global-accelerator/service/2018-08-08/global-accelerator-2018-08-08.json",
+  "resources": {
+    "Accelerator": [
+      "AcceleratorArn",
+      "CreatedTime",
+      "DnsName",
+      "DualStackDnsName",
+      "Events",
+      "LastModifiedTime",
+      "Status"
+    ],
+    "CustomRoutingAccelerator": [
+      "AcceleratorArn",
+      "CreatedTime",
+      "DnsName",
+      "LastModifiedTime",
+      "Status"
+    ],
+    "CustomRoutingEndpointGroup": [
+      "EndpointDescriptions",
+      "EndpointGroupArn"
+    ],
+    "CustomRoutingListener": [
+      "ListenerArn"
+    ],
+    "EndpointGroup": [
+      "EndpointGroupArn"
+    ],
+    "Listener": [
+      "ListenerArn"
+    ]
+  }
+}

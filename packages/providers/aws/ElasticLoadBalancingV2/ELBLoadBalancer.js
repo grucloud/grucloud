@@ -101,6 +101,8 @@ export const ElasticLoadBalancingV2LoadBalancer = ({ compare }) => ({
   type: "LoadBalancer",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
+  // AWS accepts it in another operation, or under another name
+  keepProperties: ["EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic"],
   propertiesDefault: {},
   inferName: () =>
     pipe(
@@ -141,16 +143,7 @@ export const ElasticLoadBalancingV2LoadBalancer = ({ compare }) => ({
     },
   },
   compare: compare({ filterAll: () => sortIds }),
-  omitProperties: [
-    "LoadBalancerArn",
-    "DNSName",
-    "CanonicalHostedZoneId",
-    "CreatedTime",
-    "LoadBalancerName",
-    "VpcId",
-    "State",
-    "AvailabilityZones",
-  ],
+  omitProperties: ["DNSName", "LoadBalancerName", "AvailabilityZones"],
   filterLive: () => pick(["Name", "Scheme", "Type", "IpAddressType"]),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#getLoadBalancer-property
   getById: {

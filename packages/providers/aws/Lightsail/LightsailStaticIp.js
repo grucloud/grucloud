@@ -23,16 +23,6 @@ export const LightsailStaticIp = () => ({
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},
-  omitProperties: [
-    "arn",
-    "supportCode",
-    "resourceType",
-    "createdAt",
-    "isAttached",
-    "attachedTo",
-    "ipAddress",
-    "location",
-  ],
   inferName: () => get("staticIpName"),
   findName: () =>
     pipe(

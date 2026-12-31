@@ -1,0 +1,42 @@
+{
+  "model": "cognito-identity-provider/service/2016-04-18/cognito-identity-provider-2016-04-18.json",
+  "resources": {
+    "Group": [
+      "CreationDate",
+      "LastModifiedDate"
+    ],
+    "IdentityProvider": [
+      "CreationDate",
+      "LastModifiedDate"
+    ],
+    "ResourceServer": [
+      "ManagedBy"
+    ],
+    "RiskConfiguration": [
+      "LastModifiedDate"
+    ],
+    "UserPool": [
+      "Arn",
+      "CreationDate",
+      "CustomDomain",
+      "Domain",
+      "Id",
+      "LastModifiedDate",
+      "SmsConfigurationFailure"
+    ],
+    "UserPoolClient": [
+      "ClientId",
+      "ClientSecretArn",
+      "ClientType",
+      "CreationDate",
+      "LastModifiedDate"
+    ],
+    "UserPoolDomain": [
+      "AWSAccountId",
+      "CloudFrontDistribution",
+      "S3Bucket",
+      "Status",
+      "Version"
+    ]
+  }
+}

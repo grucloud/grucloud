@@ -46,12 +46,6 @@ export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
   managedByOther: cannotBeDeleted,
   dependencies: {},
   propertiesDefault: {},
-  omitProperties: [
-    "ObservabilityConfigurationArn",
-    "Status",
-    "CreatedAt",
-    "DeletedAt",
-  ],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#describeObservabilityConfiguration-property
   getById: {
     method: "describeObservabilityConfiguration",

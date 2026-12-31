@@ -37,7 +37,7 @@ export const MediaLiveMultiplexProgram = () => ({
   package: "medialive",
   client: "MediaLive",
   propertiesDefault: {},
-  omitProperties: ["MultiplexId", "PacketIdentifiersMap", "ChannelId"],
+  omitProperties: ["MultiplexId"],
   inferName:
     ({ dependenciesSpec: { multiplex } }) =>
     ({ ProgramName }) =>
