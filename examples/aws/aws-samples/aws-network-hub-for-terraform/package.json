@@ -1,6 +1,6 @@
 {
   "name": "aws-network-hub-for-terraform",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -30,8 +30,8 @@
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-route53resolver": "^0.3.0",
     "@grucloud/aws-client-ssm": "^0.3.0",
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-aws": "^14.7.0",
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-aws": "^14.8.0",
     "riocuru": "0.22.0"
   }
 }

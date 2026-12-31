@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/pluralize",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "description": "Singular and plural forms of resource names",
   "type": "module",
   "main": "pluralize.js",

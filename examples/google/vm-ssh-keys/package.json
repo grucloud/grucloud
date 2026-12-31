@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-google-vm-ssh-keys",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "description": "",
   "private": true,
   "main": "index.js",
@@ -22,8 +22,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-google": "^14.7.0",
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-google": "^14.8.0",
     "@grucloud/ssh": "0.3.0",
     "riocuru": "0.22.0"
   }

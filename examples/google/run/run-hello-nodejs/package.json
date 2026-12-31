@@ -1,6 +1,6 @@
 {
   "name": "run-hello-nodejs",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-google": "^14.7.0"
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-google": "^14.8.0"
   }
 }

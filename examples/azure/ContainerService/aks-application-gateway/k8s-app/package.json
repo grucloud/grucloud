@@ -1,6 +1,6 @@
 {
   "name": "k8s-app",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -16,7 +16,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-k8s": "^14.7.0"
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-k8s": "^14.8.0"
   }
 }

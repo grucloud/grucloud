@@ -1,6 +1,6 @@
 {
   "name": "ecs-taskset",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -29,7 +29,7 @@
     "@grucloud/aws-client-route-53": "^0.3.0",
     "@grucloud/aws-client-servicediscovery": "^0.3.0",
     "@grucloud/aws-client-ssm": "^0.3.0",
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-aws": "^14.7.0"
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-aws": "^14.8.0"
   }
 }

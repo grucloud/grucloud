@@ -1,6 +1,6 @@
 {
   "name": "cosmosdb-simple",
-  "version": "14.7.0",
+  "version": "14.8.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -21,8 +21,8 @@
   "license": "ISC",
   "dependencies": {
     "@azure/cosmos": "3.9.1",
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/provider-azure": "^14.7.0",
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/provider-azure": "^14.8.0",
     "riocuru": "0.22.0"
   }
 }

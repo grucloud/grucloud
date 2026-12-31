@@ -35,11 +35,11 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
-    "@grucloud/commander": "^14.7.0",
-    "@grucloud/core": "^14.7.0",
-    "@grucloud/docker-client": "^14.7.0",
-    "@grucloud/provider-aws": "^14.7.0",
-    "@grucloud/spinnies": "^14.7.0",
+    "@grucloud/commander": "^14.8.0",
+    "@grucloud/core": "^14.8.0",
+    "@grucloud/docker-client": "^14.8.0",
+    "@grucloud/provider-aws": "^14.8.0",
+    "@grucloud/spinnies": "^14.8.0",
     "riocuru": "0.22.0"
   }
 }
