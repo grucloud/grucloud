@@ -1,6 +1,6 @@
 {
   "name": "hub-and-spoke-with-inspection-vpc",
-  "version": "14.4.0",
+  "version": "14.5.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -24,8 +24,8 @@
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-kms": "^0.2.1",
     "@grucloud/aws-client-network-firewall": "^0.2.1",
-    "@grucloud/core": "^14.4.0",
-    "@grucloud/provider-aws": "^14.4.0",
+    "@grucloud/core": "^14.5.0",
+    "@grucloud/provider-aws": "^14.5.0",
     "riocuru": "0.22.0"
   }
 }

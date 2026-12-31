@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/docker-cli",
-  "version": "14.4.0",
+  "version": "14.5.0",
   "private": true,
   "description": "",
   "scripts": {
@@ -186,10 +186,10 @@
     "@grucloud/aws-client-workspaces-web": "^0.3.0",
     "@grucloud/aws-client-xray": "^0.2.1",
     "@grucloud/ci-runner": "^13.0.28-alpha.0",
-    "@grucloud/core": "^14.4.0",
-    "@grucloud/provider-aws": "^14.4.0",
-    "@grucloud/provider-azure": "^14.4.0",
-    "@grucloud/provider-google": "^14.4.0",
-    "@grucloud/provider-k8s": "^14.4.0"
+    "@grucloud/core": "^14.5.0",
+    "@grucloud/provider-aws": "^14.5.0",
+    "@grucloud/provider-azure": "^14.5.0",
+    "@grucloud/provider-google": "^14.5.0",
+    "@grucloud/provider-k8s": "^14.5.0"
   }
 }

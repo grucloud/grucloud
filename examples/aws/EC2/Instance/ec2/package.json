@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/example-aws-ec2",
-  "version": "14.4.0",
+  "version": "14.5.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -21,8 +21,8 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-ec2": "^0.4.0",
-    "@grucloud/core": "^14.4.0",
-    "@grucloud/provider-aws": "^14.4.0",
+    "@grucloud/core": "^14.5.0",
+    "@grucloud/provider-aws": "^14.5.0",
     "ping": "0.4.1"
   }
 }

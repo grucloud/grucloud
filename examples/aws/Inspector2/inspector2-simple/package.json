@@ -1,6 +1,6 @@
 {
   "name": "inspector2-simple",
-  "version": "14.4.0",
+  "version": "14.5.0",
   "private": true,
   "description": "",
   "main": "index.js",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@grucloud/aws-client-inspector2": "^0.3.0",
     "@grucloud/aws-client-organizations": "^0.2.2",
-    "@grucloud/core": "^14.4.0",
-    "@grucloud/provider-aws": "^14.4.0"
+    "@grucloud/core": "^14.5.0",
+    "@grucloud/provider-aws": "^14.5.0"
   }
 }

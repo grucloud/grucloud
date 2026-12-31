@@ -1,6 +1,6 @@
 {
   "name": "az-spec-api-gen",
-  "version": "14.4.0",
+  "version": "14.5.0",
   "description": "Generate artifacts from the azure swagger specification for the Azure GruCloud provider",
   "main": "index.js",
   "type": "module",
@@ -10,10 +10,10 @@
   },
   "dependencies": {
     "@apidevtools/swagger-parser": "10.0.3",
-    "@grucloud/change-case": "^14.4.0",
-    "@grucloud/core": "^14.4.0",
-    "@grucloud/js-format": "^14.4.0",
-    "@grucloud/pluralize": "^14.4.0",
+    "@grucloud/change-case": "^14.5.0",
+    "@grucloud/core": "^14.5.0",
+    "@grucloud/js-format": "^14.5.0",
+    "@grucloud/pluralize": "^14.5.0",
     "azure-rest-api-specs": "https://github.com/Azure/azure-rest-api-specs.git#2feaf7f24cc26a7274c9fd79015ae62b1d273986",
     "riocuru": "0.22.0"
   },

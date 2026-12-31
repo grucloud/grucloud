@@ -10,8 +10,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/change-case": "^14.4.0",
-    "@grucloud/pluralize": "^14.4.0",
+    "@grucloud/change-case": "^14.5.0",
+    "@grucloud/pluralize": "^14.5.0",
     "riocuru": "0.22.0"
   }
 }
