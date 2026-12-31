@@ -1,5 +1,6 @@
 import {
   and,
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -50,6 +51,7 @@ const isChosenByUser =
         providerName,
       }),
       lives.getByType,
+      applyTo(),
       flatMap(get("live.AvailabilityZones", [])),
       flatMap(get("LoadBalancerAddresses", [])),
       some(eq(get("AllocationId"), AllocationId))

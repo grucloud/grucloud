@@ -1,11 +1,13 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { assign, pipe, tap } from "riocuru";
+import { createLives } from "@grucloud/core/Lives.js";
 import { EC2ElasticIpAddress } from "../EC2ElasticIpAddress.js";
 
 const { getList, managedByOther, cannotBeDeleted } = EC2ElasticIpAddress({});
 
 const config = {
+  providerName: "aws",
   partition: "aws",
   region: "us-east-1",
   accountId: () => "123456789012",
@@ -14,11 +16,23 @@ const config = {
 const address = { AllocationId: "eipalloc-1", NetworkInterfaceId: "eni-1" };
 
 // The network load balancer, with the addresses chosen by the user
-const createLives = (LoadBalancerAddresses) => ({
-  getByType: () => [
-    { live: { AvailabilityZones: [{ LoadBalancerAddresses }] } },
-  ],
-});
+const createLoadBalancer = (LoadBalancerAddresses) =>
+  pipe(
+    createLives(),
+    tap(({ addResources }) =>
+      addResources({
+        groupType: "ElasticLoadBalancingV2::LoadBalancer",
+        resources: [
+          {
+            id: "my-lb",
+            name: "my-lb",
+            providerName: "aws",
+            live: { AvailabilityZones: [{ LoadBalancerAddresses }] },
+          },
+        ],
+      })
+    )
+  );
 
 // Lists the address, attached to a network interface with the given description
 const listAddress = ({ address, Description, chosen = [] }) =>
@@ -39,8 +53,14 @@ const listAddress = ({ address, Description, chosen = [] }) =>
       }),
     }),
     assign({
-      isManagedByOther: managedByOther({ lives: createLives(chosen), config }),
-      isNotDeletable: cannotBeDeleted({ lives: createLives(chosen), config }),
+      isManagedByOther: managedByOther({
+        lives: createLoadBalancer(chosen),
+        config,
+      }),
+      isNotDeletable: cannotBeDeleted({
+        lives: createLoadBalancer(chosen),
+        config,
+      }),
     })
   );
 
@@ -89,6 +109,17 @@ describe("EC2ElasticIpAddress", () => {
       },
       listAddress,
       assertManagedByOther(false)
+    ));
+
+  it("the address allocated by AWS is, next to one chosen by the user", () =>
+    pipe(
+      {
+        address,
+        Description: "ELB net/my-lb/50dc6c495c0c9188",
+        chosen: [{ AllocationId: "eipalloc-2" }],
+      },
+      listAddress,
+      assertManagedByOther(true)
     ));
 
   it("a tagged address of a network load balancer is not", () =>
