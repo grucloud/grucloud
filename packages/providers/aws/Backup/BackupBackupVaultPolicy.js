@@ -8,6 +8,7 @@ import {
   map,
   pick,
   pipe,
+  switchCase,
   tap,
 } from "riocuru";
 import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
@@ -18,10 +19,8 @@ const ignoreErrorMessages = ["Backup vault does not exist"];
 
 const decorate = () =>
   pipe(
-    tap(({ Policy }) => {
-      assert(Policy);
-    }),
-    evolve({ Policy: JSON.parse })
+    // No policy: there is nothing to list
+    switchCase(get("Policy"), evolve({ Policy: JSON.parse }), undefined)
   );
 
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));

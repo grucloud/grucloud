@@ -1,5 +1,5 @@
+import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -7,6 +7,7 @@ import {
   identity,
   pick,
   pipe,
+  tap,
   when,
 } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -27,8 +28,16 @@ const decorate =
         pipe(
           () => ({ Arn: live.Arn, Revision: live.LatestRevision.Revision }),
           endpoint().describeConfigurationRevision,
-          assign({
-            ServerProperties: ({ ServerProperties }) =>
+          // The properties may be empty
+          tap(({ ServerProperties }) => {
+            assert.notEqual(
+              ServerProperties,
+              undefined,
+              "no ServerProperties in the revision"
+            );
+          }),
+          evolve({
+            ServerProperties: (ServerProperties) =>
               Buffer.from(ServerProperties).toString(),
           }),
           defaultsDeep(live)

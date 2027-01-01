@@ -111,12 +111,12 @@ const stringifyJsonContent = pipe(
 
 const decorate = ({ config }) =>
   pipe(
-    tap((params) => {
+    // The content may be empty
+    tap(({ Content }) => {
       assert(config);
+      assert.notEqual(Content, undefined, "no Content in the version");
     }),
-    assign({
-      Content: ({ Content }) => pipe(() => Buffer.from(Content).toString())(),
-    }),
+    evolve({ Content: (Content) => Buffer.from(Content).toString() }),
     parseJsonContent,
     assignArn({ config })
   );

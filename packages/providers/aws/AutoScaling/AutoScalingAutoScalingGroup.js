@@ -5,6 +5,7 @@ import {
   defaultsDeep,
   evolve,
   filter,
+  filterOut,
   get,
   includes,
   isEmpty,
@@ -77,13 +78,8 @@ const managedByOther = () =>
 
 const decorate = () =>
   pipe(
-    assign({
-      VPCZoneIdentifier: pipe(
-        get("VPCZoneIdentifier"),
-        split(","),
-        callProp("sort"),
-        join(",")
-      ),
+    evolve({
+      VPCZoneIdentifier: pipe(split(","), callProp("sort"), join(",")),
     }),
     omitIfEmpty(["TrafficSources"])
   );
@@ -102,7 +98,8 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("VPCZoneIdentifier"), split(",")),
+        // A group may only have availability zones
+        pipe(get("VPCZoneIdentifier", ""), split(","), filterOut(isEmpty)),
     },
     launchTemplate: {
       type: "LaunchTemplate",

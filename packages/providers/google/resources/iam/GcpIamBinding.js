@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  append,
   assign,
   defaultsDeep,
   eq,
@@ -138,7 +139,8 @@ const create =
     pipe(
       getIamPolicy({ httpClient, config }),
       assign({
-        bindings: pipe(get("bindings"), (bindings) => [...bindings, payload]),
+        // A new policy has no bindings
+        bindings: pipe(get("bindings", []), append(payload)),
       }),
       tap((policy) => {
         logger.debug(`create policy: ${tos(policy)}`);

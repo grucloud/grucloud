@@ -1,5 +1,13 @@
 import assert from "node:assert";
-import { defaultsDeep, evolve, get, pick, pipe, tap } from "riocuru";
+import {
+  defaultsDeep,
+  evolve,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,10 +24,8 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    tap(({ Policy }) => {
-      assert(Policy);
-    }),
-    evolve({ Policy: JSON.parse })
+    // No policy: there is nothing to list
+    switchCase(get("Policy"), evolve({ Policy: JSON.parse }), undefined)
   );
 
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));

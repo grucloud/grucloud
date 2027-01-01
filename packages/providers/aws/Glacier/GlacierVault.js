@@ -6,8 +6,10 @@ import {
   defaultsDeep,
   evolve,
   get,
+  isEmpty,
   pick,
   pipe,
+  switchCase,
   tap,
   tryCatch,
   when,
@@ -50,13 +52,14 @@ const assignNotification =
         pipe(
           endpoint().getVaultNotifications,
           get("vaultNotificationConfig"),
-          assign({
-            Events: pipe(
-              get("Events"),
-              callProp("sort", (a, b) => a.localeCompare(b))
-            ),
+          evolve({
+            Events: callProp("sort", (a, b) => a.localeCompare(b)),
           }),
-          (vaultNotificationConfig) => ({ ...live, vaultNotificationConfig })
+          switchCase(
+            isEmpty,
+            () => live,
+            (vaultNotificationConfig) => ({ ...live, vaultNotificationConfig })
+          )
         ),
         (error) => live
       )

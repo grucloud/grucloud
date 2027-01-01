@@ -107,7 +107,11 @@ const create =
             logger.debug(`bucket ${name} assignIam ${tos(iamCurrent)}`);
           }),
           assign({
-            bindings: ({ bindings }) => [...bindings, ...payload.iam.bindings],
+            // A new policy has no bindings
+            bindings: ({ bindings = [] }) => [
+              ...bindings,
+              ...payload.iam.bindings,
+            ],
           }),
           tap((updatedIam) => {
             logger.info(`create bucket ${name}`);

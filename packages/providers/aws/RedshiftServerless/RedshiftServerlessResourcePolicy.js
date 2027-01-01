@@ -8,6 +8,7 @@ import {
   pick,
   pipe,
   prepend,
+  switchCase,
   tap,
 } from "riocuru";
 
@@ -31,18 +32,20 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    tap(({ policy }) => {
-      assert(policy);
-    }),
-    evolve({
-      policy: pipe(
-        JSON.parse,
-        sortStatements,
-        evolve({
-          Statement: pipe(omit(["Resource"]), (Statement) => [Statement]),
-        })
-      ),
-    })
+    // No policy: there is nothing to list
+    switchCase(
+      get("policy"),
+      evolve({
+        policy: pipe(
+          JSON.parse,
+          sortStatements,
+          evolve({
+            Statement: pipe(omit(["Resource"]), (Statement) => [Statement]),
+          })
+        ),
+      }),
+      undefined
+    )
   );
 
 const filterPayload = pipe(evolve({ policy: JSON.stringify }));

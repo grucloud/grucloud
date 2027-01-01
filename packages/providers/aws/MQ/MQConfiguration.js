@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   eq,
+  evolve,
   get,
   identity,
   not,
@@ -39,9 +40,13 @@ const pickId = pipe(
   })
 );
 
-const dataToBase64 = assign({
-  Data: ({ Data }) => Buffer.from(Data).toString("base64"),
-});
+// Without it, the configuration would be created, and then not filled
+const dataToBase64 = pipe(
+  tap(({ Data }) => {
+    assert.notEqual(Data, undefined, "the configuration has no Data");
+  }),
+  evolve({ Data: (Data) => Buffer.from(Data).toString("base64") })
+);
 
 const decorate =
   ({ endpoint }) =>
