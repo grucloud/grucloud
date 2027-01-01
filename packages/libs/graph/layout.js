@@ -22,6 +22,7 @@ import {
   switchCase,
   tap,
   slice,
+  flatten,
 } from "riocuru";
 import { setColumns } from "./columns.js";
 import { measure, measureBold } from "./measure.js";
@@ -268,11 +269,7 @@ const setItems = ({ frames, columns }) =>
     frames,
     innerFrames,
     forEach((frame, index) => {
-      frame.items = pipe(
-        columns,
-        callProp("flat"),
-        filter(eq(get("frame"), index))
-      );
+      frame.items = pipe(columns, flatten, filter(eq(get("frame"), index)));
     })
   );
 

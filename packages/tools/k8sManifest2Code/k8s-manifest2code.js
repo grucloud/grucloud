@@ -16,6 +16,7 @@ import {
   values,
   reject,
   join,
+  flatten,
 } from "riocuru";
 import { loadAll } from "@grucloud/yaml";
 import { format } from "@grucloud/js-format";
@@ -142,7 +143,7 @@ export const main = (options) =>
       loadAll,
 
       writeResources,
-      callProp("flat"),
+      flatten,
       tap((result) => {
         console.log(`Writing ${result.length} resources`);
       }),

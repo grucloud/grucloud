@@ -20,6 +20,7 @@ import {
   unless,
   join,
   split,
+  flatten,
 } from "riocuru";
 
 // Texts of a terminal: their width in columns, and the escape codes that color them.
@@ -84,7 +85,7 @@ const openStyles = (text) =>
 
 const closeStyles = pipe(
   all([identity, pipe(openStyles, pluck("closing"))]),
-  callProp("flat"),
+  flatten,
   join("")
 );
 

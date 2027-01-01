@@ -3,7 +3,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -26,6 +25,7 @@ import {
   join,
   slice,
   split,
+  flatten,
 } from "riocuru";
 
 // Turns the spinners into the text to write on the terminal.
@@ -208,7 +208,7 @@ const keepLines =
           toStatusLine({ width })
         ),
       ],
-      callProp("flat")
+      flatten
     );
 
 const toPositionText = ({ start, count, total }) =>
@@ -226,7 +226,7 @@ const scrollLines =
         ({ start }) => lines.slice(start, start + count),
         pipe(toPositionText, toStatusLine({ width })),
       ]),
-      callProp("flat")
+      flatten
     );
 
 // The last row of the screen is for the cursor, and the one before for the status line.
@@ -279,7 +279,7 @@ export const renderFrame = ({ frame, stream, offset, canScroll }) =>
       CLEAR_BELOW,
       (lines) => CURSOR_UP.repeat(size(lines)),
     ]),
-    callProp("flat"),
+    flatten,
     join("")
   );
 

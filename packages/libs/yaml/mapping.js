@@ -6,6 +6,7 @@ import {
   filter,
   filterOut,
   flatMap,
+  flatten,
   get,
   map,
   not,
@@ -28,7 +29,7 @@ const isMapping = eq(typeOf, "[object Object]");
 
 const toPairs = switchCase(
   get("isMerge"),
-  pipe(({ value }) => [value], callProp("flat"), flatMap(Object.entries)),
+  pipe(({ value }) => [value], flatten, flatMap(Object.entries)),
   ({ key, value }) => [[key, value]]
 );
 
@@ -44,9 +45,8 @@ const checkDuplicates = (cursor) =>
   );
 
 const checkMerges = (cursor) =>
-  tap.if(
-    pipe(mergesOf, pluck("value"), callProp("flat"), some(not(isMapping))),
-    () => pipe(cursor, fail("<< needs a mapping"))
+  tap.if(pipe(mergesOf, pluck("value"), flatten, some(not(isMapping))), () =>
+    pipe(cursor, fail("<< needs a mapping"))
   );
 
 // All the keys in the order of the text, then the values that win:

@@ -2,7 +2,6 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   all,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -22,6 +21,7 @@ import {
   match,
   split,
   trim,
+  flatten,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
 import { toDurations } from "./durations.js";
@@ -103,7 +103,7 @@ const toLines = pipe(
     ),
     (input) => ["", countLine(input)],
   ]),
-  callProp("flat")
+  flatten
 );
 
 const toJson = (content) => JSON.stringify(content, null, 2);
