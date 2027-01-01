@@ -60,6 +60,7 @@ import {
   stopEmulators,
 } from "./emulator/emulators.js";
 import { showMemory } from "./emulator/memory.js";
+import { reserveEmulators } from "./emulator/reserveEmulators.js";
 import { findExamples } from "./findExamples.js";
 import { FAILED_FILE, report } from "./report.js";
 import { showGencodeDiffs } from "./gencodeDiff.js";
@@ -214,6 +215,8 @@ const selectPorts = switchCase(
 // An emulator is used as a profile: it runs one example at a time.
 const onEmulators = pipe(
   assign({ emulator: selectPorts }),
+  // Before the start: another run may use them, and stop them at its end
+  tap(pipe(get("emulator"), reserveEmulators)),
   assign({
     started: pipe(({ emulator }) => ({ ports: emulator }), startEmulators),
     // What the emulators which are stopped used

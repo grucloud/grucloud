@@ -27,6 +27,7 @@ import {
   tap,
   tryCatch,
 } from "riocuru";
+import { reserveEmulators } from "../emulator/reserveEmulators.js";
 
 const APP = path.join(import.meta.dirname, "../TestRunnerApp.js");
 
@@ -240,6 +241,8 @@ const runApp = ({
   args = [],
   isBroken = false,
   isInterrupted = false,
+  // Another run uses the emulator
+  isReserved = false,
   command = PRINT_ENV,
   names = ["a"],
   maxStarts = Infinity,
@@ -251,6 +254,7 @@ const runApp = ({
       args,
       isBroken,
       isInterrupted,
+      isReserved,
       command,
       names,
       maxStarts,
@@ -261,6 +265,7 @@ const runApp = ({
     assign({ docker: startDocker }),
     assign({ server: startEmulator }),
     assign({ port: toPort }),
+    tap.if(get("isReserved"), ({ port }) => reserveEmulators([port])),
     assign({ home: ({ root, port }) => `${root}/.aws/emulator/${port}` }),
     tap(writeCertificate),
     assign({ result: tryCatch(spawnApp, identity) }),
@@ -406,6 +411,15 @@ describe("gc-test --emulator", () => {
       assertFailed,
       assertOutput(/Interrupted/),
       assertDocker(["start", "stop"])
+    ));
+
+  it("refuses an emulator that another run uses, and does not stop it", () =>
+    pipe(
+      { status: 503, isReserved: true },
+      runApp,
+      assertFailed,
+      assertOutput(/is used by another run/),
+      assertDocker([])
     ));
 
   // The test must not use the ports of the developer: Docker does not answer

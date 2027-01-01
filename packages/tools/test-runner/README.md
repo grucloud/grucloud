@@ -101,6 +101,8 @@ With `auto`, there is at most one emulator per example to run, and per processor
 
 The runner starts the emulators which do not run, with Docker, and stops them at the end: their resources are lost. An emulator which already runs is used, and is not stopped. `--no-cleanup` keeps all of them.
 
+An emulator is used by one run at a time: two of them would destroy each other's resources, and the first one to end would stop the emulators of the other. A run stops immediately when another one, the one of a `git push` for instance, uses one of its emulators.
+
 To start and stop them yourself, use [emulator.js](./emulator/emulator.js):
 
 ```sh
