@@ -50,7 +50,7 @@ const RESOURCES = [
   {
     createResource: OAMSinkPolicy,
     key: "SinkIdentifier",
-    parentKey: "Identifier",
+    parentKey: "Arn",
     policyKey: "Policy",
   },
   {

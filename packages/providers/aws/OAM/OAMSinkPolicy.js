@@ -25,7 +25,16 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     // No policy: there is nothing to list
-    switchCase(get("Policy"), evolve({ Policy: JSON.parse }), undefined)
+    switchCase(
+      get("Policy"),
+      // AWS returns SinkArn, and expects it as SinkIdentifier
+      ({ SinkArn, Policy, ...other }) => ({
+        ...other,
+        SinkIdentifier: SinkArn,
+        Policy: JSON.parse(Policy),
+      }),
+      undefined
+    )
   );
 
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
@@ -36,7 +45,7 @@ export const OAMSinkPolicy = () => ({
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
-  omitProperties: ["SinkId"],
+  omitProperties: ["SinkId", "SinkIdentifier"],
   cannotBeDeleted: () => () => true,
   inferName:
     ({ dependenciesSpec: { sink } }) =>
@@ -49,25 +58,25 @@ export const OAMSinkPolicy = () => ({
       )(),
   findName:
     ({ lives, config }) =>
-    ({ SinkArn }) =>
+    ({ SinkIdentifier }) =>
       pipe(
         tap((params) => {
-          assert(SinkArn);
+          assert(SinkIdentifier);
         }),
-        () => SinkArn,
+        () => SinkIdentifier,
         lives.getById({
           type: "Sink",
           group: "OAM",
           providerName: config.providerName,
         }),
-        get("name", SinkArn),
+        get("name", SinkIdentifier),
         tap((name) => {
           assert(name);
         })
       )(),
   findId: () =>
     pipe(
-      get("SinkArn"),
+      get("SinkIdentifier"),
       tap((id) => {
         assert(id);
       })
@@ -79,9 +88,9 @@ export const OAMSinkPolicy = () => ({
       parent: true,
       dependencyId: () =>
         pipe(
-          get("SinkArn"),
-          tap((SinkArn) => {
-            assert(SinkArn);
+          get("SinkIdentifier"),
+          tap((SinkIdentifier) => {
+            assert(SinkIdentifier);
           })
         ),
     },
@@ -99,10 +108,10 @@ export const OAMSinkPolicy = () => ({
       {
         parent: { type: "Sink", group: "OAM" },
         pickKey: pipe(
-          tap(({ Identifier }) => {
-            assert(Identifier);
+          tap(({ Arn }) => {
+            assert(Arn);
           }),
-          ({ Identifier }) => ({ SinkIdentifier: Identifier })
+          ({ Arn }) => ({ SinkIdentifier: Arn })
         ),
         method: "getSinkPolicy",
         config,
@@ -141,6 +150,6 @@ export const OAMSinkPolicy = () => ({
         assert(sink);
       }),
       () => otherProps,
-      defaultsDeep({ SinkArn: getField(sink, "Arn") })
+      defaultsDeep({ SinkIdentifier: getField(sink, "Arn") })
     )(),
 });

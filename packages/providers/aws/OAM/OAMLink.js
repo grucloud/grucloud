@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, identity, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -15,20 +15,20 @@ const buildArn = () =>
     })
   );
 
+// AWS identifies a link by its ARN
 const pickId = pipe(
-  tap(({ Identifier }) => {
-    assert(Identifier);
+  tap(({ Arn }) => {
+    assert(Arn);
   }),
-  pick(["Identifier"])
+  ({ Arn }) => ({ Identifier: Arn })
 );
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    tap(({ Id }) => {
-      assert(Id);
+    tap(({ SinkArn }) => {
+      assert(SinkArn);
     }),
-    ({ Id, SinkArn, ...other }) => ({
-      Identifier: Id,
+    ({ SinkArn, ...other }) => ({
       SinkIdentifier: SinkArn,
       ...other,
     })
@@ -74,6 +74,8 @@ export const OAMLink = () => ({
   getById: {
     method: "getLink",
     pickId,
+    // The tags are only returned on demand
+    extraParams: { IncludeTags: true },
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#listLinks-property
@@ -117,6 +119,6 @@ export const OAMLink = () => ({
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
       }),
-      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Id") }))
+      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Arn") }))
     )(),
 });

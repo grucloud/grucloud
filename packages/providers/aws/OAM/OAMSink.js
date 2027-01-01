@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, identity, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -15,23 +15,13 @@ const buildArn = () =>
     })
   );
 
+// AWS identifies a sink by its ARN
 const pickId = pipe(
-  tap(({ Identifier }) => {
-    assert(Identifier);
+  tap(({ Arn }) => {
+    assert(Arn);
   }),
-  pick(["Identifier"])
+  ({ Arn }) => ({ Identifier: Arn })
 );
-
-const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(endpoint);
-    }),
-    ({ Id, ...other }) => ({
-      Identifier: Id,
-      ...other,
-    })
-  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html
 export const OAMSink = () => ({
@@ -39,7 +29,6 @@ export const OAMSink = () => ({
   package: "oam",
   client: "OAM",
   propertiesDefault: {},
-  omitProperties: ["Identifier"],
   inferName: () =>
     pipe(
       get("Name"),
@@ -66,7 +55,8 @@ export const OAMSink = () => ({
   getById: {
     method: "getSink",
     pickId,
-    decorate,
+    // The tags are only returned on demand
+    extraParams: { IncludeTags: true },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#listSinks-property
   getList: {
