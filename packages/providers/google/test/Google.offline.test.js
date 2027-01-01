@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { generateKeyPair } from "node:crypto";
 import { before, describe, it, mock } from "node:test";
 import { promisify } from "node:util";
-import { callProp, get, pipe, switchCase, tap } from "riocuru";
+import { callProp, get, includes, pipe, switchCase, tap } from "riocuru";
 import { GoogleProvider } from "../GoogleProvider.js";
 
 // These tests need neither gcloud nor a Google account: fetch is a mock.
@@ -31,7 +31,7 @@ const mockFetch = () =>
     "fetch",
     pipe(
       switchCase(
-        callProp("includes", "/token"),
+        includes("/token"),
         { access_token: "my-token" },
         { projectNumber: "1234" }
       ),

@@ -1,12 +1,11 @@
-import { and, callProp, get, or, pipe, some, tap } from "riocuru";
+import { and, get, includes, or, pipe, some, tap } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 import { tos } from "@grucloud/core/tos.js";
 import { hasTag } from "@grucloud/core/TagName.js";
 
 const logger = Logger({ prefix: "MockTag" });
 
-const hasTagIn = ({ config }) =>
-  and(Array.isArray, some(callProp("includes", config.tag)));
+const hasTagIn = ({ config }) => and(Array.isArray, some(includes(config.tag)));
 
 export const isOurMinion = ({ live, config }) =>
   pipe(

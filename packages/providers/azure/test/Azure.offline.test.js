@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { before, describe, it, mock } from "node:test";
-import { callProp, get, pipe, pluck, switchCase, tap } from "riocuru";
+import { callProp, get, includes, pipe, pluck, switchCase, tap } from "riocuru";
 import { createLives } from "@grucloud/core/Lives.js";
 import { AzureProvider } from "../AzureProvider.js";
 
@@ -20,9 +20,9 @@ const mockFetch = () =>
     "fetch",
     pipe(
       switchCase(
-        callProp("includes", "oauth2/token"),
+        includes("oauth2/token"),
         { access_token: "my-token" },
-        callProp("includes", "servicePrincipals"),
+        includes("servicePrincipals"),
         { id: "my-object-id" },
         { value: [{ type: "Microsoft.Network/virtualNetworks" }] }
       ),
