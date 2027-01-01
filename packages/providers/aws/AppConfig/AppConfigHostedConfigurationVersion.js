@@ -13,6 +13,7 @@ import {
   isIn,
   pick,
   pipe,
+  sort,
   switchCase,
   tap,
   unless,
@@ -201,7 +202,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
         config,
         transformListPost: () =>
           pipe(
-            callProp("sort", (a, b) => b.VersionNumber - a.VersionNumber),
+            sort((a, b) => b.VersionNumber - a.VersionNumber),
             unless(isEmpty, ([latest, ...others]) => [
               { ...latest, Latest: true },
               ...others,

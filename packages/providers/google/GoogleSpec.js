@@ -5,7 +5,7 @@ import {
   and,
   append,
   assign,
-  callProp,
+  sort,
   eq,
   filter,
   filterOut,
@@ -210,6 +210,6 @@ export const fnSpecs = (config) =>
     }),
     ({ specsGen, specsOveride }) => [...specsGen, ...specsOveride],
     map(assign({ groupType: pipe(({ group, type }) => `${group}::${type}`) })),
-    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
+    sort((a, b) => a.groupType.localeCompare(b.groupType)),
     addDefaultSpecs
   )();

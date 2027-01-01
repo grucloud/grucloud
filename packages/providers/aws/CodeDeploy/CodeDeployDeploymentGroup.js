@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   evolve,
   flatMap,
@@ -10,6 +9,7 @@ import {
   objOf,
   pick,
   pipe,
+  sort,
   tap,
   when,
 } from "riocuru";
@@ -37,7 +37,7 @@ const omitDeploymentGroupProperties = omitIfEmpty([
 
 const sortAutoRollbackConfigurationEvents = evolve({
   autoRollbackConfiguration: evolve({
-    events: callProp("sort", (a, b) => a.localeCompare(b)),
+    events: sort((a, b) => a.localeCompare(b)),
   }),
 });
 

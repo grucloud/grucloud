@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   eq,
   evolve,
@@ -124,7 +124,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       AlarmActions: pipe(
         get("AlarmActions", []),
-        callProp("sort", (a, b) => a.localeCompare(b))
+        sort((a, b) => a.localeCompare(b))
       ),
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),

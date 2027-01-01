@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -17,6 +16,7 @@ import {
   pick,
   pipe,
   pluck,
+  sort,
   tap,
   unless,
   when,
@@ -46,10 +46,7 @@ const decorate = ({ endpoint, config }) =>
     when(
       get("TargetIps"),
       evolve({
-        TargetIps: callProp(
-          "sort",
-          (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip)
-        ),
+        TargetIps: sort((a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip)),
       })
     ),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listTagsForResource-property
@@ -107,12 +104,12 @@ export const Route53ResolverRule = ({ spec, config }) => ({
                 ),
                 get("live.IpAddresses"),
                 pluck("Ip"),
-                callProp("sort", (a, b) => a.localeCompare(b))
+                sort((a, b) => a.localeCompare(b))
               ),
               TargetIpArray: pipe(
                 () => TargetIps,
                 pluck("Ip"),
-                callProp("sort", (a, b) => a.localeCompare(b))
+                sort((a, b) => a.localeCompare(b))
               ),
             }),
             ({ IpAddresses, TargetIpArray }) =>

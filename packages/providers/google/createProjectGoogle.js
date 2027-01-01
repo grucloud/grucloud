@@ -3,7 +3,7 @@ import {
   all,
   append,
   assign,
-  callProp,
+  sort,
   eq,
   filter,
   findIndex,
@@ -206,7 +206,7 @@ const promptZone = pipe(
         () => `compute zones list`,
         gcloudExecCommand(),
         filter(pipe(get("region"), includes(region))),
-        callProp("sort", (a, b) => a.name.localeCompare(b.name))
+        sort((a, b) => a.name.localeCompare(b.name))
       )(),
   }),
   ({ zoneCurrent, zones }) =>

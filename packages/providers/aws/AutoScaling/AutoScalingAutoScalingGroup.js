@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   evolve,
   filter,
@@ -79,7 +79,7 @@ const managedByOther = () =>
 const decorate = () =>
   pipe(
     evolve({
-      VPCZoneIdentifier: pipe(split(","), callProp("sort"), join(",")),
+      VPCZoneIdentifier: pipe(split(","), sort(), join(",")),
     }),
     omitIfEmpty(["TrafficSources"])
   );
@@ -270,7 +270,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
         VPCZoneIdentifier: pipe(
           () => subnets,
           map((subnet) => getField(subnet, "SubnetId")),
-          callProp("sort"),
+          sort(),
           join(",")
         )(),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),

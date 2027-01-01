@@ -1,12 +1,12 @@
 import {
   assign,
-  callProp,
   get,
   identity,
   isEmpty,
   last,
   map,
   pipe,
+  sort,
   tap,
   tryCatch,
   unless,
@@ -58,10 +58,7 @@ const ec2ImageGetByName =
       ec2().describeImages,
       get("Images"),
 
-      callProp(
-        "sort",
-        (a, b) => new Date(a.CreationDate) - new Date(b.CreationDate)
-      ),
+      sort((a, b) => new Date(a.CreationDate) - new Date(b.CreationDate)),
       last,
       unless(
         isEmpty,

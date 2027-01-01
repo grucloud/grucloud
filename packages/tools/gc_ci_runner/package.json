@@ -41,6 +41,6 @@
     "@grucloud/aws-client-s3": "^0.4.0",
     "@grucloud/credential-providers": "^0.3.0",
     "postgres": "3.3.5",
-    "riocuru": "0.24.0"
+    "riocuru": "0.25.0"
   }
 }

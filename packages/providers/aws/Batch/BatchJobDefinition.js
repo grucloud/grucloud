@@ -10,6 +10,7 @@ import {
   not,
   or,
   pipe,
+  sort,
   tap,
   unless,
 } from "riocuru";
@@ -104,7 +105,7 @@ export const BatchJobDefinition = ({}) => ({
     decorate,
     transformListPost: () =>
       pipe(
-        callProp("sort", (a, b) => b.revision - a.revision),
+        sort((a, b) => b.revision - a.revision),
         unless(isEmpty, ([latestItem, ...others]) => [
           { ...latestItem, latest: true },
           ...others,

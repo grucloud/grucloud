@@ -3,6 +3,7 @@ import {
   all,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   evolve,
@@ -30,7 +31,7 @@ const sortBy = (toKey) =>
   callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
 
 const sortJson = pipe(
-  callProp("sort", (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
 );
 
 const buildArn =

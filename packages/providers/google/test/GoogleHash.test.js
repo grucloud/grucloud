@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { describe, it } from "node:test";
-import { assign, callProp, forEach, get, map, pipe, size, tap } from "riocuru";
+import { assign, sort, forEach, get, map, pipe, size, tap } from "riocuru";
 
 const sharedSecret1 = "tMlAgmatqxI9ET5qe8J7bhsXIkcKCNON";
 const sharedSecretHash = "ACaaRZTpDxP1teAWT2n3BtLjlyRy";
@@ -27,7 +27,7 @@ describe("GoogleHash", function () {
       () => ({ sharedSecret: sharedSecret1 }),
       displayAllHashes,
 
-      callProp("sort", (a, b) => a.length - b.length),
+      sort((a, b) => a.length - b.length),
       forEach(pipe(JSON.stringify, tap(console.log)))
     )();
   });

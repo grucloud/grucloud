@@ -3,7 +3,7 @@ import {
   all,
   append,
   assign,
-  callProp,
+  sort,
   eq,
   find,
   findIndex,
@@ -258,9 +258,7 @@ const promptLocation = ({ config = {} }) =>
   pipe(
     () => `az account list-locations`,
     execCommandShell(),
-    callProp("sort", (a, b) =>
-      a.regionalDisplayName.localeCompare(b.regionalDisplayName)
-    ),
+    sort((a, b) => a.regionalDisplayName.localeCompare(b.regionalDisplayName)),
     map(
       all({
         title: get("name"),

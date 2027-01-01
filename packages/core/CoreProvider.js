@@ -6,6 +6,7 @@ import {
   append,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   evolve,
@@ -463,14 +464,12 @@ const makeListLives =
       evolve({
         results: pipe(
           filterOut(and(not(get("error")), pipe(get("resources"), isEmpty))),
-          callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
+          sort((a, b) => a.groupType.localeCompare(b.groupType)),
           map(
             when(
               get("resources"),
               evolve({
-                resources: callProp("sort", (a, b) =>
-                  a.name.localeCompare(b.name)
-                ),
+                resources: sort((a, b) => a.name.localeCompare(b.name)),
               })
             )
           )

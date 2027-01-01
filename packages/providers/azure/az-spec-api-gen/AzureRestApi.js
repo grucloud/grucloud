@@ -4,6 +4,7 @@ import {
   and,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   filter,
@@ -449,7 +450,7 @@ const listPerGroup =
       map((resource) => [resource.type, resource]),
       (entries) => new Map(entries),
       values,
-      callProp("sort", (a, b) => a.type.localeCompare(b.type))
+      sort((a, b) => a.type.localeCompare(b.type))
     )();
 
 const addResourceGroupDependency = pipe(
@@ -521,10 +522,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
           () => resources,
           find(
             and(
-              pipe(
-                get("parentName", ""),
-                match(new RegExp(paramType, "gi"))
-              ),
+              pipe(get("parentName", ""), match(new RegExp(paramType, "gi"))),
               eq(get("group"), group)
             )
           )

@@ -4,7 +4,7 @@ import {
   and,
   append,
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   differenceWith,
   eq,
@@ -137,8 +137,7 @@ const decorate = ({ config }) =>
       assert(IpPermissions);
     }),
     evolve({
-      IpPermissions: callProp(
-        "sort",
+      IpPermissions: sort(
         (
           { FromPort: FromPortA = "-1", IpProtocol: IpProtocolA },
           { FromPort: FromPortB = "-1", IpProtocol: IpProtocolB }

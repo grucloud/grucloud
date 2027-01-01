@@ -3,6 +3,7 @@ import {
   and,
   applyTo,
   callProp,
+  sort,
   eq,
   every,
   filter,
@@ -169,19 +170,18 @@ const setStartValues = pipe(
 const ROUNDS = 4;
 const KEYS = ["frame", "component", "value", "position"];
 
+// Each sweep reads the column order left by the previous sweep.
 // The items of a frame stay together, and so do the ones of a component.
-const sortColumn = pipe(
-  tap(
-    callProp("sort", (a, b) =>
-      pipe(
-        KEYS,
-        map((key) => a[key] - b[key]),
-        find(Boolean)
-      )
+const sortColumn = (column) => {
+  column.sort((a, b) =>
+    pipe(
+      KEYS,
+      map((key) => a[key] - b[key]),
+      find(Boolean)
     )
-  ),
-  setPositions
-);
+  );
+  setPositions(column);
+};
 
 // Compares the links on one side of two items: how many cross
 const countPairs = ({ above, below }) =>
@@ -338,7 +338,7 @@ export const orderColumns = ({ boxes, arrows }) =>
     createColumns,
     tap(forEach(sortColumn)),
     applyAll([takeOrder, ...SWEEPS]),
-    callProp("sort", (a, b) => a.crossings - b.crossings),
+    sort((a, b) => a.crossings - b.crossings),
     get("0.columns"),
     tap(forEach(setPositions))
   );

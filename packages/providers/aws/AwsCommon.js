@@ -3,7 +3,7 @@ import {
   all,
   and,
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   differenceWith,
   eq,
@@ -732,7 +732,7 @@ export const isOurMinionObject = ({
 const localeCompare = ({ key, a, b }) => a[key].localeCompare(b[key]);
 
 const sortTags = () =>
-  callProp("sort", (a, b) =>
+  sort((a, b) =>
     pipe(
       switchCase(
         () => a.Key,
@@ -762,7 +762,7 @@ const assignTagsSort = pipe(
   when(
     get("labels"),
     evolve({
-      labels: pipe(Object.entries, callProp("sort"), Object.fromEntries),
+      labels: pipe(Object.entries, sort(), Object.fromEntries),
     })
   )
 );

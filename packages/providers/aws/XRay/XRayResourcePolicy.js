@@ -11,6 +11,7 @@ import {
   isEmpty,
   pick,
   pipe,
+  sort,
   tap,
   unless,
 } from "riocuru";
@@ -106,7 +107,7 @@ export const XRayResourcePolicy = () => ({
     getParam: "ResourcePolicies",
     transformListPost: () =>
       pipe(
-        callProp("sort", (a, b) => b.PolicyRevisionId - a.PolicyRevisionId),
+        sort((a, b) => b.PolicyRevisionId - a.PolicyRevisionId),
         unless(isEmpty, ([latestItem, ...others]) => [
           { ...latestItem, Latest: true },
           ...others,

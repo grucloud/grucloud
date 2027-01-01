@@ -12,6 +12,7 @@ import {
   keys,
   pick,
   pipe,
+  sort,
   tap,
   unless,
 } from "riocuru";
@@ -117,7 +118,7 @@ export const AppConfigDeployment = () => ({
         config,
         transformListPost: () =>
           pipe(
-            callProp("sort", (a, b) => b.DeploymentNumber - a.DeploymentNumber),
+            sort((a, b) => b.DeploymentNumber - a.DeploymentNumber),
             unless(isEmpty, ([latest, ...others]) => [
               { ...latest, Latest: true },
               ...others,

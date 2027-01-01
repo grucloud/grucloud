@@ -4,6 +4,7 @@ import {
   and,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   evolve,
@@ -57,7 +58,7 @@ const assignAdditionalProperties = assign({
           get("get.response"),
           buildOmitPropertiesObject({ inventory: {} }),
           map(join(".")),
-          callProp("sort")
+          sort()
         ),
         pipe(() => [])
       )
@@ -73,7 +74,7 @@ const assignAdditionalProperties = assign({
         pipe(get("get.response"), buildDependenciesObject({ inventory: {} })),
         pipe(() => [])
       ),
-      callProp("sort", (a, b) => a.pathId.localeCompare(b.pathId))
+      sort((a, b) => a.pathId.localeCompare(b.pathId))
     )(),
 });
 
@@ -91,7 +92,7 @@ const assignMethods = evolve({
 const sortMethods = evolve({
   methods: pipe(
     Object.entries,
-    callProp("sort", (a, b) => a[0].localeCompare(b[0])),
+    sort((a, b) => a[0].localeCompare(b[0])),
     Object.fromEntries
   ),
 });
@@ -122,19 +123,13 @@ const processRest = (inventory) =>
     map(assignMethods),
     map(
       assign({
-        type: pipe(
-          get("typeFull"),
-          split("."),
-          last,
-          singular,
-          pascalCase
-        ),
+        type: pipe(get("typeFull"), split("."), last, singular, pascalCase),
         groupType: ({ typeFull }) => `${inventory.name}::${typeFull}`,
         group: () => inventory.name,
         baseUrl: () => inventory.baseUrl,
       })
     ),
-    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType))
+    sort((a, b) => a.groupType.localeCompare(b.groupType))
   )();
 
 const downloadRest = pipe(
@@ -186,12 +181,7 @@ const dependenciesFromName = ({ specs, list }) =>
     (resourceName) =>
       pipe(
         () => specs,
-        find(
-          pipe(
-            get("type"),
-            match(new RegExp(`^${resourceName}$`, "i"))
-          )
-        ),
+        find(pipe(get("type"), match(new RegExp(`^${resourceName}$`, "i")))),
         switchCase(
           isEmpty,
           () => {
@@ -262,12 +252,7 @@ const buildDependenciesFromBody = ({ specs }) =>
             assert(dep.depId);
           }),
           () => specs,
-          find(
-            pipe(
-              get("type"),
-              match(new RegExp(`^${dep.depId}$`, "ig"))
-            )
-          ),
+          find(pipe(get("type"), match(new RegExp(`^${dep.depId}$`, "ig")))),
           get("group"),
           switchCase(
             isEmpty,
@@ -309,7 +294,7 @@ const addDependencies = (specs) =>
 
 const processSchema = pipe(
   flatten,
-  callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
+  sort((a, b) => a.groupType.localeCompare(b.groupType)),
   filter(({ groupType }) =>
     pipe(
       tap((params) => {

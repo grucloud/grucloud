@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -17,6 +16,7 @@ import {
   pick,
   pipe,
   some,
+  sort,
   sortBy,
   tap,
   when,
@@ -95,7 +95,7 @@ const decorate = ({ endpoint, config, live }) =>
       Permissions: pipe(
         JSON.parse,
         get("Statement"),
-        callProp("sort", (a, b) => a.Sid.localeCompare(b.Sid)),
+        sort((a, b) => a.Sid.localeCompare(b.Sid)),
 
         map(({ Principal, Sid, Condition }) =>
           pipe(

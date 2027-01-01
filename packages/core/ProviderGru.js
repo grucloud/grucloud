@@ -3,6 +3,7 @@ import {
   all,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   evolve,
@@ -575,7 +576,7 @@ const makePlanQuery =
             ),
           }),
           evolve({
-            results: callProp("sort", (a, b) =>
+            results: sort((a, b) =>
               a.providerName.localeCompare(b.providerName)
             ),
           }),

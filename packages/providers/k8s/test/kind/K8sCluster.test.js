@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { assign, callProp, get, pipe, tap } from "riocuru";
+import { assign, callProp, evolve, pipe, tap } from "riocuru";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 import { isEmptyPlan } from "@grucloud/core/qa.js";
 import { K8sProvider } from "../../K8sProvider.js";
@@ -24,9 +24,8 @@ const createCli = (config) =>
 const withImage = (image) =>
   pipe(
     makeConfig,
-    assign({
-      deployment: ({ deployment }) => ({
-        ...deployment,
+    evolve({
+      deployment: assign({
         container: { name: "nginx", image },
       }),
     })

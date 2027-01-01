@@ -4,7 +4,7 @@ import { fromNodeProviderChain } from "@grucloud/credential-providers";
 import { loadConfig } from "@grucloud/node-config-provider";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assign, callProp, get, map, pipe, pluck, tap, when } from "riocuru";
+import { assign, sort, get, map, pipe, pluck, tap, when } from "riocuru";
 
 const regionOf = loadConfig({
   environmentVariableSelector: get("AWS_REGION"),
@@ -42,7 +42,7 @@ const servicesIn = (list) => (region) =>
     region,
     (name) => `${regionsPath}/${name}/services`,
     list,
-    callProp("sort", (a, b) => a.localeCompare(b)),
+    sort((a, b) => a.localeCompare(b)),
     (services) => ({ region, services })
   );
 
@@ -56,7 +56,7 @@ export const fetchServiceAvailability = pipe(
   ssm,
   listParameters,
   (list) => pipe(regionsPath, list, map.pool(6, servicesIn(list))),
-  callProp("sort", (a, b) => a.region.localeCompare(b.region))
+  sort((a, b) => a.region.localeCompare(b.region))
 );
 
 export const saveFile =

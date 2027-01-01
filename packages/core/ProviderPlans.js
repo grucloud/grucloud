@@ -20,6 +20,7 @@ import {
   pick,
   pipe,
   some,
+  sort,
   switchCase,
   tap,
   tryCatch,
@@ -287,9 +288,7 @@ const makePlanUpsert =
           onStateChange
         )
       ),
-      callProp("sort", (a, b) =>
-        a.resource.groupType.localeCompare(b.resource.groupType)
-      )
+      sort((a, b) => a.resource.groupType.localeCompare(b.resource.groupType))
     )();
 
 const makePlanQuery =

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -9,6 +8,7 @@ import {
   map,
   pick,
   pipe,
+  sort,
 } from "riocuru";
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -25,7 +25,7 @@ const decorate = ({ endpoint, live }) =>
     assignTags({ endpoint, buildArn: buildArn() }),
     evolve({
       ReportDeliveryChannel: evolve({
-        Formats: callProp("sort", (a, b) => a.localeCompare(b)),
+        Formats: sort((a, b) => a.localeCompare(b)),
       }),
     }),
     omitIfEmpty([

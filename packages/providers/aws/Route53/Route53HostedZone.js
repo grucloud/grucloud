@@ -3,7 +3,7 @@ import {
   all,
   and,
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   differenceWith,
   eq,
@@ -217,7 +217,7 @@ const hostedZoneGetList = ({ client, getById, config }) =>
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              callProp("sort", (a, b) => a.name.localeCompare(b.name)),
+              sort((a, b) => a.name.localeCompare(b.name)),
               pluck("live"),
               flatMap(({ VpcId /*Region */ }) =>
                 pipe(

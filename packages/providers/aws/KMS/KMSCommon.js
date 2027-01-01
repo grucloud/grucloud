@@ -4,7 +4,7 @@ import {
   and,
   applyTo,
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   eq,
   find,
@@ -296,12 +296,7 @@ export const getList = {
   method: "listKeys",
   getParam: "Keys",
   transformListPost: () =>
-    pipe(
-      callProp(
-        "sort",
-        (a, b) => new Date(b.CreationDate) - new Date(a.CreationDate)
-      )
-    ),
+    pipe(sort((a, b) => new Date(b.CreationDate) - new Date(a.CreationDate))),
   decorate: get("getById"),
 };
 

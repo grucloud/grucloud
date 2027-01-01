@@ -6,6 +6,7 @@ import {
   and,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   filterOut,
@@ -647,7 +648,7 @@ const generateOpenApi2Schema =
 const listResourceMethods = pipe(
   get("resourceMethods", {}),
   values,
-  callProp("sort", (a, b) => a.httpMethod.localeCompare(b.httpMethod))
+  sort((a, b) => a.httpMethod.localeCompare(b.httpMethod))
 );
 
 // One request for all the methods: one by one, AWS answers TooManyRequestsException.
@@ -660,12 +661,12 @@ const fetchRestApiChilds =
         resources: pipe(
           assign({ embed: () => ["methods"], limit: () => 500 }),
           listAll({ list: endpoint().getResources, getParam: "items" }),
-          callProp("sort", (a, b) => a.path.localeCompare(b.path)),
+          sort((a, b) => a.path.localeCompare(b.path)),
           map(assign({ methods: listResourceMethods }))
         ),
         models: pipe(
           listAll({ list: endpoint().getModels, getParam: "items" }),
-          callProp("sort", (a, b) => a.name.localeCompare(b.name))
+          sort((a, b) => a.name.localeCompare(b.name))
         ),
         authorizers: listAll({
           list: endpoint().getAuthorizers,

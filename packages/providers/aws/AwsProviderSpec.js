@@ -1,7 +1,7 @@
 import {
   append,
   assign,
-  callProp,
+  sort,
   eq,
   filter,
   filterOut,
@@ -421,7 +421,7 @@ export const fnSpecs = (config) =>
         doExcludeGroups({ config }),
 
         uniq,
-        callProp("sort", (a, b) => a.localeCompare(b)),
+        sort((a, b) => a.localeCompare(b)),
         flatMap(
           pipe((group) => require(`./${group}/index.js`).default, applyTo())
         ),

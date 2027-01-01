@@ -2,7 +2,7 @@ import assert from "assert";
 import {
   all,
   assign,
-  callProp,
+  sort,
   defaultsDeep,
   eq,
   filter,
@@ -38,7 +38,7 @@ const makeGetResourcesAll = (mapPerType) =>
     () => mapPerType,
     values,
     flatMap(values),
-    callProp("sort", (a, b) =>
+    sort((a, b) =>
       `${a.providerName}${a.groupType}${a.name}`.localeCompare(
         `${b.providerName}${b.groupType}${b.name}`
       )
@@ -192,12 +192,7 @@ export const createLives = pipe(
         //   );
         // }),
         tap((mapById) =>
-          pipe(
-            resource,
-            get("id"),
-            toLowerCase,
-            setMapValue(mapById, resource)
-          )
+          pipe(resource, get("id"), toLowerCase, setMapValue(mapById, resource))
         ),
         tap((mapById) => {
           mapPerType.set(groupType, mapById);

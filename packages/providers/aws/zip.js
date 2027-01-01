@@ -8,6 +8,7 @@ import {
   all,
   append,
   callProp,
+  sort,
   forEach,
   get,
   identity,
@@ -61,7 +62,7 @@ export const createZipBuffer = ({ localPath }) =>
   pipe(
     () => fs.readdir(localPath, { recursive: true, withFileTypes: true }),
     map(entryName(localPath)),
-    callProp("sort"),
+    sort(),
     map.series(createEntry(localPath)),
     createZipArchive,
     buffer

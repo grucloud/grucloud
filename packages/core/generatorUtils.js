@@ -14,6 +14,7 @@ import {
   append,
   assign,
   callProp,
+  sort,
   defaultsDeep,
   eq,
   every,
@@ -528,7 +529,7 @@ const dependencyValue = ({ key, list, resource, providerConfig }) =>
         );
       }
     ),
-    callProp("sort"),
+    sort(),
     map(
       pipe(
         switchCase(

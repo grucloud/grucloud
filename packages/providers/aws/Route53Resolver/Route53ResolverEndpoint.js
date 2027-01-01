@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -15,6 +14,7 @@ import {
   not,
   pipe,
   pluck,
+  sort,
   tap,
   unless,
   when,
@@ -37,7 +37,7 @@ const decorate = ({ endpoint }) =>
         endpoint().listResolverEndpointIpAddresses,
         get("IpAddresses", []),
         filter(get("Ip")),
-        callProp("sort", (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip))
+        sort((a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip))
       ),
     }),
     assignTags({ endpoint })

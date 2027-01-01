@@ -2,13 +2,13 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   evolve,
   get,
   isEmpty,
   pick,
   pipe,
+  sort,
   switchCase,
   tap,
   tryCatch,
@@ -53,7 +53,7 @@ const assignNotification =
           endpoint().getVaultNotifications,
           get("vaultNotificationConfig"),
           evolve({
-            Events: callProp("sort", (a, b) => a.localeCompare(b)),
+            Events: sort((a, b) => a.localeCompare(b)),
           }),
           switchCase(
             isEmpty,

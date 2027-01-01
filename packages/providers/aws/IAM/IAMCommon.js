@@ -3,7 +3,7 @@ import {
   all,
   append,
   assign,
-  callProp,
+  sort,
   eq,
   evolve,
   filterOut,
@@ -393,10 +393,7 @@ const sortStatement = pipe(
     Principal: when(
       get("Service"),
       evolve({
-        Service: when(
-          Array.isArray,
-          pipe(callProp("sort", (a, b) => a.localeCompare(b)))
-        ),
+        Service: when(Array.isArray, pipe(sort((a, b) => a.localeCompare(b)))),
       })
     ),
   }),
@@ -552,7 +549,7 @@ const findInStatement =
 
 export { findInStatement };
 
-export const sortPolicies = callProp("sort", (a, b) =>
+export const sortPolicies = sort((a, b) =>
   a.PolicyArn.localeCompare(b.PolicyArn)
 );
 

@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
   pick,
   pipe,
   set,
+  sort,
   tap,
   when,
 } from "riocuru";
@@ -63,7 +63,7 @@ const decorate = ({ endpoint, config }) =>
     }) => ({ ...other, CwLogEnabled }),
     set(
       "AppMonitorConfiguration.Telemetries",
-      pipe(get("AppMonitorConfiguration.Telemetries"), callProp("sort"))
+      pipe(get("AppMonitorConfiguration.Telemetries"), sort())
     )
   );
 

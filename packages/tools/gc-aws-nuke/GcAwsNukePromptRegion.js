@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -12,6 +11,7 @@ import {
   pipe,
   pluck,
   set,
+  sort,
   switchCase,
   tap,
   when,
@@ -39,7 +39,7 @@ const listRegions = pipe(
   all({ profile: get("profile"), regionMain: "us-east-1" }),
   describeRegions,
   pluck("RegionName"),
-  callProp("sort", (a, b) => a.localeCompare(b))
+  sort((a, b) => a.localeCompare(b))
 );
 
 const askRegions = ({ regionsAvailable, currentRegion }) =>

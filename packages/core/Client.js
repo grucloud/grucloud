@@ -3,6 +3,7 @@ import {
   all,
   and,
   assign,
+  evolve,
   callProp,
   defaultsDeep,
   eq,
@@ -418,12 +419,12 @@ const createClient = ({
       isInstanceError: () => false,
       providerName,
     }),
-    assign({
-      getList: ({ getList }) => pipe(() => ({ getList, spec }), getListHof)(),
+    evolve({
+      getList: (getList) => pipe(() => ({ getList, spec }), getListHof)(),
       //TODO
       //getList: ({ getList }) => provider.getListHof({ getList, spec }),
       cannotBeDeleted:
-        ({ cannotBeDeleted }) =>
+        (cannotBeDeleted) =>
         ({ resource, lives }) =>
           cannotBeDeleted({
             lives,
