@@ -1,6 +1,5 @@
 import {
   all,
-  callProp,
   filter,
   get,
   identity,
@@ -11,17 +10,18 @@ import {
   pluck,
   reduce,
   size,
+  sort,
 } from "riocuru";
 
 // The examples whose tests are skipped take no time
 const hasRun = pipe(get("status"), isIn(["passed", "failed"]));
 
-const byName = callProp("toSorted", (a, b) => a.name.localeCompare(b.name));
+const byName = sort((a, b) => a.name.localeCompare(b.name));
 
 // The sort is stable: the examples with the same time stay ordered by name
 const slowestFirst = pipe(
   byName,
-  callProp("toSorted", (a, b) => b.seconds - a.seconds)
+  sort((a, b) => b.seconds - a.seconds)
 );
 
 const sum = reduce((total, value) => total + value, 0);

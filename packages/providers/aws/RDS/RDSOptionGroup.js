@@ -3,7 +3,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -23,6 +22,7 @@ import {
   unless,
   when,
   startsWith,
+  sort,
 } from "riocuru";
 import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
@@ -53,8 +53,7 @@ const pickId = pipe(
   pick(["OptionGroupName"])
 );
 
-const sortBy = (key) =>
-  callProp("toSorted", (a, b) => a[key].localeCompare(b[key]));
+const sortBy = (key) => sort((a, b) => a[key].localeCompare(b[key]));
 
 const decorate = ({ endpoint, config }) =>
   pipe(

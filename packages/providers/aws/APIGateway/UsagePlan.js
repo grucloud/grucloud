@@ -3,7 +3,6 @@ import {
   all,
   applyTo,
   assign,
-  callProp,
   defaultsDeep,
   evolve,
   get,
@@ -15,6 +14,7 @@ import {
   unless,
   when,
   join,
+  sort,
 } from "riocuru";
 
 import { Tagger } from "./APIGatewayCommon.js";
@@ -33,9 +33,7 @@ const toApi = pipe(get("apiId"), when(isFunction, applyTo()));
 const toKey = pipe(all([toApi, get("stage")]), join(":"));
 
 // AWS returns them in any order.
-const sortByApi = callProp("toSorted", (a, b) =>
-  toKey(a).localeCompare(toKey(b))
-);
+const sortByApi = sort((a, b) => toKey(a).localeCompare(toKey(b)));
 
 const pickId = pipe(({ id }) => ({ usagePlanId: id }));
 

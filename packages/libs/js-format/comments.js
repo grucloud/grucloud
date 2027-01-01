@@ -1,7 +1,6 @@
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   find,
@@ -28,6 +27,7 @@ import {
   when,
   match,
   slice,
+  sort,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 
@@ -68,7 +68,7 @@ const directChildren = pipe(
   ),
   map(withoutTemplatePart),
   filter(isAstNode),
-  callProp("toSorted", (a, b) => a.start - b.start)
+  sort((a, b) => a.start - b.start)
 );
 
 const pushComment = (key) => (comment) =>

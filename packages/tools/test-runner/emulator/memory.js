@@ -1,6 +1,5 @@
 import {
   all,
-  callProp,
   first,
   get,
   groupBy,
@@ -14,6 +13,7 @@ import {
   tryCatch,
   unless,
   join,
+  sort,
 } from "riocuru";
 
 const MIB = 1024 ** 2;
@@ -51,7 +51,7 @@ const maxByPort = pipe(
   groupBy(get("port")),
   (groups) => [...groups.values()],
   map(maxBy(get("peak"))),
-  callProp("toSorted", (...[a, b]) => a.port - b.port)
+  sort((...[a, b]) => a.port - b.port)
 );
 
 const toLine = ({ emulators, used, total }) =>

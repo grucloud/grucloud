@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   assign,
-  callProp,
   sort,
   defaultsDeep,
   eq,
@@ -27,8 +26,7 @@ import { retryCall } from "@grucloud/core/Retry.js";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./BudgetsCommon.js";
 
-const sortBy = (toKey) =>
-  callProp("toSorted", (a, b) => toKey(a).localeCompare(toKey(b)));
+const sortBy = (toKey) => sort((a, b) => toKey(a).localeCompare(toKey(b)));
 
 const sortJson = pipe(
   sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))

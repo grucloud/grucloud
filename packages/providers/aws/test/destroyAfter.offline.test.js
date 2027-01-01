@@ -2,7 +2,6 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
   all,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -14,6 +13,7 @@ import {
   map,
   pipe,
   pluck,
+  sort,
   switchCase,
   tap,
   uniq,
@@ -56,7 +56,7 @@ describe("destroyAfter", () => {
     pipe(
       specsDestroyAfter,
       pluck("groupType"),
-      callProp("toSorted"),
+      sort(),
       tap((types) => {
         assert.deepEqual(types, [
           "EC2::InternetGatewayAttachment",

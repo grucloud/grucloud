@@ -2,7 +2,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -34,6 +33,7 @@ import {
   replace,
   slice,
   startsWith,
+  sort,
 } from "riocuru";
 import { shortestEdit } from "./shortestEdit.js";
 
@@ -86,7 +86,7 @@ const sortKeys = (record) =>
   pipe(
     record,
     keys,
-    callProp("toSorted"),
+    sort(),
     map((key) => [key, record[key]]),
     Object.fromEntries
   );

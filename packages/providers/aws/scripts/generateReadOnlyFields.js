@@ -17,7 +17,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   filter,
   filterOut,
   first,
@@ -29,6 +28,7 @@ import {
   last,
   map,
   pipe,
+  sort,
   tap,
 } from "riocuru";
 import { findReadOnlyFields } from "./readOnlyFields.js";
@@ -76,7 +76,7 @@ const toFields = (shapes) =>
     toOperations,
     (operations) => ({ shapes, operations }),
     findReadOnlyFields,
-    callProp("toSorted")
+    sort()
   );
 
 const findFields = ({ specs, shapes }) =>

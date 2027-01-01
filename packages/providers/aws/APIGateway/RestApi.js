@@ -5,7 +5,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   sort,
   defaultsDeep,
   eq,
@@ -299,7 +298,7 @@ const toParameterKey = (parameter) => `${parameter.name}::${parameter.in}`;
 const sortMethodParameters = when(
   get("parameters"),
   evolve({
-    parameters: callProp("toSorted", (a, b) =>
+    parameters: sort((a, b) =>
       toParameterKey(a).localeCompare(toParameterKey(b))
     ),
   })

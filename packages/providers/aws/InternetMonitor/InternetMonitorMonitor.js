@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   all,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -15,6 +14,7 @@ import {
   tap,
   when,
   startsWith,
+  sort,
 } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -38,10 +38,7 @@ const pickId = pipe(
   pick(["MonitorName"])
 );
 
-const sortResources = when(
-  get("Resources"),
-  evolve({ Resources: callProp("toSorted") })
-);
+const sortResources = when(get("Resources"), evolve({ Resources: sort() }));
 
 const decorate = ({ endpoint, config }) =>
   pipe(

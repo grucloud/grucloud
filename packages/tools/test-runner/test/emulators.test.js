@@ -8,7 +8,6 @@ import {
   all,
   and,
   assign,
-  callProp,
   eq,
   filter,
   first,
@@ -24,6 +23,7 @@ import {
   tryCatch,
   unless,
   startsWith,
+  sort,
 } from "riocuru";
 import {
   choosePorts,
@@ -198,7 +198,7 @@ describe("AWS emulators", () => {
       start,
       assertResult(PORTS),
       get("running"),
-      callProp("toSorted"),
+      sort(),
       assertEqual(PORTS.map(toName))
     ));
 

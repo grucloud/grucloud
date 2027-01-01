@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   evolve,
   get,
@@ -9,6 +8,7 @@ import {
   omit,
   pick,
   pipe,
+  sort,
   tap,
   when,
 } from "riocuru";
@@ -36,7 +36,7 @@ const AUTH_FLOWS_DEFAULT = [
 const sortAuthFlows = when(
   get("ExplicitAuthFlows"),
   evolve({
-    ExplicitAuthFlows: callProp("toSorted"),
+    ExplicitAuthFlows: sort(),
   })
 );
 

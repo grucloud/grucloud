@@ -29,6 +29,7 @@ import {
   switchCase,
   tap,
   split,
+  sort,
 } from "riocuru";
 import { injectAnswers } from "@grucloud/prompts";
 import { nukeTargets, toTargets } from "../nukeTargets.js";
@@ -182,14 +183,14 @@ const deletedKeys = pipe(
   () => context.requests,
   filter(isDelete),
   pluck("key"),
-  callProp("toSorted")
+  sort()
 );
 
 const listedKeysOf = pipe(
   filter(eq(get("action"), DESCRIBE)),
   pluck("key"),
   (keys) => [...new Set(keys)],
-  callProp("toSorted")
+  sort()
 );
 
 // The accounts which were listed before anything was deleted

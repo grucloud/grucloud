@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   applyTo,
-  callProp,
   filter,
   forEach,
   eq,
@@ -11,6 +10,7 @@ import {
   pipe,
   pluck,
   tap,
+  sort,
 } from "riocuru";
 import { createEndpoint } from "../AwsCommon.js";
 import { mockAnswer } from "./mockAws.js";
@@ -35,7 +35,7 @@ describe("without the AWS SDK", () => {
           fnSpecs,
           filter(eq(get("group"), group)),
           pluck("groupType"),
-          callProp("toSorted"),
+          sort(),
           equalTo(types)
         )
       )
