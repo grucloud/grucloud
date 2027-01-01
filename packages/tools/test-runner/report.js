@@ -4,7 +4,6 @@ import {
   all,
   eq,
   filter,
-  filterOut,
   flatMap,
   get,
   isEmpty,
@@ -22,6 +21,7 @@ import {
   match,
   trim,
   flatten,
+  filterMap,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
 import { toDurations } from "./durations.js";
@@ -32,8 +32,7 @@ const GC_ERROR = /^[\d:.]+ error: \S+ +(\S.*)$/m;
 
 const lastLine = pipe(
   lines,
-  map(trim),
-  filterOut(isEmpty),
+  filterMap(trim),
   last
 );
 

@@ -5,7 +5,6 @@ import {
   assign,
   eq,
   filter,
-  filterOut,
   find,
   first,
   forEach,
@@ -29,6 +28,7 @@ import {
   trim,
   lines,
   count,
+  filterMap,
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
@@ -70,7 +70,7 @@ const ERRORS = [
   },
 ];
 
-const toLines = pipe(lines, map(trim), filterOut(isEmpty));
+const toLines = pipe(lines, filterMap(trim));
 
 // The AWS SDK gives the code of some errors in the message, and others in the code.
 const errorText = ({ name, code = "", message }) =>
