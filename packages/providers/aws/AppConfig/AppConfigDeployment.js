@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   all,
   append,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -12,6 +11,7 @@ import {
   keys,
   pick,
   pipe,
+  reverse,
   sort,
   tap,
   unless,
@@ -123,7 +123,7 @@ export const AppConfigDeployment = () => ({
               { ...latest, Latest: true },
               ...others,
             ]),
-            callProp("reverse")
+            reverse
           ),
         decorate: ({ parent }) =>
           pipe(

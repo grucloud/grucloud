@@ -31,6 +31,7 @@ import {
   unless,
   when,
   reject,
+  isNil,
 } from "riocuru";
 import util from "node:util";
 
@@ -106,7 +107,7 @@ const shouldRetryOnExceptionDefault = ({
 
 const keepResponseFields = filter.deep(
   and(
-    (value) => value != null,
+    not(isNil),
     not((value, key) => key.startsWith("__"))
   )
 );

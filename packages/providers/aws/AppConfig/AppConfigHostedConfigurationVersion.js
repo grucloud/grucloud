@@ -3,7 +3,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -13,6 +12,7 @@ import {
   isIn,
   pick,
   pipe,
+  reverse,
   sort,
   switchCase,
   tap,
@@ -207,7 +207,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
               { ...latest, Latest: true },
               ...others,
             ]),
-            callProp("reverse")
+            reverse
           ),
         decorate: () => pipe(getById({})),
       },

@@ -5,7 +5,7 @@ import * as riocuru from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { EC2SecurityGroup } from "../EC2SecurityGroup.js";
 
-const { all, applyTo, callProp, flatten, forEach, get, identity, map, pipe } =
+const { all, applyTo, flatten, forEach, get, identity, map, pipe, reverse } =
   riocuru;
 
 const { addCode } = EC2SecurityGroup({ compare: identity });
@@ -91,7 +91,7 @@ describe("EC2SecurityGroup", () => {
       it(`the order of the rules is not a difference: ${name}`, () =>
         pipe(
           rules,
-          all({ live: identity, target: callProp("toReversed") }),
+          all({ live: identity, target: reverse }),
           hasRulesDiff,
           assertEqual(false)
         ))

@@ -23,6 +23,7 @@ import {
   tap,
   slice,
   flatten,
+  reverse,
 } from "riocuru";
 import { setColumns } from "./columns.js";
 import { measure, measureBold } from "./measure.js";
@@ -184,11 +185,7 @@ const createPoints = pipe(
       [leftOf(end), end.y],
     ],
   }),
-  switchCase(
-    get("isBack"),
-    pipe(get("points"), callProp("toReversed")),
-    get("points")
-  )
+  switchCase(get("isBack"), pipe(get("points"), reverse), get("points"))
 );
 
 const titleHeightOf = switchCase(

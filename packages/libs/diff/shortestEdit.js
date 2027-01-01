@@ -3,7 +3,6 @@ import {
   and,
   append,
   assign,
-  callProp,
   eq,
   filter,
   find,
@@ -17,6 +16,7 @@ import {
   not,
   or,
   pipe,
+  reverse,
   some,
   switchCase,
   when,
@@ -162,6 +162,6 @@ export const shortestEdit = pipe(
   iterate,
   Array.from,
   filter(get("kind")),
-  callProp("toReversed"),
+  reverse,
   removalsFirst
 );

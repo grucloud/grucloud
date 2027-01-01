@@ -6,7 +6,6 @@ import { it } from "node:test";
 import {
   all,
   assign,
-  callProp,
   eq,
   filter,
   flatMap,
@@ -14,6 +13,7 @@ import {
   identity,
   map,
   match,
+  matchAll,
   not,
   pipe,
   prepend,
@@ -35,8 +35,7 @@ const findPackage = pipe(match(/^ {2}package: "([\w-]+)"/m), get("1", ""));
 
 // method: "getThing", and endpoint().getThing
 const findMethods = pipe(
-  callProp("matchAll", /\bmethod: "(\w+)"|\bendpoint\([^()]*\)\s*\.(\w+)/g),
-  Array.from,
+  matchAll(/\bmethod: "(\w+)"|\bendpoint\([^()]*\)\s*\.(\w+)/g),
   map(([, method, called]) => method ?? called)
 );
 

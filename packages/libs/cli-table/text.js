@@ -21,6 +21,7 @@ import {
   join,
   split,
   flatten,
+  reverse,
 } from "riocuru";
 
 // Texts of a terminal: their width in columns, and the escape codes that color them.
@@ -89,12 +90,7 @@ const closeStyles = pipe(
   join("")
 );
 
-const reopenStyles = pipe(
-  openStyles,
-  pluck("code"),
-  callProp("toReversed"),
-  join("")
-);
+const reopenStyles = pipe(openStyles, pluck("code"), reverse, join(""));
 
 function* styleEachLine({ lines, prefix }) {
   for (const line of lines) {

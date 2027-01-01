@@ -21,6 +21,7 @@ import {
   when,
   at,
   startsWith,
+  indexOf,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 import {
@@ -2073,7 +2074,7 @@ const readHashbang = (text) => (cursor) =>
     text,
     switchCase(
       startsWith("#!"),
-      pipe(callProp("indexOf", "\n"), (end) =>
+      pipe(indexOf("\n"), (end) =>
         pipe(
           end,
           when(eq(-1), () => text.length),

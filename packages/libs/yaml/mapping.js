@@ -1,7 +1,6 @@
 import {
   all,
   and,
-  callProp,
   eq,
   filter,
   filterOut,
@@ -12,6 +11,7 @@ import {
   not,
   pipe,
   pluck,
+  reverse,
   size,
   some,
   switchCase,
@@ -53,13 +53,7 @@ const checkMerges = (cursor) =>
 // the ones of the first merges over the next ones, and the ones of the mapping itself over them.
 const mergeObjects = (entries) => ({
   ...toObject(entries),
-  ...pipe(
-    entries,
-    mergesOf,
-    flatMap(toPairs),
-    callProp("toReversed"),
-    Object.fromEntries
-  ),
+  ...pipe(entries, mergesOf, flatMap(toPairs), reverse, Object.fromEntries),
   ...pipe(entries, ownEntries, toObject),
 });
 

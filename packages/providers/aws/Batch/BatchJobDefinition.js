@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import {
   append,
-  callProp,
   defaultsDeep,
   eq,
   get,
@@ -10,6 +9,7 @@ import {
   not,
   or,
   pipe,
+  reverse,
   sort,
   tap,
   unless,
@@ -110,7 +110,7 @@ export const BatchJobDefinition = ({}) => ({
           { ...latestItem, latest: true },
           ...others,
         ]),
-        callProp("reverse")
+        reverse
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#registerJobDefinition-property

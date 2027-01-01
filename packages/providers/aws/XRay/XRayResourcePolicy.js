@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   append,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -11,6 +10,7 @@ import {
   isEmpty,
   pick,
   pipe,
+  reverse,
   sort,
   tap,
   unless,
@@ -112,7 +112,7 @@ export const XRayResourcePolicy = () => ({
           { ...latestItem, Latest: true },
           ...others,
         ]),
-        callProp("reverse")
+        reverse
       ),
     decorate,
   },

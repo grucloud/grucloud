@@ -44,6 +44,7 @@ import {
   split,
   startsWith,
   toUpperCase,
+  isNil,
 } from "riocuru";
 
 import path from "node:path";
@@ -1071,7 +1072,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
             accumulator: [],
           }),
 
-          filter(([keys, defaultValue]) => defaultValue != null),
+          filterOut(pipe(get(1), isNil)),
           map(([keys, defaultValue]) =>
             pipe(
               () => keys,

@@ -21,6 +21,7 @@ import {
   tryCatch,
   when,
   startsWith,
+  isNil,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -260,11 +261,7 @@ export const update =
       ),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateKeyDescription-property
       tap.if(
-        pipe(
-          () => diff,
-          get("liveDiff.updated.Description"),
-          (description) => description != null
-        ),
+        pipe(() => diff, get("liveDiff.updated.Description"), not(isNil)),
         pipe(
           () => ({ KeyId: live.KeyId, Description: payload.Description }),
 

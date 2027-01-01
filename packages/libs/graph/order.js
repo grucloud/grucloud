@@ -30,6 +30,8 @@ import {
   values,
   when,
   slice,
+  indexOf,
+  reverse,
 } from "riocuru";
 import { endsOf } from "./columns.js";
 
@@ -215,7 +217,7 @@ const setGains = (item) =>
     }),
     all({
       siblings: identity,
-      index: callProp("indexOf", item),
+      index: indexOf(item),
     }),
     tap(({ siblings, index }) =>
       pipe(
@@ -312,7 +314,7 @@ const sortFrom = (side) =>
   );
 
 const sweepRight = forEach(sortFrom("left"));
-const sweepLeft = pipe(callProp("toReversed"), forEach(sortFrom("right")));
+const sweepLeft = pipe(reverse, forEach(sortFrom("right")));
 
 const sweep = (run) => pipe(tap(run), tap(sift), takeOrder);
 const SWEEPS = Array(4)
