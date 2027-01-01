@@ -2,6 +2,7 @@
 // of their service.
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import {
+  dropLast,
   all,
   and,
   applyTo,
@@ -233,7 +234,7 @@ const ANY = { is: () => true, check: () => [] };
 const checkType = switchCase(
   ({ type, value }) => type.is(value),
   ({ type, ...params }) => type.check(params),
-  ({ type, path }) => [`${path.slice(0, -1)} is not ${type.name}`]
+  ({ type, path }) => [`${pipe(path, dropLast(1))} is not ${type.name}`]
 );
 
 const checkValue = pipe(

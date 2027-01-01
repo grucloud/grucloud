@@ -1,4 +1,5 @@
 import {
+  dropLast,
   all,
   and,
   assign,
@@ -1156,7 +1157,7 @@ const withLastArgument = ({ docs, doc }) =>
     docs,
     callProp("with", -1, doc),
     flatMap((d) => [d, ", "]),
-    slice(0, -1),
+    dropLast(1),
     parenthesize
   );
 
@@ -1169,7 +1170,7 @@ const printExpanded = pipe(
     lastArgument: printLastArgument,
   }),
   switchCase(
-    pipe(get("docs"), slice(0, -1), some(isBroken)),
+    pipe(get("docs"), dropLast(1), some(isBroken)),
     pipe(get("args"), printOnePerLine),
     pipe(
       ({ args, docs, lastArgument }) => [
@@ -1226,10 +1227,7 @@ const hasDependencies = and(
   pipe(last, isType(["ArrayExpression"]))
 );
 
-const hasEmptyLine = pipe(
-  slice(0, -1),
-  some(get("isBeforeEmptyLine"))
-);
+const hasEmptyLine = pipe(dropLast(1), some(get("isBeforeEmptyLine")));
 
 // f(a, b)(c) breaks the brackets of (a, b) with the ones of (c).
 const isLongCurriedCall = and(
@@ -1431,7 +1429,7 @@ const addToGroups = (groups, part) =>
     switchCase(
       pipe(last, startsGroup(part)),
       (list) => [...list, [part]],
-      (list) => [...list.slice(0, -1), [...last(list), part]]
+      (list) => [...pipe(list, dropLast(1)), [...last(list), part]]
     )
   );
 
@@ -1496,7 +1494,7 @@ const chainOf = pipe(
       flatten,
       or(
         pipe(slice(1, -1), some(get("leadingComments"))),
-        pipe(slice(0, -1), some(get("trailingComments")))
+        pipe(dropLast(1), some(get("trailingComments")))
       )
     ),
   }),
@@ -1617,19 +1615,13 @@ const printExpandedChain = pipe(
 const isBrokenAtTheEnd = and(
   pipe(get("docs"), last, isBroken),
   pipe(get("groups"), last, last, isCall),
-  pipe(
-    get("groups"),
-    flatten,
-    filter(isCall),
-    slice(0, -1),
-    some(hasFunction)
-  )
+  pipe(get("groups"), flatten, filter(isCall), dropLast(1), some(hasFunction))
 );
 
 const breaksChain = or(
   get("hasComments"),
   pipe(get("groups"), flatten, hasManyCalls),
-  pipe(get("docs"), slice(0, -1), some(isBroken)),
+  pipe(get("docs"), dropLast(1), some(isBroken)),
   isBrokenAtTheEnd
 );
 

@@ -1,5 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import {
+  dropLast,
+  sum,
   all,
   append,
   identity,
@@ -25,8 +27,6 @@ import {
 } from "riocuru";
 
 // Texts of a terminal: their width in columns, and the escape codes that color them.
-
-const sum = reduce((total, value) => total + value, 0);
 
 const segmenter = new Intl.Segmenter();
 
@@ -157,7 +157,7 @@ export const wrapLine = (width) =>
             prepend(last(lines)),
             switchCase(
               fits(width),
-              (line) => [...lines.slice(0, -1), line],
+              (line) => [...pipe(lines, dropLast(1)), line],
               () => [...lines, chunk.trimStart()]
             )
           ),

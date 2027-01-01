@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  findLast,
   all,
   and,
   assign,
@@ -11,7 +12,6 @@ import {
   first,
   get,
   isEmpty,
-  last,
   map,
   not,
   or,
@@ -124,8 +124,7 @@ const pathListDefaultWithDeps = ({ lives, spec, config }) =>
     () => spec,
     get("dependencies"),
     values,
-    filter(get("parent")),
-    last,
+    findLast(get("parent")),
     tap(({ type, group }) => {
       assert(type);
     }),
@@ -162,8 +161,7 @@ const pathListDefault =
       () => spec,
       get("dependencies"),
       values,
-      filter(get("parent")),
-      last,
+      findLast(get("parent")),
       switchCase(
         isEmpty,
         pathListDefaultNoDeps({ spec, config }),

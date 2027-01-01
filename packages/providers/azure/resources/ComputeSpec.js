@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   and,
   applyTo,
   assign,
@@ -25,7 +26,6 @@ import {
   when,
   join,
   replace,
-  slice,
   split,
   toUpperCase,
 } from "riocuru";
@@ -572,7 +572,7 @@ export const fnSpecs = ({ config }) =>
               flatten,
               pluck("id"),
               filterOut(isEmpty),
-              map(pipe(split("/"), slice(0, -2), join("/")))
+              map(pipe(split("/"), dropLast(2), join("/")))
             )(),
           },
           {
@@ -591,7 +591,7 @@ export const fnSpecs = ({ config }) =>
               flatten,
               pluck("id"),
               filterOut(isEmpty),
-              map(pipe(split("/"), slice(0, -2), join("/")))
+              map(pipe(split("/"), dropLast(2), join("/")))
             )(),
           },
           //TODO common

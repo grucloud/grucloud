@@ -1,5 +1,6 @@
 import { styleText } from "node:util";
 import {
+  dropLast,
   all,
   and,
   append,
@@ -42,9 +43,7 @@ const lastPosition = ({ matches }) => matches.length - 1;
 const matchesOf = ({ choices, query }) =>
   pipe(
     choices,
-    filter(
-      pipe(get("title"), toLowerCase, includes(query.toLowerCase()))
-    )
+    filter(pipe(get("title"), toLowerCase, includes(query.toLowerCase())))
   );
 
 // The active choice stays active while it matches the query.
@@ -58,11 +57,7 @@ const search = (query) => (state) =>
     })
   );
 
-const removeLast = pipe(
-  Array.from,
-  slice(0, -1),
-  join("")
-);
+const removeLast = pipe(Array.from, dropLast(1), join(""));
 
 const deleteBackward = (state) => pipe(state, search(removeLast(state.query)));
 

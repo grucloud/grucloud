@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   all,
   and,
   append,
@@ -28,7 +29,6 @@ import {
   when,
   join,
   replace,
-  slice,
   split,
   startsWith,
 } from "riocuru";
@@ -75,7 +75,7 @@ const pickId = pipe(
   })
 );
 
-const removeVersion = pipe(split(":"), slice(0, -1), join(":"));
+const removeVersion = pipe(split(":"), dropLast(1), join(":"));
 export { removeVersion };
 
 const eventInvokeConfigDependencies = [

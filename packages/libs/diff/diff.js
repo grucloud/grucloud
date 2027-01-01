@@ -1,4 +1,5 @@
 import {
+  dropLast,
   all,
   and,
   assign,
@@ -169,7 +170,7 @@ const withSign = (sign) =>
   flatMap(
     switchCase(
       endsWith("\n"),
-      pipe(slice(0, -1), prepend(sign), (line) => [line]),
+      pipe(dropLast(1), prepend(sign), (line) => [line]),
       pipe(prepend(sign), (line) => [line, NO_NEWLINE])
     )
   );
@@ -190,11 +191,7 @@ const contextParts = pipe(
         () => [],
         pipe(get("lines"), slice(0, CONTEXT))
       ),
-      switchCase(
-        get("isLast"),
-        () => [],
-        pipe(get("lines"), slice(-CONTEXT))
-      ),
+      switchCase(get("isLast"), () => [], pipe(get("lines"), slice(-CONTEXT))),
     ])
   ),
   map(withSign(" "))
@@ -225,16 +222,14 @@ const partsOf = ({ from, to }) =>
 // The first part goes on with the last hunk, and each other part starts a hunk.
 const joinParts = reduce(
   (hunks, [first, ...others]) => [
-    ...hunks.slice(0, -1),
+    ...pipe(hunks, dropLast(1)),
     [...last(hunks), ...first],
     ...others,
   ],
   [[]]
 );
 
-const isNewLine = not(
-  or(startsWith("-"), startsWith("\\"))
-);
+const isNewLine = not(or(startsWith("-"), startsWith("\\")));
 
 // diffHunks({ from, to }) => [{ lines, newLines }]
 // The changed lines of two texts, prefixed with - or +, and up to four lines around them.

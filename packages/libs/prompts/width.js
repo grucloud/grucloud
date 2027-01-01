@@ -1,5 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import {
+  sum,
   append,
   filter,
   flatMap,
@@ -10,7 +11,6 @@ import {
   or,
   pipe,
   pluck,
-  reduce,
   switchCase,
   unless,
   join,
@@ -38,7 +38,7 @@ export const textWidth = pipe(
   stripVTControlCharacters,
   toGraphemes,
   map(switchCase(isWide, 2, isInvisible, 0, 1)),
-  reduce((total, width) => total + width, 0)
+  sum
 );
 
 const isColor = (text) => /^\x1b\[[\d;]*m$/.test(text);

@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
+  takeLast,
   assign,
   get,
   identity,
@@ -10,7 +11,6 @@ import {
   tap,
   tryCatch,
   reject,
-  slice,
 } from "riocuru";
 import { testEnd2End } from "../../qa.js";
 
@@ -98,7 +98,7 @@ const assertFails = (pattern) =>
   });
 
 const assertDestroyedThenGenerated = tap(
-  pipe(get("names"), slice(-2), assertDeepEqual(["planDestroy", "genCode"]))
+  pipe(get("names"), takeLast(2), assertDeepEqual(["planDestroy", "genCode"]))
 );
 
 describe("testEnd2End", { concurrency: true }, () => {

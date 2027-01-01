@@ -1,4 +1,7 @@
 import {
+  dropLast,
+  pairwise,
+  takeLast,
   all,
   append,
   assign,
@@ -182,15 +185,8 @@ const isFlat = eq(
   ([, [, toY]]) => round(toY)
 );
 
-const pairsOf = (points) =>
-  pipe(
-    points,
-    slice(1),
-    map((point, index) => [points[index], point])
-  );
-
 const drawSegments = pipe(
-  pairsOf,
+  pairwise,
   map(switchCase(isFlat, drawLine, drawCurve)),
   join("")
 );
@@ -200,7 +196,7 @@ const directionOf = ([[fromX], [toX]]) => Math.sign(toX - fromX);
 // Where the head of the arrow starts, just before its last point
 const baseOf = (points) =>
   pipe(points, last, ([x, y]) => [
-    x - directionOf(points.slice(-2)) * HEAD_LENGTH,
+    x - directionOf(pipe(points, takeLast(2))) * HEAD_LENGTH,
     y,
   ]);
 
@@ -234,7 +230,7 @@ const drawArrow = pipe(
     head: pipe(get("points"), headOf),
     path: pipe(
       get("points"),
-      (points) => [...points.slice(0, -1), baseOf(points)],
+      (points) => [...pipe(points, dropLast(1)), baseOf(points)],
       (points) => `M${formatPoints([first(points)])}${drawSegments(points)}`
     ),
   }),

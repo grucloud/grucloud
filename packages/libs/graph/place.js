@@ -1,4 +1,7 @@
 import {
+  dropLast,
+  pairwise,
+  sum,
   all,
   callProp,
   eq,
@@ -17,7 +20,6 @@ import {
   size,
   switchCase,
   tap,
-  slice,
 } from "riocuru";
 
 // Gives its height in the frame to every item: `y`, the middle of the item.
@@ -26,15 +28,6 @@ import {
 const PASSES = 20;
 const BOX_GAP = 18;
 const WAYPOINT_GAP = 10;
-
-const sum = reduce((total, value) => total + value, 0);
-
-const pairsOf = (items) =>
-  pipe(
-    items,
-    slice(1),
-    map((item, index) => [items[index], item])
-  );
 
 const gapBetween = switchCase(
   ([above, below]) => above.isWaypoint ?? below.isWaypoint,
@@ -50,7 +43,7 @@ const setOffsets = (column) => {
   column[0].offset = 0;
   pipe(
     column,
-    pairsOf,
+    pairwise,
     forEach(([above, below]) => {
       below.offset = above.offset + distanceBetween([above, below]);
     })
@@ -114,7 +107,7 @@ const isOverlapping = ({ blocks, block }) =>
   pipe(blocks, last, gt(get("start"), block.start));
 
 const joinWithLast = ({ blocks, block }) => ({
-  blocks: blocks.slice(0, -1),
+  blocks: pipe(blocks, dropLast(1)),
   block: joinBlocks([last(blocks), block]),
 });
 

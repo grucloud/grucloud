@@ -23,6 +23,6 @@
   "dependencies": {
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-azure": "^14.8.1",
-    "riocuru": "0.26.0"
+    "riocuru": "0.27.0"
   }
 }

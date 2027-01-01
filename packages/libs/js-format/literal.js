@@ -1,4 +1,5 @@
 import {
+  takeLast,
   and,
   append,
   eq,
@@ -29,7 +30,8 @@ export const textWidth = switchCase(
   isAscii,
   size,
   pipe(
-    replace(/\p{RGI_Emoji}|[\u1100-\u115f\u2e80-\u303e\u3041-\u4dbf\u4e00-\ua4cf\ua960-\ua97c\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6b\uff01-\uff60\uffe0-\uffe6\u{1f200}-\u{1f251}\u{20000}-\u{3fffd}]/gv,
+    replace(
+      /\p{RGI_Emoji}|[\u1100-\u115f\u2e80-\u303e\u3041-\u4dbf\u4e00-\ua4cf\ua960-\ua97c\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6b\uff01-\uff60\uffe0-\uffe6\u{1f200}-\u{1f251}\u{20000}-\u{3fffd}]/gv,
       "  "
     ),
     replace(/[\x00-\x1f\x7f-\x9f\u0300-\u036f]/g, ""),
@@ -43,7 +45,7 @@ const countOf = (quote) => pipe(split(quote), size);
 // Single quotes are for the texts that have more double quotes than single ones.
 const quoteOf = switchCase(gt(countOf('"'), countOf("'")), "'", '"');
 
-const removeEscape = slice(-1);
+const removeEscape = takeLast(1);
 
 // Only the quotes that are the same as the ones around the text are escaped.
 const escapeLike = (quote) =>

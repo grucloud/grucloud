@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   assign,
   defaultsDeep,
   evolve,
@@ -19,7 +20,6 @@ import {
   when,
   join,
   replace,
-  slice,
   split,
   startsWith,
 } from "riocuru";
@@ -226,7 +226,7 @@ export const PipesPipe = () => ({
       type: "Table",
       group: "DynamoDB",
       dependencyId: () =>
-        pipe(get("Source"), split("/"), slice(0, -2), join("/")),
+        pipe(get("Source"), split("/"), dropLast(2), join("/")),
     },
     sqsQueueDeadLetter: {
       type: "Queue",

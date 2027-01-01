@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { text } from "node:stream/consumers";
 import {
+  takeLast,
   all,
   forEach,
   get,
@@ -265,7 +266,7 @@ describe("DockerClient", function () {
           exec.start
         ),
       tap(assertEqual("hello\r\n")),
-      () => requests.slice(-2),
+      () => pipe(requests, takeLast(2)),
       join("\n"),
       assertEqual(
         `POST /v1.41/containers/test/exec {"Cmd":["echo","hello"],"Tty":true}

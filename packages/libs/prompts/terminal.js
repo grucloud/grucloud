@@ -1,6 +1,7 @@
 import { emitKeypressEvents } from "node:readline";
 import { styleText } from "node:util";
 import {
+  sum,
   all,
   assign,
   callProp,
@@ -12,7 +13,6 @@ import {
   lt,
   map,
   pipe,
-  reduce,
   set,
   switchCase,
   tap,
@@ -50,7 +50,7 @@ const lineCount = ({ columns }) =>
   pipe(
     splitLines,
     map((line) => Math.max(1, Math.ceil(textWidth(line) / columns))),
-    reduce((total, count) => total + count, 0)
+    sum
   );
 
 const lastColumn = ({ columns }) =>

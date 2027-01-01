@@ -5,6 +5,7 @@ import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { createZipArchive, ZipBuffer, ZipEntry } from "node:zlib";
 import {
+  dropLast,
   all,
   append,
   callProp,
@@ -101,7 +102,7 @@ const extractEntry = (root) => (entry) =>
     () => entry.name.split("/"),
     (parts) =>
       pipe(
-        () => parts.slice(0, -1),
+        () => pipe(parts, dropLast(1)),
         reduce(
           (parent, part) =>
             pipe(() => path.join(parent, part), ensureDirectory)(),

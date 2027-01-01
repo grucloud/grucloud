@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   assign,
   defaultsDeep,
   evolve,
@@ -10,7 +11,6 @@ import {
   pluck,
   reduce,
   tap,
-  slice,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -205,7 +205,7 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
           (acc) =>
             pipe(
               () => acc,
-              slice(0, -1),
+              dropLast(1),
               (LogDestinationConfigsUpdated) =>
                 pipe(
                   () => ({

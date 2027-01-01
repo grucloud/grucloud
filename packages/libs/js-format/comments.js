@@ -1,4 +1,5 @@
 import {
+  findLast,
   all,
   and,
   eq,
@@ -15,7 +16,6 @@ import {
   isIn,
   isObject,
   isString,
-  last,
   lte,
   map,
   not,
@@ -90,11 +90,7 @@ const findEnclosing = (comment) => (node) =>
 const isBlank = match(/^(?:[^\S\n]|\()*$/);
 
 const isOnSameLine = ({ text, comment, following }) =>
-  pipe(
-    text,
-    slice(comment.end, following.start),
-    not(includes("\n"))
-  );
+  pipe(text, slice(comment.end, following.start), not(includes("\n")));
 
 // The comment between the two nodes is after a comma, or there is none.
 const isNextToFollowing = ({ text, comment, following }) =>
@@ -102,10 +98,7 @@ const isNextToFollowing = ({ text, comment, following }) =>
 
 // f(/* a */), (/* a */) => b and class A { /* a */ }
 const isBefore = (regex) =>
-  pipe(
-    ({ text, comment }) => text.slice(comment.end),
-    match(regex)
-  );
+  pipe(({ text, comment }) => text.slice(comment.end), match(regex));
 
 const isInEmptyBrackets = or(
   and(
@@ -166,8 +159,7 @@ const attachOne = (root) => (text) => (comment) =>
       enclosing: get("enclosing"),
       preceding: pipe(
         get("children"),
-        filter(lte(get("end"), comment.start)),
-        last
+        findLast(lte(get("end"), comment.start))
       ),
       following: pipe(get("children"), find(gte(get("start"), comment.end))),
     }),

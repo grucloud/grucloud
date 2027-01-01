@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  findLast,
   all,
   and,
   append,
@@ -16,7 +17,6 @@ import {
   includes,
   isEmpty,
   isIn,
-  last,
   map,
   not,
   or,
@@ -344,9 +344,7 @@ const azClientGetPathsListNoDeps = ({ methods }) =>
     //TODO common
     replace("{subscriptionId}", process.env.AZURE_SUBSCRIPTION_ID),
     //TODO wrong
-    replace("{scope}",
-      `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`
-    ),
+    replace("{scope}", `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`),
 
     (url) => [url]
   );
@@ -438,8 +436,7 @@ const azClientPathList =
         pipe(
           () => dependencies,
           values,
-          filter(get("parent")),
-          last,
+          findLast(get("parent")),
           tap((dep) => {
             assert(dep);
           }),

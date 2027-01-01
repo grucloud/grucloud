@@ -1,4 +1,6 @@
 import {
+  pairwise,
+  sum,
   all,
   and,
   applyTo,
@@ -58,15 +60,8 @@ const columnsBetween = ({ start, end }) =>
     (_, index) => start.column + 1 + index
   );
 
-const pairsOf = (items) =>
-  pipe(
-    items,
-    slice(1),
-    map((item, index) => [items[index], item])
-  );
-
 const linkItems = pipe(
-  pairsOf,
+  pairwise,
   forEach(([left, right]) => {
     left.right.push(right);
     right.left.push(left);
@@ -101,7 +96,6 @@ const setPositions = pipe(
 
 const ITERATIONS = 600;
 
-const sum = reduce((total, value) => total + value, 0);
 const linksOf = ({ left, right }) => [...left, ...right];
 const countLinks = ({ left, right }) => left.length + right.length;
 const averageOf = (items) => sum(items.map(get("value"))) / items.length;

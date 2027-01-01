@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   append,
   assign,
   defaultsDeep,
@@ -168,7 +169,7 @@ export default pipe(
                 }),
                 find(
                   pipe(get("live.DomainName"), (DomainName) =>
-                    pipe(() => live.Name.slice(0, -1), includes(DomainName))()
+                    pipe(live, get("Name"), dropLast(1), includes(DomainName))
                   )
                 ),
                 get("id")

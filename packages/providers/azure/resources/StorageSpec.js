@@ -2,6 +2,7 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  dropLast,
   all,
   assign,
   callProp,
@@ -15,7 +16,6 @@ import {
   switchCase,
   tap,
   join,
-  slice,
   split,
 } from "riocuru";
 
@@ -212,7 +212,7 @@ export const fnSpecs = ({ config }) =>
                   () => live,
                   get("id"),
                   split("/"),
-                  slice(0, -1),
+                  dropLast(1),
                   join("/")
                 )(),
               ],
@@ -236,7 +236,7 @@ export const fnSpecs = ({ config }) =>
               }),
               () => name,
               split("::"),
-              slice(0, -2),
+              dropLast(2),
               join("::"),
               lives.getByName({
                 type: "StorageAccount",

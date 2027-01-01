@@ -1,4 +1,5 @@
 import {
+  sum,
   all,
   filter,
   get,
@@ -8,7 +9,6 @@ import {
   pick,
   pipe,
   pluck,
-  reduce,
   size,
   sort,
 } from "riocuru";
@@ -23,8 +23,6 @@ const slowestFirst = pipe(
   byName,
   sort((a, b) => b.seconds - a.seconds)
 );
-
-const sum = reduce((total, value) => total + value, 0);
 
 const medianOf = all({ values: identity, middle: pipe(size, (n) => n >> 1) });
 

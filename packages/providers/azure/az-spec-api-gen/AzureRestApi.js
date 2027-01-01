@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  dropLast,
   all,
   and,
   assign,
@@ -312,7 +313,7 @@ const findGetAllByParentPath =
       switchCase(
         pipe(last, isSubstituable),
         pipe(
-          slice(0, -1), // Remove the last one
+          dropLast(1), // Remove the last one
           join("/"),
           (getAllPath) =>
             pipe(

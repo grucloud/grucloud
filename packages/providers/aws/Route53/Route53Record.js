@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import {
+  dropLast,
   all,
   and,
   append,
@@ -34,7 +35,6 @@ import {
   when,
   reject,
   endsWith,
-  slice,
   startsWith,
 } from "riocuru";
 import { compareAws, findFirstName } from "../AwsCommon.js";
@@ -86,7 +86,7 @@ const getHostedZone = ({
     )
   )();
 
-const removeLastCharacter = slice(0, -1);
+const removeLastCharacter = dropLast(1);
 export { removeLastCharacter };
 
 const Route53RecordDependencies = {

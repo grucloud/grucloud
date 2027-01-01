@@ -1,6 +1,7 @@
 // Compares the names written by hand in the resources with the schema of their service.
 import { isDeepStrictEqual } from "node:util";
 import {
+  dropLast,
   all,
   assign,
   eq,
@@ -20,7 +21,6 @@ import {
   not,
   or,
   pipe,
-  slice,
   some,
   split,
   switchCase,
@@ -74,8 +74,6 @@ const findReads = (model) => [
   },
 ];
 
-const dropLast = slice(0, -1);
-
 const followMember = (shapes) => (name) =>
   followTarget({ shapes, path: ["members", name] });
 
@@ -88,7 +86,7 @@ const hasField =
       field,
       split("."),
       (names) => [
-        ...pipe(names, dropLast, map(followMember(shapes))),
+        ...pipe(names, dropLast(1), map(followMember(shapes))),
         get(["members", last(names)]),
       ],
       (stages) => pipe(output, ...stages)

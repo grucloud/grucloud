@@ -1,8 +1,8 @@
 import {
+  filterMap,
   all,
   callProp,
   eq,
-  filter,
   find,
   get,
   has,
@@ -91,8 +91,7 @@ const firstCharacter = slice(0, 1);
 const readProperties = (cursor) =>
   pipe(
     [PROPERTY, PROPERTY],
-    map((regex) => take(regex)(cursor)),
-    filter(Boolean),
+    filterMap((regex) => take(regex)(cursor)),
     map(callProp("trimEnd")),
     tap.if(isEmpty, () => pipe(cursor, fail("a wrong anchor or tag"))),
     all({

@@ -1,5 +1,6 @@
 import { styleText } from "node:util";
 import {
+  findLast,
   all,
   append,
   assign,
@@ -12,7 +13,6 @@ import {
   identity,
   isEmpty,
   isIn,
-  last,
   lt,
   map,
   pipe,
@@ -88,10 +88,7 @@ const paintLine =
     pipe(
       line,
       all([
-        pipe(
-          slice(0, markEnd),
-          paintText({ stream, color: markColor })
-        ),
+        pipe(slice(0, markEnd), paintText({ stream, color: markColor })),
         pipe(slice(markEnd), paintText({ stream, color })),
       ]),
       join("")
@@ -135,7 +132,7 @@ const isLessIndented = ({ indent }) => pipe(get("indent"), gt(indent));
 
 // The closest line above with a smaller indent
 const parentOf = (lines) => (line) =>
-  pipe(line, linesAbove(lines), filter(isLessIndented(line)), last);
+  pipe(line, linesAbove(lines), findLast(isLessIndented(line)));
 
 // The line after the ones it belongs to: the name of the provider for instance
 const toBranch = (lines) => (line) =>
