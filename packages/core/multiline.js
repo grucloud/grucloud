@@ -1,5 +1,5 @@
 import assert from "assert";
-import { callProp, get, isFunction, pipe, tap } from "riocuru";
+import { get, isFunction, pipe, tap } from "riocuru";
 // https://github.com/sindresorhus/multiline/blob/main/index.js
 
 const reCommentContents =
@@ -11,7 +11,7 @@ export const multiline = pipe(
   tap((fn) => {
     assert(isFunction(fn), new TypeError("Expected a function"));
   }),
-  callProp("toString"),
+  String,
   execRegex(reCommentContents),
   tap((match) => {
     assert(match, new TypeError("Multiline comment missing."));

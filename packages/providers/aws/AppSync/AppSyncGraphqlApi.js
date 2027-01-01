@@ -4,7 +4,6 @@ import path from "node:path";
 import {
   all,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -76,7 +75,7 @@ const getIntrospectionSchema = ({ endpoint }) =>
       endpoint().getIntrospectionSchema,
       get("schema"),
       Buffer.from,
-      callProp("toString")
+      String
     ),
     (error) => pipe(() => "")()
   );

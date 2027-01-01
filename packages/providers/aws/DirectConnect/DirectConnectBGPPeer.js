@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
@@ -39,11 +38,10 @@ const decorate = ({ endpoint }) =>
 const findName = () =>
   pipe(
     get("asn"),
-    callProp("toString"),
-    prepend("asn::"),
-    tap((name) => {
-      assert(name);
-    })
+    tap((asn) => {
+      assert(asn, "BGPPeer has no asn");
+    }),
+    prepend("asn::")
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html

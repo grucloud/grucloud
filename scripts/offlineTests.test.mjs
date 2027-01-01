@@ -22,7 +22,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const listFiles = (pattern) =>
   pipe(
     () => execFileSync("git", ["ls-files", pattern], { cwd: root }),
-    callProp("toString"),
+    String,
     callProp("split", "\n"),
     filterOut(isEmpty)
   )();

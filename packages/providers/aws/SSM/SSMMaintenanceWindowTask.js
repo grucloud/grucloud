@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -50,10 +49,7 @@ const decorateJsonPath = (path) =>
     tap((params) => {
       assert(path);
     }),
-    when(
-      get(path),
-      set(path, pipe(get(path), Buffer.from, callProp("toString"), JSON.parse))
-    )
+    when(get(path), set(path, pipe(get(path), Buffer.from, String, JSON.parse)))
   );
 
 const stringifyJsonPath = (path) =>

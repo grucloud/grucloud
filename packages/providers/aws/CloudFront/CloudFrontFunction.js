@@ -3,7 +3,6 @@ import {
   all,
   append,
   assign,
-  callProp,
   defaultsDeep,
   eq,
   evolve,
@@ -30,7 +29,7 @@ const decorate = ({ endpoint, live }) =>
     }),
     evolve({
       FunctionCode: (FunctionCode) =>
-        pipe(() => Buffer.from(FunctionCode, "base64"), callProp("toString"))(),
+        pipe(() => Buffer.from(FunctionCode, "base64"), String)(),
     }),
     defaultsDeep(live)
   );
