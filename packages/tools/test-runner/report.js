@@ -9,6 +9,7 @@ import {
   get,
   isEmpty,
   last,
+  lines,
   map,
   not,
   pick,
@@ -19,7 +20,6 @@ import {
   tap,
   join,
   match,
-  split,
   trim,
   flatten,
 } from "riocuru";
@@ -31,7 +31,7 @@ import { readLog } from "./log.js";
 const GC_ERROR = /^[\d:.]+ error: \S+ +(\S.*)$/m;
 
 const lastLine = pipe(
-  split(/\r?\n/),
+  lines,
   map(trim),
   filterOut(isEmpty),
   last

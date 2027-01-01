@@ -15,7 +15,7 @@ import {
   tap,
   tryCatch,
   endsWith,
-  split,
+  lines,
 } from "riocuru";
 import CoreProvider from "../../CoreProvider.js";
 
@@ -293,7 +293,7 @@ List of 3 resources in 3 services for provider test:
       { fnSpecs: () => [...specs, { type: "Vm", group: "Compute" }] },
       createProvider,
       callProp("servicesList", {}),
-      split(/\r?\n/),
+      lines,
       isEqualTo(["Compute", "Net", ""])
     ));
 });

@@ -26,6 +26,7 @@ import {
   slice,
   split,
   flatten,
+  count,
 } from "riocuru";
 
 // Turns the spinners into the text to write on the terminal.
@@ -166,7 +167,7 @@ const summarize = (lines) =>
   pipe(
     PRIORITIES,
     map(({ status, label }) => ({
-      count: pipe(lines, filter(eq(get("status"), status)), size),
+      count: pipe(lines, count(eq(get("status"), status))),
       label,
     })),
     filter(get("count")),

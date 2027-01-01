@@ -23,6 +23,6 @@
     "@azure/cosmos": "3.9.1",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-azure": "^14.8.1",
-    "riocuru": "0.27.0"
+    "riocuru": "0.28.0"
   }
 }

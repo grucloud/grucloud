@@ -26,8 +26,9 @@ import {
   tryCatch,
   when,
   replace,
-  split,
   trim,
+  lines,
+  count,
 } from "riocuru";
 import { drawTable } from "@grucloud/cli-table";
 import { fromIni } from "@grucloud/credential-providers";
@@ -69,7 +70,7 @@ const ERRORS = [
   },
 ];
 
-const toLines = pipe(split(/\r?\n/), map(trim), filterOut(isEmpty));
+const toLines = pipe(lines, map(trim), filterOut(isEmpty));
 
 // The AWS SDK gives the code of some errors in the message, and others in the code.
 const errorText = ({ name, code = "", message }) =>
@@ -153,7 +154,7 @@ export const isWorking = eq(get("status"), OK);
 const toSpinnerTexts = (profiles) => ({
   textStart: `Checking ${size(profiles)} AWS profiles`,
   textEnd: ({ textStart, result }) =>
-    `${textStart}: ${pipe(result, filter(isWorking), size)} working`,
+    `${textStart}: ${pipe(result, count(isWorking))} working`,
 });
 
 const REQUESTS = {

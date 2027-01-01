@@ -27,6 +27,6 @@
     "@grucloud/provider-azure": "^14.8.1",
     "@grucloud/ssh": "0.3.0",
     "ping": "0.4.1",
-    "riocuru": "0.27.0"
+    "riocuru": "0.28.0"
   }
 }

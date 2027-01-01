@@ -16,7 +16,7 @@ import {
   when,
   reject,
   match,
-  split,
+  lines,
 } from "riocuru";
 import assert from "assert";
 import npath from "path";
@@ -50,7 +50,7 @@ const envFromFile = (envFile) =>
     () => envFile,
     checkFileExist,
     () => readFile(envFile, "utf8"),
-    split(/\r?\n/),
+    lines,
     filterOut(match(/^\s*#/)),
     map(
       pipe(

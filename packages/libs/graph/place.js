@@ -17,9 +17,9 @@ import {
   pipe,
   pluck,
   reduce,
-  size,
   switchCase,
   tap,
+  count,
 } from "riocuru";
 
 // Gives its height in the frame to every item: `y`, the middle of the item.
@@ -60,7 +60,7 @@ const centerColumn = (column) =>
 // The links between waypoints pull more, to have straight arrows.
 const WEIGHTS = [1, 2, 8];
 
-const countWaypoints = pipe(filter(get("isWaypoint")), size);
+const countWaypoints = count(get("isWaypoint"));
 
 const setPulls = (item) => {
   item.pulls = pipe(

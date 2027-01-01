@@ -46,6 +46,7 @@ import {
   startsWith,
   toUpperCase,
   isNil,
+  count,
 } from "riocuru";
 
 import path from "node:path";
@@ -1110,15 +1111,14 @@ const filterGetAll = ({ name, dependencies, methods }) =>
         get("getAll.parameters"),
         when(isEmpty, () => pipe(methods, get("get.parameters"))),
 
-        filter(
+        count(
           and(
             eq(get("in"), "path"),
             get("required"),
             not(eq(get("name"), "subscriptionId")),
             not(eq(get("name"), "scope"))
           )
-        ),
-        size
+        )
       ),
     }),
     ({ dependenciesCountComputed, dependenciesCountInPath }) =>

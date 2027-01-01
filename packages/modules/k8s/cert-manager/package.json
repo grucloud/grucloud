@@ -14,7 +14,7 @@
     "@grucloud/k8s-manifest2code": "^12.14.1",
     "@grucloud/provider-k8s": "^14.8.1",
     "@grucloud/yaml": "^14.8.1",
-    "riocuru": "0.27.0"
+    "riocuru": "0.28.0"
   },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/modules/k8s/cert-manager",
   "repository": {

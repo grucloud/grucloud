@@ -35,6 +35,7 @@ import {
   slice,
   startsWith,
   sort,
+  count,
 } from "riocuru";
 import { shortestEdit } from "./shortestEdit.js";
 
@@ -246,5 +247,5 @@ export const diffHunks = ({ from, to }) =>
     ({ edit, from, to }) => pipe(edit, map(partsOf({ from, to }))),
     joinParts,
     filterOut(isEmpty),
-    map(all({ lines: identity, newLines: pipe(filter(isNewLine), size) }))
+    map(all({ lines: identity, newLines: count(isNewLine) }))
   );

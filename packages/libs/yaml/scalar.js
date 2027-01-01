@@ -24,6 +24,7 @@ import {
   slice,
   split,
   startsWith,
+  max,
 } from "riocuru";
 import { expect, fail, isAt, match, take } from "./cursor.js";
 
@@ -204,7 +205,7 @@ const detectWidth = ({ cursor, indent }) =>
     ([, blanks, { length }, next]) => ({
       next,
       width: length,
-      blankWidth: Math.max(...pipe(blanks, split("\n"), map(size))),
+      blankWidth: pipe(blanks, split("\n"), map(size), max),
     }),
     switchCase(
       or(lte(get("width"), indent), eq(get("next"), "")),

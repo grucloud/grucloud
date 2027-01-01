@@ -34,6 +34,9 @@ import {
   slice,
   indexOf,
   reverse,
+  count,
+  max,
+  maxBy,
 } from "riocuru";
 import { endsOf } from "./columns.js";
 
@@ -181,10 +184,10 @@ const sortColumn = (column) => {
 
 // Compares the links on one side of two items: how many cross
 const countPairs = ({ above, below }) =>
-  above.reduce(
-    (total, { position }) =>
-      total + below.filter(lt(get("position"), position)).length,
-    0
+  pipe(
+    above,
+    map(({ position }) => pipe(below, count(lt(get("position"), position)))),
+    sum
   );
 
 const countOnRight = ({ above, below }) =>
@@ -235,12 +238,7 @@ const setGains = (item) =>
     )
   );
 
-const findBestPlace = (siblings) =>
-  pipe(
-    siblings,
-    pluck("gain"),
-    (gains) => siblings[gains.indexOf(Math.max(...gains))]
-  );
+const findBestPlace = maxBy("gain");
 
 const moveTo =
   ({ column, item }) =>
@@ -316,9 +314,10 @@ const SWEEPS = Array(4)
   .flat();
 
 const createColumns = (items) =>
-  Array.from(
-    { length: Math.max(...items.map(get("column"))) + 1 },
-    (_, column) => items.filter(eq(get("column"), column))
+  pipe(items, pluck("column"), max, (last) =>
+    Array.from({ length: last + 1 }, (_, column) =>
+      items.filter(eq(get("column"), column))
+    )
   );
 
 const applyAll = (functions) => (value) => functions.map(applyTo(value));

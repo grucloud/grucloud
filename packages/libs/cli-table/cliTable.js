@@ -19,6 +19,8 @@ import {
   join,
   slice,
   split,
+  max,
+  range,
 } from "riocuru";
 import { padEnd, styleLines, truncate, wrapLine } from "./text.js";
 
@@ -100,8 +102,10 @@ const drawRow = (cells) =>
   pipe(
     cells,
     map(pipe(get("lines"), size)),
-    (heights) => Math.max(...heights),
-    (length) => Array.from({ length }, (_, index) => index),
+    // A row without any cell has no line
+    prepend([0]),
+    max,
+    range(0),
     map(drawLine(cells))
   );
 

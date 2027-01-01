@@ -20,6 +20,7 @@ import {
   switchCase,
   unless,
   join,
+  max,
 } from "riocuru";
 
 // The text of the help
@@ -114,12 +115,7 @@ const drawSection =
   ({ title, items }) =>
     pipe(items, map(toItem(layout)), prepend([title]), join("\n"));
 
-const widestTerm = pipe(
-  flatMap(get("items")),
-  pluck("term"),
-  map(size),
-  (widths) => Math.max(...widths)
-);
+const widestTerm = pipe(flatMap(get("items")), pluck("term"), map(size), max);
 
 // The descriptions of all the sections are in the same column.
 const toLayout = pipe(all({ termWidth: widestTerm }), assign({ newLine }));
