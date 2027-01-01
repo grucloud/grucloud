@@ -9,7 +9,6 @@ import {
   find,
   flatten,
   get,
-  identity,
   isDeepEqual,
   isEmpty,
   map,
@@ -19,13 +18,12 @@ import {
   pick,
   pipe,
   pluck,
-  switchCase,
   tap,
   tryCatch,
+  when,
 } from "riocuru";
 
-export const filterEmptyResourceRecords = switchCase(
+export const filterEmptyResourceRecords = when(
   pipe(get("ResourceRecords"), isEmpty),
-  omit(["ResourceRecords"]),
-  identity
+  omit(["ResourceRecords"])
 );
