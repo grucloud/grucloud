@@ -1,17 +1,14 @@
 import assert from "node:assert";
 import {
   all,
-  assign,
   defaultsDeep,
   evolve,
   get,
-  isEmpty,
+  objOf,
   pick,
   pipe,
   sort,
-  switchCase,
   tap,
-  tryCatch,
   when,
 } from "riocuru";
 
@@ -20,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
+import { assignOptional } from "../AwsCommon.js";
 import {
   assignPolicyAccountAndRegion,
   sortStatements,
@@ -35,52 +33,38 @@ const pickId = pipe(
 
 const assignTags = ({ endpoint }) =>
   pipe(
-    assign({
-      Tags: tryCatch(
-        pipe(endpoint().listTagsForVault, get("Tags")),
-        (error) => []
-      ),
+    defaultsDeep({ Tags: [] }),
+    assignOptional({
+      title: "Glacier::Vault tags",
+      method: endpoint().listTagsForVault,
+      field: "Tags",
+      notFoundCode: "ResourceNotFoundException",
+      toFields: objOf("Tags"),
     })
   );
 
-const assignNotification =
-  ({ endpoint }) =>
-  (live) =>
-    pipe(
-      () => live,
-      tryCatch(
-        pipe(
-          endpoint().getVaultNotifications,
-          get("vaultNotificationConfig"),
-          evolve({
-            Events: sort((a, b) => a.localeCompare(b)),
-          }),
-          switchCase(
-            isEmpty,
-            () => live,
-            (vaultNotificationConfig) => ({ ...live, vaultNotificationConfig })
-          )
-        ),
-        (error) => live
-      )
-    )();
+const assignNotification = ({ endpoint }) =>
+  assignOptional({
+    title: "Glacier::Vault notifications",
+    method: endpoint().getVaultNotifications,
+    field: "vaultNotificationConfig",
+    notFoundCode: "ResourceNotFoundException",
+    toFields: pipe(
+      evolve({ Events: sort((a, b) => a.localeCompare(b)) }),
+      objOf("vaultNotificationConfig")
+    ),
+  });
 
-const assignAccessPolicy =
-  ({ endpoint }) =>
-  (live) =>
-    pipe(
-      () => live,
-      tryCatch(
-        pipe(
-          endpoint().getVaultAccessPolicy,
-          get("policy.Policy"),
-          JSON.parse,
-          sortStatements,
-          (Policy) => ({ ...live, policy: { Policy } })
-        ),
-        (error) => live
-      )
-    )();
+const assignAccessPolicy = ({ endpoint }) =>
+  assignOptional({
+    title: "Glacier::Vault access policy",
+    method: endpoint().getVaultAccessPolicy,
+    field: "policy.Policy",
+    notFoundCode: "ResourceNotFoundException",
+    toFields: pipe(JSON.parse, sortStatements, (Policy) => ({
+      policy: { Policy },
+    })),
+  });
 
 const decorate = ({ endpoint, config }) =>
   pipe(

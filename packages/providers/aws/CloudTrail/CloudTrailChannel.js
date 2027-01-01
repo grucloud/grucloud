@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   evolve,
@@ -8,10 +7,10 @@ import {
   get,
   identity,
   map,
+  objOf,
   pipe,
   pluck,
   tap,
-  tryCatch,
   when,
   startsWith,
 } from "riocuru";
@@ -19,7 +18,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-import { buildTags } from "../AwsCommon.js";
+import { assignOptional, buildTags } from "../AwsCommon.js";
 import { Tagger } from "./CloudTrailCommon.js";
 
 const buildArn = () =>
@@ -42,22 +41,14 @@ const assignResourcePolicy = ({ endpoint }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    tryCatch(
-      pipe(
-        tap(({ ChannelArn }) => {
-          assert(ChannelArn);
-        }),
-        assign({
-          ResourcePolicy: pipe(
-            ({ ChannelArn }) => ({ ResourceArn: ChannelArn }),
-            endpoint().getResourcePolicy,
-            get("ResourcePolicy"),
-            JSON.parse
-          ),
-        })
-      ),
-      (error, live) => live
-    )
+    assignOptional({
+      title: "CloudTrail::Channel resource policy",
+      toInput: ({ ChannelArn }) => ({ ResourceArn: ChannelArn }),
+      method: endpoint().getResourcePolicy,
+      field: "ResourcePolicy",
+      notFoundCode: "ResourcePolicyNotFoundException",
+      toFields: pipe(JSON.parse, objOf("ResourcePolicy")),
+    })
   );
 
 const decorate = ({ endpoint }) =>

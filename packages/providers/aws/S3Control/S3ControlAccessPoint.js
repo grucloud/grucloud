@@ -4,11 +4,11 @@ import {
   evolve,
   get,
   isEmpty,
+  objOf,
   or,
   pick,
   pipe,
   tap,
-  tryCatch,
   unless,
   when,
 } from "riocuru";
@@ -19,7 +19,7 @@ import {
   assignPolicyAccountAndRegion,
   sortStatements,
 } from "../IAM/IAMCommon.js";
-import { buildTags } from "../AwsCommon.js";
+import { assignOptional, buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./S3ControlCommon.js";
 
 const toAccountId = ({ BucketAccountId, ...other }) => ({
@@ -43,18 +43,13 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     toAccountId,
-    (live) =>
-      tryCatch(
-        pipe(
-          () => live,
-          endpoint().getAccessPointPolicy,
-          get("Policy"),
-          JSON.parse,
-          sortStatements,
-          (Policy) => ({ ...live, Policy })
-        ),
-        () => live
-      )(),
+    assignOptional({
+      title: "S3Control::AccessPoint policy",
+      method: endpoint().getAccessPointPolicy,
+      field: "Policy",
+      notFoundCode: "NoSuchAccessPointPolicy",
+      toFields: pipe(JSON.parse, sortStatements, objOf("Policy")),
+    }),
     assignTags({
       buildArn: buildArn(),
       additionalParams: pick(["AccountId"]),

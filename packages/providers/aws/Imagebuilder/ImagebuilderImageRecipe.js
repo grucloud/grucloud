@@ -9,10 +9,10 @@ import {
   map,
   not,
   or,
+  objOf,
   pipe,
   pluck,
   tap,
-  tryCatch,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 
@@ -20,6 +20,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
+import { assignOptional } from "../AwsCommon.js";
 import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
@@ -57,18 +58,14 @@ const decorate =
       JSON.stringify,
       JSON.parse,
       ({ version, ...other }) => ({ semanticVersion: version, ...other }),
-      (live) =>
-        tryCatch(
-          pipe(
-            () => ({ imageRecipeArn: live.arn }),
-            endpoint().getImageRecipePolicy,
-            get("policy"),
-            JSON.parse,
-            (policy) => ({ ...live, policy }),
-            omitIfEmpty(["policy"])
-          ),
-          () => live
-        )()
+      assignOptional({
+        title: "Imagebuilder::ImageRecipe policy",
+        toInput: ({ arn }) => ({ imageRecipeArn: arn }),
+        method: endpoint().getImageRecipePolicy,
+        field: "policy",
+        notFoundCode: "ResourceNotFoundException",
+        toFields: pipe(JSON.parse, objOf("policy"), omitIfEmpty(["policy"])),
+      })
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html

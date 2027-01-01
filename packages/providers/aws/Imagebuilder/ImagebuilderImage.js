@@ -1,9 +1,10 @@
 import assert from "node:assert";
-import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
+import { all, defaultsDeep, get, objOf, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
+import { assignOptional } from "../AwsCommon.js";
 import { Tagger } from "./ImagebuilderCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -33,17 +34,14 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    (live) =>
-      tryCatch(
-        pipe(
-          () => ({ imageArn: live.arn }),
-          endpoint().getImagePolicy,
-          get("policy"),
-          JSON.parse,
-          (policy) => ({ ...live, policy })
-        ),
-        () => live
-      )()
+    assignOptional({
+      title: "Imagebuilder::Image policy",
+      toInput: ({ arn }) => ({ imageArn: arn }),
+      method: endpoint().getImagePolicy,
+      field: "policy",
+      notFoundCode: "ResourceNotFoundException",
+      toFields: pipe(JSON.parse, objOf("policy")),
+    })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html

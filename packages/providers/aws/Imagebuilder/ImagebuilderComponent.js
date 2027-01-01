@@ -1,10 +1,11 @@
 import assert from "node:assert";
-import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
+import { all, defaultsDeep, get, objOf, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
+import { assignOptional } from "../AwsCommon.js";
 import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
@@ -27,17 +28,14 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    (live) =>
-      tryCatch(
-        pipe(
-          () => ({ componentArn: live.arn }),
-          endpoint().getComponentPolicy,
-          get("policy"),
-          JSON.parse,
-          (policy) => ({ ...live, policy })
-        ),
-        () => live
-      )()
+    assignOptional({
+      title: "Imagebuilder::Component policy",
+      toInput: ({ arn }) => ({ componentArn: arn }),
+      method: endpoint().getComponentPolicy,
+      field: "policy",
+      notFoundCode: "ResourceNotFoundException",
+      toFields: pipe(JSON.parse, objOf("policy")),
+    })
   );
 
 const putComponentPolicy = ({ endpoint, config }) =>

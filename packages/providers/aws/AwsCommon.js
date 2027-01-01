@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import util from "node:util";
 import {
   all,
   and,
@@ -222,6 +223,36 @@ const throwIfNotAwsError = (code) =>
   switchCase(isAwsError(code), undefined, reject);
 
 export { throwIfNotAwsError };
+
+const logIgnoredError = (title) => (error) =>
+  logger.error(`${title}, ignored error: ${util.inspect(error)}`);
+
+// Add to a resource what it may not have, such as a policy.
+// notFoundCode: the error of AWS when there is none, the resource is not changed.
+// The other errors are logged, and the resource is still listed, without these fields.
+export const assignOptional =
+  ({
+    title,
+    toInput = identity,
+    method,
+    field,
+    notFoundCode,
+    toFields,
+    logError = logIgnoredError,
+  }) =>
+  (live) =>
+    pipe(
+      () => live,
+      tryCatch(
+        pipe(toInput, method, get(field)),
+        pipe(unless(isAwsError(notFoundCode), logError(title)), () => undefined)
+      ),
+      switchCase(
+        isEmpty,
+        () => live,
+        pipe(toFields, (fields) => ({ ...live, ...fields }))
+      )
+    )();
 
 const replaceValueFromConfig =
   ({ providerConfig }) =>
