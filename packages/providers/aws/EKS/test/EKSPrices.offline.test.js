@@ -147,6 +147,31 @@ describe("EKSPrices", () => {
     });
   });
 
+  it("only counts the EBS volumes of the template", () => {
+    assertPriced({
+      ...withTemplate({
+        LaunchTemplateData: {
+          InstanceType: "m5.large",
+          BlockDeviceMappings: [
+            ...GP3.BlockDeviceMappings,
+            { DeviceName: "/dev/sdb", VirtualName: "ephemeral0" },
+            { DeviceName: "/dev/sdc", NoDevice: "" },
+          ],
+        },
+      }),
+      expected: [instanceOf("m5.large"), Volume.gp3 * 80],
+    });
+    assertMonthly({
+      ...withTemplate({
+        LaunchTemplateData: {
+          InstanceType: "m5.large",
+          BlockDeviceMappings: [],
+        },
+      }),
+      expected: [instanceOf("m5.large"), NaN],
+    });
+  });
+
   it("only knows an existing template from AWS", () => {
     assertPriced({
       ...withExistingTemplate({

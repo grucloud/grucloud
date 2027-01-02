@@ -93,7 +93,25 @@ describe("EC2Prices", () => {
         Placement: { Tenancy: "dedicated" },
         BlockDeviceMappings: [],
       },
-      expected: [NaN],
+      expected: [NaN, NaN],
+    });
+  });
+
+  it("does not count the instance stores and the disabled devices", () => {
+    assertPriced({
+      type: "Instance",
+      properties: {
+        InstanceType: "t3.micro",
+        BlockDeviceMappings: [
+          {
+            DeviceName: "/dev/xvda",
+            Ebs: { VolumeSize: 8, VolumeType: "gp3" },
+          },
+          { DeviceName: "/dev/sdb", VirtualName: "ephemeral0" },
+          { DeviceName: "/dev/sdc", NoDevice: "" },
+        ],
+      },
+      expected: [hour.Instance["t3.micro"] * 730, month.Volume.gp3 * 8],
     });
   });
 

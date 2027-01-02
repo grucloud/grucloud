@@ -49,7 +49,7 @@ export default [
       },
       // Without the hours of an AutoStop one, the pools and the standby ones
       {
-        usage: /^AW-HW(?!.*(Usage|Standby|Pools))/,
+        usage: /^(?!.*(Usage|Standby|Pools))AW-HW(B|L|U|RH|RL)?[-\d]/,
         toPath: (line) => [
           "month",
           "Workspace",

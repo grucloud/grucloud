@@ -78,6 +78,18 @@ describe("WorkSpacesPrices", () => {
     });
   });
 
+  it("does not know the volumes that AWS does not accept", () =>
+    pipe(
+      [
+        { RootVolumeSizeGib: 80, UserVolumeSizeGib: 150 },
+        { RootVolumeSizeGib: 200, UserVolumeSizeGib: 10 },
+        { RootVolumeSizeGib: 100, UserVolumeSizeGib: 100 },
+      ],
+      forEach((volumes) =>
+        assertMonthly({ ...workspace(volumes), expected: [NaN] })
+      )
+    ));
+
   it("a graphics one has its own volumes", () => {
     assertPriced({
       ...workspace({
@@ -123,6 +135,7 @@ describe("WorkSpacesPrices", () => {
         { ...BUNDLE, usage: "USE1-AW-HW-1-AutoStop-User-Standby" },
         { ...BUNDLE, usage: "USE1-AW-HW-1-AutoStop-Usage", unit: "Hour" },
         { ...BUNDLE, usage: "USE1-AW-HW-1-Pools-Usage", unit: "hour" },
+        { ...BUNDLE, usage: "USE1-AW-HWBNEW-1", price: 9 },
         {
           ...BUNDLE,
           usage: "USE1-AW-HW-GP-4xlarge",

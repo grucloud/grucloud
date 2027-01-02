@@ -482,7 +482,7 @@ const getLaunchTemplateVersionFromTags = pipe(
 export const EC2Instance = ({ cost }) => ({
   type: "Instance",
   cost: cost.costOf(
-    ({ InstanceType, Placement, BlockDeviceMappings = [{}], MaxCount = 1 }) => [
+    ({ InstanceType, Placement, BlockDeviceMappings, MaxCount = 1 }) => [
       // The prices are the ones of the shared instances: "dedicated" and "host" are not known.
       {
         name: "instance",
@@ -497,13 +497,7 @@ export const EC2Instance = ({ cost }) => ({
           InstanceType,
         ],
       },
-      // Without mapping, the image gives the size of the volume.
-      ...pipe(
-        BlockDeviceMappings,
-        map(({ Ebs: { VolumeType, VolumeSize } = {} }) =>
-          cost.volumeItem({ VolumeType, size: VolumeSize, count: MaxCount })
-        )
-      ),
+      ...cost.attachedVolumeItems({ BlockDeviceMappings, count: MaxCount }),
     ]
   ),
   package: "ec2",

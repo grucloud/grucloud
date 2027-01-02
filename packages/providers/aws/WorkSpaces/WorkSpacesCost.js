@@ -5,6 +5,7 @@ import {
   find,
   get,
   gt,
+  gte,
   not,
   or,
   pipe,
@@ -78,8 +79,12 @@ const biggerItems = ({ properties, root, user }) => [
   },
 ];
 
+// AWS only accepts the volumes of the bundles, or both of them from the biggest ones:
+// https://docs.aws.amazon.com/workspaces/latest/adminguide/modify-workspaces.html
 const isBigger = and(
   not(pipe(get("properties"), isGraphics)),
+  gte(get("root"), BIGGEST.root),
+  gte(get("user"), BIGGEST.user),
   or(gt(get("root"), BIGGEST.root), gt(get("user"), BIGGEST.user))
 );
 

@@ -3,11 +3,9 @@
 import {
   all,
   applyTo,
-  assign,
   eq,
   get,
   isIn,
-  map,
   or,
   pipe,
   startsWith,
@@ -53,25 +51,20 @@ const toOwnInstanceType = get("instanceTypes[0]", DEFAULT_INSTANCE);
 
 const toOwnNode = all({
   InstanceType: toOwnInstanceType,
-  volumes: ({ diskSize = 20 }) => [{ size: diskSize }],
+  BlockDeviceMappings: ({ diskSize = 20 }) => [
+    { Ebs: { VolumeSize: diskSize } },
+  ],
 });
 
-const toVolume = all({
-  VolumeType: get("Ebs.VolumeType"),
-  size: get("Ebs.VolumeSize"),
-});
-
-// Without mapping, the image gives the size of the volume.
 const toTemplateNode = (properties) =>
   all({
     InstanceType: get("InstanceType", toOwnInstanceType(properties)),
-    volumes: pipe(get("BlockDeviceMappings", [{}]), map(toVolume)),
+    BlockDeviceMappings: get("BlockDeviceMappings"),
   });
 
 // The launch template is not in the infrastructure code.
 const toUnknownNode = all({
   InstanceType: get("instanceTypes[0]", "unknown"),
-  volumes: () => [{}],
 });
 
 const hasTemplate = pipe(
@@ -102,15 +95,15 @@ const toNode = (context) => (properties) =>
   );
 
 const nodeItems =
-  ({ volumeItem }) =>
-  ({ count, tenancy, node: { InstanceType, volumes } }) => [
+  ({ attachedVolumeItems }) =>
+  ({ count, tenancy, node: { InstanceType, BlockDeviceMappings } }) => [
     {
       name: "instance",
       hour: [tenancy, InstanceType],
       quantity: count,
       minimumSeconds: 60,
     },
-    ...pipe(volumes, map(pipe(assign({ count: () => count }), volumeItem))),
+    ...attachedVolumeItems({ BlockDeviceMappings, count }),
   ];
 
 // cost: cost.costWith(nodeGroupItems(cost))

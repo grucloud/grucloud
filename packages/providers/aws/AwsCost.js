@@ -9,8 +9,10 @@ import {
   applyTo,
   assign,
   defaultsDeep,
+  filterMap,
   flatMap,
   get,
+  isEmpty,
   keys,
   map,
   or,
@@ -20,6 +22,7 @@ import {
   tap,
   uniq,
   values,
+  when,
 } from "riocuru";
 
 const require = createRequire(import.meta.url);
@@ -75,7 +78,7 @@ const createCostWith = (costOf) => (toItems) => (context) =>
 
 // What useResource and the default resources are on AWS, which only the plan knows: the code does not tell it, and
 // their default properties are not the real ones.
-const liveProperties = ({ findLive }) => findLive({});
+const liveProperties = ({ findLive }) => findLive?.({});
 
 const targetProperties = ({ findLive, getProperties }) => ({
   ...findLive?.({}),
@@ -109,6 +112,24 @@ const volumeItem = ({ VolumeType = "gp2", size = NaN, count = 1 }) => ({
   minimumSeconds: 60,
 });
 
+// Without volume in the mappings, the image gives its own. The instance stores, and the devices which are disabled,
+// are free.
+const toVolumes = pipe(
+  get("BlockDeviceMappings", []),
+  filterMap(get("Ebs")),
+  when(isEmpty, [{}])
+);
+
+// The volumes of an instance, or of a launch template, for each of the count instances
+const attachedVolumeItems = ({ BlockDeviceMappings, count }) =>
+  pipe(
+    { BlockDeviceMappings },
+    toVolumes,
+    map(({ VolumeType, VolumeSize }) =>
+      volumeItem({ VolumeType, size: VolumeSize, count })
+    )
+  );
+
 // "EC2" => "EC2/EC2Prices.json"
 const toPricesFile = (directory) =>
   path.join(directory, `${path.basename(directory)}Prices.json`);
@@ -137,4 +158,5 @@ export const createCost = (...directories) =>
     costWith: createCostWith(costOf),
     free,
     volumeItem,
+    attachedVolumeItems,
   }));
