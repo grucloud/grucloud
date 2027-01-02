@@ -265,13 +265,9 @@ const headerRows = switchCase(
   []
 );
 
-const NOT_INCLUDED =
-  "Without the traffic, the requests, the free tier and the taxes";
-
 const costRows = ({
   title,
   columns,
-  notes,
   toRow = spanRow(columns.length + 1),
   toCells = priceCells(columns),
 }) =>
@@ -289,7 +285,7 @@ const costRows = ({
       map((resource) => [paidName(resource), ...toCells(resource)])
     ),
     [totalTitle({ paid, unknown }), ...toCells({ monthly: total, minimum })],
-    ...pipe(notes, map(toRow)),
+    toRow("Without the traffic, the requests, the free tier and the taxes"),
     ...resourcesRows({
       title: "Unknown price",
       toName: typeAndName,
@@ -327,7 +323,6 @@ export const displayPlanCost = pipe(
   map(({ providerName, resultCreate }) => ({
     title: `Cost of the resources to deploy for provider ${providerName}`,
     columns: [MONTHLY_COLUMN],
-    notes: [NOT_INCLUDED],
     resources: pipe(resultCreate, filter(eq(get("action"), "CREATE"))),
   })),
   // Nothing for the providers whose resources have no cost
@@ -339,10 +334,6 @@ export const displayPrices = forEach(({ providerName, resources }) =>
   displayCost({
     title: `Cost of all the resources for provider ${providerName}`,
     columns: [MONTHLY_COLUMN, MINIMUM_COLUMN],
-    notes: [
-      NOT_INCLUDED,
-      "Minimum: what is billed when the resources are destroyed as soon as they are created",
-    ],
     resources,
   })
 );

@@ -182,7 +182,6 @@ describe("displayUtils", () => {
       /EC2::Vpc vpc +│ \$32\.85\/month +│ \$0\.0450 /,
       /EC2::Vpc vpc +│ \$3\.65\/month +│ <\$0\.0001 /,
       /TOTAL +│ \$36\.50\/month +│ \$0\.0451 /,
-      /Minimum: what is billed/,
     ]);
     assert(pipe(printed, every(pipe(size, gte(80))))());
   });
