@@ -19,8 +19,9 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53VpcAssociationAuthorization = ({ compare }) => ({
+export const Route53VpcAssociationAuthorization = ({ compare, cost }) => ({
   type: "VpcAssociationAuthorization",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   inferName: ({ dependenciesSpec: { hostedZone, vpc } }) =>

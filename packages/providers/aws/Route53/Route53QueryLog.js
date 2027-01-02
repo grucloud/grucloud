@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53QueryLog = () => ({
+export const Route53QueryLog = ({ cost }) => ({
   type: "QueryLog",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},

@@ -3,6 +3,7 @@ import { append, assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { trafficPolicyInstanceItems } from "./Route53Cost.js";
 
 const pickId = pipe(
   tap(({ Id }) => {
@@ -19,8 +20,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53TrafficPolicyInstance = () => ({
+export const Route53TrafficPolicyInstance = ({ cost }) => ({
   type: "TrafficPolicyInstance",
+  cost: cost.costOf(trafficPolicyInstanceItems),
   package: "route-53",
   client: "Route53",
   // AWS accepts it in another operation, or under another name

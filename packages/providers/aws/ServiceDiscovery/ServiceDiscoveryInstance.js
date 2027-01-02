@@ -3,6 +3,7 @@ import { append, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { instanceItems } from "./ServiceDiscoveryCost.js";
 
 const toInstanceId = ({ Id, ...other }) => ({
   InstanceId: Id,
@@ -45,8 +46,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-export const ServiceDiscoveryInstance = () => ({
+export const ServiceDiscoveryInstance = ({ cost }) => ({
   type: "Instance",
+  cost: cost.costOf(instanceItems),
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},

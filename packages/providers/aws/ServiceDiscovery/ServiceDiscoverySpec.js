@@ -1,6 +1,7 @@
-import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import path from "node:path";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -15,16 +16,21 @@ import { ServiceDiscoveryService } from "./ServiceDiscoveryService.js";
 const GROUP = "ServiceDiscovery";
 
 const compare = compareAws({});
+const cost = createCost(
+  import.meta.dirname,
+  path.join(import.meta.dirname, "../Route53")
+);
 
 export default pipe(
-  () => [
+  () => ({ compare, cost }),
+  all([
     //
-    ServiceDiscoveryHttpNamespace({ compare }),
-    ServiceDiscoveryInstance({ compare }),
-    ServiceDiscoveryPrivateDnsNamespace({ compare }),
-    ServiceDiscoveryPublicDnsNamespace({ compare }),
-    ServiceDiscoveryService({ compare }),
-  ],
+    ServiceDiscoveryHttpNamespace,
+    ServiceDiscoveryInstance,
+    ServiceDiscoveryPrivateDnsNamespace,
+    ServiceDiscoveryPublicDnsNamespace,
+    ServiceDiscoveryService,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

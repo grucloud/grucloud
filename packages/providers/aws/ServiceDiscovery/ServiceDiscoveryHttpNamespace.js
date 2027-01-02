@@ -33,8 +33,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-export const ServiceDiscoveryHttpNamespace = () => ({
+export const ServiceDiscoveryHttpNamespace = ({ cost }) => ({
   type: "HttpNamespace",
+  cost: cost.free,
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},

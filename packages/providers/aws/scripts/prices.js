@@ -166,6 +166,8 @@ const UNITS = {
     "Secrets",
     "Keys",
     "Count",
+    "HostedZone",
+    "CloudMapResource",
   ],
 };
 

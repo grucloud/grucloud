@@ -18,8 +18,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53DelegationSet = () => ({
+export const Route53DelegationSet = ({ cost }) => ({
   type: "DelegationSet",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},

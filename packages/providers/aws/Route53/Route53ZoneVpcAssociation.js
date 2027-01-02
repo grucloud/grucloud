@@ -78,8 +78,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53ZoneVpcAssociation = ({ compare }) => ({
+export const Route53ZoneVpcAssociation = ({ compare, cost }) => ({
   type: "ZoneVpcAssociation",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   ignoreErrorCodes: ["AccessDenied", "NoSuchHostedZone"],
