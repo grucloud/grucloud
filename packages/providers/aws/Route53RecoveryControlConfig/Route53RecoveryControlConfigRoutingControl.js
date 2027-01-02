@@ -17,8 +17,9 @@ const decorate = ({ endpoint }) =>
   pipe(({ Name, ...other }) => ({ RoutingControlName: Name, ...other }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
+export const Route53RecoveryControlConfigRoutingControl = ({ cost }) => ({
   type: "RoutingControl",
+  cost: cost.free,
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",

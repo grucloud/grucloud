@@ -60,12 +60,16 @@ const sortKeys = (prices) =>
     Object.fromEntries
   );
 
-const fetchPriceList = ({ region }) =>
-  pipe(
-    tap(({ offer }) => console.log(`${region}: ${offer}`)),
-    readPrices({ region }),
-    tap((prices) => assert(size(prices), `no price in ${region}`))
-  );
+// A price list can have its own region, when its prices are the same everywhere.
+const fetchPriceList =
+  ({ region: wanted }) =>
+  ({ region = wanted, ...priceList }) =>
+    pipe(
+      priceList,
+      tap(({ offer }) => console.log(`${region}: ${offer}`)),
+      readPrices({ region }),
+      tap((prices) => assert(size(prices), `no price in ${region}`))
+    );
 
 // One price list at a time: the one of EC2 already uses several connections.
 const fetchRegion = (priceLists) => (region) =>

@@ -1,0 +1,7 @@
+{
+  "us-east-1": {
+    "hour": {
+      "ReadinessCheck": 0.045
+    }
+  }
+}

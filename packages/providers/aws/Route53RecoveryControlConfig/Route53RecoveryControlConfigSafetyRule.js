@@ -68,8 +68,9 @@ const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, findId: findId() }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
+export const Route53RecoveryControlConfigSafetyRule = ({ cost }) => ({
   type: "SafetyRule",
+  cost: cost.free,
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",

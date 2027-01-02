@@ -31,8 +31,9 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe(get("DefaultControlPanel"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-export const Route53RecoveryControlConfigControlPanel = ({}) => ({
+export const Route53RecoveryControlConfigControlPanel = ({ cost }) => ({
   type: "ControlPanel",
+  cost: cost.free,
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",

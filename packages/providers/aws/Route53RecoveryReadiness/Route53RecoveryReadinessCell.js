@@ -27,8 +27,9 @@ const buildArn = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-export const Route53RecoveryReadinessCell = ({}) => ({
+export const Route53RecoveryReadinessCell = ({ cost }) => ({
   type: "Cell",
+  cost: cost.free,
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",
   region: "us-west-2",

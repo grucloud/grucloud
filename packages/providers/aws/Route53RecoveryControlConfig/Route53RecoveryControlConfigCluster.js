@@ -28,8 +28,10 @@ const decorate = ({ endpoint }) =>
   }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
+export const Route53RecoveryControlConfigCluster = ({ cost }) => ({
   type: "Cluster",
+  // https://aws.amazon.com/application-recovery-controller/pricing
+  cost: cost.costOf(() => [{ name: "Cluster", hour: ["Cluster"] }]),
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",

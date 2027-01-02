@@ -10,9 +10,10 @@ import {
   map,
   pipe,
 } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { Route53RecoveryReadinessResourceSet } from "../Route53RecoveryReadinessResourceSet.js";
 
-const spec = Route53RecoveryReadinessResourceSet({});
+const spec = Route53RecoveryReadinessResourceSet({ cost: createCost() });
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);

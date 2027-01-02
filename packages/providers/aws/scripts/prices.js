@@ -49,7 +49,7 @@ const TIMEOUT = 120e3;
 // The parts overlap: a line cut at the end of a part is whole in this part or in the next one.
 const LINE_BYTES = 10_000;
 
-// The price lists of a service, such as EC2/EC2PriceLists.js: [{ offer, words, rules: [{ usage, operation, toPath }] }]
+// The price lists of a service, such as EC2/EC2PriceLists.js: [{ offer, region, words, rules: [{ usage, operation, toPath }] }]
 // offer: a price list of AWS, words: what its lines to keep contain, to skip the other ones quickly
 // A line whose usage and operation match a rule gives the price at toPath in the prices of the service.
 
