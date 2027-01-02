@@ -17,6 +17,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
+import { fileSystemItems } from "./FSxCost.js";
 
 import { Tagger } from "./FSxCommon.js";
 
@@ -61,8 +62,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxFileSystem = () => ({
+export const FSxFileSystem = ({ cost }) => ({
   type: "FileSystem",
+  cost: cost.costOf(fileSystemItems),
   package: "fsx",
   client: "FSx",
   propertiesDefault: { NetworkType: "IPV4" },

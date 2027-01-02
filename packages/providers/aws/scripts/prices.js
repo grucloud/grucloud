@@ -136,7 +136,7 @@ const addPath = (rules) => (line) =>
 
 const UNITS = {
   hour: ["Hrs", "ACU-Hr", "NCU-hr", "vCPU-hour"],
-  month: ["GB-Mo", "GB-month", "IOPS-Mo", "Secrets", "Keys"],
+  month: ["GB-Mo", "GB-month", "IOPS-Mo", "MiBps-Mo", "Secrets", "Keys"],
 };
 
 const assertUnit = ({ path: [period, ...names], unit }) =>

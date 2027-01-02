@@ -17,6 +17,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
+import { cacheItems } from "./FSxCost.js";
 
 import { Tagger, assignTags } from "./FSxCommon.js";
 
@@ -52,8 +53,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxFileCache = () => ({
+export const FSxFileCache = ({ cost }) => ({
   type: "FileCache",
+  cost: cost.costOf(cacheItems),
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},

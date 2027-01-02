@@ -4,6 +4,7 @@ import { all, get, identity, pipe } from "riocuru";
 import { AmplifyDomainAssociation } from "../Amplify/AmplifyDomainAssociation.js";
 import { AuditManagerAssessmentFrameworkShare } from "../AuditManager/AuditManagerAssessmentFrameworkShare.js";
 import { AwsClient } from "../AwsClient.js";
+import { createCost } from "../AwsCost.js";
 import { DetectiveMember } from "../Detective/DetectiveMember.js";
 import { DetectiveOrganizationAdminAccount } from "../Detective/DetectiveOrganizationAdminAccount.js";
 import { FSxDataRepositoryAssociation } from "../FSx/FSxDataRepositoryAssociation.js";
@@ -40,7 +41,7 @@ const readById = pipe(
   all({
     live: get("live"),
     output: get("output"),
-    spec: ({ createSpec }) => createSpec({}),
+    spec: ({ createSpec }) => createSpec({ cost: createCost() }),
   }),
   all({ live: get("live"), read: createReader }),
   ({ live, read }) => read(live)
@@ -168,7 +169,9 @@ const listDomains = (operations) =>
 
 describe("the resources read by id", () => {
   RESOURCES.forEach((resource) =>
-    it(resource.createSpec({}).type, () => assertRead(resource))
+    it(resource.createSpec({ cost: createCost() }).type, () =>
+      assertRead(resource)
+    )
   );
 
   it("does not find the LF-tags of a database which has none", () =>

@@ -50,8 +50,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxDataRepositoryAssociation = () => ({
+export const FSxDataRepositoryAssociation = ({ cost }) => ({
   type: "DataRepositoryAssociation",
+  cost: cost.free,
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},
