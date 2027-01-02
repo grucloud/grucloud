@@ -32,8 +32,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverQueryLogConfigAssociation = () => ({
+export const Route53ResolverQueryLogConfigAssociation = ({ cost }) => ({
   type: "QueryLogConfigAssociation",
+  cost: cost.free,
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},

@@ -26,8 +26,9 @@ const cannotBeDeleted = ({ config, lives }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverRuleAssociation = ({}) => ({
+export const Route53ResolverRuleAssociation = ({ cost }) => ({
   type: "RuleAssociation",
+  cost: cost.free,
   package: "route53resolver",
   client: "Route53Resolver",
   cannotBeDeleted: cannotBeDeleted,

@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "month": {
+      "CertificateAuthority": {
+        "GENERAL_PURPOSE": 400,
+        "SHORT_LIVED_CERTIFICATE": 50
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "hour": {
+      "ResolverAddress": 0.125
+    },
+    "month": {
+      "FirewallDomain": 0.0005
+    }
+  }
+}

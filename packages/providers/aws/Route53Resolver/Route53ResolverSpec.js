@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
 import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { Route53ResolverConfig } from "./Route53ResolverConfig.js";
@@ -23,22 +24,24 @@ import { Route53ResolverRuleAssociation } from "./Route53ResolverRuleAssociation
 const GROUP = "Route53Resolver";
 
 const compareRoute53Resolver = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    Route53ResolverConfig({}),
-    Route53ResolverDnssecConfig({}),
-    Route53ResolverEndpoint({}),
-    Route53ResolverFirewallConfig({}),
-    Route53ResolverFirewallDomainList({}),
-    Route53ResolverFirewallRule({}),
-    Route53ResolverFirewallRuleGroup({}),
-    Route53ResolverFirewallRuleGroupAssociation({}),
-    Route53ResolverQueryLogConfig({}),
-    Route53ResolverQueryLogConfigAssociation({}),
-    Route53ResolverRule({}),
-    Route53ResolverRuleAssociation({}),
-  ],
+  () => ({ cost }),
+  all([
+    Route53ResolverConfig,
+    Route53ResolverDnssecConfig,
+    Route53ResolverEndpoint,
+    Route53ResolverFirewallConfig,
+    Route53ResolverFirewallDomainList,
+    Route53ResolverFirewallRule,
+    Route53ResolverFirewallRuleGroup,
+    Route53ResolverFirewallRuleGroupAssociation,
+    Route53ResolverQueryLogConfig,
+    Route53ResolverQueryLogConfigAssociation,
+    Route53ResolverRule,
+    Route53ResolverRuleAssociation,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

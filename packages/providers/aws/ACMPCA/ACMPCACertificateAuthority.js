@@ -54,8 +54,11 @@ const findNameFromLive = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-export const ACMPCACertificateAuthority = ({ compare }) => ({
+export const ACMPCACertificateAuthority = ({ compare, cost }) => ({
   type: "CertificateAuthority",
+  cost: cost.costOf(({ UsageMode = "GENERAL_PURPOSE" }) => [
+    { name: "operation", month: ["CertificateAuthority", UsageMode] },
+  ]),
   package: "acm-pca",
   client: "ACMPCA",
   propertiesDefault: { UsageMode: "GENERAL_PURPOSE" },

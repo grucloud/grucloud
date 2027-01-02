@@ -54,8 +54,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverRule = ({ spec, config }) => ({
+export const Route53ResolverRule = ({ spec, config, cost }) => ({
   type: "Rule",
+  cost: cost.free,
   package: "route53resolver",
   client: "Route53Resolver",
   cannotBeDeleted: cannotBeDeleted,

@@ -17,6 +17,7 @@ import { retryCall } from "@grucloud/core/Retry.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./GlobalAcceleratorCommon.js";
+import { acceleratorItems } from "./GlobalAcceleratorCost.js";
 
 const pickId = pick(["AcceleratorArn"]);
 
@@ -53,8 +54,9 @@ const updateAcceleratorAttributes = ({ endpoint, live }) =>
     endpoint().updateCustomRoutingAcceleratorAttributes
   );
 
-export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
+export const GlobalAcceleratorCustomRoutingAccelerator = ({ cost }) => ({
   type: "CustomRoutingAccelerator",
+  cost: cost.costOf(acceleratorItems),
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",

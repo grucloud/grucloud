@@ -36,8 +36,9 @@ const decorate = () =>
     })
   );
 
-export const GlobalAcceleratorEndpointGroup = () => ({
+export const GlobalAcceleratorEndpointGroup = ({ cost }) => ({
   type: "EndpointGroup",
+  cost: cost.free,
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",

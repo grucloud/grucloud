@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -15,15 +16,17 @@ import { ACMPCAPolicy } from "./ACMPCAPolicy.js";
 const GROUP = "ACMPCA";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    // ACMPCACertificate({})
-    ACMPCACertificateAuthority({ compare }),
-    // ACMPCACertificateAuthorityCertificate({})
-    ACMPCAPermission({}),
-    ACMPCAPolicy({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    // ACMPCACertificate
+    ACMPCACertificateAuthority,
+    // ACMPCACertificateAuthorityCertificate
+    ACMPCAPermission,
+    ACMPCAPolicy,
+  ]),
   map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({

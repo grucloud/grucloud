@@ -34,8 +34,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-export const ACMPCAPermission = ({ compare }) => ({
+export const ACMPCAPermission = ({ compare, cost }) => ({
   type: "Permission",
+  cost: cost.free,
   package: "acm-pca",
   client: "ACMPCA",
   propertiesDefault: {},

@@ -39,8 +39,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverDnssecConfig = () => ({
+export const Route53ResolverDnssecConfig = ({ cost }) => ({
   type: "DnssecConfig",
+  cost: cost.free,
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},

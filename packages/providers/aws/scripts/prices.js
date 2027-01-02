@@ -151,6 +151,8 @@ const UNITS = {
     "Month",
     "IOPS-Mo",
     "MiBps-Mo",
+    "Mo",
+    "CertificateAuthorities",
     "Secrets",
     "Keys",
     "Count",
