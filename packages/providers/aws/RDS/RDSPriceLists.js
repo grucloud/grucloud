@@ -100,4 +100,27 @@ export default [
       },
     ],
   },
+  // Its clusters and its instances are RDS::DBCluster and RDS::DBInstance.
+  {
+    offer: "AmazonNeptune",
+    words: /InstanceUsage:|Neptune:ServerlessUsage/,
+    rules: [
+      {
+        usage: /^InstanceUsage:/,
+        operation: /^CreateDBInstance:0022$/,
+        toPath: pipe(get("usage"), split(":"), ([, instance]) => [
+          "hour",
+          "Database",
+          "neptune",
+          "single",
+          toInstanceClass(instance),
+        ]),
+      },
+      // By Neptune capacity unit
+      {
+        usage: /^Neptune:ServerlessUsage$/,
+        toPath: () => ["hour", "ServerlessCapacity", "neptune"],
+      },
+    ],
+  },
 ];

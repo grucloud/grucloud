@@ -8,6 +8,8 @@ import {
 import createSpecs from "../RdsSpec.js";
 import priceLists from "../RDSPriceLists.js";
 
+const [, neptunePriceList] = priceLists;
+
 const { hour, month } = readPrices("RDS");
 const { assertPriced, assertMinimum, assertMonthly } =
   costAssertions(createSpecs);
@@ -119,6 +121,69 @@ describe("RDSPrices", () => {
       expected: [NaN],
     });
     assertMonthly({ ...serverless, expected: [NaN] });
+  });
+
+  it("Neptune has its own instances and capacity", () => {
+    assertPriced({
+      type: "DBInstance",
+      properties: {
+        Engine: "neptune",
+        DBInstanceClass: "db.r5.2xlarge",
+        StorageType: "aurora",
+      },
+      expected: [hour.Database.neptune.single["db.r5.2xlarge"] * 730],
+    });
+    assertPriced({
+      type: "DBInstance",
+      properties: { Engine: "neptune", DBInstanceClass: "db.serverless" },
+      dependencies: () => ({ dbCluster: clusterOf(2.5) }),
+      expected: [hour.ServerlessCapacity.neptune * 730 * 2.5],
+    });
+    assertMinimum({
+      type: "DBInstance",
+      properties: { Engine: "neptune", DBInstanceClass: "db.t3.medium" },
+      expected: [hour.Database.neptune.single["db.t3.medium"]],
+    });
+    assertPriced({
+      type: "DBCluster",
+      properties: { Engine: "neptune" },
+      expected: [],
+    });
+  });
+
+  it("does not take the I/O-Optimized price of Neptune, nor its graphs", () => {
+    assertPrices({
+      priceLists: [neptunePriceList],
+      lines: [
+        {
+          usage: "InstanceUsage:db.r5.2xl",
+          operation: "CreateDBInstance:0022",
+        },
+        {
+          usage: "InstanceUsageIOOptimized:db.r5.2xl",
+          operation: "CreateDBInstance:0022",
+          price: 2,
+        },
+        { usage: "EU-Neptune:ServerlessUsage", unit: "NCU-hr" },
+        {
+          usage: "Neptune:ServerlessIOOptimizedUsage",
+          unit: "NCU-hr",
+          price: 3,
+        },
+        {
+          usage: "USE1-MemoryOptimizedGraphUsage:16-m-NCU",
+          operation: "CreateGraph",
+          price: 4,
+        },
+      ],
+      expected: [
+        {
+          path: ["hour", "Database", "neptune", "single", "db.r5.2xlarge"],
+          price: 1,
+        },
+        { path: ["hour", "ServerlessCapacity", "neptune"], price: 1 },
+      ],
+    });
   });
 
   it("DBProxy for 2 vCPUs, its minimum charge", () => {

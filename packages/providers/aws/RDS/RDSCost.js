@@ -6,12 +6,18 @@ import {
   eq,
   get,
   isIn,
+  or,
   pipe,
   startsWith,
   switchCase,
 } from "riocuru";
 
 const MINIMUM = { minimumSeconds: 600 };
+
+const isNeptune = eq(get("Engine"), "neptune");
+
+// AWS does not tell the minimum of Neptune.
+const toInstanceMinimum = switchCase(isNeptune, {}, MINIMUM);
 
 const instanceItem =
   ({ toDeployment, classField }) =>
@@ -23,7 +29,7 @@ const instanceItem =
       toDeployment(properties),
       properties[classField],
     ],
-    ...MINIMUM,
+    ...toInstanceMinimum(properties),
   });
 
 const storageItem =
@@ -59,7 +65,11 @@ const INSTANCE = {
   toDeployment: switchCase(get("MultiAZ"), "multi", "single"),
 };
 
-const isAurora = pipe(get("Engine", ""), startsWith("aurora"));
+// The storage of these engines is billed by what it contains.
+const hasClusterStorage = or(
+  pipe(get("Engine", ""), startsWith("aurora")),
+  isNeptune
+);
 
 const isServerless = eq(get("DBInstanceClass"), "db.serverless");
 
@@ -85,18 +95,17 @@ const serverlessItem =
     minimumSeconds: 1,
   });
 
-// The storage of Aurora is billed by what it contains.
 // cost: (context) => pipe(context, cost.costOf(instanceItems(context)))
 export const instanceItems = (context) =>
   switchCase(
     isServerless,
     all([serverlessItem(context)]),
-    isAurora,
+    hasClusterStorage,
     all([instanceItem(INSTANCE)]),
     provisionedItems(INSTANCE)
   );
 
-// An Aurora cluster is free, its instances are not. A Multi-AZ cluster has no instance of its own:
+// An Aurora or Neptune cluster is free, its instances are not. A Multi-AZ cluster has no instance of its own:
 // its price includes the ones of its three zones.
 export const clusterItems = switchCase(
   get("DBClusterInstanceClass"),
