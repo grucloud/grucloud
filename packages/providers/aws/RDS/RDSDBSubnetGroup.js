@@ -63,8 +63,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSDBSubnetGroup = ({ compare }) => ({
+export const RDSDBSubnetGroup = ({ compare, cost }) => ({
   type: "DBSubnetGroup",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: [NOT_FOUND],

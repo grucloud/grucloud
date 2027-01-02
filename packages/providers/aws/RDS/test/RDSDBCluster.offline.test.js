@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, identity, pipe } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
+import { createCost } from "../../AwsCost.js";
 import { RDSDBCluster } from "../RDSDBCluster.js";
 
-const { compare, configDefault } = RDSDBCluster({ compare: identity });
+const { compare, configDefault } = RDSDBCluster({
+  compare: identity,
+  cost: createCost(),
+});
 
 const config = {
   ...configProviderDefault,

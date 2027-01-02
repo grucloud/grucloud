@@ -444,9 +444,9 @@ const withDefaultProperties = (spec) =>
     deepDefaults(spec.propertiesDefaultArray)
   );
 
-// Offline: from the properties of the infrastructure code, unlike the cost of a plan
-const makeGetCost =
-  ({ spec, provider, config, properties, getId }) =>
+// Offline: the properties of the infrastructure code
+const makeGetProperties =
+  ({ spec, provider, properties, getId }) =>
   () =>
     pipe(
       provider,
@@ -458,9 +458,14 @@ const makeGetCost =
       }),
       properties,
       (properties = {}) => properties,
-      withDefaultProperties(spec),
-      spec.cost({ config })
+      withDefaultProperties(spec)
     );
+
+// Offline, unlike the cost of a plan
+const makeGetCost =
+  ({ spec, config, getDependencies, getProperties }) =>
+  () =>
+    spec.cost({ config, dependencies: getDependencies() })(getProperties());
 
 const makeResolveConfig =
   ({
@@ -928,7 +933,10 @@ const makePlanUpsert =
                 resource: resource.toJSON(),
                 target: resource.spec.displayResource()(target),
                 live: resource.spec.displayResource()(live),
-                cost: spec.cost({ config })(target),
+                cost: spec.cost({
+                  config,
+                  dependencies: resource.dependencies,
+                })(target),
                 providerName: resource.toJSON().providerName,
               },
             ],
@@ -1085,6 +1093,7 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getProperties,
   getCost,
   create,
   update,
@@ -1116,6 +1125,7 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getProperties,
   getCost,
   create,
   update,
@@ -1216,8 +1226,9 @@ export const ResourceMaker = ({
     }),
     assign({
       resolveConfig: makeResolveConfig,
-      getCost: makeGetCost,
+      getProperties: makeGetProperties,
     }),
+    assign({ getCost: makeGetCost }),
     assign({
       getLive: makeGetLive,
       findLive: makeFindLive,

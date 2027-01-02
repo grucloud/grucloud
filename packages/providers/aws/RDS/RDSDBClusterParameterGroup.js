@@ -55,8 +55,9 @@ const isDefaultParameterGroup = pipe(
 const managedByOther = () => pipe(isDefaultParameterGroup);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSDBClusterParameterGroup = ({ compare }) => ({
+export const RDSDBClusterParameterGroup = ({ compare, cost }) => ({
   type: "DBClusterParameterGroup",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: ["DBParameterGroupNotFoundFault"],

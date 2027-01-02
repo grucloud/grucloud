@@ -22,6 +22,7 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags, createEndpoint } from "../AwsCommon.js";
+import { instanceItems } from "./RDSCost.js";
 
 import {
   Tagger,
@@ -134,35 +135,9 @@ const omitClusterStorage = when(isInCluster, omit(["StorageType"]));
 // The rejected environment variables are not written in the env file either.
 const writeInEnvFile = () => () => false;
 
-const deploymentOf = switchCase(get("MultiAZ"), "multi", "single");
-
-const instanceItem = ({ Engine, DBInstanceClass, ...others }) => ({
-  name: "instance",
-  hour: ["Database", Engine, deploymentOf(others), DBInstanceClass],
-  minimumSeconds: 600,
-});
-
-const storageItem = ({
-  StorageType = "gp2",
-  AllocatedStorage = NaN,
-  ...others
-}) => ({
-  name: "storage",
-  month: ["DatabaseStorage", deploymentOf(others), StorageType],
-  quantity: AllocatedStorage,
-  minimumSeconds: 600,
-});
-
-// The storage of Aurora is billed by what it contains.
-const costItems = switchCase(
-  pipe(get("Engine", ""), startsWith("aurora")),
-  all([instanceItem]),
-  all([instanceItem, storageItem])
-);
-
 export const RDSDBInstance = ({ compare, cost }) => ({
   type: "DBInstance",
-  cost: cost.costOf(costItems),
+  cost: (context) => pipe(context, cost.costOf(instanceItems(context))),
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

@@ -168,8 +168,9 @@ const omitOtherSettings = ({ target }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSOptionGroup = ({ compare }) => ({
+export const RDSOptionGroup = ({ compare, cost }) => ({
   type: "OptionGroup",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

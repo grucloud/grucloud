@@ -21,12 +21,17 @@ export const readPrices = (service) =>
 
 const costOf =
   (createSpecs) =>
-  ({ type, properties = {}, config = { region: "us-east-1" } }) =>
+  ({
+    type,
+    properties = {},
+    config = { region: "us-east-1" },
+    dependencies = () => ({}),
+  }) =>
     pipe(
       { config },
       createSpecs,
       find(eq(get("type"), type)),
-      callProp("cost", { config }),
+      callProp("cost", { config, dependencies }),
       applyTo(properties)
     );
 
