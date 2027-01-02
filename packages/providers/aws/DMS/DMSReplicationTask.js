@@ -72,8 +72,10 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSReplicationTask = ({ compare }) => ({
+export const DMSReplicationTask = ({ compare, cost }) => ({
   type: "ReplicationTask",
+  // It runs in its replication instance, which is billed.
+  cost: cost.free,
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},

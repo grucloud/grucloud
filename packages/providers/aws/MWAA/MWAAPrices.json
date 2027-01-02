@@ -1,0 +1,35 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Environment": {
+        "mw1.2xlarge": 3.96,
+        "mw1.large": 0.99,
+        "mw1.medium": 0.74,
+        "mw1.micro": 0.29,
+        "mw1.small": 0.49,
+        "mw1.xlarge": 1.98
+      },
+      "Scheduler": {
+        "mw1.2xlarge": 0.88,
+        "mw1.large": 0.22,
+        "mw1.medium": 0.11,
+        "mw1.small": 0.055,
+        "mw1.xlarge": 0.44
+      },
+      "WebServer": {
+        "mw1.2xlarge": 0.44,
+        "mw1.large": 0.11,
+        "mw1.medium": 0.055,
+        "mw1.small": 0.055,
+        "mw1.xlarge": 0.22
+      },
+      "Worker": {
+        "mw1.2xlarge": 0.88,
+        "mw1.large": 0.22,
+        "mw1.medium": 0.11,
+        "mw1.small": 0.055,
+        "mw1.xlarge": 0.44
+      }
+    }
+  }
+}

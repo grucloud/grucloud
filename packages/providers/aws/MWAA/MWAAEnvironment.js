@@ -2,8 +2,10 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   evolve,
+  filter,
   get,
   isIn,
+  lt,
   map,
   objOf,
   pick,
@@ -42,9 +44,46 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+// What an environment has at least, and how many of them its price includes. The workers and the
+// web servers added with the load are not known.
+// https://aws.amazon.com/managed-workflows-for-apache-airflow/pricing
+const COST_ITEMS = [
+  { name: "environment", item: "Environment", count: () => 1, included: 0 },
+  {
+    name: "workers",
+    item: "Worker",
+    count: get("MinWorkers", 1),
+    included: 1,
+  },
+  {
+    name: "schedulers",
+    item: "Scheduler",
+    count: get("Schedulers", 2),
+    included: 2,
+  },
+  {
+    name: "web servers",
+    item: "WebServer",
+    count: get("MinWebservers", 2),
+    included: 2,
+  },
+];
+
+const costItems = ({ EnvironmentClass = "mw1.small", ...counts }) =>
+  pipe(
+    COST_ITEMS,
+    map(({ name, item, count, included }) => ({
+      name,
+      hour: [item, EnvironmentClass],
+      quantity: count(counts) - included,
+    })),
+    filter(pipe(get("quantity"), lt(0)))
+  );
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html
-export const MWAAEnvironment = () => ({
+export const MWAAEnvironment = ({ cost }) => ({
   type: "Environment",
+  cost: cost.costOf(costItems),
   package: "mwaa",
   client: "MWAA",
   propertiesDefault: {},

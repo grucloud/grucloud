@@ -37,9 +37,9 @@ pnpm run prices KMS RDS eu-west-1
 
 The first one is for all the services in us-east-1, the only region in the files for now. It downloads 300 MB for EC2, which takes several minutes. The second one is for these services and regions, and keeps the other regions.
 
-- Priced: `EC2::Instance` as a shared Linux one, so a Windows one costs more than displayed, `EC2::Volume`, `EC2::NatGateway`, `EC2::ElasticIpAddress`, `ElasticLoadBalancingV2::LoadBalancer`, `RDS::DBInstance`, `DocDB::DBInstance`, `SecretsManager::Secret` and `KMS::Key`.
+- Priced: `EC2::Instance` as a shared Linux one, so a Windows one costs more than displayed, `EC2::Volume`, `EC2::NatGateway`, `EC2::ElasticIpAddress`, `ElasticLoadBalancingV2::LoadBalancer`, `RDS::DBInstance`, `DocDB::DBInstance`, `MWAA::Environment`, `DMS::ReplicationInstance`, `SecretsManager::Secret` and `KMS::Key`.
 - The plan lists the other resources under "Unknown price", unless they are declared free, such as a VPC or a role.
-- Not included: the traffic, the requests, the storage which grows such as the one of Aurora and DocumentDB, the surcharges of the I/O-Optimized clusters and of the extended support, the public address that a subnet gives to an instance, the additional IOPS and throughput, the free tier and the taxes.
+- Not included: the traffic, the requests, the storage which grows such as the one of Aurora, DocumentDB and MWAA, the workers and the web servers that MWAA adds with the load, the surcharges of the I/O-Optimized clusters and of the extended support, the public address that a subnet gives to an instance, the additional IOPS and throughput, the free tier and the taxes.
 - For an EC2 instance count range, the estimate uses `MaxCount` for both compute and attached volumes.
 - The plan only counts the resources to create, not the ones to update or to destroy.
 
