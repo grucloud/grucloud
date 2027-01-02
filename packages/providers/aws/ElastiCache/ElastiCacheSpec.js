@@ -1,5 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
+
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -19,16 +21,19 @@ import { ElastiCacheReplicationGroup } from "./ElastiCacheReplicationGroup.js";
 
 const GROUP = "ElastiCache";
 
+const cost = createCost(import.meta.dirname);
+
 export default pipe(
-  () => [
-    ElastiCacheCacheCluster({}),
-    ElastiCacheCacheParameterGroup({}),
-    ElastiCacheCacheSubnetGroup({}),
-    ElastiCacheGlobalReplicationGroup({}),
-    ElastiCacheReplicationGroup({}),
-    ElastiCacheUser({}),
-    ElastiCacheUserGroup({}),
-  ],
+  () => ({ cost }),
+  all([
+    ElastiCacheCacheCluster,
+    ElastiCacheCacheParameterGroup,
+    ElastiCacheCacheSubnetGroup,
+    ElastiCacheGlobalReplicationGroup,
+    ElastiCacheReplicationGroup,
+    ElastiCacheUser,
+    ElastiCacheUserGroup,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

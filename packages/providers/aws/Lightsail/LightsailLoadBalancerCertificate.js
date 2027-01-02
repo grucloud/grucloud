@@ -26,8 +26,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailLoadBalancerCertificate = ({ compare }) => ({
+export const LightsailLoadBalancerCertificate = ({ compare, cost }) => ({
   type: "LoadBalancerCertificate",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

@@ -4,6 +4,7 @@ import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
+import { diskItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -36,8 +37,9 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe(get("isSystemDisk"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailDisk = ({ compare }) => ({
+export const LightsailDisk = ({ compare, cost }) => ({
   type: "Disk",
+  cost: cost.costOf(diskItems),
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

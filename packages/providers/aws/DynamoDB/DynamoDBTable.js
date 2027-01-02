@@ -20,6 +20,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger, assignTags } from "./DynamoDBCommon.js";
 import { updateTable } from "./DynamoDBTableUpdate.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { tableItems } from "./DynamoDBCost.js";
 
 const isInstanceUp = eq(get("TableStatus"), "ACTIVE");
 
@@ -55,8 +56,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-export const DynamoDBTable = () => ({
+export const DynamoDBTable = ({ cost }) => ({
   type: "Table",
+  cost: cost.costOf(tableItems),
   package: "dynamodb",
   client: "DynamoDB",
   omitProperties: [

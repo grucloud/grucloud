@@ -26,7 +26,6 @@ export const createResources = () => [
         },
       ],
       flowName: "appflow-S3-S3",
-      schemaVersion: 1,
       sourceFlowConfig: {
         connectorType: "S3",
         sourceConnectorProperties: {

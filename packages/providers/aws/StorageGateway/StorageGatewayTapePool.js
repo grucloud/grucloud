@@ -29,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
-export const StorageGatewayTapePool = () => ({
+export const StorageGatewayTapePool = ({ cost }) => ({
   type: "TapePool",
+  cost: cost.free,
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},

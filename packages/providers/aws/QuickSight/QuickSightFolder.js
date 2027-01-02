@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightFolder = () => ({
+export const QuickSightFolder = ({ cost }) => ({
   type: "Folder",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

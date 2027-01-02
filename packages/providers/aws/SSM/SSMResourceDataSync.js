@@ -31,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMResourceDataSync = () => ({
+export const SSMResourceDataSync = ({ cost }) => ({
   type: "ResourceDataSync",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   propertiesDefault: {},

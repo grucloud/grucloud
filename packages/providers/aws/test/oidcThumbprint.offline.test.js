@@ -4,8 +4,12 @@ import { describe, it } from "node:test";
 import tls from "node:tls";
 import { assign, noop, pipe, tap } from "riocuru";
 import { IAMOpenIDConnectProvider } from "../IAM/IAMOpenIDConnectProvider.js";
+import { createCost } from "../AwsCost.js";
 
-const { create } = IAMOpenIDConnectProvider({ compare: noop });
+const { create } = IAMOpenIDConnectProvider({
+  cost: createCost(),
+  compare: noop,
+});
 
 const payload = { Url: "https://oidc.example.com" };
 

@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-export const AuditManagerAccountRegistration = () => ({
+export const AuditManagerAccountRegistration = ({ cost }) => ({
   type: "AccountRegistration",
+  cost: cost.free,
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},

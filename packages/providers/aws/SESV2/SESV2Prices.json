@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "month": {
+      "SesDedicatedIp": 24.95,
+      "SesManagedIpSubscription": 15
+    }
+  }
+}

@@ -21,6 +21,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./RedshiftCommon.js";
+import { clusterItems } from "./RedshiftCost.js";
 
 const pickId = pipe(pick(["ClusterIdentifier"]));
 
@@ -58,8 +59,9 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
-export const RedshiftCluster = ({ compare }) => ({
+export const RedshiftCluster = ({ compare, cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(clusterItems),
   package: "redshift",
   client: "Redshift",
   ignoreErrorCodes: ["ClusterNotFound", "ClusterNotFoundFault"],

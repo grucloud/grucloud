@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./QuickSightCommon.js";
+import { userItems } from "./QuickSightCost.js";
 
 const buildArn = () => get("Arn");
 
@@ -26,8 +27,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightUser = () => ({
+export const QuickSightUser = ({ cost }) => ({
   type: "User",
+  cost: cost.costOf(userItems),
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: { Namespace: "default" },

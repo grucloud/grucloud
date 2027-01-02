@@ -26,8 +26,9 @@ const findName = () =>
     })
   );
 
-export const AppRunnerCustomDomain = ({ compare }) => ({
+export const AppRunnerCustomDomain = ({ compare, cost }) => ({
   type: "CustomDomain",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

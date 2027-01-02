@@ -17,6 +17,7 @@ import { createEndpoint } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
 import { createAwsResource } from "../AwsClient.js";
+import { createCost } from "../AwsCost.js";
 import { AutoScalingAutoScalingGroup } from "../AutoScaling/AutoScalingAutoScalingGroup.js";
 
 export const Tagger = createTagger({
@@ -48,6 +49,9 @@ export const dependencyTargetGroups = {
     pipe(get("loadBalancers"), pluck("targetGroupArn")),
 };
 
+// The definition of the group needs it, even to destroy
+const cost = createCost();
+
 export const destroyAutoScalingGroupById = ({ lives, config }) =>
   pipe(
     identity,
@@ -62,7 +66,7 @@ export const destroyAutoScalingGroupById = ({ lives, config }) =>
       pipe(
         (AutoScalingGroupName) => ({ live: { AutoScalingGroupName } }),
         createAwsResource({
-          model: AutoScalingAutoScalingGroup({ config }),
+          model: AutoScalingAutoScalingGroup({ cost }),
           spec: { type: "AutoScalingGroup", group: "AutoScaling" },
           config,
         }).destroy

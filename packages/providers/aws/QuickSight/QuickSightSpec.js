@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -30,30 +31,32 @@ const GROUP = "QuickSight";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    QuickSightAccountSubscription({}),
-    QuickSightAnalysis({}),
-    QuickSightDashboard({}),
-    QuickSightDataSet({}),
-    QuickSightDataSource({}),
-    QuickSightFolder({}),
-    QuickSightFolderMembership({}),
-    QuickSightIAMPolicyAssignment({}),
-    QuickSightIngestion({}),
-    QuickSightGroup({}),
-    QuickSightGroupMembership({}),
-    QuickSightRefreshSchedule({}),
-    QuickSightTemplate({}),
-    QuickSightTemplateAlias({}),
-    QuickSightTheme({}),
+  () => ({ compare, cost }),
+  all([
+    QuickSightAccountSubscription,
+    QuickSightAnalysis,
+    QuickSightDashboard,
+    QuickSightDataSet,
+    QuickSightDataSource,
+    QuickSightFolder,
+    QuickSightFolderMembership,
+    QuickSightIAMPolicyAssignment,
+    QuickSightIngestion,
+    QuickSightGroup,
+    QuickSightGroupMembership,
+    QuickSightRefreshSchedule,
+    QuickSightTemplate,
+    QuickSightTemplateAlias,
+    QuickSightTheme,
     //QuickSightTopic({}),
     //QuickSightTopicPermission({}),
 
-    QuickSightUser({}),
-    QuickSightVPCConnection({}),
-  ],
+    QuickSightUser,
+    QuickSightVPCConnection,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

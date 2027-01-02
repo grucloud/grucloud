@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { assign, forEach, get, noop, pipe, tap } from "riocuru";
 import { AwsClient } from "../AwsClient.js";
+import { createCost } from "../AwsCost.js";
 import { EC2FlowLogs } from "../EC2/EC2FlowLogs.js";
 import { EC2VpcEndpoint } from "../EC2/EC2VpcEndpoint.js";
 import { EC2VpcEndpointService } from "../EC2/EC2VpcEndpointService.js";
@@ -78,13 +79,13 @@ const testDestroy = (params) =>
 
 const deletions = [
   {
-    spec: EC2VpcEndpoint({ compare: noop }),
+    spec: EC2VpcEndpoint({ compare: noop, cost: createCost() }),
     method: "deleteVpcEndpoints",
     live: { VpcEndpointId: "id-1" },
     notFound: "InvalidVpcEndpointId.NotFound",
   },
   {
-    spec: EC2VpcEndpointService(),
+    spec: EC2VpcEndpointService({ cost: createCost() }),
     method: "deleteVpcEndpointServiceConfigurations",
     live: { ServiceId: "id-1" },
     notFound: "InvalidVpcEndpointServiceId.NotFound",

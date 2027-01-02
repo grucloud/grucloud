@@ -15,6 +15,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./RedshiftServerlessCommon.js";
+import { singleEndpointItems } from "../EC2/EC2NetworkCost.js";
 
 const buildArn = () =>
   pipe(
@@ -44,8 +45,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-export const RedshiftServerlessEndpointAccess = () => ({
+export const RedshiftServerlessEndpointAccess = ({ cost }) => ({
   type: "EndpointAccess",
+  cost: cost.costOf(singleEndpointItems),
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},

@@ -17,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./DataSyncCommon.js";
+import { taskItems } from "./DataSyncCost.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
@@ -90,8 +91,9 @@ const findDestination = ({
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-export const DataSyncTask = () => ({
+export const DataSyncTask = ({ cost }) => ({
   type: "Task",
+  cost: cost.costOf(taskItems),
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {

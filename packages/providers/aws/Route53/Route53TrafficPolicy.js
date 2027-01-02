@@ -16,8 +16,9 @@ const decorate = ({ endpoint }) => pipe(evolve({ Document: JSON.parse }));
 const filterPayload = pipe(evolve({ Document: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53TrafficPolicy = () => ({
+export const Route53TrafficPolicy = ({ cost }) => ({
   type: "TrafficPolicy",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},

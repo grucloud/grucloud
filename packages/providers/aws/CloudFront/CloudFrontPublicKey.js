@@ -15,8 +15,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontPublicKey = ({ compare }) => ({
+export const CloudFrontPublicKey = ({ compare, cost }) => ({
   type: "PublicKey",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>

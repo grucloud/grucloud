@@ -3,6 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { RekognitionCollection } from "./RekognitionCollection.js";
 import { RekognitionProject } from "./RekognitionProject.js";
@@ -28,6 +29,7 @@ export default pipe(
         group: GROUP,
         tagsKey,
         compare: compare({}),
+        cost: free,
       })
     )
   )

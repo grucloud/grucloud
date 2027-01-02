@@ -26,8 +26,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpnConnectionRoute = ({ compare }) => ({
+export const EC2VpnConnectionRoute = ({ compare, cost }) => ({
   type: "VpnConnectionRoute",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes,

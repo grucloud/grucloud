@@ -29,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-export const AuditManagerControl = () => ({
+export const AuditManagerControl = ({ cost }) => ({
   type: "Control",
+  cost: cost.free,
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},

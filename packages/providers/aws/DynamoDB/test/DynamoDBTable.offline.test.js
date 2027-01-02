@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { compareAws } from "../../AwsCommon.js";
 import { assign, first, get, pipe, tap } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { DynamoDBTable } from "../DynamoDBTable.js";
 
 const compare = compareAws({})({});
@@ -10,7 +11,7 @@ const spec = {
   omitPropertiesExtra: [],
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
-  ...DynamoDBTable({ compare }),
+  ...DynamoDBTable({ cost: createCost() }),
 };
 
 const live = {

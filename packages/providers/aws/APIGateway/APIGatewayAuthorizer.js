@@ -74,8 +74,9 @@ const decorate = ({ live, config }) =>
 const managedByOther = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const APIGatewayAuthorizer = ({}) => ({
+export const APIGatewayAuthorizer = ({ cost }) => ({
   type: "Authorizer",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: findName,

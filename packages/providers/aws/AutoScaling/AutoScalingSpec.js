@@ -1,6 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import path from "node:path";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { AutoScalingAttachment } from "./AutoScalingAttachment.js";
@@ -15,16 +17,20 @@ const GROUP = "AutoScaling";
 
 import { compare } from "./AutoScalingCommon.js";
 
+// The instances and the volumes are the ones of EC2.
+const cost = createCost(path.join(import.meta.dirname, "../EC2"));
+
 export default pipe(
-  () => [
-    AutoScalingAttachment({}),
-    AutoScalingAutoScalingGroup({}),
-    AutoScalingLaunchConfiguration({}),
-    AutoScalingNotification({}),
-    AutoScalingPolicy({}),
-    AutoScalingScheduledAction({}),
-    //AutoScalingWarmPool({})
-  ],
+  () => ({ cost }),
+  all([
+    AutoScalingAttachment,
+    AutoScalingAutoScalingGroup,
+    AutoScalingLaunchConfiguration,
+    AutoScalingNotification,
+    AutoScalingPolicy,
+    AutoScalingScheduledAction,
+    //AutoScalingWarmPool
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

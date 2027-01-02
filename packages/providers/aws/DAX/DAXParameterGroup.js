@@ -30,8 +30,9 @@ const decorate = ({ endpoint }) =>
     omitIfEmpty(["Parameters"])
   );
 
-export const DAXParameterGroup = ({ compare }) => ({
+export const DAXParameterGroup = ({ compare, cost }) => ({
   type: "ParameterGroup",
+  cost: cost.free,
   package: "dax",
   client: "DAX",
   ignoreErrorCodes: ["ParameterGroupNotFound", "ParameterGroupNotFoundFault"],

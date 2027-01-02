@@ -13,6 +13,7 @@ import {
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { firewallRuleItems } from "./Route53ResolverCost.js";
 
 const pickId = pipe(
   tap(({ FirewallDomainListId, FirewallRuleGroupId }) => {
@@ -30,8 +31,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverFirewallRule = () => ({
+export const Route53ResolverFirewallRule = ({ cost }) => ({
   type: "FirewallRule",
+  cost: cost.costOf(firewallRuleItems),
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},

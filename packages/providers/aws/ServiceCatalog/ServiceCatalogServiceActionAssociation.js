@@ -39,8 +39,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogServiceActionAssociation = () => ({
+export const ServiceCatalogServiceActionAssociation = ({ cost }) => ({
   type: "ServiceActionAssociation",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

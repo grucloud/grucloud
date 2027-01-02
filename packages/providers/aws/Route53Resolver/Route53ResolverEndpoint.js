@@ -25,6 +25,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { buildTags, getNewCallerReference } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./Route53ResolverCommon.js";
+import { endpointItems } from "./Route53ResolverCost.js";
 
 const pickId = pipe(({ Id }) => ({ ResolverEndpointId: Id }));
 
@@ -52,8 +53,9 @@ const buildArn = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverEndpoint = ({}) => ({
+export const Route53ResolverEndpoint = ({ cost }) => ({
   type: "Endpoint",
+  cost: cost.costOf(endpointItems),
   package: "route53resolver",
   client: "Route53Resolver",
   inferName: () =>

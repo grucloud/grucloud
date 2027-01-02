@@ -56,6 +56,7 @@ const logger = Logger({
 });
 
 import { tagResource, untagResource } from "./CloudFrontCommon.js";
+import { distributionItems } from "./CloudFrontCost.js";
 
 const buildArn = () =>
   pipe(
@@ -285,8 +286,9 @@ const replaceDomainName = ({ lives, providerConfig }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontDistribution = ({ compare }) => ({
+export const CloudFrontDistribution = ({ compare, cost }) => ({
   type: "Distribution",
+  cost: cost.costOf(distributionItems),
   package: "cloudfront",
   client: "CloudFront",
   inferName: findName,

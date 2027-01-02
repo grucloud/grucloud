@@ -11,6 +11,7 @@
     "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",
@@ -21,7 +22,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/aws-client-dax": "^0.2.1",
-    "@grucloud/aws-client-dynamodb": "^0.3.0",
+    "@grucloud/aws-client-dynamodb": "^0.3.1",
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-sns": "^0.3.1",
     "@grucloud/core": "^14.8.1",

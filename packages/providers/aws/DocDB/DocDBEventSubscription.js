@@ -57,8 +57,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBEventSubscription = () => ({
+export const DocDBEventSubscription = ({ cost }) => ({
   type: "EventSubscription",
+  cost: cost.free,
   package: "docdb",
   client: "DocDB",
   omitProperties: ["EventCategoriesList"],

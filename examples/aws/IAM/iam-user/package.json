@@ -11,6 +11,7 @@
     "list-graph": "gc list -g",
     "gencode": "gc gencode",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f"
   },

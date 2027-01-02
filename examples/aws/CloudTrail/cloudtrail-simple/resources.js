@@ -4,8 +4,7 @@ export const createResources = () => [
   {
     type: "Trail",
     group: "CloudTrail",
-    properties: ({ config }) => ({
-      HomeRegion: config.region,
+    properties: ({}) => ({
       IncludeGlobalServiceEvents: true,
       IsMultiRegionTrail: true,
       IsOrganizationTrail: false,

@@ -5,15 +5,17 @@ import { describe, it } from "node:test";
 import { assign, noop, pipe, tap } from "riocuru";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { CloudTrail } from "../CloudTrail/CloudTrail.js";
 import { generateCode } from "../gencodeTester.js";
 
 const config = { region: "us-east-1" };
 
 const compare = compareAws({});
+const cost = createCost();
 
 const spec = pipe(
-  { compare },
+  { compare, cost },
   CloudTrail,
   assign({ group: () => "CloudTrail", groupType: () => "CloudTrail::Trail" }),
   createSpec({ config })

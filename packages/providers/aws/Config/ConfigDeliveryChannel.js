@@ -17,8 +17,9 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
-export const ConfigDeliveryChannel = ({}) => ({
+export const ConfigDeliveryChannel = ({ cost }) => ({
   type: "DeliveryChannel",
+  cost: cost.free,
   package: "config-service",
   client: "ConfigService",
   inferName: () => get("name"),

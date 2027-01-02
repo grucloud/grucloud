@@ -42,8 +42,9 @@ const findName =
     pipe(() => `${ConfigurationSetName}::${EventDestinationName}`)();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-export const SESV2ConfigurationSetEventDestination = () => ({
+export const SESV2ConfigurationSetEventDestination = ({ cost }) => ({
   type: "ConfigurationSetEventDestination",
+  cost: cost.free,
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},

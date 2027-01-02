@@ -40,8 +40,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-export const EMRStudio = () => ({
+export const EMRStudio = ({ cost }) => ({
   type: "Studio",
+  cost: cost.free,
   package: "emr",
   client: "EMR",
   propertiesDefault: {},

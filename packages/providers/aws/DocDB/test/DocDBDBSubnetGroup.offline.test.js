@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, get, pipe } from "riocuru";
+import { free } from "../../AwsCost.js";
 import { DocDBDBSubnetGroup } from "../DocDBDBSubnetGroup.js";
 
 const getSubnets = (live) =>
   pipe(
-    DocDBDBSubnetGroup({}),
+    DocDBDBSubnetGroup({ cost: { free } }),
     get("dependencies.subnets.dependencyIds"),
     applyTo({}),
     applyTo(live)

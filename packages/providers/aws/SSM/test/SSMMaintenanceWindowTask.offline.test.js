@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { pick, pipe } from "riocuru";
 import { SSMMaintenanceWindowTask } from "../SSMMaintenanceWindowTask.js";
+import { createCost } from "../../AwsCost.js";
 
-const spec = SSMMaintenanceWindowTask({});
+const spec = SSMMaintenanceWindowTask({ cost: createCost() });
 
 const toCode = spec.filterLive({
   lives: [],

@@ -76,8 +76,9 @@ const filterPayload = pipe(
   })
 );
 
-export const AutoScalingAttachment = ({}) => ({
+export const AutoScalingAttachment = ({ cost }) => ({
   type: "AutoScalingAttachment",
+  cost: cost.free,
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},

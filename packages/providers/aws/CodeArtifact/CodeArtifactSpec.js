@@ -4,6 +4,7 @@ import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { CodeArtifactDomain } from "./CodeArtifactDomain.js";
 import { CodeArtifactDomainPermissionsPolicy } from "./CodeArtifactDomainPermissionsPolicy.js";
 import { CodeArtifactRepository } from "./CodeArtifactRepository.js";
@@ -36,6 +37,7 @@ export default pipe(
         group: GROUP,
         tagsKey,
         compare: compare({}),
+        cost: free,
       })
     )
   )

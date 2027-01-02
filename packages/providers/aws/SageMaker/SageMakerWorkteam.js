@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerWorkteam = () => ({
+export const SageMakerWorkteam = ({ cost }) => ({
   type: "Workteam",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

@@ -21,8 +21,9 @@ const decorate =
 const managedByOther = () => pipe(eq(get("Type"), "managed"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
+export const CloudFrontOriginRequestPolicy = ({ compare, cost }) => ({
   type: "OriginRequestPolicy",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>

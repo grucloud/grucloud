@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeRule = () => ({
+export const VpcLatticeRule = ({ cost }) => ({
   type: "Rule",
+  cost: cost.free,
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},

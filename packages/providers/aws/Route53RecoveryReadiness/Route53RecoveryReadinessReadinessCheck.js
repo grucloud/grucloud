@@ -21,8 +21,12 @@ const buildArn = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
+export const Route53RecoveryReadinessReadinessCheck = ({ cost }) => ({
   type: "ReadinessCheck",
+  // https://aws.amazon.com/application-recovery-controller/pricing
+  cost: cost.costOf(() => [
+    { name: "ReadinessCheck", hour: ["ReadinessCheck"] },
+  ]),
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",
   region: "us-west-2",

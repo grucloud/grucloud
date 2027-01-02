@@ -24,8 +24,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2LocalGatewayRouteTable = () => ({
+export const EC2LocalGatewayRouteTable = ({ cost }) => ({
   type: "LocalGatewayRouteTable",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

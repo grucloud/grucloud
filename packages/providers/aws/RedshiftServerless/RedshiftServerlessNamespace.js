@@ -43,8 +43,10 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-export const RedshiftServerlessNamespace = ({ compare }) => ({
+export const RedshiftServerlessNamespace = ({ compare, cost }) => ({
   type: "Namespace",
+  // Except what it stores
+  cost: cost.free,
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},

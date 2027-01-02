@@ -13,8 +13,9 @@ const pickId = pipe(pick(["VpcIngressConnectionArn"]));
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const AppRunnerVpcIngressConnection = () => ({
+export const AppRunnerVpcIngressConnection = ({ cost }) => ({
   type: "VpcIngressConnection",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

@@ -24,6 +24,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./EMRCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { clusterItems } from "./EMRClusterCost.js";
 
 const isInstanceDown = pipe(
   get("Status.State"),
@@ -161,8 +162,9 @@ const filterPayloadCreate = ({
   },
 });
 
-export const EMRCluster = ({}) => ({
+export const EMRCluster = ({ cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(clusterItems(cost)),
   package: "emr",
   client: "EMR",
   // AWS accepts it in another operation, or under another name

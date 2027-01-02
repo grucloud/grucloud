@@ -22,6 +22,7 @@ import {
   forEach,
   get,
   includes,
+  join,
   map,
   or,
   pipe,
@@ -108,6 +109,8 @@ const spawnApp = ({
   input = "examples",
   config = "config.json",
   onCleanup = "",
+  // Without the prices, except in the tests of the free examples
+  selection = ["--paid"],
   args = [],
 }) =>
   spawn(
@@ -118,6 +121,7 @@ const spawnApp = ({
       ...["--command", command],
       ...["--logs", `${root}/logs`],
       ...["--config", `${root}/${config}`],
+      ...selection,
       ...args,
     ],
     {
@@ -147,10 +151,7 @@ const collectOutput = (app) =>
 const readText = (file) => readFile(file, "utf-8");
 
 const findFile = (name) =>
-  pipe(
-    (logs) => readdir(logs, { recursive: true }),
-    find(endsWith(name))
-  );
+  pipe((logs) => readdir(logs, { recursive: true }), find(endsWith(name)));
 
 // The content of a file of the logs, or undefined when nothing was run
 const readLogs = (name) =>
@@ -166,12 +167,13 @@ const readLogs = (name) =>
 // { results, dropped }
 const readReport = readLogs("results.json");
 
-const start = pipe(
-  assign({ root: createRoot }),
+const startIn = pipe(
   assign({ endpoint: pipe(get("root"), startFakeAws) }),
   assign({ child: spawnApp, output: () => "" }),
   tap(collectOutput)
 );
+
+const start = pipe(assign({ root: createRoot }), startIn);
 
 const isClosed = pipe(get("child.exitCode"), Number.isInteger);
 
@@ -192,6 +194,8 @@ const waitForEnd = pipe(
 );
 
 const runApp = pipe(start, waitForEnd);
+
+const runIn = pipe(startIn, waitForEnd);
 
 const interrupt = tap(({ child }) => child.kill("SIGINT"));
 
@@ -246,6 +250,32 @@ const assertCleanups = (expected) =>
 
 const WAIT_FOR_EVER =
   'sleep 60 & echo $! > "$ROOT/tmp"; mv "$ROOT/tmp" "$ROOT/pid"; wait';
+
+// "gc price" writes the costs of the example in its last argument: nothing when it fails.
+const PRICES = `
+case "$PWD" in
+  *free|*paid-update|*failed-json|*space-update) costs='{ "cost": [] }';;
+  *unknown) costs='{ "cost": [] }, {}';;
+  *paid) costs='{ "cost": [{ "name": "a", "monthly": 1 }] }';;
+  *nothing) costs='';;
+  *) exit 1;;
+esac
+case "$3" in test/resourcesUpdate1.js|"test/resources update.js") costs='{}';; esac
+for file; do :; done
+echo "{ \\"result\\": { \\"results\\": [{ \\"resources\\": [$costs] }] } }" > "$file"
+case "$PWD" in *failed-json) exit 1;; esac
+`;
+
+const addUpdate = ({ name, file = "resourcesUpdate1.js" }) =>
+  tap(({ root }) =>
+    pipe(
+      ["examples", name, "test"],
+      join(path.sep),
+      joinTo(root),
+      tap(createDirectory),
+      writeTo(file)("")
+    )
+  );
 
 const assertLog = ({ log, profile }) =>
   pipe(log, readText, assertEqual(`${profile} true\n`));
@@ -562,11 +592,76 @@ describe("gc-test", () => {
       {
         names: ["RDS/postgres", "Lambda/simple"],
         command: "true",
-        args: ["--expensive"],
+        selection: ["--expensive"],
       },
       runApp,
       assertCode(0),
       assertStatuses({ "Lambda/simple": "passed", "RDS/postgres": "passed" })
+    ));
+
+  it("only runs the free examples by default", () =>
+    pipe(
+      {
+        names: [
+          "RDS/free",
+          "unknown",
+          "paid",
+          "nothing",
+          "price-fails",
+          "failed-json",
+        ],
+        command: "true",
+        onCleanup: PRICES,
+        selection: [],
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/Skipping 5 examples which are not free.*use --paid/),
+      assertStatuses({ "RDS/free": "passed" })
+    ));
+
+  it("only runs the free examples of --services", () =>
+    pipe(
+      {
+        names: ["RDS/free", "RDS/paid"],
+        command: "true",
+        onCleanup: PRICES,
+        selection: [],
+        args: ["--services", "RDS"],
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ "RDS/free": "passed" })
+    ));
+
+  it("does not run an example whose update is not free", () =>
+    pipe(
+      {
+        names: ["paid-update"],
+        command: "true",
+        onCleanup: PRICES,
+        selection: [],
+      },
+      assign({ root: createRoot }),
+      addUpdate({ name: "paid-update" }),
+      runIn,
+      assertCode(1),
+      assertOutput(/no examples in/)
+    ));
+
+  it("passes an update filename with spaces as one argument", () =>
+    pipe(
+      {
+        names: ["space-update"],
+        command: "true",
+        onCleanup: PRICES,
+        selection: [],
+      },
+      assign({ root: createRoot }),
+      addUpdate({ name: "space-update", file: "resources update.js" }),
+      runIn,
+      assertCode(1),
+      assertOutput(/no examples in/)
     ));
 
   it("runs the services of the config file without --input", () =>

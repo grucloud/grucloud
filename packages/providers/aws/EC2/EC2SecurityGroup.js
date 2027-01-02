@@ -303,8 +303,9 @@ const filterPermissions = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2SecurityGroup = ({ compare }) => ({
+export const EC2SecurityGroup = ({ compare, cost }) => ({
   type: "SecurityGroup",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   // AWS accepts it in another operation, or under another name

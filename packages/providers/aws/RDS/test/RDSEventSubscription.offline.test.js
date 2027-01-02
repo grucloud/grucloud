@@ -13,6 +13,7 @@ import {
 } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import { createLives } from "@grucloud/core/Lives.js";
+import { createCost } from "../../AwsCost.js";
 import { RDSEventSubscription } from "../RDSEventSubscription.js";
 
 const {
@@ -23,7 +24,7 @@ const {
   findName,
   getList,
   isOurMinion,
-} = RDSEventSubscription({ compare: identity });
+} = RDSEventSubscription({ compare: identity, cost: createCost() });
 
 const config = {
   ...configProviderDefault,

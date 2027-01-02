@@ -266,8 +266,9 @@ const removeUserFromGroup =
       )
     )();
 
-export const IAMUser = ({}) => ({
+export const IAMUser = ({ cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   omitProperties: ["LoginProfile", "Policies", "AccessKeys", "SSHPublicKeys"],

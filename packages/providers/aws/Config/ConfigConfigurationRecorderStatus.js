@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, eq, get, pick, pipe, switchCase, tap } from "riocuru";
+import { eq, get, pick, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -100,9 +100,8 @@ export const ConfigConfigurationRecorderStatus = ({}) => ({
     properties: { ...otherProps },
     dependencies: { deliveryChannel },
     config,
-  }) =>
-    pipe(
-      otherProps,
-      assign({ ConfigurationRecorderName: deliveryChannel.config.name })
-    )(),
+  }) => ({
+    ...otherProps,
+    ConfigurationRecorderName: deliveryChannel.config.name,
+  }),
 });

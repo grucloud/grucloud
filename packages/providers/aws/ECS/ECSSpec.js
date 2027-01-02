@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pick, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -17,15 +18,17 @@ const GROUP = "ECS";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    ECSCapacityProvider({ compare }),
-    ECSCluster({ compare }),
-    ECSService({ compare }),
-    ECSTask({ compare }),
-    ECSTaskSet({ compare }),
-    ECSTaskDefinition({ compare }),
+  () => ({ compare, cost }),
+  all([
+    ECSCapacityProvider,
+    ECSCluster,
+    ECSService,
+    ECSTask,
+    ECSTaskSet,
+    ECSTaskDefinition,
     // {
     //   type: "ContainerInstance",
     //   dependencies: {
@@ -38,7 +41,7 @@ export default pipe(
     //   },
     //   Client: ECSContainerInstance,
     // },
-  ],
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

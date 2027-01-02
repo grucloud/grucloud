@@ -35,8 +35,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMMaintenanceWindow = () => ({
+export const SSMMaintenanceWindow = ({ cost }) => ({
   type: "MaintenanceWindow",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   findName: () => get("Name"),

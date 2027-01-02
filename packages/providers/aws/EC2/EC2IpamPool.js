@@ -49,8 +49,9 @@ const findId = () => pipe(get("IpamPoolId"));
 const pickId = pick(["IpamPoolId"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2IpamPool = ({ compare }) => ({
+export const EC2IpamPool = ({ compare, cost }) => ({
   type: "IpamPool",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamPoolId.NotFound"],

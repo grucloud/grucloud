@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-export const MediaConvertPreset = () => ({
+export const MediaConvertPreset = ({ cost }) => ({
   type: "Preset",
+  cost: cost.free,
   package: "mediaconvert",
   client: "MediaConvert",
   propertiesDefault: {},

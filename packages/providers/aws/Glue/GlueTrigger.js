@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./GlueCommon.js";
+import { triggerItems } from "./GlueCost.js";
 
 const buildArn = () =>
   pipe(
@@ -47,8 +48,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueTrigger = () => ({
+export const GlueTrigger = ({ cost }) => ({
   type: "Trigger",
+  cost: cost.costOf(triggerItems),
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

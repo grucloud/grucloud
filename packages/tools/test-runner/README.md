@@ -3,7 +3,7 @@
 Runs a command in many examples, on several AWS accounts at the same time. Each AWS profile takes the next example when it is done with the previous one.
 
 ```sh
-# gc plan in all the examples
+# gc plan in the examples which cost nothing
 node TestRunnerApp.js -i ../../../examples/aws
 
 # The full test of the API Gateway examples: deploys, updates, then destroys them
@@ -25,13 +25,39 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `-p, --profiles <string...>` | the AWS profiles                                               | the ones of the config file                                |
 | `--emulator <ports...>`      | run on AWS Emulators on these ports, or `auto`, instead of AWS |                                                            |
 | `--config <file>`            | the config file                                                | `config.json`, or `config.emulator.json` with `--emulator` |
-| `--expensive`                | run the expensive examples too, for instance RDS or MSK        |                                                            |
+| `--paid`                     | run the examples which are not free too, see below             | always with `--emulator`                                   |
+| `--expensive`                | run all the examples, also the expensive ones such as RDS      | always with `--emulator`                                   |
 | `--timeout <minutes>`        | kill the command of an example after this time                 | 120, or 3 with `--emulator`                                |
 | `--no-cleanup`               | keep the resources of the examples whose tests fail            |                                                            |
 | `--failed`                   | only run the examples which failed in the previous run         |                                                            |
 | `--logs <directory>`         | where to write the logs                                        | `logs`, next to `TestRunnerApp.js`                         |
 
-The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js). The expensive ones are always run on the emulator, which costs nothing.
+The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
+
+## Free examples
+
+On the AWS accounts, only the examples whose resources are all known to be free are run, according to `gc price`. The emulator costs nothing, so it runs all of them.
+
+```sh
+# The free ones of the services of config.json
+pnpm run aws
+
+# The free ones of all of examples/aws
+pnpm run aws:free
+
+# The paid ones too, except the expensive services
+pnpm run aws:paid
+
+# All the ones of a service, whatever they cost
+node TestRunnerApp.js -c "npm t" --paid --services RDS
+```
+
+- An example with a resource whose price is not known is skipped. Declare the price, or `cost: cost.free`, in the definition of the resource to run it: see [Prices](../../providers/aws/README.md#prices).
+- The updates of the tests, `test/resourcesUpdate1.js` for instance, must be free too.
+- The traffic and the requests are not counted, nor what the hooks of an example create.
+- It also applies to `--input`, `--services` and `--failed`: to run again a paid example which failed, add `--paid`.
+
+Finding the free ones of all the examples takes about 30 seconds.
 
 ## Services
 
@@ -48,7 +74,7 @@ node TestRunnerApp.js -c "npm t"
 node TestRunnerApp.js -c "npm t" --services Lambda ECS
 ```
 
-They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored. Without `services` nor `--input`, all the examples of `examples/aws` are run, except the expensive ones.
+They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run with `--paid`, no need for `--expensive`. With `--input`, the services of the config file are ignored. Without `services` nor `--input`, all the examples of `examples/aws` are run, except the expensive ones with `--paid`.
 
 ## Excluded examples
 

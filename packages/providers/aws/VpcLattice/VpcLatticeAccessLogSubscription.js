@@ -67,8 +67,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeAccessLogSubscription = () => ({
+export const VpcLatticeAccessLogSubscription = ({ cost }) => ({
   type: "AccessLogSubscription",
+  cost: cost.free,
   package: "vpc-lattice",
   client: "VPCLattice",
   omitProperties: ["resourceId"],

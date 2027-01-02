@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -11,13 +12,13 @@ import {
   omit,
   pipe,
   size,
-  tap,
   when,
 } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws, isOurMinion } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { CloudTrail } from "./CloudTrail.js";
 import { CloudTrailChannel } from "./CloudTrailChannel.js";
@@ -29,15 +30,17 @@ import { CloudTrailOrganizationDelegatedAdmin } from "./CloudTrailOrganizationDe
 const GROUP = "CloudTrail";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
+const cost = createCost();
 
 export default pipe(
-  () => [
+  () => ({ compare, cost }),
+  all([
     //
-    CloudTrail({ compare }),
-    CloudTrailChannel({ compare }),
-    CloudTrailEventDataStore({ compare }),
-    CloudTrailOrganizationDelegatedAdmin({}),
-  ],
+    CloudTrail,
+    CloudTrailChannel,
+    CloudTrailEventDataStore,
+    CloudTrailOrganizationDelegatedAdmin,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

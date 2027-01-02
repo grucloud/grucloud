@@ -11,8 +11,9 @@ const pickId = pipe(
 const cannotBeDeleted = () =>
   pipe(eq(get("isCrossAccountBackupEnabled"), "false"));
 
-export const BackupGlobalSettings = ({ spec, config }) => ({
+export const BackupGlobalSettings = ({ spec, config, cost }) => ({
   type: "GlobalSettings",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: () => () => "global",

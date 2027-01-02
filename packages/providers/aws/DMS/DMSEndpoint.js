@@ -93,8 +93,9 @@ const assignSecret = ({ secret, settings }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSEndpoint = ({ compare }) => ({
+export const DMSEndpoint = ({ compare, cost }) => ({
   type: "Endpoint",
+  cost: cost.free,
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {

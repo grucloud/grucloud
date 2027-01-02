@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { identity, map, noop, pipe, pluck } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { AwsCertificate } from "../AwsCertificate.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
   type: "Certificate",
@@ -14,7 +15,7 @@ const list = (certificates) =>
   AwsClient({ spec, config: { region: "us-east-1" } })(() => ({
     listCertificates: () => ({ CertificateSummaryList: certificates }),
   })).getList({
-    ...AwsCertificate({ compare: () => noop }).getList,
+    ...AwsCertificate({ cost: createCost(), compare: () => noop }).getList,
     getById: () => identity,
   })({ lives: {} });
 

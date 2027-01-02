@@ -47,8 +47,9 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe(get("IsDefault"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSDBProxyTargetGroup = () => ({
+export const RDSDBProxyTargetGroup = ({ cost }) => ({
   type: "DBProxyTargetGroup",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: ["DBProxyNotFoundFault", "DBProxyTargetGroupNotFoundFault"],

@@ -44,8 +44,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-export const SESV2ConfigurationSet = ({ compare }) => ({
+export const SESV2ConfigurationSet = ({ compare, cost }) => ({
   type: "ConfigurationSet",
+  cost: cost.free,
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},

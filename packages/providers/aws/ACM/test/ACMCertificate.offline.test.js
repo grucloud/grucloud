@@ -9,6 +9,7 @@ import {
   AwsCertificate,
   getCommonNameFromCertificate,
 } from "../AwsCertificate.js";
+import { createCost } from "../../AwsCost.js";
 
 const certificatePem = `-----BEGIN CERTIFICATE-----
 MIICfzCCAegCCQDxxeXw914Y2DANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMC
@@ -28,7 +29,7 @@ hWF6W2H9+MAlU7yvtmCQQuZmfQ==
 -----END CERTIFICATE-----`;
 
 const spec = {
-  ...AwsCertificate({ compare: () => noop }),
+  ...AwsCertificate({ cost: createCost(), compare: () => noop }),
   group: "ACM",
   groupType: "ACM::Certificate",
 };

@@ -5,6 +5,7 @@ import { retryCall } from "@grucloud/core/Retry.js";
 
 import { findNameInTagsOrId, isAwsError } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ipamPoolCidrItems } from "./EC2NetworkCost.js";
 
 const pickId = pipe(pick(["IpamPoolId", "Cidr"]));
 
@@ -19,8 +20,9 @@ const findId = () =>
 const isDeprovisioned = eq(get("State"), "deprovisioned");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2IpamPoolCidr = ({ compare }) => ({
+export const EC2IpamPoolCidr = ({ compare, cost }) => ({
   type: "IpamPoolCidr",
+  cost: cost.costWith(ipamPoolCidrItems),
   package: "ec2",
   client: "EC2",
   //TODO what is cidr does not exist

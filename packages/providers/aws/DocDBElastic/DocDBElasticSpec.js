@@ -1,5 +1,6 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
+import { createCost } from "../AwsCost.js";
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -9,12 +10,11 @@ const GROUP = "DocDBElastic";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    //
-    DocDBElasticCluster({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([DocDBElasticCluster]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

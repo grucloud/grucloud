@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { applyTo, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
+import { createCost } from "../../AwsCost.js";
 import { MemoryDBParameterGroup } from "../MemoryDBParameterGroup.js";
 
 const spec = {
-  ...MemoryDBParameterGroup({}),
+  ...MemoryDBParameterGroup({ cost: createCost() }),
   groupType: "MemoryDB::ParameterGroup",
 };
 

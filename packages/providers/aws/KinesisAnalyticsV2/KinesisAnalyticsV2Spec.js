@@ -3,6 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { KinesisAnalyticsV2Application } from "./KinesisAnalyticsV2Application.js";
 
@@ -30,6 +31,7 @@ export default pipe(
         group: GROUP,
         tagsKey,
         compare: compare({}),
+        cost: free,
       })
     )
   )

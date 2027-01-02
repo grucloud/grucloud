@@ -94,8 +94,9 @@ const assignGeneratePassword = (path) =>
     )
   );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-export const SecretsManagerSecret = ({ compare }) => ({
+export const SecretsManagerSecret = ({ compare, cost }) => ({
   type: "Secret",
+  cost: cost.costOf(() => [{ name: "secret", month: ["Secret"] }]),
   package: "secrets-manager",
   client: "SecretsManager",
   inferName: () =>

@@ -38,8 +38,9 @@ const decorate = ({ endpoint, live }) =>
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-export const EFSFileSystemPolicy = () => ({
+export const EFSFileSystemPolicy = ({ cost }) => ({
   type: "FileSystemPolicy",
+  cost: cost.free,
   package: "efs",
   client: "EFS",
   propertiesDefault: {},

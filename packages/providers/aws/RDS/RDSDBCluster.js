@@ -21,6 +21,7 @@ import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags, createEndpoint } from "../AwsCommon.js";
+import { clusterItems } from "./RDSCost.js";
 import {
   Tagger,
   renameTagList,
@@ -88,8 +89,9 @@ const pickId = pipe(
   })
 );
 
-export const RDSDBCluster = ({ compare }) => ({
+export const RDSDBCluster = ({ compare, cost }) => ({
   type: "DBCluster",
+  cost: cost.costOf(clusterItems),
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

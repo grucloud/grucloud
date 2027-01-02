@@ -43,8 +43,9 @@ const decorate = ({ endpoint }) =>
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
 // Only the cached volumes: the stored ones have other operations
-export const StorageGatewayVolume = () => ({
+export const StorageGatewayVolume = ({ cost }) => ({
   type: "Volume",
+  cost: cost.free,
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},

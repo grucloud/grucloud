@@ -30,10 +30,12 @@ import {
   assignTags,
   ignoreErrorCodes,
 } from "./KMSCommon.js";
+import { keyItems } from "./KMSCost.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html
-export const KmsReplicaKey = () => ({
+export const KmsReplicaKey = ({ cost }) => ({
   type: "ReplicaKey",
+  cost: cost.costOf(keyItems),
   package: "kms",
   client: "KMS",
   propertiesDefault: {},

@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "hour": {
+      "AppRunnerMemory": 0.007
+    },
+    "month": {
+      "AppRunnerDeployment": 1
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 import { AppRunnerAutoScalingConfiguration } from "./AppRunnerAutoScalingConfiguration.js";
@@ -17,19 +18,21 @@ import { AppRunnerVpcIngressConnection } from "./AppRunnerVpcIngressConnection.j
 const GROUP = "AppRunner";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html
 
 export default pipe(
-  () => [
-    AppRunnerAutoScalingConfiguration({}),
-    AppRunnerCustomDomain({}),
-    AppRunnerConnection({}),
-    AppRunnerObservabilityConfiguration({}),
-    AppRunnerService({}),
-    AppRunnerVpcConnector({}),
-    AppRunnerVpcIngressConnection({}),
-  ],
+  () => ({ cost }),
+  all([
+    AppRunnerAutoScalingConfiguration,
+    AppRunnerCustomDomain,
+    AppRunnerConnection,
+    AppRunnerObservabilityConfiguration,
+    AppRunnerService,
+    AppRunnerVpcConnector,
+    AppRunnerVpcIngressConnection,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

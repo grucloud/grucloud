@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueRegistry = () => ({
+export const GlueRegistry = ({ cost }) => ({
   type: "Registry",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

@@ -1,0 +1,39 @@
+{
+  "us-east-1": {
+    "hour": {
+      "DAXNode": {
+        "dax.r3.2xlarge": 1.074,
+        "dax.r3.4xlarge": 2.148,
+        "dax.r3.8xlarge": 4.295,
+        "dax.r3.large": 0.269,
+        "dax.r3.xlarge": 0.537,
+        "dax.r4.2xlarge": 1.074,
+        "dax.r4.4xlarge": 2.148,
+        "dax.r4.8xlarge": 4.295,
+        "dax.r4.16xlarge": 8.59,
+        "dax.r4.large": 0.269,
+        "dax.r4.xlarge": 0.537,
+        "dax.r5.2xlarge": 1.017,
+        "dax.r5.4xlarge": 2.034,
+        "dax.r5.8xlarge": 4.069,
+        "dax.r5.12xlarge": 6.117,
+        "dax.r5.16xlarge": 8.137,
+        "dax.r5.24xlarge": 12.234,
+        "dax.r5.large": 0.255,
+        "dax.r5.xlarge": 0.509,
+        "dax.r7i.2xlarge": 1.017,
+        "dax.r7i.4xlarge": 2.034,
+        "dax.r7i.8xlarge": 4.069,
+        "dax.r7i.12xlarge": 6.117,
+        "dax.r7i.16xlarge": 8.137,
+        "dax.r7i.24xlarge": 12.234,
+        "dax.r7i.large": 0.255,
+        "dax.r7i.xlarge": 0.509,
+        "dax.t2.medium": 0.08,
+        "dax.t2.small": 0.04,
+        "dax.t3.medium": 0.08,
+        "dax.t3.small": 0.04
+      }
+    }
+  }
+}

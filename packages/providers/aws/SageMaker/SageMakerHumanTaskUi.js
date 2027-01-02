@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerHumanTaskUi = () => ({
+export const SageMakerHumanTaskUi = ({ cost }) => ({
   type: "HumanTaskUi",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

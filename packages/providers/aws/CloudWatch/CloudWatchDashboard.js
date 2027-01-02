@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { evolve, get, omit, pick, pipe, tap, defaultsDeep } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./CloudWatchCommon.js";
+import { dashboardItems } from "./CloudWatchCost.js";
 
 const buildArn = () => get("DashboardArn");
 
@@ -19,8 +20,9 @@ const stringifyDashboardBody = evolve({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-export const CloudWatchDashboard = ({}) => ({
+export const CloudWatchDashboard = ({ cost }) => ({
   type: "Dashboard",
+  cost: cost.costOf(dashboardItems),
   package: "cloudwatch",
   client: "CloudWatch",
   inferName: () => get("DashboardName"),

@@ -51,8 +51,9 @@ const findNameClusterEndpoint = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSDBClusterEndpoint = ({ compare }) => ({
+export const RDSDBClusterEndpoint = ({ compare, cost }) => ({
   type: "DBClusterEndpoint",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: ["DBClusterEndpointNotFoundFault"],

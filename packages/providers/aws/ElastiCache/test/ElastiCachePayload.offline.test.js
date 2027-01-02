@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { ElastiCacheReplicationGroup } from "../ElastiCacheReplicationGroup.js";
 import { ElastiCacheUser } from "../ElastiCacheUser.js";
 
-const user = ElastiCacheUser({});
+const cost = createCost();
 
-const group = ElastiCacheReplicationGroup({});
+const user = ElastiCacheUser({ cost });
+
+const group = ElastiCacheReplicationGroup({ cost });
 
 const PASSWORDS = ["password-of-a-test"];
 

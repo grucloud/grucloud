@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -20,20 +21,22 @@ import { UsagePlanKey } from "./UsagePlanKey.js";
 const GROUP = "APIGateway";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    Account({}),
-    ApiKey({}),
-    APIGatewayAuthorizer({}),
-    APIGatewayClientCertificate({}),
-    RestApi({ compare }),
-    APIGatewayRestApiPolicy({}),
-    APIGatewayRequestValidator({ compare }),
-    Stage({ compare }),
-    UsagePlan({ compare }),
-    UsagePlanKey({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    Account,
+    ApiKey,
+    APIGatewayAuthorizer,
+    APIGatewayClientCertificate,
+    RestApi,
+    APIGatewayRestApiPolicy,
+    APIGatewayRequestValidator,
+    Stage,
+    UsagePlan,
+    UsagePlanKey,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

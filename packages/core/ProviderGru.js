@@ -21,6 +21,7 @@ import {
   map,
   noop,
   objOf,
+  or,
   pick,
   pipe,
   pluck,
@@ -57,6 +58,7 @@ import {
 } from "./ProviderCommon.js";
 import * as GraphCommon from "./GraphCommon.js";
 import { createLives } from "./Lives.js";
+import { toCosts } from "./cost.js";
 const logger = createLogger({ prefix: "ProviderGru" });
 
 const dependenciesTodependsOn = ({ dependencies, stacks }) =>
@@ -734,6 +736,27 @@ const makePlanApply =
       assignErrorToObject
     )();
 
+// The cost of all the resources of the infrastructure code, deployed or not
+const providerCosts = pipe(
+  all({
+    providerName: get("name"),
+    resources: pipe(
+      callProp("getTargetResources"),
+      filterOut(or(get("readOnly"), get("isDefault"))),
+      map(
+        all({
+          resource: callProp("toJSON"),
+          cost: callProp("getCost"),
+        })
+      )
+    ),
+  }),
+  assign({
+    total: pipe(get("resources"), toCosts, get("total")),
+    minimum: pipe(get("resources"), toCosts, get("minimum")),
+  })
+);
+
 const makeStartProvider =
   ({ stacks, getProvider }) =>
   ({ onStateChange, offline = false }) =>
@@ -1072,6 +1095,7 @@ const buildProviderGruObject = ({
   getProviders,
   runCommand,
   runCommandGlobal,
+  getCosts: pipe(getProviders, map(providerCosts)),
   buildGraphTarget: ({ options }) =>
     pipe(
       all({

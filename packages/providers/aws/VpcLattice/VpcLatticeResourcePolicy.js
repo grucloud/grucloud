@@ -45,8 +45,9 @@ const filterPayload = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeResourcePolicy = () => ({
+export const VpcLatticeResourcePolicy = ({ cost }) => ({
   type: "ResourcePolicy",
+  cost: cost.free,
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},

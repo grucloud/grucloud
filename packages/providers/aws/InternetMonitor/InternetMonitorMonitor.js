@@ -22,6 +22,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./InternetMonitorCommon.js";
+import { monitorItems } from "./InternetMonitorCost.js";
 
 const buildArn = () =>
   pipe(
@@ -50,8 +51,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
-export const InternetMonitorMonitor = ({ compare }) => ({
+export const InternetMonitorMonitor = ({ compare, cost }) => ({
   type: "Monitor",
+  cost: cost.costOf(monitorItems),
   package: "internetmonitor",
   client: "InternetMonitor",
   propertiesDefault: {},

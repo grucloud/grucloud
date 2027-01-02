@@ -87,8 +87,10 @@ const decorate = ({ endpoint, config, lives }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBDBCluster = ({ compare }) => ({
+export const DocDBDBCluster = ({ compare, cost }) => ({
   type: "DBCluster",
+  // Its instances are billed, and the storage by what it contains.
+  cost: cost.free,
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {

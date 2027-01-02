@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -21,6 +22,7 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags, createEndpoint } from "../AwsCommon.js";
+import { instanceItems } from "./RDSCost.js";
 
 import {
   Tagger,
@@ -133,8 +135,9 @@ const omitClusterStorage = when(isInCluster, omit(["StorageType"]));
 // The rejected environment variables are not written in the env file either.
 const writeInEnvFile = () => () => false;
 
-export const RDSDBInstance = ({ compare }) => ({
+export const RDSDBInstance = ({ compare, cost }) => ({
   type: "DBInstance",
+  cost: cost.costWith(instanceItems),
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

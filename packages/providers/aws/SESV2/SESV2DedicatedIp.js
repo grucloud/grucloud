@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { dedicatedIpItems } from "./SESV2Cost.js";
 
 const cannotBeDeleted = () => () => true;
 
@@ -20,8 +21,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESv2.html
-export const SESV2DedicatedIp = () => ({
+export const SESV2DedicatedIp = ({ cost }) => ({
   type: "DedicatedIp",
+  cost: cost.costOf(dedicatedIpItems),
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},

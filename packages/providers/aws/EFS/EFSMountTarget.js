@@ -52,8 +52,9 @@ const assignSecurityGroups = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-export const EFSMountTarget = ({ compare }) => ({
+export const EFSMountTarget = ({ compare, cost }) => ({
   type: "MountTarget",
+  cost: cost.free,
   package: "efs",
   client: "EFS",
   inferName:

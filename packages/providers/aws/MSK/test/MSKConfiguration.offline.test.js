@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe, tryCatch } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { MSKConfiguration } from "../MSKConfiguration.js";
 
-const { getById } = MSKConfiguration({});
+const { getById } = MSKConfiguration({ cost: createCost() });
 
 const LIVE = { Arn: "arn:configuration", LatestRevision: { Revision: 1 } };
 

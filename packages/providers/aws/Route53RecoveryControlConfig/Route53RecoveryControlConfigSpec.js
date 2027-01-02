@@ -1,8 +1,9 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { Route53RecoveryControlConfigCluster } from "./Route53RecoveryControlConfigCluster.js";
 
 import { Route53RecoveryControlConfigControlPanel } from "./Route53RecoveryControlConfigControlPanel.js";
@@ -12,14 +13,16 @@ import { Route53RecoveryControlConfigRoutingControl } from "./Route53RecoveryCon
 import { Route53RecoveryControlConfigSafetyRule } from "./Route53RecoveryControlConfigSafetyRule.js";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    Route53RecoveryControlConfigCluster({}),
-    Route53RecoveryControlConfigControlPanel({}),
-    Route53RecoveryControlConfigRoutingControl({}),
-    Route53RecoveryControlConfigSafetyRule({}),
-  ],
+  () => ({ cost }),
+  all([
+    Route53RecoveryControlConfigCluster,
+    Route53RecoveryControlConfigControlPanel,
+    Route53RecoveryControlConfigRoutingControl,
+    Route53RecoveryControlConfigSafetyRule,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

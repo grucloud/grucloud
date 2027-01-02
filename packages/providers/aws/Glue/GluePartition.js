@@ -31,8 +31,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GluePartition = () => ({
+export const GluePartition = ({ cost }) => ({
   type: "Partition",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

@@ -33,8 +33,9 @@ const toPolicyHashCondition = pipe(
 const ignoreErrorCodes = ["EntityNotFoundException"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueResourcePolicy = () => ({
+export const GlueResourcePolicy = ({ cost }) => ({
   type: "ResourcePolicy",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

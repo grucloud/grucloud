@@ -29,8 +29,9 @@ const pickId = pipe(
   })
 );
 
-export const APIGatewayRequestValidator = ({ compare }) => ({
+export const APIGatewayRequestValidator = ({ compare, cost }) => ({
   type: "RequestValidator",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName:

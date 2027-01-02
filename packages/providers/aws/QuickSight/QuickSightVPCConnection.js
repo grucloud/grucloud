@@ -42,8 +42,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightVPCConnection = () => ({
+export const QuickSightVPCConnection = ({ cost }) => ({
   type: "VPCConnection",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

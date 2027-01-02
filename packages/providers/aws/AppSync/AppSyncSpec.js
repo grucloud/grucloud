@@ -3,6 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 import { compareAws, isOurMinionObject } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { AppSyncFunction } from "./AppSyncFunction.js";
 
@@ -31,6 +32,12 @@ export default pipe(
     createResource(AppSyncResolver({ compare })),
   ],
   map(
-    defaultsDeep({ group: GROUP, tagsKey, isOurMinion, compare: compare({}) })
+    defaultsDeep({
+      group: GROUP,
+      tagsKey,
+      isOurMinion,
+      compare: compare({}),
+      cost: free,
+    })
   )
 );

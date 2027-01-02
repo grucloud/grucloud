@@ -26,8 +26,9 @@ const extractName = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubInsight = () => ({
+export const SecurityHubInsight = ({ cost }) => ({
   type: "Insight",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

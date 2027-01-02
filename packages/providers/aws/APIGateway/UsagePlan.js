@@ -38,8 +38,9 @@ const sortByApi = sort((a, b) => toKey(a).localeCompare(toKey(b)));
 const pickId = pipe(({ id }) => ({ usagePlanId: id }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const UsagePlan = ({ compare }) => ({
+export const UsagePlan = ({ compare, cost }) => ({
   type: "UsagePlan",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: () => get("name"),

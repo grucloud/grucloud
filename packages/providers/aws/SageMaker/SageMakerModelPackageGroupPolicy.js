@@ -32,8 +32,9 @@ const filterPayload = pipe(
   })
 );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerModelPackageGroupPolicy = () => ({
+export const SageMakerModelPackageGroupPolicy = ({ cost }) => ({
   type: "ModelPackageGroupPolicy",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

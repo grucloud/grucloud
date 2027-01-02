@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -37,36 +38,38 @@ import { SageMakerWorkteam } from "./SageMakerWorkteam.js";
 const GROUP = "SageMaker";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    SageMakerApp({}),
-    SageMakerAppImageConfig({}),
-    SageMakerCodeRepository({}),
-    SageMakerDeviceFleet({}),
-    SageMakerDataQualityJobDefinition({}),
-    SageMakerDomain({}),
-    SageMakerEndpoint({}),
-    SageMakerEndpointConfig({}),
-    SageMakerFeatureGroup({}),
-    SageMakerFlowDefinition({}),
-    SageMakerHumanTaskUi({}),
-    SageMakerImage({}),
-    SageMakerImageVersion({}),
-    SageMakerModel({}),
-    SageMakerModelPackageGroup({}),
-    SageMakerModelPackageGroupPolicy({}),
-    SageMakerMonitoringSchedule({}),
-    SageMakerNotebookInstance({}),
-    SageMakerNotebookInstanceLifecycleConfig({}),
-    SageMakerProject({}),
-    SageMakerServiceCatalogPortfolio({}),
-    SageMakerSpace({}),
-    SageMakerStudioLifecycleConfig({}),
-    SageMakerUserProfile({}),
-    SageMakerWorkforce({}),
-    SageMakerWorkteam({}),
-  ],
+  () => ({ cost }),
+  all([
+    SageMakerApp,
+    SageMakerAppImageConfig,
+    SageMakerCodeRepository,
+    SageMakerDeviceFleet,
+    SageMakerDataQualityJobDefinition,
+    SageMakerDomain,
+    SageMakerEndpoint,
+    SageMakerEndpointConfig,
+    SageMakerFeatureGroup,
+    SageMakerFlowDefinition,
+    SageMakerHumanTaskUi,
+    SageMakerImage,
+    SageMakerImageVersion,
+    SageMakerModel,
+    SageMakerModelPackageGroup,
+    SageMakerModelPackageGroupPolicy,
+    SageMakerMonitoringSchedule,
+    SageMakerNotebookInstance,
+    SageMakerNotebookInstanceLifecycleConfig,
+    SageMakerProject,
+    SageMakerServiceCatalogPortfolio,
+    SageMakerSpace,
+    SageMakerStudioLifecycleConfig,
+    SageMakerUserProfile,
+    SageMakerWorkforce,
+    SageMakerWorkteam,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

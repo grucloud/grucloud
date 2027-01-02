@@ -85,8 +85,9 @@ const deleteCidr = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53CidrCollection = () => ({
+export const Route53CidrCollection = ({ cost }) => ({
   type: "CidrCollection",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   propertiesDefault: {},

@@ -20,6 +20,7 @@ import {
   inferRequestMACSec,
   deleteSecrets,
 } from "./DirectConnectCommon.js";
+import { connectionItems } from "./DirectConnectCost.js";
 
 // TODO ownerAccount managedByOther
 
@@ -55,8 +56,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectConnection = ({ compare }) => ({
+export const DirectConnectConnection = ({ compare, cost }) => ({
   type: "Connection",
+  cost: cost.costOf(connectionItems),
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

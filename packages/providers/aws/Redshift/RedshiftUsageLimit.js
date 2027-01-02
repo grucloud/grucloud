@@ -28,8 +28,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftUsageLimit = () => ({
+export const RedshiftUsageLimit = ({ cost }) => ({
   type: "UsageLimit",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},

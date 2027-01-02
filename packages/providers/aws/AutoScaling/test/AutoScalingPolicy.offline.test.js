@@ -1,8 +1,11 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
+import { createCost } from "../../AwsCost.js";
 import { AutoScalingPolicy } from "../AutoScalingPolicy.js";
 
-const isManagedByOther = AutoScalingPolicy().managedByOther({});
+const isManagedByOther = AutoScalingPolicy({
+  cost: createCost(),
+}).managedByOther({});
 
 describe("AutoScalingPolicy", () => {
   it("the policy created by ECS is managed by other", () =>

@@ -1,0 +1,14 @@
+{
+  "us-east-1": {
+    "hour": {
+      "TableReadUnit": {
+        "STANDARD": 0.00013,
+        "STANDARD_INFREQUENT_ACCESS": 0.00016
+      },
+      "TableWriteUnit": {
+        "STANDARD": 0.00065,
+        "STANDARD_INFREQUENT_ACCESS": 0.00081
+      }
+    }
+  }
+}

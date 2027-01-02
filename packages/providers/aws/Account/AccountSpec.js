@@ -3,6 +3,7 @@ import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 const GROUP = "Account";
 
@@ -24,6 +25,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
       })
     )
   )

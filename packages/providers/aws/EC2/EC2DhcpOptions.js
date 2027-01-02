@@ -68,8 +68,9 @@ const managedByOther = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkDhcpOptions.html
-export const EC2DhcpOptions = ({ compare }) => ({
+export const EC2DhcpOptions = ({ compare, cost }) => ({
   type: "DhcpOptions",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: [

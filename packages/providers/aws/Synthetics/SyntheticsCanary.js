@@ -30,6 +30,7 @@ import { createZipBuffer, openZip } from "../zip.js";
 
 import { Tagger } from "./SyntheticsCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { canaryItems } from "./SyntheticsCost.js";
 
 const buildArn = () =>
   pipe(
@@ -90,8 +91,9 @@ const decorate = ({ endpoint, lives, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
-export const SyntheticsCanary = () => ({
+export const SyntheticsCanary = ({ cost }) => ({
   type: "Canary",
+  cost: cost.costOf(canaryItems),
   package: "synthetics",
   client: "Synthetics",
   displayResource: () => pipe(omit(["Code.ZipFile", "Code.Data"])),

@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -14,14 +15,11 @@ import { TransferWorkflow } from "./TransferWorkflow.js";
 const GROUP = "Transfer";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    TransferAccess({ compare }),
-    TransferServer({ compare }),
-    TransferUser({ compare }),
-    TransferWorkflow({ compare }),
-  ],
+  () => ({ cost }),
+  all([TransferAccess, TransferServer, TransferUser, TransferWorkflow]),
   map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({

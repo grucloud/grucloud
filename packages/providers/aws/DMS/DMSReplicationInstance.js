@@ -1,14 +1,19 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
+  filter,
   get,
+  lt,
   map,
   omit,
   pick,
   pipe,
   pluck,
+  startsWith,
+  switchCase,
   tap,
   when,
 } from "riocuru";
@@ -58,9 +63,36 @@ const decorate = ({ endpoint, config }) =>
     listTagsForResource({ endpoint, buildArn: buildArn() })
   );
 
+const deploymentOf = switchCase(get("MultiAZ"), "multi", "single");
+
+const instanceItem = ({ ReplicationInstanceClass, ...others }) => ({
+  name: "instance",
+  hour: ["Instance", deploymentOf(others), ReplicationInstanceClass],
+});
+
+// The price of an instance includes 50 GB of storage for the burstable ones, 100 GB for the others.
+// https://aws.amazon.com/dms/pricing
+const includedStorage = switchCase(
+  pipe(get("ReplicationInstanceClass", ""), startsWith("dms.t")),
+  50,
+  100
+);
+
+const storageItem = ({ AllocatedStorage = 0, ...others }) => ({
+  name: "storage",
+  month: ["Storage", deploymentOf(others)],
+  quantity: AllocatedStorage - includedStorage(others),
+});
+
+const costItems = pipe(
+  all([instanceItem, storageItem]),
+  filter(pipe(get("quantity", 1), lt(0)))
+);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSReplicationInstance = ({ compare }) => ({
+export const DMSReplicationInstance = ({ compare, cost }) => ({
   type: "ReplicationInstance",
+  cost: cost.costOf(costItems),
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},

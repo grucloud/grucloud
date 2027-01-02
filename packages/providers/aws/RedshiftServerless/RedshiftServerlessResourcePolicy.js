@@ -51,8 +51,9 @@ const decorate = ({ endpoint, config }) =>
 const filterPayload = pipe(evolve({ policy: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-export const RedshiftServerlessResourcePolicy = () => ({
+export const RedshiftServerlessResourcePolicy = ({ cost }) => ({
   type: "ResourcePolicy",
+  cost: cost.free,
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},

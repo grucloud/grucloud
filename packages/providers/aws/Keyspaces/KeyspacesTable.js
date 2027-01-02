@@ -16,6 +16,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./KeyspacesCommon.js";
+import { tableItems } from "./KeyspacesCost.js";
 
 const buildArn = () =>
   pipe(
@@ -42,8 +43,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html
-export const KeyspacesTable = () => ({
+export const KeyspacesTable = ({ cost }) => ({
   type: "Table",
+  cost: cost.costOf(tableItems),
   package: "keyspaces",
   client: "Keyspaces",
   cannotBeDeleted,

@@ -19,6 +19,7 @@ import { buildTags } from "../AwsCommon.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
 
 import { tagResource, untagResource } from "./EC2Common.js";
+import { verifiedAccessEndpointItems } from "./EC2NetworkCost.js";
 
 const findId = () =>
   pipe(
@@ -39,8 +40,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VerifiedAccessEndpoint = () => ({
+export const EC2VerifiedAccessEndpoint = ({ cost }) => ({
   type: "VerifiedAccessEndpoint",
+  cost: cost.costOf(verifiedAccessEndpointItems),
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

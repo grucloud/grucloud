@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-export const CodePipelineWebhook = () => ({
+export const CodePipelineWebhook = ({ cost }) => ({
   type: "Webhook",
+  cost: cost.free,
   package: "codepipeline",
   client: "CodePipeline",
   propertiesDefault: {},

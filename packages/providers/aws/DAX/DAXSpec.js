@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -13,14 +14,11 @@ import { DAXSubnetGroup } from "./DAXSubnetGroup.js";
 const GROUP = "DAX";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    //
-    DAXCluster({ compare }),
-    DAXParameterGroup({}),
-    DAXSubnetGroup({}),
-  ],
+  () => ({ compare, cost }),
+  all([DAXCluster, DAXParameterGroup, DAXSubnetGroup]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

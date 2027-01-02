@@ -77,8 +77,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-export const WAFV2WebACLAssociation = () => ({
+export const WAFV2WebACLAssociation = ({ cost }) => ({
   type: "WebACLAssociation",
+  cost: cost.free,
   package: "wafv2",
   client: "WAFV2",
   ignoreErrorCodes,

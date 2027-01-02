@@ -18,6 +18,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignArnAttachment } from "./NetworkManagerCommon.js";
+import { attachmentItems } from "./NetworkManagerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -51,8 +52,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerSiteToSiteVpnAttachment = () => ({
+export const NetworkManagerSiteToSiteVpnAttachment = ({ cost }) => ({
   type: "SiteToSiteVpnAttachment",
+  cost: cost.costOf(attachmentItems),
   package: "networkmanager",
   client: "NetworkManager",
   propertiesDefault: {},

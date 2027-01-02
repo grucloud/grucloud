@@ -18,8 +18,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailStaticIp = () => ({
+export const LightsailStaticIp = ({ cost }) => ({
   type: "StaticIp",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

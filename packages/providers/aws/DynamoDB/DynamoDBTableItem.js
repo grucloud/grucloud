@@ -43,8 +43,9 @@ const filterPayload = ({ TableName, Key, Attributes }) =>
   pipe(() => ({ TableName, Item: { ...Key, ...Attributes } }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-export const DynamoDBTableItem = () => ({
+export const DynamoDBTableItem = ({ cost }) => ({
   type: "TableItem",
+  cost: cost.free,
   package: "dynamodb",
   client: "DynamoDB",
   propertiesDefault: {},

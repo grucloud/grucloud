@@ -27,8 +27,9 @@ const extractName = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubFindingAggregator = () => ({
+export const SecurityHubFindingAggregator = ({ cost }) => ({
   type: "FindingAggregator",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

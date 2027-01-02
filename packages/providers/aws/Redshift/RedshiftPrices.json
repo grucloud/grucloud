@@ -1,0 +1,18 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Node": {
+        "dc2.8xlarge": 4.8,
+        "dc2.large": 0.25,
+        "ra3.4xlarge": 3.26,
+        "ra3.16xlarge": 13.04,
+        "ra3.large": 0.543,
+        "ra3.xlplus": 1.086,
+        "rg.4xlarge": 3.04267,
+        "rg.12xlarge": 9.128,
+        "rg.large": 0.3801,
+        "rg.xlarge": 0.7602
+      }
+    }
+  }
+}

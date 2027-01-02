@@ -20,8 +20,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerImageVersion = () => ({
+export const SageMakerImageVersion = ({ cost }) => ({
   type: "ImageVersion",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

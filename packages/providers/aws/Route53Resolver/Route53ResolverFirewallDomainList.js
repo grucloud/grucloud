@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./Route53ResolverCommon.js";
+import { domainListItems } from "./Route53ResolverCost.js";
 
 const pickId = pipe(
   tap(({ FirewallDomainListId }) => {
@@ -37,8 +38,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverFirewallDomainList = () => ({
+export const Route53ResolverFirewallDomainList = ({ cost }) => ({
   type: "FirewallDomainList",
+  cost: cost.costOf(domainListItems),
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},

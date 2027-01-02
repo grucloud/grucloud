@@ -17,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./ServiceDiscoveryCommon.js";
+import { hostedZoneItems } from "../Route53/Route53Cost.js";
 
 const managedByOther = () =>
   pipe(get("Tags"), some(eq(get("Key"), "AmazonECSManaged")));
@@ -59,8 +60,9 @@ const decorate = ({ endpoint, lives, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-export const ServiceDiscoveryPrivateDnsNamespace = () => ({
+export const ServiceDiscoveryPrivateDnsNamespace = ({ cost }) => ({
   type: "PrivateDnsNamespace",
+  cost: cost.costOf(hostedZoneItems),
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},

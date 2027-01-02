@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { all, assign, get, identity, map, pipe, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
+import { createCost } from "../../AwsCost.js";
 import { EC2TransitGatewayRouteTableAssociation } from "../EC2TransitGatewayRouteTableAssociation.js";
 import { EC2TransitGatewayRouteTablePropagation } from "../EC2TransitGatewayRouteTablePropagation.js";
 
@@ -43,10 +44,12 @@ const createWith = pipe(
 
 const association = EC2TransitGatewayRouteTableAssociation({
   compare: identity,
+  cost: createCost(),
 });
 
 const propagation = EC2TransitGatewayRouteTablePropagation({
   compare: identity,
+  cost: createCost(),
 });
 
 const assertCreated = (actual) => assert.deepEqual(actual, payload);

@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSReplicationSubnetGroup = ({ compare }) => ({
+export const DMSReplicationSubnetGroup = ({ compare, cost }) => ({
   type: "ReplicationSubnetGroup",
+  cost: cost.free,
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},

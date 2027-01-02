@@ -58,8 +58,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueMLTransform = () => ({
+export const GlueMLTransform = ({ cost }) => ({
   type: "MLTransform",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

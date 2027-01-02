@@ -19,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./WorkSpacesCommon.js";
+import { workspaceItems } from "./WorkSpacesCost.js";
 
 const buildArn = () =>
   pipe(
@@ -57,8 +58,9 @@ const filterPayload = (payload) => ({ Workspaces: [payload] });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
 const pickId = pick(["WorkspaceId"]);
 
-export const WorkSpacesWorkspace = () => ({
+export const WorkSpacesWorkspace = ({ cost }) => ({
   type: "Workspace",
+  cost: cost.costOf(workspaceItems),
   package: "workspaces",
   client: "WorkSpaces",
   propertiesDefault: {},

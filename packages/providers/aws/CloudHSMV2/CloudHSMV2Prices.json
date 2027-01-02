@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "hour": {
+      "hsm1.medium": 1.6,
+      "hsm2m.medium": 1.6
+    }
+  }
+}

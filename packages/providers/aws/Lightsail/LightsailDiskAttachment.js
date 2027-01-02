@@ -44,8 +44,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailDiskAttachment = ({ compare }) => ({
+export const LightsailDiskAttachment = ({ compare, cost }) => ({
   type: "DiskAttachment",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

@@ -6,6 +6,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./MediaConnectCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { flowItems } from "./MediaConnectCost.js";
 
 const buildArn = () =>
   pipe(
@@ -41,8 +42,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConnect.html
-export const MediaConnectFlow = () => ({
+export const MediaConnectFlow = ({ cost }) => ({
   type: "Flow",
+  cost: cost.costOf(flowItems),
   package: "mediaconnect",
   client: "MediaConnect",
   propertiesDefault: {},

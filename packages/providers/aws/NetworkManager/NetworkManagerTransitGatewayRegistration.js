@@ -13,8 +13,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerTransitGatewayRegistration = () => ({
+export const NetworkManagerTransitGatewayRegistration = ({ cost }) => ({
   type: "TransitGatewayRegistration",
+  cost: cost.free,
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ValidationException"],

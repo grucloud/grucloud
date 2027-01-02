@@ -36,8 +36,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-export const GuardDutyOrganizationAdminAccount = () => ({
+export const GuardDutyOrganizationAdminAccount = ({ cost }) => ({
   type: "OrganizationAdminAccount",
+  cost: cost.free,
   package: "guardduty",
   client: "GuardDuty",
   propertiesDefault: {},

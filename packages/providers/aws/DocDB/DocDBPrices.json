@@ -1,0 +1,46 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Instance": {
+        "db.r4.2xlarge": 1.108,
+        "db.r4.4xlarge": 2.216,
+        "db.r4.8xlarge": 4.432,
+        "db.r4.16xlarge": 8.864,
+        "db.r4.large": 0.277,
+        "db.r4.xlarge": 0.554,
+        "db.r5.2xlarge": 1.108,
+        "db.r5.4xlarge": 2.216,
+        "db.r5.8xlarge": 4.4312,
+        "db.r5.12xlarge": 6.648,
+        "db.r5.16xlarge": 8.8624,
+        "db.r5.24xlarge": 13.296,
+        "db.r5.large": 0.277,
+        "db.r5.xlarge": 0.554,
+        "db.r6g.2xlarge": 1.0526,
+        "db.r6g.4xlarge": 2.1052,
+        "db.r6g.8xlarge": 4.20964,
+        "db.r6g.12xlarge": 6.3156,
+        "db.r6g.16xlarge": 8.41928,
+        "db.r6g.large": 0.26315,
+        "db.r6g.xlarge": 0.5263,
+        "db.r6gd.2xlarge": 1.2842,
+        "db.r6gd.4xlarge": 2.5683,
+        "db.r6gd.8xlarge": 5.1358,
+        "db.r6gd.12xlarge": 7.705,
+        "db.r6gd.16xlarge": 10.2715,
+        "db.r6gd.xlarge": 0.6421,
+        "db.r8g.2xlarge": 1.1041774,
+        "db.r8g.4xlarge": 2.2083548,
+        "db.r8g.8xlarge": 4.41591236,
+        "db.r8g.12xlarge": 6.6250644,
+        "db.r8g.16xlarge": 8.83182472,
+        "db.r8g.24xlarge": 13.250129,
+        "db.r8g.48xlarge": 26.500258,
+        "db.r8g.large": 0.27604435,
+        "db.r8g.xlarge": 0.5520887,
+        "db.t3.medium": 0.078,
+        "db.t4g.medium": 0.07566
+      }
+    }
+  }
+}

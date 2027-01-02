@@ -30,6 +30,7 @@ import {
   replaceArnWithAccountAndRegion,
   replaceAccountAndRegion,
 } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
 const GROUP = "S3";
@@ -319,5 +320,5 @@ export default pipe(
         ),
     },
   ],
-  map(defaultsDeep({ group: GROUP, isOurMinion }))
+  map(defaultsDeep({ group: GROUP, isOurMinion, cost: free }))
 );

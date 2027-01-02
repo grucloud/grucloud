@@ -7,6 +7,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, buildTagsEcs } from "./ECSCommon.js";
 import { updateByOperations } from "../updateFields.js";
+import { singleTaskItems } from "./ECSCost.js";
 
 const buildArn = () =>
   pipe(
@@ -44,8 +45,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-export const ECSTask = () => ({
+export const ECSTask = ({ cost }) => ({
   type: "Task",
+  cost: cost.costWith(singleTaskItems),
   package: "ecs",
   client: "ECS",
   propertiesDefault: {},

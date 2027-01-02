@@ -47,8 +47,22 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSDBProxy = () => ({
+// AWS bills the vCPUs of the databases, which are not in the proxy: this is the minimum charge.
+// https://aws.amazon.com/rds/proxy/pricing
+const MINIMUM_VCPUS = 2;
+
+const costItems = () => [
+  {
+    name: "proxy",
+    hour: ["ProxyVcpu"],
+    quantity: MINIMUM_VCPUS,
+    minimumSeconds: 600,
+  },
+];
+
+export const RDSDBProxy = ({ cost }) => ({
   type: "DBProxy",
+  cost: cost.costOf(costItems),
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: ["DBProxyNotFoundFault"],

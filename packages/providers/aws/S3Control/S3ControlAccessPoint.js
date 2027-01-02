@@ -68,8 +68,9 @@ const deleteAccessPointPolicy = ({ endpoint }) =>
   pipe(pickId, endpoint().deleteAccessPointPolicy);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-export const S3ControlAccessPoint = () => ({
+export const S3ControlAccessPoint = ({ cost }) => ({
   type: "AccessPoint",
+  cost: cost.free,
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},

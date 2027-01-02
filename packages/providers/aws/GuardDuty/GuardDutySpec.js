@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -19,19 +20,21 @@ import { GuardDutyThreatIntelSet } from "./GuardDutyThreatIntelSet.js";
 const GROUP = "GuardDuty";
 
 const compare = compareAws({});
+const cost = createCost();
 
 export default pipe(
-  () => [
-    GuardDutyDetector({ compare }),
-    GuardDutyFilter({ compare }),
+  () => ({ compare, cost }),
+  all([
+    GuardDutyDetector,
+    GuardDutyFilter,
     // GuardDutyInviteAccepter({})
-    GuardDutyIPSet({ compare }),
-    GuardDutyMember({ compare }),
-    GuardDutyOrganizationAdminAccount({ compare }),
-    GuardDutyOrganizationConfiguration({}),
-    GuardDutyPublishingDestination({}),
-    GuardDutyThreatIntelSet({}),
-  ],
+    GuardDutyIPSet,
+    GuardDutyMember,
+    GuardDutyOrganizationAdminAccount,
+    GuardDutyOrganizationConfiguration,
+    GuardDutyPublishingDestination,
+    GuardDutyThreatIntelSet,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

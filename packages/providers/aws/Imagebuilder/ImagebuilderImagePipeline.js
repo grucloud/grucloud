@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./ImagebuilderCommon.js";
+import { pipelineItems } from "./ImagebuilderCost.js";
 
 const buildArn = () =>
   pipe(
@@ -30,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-export const ImagebuilderImagePipeline = () => ({
+export const ImagebuilderImagePipeline = ({ cost }) => ({
   type: "ImagePipeline",
+  cost: cost.costOf(pipelineItems),
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {

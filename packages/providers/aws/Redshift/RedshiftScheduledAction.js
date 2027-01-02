@@ -38,8 +38,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftScheduledAction = () => ({
+export const RedshiftScheduledAction = ({ cost }) => ({
   type: "ScheduledAction",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},

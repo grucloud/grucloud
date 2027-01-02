@@ -34,8 +34,9 @@ const filterPayload = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-export const ACMPCAPolicy = ({ compare }) => ({
+export const ACMPCAPolicy = ({ compare, cost }) => ({
   type: "Policy",
+  cost: cost.free,
   package: "acm-pca",
   client: "ACMPCA",
   propertiesDefault: {},

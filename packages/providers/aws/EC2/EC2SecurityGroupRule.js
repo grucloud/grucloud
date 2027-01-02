@@ -499,8 +499,9 @@ const update =
       tap(create({ kind, authorizeSecurityGroup }))
     )();
 
-export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
+export const EC2SecurityGroupRuleIngress = ({ spec, config, cost }) => ({
   type: "SecurityGroupRuleIngress",
+  cost: cost.free,
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
@@ -556,8 +557,9 @@ export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
   isDefault: isDefault({ IsEgress: false }),
 });
 
-export const EC2SecurityGroupRuleEgress = ({ spec, config }) => ({
+export const EC2SecurityGroupRuleEgress = ({ spec, config, cost }) => ({
   type: "SecurityGroupRuleEgress",
+  cost: cost.free,
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

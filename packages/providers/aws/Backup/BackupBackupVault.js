@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   get,
@@ -32,8 +31,9 @@ const managedByOther = () =>
     managedByEFS
   );
 
-export const BackupBackupVault = ({ spec, config }) => ({
+export const BackupBackupVault = ({ spec, config, cost }) => ({
   type: "BackupVault",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: () => get("BackupVaultName"),
@@ -68,8 +68,10 @@ export const BackupBackupVault = ({ spec, config }) => ({
   create: {
     method: "createBackupVault",
     pickCreated: ({ payload }) => pipe(identity),
-    filterPayload: ({ Tags, ...other }) =>
-      pipe(other, assign({ BackupVaultTags: Tags }))(),
+    filterPayload: ({ Tags, ...other }) => ({
+      ...other,
+      BackupVaultTags: Tags,
+    }),
   },
   update:
     ({ endpoint }) =>

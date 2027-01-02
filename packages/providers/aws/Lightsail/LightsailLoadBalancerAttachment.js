@@ -29,8 +29,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailLoadBalancerAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerAttachment = ({ compare, cost }) => ({
   type: "LoadBalancerAttachment",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

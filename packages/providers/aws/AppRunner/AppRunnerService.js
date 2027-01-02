@@ -25,6 +25,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./AppRunnerCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
+import { serviceItems } from "./AppRunnerCost.js";
 
 const EnvironmentResourcesType = [
   {
@@ -75,8 +76,9 @@ const replaceRuntimeEnvironment =
       )
     )();
 
-export const AppRunnerService = ({ compare }) => ({
+export const AppRunnerService = ({ compare, cost }) => ({
   type: "Service",
+  cost: cost.costWith(serviceItems),
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

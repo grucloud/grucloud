@@ -6,6 +6,7 @@ import { all, forEach, get, identity, noop, pipe, tap } from "riocuru";
 import { generateCode } from "../../gencodeTester.js";
 import { ElasticLoadBalancingV2Listener } from "../ELBListener.js";
 import { ElasticLoadBalancingV2Rule } from "../ELBRule.js";
+import { createCost } from "../../AwsCost.js";
 
 const compare = () => identity;
 
@@ -22,9 +23,13 @@ const toSpec = (spec) => ({
   groupType: `ElasticLoadBalancingV2::${spec.type}`,
 });
 
-const listener = toSpec(ElasticLoadBalancingV2Listener({ compare }));
+const listener = toSpec(
+  ElasticLoadBalancingV2Listener({ cost: createCost(), compare })
+);
 
-const rule = toSpec(ElasticLoadBalancingV2Rule({ compare }));
+const rule = toSpec(
+  ElasticLoadBalancingV2Rule({ cost: createCost(), compare })
+);
 
 const toAction = (TargetGroupStickinessConfig) => ({
   Type: "forward",

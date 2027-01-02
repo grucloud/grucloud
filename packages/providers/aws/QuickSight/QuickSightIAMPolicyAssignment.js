@@ -22,8 +22,9 @@ const decorate = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightIAMPolicyAssignment = () => ({
+export const QuickSightIAMPolicyAssignment = ({ cost }) => ({
   type: "IAMPolicyAssignment",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

@@ -83,8 +83,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftEventSubscription = ({ compare }) => ({
+export const RedshiftEventSubscription = ({ compare, cost }) => ({
   type: "EventSubscription",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},

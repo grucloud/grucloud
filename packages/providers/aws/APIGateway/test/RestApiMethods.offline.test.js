@@ -3,8 +3,10 @@ import { describe, it } from "node:test";
 import { get, keys, pipe, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { RestApi } from "../RestApi.js";
+import { createCost } from "../../AwsCost.js";
 
 const { decorate } = RestApi({
+  cost: createCost(),
   compare: compareAws({ tagsKey: "tags" }),
 }).getById;
 

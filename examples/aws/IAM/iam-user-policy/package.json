@@ -6,6 +6,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node test/iac.test.js",
+    "price": "gc price",
     "tree": "gc tree",
     "list": "gc list",
     "list-graph": "gc list -g",

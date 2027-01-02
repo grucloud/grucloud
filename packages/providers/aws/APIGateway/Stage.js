@@ -23,6 +23,7 @@ import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
+import { stageItems } from "./APIGatewayCost.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
@@ -75,8 +76,9 @@ const createPatchOperations = pipe(
   flatten
 );
 
-export const Stage = ({ compare }) => ({
+export const Stage = ({ compare, cost }) => ({
   type: "Stage",
+  cost: cost.costOf(stageItems),
   package: "api-gateway",
   client: "APIGateway",
   // AWS accepts it in another operation, or under another name

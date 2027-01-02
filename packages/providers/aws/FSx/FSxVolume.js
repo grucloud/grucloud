@@ -47,8 +47,10 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxVolume = () => ({
+export const FSxVolume = ({ cost }) => ({
   type: "Volume",
+  // In the storage of its file system
+  cost: cost.free,
   package: "fsx",
   client: "FSx",
   managedByOther,

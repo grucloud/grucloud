@@ -1,13 +1,29 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, first, flatMap, get, map, pipe, size, slice, split } from "riocuru";
+import {
+  callProp,
+  every,
+  first,
+  flatMap,
+  forEach,
+  get,
+  gte,
+  join,
+  map,
+  pipe,
+  size,
+  slice,
+  split,
+} from "riocuru";
 import {
   displayListSummary,
   displayLive,
   displayPlan,
+  displayPlanCost,
   displayPlanDestroySummary,
   displayPlanSummary,
+  displayPrices,
 } from "../../displayUtils.js";
 
 const vpc = {
@@ -19,14 +35,18 @@ const vpc = {
 };
 
 const create = { action: "CREATE", resource: vpc, target: { Size: 1 } };
-const destroy = { action: "DESTROY", resource: vpc, live: { Size: 1 } };
+const destroy = {
+  action: "DESTROY",
+  resource: vpc,
+  live: { Size: 1, Password: "secret" },
+  liveDisplayed: { Size: 1 },
+};
 
 const update = {
   action: "UPDATE",
   id: "vpc-1",
   resource: vpc,
   diff: {
-    liveDiff: {},
     updateNeedRestart: true,
     hasDataDiff: true,
     jsonDiff: [
@@ -53,6 +73,21 @@ const printed = () =>
 
 // The printed lines without the outer table
 const printedItem = pipe(printed, slice(3, -3));
+
+const nat = { name: "NAT gateway", monthly: 32.85, minimum: 0.045 };
+
+const address = { name: "address", monthly: 3.65, minimum: 0.00008 };
+
+const paid = { ...create, cost: [nat] };
+
+const displayCost = ({ resultCreate }) =>
+  displayPlanCost([{ error: "error" }, { providerName: "aws", resultCreate }]);
+
+const printedText = pipe(printed, join("\n"));
+
+const assertPrinted = forEach((expected) =>
+  assert.match(printedText(), expected)
+);
 
 describe("displayUtils", () => {
   before(() => {
@@ -117,6 +152,71 @@ describe("displayUtils", () => {
       "│ EC2::Vpc │ vpc                    │",
       "└──────────┴────────────────────────┘",
     ]);
+  });
+
+  it("displayPlanCost", () => {
+    displayCost({
+      resultCreate: [
+        paid,
+        { ...create, cost: [nat, { ...nat, name: "disk", monthly: NaN }] },
+        { ...create, cost: [] },
+        create,
+        update,
+      ],
+    });
+    assertPrinted([
+      /EC2::Vpc vpc +│ \$32\.85\/month/,
+      /disk not/,
+      /TOTAL of the +│ \$65\.70\/month/,
+      /Free: EC2::Vpc [^]*32\.85[^]*TOTAL/,
+      /Unknown price: EC2::Vpc vpc /,
+    ]);
+  });
+
+  it("displayPlanCost without cost", () => {
+    displayCost({ resultCreate: [create] });
+    assert.deepEqual(printed(), []);
+  });
+
+  it("displayPrices, even without any known price", () => {
+    displayPrices([{ providerName: "aws", resources: [create] }]);
+    assertPrinted([/Cost of all the/, /Unknown price: EC2::Vpc vpc /]);
+  });
+
+  it("displayPrices with the minimum", () => {
+    process.stdout.columns = 80;
+    displayPrices([
+      {
+        providerName: "aws",
+        resources: [paid, { ...create, cost: [address] }],
+      },
+    ]);
+    process.stdout.columns = 40;
+    assertPrinted([
+      /Resource +│ Cost +│ Minimum /,
+      /EC2::Vpc vpc +│ \$32\.85\/month +│ \$0\.0450 /,
+      /EC2::Vpc vpc +│ \$3\.65\/month +│ <\$0\.0001 /,
+      /TOTAL +│ \$36\.50\/month +│ \$0\.0451 /,
+    ]);
+    assert(pipe(printed, every(pipe(size, gte(80))))());
+  });
+
+  it("displayPrices of free resources", () => {
+    displayPrices([
+      { providerName: "aws", resources: [{ ...create, cost: [] }] },
+    ]);
+    assertPrinted([/\$0\.00\/month +│ \$0\.00 /]);
+  });
+
+  it("displayPlanCost does not display the minimum", () => {
+    displayCost({ resultCreate: [paid] });
+    assert.doesNotMatch(printedText(), /Minimum|0\.0450/);
+  });
+
+  it("displayPlanCost fits in the terminal", () => {
+    displayCost({ resultCreate: [paid] });
+    assertPrinted([/TOTAL +│ \$32\.85\/month/]);
+    assert(pipe(printed, every(pipe(size, gte(40))))());
   });
 
   it("displayPlanDestroySummary", () => {

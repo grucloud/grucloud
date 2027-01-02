@@ -11,8 +11,9 @@ const pickId = pipe(
   })
 );
 
-export const GlobalAcceleratorCustomRoutingListener = () => ({
+export const GlobalAcceleratorCustomRoutingListener = ({ cost }) => ({
   type: "CustomRoutingListener",
+  cost: cost.free,
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",

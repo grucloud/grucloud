@@ -31,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-export const ServiceDiscoveryService = () => ({
+export const ServiceDiscoveryService = ({ cost }) => ({
   type: "Service",
+  cost: cost.free,
   package: "servicediscovery",
   client: "ServiceDiscovery",
   propertiesDefault: {},

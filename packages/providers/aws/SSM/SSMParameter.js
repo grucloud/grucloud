@@ -17,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags } from "../AwsCommon.js";
 import { assignTags, Tagger } from "./SSMCommon.js";
+import { parameterItems } from "./SSMCost.js";
 
 const pickId = pipe(pick(["Name"]));
 
@@ -53,8 +54,9 @@ const isSecure = eq(get("Type"), "SecureString");
 
 const ignoreErrorCodes = ["ParameterNotFound"];
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMParameter = () => ({
+export const SSMParameter = ({ cost }) => ({
   type: "Parameter",
+  cost: cost.costOf(parameterItems),
   package: "ssm",
   client: "SSM",
   findName: () => get("Name"),
@@ -80,6 +82,7 @@ export const SSMParameter = () => ({
     {
       path: "Value",
       suffix: "VALUE",
+      isSecret: isSecure,
       rejectEnvironmentVariable: () => not(isSecure),
       writeInEnvFile: () => isSecure,
     },

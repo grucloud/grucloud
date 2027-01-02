@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { TransferServer } from "../TransferServer.js";
 
-const { iamRolesWorkflow, workflows } = TransferServer().dependencies;
+const { iamRolesWorkflow, workflows } = TransferServer({
+  cost: createCost(),
+}).dependencies;
 
 const WORKFLOW_DETAILS = {
   OnUpload: [{ ExecutionRole: "arn:role-upload", WorkflowId: "w-upload" }],

@@ -29,8 +29,12 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerCertificateAttachment = ({
+  compare,
+  cost,
+}) => ({
   type: "LoadBalancerCertificateAttachment",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

@@ -83,8 +83,9 @@ const getSourceIds = ({ resources, identifier }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-export const RDSEventSubscription = ({ compare }) => ({
+export const RDSEventSubscription = ({ compare, cost }) => ({
   type: "EventSubscription",
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   ignoreErrorCodes: ["SubscriptionNotFoundFault"],

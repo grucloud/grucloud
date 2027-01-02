@@ -24,8 +24,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2NetworkInsightsPath = () => ({
+export const EC2NetworkInsightsPath = ({ cost }) => ({
   type: "NetworkInsightsPath",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

@@ -29,6 +29,7 @@ import {
   dependencyTargetGroups,
   dependencyTaskDefinition,
 } from "./ECSCommon.js";
+import { serviceItems } from "./ECSCost.js";
 
 const buildArn = () =>
   pipe(
@@ -94,8 +95,9 @@ const omitDefaults = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-export const ECSService = ({ compare }) => ({
+export const ECSService = ({ compare, cost }) => ({
   type: "Service",
+  cost: cost.costWith(serviceItems),
   package: "ecs",
   client: "ECS",
   inferName: () => get("serviceName"),

@@ -11,6 +11,7 @@
     "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",
@@ -20,7 +21,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-rds": "^0.2.2",
+    "@grucloud/aws-client-rds": "^0.2.3",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"
   }

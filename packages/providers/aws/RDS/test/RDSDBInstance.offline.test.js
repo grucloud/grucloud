@@ -15,11 +15,14 @@ import {
 } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
+import { createCost } from "../../AwsCost.js";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { RDSDBInstance } from "../RDSDBInstance.js";
 
-const { configDefault, dependencies } = RDSDBInstance({ compare: identity });
+const cost = createCost(path.join(import.meta.dirname, ".."));
+
+const { configDefault, dependencies } = RDSDBInstance({ compare: identity, cost });
 
 const config = {
   ...configProviderDefault,
@@ -48,7 +51,7 @@ const assertEqual = (expected) => (actual) =>
 const compare = compareAws({});
 
 const spec = pipe(
-  { compare },
+  { compare, cost },
   RDSDBInstance,
   assign({ group: () => "RDS", groupType: () => "RDS::DBInstance" }),
   createSpec({ config: { region: "us-east-1" } })

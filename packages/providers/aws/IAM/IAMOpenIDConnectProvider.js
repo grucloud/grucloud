@@ -196,8 +196,9 @@ const removeClientID = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMOpenIDConnectProvider = ({ compare }) => ({
+export const IAMOpenIDConnectProvider = ({ compare, cost }) => ({
   type: "OpenIDConnectProvider",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesDefault: {},

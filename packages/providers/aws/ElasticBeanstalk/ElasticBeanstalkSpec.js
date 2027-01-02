@@ -14,6 +14,7 @@ import {
 } from "riocuru";
 
 import { compareAws, replaceAccountAndRegion } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
 import { ElasticBeanstalkApplicationVersion } from "./ElasticBeanstalkApplicationVersion.js";
 import { ElasticBeanstalkEnvironment } from "./ElasticBeanstalkEnvironment.js";
@@ -26,6 +27,7 @@ export default pipe(
   () => [
     {
       type: "Application",
+      cost: free,
       Client: ElasticBeanstalkApplication,
       omitProperties: [
         "ApplicationArn",
@@ -46,6 +48,7 @@ export default pipe(
     },
     {
       type: "ApplicationVersion",
+      cost: free,
       Client: ElasticBeanstalkApplicationVersion,
       omitProperties: [
         "ApplicationVersionArn",

@@ -46,6 +46,7 @@ import {
   slice,
   toUpperCase,
   isNotEmpty,
+  objOf,
 } from "riocuru";
 import { envLoader } from "./EnvLoader.js";
 import createLogger from "../logger.js";
@@ -61,6 +62,8 @@ import { ConfigLoader } from "./ConfigLoader.js";
 import { createProviderMaker } from "./infra.js";
 import {
   displayPlan,
+  displayPlanCost,
+  displayPrices,
   displayPlanSummary,
   displayPlanDestroySummary,
   displayListSummary,
@@ -415,6 +418,7 @@ const doPlanQuery = ({ commandOptions } = {}) =>
           })
         ),
         tap(displayPlanSummary),
+        tap(displayPlanCost),
         tap((result) => {
           assert(result);
         })
@@ -1676,6 +1680,31 @@ const graphTarget = ({
     DisplayAndThrow({ name: "graphTarget" })
   )();
 
+const price = ({
+  mapGloblalNameToResource,
+  infra,
+  commandOptions = {},
+  programOptions,
+  ws,
+}) =>
+  tryCatch(
+    pipe(
+      () => infra,
+      setupProviders({ mapGloblalNameToResource, commandOptions }),
+      ({ providerGru }) =>
+        pipe(
+          () => ({ onStateChange: identity, offline: true }),
+          providerGru.startProvider,
+          throwIfError,
+          providerGru.getCosts
+        )(),
+      tap(displayPrices),
+      objOf("results"),
+      saveToJson({ ws, command: "price", commandOptions, programOptions })
+    ),
+    DisplayAndThrow({ name: "price" })
+  )();
+
 const graphTree = ({
   mapGloblalNameToResource,
   infra,
@@ -1890,6 +1919,17 @@ export const Cli = ({
             commandOptions,
           }),
           planQuery
+        )(),
+      price: ({ commandOptions } = {}) =>
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          price
         )(),
       planDestroy: ({ commandOptions } = {}) =>
         pipe(

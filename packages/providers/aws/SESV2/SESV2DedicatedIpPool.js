@@ -4,6 +4,7 @@ import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./SESV2Common.js";
+import { dedicatedIpPoolItems } from "./SESV2Cost.js";
 
 const buildArn = () =>
   pipe(
@@ -43,8 +44,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-export const SESV2DedicatedIpPool = ({ compare }) => ({
+export const SESV2DedicatedIpPool = ({ compare, cost }) => ({
   type: "DedicatedIpPool",
+  cost: cost.costOf(dedicatedIpPoolItems),
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},

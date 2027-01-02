@@ -67,8 +67,12 @@ const sortEndpoints = when(
   })
 );
 
-export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
+export const GlobalAcceleratorCustomRoutingEndpointGroup = ({
+  compare,
+  cost,
+}) => ({
   type: "CustomRoutingEndpointGroup",
+  cost: cost.free,
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",

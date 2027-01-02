@@ -22,8 +22,9 @@ const managedByOther = () => get("DefaultAssociationRouteTable");
 const findId = () => pipe(get("TransitGatewayRouteTableId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayRouteTable = ({ compare }) => ({
+export const EC2TransitGatewayRouteTable = ({ compare, cost }) => ({
   type: "TransitGatewayRouteTable",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   managedByOther,

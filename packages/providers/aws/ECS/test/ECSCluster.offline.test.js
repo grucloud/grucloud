@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { identity, pipe, tap } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
+import { createCost } from "../../AwsCost.js";
 import { ECSCluster } from "../ECSCluster.js";
 
 const config = { region: "us-east-1", retryCount: 5, retryDelay: 1 };
@@ -18,7 +19,7 @@ const endpoint = () => ({ createCluster: () => ({}) });
 
 const create = ({ getById }) =>
   AwsClient({ spec, config })(endpoint).create({
-    ...ECSCluster({ compare: () => identity }).create,
+    ...ECSCluster({ compare: () => identity, cost: createCost() }).create,
     configIsUp: config,
     getById: () => getById,
   })({

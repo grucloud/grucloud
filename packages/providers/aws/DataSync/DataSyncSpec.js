@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -16,16 +17,19 @@ import { DataSyncTask } from "./DataSyncTask.js";
 const GROUP = "DataSync";
 
 const compare = compareAws({});
+// No price list: AWS only bills the data which is copied, and the executions
+const cost = createCost();
 
 export default pipe(
-  () => [
-    DataSyncLocationEfs({}),
-    DataSyncLocationFsxLustre({}),
-    DataSyncLocationFsxOpenZfs({}),
-    DataSyncLocationFsxWindows({ compare }),
-    DataSyncLocationS3({}),
-    DataSyncTask({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    DataSyncLocationEfs,
+    DataSyncLocationFsxLustre,
+    DataSyncLocationFsxOpenZfs,
+    DataSyncLocationFsxWindows,
+    DataSyncLocationS3,
+    DataSyncTask,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

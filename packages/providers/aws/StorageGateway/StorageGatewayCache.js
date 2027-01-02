@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
-export const StorageGatewayCache = () => ({
+export const StorageGatewayCache = ({ cost }) => ({
   type: "Cache",
+  cost: cost.free,
   package: "storage-gateway",
   client: "StorageGateway",
   cannotBeDeleted: () => () => true,

@@ -1,0 +1,22 @@
+{
+  "us-east-1": {
+    "hour": {
+      "DEVELOPER_EDITION": {
+        "Index": 1.125
+      },
+      "ENTERPRISE_EDITION": {
+        "Index": 1.4,
+        "Query": 0.7,
+        "Storage": 0.7
+      },
+      "GEN_AI_ENTERPRISE_EDITION": {
+        "Index": 0.32,
+        "Query": 0.07,
+        "Storage": 0.25
+      }
+    },
+    "month": {
+      "Connector": 30
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -15,16 +16,18 @@ import { DetectiveOrganizationConfiguration } from "./DetectiveOrganizationConfi
 const GROUP = "Detective";
 
 const compare = compareAws({});
+const cost = createCost();
 
 export default pipe(
-  () => [
+  () => ({ compare, cost }),
+  all([
     //
-    DetectiveGraph({ compare }),
-    DetectiveInvitationAccepter({}),
-    DetectiveMember({}),
-    DetectiveOrganizationAdminAccount({}),
-    DetectiveOrganizationConfiguration({}),
-  ],
+    DetectiveGraph,
+    DetectiveInvitationAccepter,
+    DetectiveMember,
+    DetectiveOrganizationAdminAccount,
+    DetectiveOrganizationConfiguration,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

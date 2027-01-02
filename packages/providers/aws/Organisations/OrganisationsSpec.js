@@ -4,6 +4,7 @@ import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { OrganisationsAccount } from "./OrganisationsAccount.js";
 import { OrganisationsPolicy } from "./OrganisationsPolicy.js";
 import { OrganisationsPolicyAttachment } from "./OrganisationsPolicyAttachment.js";
@@ -32,6 +33,7 @@ export default pipe(
         group: GROUP,
         isOurMinion,
         compare: compareOrganisations({}),
+        cost: free,
       })
     )
   )

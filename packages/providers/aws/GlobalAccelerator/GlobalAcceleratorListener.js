@@ -11,8 +11,9 @@ const pickId = pipe(
   })
 );
 
-export const GlobalAcceleratorListener = () => ({
+export const GlobalAcceleratorListener = ({ cost }) => ({
   type: "Listener",
+  cost: cost.free,
   package: "global-accelerator",
   client: "GlobalAccelerator",
   region: "us-west-2",

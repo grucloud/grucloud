@@ -45,8 +45,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-export const SESV2ContactList = () => ({
+export const SESV2ContactList = ({ cost }) => ({
   type: "ContactList",
+  cost: cost.free,
   package: "sesv2",
   client: "SESv2",
   propertiesDefault: {},

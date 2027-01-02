@@ -1,0 +1,18 @@
+{
+  "us-east-1": {
+    "hour": {
+      "FargateCpu": {
+        "arm64": 0.03238,
+        "windows": 0.046552,
+        "x86_64": 0.04048
+      },
+      "FargateMemory": {
+        "arm64": 0.00356,
+        "windows": 0.00511175,
+        "x86_64": 0.004445
+      },
+      "FargateStorage": 0.000111,
+      "FargateWindowsLicense": 0.046
+    }
+  }
+}

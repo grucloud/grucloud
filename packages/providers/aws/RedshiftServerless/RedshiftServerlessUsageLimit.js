@@ -20,8 +20,9 @@ const decorate = ({}) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-export const RedshiftServerlessUsageLimit = () => ({
+export const RedshiftServerlessUsageLimit = ({ cost }) => ({
   type: "UsageLimit",
+  cost: cost.free,
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {},

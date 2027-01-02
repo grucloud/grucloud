@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "hour": {
+      "CloudWanAttachment": 0.065,
+      "CloudWanEdge": 0.5
+    }
+  }
+}

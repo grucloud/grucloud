@@ -59,8 +59,9 @@ const listBudgetsForResource = ({ endpoint, lives, config, type, group }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogBudgetResourceAssociation = () => ({
+export const ServiceCatalogBudgetResourceAssociation = ({ cost }) => ({
   type: "BudgetResourceAssociation",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

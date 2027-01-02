@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, identity, pipe, switchCase, reject, endsWith } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
+import { createCost } from "../../AwsCost.js";
 import { RDSDBSubnetGroup } from "../RDSDBSubnetGroup.js";
 
-const spec = RDSDBSubnetGroup({ compare: identity });
+const spec = RDSDBSubnetGroup({ compare: identity, cost: createCost() });
 
 const tags = { TagList: [{ Key: "Name", Value: "my-group" }] };
 

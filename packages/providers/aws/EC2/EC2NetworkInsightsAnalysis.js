@@ -7,6 +7,7 @@ import { buildTags } from "../AwsCommon.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
 
 import { tagResource, untagResource } from "./EC2Common.js";
+import { networkAnalysisItems } from "./EC2NetworkCost.js";
 
 const findId = () =>
   pipe(
@@ -24,8 +25,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2NetworkInsightsAnalysis = () => ({
+export const EC2NetworkInsightsAnalysis = ({ cost }) => ({
   type: "NetworkInsightsAnalysis",
+  cost: cost.costOf(networkAnalysisItems),
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

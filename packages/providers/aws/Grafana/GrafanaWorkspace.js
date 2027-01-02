@@ -57,8 +57,10 @@ const assignArn = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Grafana.html#describeWorkspaceAuthentication-property
+// AWS refuses it with a ConflictException while the workspace is deleted.
 const assignAuthentication = ({ endpoint }) =>
-  pipe(
+  unless(
+    eq(get("status"), "DELETING"),
     assign({
       authentication: pipe(pickId, endpoint().describeWorkspaceAuthentication),
     })

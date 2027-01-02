@@ -44,6 +44,7 @@ import {
   assignTags,
   ignoreErrorCodes,
 } from "./KMSCommon.js";
+import { keyItems } from "./KMSCost.js";
 
 const isServiceKey = pipe(get("name"), startsWith("alias/aws/"));
 
@@ -88,8 +89,9 @@ const createReadOnly = ({ endpoint }) =>
     )
   );
 
-export const KmsKey = () => ({
+export const KmsKey = ({ cost }) => ({
   type: "Key",
+  cost: cost.costOf(keyItems),
   package: "kms",
   client: "KMS",
   cannotBeDeleted,

@@ -17,6 +17,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./SSMIncidentsCommon.js";
+import { responsePlanItems } from "./SSMIncidentsCost.js";
 
 const buildArn = () =>
   pipe(
@@ -42,8 +43,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html
-export const SSMIncidentsResponsePlan = () => ({
+export const SSMIncidentsResponsePlan = ({ cost }) => ({
   type: "ResponsePlan",
+  cost: cost.costOf(responsePlanItems),
   package: "ssm-incidents",
   client: "SSMIncidents",
   propertiesDefault: {},

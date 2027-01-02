@@ -35,8 +35,9 @@ const decorate = ({ endpoint, endpointConfig, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-export const MediaConvertJobTemplate = () => ({
+export const MediaConvertJobTemplate = ({ cost }) => ({
   type: "JobTemplate",
+  cost: cost.free,
   package: "mediaconvert",
   client: "MediaConvert",
   propertiesDefault: {

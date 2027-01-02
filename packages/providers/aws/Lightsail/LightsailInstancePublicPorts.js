@@ -20,8 +20,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailInstancePublicPorts = ({ compare }) => ({
+export const LightsailInstancePublicPorts = ({ compare, cost }) => ({
   type: "InstancePublicPorts",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

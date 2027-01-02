@@ -97,8 +97,11 @@ const decorate = ({ endpoint, lives, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-export const EC2ElasticIpAddress = ({ compare }) => ({
+export const EC2ElasticIpAddress = ({ compare, cost }) => ({
   type: "ElasticIpAddress",
+  cost: cost.costOf(() => [
+    { name: "public address", hour: ["PublicAddress"], minimumSeconds: 60 },
+  ]),
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

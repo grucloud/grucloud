@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./OSISCommon.js";
+import { pipelineItems } from "./OSISCost.js";
 
 const buildArn = () =>
   pipe(
@@ -32,8 +33,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html
-export const OSISPipeline = () => ({
+export const OSISPipeline = ({ cost }) => ({
   type: "Pipeline",
+  cost: cost.costOf(pipelineItems),
   package: "osis",
   client: "OSIS",
   propertiesDefault: {},

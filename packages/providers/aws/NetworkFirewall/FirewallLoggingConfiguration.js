@@ -53,8 +53,9 @@ const update =
 const pickId = pipe(pick(["FirewallArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkLoggingConfiguration.html
-export const FirewallLoggingConfiguration = ({ compare }) => ({
+export const FirewallLoggingConfiguration = ({ compare, cost }) => ({
   type: "LoggingConfiguration",
+  cost: cost.free,
   package: "network-firewall",
   client: "NetworkFirewall",
   findName: () => get("FirewallName"),

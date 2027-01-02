@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -12,13 +13,15 @@ import { SyntheticsGroup } from "./SyntheticsGroup.js";
 const GROUP = "Synthetics";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
+  () => ({ compare, cost }),
+  all([
     //
-    SyntheticsCanary({ compare }),
-    SyntheticsGroup({ compare }),
-  ],
+    SyntheticsCanary,
+    SyntheticsGroup,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

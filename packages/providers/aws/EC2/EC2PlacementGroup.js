@@ -21,8 +21,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkPlacementGroup.html
-export const EC2PlacementGroup = ({ compare }) => ({
+export const EC2PlacementGroup = ({ compare, cost }) => ({
   type: "PlacementGroup",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   inferName: () => pipe(get("GroupName")),

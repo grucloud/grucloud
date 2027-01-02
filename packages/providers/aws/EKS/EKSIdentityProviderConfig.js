@@ -45,8 +45,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-export const EKSIdentityProviderConfig = () => ({
+export const EKSIdentityProviderConfig = ({ cost }) => ({
   type: "IdentityProviderConfig",
+  cost: cost.free,
   package: "eks",
   client: "EKS",
   propertiesDefault: {},

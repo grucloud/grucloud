@@ -52,8 +52,9 @@ const buildArn = ({ config: { accountId, region, partition } }) =>
       `arn:${partition}:redshift:${region}:${accountId()}:parametergroup:${ParameterGroupName}`
   );
 
-export const RedshiftClusterParameterGroup = ({ compare }) => ({
+export const RedshiftClusterParameterGroup = ({ compare, cost }) => ({
   type: "ClusterParameterGroup",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   ignoreErrorCodes: [

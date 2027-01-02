@@ -35,8 +35,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53KeySigningKey = () => ({
+export const Route53KeySigningKey = ({ cost }) => ({
   type: "KeySigningKey",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   propertiesDefault: { Status: "ACTIVE" },

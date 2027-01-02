@@ -30,8 +30,9 @@ const subscriptionToProduct = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubProductSubscription = () => ({
+export const SecurityHubProductSubscription = ({ cost }) => ({
   type: "ProductSubscription",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

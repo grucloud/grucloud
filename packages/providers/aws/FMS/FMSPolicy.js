@@ -6,6 +6,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./FMSCommon.js";
+import { policyItems } from "./FMSCost.js";
 
 const buildArn = () =>
   pipe(
@@ -79,8 +80,9 @@ const replaceMap = ({ providerConfig, lives }) =>
     )
   );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-export const FMSPolicy = () => ({
+export const FMSPolicy = ({ cost }) => ({
   type: "Policy",
+  cost: cost.costOf(policyItems),
   package: "fms",
   client: "FMS",
   propertiesDefault: {},

@@ -43,8 +43,9 @@ const isDefaultParameterGroup = pipe(
 
 const managedByOther = () => pipe(isDefaultParameterGroup);
 
-export const ElastiCacheCacheParameterGroup = () => ({
+export const ElastiCacheCacheParameterGroup = ({ cost }) => ({
   type: "CacheParameterGroup",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   ignoreErrorCodes: [

@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "hour": {
+      "KeyspacesReadUnit": 0.00013,
+      "KeyspacesWriteUnit": 0.00065
+    }
+  }
+}

@@ -29,6 +29,7 @@ import {
   dependencyTargetGroups,
   dependencyTaskDefinition,
 } from "./ECSCommon.js";
+import { taskSetItems } from "./ECSCost.js";
 
 const managedByOther = () => pipe(get("externalId"), isEmpty);
 
@@ -72,8 +73,9 @@ const findName = () => (live) =>
   )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-export const ECSTaskSet = ({ compare }) => ({
+export const ECSTaskSet = ({ compare, cost }) => ({
   type: "TaskSet",
+  cost: cost.costWith(taskSetItems),
   package: "ecs",
   client: "ECS",
   inferName: findName,

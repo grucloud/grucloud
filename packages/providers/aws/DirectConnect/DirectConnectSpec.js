@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -28,14 +29,16 @@ import { DirectConnectVirtualInterface } from "./DirectConnectVirtualInterface.j
 const GROUP = "DirectConnect";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    DirectConnectBGPPeer({ compare }),
-    DirectConnectConnection({ compare }),
-    DirectConnectConnectionAssociation({ compare }),
+  () => ({ compare, cost }),
+  all([
+    DirectConnectBGPPeer,
+    DirectConnectConnection,
+    DirectConnectConnectionAssociation,
     // DirectConnectConnectionConfirmation({})
-    DirectConnectGateway({ compare }),
+    DirectConnectGateway,
     // DirectConnectGatewayAssociation({})
     // DirectConnectGatewayConfirmation({})
     // DirectConnectGatewayAssociationProposal({})
@@ -46,10 +49,10 @@ export default pipe(
     // DirectConnectHostedPublicVirtualInterfaceAccepter({})
     // DirectConnectHostedTransitVirtualInterface({})
     // DirectConnectHostedTransitVirtualInterfaceAccepter({})
-    DirectConnectLag({ compare }),
-    DirectConnectMacSecKeyAssociation({ compare }),
-    DirectConnectVirtualInterface({ compare }),
-  ],
+    DirectConnectLag,
+    DirectConnectMacSecKeyAssociation,
+    DirectConnectVirtualInterface,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

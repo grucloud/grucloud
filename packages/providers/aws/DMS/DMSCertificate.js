@@ -39,8 +39,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSCertificate = ({ compare }) => ({
+export const DMSCertificate = ({ compare, cost }) => ({
   type: "Certificate",
+  cost: cost.free,
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},

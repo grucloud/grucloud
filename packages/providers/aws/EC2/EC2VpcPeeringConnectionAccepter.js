@@ -47,8 +47,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
+export const EC2VpcPeeringConnectionAccepter = ({ compare, cost }) => ({
   type: "VpcPeeringConnectionAccepter",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName,

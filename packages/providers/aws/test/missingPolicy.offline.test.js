@@ -16,6 +16,7 @@ import {
   when,
 } from "riocuru";
 import { AwsClient } from "../AwsClient.js";
+import { createCost } from "../AwsCost.js";
 import { BackupBackupVaultPolicy } from "../Backup/BackupBackupVaultPolicy.js";
 import { EFSFileSystemPolicy } from "../EFS/EFSFileSystemPolicy.js";
 import { OAMSinkPolicy } from "../OAM/OAMSinkPolicy.js";
@@ -23,6 +24,8 @@ import { RedshiftServerlessResourcePolicy } from "../RedshiftServerless/Redshift
 import { SchemasRegistryPolicy } from "../Schemas/SchemasRegistryPolicy.js";
 
 const config = { region: "us-east-1" };
+
+const cost = createCost();
 
 const STATEMENT = {
   Effect: "Allow",
@@ -88,7 +91,7 @@ const createClient = ({ spec, ...resource }) =>
   }));
 
 const toContext = pipe(
-  assign({ spec: ({ createResource }) => createResource({}) }),
+  assign({ spec: ({ createResource }) => createResource({ cost }) }),
   assign({
     client: createClient,
     lives: (resource) => ({ getByType: () => () => toParents(resource) }),

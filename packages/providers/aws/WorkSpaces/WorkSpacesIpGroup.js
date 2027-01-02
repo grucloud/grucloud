@@ -36,8 +36,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
-export const WorkSpacesIpGroup = () => ({
+export const WorkSpacesIpGroup = ({ cost }) => ({
   type: "IpGroup",
+  cost: cost.free,
   package: "workspaces",
   client: "WorkSpaces",
   propertiesDefault: {},

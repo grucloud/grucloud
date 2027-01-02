@@ -3,6 +3,7 @@ import { defaultsDeep, map, pipe } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { LambdaAlias } from "./LambdaAlias.js";
 import { LambdaEventSourceMapping } from "./LambdaEventSourceMapping.js";
@@ -28,6 +29,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
       })
     )
   )

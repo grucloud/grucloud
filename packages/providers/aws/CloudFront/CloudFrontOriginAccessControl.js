@@ -12,8 +12,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontOriginAccessControl = ({ compare }) => ({
+export const CloudFrontOriginAccessControl = ({ compare, cost }) => ({
   type: "OriginAccessControl",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>

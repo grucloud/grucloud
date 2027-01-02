@@ -1,0 +1,52 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Broker": {
+        "express.m7g.2xlarge": 1.632,
+        "express.m7g.4xlarge": 3.264,
+        "express.m7g.8xlarge": 6.528,
+        "express.m7g.12xlarge": 9.792,
+        "express.m7g.16xlarge": 13.056,
+        "express.m7g.large": 0.408,
+        "express.m7g.xlarge": 0.816,
+        "express.m8g.2xlarge": 1.3872,
+        "express.m8g.4xlarge": 2.7744,
+        "express.m8g.8xlarge": 5.5488,
+        "express.m8g.12xlarge": 8.3232,
+        "express.m8g.16xlarge": 11.0976,
+        "express.m8g.24xlarge": 16.6464,
+        "express.m8g.large": 0.3468,
+        "express.m8g.xlarge": 0.6936,
+        "kafka.m5.2xlarge": 0.84,
+        "kafka.m5.4xlarge": 1.68,
+        "kafka.m5.8xlarge": 3.36,
+        "kafka.m5.12xlarge": 5.04,
+        "kafka.m5.16xlarge": 6.73,
+        "kafka.m5.24xlarge": 10.08,
+        "kafka.m5.large": 0.21,
+        "kafka.m5.xlarge": 0.42,
+        "kafka.m7g.2xlarge": 0.816,
+        "kafka.m7g.4xlarge": 1.632,
+        "kafka.m7g.8xlarge": 3.264,
+        "kafka.m7g.12xlarge": 4.896,
+        "kafka.m7g.16xlarge": 6.528,
+        "kafka.m7g.large": 0.204,
+        "kafka.m7g.xlarge": 0.408,
+        "kafka.m8g.2xlarge": 0.816,
+        "kafka.m8g.4xlarge": 1.632,
+        "kafka.m8g.8xlarge": 3.264,
+        "kafka.m8g.12xlarge": 4.896,
+        "kafka.m8g.16xlarge": 6.528,
+        "kafka.m8g.24xlarge": 9.792,
+        "kafka.m8g.large": 0.204,
+        "kafka.m8g.xlarge": 0.408,
+        "kafka.t3.small": 0.0456
+      },
+      "Serverless": 0.75
+    },
+    "month": {
+      "Storage": 0.1,
+      "Throughput": 0.08
+    }
+  }
+}

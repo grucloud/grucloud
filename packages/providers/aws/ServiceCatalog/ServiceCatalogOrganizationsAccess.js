@@ -17,8 +17,9 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogOrganizationsAccess = () => ({
+export const ServiceCatalogOrganizationsAccess = ({ cost }) => ({
   type: "OrganizationsAccess",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

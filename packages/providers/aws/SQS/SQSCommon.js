@@ -61,8 +61,10 @@ export const createSNSAttribute = ({ attributeName }) => ({
   filterPayload: filterPayloadSNSAttribute({ attributeName }),
   method: "setQueueAttributes",
   pickCreated: ({ payload }) => pipe(() => payload),
-  // SQS takes up to a minute to return a new attribute
+  // SQS takes up to a minute to return a new attribute. Until then, one read may find it
+  // and the next one not: read it again after that minute, like SQSQueue.
   isInstanceUp: get(`Attributes.${attributeName}`),
+  configIsUp: { repeatCount: 1, repeatDelay: 60e3 },
 });
 
 export const updateSNSAttribute = ({ attributeName }) => ({

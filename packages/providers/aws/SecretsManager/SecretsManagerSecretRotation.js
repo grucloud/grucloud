@@ -37,8 +37,9 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe(get("SecretId"), startsWith("rds!"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-export const SecretsManagerSecretRotation = ({ compare }) => ({
+export const SecretsManagerSecretRotation = ({ compare, cost }) => ({
   type: "SecretRotation",
+  cost: cost.free,
   package: "secrets-manager",
   client: "SecretsManager",
   // AWS accepts it in another operation, or under another name

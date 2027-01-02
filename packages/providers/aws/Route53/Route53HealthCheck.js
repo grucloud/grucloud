@@ -18,6 +18,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, getNewCallerReference } from "../AwsCommon.js";
 import { Tagger } from "./Route53Common.js";
+import { healthCheckItems } from "./Route53Cost.js";
 
 const ResourceType = "healthcheck";
 
@@ -56,8 +57,9 @@ const decorate = ({ endpoint, config, getById }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53HealthCheck = ({ compare }) => ({
+export const Route53HealthCheck = ({ compare, cost }) => ({
   type: "HealthCheck",
+  cost: cost.costOf(healthCheckItems),
   package: "route-53",
   client: "Route53",
   inferName:

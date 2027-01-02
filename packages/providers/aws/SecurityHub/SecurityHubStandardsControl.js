@@ -33,8 +33,9 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe(eq(get("ControlStatus"), "ENABLED"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubStandardsControl = () => ({
+export const SecurityHubStandardsControl = ({ cost }) => ({
   type: "StandardsControl",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

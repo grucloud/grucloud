@@ -36,8 +36,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-export const ImagebuilderInfrastructureConfiguration = () => ({
+export const ImagebuilderInfrastructureConfiguration = ({ cost }) => ({
   type: "InfrastructureConfiguration",
+  cost: cost.free,
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: { terminateInstanceOnFailure: true },

@@ -26,8 +26,9 @@ const decorate = ({ endpoint, config }) =>
 // TODO OwnerId
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TrafficMirrorTarget = () => ({
+export const EC2TrafficMirrorTarget = ({ cost }) => ({
   type: "TrafficMirrorTarget",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

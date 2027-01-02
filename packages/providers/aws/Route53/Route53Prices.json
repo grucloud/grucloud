@@ -1,0 +1,16 @@
+{
+  "us-east-1": {
+    "month": {
+      "HealthCheck": {
+        "AWS": 0.5,
+        "Other": 0.75
+      },
+      "HealthCheckOption": {
+        "AWS": 1,
+        "Other": 2
+      },
+      "HostedZone": 0.5,
+      "TrafficPolicyInstance": 50
+    }
+  }
+}

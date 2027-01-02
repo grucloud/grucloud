@@ -30,8 +30,10 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-export const RedshiftServerlessWorkgroup = () => ({
+export const RedshiftServerlessWorkgroup = ({ cost }) => ({
   type: "Workgroup",
+  // Except when it runs queries: AWS does not bill baseCapacity when it is idle
+  cost: cost.free,
   package: "redshift-serverless",
   client: "RedshiftServerless",
   propertiesDefault: {

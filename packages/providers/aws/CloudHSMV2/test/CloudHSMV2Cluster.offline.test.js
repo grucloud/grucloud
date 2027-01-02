@@ -14,6 +14,7 @@ import {
 } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { createAwsService } from "../../AwsService.js";
+import { createCost } from "../../AwsCost.js";
 import { CloudHSMV2Cluster } from "../CloudHSMV2Cluster.js";
 
 const POLICY = { Type: "DAYS", Value: "7" };
@@ -41,7 +42,7 @@ const TARGET = {
 };
 
 const spec = createAwsService({
-  ...CloudHSMV2Cluster(),
+  ...CloudHSMV2Cluster({ cost: createCost() }),
   compare: compareAws({})({}),
 });
 

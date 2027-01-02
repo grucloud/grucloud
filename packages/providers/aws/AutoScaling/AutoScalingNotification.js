@@ -64,8 +64,9 @@ const formatNotificationConfigurations = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-export const AutoScalingNotification = () => ({
+export const AutoScalingNotification = ({ cost }) => ({
   type: "Notification",
+  cost: cost.free,
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},

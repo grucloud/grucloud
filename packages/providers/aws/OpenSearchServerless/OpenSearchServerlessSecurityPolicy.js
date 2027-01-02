@@ -41,8 +41,9 @@ const findName =
     pipe(() => `${type}::${name}`)();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
+export const OpenSearchServerlessSecurityPolicy = ({ compare, cost }) => ({
   type: "SecurityPolicy",
+  cost: cost.free,
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},

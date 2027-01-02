@@ -40,8 +40,9 @@ const parseResourcePolicy = evolve({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-export const SecretsManagerResourcePolicy = () => ({
+export const SecretsManagerResourcePolicy = ({ cost }) => ({
   type: "ResourcePolicy",
+  cost: cost.free,
   package: "secrets-manager",
   client: "SecretsManager",
   findName: () => pipe(get("Name")),

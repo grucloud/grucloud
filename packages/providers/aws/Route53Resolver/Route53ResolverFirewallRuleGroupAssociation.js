@@ -46,8 +46,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-export const Route53ResolverFirewallRuleGroupAssociation = () => ({
+export const Route53ResolverFirewallRuleGroupAssociation = ({ cost }) => ({
   type: "FirewallRuleGroupAssociation",
+  cost: cost.free,
   package: "route53resolver",
   client: "Route53Resolver",
   propertiesDefault: {},

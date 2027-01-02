@@ -22,6 +22,7 @@ import {
 import { buildTags, replaceRegionAll } from "../AwsCommon.js";
 import { Tagger } from "./CloudTrailCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { trailItems } from "./CloudTrailCost.js";
 
 const SELECTORS = ["EventSelectors", "AdvancedEventSelectors"];
 
@@ -70,8 +71,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-export const CloudTrail = ({ compare }) => ({
+export const CloudTrail = ({ compare, cost }) => ({
   type: "Trail",
+  cost: cost.costOf(trailItems),
   package: "cloudtrail",
   client: "CloudTrail",
   inferName: () => pipe(get("Name")),

@@ -39,8 +39,9 @@ const filterPayload = pipe(({ Tags, ...ProtocolsList }) => ({
 }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-export const FMSProtocolsList = () => ({
+export const FMSProtocolsList = ({ cost }) => ({
   type: "ProtocolsList",
+  cost: cost.free,
   package: "fms",
   client: "FMS",
   propertiesDefault: {},

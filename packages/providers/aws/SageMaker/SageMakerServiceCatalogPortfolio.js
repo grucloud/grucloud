@@ -19,8 +19,9 @@ const isDisabled = eq(get("Status"), "Disabled");
 const cannotBeDeleted = () => pipe(isDisabled);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerServiceCatalogPortfolio = () => ({
+export const SageMakerServiceCatalogPortfolio = ({ cost }) => ({
   type: "ServiceCatalogPortfolio",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

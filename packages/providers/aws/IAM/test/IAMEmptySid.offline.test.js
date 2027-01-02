@@ -6,6 +6,7 @@ import { IAMGroupPolicy } from "../IAMGroupPolicy.js";
 import { IAMPolicy } from "../IAMPolicy.js";
 import { IAMRole, decorateRole } from "../IAMRole.js";
 import { IAMUserPolicy } from "../IAMUserPolicy.js";
+import { createCost } from "../../AwsCost.js";
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
@@ -93,11 +94,11 @@ describe("IAM empty Sid", () => {
 
   it("does not send it with the policy of a user or a group", () =>
     [
-      IAMUserPolicy({}).configDefault({
+      IAMUserPolicy({ cost: createCost() }).configDefault({
         properties: { PolicyName: "p", PolicyDocument: DOCUMENT },
         dependencies: { user: parent },
       }),
-      IAMGroupPolicy({}).configDefault({
+      IAMGroupPolicy({ cost: createCost() }).configDefault({
         properties: { PolicyName: "p", PolicyDocument: DOCUMENT },
         dependencies: { group: parent },
       }),
@@ -144,7 +145,10 @@ describe("IAM empty Sid", () => {
     ));
 
   it("is not in the live policy of a user or a group", () =>
-    [IAMUserPolicy({}), IAMGroupPolicy({})].forEach(({ getById }) =>
+    [
+      IAMUserPolicy({ cost: createCost() }),
+      IAMGroupPolicy({ cost: createCost() }),
+    ].forEach(({ getById }) =>
       pipe(
         { PolicyDocument: ENCODED },
         getById.decorate({}),

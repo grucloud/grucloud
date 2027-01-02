@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, get, pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { MemoryDBCluster } from "../MemoryDBCluster.js";
 
+const CONTEXT = { cost: createCost() };
+
 const createPayload = (payload) =>
-  pipe({}, MemoryDBCluster, get("create.filterPayload"), applyTo(payload));
+  pipe(CONTEXT, MemoryDBCluster, get("create.filterPayload"), applyTo(payload));
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);

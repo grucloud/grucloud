@@ -10,8 +10,9 @@ const pickId = pipe(pick(["ConnectionArn"]));
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const AppRunnerConnection = ({ compare }) => ({
+export const AppRunnerConnection = ({ compare, cost }) => ({
   type: "Connection",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

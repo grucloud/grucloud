@@ -1,14 +1,18 @@
+import path from "node:path";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, get, pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { compareAws } from "../../AwsCommon.js";
 import { RDSDBInstance } from "../RDSDBInstance.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const compare = () => () => ({});
 
 const createPayload = (payload) =>
   pipe(
-    { compare },
+    { compare, cost },
     RDSDBInstance,
     get("create.filterPayload"),
     applyTo(payload)
@@ -16,7 +20,7 @@ const createPayload = (payload) =>
 
 const updatePayload = (payload) =>
   pipe(
-    { compare },
+    { compare, cost },
     RDSDBInstance,
     get("update.filterParams"),
     applyTo({ payload, live: { DBInstanceIdentifier: "my-instance" } })
@@ -24,14 +28,14 @@ const updatePayload = (payload) =>
 
 const generateProperties = (live) =>
   pipe(
-    { compare },
+    { compare, cost },
     RDSDBInstance,
     get("filterLive"),
     applyTo({}),
     applyTo(live)
   );
 
-const spec = RDSDBInstance({ compare: compareAws({}) });
+const spec = RDSDBInstance({ compare: compareAws({}), cost });
 
 const isDifferent = ({ target, live }) =>
   pipe({ ...spec, target, live }, spec.compare, get("hasDataDiff"));

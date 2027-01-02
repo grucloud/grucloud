@@ -3,6 +3,7 @@ import { all, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { storageLensItems } from "./S3ControlCost.js";
 
 // TODO listStorageLensConfigurations is KO: https://github.com/aws/aws-sdk/issues/259
 
@@ -58,14 +59,17 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-export const S3ControlStorageLensConfiguration = () => ({
+export const S3ControlStorageLensConfiguration = ({ cost }) => ({
   type: "StorageLensConfiguration",
+  cost: cost.costOf(storageLensItems),
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},
   omitProperties: ["AwsOrg", "AccountId", "StorageLensArn"],
   isDefault,
   cannotBeDeleted: isDefault,
+  // AWS creates the default dashboard in each account
+  ignoreResource: () => pipe(get("live"), isDefault()),
   inferName: () =>
     pipe(
       get("ConfigId"),

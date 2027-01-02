@@ -11,6 +11,7 @@
     "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f -t ElasticLoadBalancingV2::TargetGroupAttachments",
     "onDeployed": "gc run --onDeployed",
@@ -20,12 +21,12 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-acm": "^0.3.0",
+    "@grucloud/aws-client-acm": "^0.3.1",
     "@grucloud/aws-client-auto-scaling": "^0.3.0",
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-elastic-load-balancing-v2": "^0.2.1",
     "@grucloud/aws-client-lambda": "^0.3.0",
-    "@grucloud/aws-client-route-53": "^0.3.0",
+    "@grucloud/aws-client-route-53": "^0.3.1",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"
   }

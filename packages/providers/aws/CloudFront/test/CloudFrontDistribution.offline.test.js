@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { NodeHttpHandler } from "@grucloud/node-http-handler";
 import { assign, get, noop, pipe, pluck, tap } from "riocuru";
 import { CloudFrontDistribution } from "../CloudFrontDistribution.js";
+import { createCost } from "../../AwsCost.js";
 
 const config = {
   region: "us-east-1",
@@ -37,7 +38,7 @@ const respond = () =>
   });
 
 const deploy = (results) =>
-  CloudFrontDistribution({ compare: noop }).onDeployed({
+  CloudFrontDistribution({ cost: createCost(), compare: noop }).onDeployed({
     resultCreate: { results },
     lives,
     config,

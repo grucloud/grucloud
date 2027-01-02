@@ -1,8 +1,9 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { NetworkManagerGlobalNetwork } from "./NetworkManagerGlobalNetwork.js";
 import { NetworkManagerCoreNetwork } from "./NetworkManagerCoreNetwork.js";
@@ -15,26 +16,28 @@ import { NetworkManagerLink } from "./NetworkManagerLink.js";
 import { NetworkManagerVpcAttachment } from "./NetworkManagerVpcAttachment.js";
 
 const GROUP = "NetworkManager";
-const compareNetworkManager = compareAws({});
+const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    NetworkManagerCoreNetwork({}),
-    NetworkManagerDevice({}),
-    NetworkManagerGlobalNetwork({}),
-    NetworkManagerLink({}),
-    NetworkManagerSite({}),
-    NetworkManagerSiteToSiteVpnAttachment({}),
-    NetworkManagerTransitGatewayRegistration({}),
-    NetworkManagerVpcAttachment({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    NetworkManagerCoreNetwork,
+    NetworkManagerDevice,
+    NetworkManagerGlobalNetwork,
+    NetworkManagerLink,
+    NetworkManagerSite,
+    NetworkManagerSiteToSiteVpnAttachment,
+    NetworkManagerTransitGatewayRegistration,
+    NetworkManagerVpcAttachment,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),
       createAwsService,
       defaultsDeep({
         group: GROUP,
-        compare: compareNetworkManager({}),
+        compare: compare({}),
       })
     )
   )

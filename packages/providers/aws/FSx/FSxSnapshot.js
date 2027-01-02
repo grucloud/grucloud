@@ -30,8 +30,10 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxSnapshot = () => ({
+export const FSxSnapshot = ({ cost }) => ({
   type: "Snapshot",
+  // In the storage of its file system
+  cost: cost.free,
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},

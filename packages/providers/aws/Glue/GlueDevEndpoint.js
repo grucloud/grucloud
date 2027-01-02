@@ -17,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./GlueCommon.js";
+import { devEndpointItems } from "./GlueCost.js";
 
 const buildArn = () =>
   pipe(
@@ -59,8 +60,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueDevEndpoint = () => ({
+export const GlueDevEndpoint = ({ cost }) => ({
   type: "DevEndpoint",
+  cost: cost.costOf(devEndpointItems),
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

@@ -31,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-export const Macie2CustomDataIdentifier = () => ({
+export const Macie2CustomDataIdentifier = ({ cost }) => ({
   type: "CustomDataIdentifier",
+  cost: cost.free,
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},

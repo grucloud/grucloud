@@ -30,6 +30,7 @@ import {
   dependenciesSnsAlarms,
 } from "./CloudWatchCommon.js";
 import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
+import { metricAlarmItems } from "./CloudWatchCost.js";
 
 const buildArn = () => pipe(get("AlarmArn"));
 
@@ -132,8 +133,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-export const CloudWatchMetricAlarm = ({ spec, config }) => ({
+export const CloudWatchMetricAlarm = ({ spec, config, cost }) => ({
   type: "MetricAlarm",
+  cost: cost.costOf(metricAlarmItems),
   package: "cloudwatch",
   client: "CloudWatch",
   inferName: () => get("AlarmName"),

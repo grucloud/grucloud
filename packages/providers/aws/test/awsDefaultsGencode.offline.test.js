@@ -24,6 +24,7 @@ import createCognito from "../CognitoIdentityServiceProvider/CognitoIdentityServ
 import createLightsail from "../Lightsail/LightsailSpec.js";
 import { generateCode } from "../gencodeTester.js";
 import { readOmitted } from "../omittedTester.js";
+import { createCost } from "../AwsCost.js";
 
 const compare = () => identity;
 
@@ -34,9 +35,11 @@ const SERVICES = {
   Lightsail: createLightsail,
 };
 
+const CONTEXT = { compare, cost: createCost() };
+
 const createSpec = ({ createResource, group }) =>
   pipe(
-    { compare },
+    CONTEXT,
     createResource,
     (spec) => ({
       ...spec,

@@ -22,8 +22,9 @@ const decorate = () =>
     )
   );
 
-export const BackupBackupVaultLockConfiguration = ({}) => ({
+export const BackupBackupVaultLockConfiguration = ({ cost }) => ({
   type: "BackupVaultLockConfiguration",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),

@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "hour": {
+      "MediaConnectFlow": {
+        "LARGE": 1.5,
+        "MEDIUM": 0.16
+      }
+    }
+  }
+}

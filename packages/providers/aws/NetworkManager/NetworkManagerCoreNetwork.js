@@ -22,6 +22,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./NetworkManagerCommon.js";
+import { coreNetworkItems } from "./NetworkManagerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -120,8 +121,9 @@ const updateCoreNetworkPolicy =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerCoreNetwork = () => ({
+export const NetworkManagerCoreNetwork = ({ cost }) => ({
   type: "CoreNetwork",
+  cost: cost.costOf(coreNetworkItems),
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException"],

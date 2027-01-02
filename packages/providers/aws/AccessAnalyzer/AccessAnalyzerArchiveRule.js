@@ -19,8 +19,9 @@ const findName = () =>
     ({ analyzerName, ruleName }) => `${analyzerName}::${ruleName}`
   );
 
-export const AccessAnalyzerArchiveRule = ({ compare }) => ({
+export const AccessAnalyzerArchiveRule = ({ compare, cost }) => ({
   type: "ArchiveRule",
+  cost: cost.free,
   package: "accessanalyzer",
   client: "AccessAnalyzer",
   inferName:

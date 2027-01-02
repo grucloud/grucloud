@@ -4,6 +4,7 @@ import {
   and,
   append,
   assign,
+  callProp,
   eq,
   filter,
   filterOut,
@@ -41,7 +42,9 @@ import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall } from "./Retry.js";
+import { diffJson } from "@grucloud/diff";
 import { convertError } from "./Common.js";
+import { hideSecrets } from "./secrets.js";
 import { decorateLive } from "./Client.js";
 import { deepDefaults } from "./utils/deepDefault.js";
 import { multiline } from "./multiline.js";
@@ -436,6 +439,36 @@ const mergeProperties = mergeWith({
   customizer: switchCase(Array.isArray, (_, incoming) => incoming, undefined),
 });
 
+const withDefaultProperties = (spec) =>
+  pipe(
+    (properties) => [spec.propertiesDefault, properties],
+    mergeProperties,
+    deepDefaults(spec.propertiesDefaultArray)
+  );
+
+// Offline: the properties of the infrastructure code
+const makeGetProperties =
+  ({ spec, provider, properties, getId }) =>
+  () =>
+    pipe(
+      provider,
+      all({
+        config: callProp("getConfig"),
+        getId: () => getId,
+        generatePassword: () => generatePassword,
+        multiline: () => multiline,
+      }),
+      properties,
+      (properties = {}) => properties,
+      withDefaultProperties(spec)
+    );
+
+// Offline, unlike the cost of a plan
+const makeGetCost =
+  ({ spec, config, getDependencies, getProperties }) =>
+  () =>
+    spec.cost({ config, dependencies: getDependencies() })(getProperties());
+
 const makeResolveConfig =
   ({
     getClient,
@@ -520,12 +553,7 @@ const makeResolveConfig =
                 resourceName: resourceNameToString(resourceName),
                 meta,
                 namespace,
-                properties: pipe(
-                  properties,
-                  (value) => [spec.propertiesDefault, value],
-                  mergeProperties,
-                  deepDefaults(spec.propertiesDefaultArray)
-                ),
+                properties: withDefaultProperties(spec)(properties),
                 dependencies: resolvedDependencies,
                 spec,
                 live,
@@ -614,6 +642,24 @@ const makeFindLive =
       })
     )();
 
+const displayProperties = ({ spec }) =>
+  pipe(spec.displayResource(), hideSecrets(spec));
+
+// Only what is displayed, without the secrets: the update computes its own diff.
+const toDisplayedDiff = ({ environmentVariables }) =>
+  all({
+    hasDataDiff: get("hasDataDiff"),
+    hasTagsDiff: get("hasTagsDiff"),
+    updateNeedDestroy: get("updateNeedDestroy"),
+    updateNeedRestart: get("updateNeedRestart"),
+    tags: get("tags"),
+    jsonDiff: diffJson({
+      from: pipe(get("live"), hideSecrets({ environmentVariables })),
+      to: ({ live, target }) =>
+        hideSecrets({ environmentVariables, from: live })(target),
+    }),
+  });
+
 const makePlanUpdate =
   ({ spec, provider, config, programOptions, getClient }) =>
   ({ resource, target, live, targetResources }) =>
@@ -653,13 +699,13 @@ const makePlanUpdate =
               {
                 action: "UPDATE",
                 resource: resource.toJSON(),
-                target: resource.spec.displayResource()(target),
-                live: resource.spec.displayResource()(live),
+                target: displayProperties(resource)(target),
+                live: displayProperties(resource)(live),
                 id: getClient().findId({
                   lives: provider.lives,
                   config: provider.getConfig(),
                 })(live),
-                diff,
+                diff: toDisplayedDiff(spec)(diff),
                 providerName: resource.toJSON().providerName,
               },
             ],
@@ -861,7 +907,7 @@ const makeUpdate =
     )();
 
 const makePlanUpsert =
-  ({ planUpdate }) =>
+  ({ planUpdate, spec, config }) =>
   ({ resource, lives, targetResources }) =>
     pipe(
       tap((params) => {
@@ -905,8 +951,12 @@ const makePlanUpsert =
               {
                 action: "CREATE",
                 resource: resource.toJSON(),
-                target: resource.spec.displayResource()(target),
+                target: displayProperties(resource)(target),
                 live: resource.spec.displayResource()(live),
+                cost: spec.cost({
+                  config,
+                  dependencies: resource.dependencies,
+                })(target),
                 providerName: resource.toJSON().providerName,
               },
             ],
@@ -951,6 +1001,12 @@ const makeWaitForResourceUp =
           client.createReadOnly
         )
       ),
+      // It takes 25 minutes by default, when nothing creates it
+      tap(() => {
+        logger.info(
+          `waiting for ${toString()}: it is read only, something else must create it`
+        );
+      }),
       (client) => ({
         name: `waitForResourceUp ${toString()}`,
         fn: tryCatch(
@@ -1063,6 +1119,8 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getProperties,
+  getCost,
   create,
   update,
   planUpsert,
@@ -1093,6 +1151,8 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getProperties,
+  getCost,
   create,
   update,
   planUpsert,
@@ -1192,7 +1252,9 @@ export const ResourceMaker = ({
     }),
     assign({
       resolveConfig: makeResolveConfig,
+      getProperties: makeGetProperties,
     }),
+    assign({ getCost: makeGetCost }),
     assign({
       getLive: makeGetLive,
       findLive: makeFindLive,

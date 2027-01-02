@@ -1,5 +1,6 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
+import { createCost } from "../AwsCost.js";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
@@ -15,17 +16,20 @@ import { DMSReplicationTask } from "./DMSReplicationTask.js";
 
 const GROUP = "DMS";
 
+const cost = createCost(import.meta.dirname);
+
 const compare = compareAws({});
 
 export default pipe(
-  () => [
-    DMSCertificate({}),
-    DMSEndpoint({ compare }),
-    DMSEventSubscription({}),
-    DMSReplicationInstance({}),
-    DMSReplicationSubnetGroup({}),
-    DMSReplicationTask({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    DMSCertificate,
+    DMSEndpoint,
+    DMSEventSubscription,
+    DMSReplicationInstance,
+    DMSReplicationSubnetGroup,
+    DMSReplicationTask,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

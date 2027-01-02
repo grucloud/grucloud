@@ -286,8 +286,9 @@ const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkSubnet.html
-export const EC2Subnet = ({ compare }) => ({
+export const EC2Subnet = ({ compare, cost }) => ({
   type: "Subnet",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   // AWS accepts it in another operation, or under another name

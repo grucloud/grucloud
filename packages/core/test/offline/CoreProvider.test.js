@@ -9,6 +9,7 @@ import {
   get,
   map,
   noop,
+  objOf,
   pick,
   pipe,
   switchCase,
@@ -142,6 +143,47 @@ describe("CoreProvider start", function () {
         assert.equal(provider.getTargetResources().length, 1);
         assert.equal(provider.getResourcesByType(disk).length, 1);
       })
+    ));
+
+  it("the cost of a resource reads the properties of its dependencies", () =>
+    pipe(
+      {
+        createResources: [
+          () => [
+            {
+              type: "Cluster",
+              group: "Db",
+              name: "cluster",
+              properties: pipe(get("config.zone"), objOf("zone")),
+            },
+            {
+              type: "Instance",
+              group: "Db",
+              name: "instance",
+              properties: () => ({ count: 3 }),
+              dependencies: () => ({ cluster: "cluster" }),
+            },
+          ],
+        ],
+        fnSpecs: () => [
+          { type: "Cluster", group: "Db", propertiesDefault: { size: 1 } },
+          {
+            type: "Instance",
+            group: "Db",
+            dependencies: { cluster: { type: "Cluster", group: "Db" } },
+            cost:
+              ({ dependencies }) =>
+              ({ count }) => [
+                { count, ...dependencies().cluster.getProperties() },
+              ],
+          },
+        ],
+      },
+      createProvider,
+      tap(callProp("start", {})),
+      callProp("getTargetResources"),
+      map(callProp("getCost")),
+      isEqualTo([undefined, [{ count: 3, size: 1, zone: "eu-1" }]])
     ));
 
   it("gives itself to its resources", () =>

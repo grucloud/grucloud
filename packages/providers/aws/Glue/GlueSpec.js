@@ -1,9 +1,10 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { GlueClassifier } from "./GlueClassifier.js";
 import { GlueConnection } from "./GlueConnection.js";
@@ -27,26 +28,28 @@ const GROUP = "Glue";
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    GlueClassifier({ compare }),
-    GlueConnection({ compare }),
-    GlueCrawler({ compare }),
-    GlueDatabase({ compare }),
-    GlueDevEndpoint({ compare }),
-    GlueJob({ compare }),
-    GlueMLTransform({ compare }),
-    GluePartition({ compare }),
-    GlueRegistry({ compare }),
-    GlueResourcePolicy({ compare }),
-    GlueSchema({ compare }),
-    GlueSecurityConfiguration({ compare }),
-    GlueTable({ compare }),
-    GlueTrigger({ compare }),
-    GlueUserDefinedFunction({ compare }),
-    GlueWorkflow({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    GlueClassifier,
+    GlueConnection,
+    GlueCrawler,
+    GlueDatabase,
+    GlueDevEndpoint,
+    GlueJob,
+    GlueMLTransform,
+    GluePartition,
+    GlueRegistry,
+    GlueResourcePolicy,
+    GlueSchema,
+    GlueSecurityConfiguration,
+    GlueTable,
+    GlueTrigger,
+    GlueUserDefinedFunction,
+    GlueWorkflow,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

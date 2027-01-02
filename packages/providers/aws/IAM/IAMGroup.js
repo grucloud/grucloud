@@ -100,8 +100,9 @@ const deleteGroupPolicy = ({ endpoint, live }) =>
     () => undefined
   );
 
-export const IAMGroup = ({}) => ({
+export const IAMGroup = ({ cost }) => ({
   type: "Group",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesRemovable: ["AttachedPolicies"],

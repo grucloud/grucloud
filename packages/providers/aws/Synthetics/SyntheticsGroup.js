@@ -67,8 +67,9 @@ const canaryDisssociate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
-export const SyntheticsGroup = () => ({
+export const SyntheticsGroup = ({ cost }) => ({
   type: "Group",
+  cost: cost.free,
   package: "synthetics",
   client: "Synthetics",
   propertiesDefault: {},

@@ -32,8 +32,9 @@ const findId = () =>
       `table-kinesis-stream::${TableName}::${StreamArn}`
   );
 
-export const DynamoDBKinesisStreamingDestination = () => ({
+export const DynamoDBKinesisStreamingDestination = ({ cost }) => ({
   type: "KinesisStreamingDestination",
+  cost: cost.free,
   package: "dynamodb",
   client: "DynamoDB",
   inferName: ({ dependenciesSpec: { table, kinesisStream } }) =>

@@ -25,8 +25,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
+export const EC2VpnGatewayRoutePropagation = ({ compare, cost }) => ({
   type: "VpnGatewayRoutePropagation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName:

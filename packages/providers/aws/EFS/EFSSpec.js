@@ -1,8 +1,9 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { EFSFileSystem } from "./EFSFileSystem.js";
 import { EFSFileSystemPolicy } from "./EFSFileSystemPolicy.js";
 import { EFSAccessPoint } from "./EFSAccessPoint.js";
@@ -12,14 +13,11 @@ import { EFSMountTarget } from "./EFSMountTarget.js";
 const GROUP = "EFS";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    EFSFileSystem({ compare }),
-    EFSFileSystemPolicy({ compare }),
-    EFSAccessPoint({ compare }),
-    EFSMountTarget({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([EFSFileSystem, EFSFileSystemPolicy, EFSAccessPoint, EFSMountTarget]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

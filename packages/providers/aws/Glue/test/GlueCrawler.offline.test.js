@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { assign, get, pipe, tap } from "riocuru";
+import { assign, forEach, get, pipe, tap } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { GlueCrawler } from "../GlueCrawler.js";
+import { createCost } from "../../AwsCost.js";
 
 const mockTimer = (t) =>
   t.mock.method(globalThis, "setTimeout", queueMicrotask);
@@ -26,7 +27,7 @@ const OTHER_ERROR = {
   message: "Another invalid input",
 };
 
-const spec = GlueCrawler({ compare: () => () => ({}) });
+const spec = GlueCrawler({ cost: createCost(), compare: () => () => ({}) });
 
 const create = ({ send }) =>
   AwsClient({ spec, config: { region: "us-east-1" } })(() => ({
@@ -58,6 +59,23 @@ describe("Glue::Crawler create", () => {
       get("send"),
       assertCalls(2)
     ));
+
+  pipe(
+    [
+      "Service is unable to assume provided role. Please verify role's TrustPolicy",
+      "com.amazonaws.services.glue.model.AccessDeniedException: You need to enable AWS Security Token Service for this region. Service is unable to assume the role arn:aws:iam::123456789012:role/service-role/my-role",
+    ],
+    forEach((message) =>
+      it(`is sent again after "${message}"`, (t) =>
+        pipe(
+          { t, error: { name: "InvalidInputException", message } },
+          setup,
+          tap(create),
+          get("send"),
+          assertCalls(2)
+        ))
+    )
+  );
 
   it("reports the other errors", (t) =>
     pipe(

@@ -16,6 +16,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./AppStreamCommon.js";
+import { imageBuilderItems } from "./AppStreamCost.js";
 
 const buildArn = () =>
   pipe(
@@ -46,8 +47,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamImageBuilder = () => ({
+export const AppStreamImageBuilder = ({ cost }) => ({
   type: "ImageBuilder",
+  cost: cost.costOf(imageBuilderItems),
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},

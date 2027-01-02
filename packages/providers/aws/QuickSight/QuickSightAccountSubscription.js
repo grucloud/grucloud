@@ -24,8 +24,9 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightAccountSubscription = () => ({
+export const QuickSightAccountSubscription = ({ cost }) => ({
   type: "AccountSubscription",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

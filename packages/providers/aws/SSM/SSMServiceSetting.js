@@ -46,8 +46,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMServiceSetting = () => ({
+export const SSMServiceSetting = ({ cost }) => ({
   type: "ServiceSetting",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   managedByOther,

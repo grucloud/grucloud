@@ -30,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamAppBlock = () => ({
+export const AppStreamAppBlock = ({ cost }) => ({
   type: "AppBlock",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},

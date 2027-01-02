@@ -8,8 +8,9 @@ import { tagResource, untagResource } from "./EC2Common.js";
 const findId = () => pipe(get("VpnGatewayId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpnGateway = ({ compare }) => ({
+export const EC2VpnGateway = ({ compare, cost }) => ({
   type: "VpnGateway",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName: findNameInTagsOrId({ findId }),

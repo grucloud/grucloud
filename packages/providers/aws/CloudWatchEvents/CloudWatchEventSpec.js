@@ -13,6 +13,7 @@ import {
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws, isOurMinion } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { CloudWatchEventConnection } from "./CloudWatchEventConnection.js";
 import { CloudWatchEventBus } from "./CloudWatchEventBus.js";
@@ -39,6 +40,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
         isOurMinion,
       })
     )

@@ -39,8 +39,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-export const DMSEventSubscription = ({ compare }) => ({
+export const DMSEventSubscription = ({ compare, cost }) => ({
   type: "EventSubscription",
+  cost: cost.free,
   package: "database-migration-service",
   client: "DatabaseMigrationService",
   propertiesDefault: {},

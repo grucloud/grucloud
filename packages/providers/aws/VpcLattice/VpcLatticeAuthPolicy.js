@@ -48,8 +48,9 @@ const filterPayload = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeAuthPolicy = () => ({
+export const VpcLatticeAuthPolicy = ({ cost }) => ({
   type: "AuthPolicy",
+  cost: cost.free,
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},

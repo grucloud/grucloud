@@ -7,6 +7,7 @@ import {
   assign,
   eq,
   every,
+  evolve,
   filter,
   first,
   flatMap,
@@ -63,6 +64,7 @@ import {
 import { showMemory } from "./emulator/memory.js";
 import { reserveEmulators } from "./emulator/reserveEmulators.js";
 import { findExamples } from "./findExamples.js";
+import { selectFree } from "./freeExamples.js";
 import { FAILED_FILE, report } from "./report.js";
 import { showGencodeDiffs } from "./gencodeDiff.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -100,13 +102,16 @@ const toMilliseconds = pipe(
   (minutes) => minutes * MINUTE
 );
 
+// An emulator costs nothing.
+const withPaid = or(get("paid"), get("expensive"), get("emulator"));
+
 const selectExamples = pipe(
   all({
     root: get("input"),
     services: get("services"),
     exclude: get("exclude"),
-    // An emulator costs nothing
-    withExpensive: or(get("expensive"), get("emulator")),
+    // Without the paid ones, the prices decide
+    withExpensive: or(get("expensive"), get("emulator"), not(withPaid)),
   }),
   findExamples,
   tap.if(pipe(get("skipped"), isNotEmpty), ({ skipped }) =>
@@ -122,6 +127,24 @@ const selectExamples = pipe(
     )
   ),
   get("examples")
+);
+
+const keepFree = pipe(
+  tap((examples) =>
+    console.log(`Looking for the free ones of ${size(examples)} examples`)
+  ),
+  (examples) =>
+    pipe(
+      examples,
+      selectFree,
+      tap((free) =>
+        console.log(
+          `Skipping ${
+            size(examples) - size(free)
+          } examples which are not free, or have a resource without a known price, use --paid to run them`
+        )
+      )
+    )
 );
 
 const listTestProfiles = pipe(
@@ -282,6 +305,7 @@ const main = pipe(
     cleanup: selectCleanup,
     isKept: not(get("cleanup")),
   }),
+  unless(withPaid, evolve({ examples: keepFree })),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
@@ -355,9 +379,14 @@ const program = {
         'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"], "exclude": ["EC2/my-example"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
     },
     {
+      flags: "--paid",
+      description:
+        'run the examples which are not free too, except the expensive ones. By default, only the ones which cost nothing according to "gc price" are run on AWS. Always the case with --emulator',
+    },
+    {
       flags: "--expensive",
       description:
-        "run the expensive examples too, for instance RDS or MSK. Always the case with --emulator",
+        "run all the examples, also the expensive ones, for instance RDS or MSK. Always the case with --emulator",
     },
     {
       flags: "--timeout <minutes>",

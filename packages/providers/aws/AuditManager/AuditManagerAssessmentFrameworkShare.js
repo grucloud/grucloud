@@ -40,8 +40,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-export const AuditManagerAssessmentFrameworkShare = () => ({
+export const AuditManagerAssessmentFrameworkShare = ({ cost }) => ({
   type: "AssessmentFrameworkShare",
+  cost: cost.free,
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},

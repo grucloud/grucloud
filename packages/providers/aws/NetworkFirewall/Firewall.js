@@ -13,6 +13,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags } from "../AwsCommon.js";
+import { firewallItems } from "./NetworkFirewallCost.js";
 import {
   tagResource,
   untagResource,
@@ -36,8 +37,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html
-export const Firewall = ({ compare }) => ({
+export const Firewall = ({ compare, cost }) => ({
   type: "Firewall",
+  cost: cost.costWith(firewallItems),
   package: "network-firewall",
   client: "NetworkFirewall",
   findName: () => get("FirewallName"),

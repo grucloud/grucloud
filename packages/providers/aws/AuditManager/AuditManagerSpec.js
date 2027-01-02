@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -21,19 +22,21 @@ const GROUP = "AuditManager";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost();
 
 export default pipe(
-  () => [
-    AuditManagerAccountRegistration({}),
-    AuditManagerAssessment({}),
-    AuditManagerAssessmentDelegation({}),
-    AuditManagerAssessmentReport({}),
-    AuditManagerControl({}),
-    AuditManagerAssessmentFramework({}),
-    AuditManagerAssessmentFrameworkShare({}),
-    AuditManagerSettings({}),
-    AuditManagerOrganizationAdminAccount({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    AuditManagerAccountRegistration,
+    AuditManagerAssessment,
+    AuditManagerAssessmentDelegation,
+    AuditManagerAssessmentReport,
+    AuditManagerControl,
+    AuditManagerAssessmentFramework,
+    AuditManagerAssessmentFrameworkShare,
+    AuditManagerSettings,
+    AuditManagerOrganizationAdminAccount,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

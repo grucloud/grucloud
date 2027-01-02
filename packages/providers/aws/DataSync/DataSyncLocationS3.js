@@ -43,8 +43,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-export const DataSyncLocationS3 = () => ({
+export const DataSyncLocationS3 = ({ cost }) => ({
   type: "LocationS3",
+  cost: cost.free,
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {},

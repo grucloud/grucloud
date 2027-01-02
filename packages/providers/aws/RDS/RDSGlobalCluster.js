@@ -40,8 +40,10 @@ const pickId = pipe(
   })
 );
 
-export const RDSGlobalCluster = ({ compare }) => ({
+export const RDSGlobalCluster = ({ compare, cost }) => ({
   type: "GlobalCluster",
+  // Only the replicated writes are billed.
+  cost: cost.free,
   package: "rds",
   client: "RDS",
   inferName: () => get("GlobalClusterIdentifier"),

@@ -55,7 +55,7 @@ export const ApplicationInsightsApplication = () => ({
   type: "Application",
   package: "application-insights",
   client: "ApplicationInsights",
-  propertiesDefault: {},
+  propertiesDefault: { AttachMissingPermission: false },
   omitProperties: [
     "Arn",
     "OpsItemSNSTopicArn",

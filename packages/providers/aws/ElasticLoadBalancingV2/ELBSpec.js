@@ -1,5 +1,6 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
+import { createCost } from "../AwsCost.js";
 import { compareAws, isOurMinion } from "../AwsCommon.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -12,16 +13,19 @@ import { ElasticLoadBalancingV2Rule } from "./ELBRule.js";
 
 const GROUP = "ElasticLoadBalancingV2";
 
+const cost = createCost(import.meta.dirname);
+
 const compare = compareAws({});
 
 export default pipe(
-  () => [
-    ElasticLoadBalancingV2Listener({ compare }),
-    ElasticLoadBalancingV2LoadBalancer({ compare }),
-    ElasticLoadBalancingV2Rule({ compare }),
-    ElasticLoadBalancingV2TargetGroup({ compare }),
-    ElasticLoadBalancingV2TargetGroupAttachments({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    ElasticLoadBalancingV2Listener,
+    ElasticLoadBalancingV2LoadBalancer,
+    ElasticLoadBalancingV2Rule,
+    ElasticLoadBalancingV2TargetGroup,
+    ElasticLoadBalancingV2TargetGroupAttachments,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

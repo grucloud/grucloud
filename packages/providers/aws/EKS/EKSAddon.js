@@ -31,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-export const EKSAddon = () => ({
+export const EKSAddon = ({ cost }) => ({
   type: "Addon",
+  cost: cost.free,
   package: "eks",
   client: "EKS",
   propertiesDefault: {},

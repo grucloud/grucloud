@@ -4,8 +4,9 @@ import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 const pickId = pick(["BackupVaultName"]);
 
-export const BackupBackupVaultNotification = ({}) => ({
+export const BackupBackupVaultNotification = ({ cost }) => ({
   type: "BackupVaultNotification",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),

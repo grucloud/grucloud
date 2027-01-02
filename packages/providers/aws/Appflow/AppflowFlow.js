@@ -17,6 +17,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./AppflowCommon.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { flowItems } from "./AppflowCost.js";
 
 const buildArn = () =>
   pipe(
@@ -47,8 +48,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
-export const AppflowFlow = () => ({
+export const AppflowFlow = ({ cost }) => ({
   type: "Flow",
+  cost: cost.costOf(flowItems),
   package: "appflow",
   client: "Appflow",
   propertiesDefault: {},

@@ -3,10 +3,11 @@ import { describe, it, mock } from "node:test";
 import { pipe, tap } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { SSMServiceSetting } from "../SSMServiceSetting.js";
+import { createCost } from "../../AwsCost.js";
 
 const SettingId = "/ssm/automation/customer-script-log-destination";
 
-const spec = SSMServiceSetting({});
+const spec = SSMServiceSetting({ cost: createCost() });
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
 

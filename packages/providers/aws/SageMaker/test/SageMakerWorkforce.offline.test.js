@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { callProp, eq, find, get, omit, pipe } from "riocuru";
 import createSageMaker from "../SageMakerSpec.js";
+import { createCost } from "../../AwsCost.js";
 import { assignTags } from "../SageMakerCommon.js";
 import { SageMakerWorkforce } from "../SageMakerWorkforce.js";
 
-const spec = SageMakerWorkforce();
+const spec = SageMakerWorkforce({ cost: createCost() });
 
 const config = {
   region: "us-east-1",

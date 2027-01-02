@@ -64,8 +64,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightFolderMembership = () => ({
+export const QuickSightFolderMembership = ({ cost }) => ({
   type: "FolderMembership",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

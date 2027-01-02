@@ -16,6 +16,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./KendraCommon.js";
+import { indexItems } from "./KendraCost.js";
 
 const assignArn = ({ config }) =>
   pipe(
@@ -57,8 +58,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
-export const KendraIndex = () => ({
+export const KendraIndex = ({ cost }) => ({
   type: "Index",
+  cost: cost.costOf(indexItems),
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},

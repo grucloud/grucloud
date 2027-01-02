@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -12,9 +13,11 @@ import { CloudHSMV2Hsm } from "./CloudHSMV2Hsm.js";
 const GROUP = "CloudHSMV2";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [CloudHSMV2Cluster({}), CloudHSMV2Hsm({})],
+  () => ({ cost }),
+  all([CloudHSMV2Cluster, CloudHSMV2Hsm]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

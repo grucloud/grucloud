@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
+import { queueItems } from "./MediaConvertCost.js";
 
 const cannotBeDeleted = () => pipe(eq(get("Name"), "Default"));
 
@@ -33,8 +34,9 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-export const MediaConvertQueue = () => ({
+export const MediaConvertQueue = ({ cost }) => ({
   type: "Queue",
+  cost: cost.costOf(queueItems),
   package: "mediaconvert",
   client: "MediaConvert",
   propertiesDefault: {},

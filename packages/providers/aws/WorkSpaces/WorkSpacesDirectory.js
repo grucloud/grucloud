@@ -145,8 +145,9 @@ const modifyWorkspaceCreationProperties = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
-export const WorkSpacesDirectory = () => ({
+export const WorkSpacesDirectory = ({ cost }) => ({
   type: "Directory",
+  cost: cost.free,
   package: "workspaces",
   client: "WorkSpaces",
   // AWS accepts it in another operation, or under another name

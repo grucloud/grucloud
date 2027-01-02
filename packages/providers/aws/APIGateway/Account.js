@@ -37,8 +37,9 @@ const cannotBeDeleted = () =>
     isEmpty
   );
 
-export const Account = ({}) => ({
+export const Account = ({ cost }) => ({
   type: "Account",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: () => () => "default",

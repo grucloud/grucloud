@@ -69,8 +69,9 @@ const deleteSshPublicKey = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-export const TransferUser = () => ({
+export const TransferUser = ({ cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},

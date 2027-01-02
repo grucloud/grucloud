@@ -58,8 +58,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
-export const KendraQuerySuggestionsBlockList = () => ({
+export const KendraQuerySuggestionsBlockList = ({ cost }) => ({
   type: "QuerySuggestionsBlockList",
+  cost: cost.free,
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},

@@ -59,8 +59,9 @@ const findName = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html
-export const SSMIncidentsReplicationSet = () => ({
+export const SSMIncidentsReplicationSet = ({ cost }) => ({
   type: "ReplicationSet",
+  cost: cost.free,
   package: "ssm-incidents",
   client: "SSMIncidents",
   propertiesDefault: {},

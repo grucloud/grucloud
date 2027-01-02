@@ -26,6 +26,8 @@ import {
   prepend,
   reduce,
   size,
+  some,
+  sum,
   switchCase,
   tap,
   tryCatch,
@@ -36,9 +38,11 @@ import {
   slice,
   split,
   isNotEmpty,
+  uniq,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
+import { toCosts } from "../cost.js";
 import { displayType } from "../ProviderCommon.js";
 const style = (format) => (value) => util.styleText(format, String(value));
 const red = style("red");
@@ -73,8 +77,10 @@ const summaryColWidths = pipe(
   (typeLength) => [typeLength, getColumnSize() - typeLength - 6]
 );
 
+const spanRow = (colSpan) => (content) => [{ colSpan, content }];
+
 // A row whose only cell spans the two columns
-const wideRow = (content) => [{ colSpan: 2, content }];
+const wideRow = spanRow(2);
 
 const printTable = ({ rows, colWidths, wordWrap }) =>
   pipe(rows, drawTable({ colWidths, wordWrap }), tap(console.log));
@@ -130,12 +136,7 @@ export const displayListSummary = pipe(
 const resourcesPerTypeRow = ({ colorName }) =>
   all([
     pipe(displayType, style([colorName, "bold"])),
-    pipe(
-      get("resources"),
-      pluck("displayName"),
-      join(", "),
-      style(colorName)
-    ),
+    pipe(get("resources"), pluck("displayName"), join(", "), style(colorName)),
   ]);
 
 const resourcesPerTypeRows = ({ title, providerName, plans, colorName }) =>
@@ -189,6 +190,145 @@ export const displayPlanSummary = pipe(
       printTable
     )
   )
+);
+
+const formatMonthly = (monthly) => `$${monthly.toFixed(2)}/month`;
+
+// Often less than one cent
+const formatMinimum = switchCase(
+  eq(0),
+  "$0.00",
+  gt(0.0001),
+  "<$0.0001",
+  (minimum) => `$${minimum.toFixed(4)}`
+);
+
+const missingItems = pipe(
+  get("missing"),
+  switchCase(isEmpty, "", (names) => `, ${names.join(" and ")} not included`)
+);
+
+const typeAndName = (resource) =>
+  `${displayType(resource)} ${resource.displayName}`;
+
+const paidName = (paid) => `${typeAndName(paid.resource)}${missingItems(paid)}`;
+
+// $12345.67/month
+const MONTHLY_COLUMN = {
+  title: "Cost",
+  width: 18,
+  toCell: pipe(get("monthly"), formatMonthly),
+};
+
+// $1234.5678
+const MINIMUM_COLUMN = {
+  title: "Minimum",
+  width: 12,
+  toCell: pipe(get("minimum"), formatMinimum),
+};
+
+const priceCells = (columns) => (prices) =>
+  pipe(
+    columns,
+    map(({ toCell }) => toCell(prices))
+  );
+
+const resourcesRows = ({ title, toName, resources, toRow }) =>
+  pipe(
+    resources,
+    map(toName),
+    uniq,
+    switchCase(isEmpty, [], (names) => [toRow(`${title}: ${names.join(", ")}`)])
+  );
+
+const totalTitle = switchCase(
+  or(
+    pipe(get("unknown"), isNotEmpty),
+    pipe(get("paid"), some(pipe(get("missing"), isNotEmpty)))
+  ),
+  "TOTAL of the known prices",
+  "TOTAL"
+);
+
+// A single price needs no header
+const headerRows = switchCase(
+  pipe(size, lt(1)),
+  pipe(pluck("title"), prepend(["Resource"]), (header) => [header]),
+  []
+);
+
+const costRows =
+  ({
+    title,
+    columns,
+    toRow = spanRow(columns.length + 1),
+    toCells = priceCells(columns),
+  }) =>
+  ({ paid, free, unknown, total, minimum }) => [
+    toRow(yellow(title)),
+    ...resourcesRows({
+      title: "Free",
+      toName: displayType,
+      resources: free,
+      toRow,
+    }),
+    ...headerRows(columns),
+    ...pipe(
+      paid,
+      map((resource) => [paidName(resource), ...toCells(resource)])
+    ),
+    [totalTitle({ paid, unknown }), ...toCells({ monthly: total, minimum })],
+    toRow("Without the traffic, the requests, the free tier and the taxes"),
+    ...resourcesRows({
+      title: "Unknown price",
+      toName: typeAndName,
+      resources: unknown,
+      toRow,
+    }),
+  ];
+
+// The name takes what the prices and the borders leave.
+const costColWidths = pipe(pluck("width"), (widths) => [
+  Math.max(16, getColumnSize() - sum(widths) - size(widths) - 2),
+  ...widths,
+]);
+
+const hasCost = pipe(
+  toCosts,
+  or(pipe(get("paid"), isNotEmpty), pipe(get("free"), isNotEmpty))
+);
+
+// resources: [{ resource, cost }]
+const displayCost = ({ resources, ...table }) =>
+  pipe(
+    resources,
+    toCosts,
+    all({
+      rows: costRows(table),
+      colWidths: () => costColWidths(table.columns),
+      wordWrap: () => true,
+    }),
+    printTable
+  );
+
+export const displayPlanCost = pipe(
+  filterOut(get("error")),
+  map(({ providerName, resultCreate }) => ({
+    title: `Cost of the resources to deploy for provider ${providerName}`,
+    columns: [MONTHLY_COLUMN],
+    resources: pipe(resultCreate, filter(eq(get("action"), "CREATE"))),
+  })),
+  // Nothing for the providers whose resources have no cost
+  filter(pipe(get("resources"), hasCost)),
+  forEach(displayCost)
+);
+
+export const displayPrices = forEach(({ providerName, resources }) =>
+  displayCost({
+    title: `Cost of all the resources for provider ${providerName}`,
+    columns: [MONTHLY_COLUMN, MINIMUM_COLUMN],
+    resources,
+  })
 );
 
 export const displayPlanDestroySummary = forEach(
@@ -289,10 +429,7 @@ const stringifyLimit = tryCatch(
   pipe(
     stringify,
     split("\n"),
-    when(
-      gt(size, MaxLine),
-      pipe(slice(0, MaxLine), append("[TRUNCATED]"))
-    ),
+    when(gt(size, MaxLine), pipe(slice(0, MaxLine), append("[TRUNCATED]"))),
     join("\n")
   ),
   (error, toFormat) =>
@@ -351,9 +488,6 @@ const updateRows = ({ diff, resource, id, action }) => [
   wideRow(green(`${action}: name: ${resource.displayName}, id: ${id}`)),
   ...pipe(
     diff,
-    tap(() => {
-      assert(diff.liveDiff);
-    }),
     switchCase(
       get("updateNeedDestroy"),
       () => [wideRow(red("REQUIRES DESTROYING AND CREATING"))],
@@ -388,8 +522,8 @@ const headerRow =
   ({ action, resource }) =>
     wideRow(style(color)(`${action}: ${resource.displayName}`));
 
-const contentRow = ({ color, field }) =>
-  pipe(get(field), stringifyLimit, style(color), wideRow);
+const contentRow = ({ color, content }) =>
+  pipe(content, stringifyLimit, style(color), wideRow);
 
 const planItemRows = switchCase(
   eq(get("action"), "UPDATE"),
@@ -397,12 +531,12 @@ const planItemRows = switchCase(
   eq(get("action"), "CREATE"),
   all([
     headerRow({ color: "green" }),
-    contentRow({ color: "green", field: "target" }),
+    contentRow({ color: "green", content: get("target") }),
   ]),
   eq(get("action"), "DESTROY"),
   all([
     headerRow({ color: "red" }),
-    contentRow({ color: "red", field: "live" }),
+    contentRow({ color: "red", content: get("liveDisplayed") }),
   ]),
   eq(get("action"), "WAIT_CREATION"),
   all([headerRow({ color: "green" })]),

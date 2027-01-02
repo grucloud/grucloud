@@ -21,8 +21,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-export const EMRStudioSessionMapping = () => ({
+export const EMRStudioSessionMapping = ({ cost }) => ({
   type: "StudioSessionMapping",
+  cost: cost.free,
   package: "emr",
   client: "EMR",
   propertiesDefault: {},

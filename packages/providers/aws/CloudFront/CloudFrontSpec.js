@@ -1,9 +1,10 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, assign, defaultsDeep, map, pipe } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { CloudFrontContinuousDeploymentPolicy } from "./CloudFrontContinuousDeploymentPolicy.js";
 
@@ -24,21 +25,23 @@ import { CloudFrontResponseHeadersPolicy } from "./CloudFrontResponseHeadersPoli
 
 const GROUP = "CloudFront";
 const compare = compareAws({});
+const cost = createCost();
 
 export default pipe(
-  () => [
-    CloudFrontContinuousDeploymentPolicy({ compare }),
-    CloudFrontCachePolicy({ compare }),
-    CloudFrontDistribution({ compare }),
-    CloudFrontFunction({ compare }),
-    CloudFrontKeyGroup({ compare }),
-    CloudFrontMonitoringSubscription({ compare }),
-    CloudFrontOriginAccessControl({ compare }),
-    CloudFrontOriginRequestPolicy({ compare }),
-    CloudFrontOriginAccessIdentity({ compare }),
-    CloudFrontPublicKey({ compare }),
-    CloudFrontResponseHeadersPolicy({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    CloudFrontContinuousDeploymentPolicy,
+    CloudFrontCachePolicy,
+    CloudFrontDistribution,
+    CloudFrontFunction,
+    CloudFrontKeyGroup,
+    CloudFrontMonitoringSubscription,
+    CloudFrontOriginAccessControl,
+    CloudFrontOriginRequestPolicy,
+    CloudFrontOriginAccessIdentity,
+    CloudFrontPublicKey,
+    CloudFrontResponseHeadersPolicy,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

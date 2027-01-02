@@ -35,8 +35,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMActivation = () => ({
+export const SSMActivation = ({ cost }) => ({
   type: "Activation",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   findName: () => get("Description"),

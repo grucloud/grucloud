@@ -23,8 +23,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftPartner = () => ({
+export const RedshiftPartner = ({ cost }) => ({
   type: "Partner",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},

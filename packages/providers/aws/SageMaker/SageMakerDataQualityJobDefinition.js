@@ -32,8 +32,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerDataQualityJobDefinition = () => ({
+export const SageMakerDataQualityJobDefinition = ({ cost }) => ({
   type: "DataQualityJobDefinition",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

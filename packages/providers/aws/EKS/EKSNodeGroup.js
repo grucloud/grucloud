@@ -24,6 +24,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
+import { nodeGroupItems } from "./EKSCost.js";
 import { Tagger, waitForUpdate } from "./EKSCommon.js";
 
 const omitLaunchTemplateProps = pipe(
@@ -56,8 +57,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-export const EKSNodeGroup = ({ compare }) => ({
+export const EKSNodeGroup = ({ compare, cost }) => ({
   type: "NodeGroup",
+  cost: cost.costWith(nodeGroupItems(cost)),
   package: "eks",
   client: "EKS",
   inferName: () =>

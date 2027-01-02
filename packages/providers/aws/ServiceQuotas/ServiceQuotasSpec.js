@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -20,6 +21,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
       })
     )
   )

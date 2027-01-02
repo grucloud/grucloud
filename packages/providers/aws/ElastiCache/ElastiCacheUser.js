@@ -15,12 +15,17 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
 
-import { Tagger, assignTags, compare } from "./ElastiCacheCommon.js";
+import {
+  Tagger,
+  assignTags,
+  compare,
+  isCreatedByAws,
+} from "./ElastiCacheCommon.js";
 
 const pickId = pipe(pick(["UserId"]));
 const buildArn = () => pipe(get("ARN"));
 
-const managedByOther = () => pipe(eq(get("UserName"), "default"));
+const managedByOther = () => pipe(get("UserId", ""), isCreatedByAws);
 
 const decorate = ({ endpoint }) =>
   pipe(
@@ -41,8 +46,9 @@ const nestPasswords = when(
   })
 );
 
-export const ElastiCacheUser = () => ({
+export const ElastiCacheUser = ({ cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   inferName: () => get("UserName"),

@@ -85,8 +85,9 @@ const managedByOther = () =>
 const ignoreErrorCodes = ["ListenerNotFound", "ListenerNotFoundException"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
+export const ElasticLoadBalancingV2Listener = ({ compare, cost }) => ({
   type: "Listener",
+  cost: cost.free,
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   inferName:

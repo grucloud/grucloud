@@ -25,8 +25,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
+export const ServiceCatalogPrincipalPortfolioAssociation = ({ cost }) => ({
   type: "PrincipalPortfolioAssociation",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

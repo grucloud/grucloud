@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { KendraDataSource } from "./KendraDataSource.js";
@@ -16,16 +17,18 @@ const GROUP = "Kendra";
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    KendraDataSource({ compare }),
-    KendraExperience({ compare }),
-    KendraFaq({ compare }),
-    KendraIndex({ compare }),
-    KendraQuerySuggestionsBlockList({ compare }),
-    KendraThesaurus({ compare }),
-  ],
+  () => ({ cost }),
+  all([
+    KendraDataSource,
+    KendraExperience,
+    KendraFaq,
+    KendraIndex,
+    KendraQuerySuggestionsBlockList,
+    KendraThesaurus,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./ResilienceHubCommon.js";
+import { appItems } from "./ResilienceHubCost.js";
 
 const buildArn = () =>
   pipe(
@@ -29,8 +30,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html
-export const ResilienceHubApp = () => ({
+export const ResilienceHubApp = ({ cost }) => ({
   type: "App",
+  cost: cost.costOf(appItems),
   package: "resiliencehub",
   client: "Resiliencehub",
   propertiesDefault: {},

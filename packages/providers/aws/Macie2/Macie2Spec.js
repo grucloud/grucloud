@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -22,19 +23,21 @@ const GROUP = "Macie2";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost();
 
 export default pipe(
-  () => [
-    Macie2Account({}),
-    Macie2AllowList({}),
-    Macie2ClassificationExportConfiguration({}),
-    Macie2ClassificationJob({}),
-    Macie2CustomDataIdentifier({}),
-    Macie2FindingsFilter({}),
-    Macie2InvitationAccepter({}),
-    Macie2Member({}),
-    Macie2OrganizationAdminAccount({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    Macie2Account,
+    Macie2AllowList,
+    Macie2ClassificationExportConfiguration,
+    Macie2ClassificationJob,
+    Macie2CustomDataIdentifier,
+    Macie2FindingsFilter,
+    Macie2InvitationAccepter,
+    Macie2Member,
+    Macie2OrganizationAdminAccount,
+  ]),
   map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({

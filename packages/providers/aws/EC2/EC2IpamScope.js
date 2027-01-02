@@ -37,8 +37,9 @@ const findId = () => pipe(get("IpamScopeId"));
 const managedByOther = () => get("IsDefault");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2IpamScope = ({ compare }) => ({
+export const EC2IpamScope = ({ compare, cost }) => ({
   type: "IpamScope",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamScopeId.NotFound"],

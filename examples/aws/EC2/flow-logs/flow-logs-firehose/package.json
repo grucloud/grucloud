@@ -11,6 +11,7 @@
     "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",
@@ -23,7 +24,7 @@
     "@grucloud/aws-client-cloudwatch-logs": "^0.3.0",
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-firehose": "^0.2.1",
-    "@grucloud/aws-client-s3": "^0.4.0",
+    "@grucloud/aws-client-s3": "^0.4.1",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"
   }

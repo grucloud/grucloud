@@ -21,6 +21,7 @@ import {
   cloudWatchLogGroupsDeps,
   firehoseDeliveryStreamsDeps,
 } from "./ElastiCacheCommon.js";
+import { cacheClusterItems } from "./ElastiCacheCost.js";
 
 const pickId = pipe(pick(["CacheClusterId"]));
 const buildArn = () => pipe(get("ARN"));
@@ -33,8 +34,9 @@ const decorate = ({ endpoint }) =>
 
 const managedByOther = () => pipe(get("ReplicationGroupId"));
 
-export const ElastiCacheCacheCluster = () => ({
+export const ElastiCacheCacheCluster = ({ cost }) => ({
   type: "CacheCluster",
+  cost: cost.costOf(cacheClusterItems),
   package: "elasticache",
   client: "ElastiCache",
   findName: () => pipe(get("CacheClusterId")),

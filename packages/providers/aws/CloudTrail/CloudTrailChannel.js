@@ -85,8 +85,9 @@ const cannotBeDeleted = () =>
   pipe(get("Name", ""), startsWith("aws-service-channel/"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-export const CloudTrailChannel = ({}) => ({
+export const CloudTrailChannel = ({ cost }) => ({
   type: "Channel",
+  cost: cost.free,
   package: "cloudtrail",
   client: "CloudTrail",
   cannotBeDeleted,

@@ -87,8 +87,9 @@ const resourceDependencies = pipe(ResourceSetDependencies, map(toDependency));
 const pickId = pipe(pick(["ResourceSetName"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-export const Route53RecoveryReadinessResourceSet = ({}) => ({
+export const Route53RecoveryReadinessResourceSet = ({ cost }) => ({
   type: "ResourceSet",
+  cost: cost.free,
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",
   region: "us-west-2",

@@ -82,8 +82,9 @@ const decorate = ({ endpoint, config, lives }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html
-export const ElastiCacheGlobalReplicationGroup = () => ({
+export const ElastiCacheGlobalReplicationGroup = ({ cost }) => ({
   type: "GlobalReplicationGroup",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   propertiesDefault: {},

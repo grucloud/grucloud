@@ -4,6 +4,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./AccessAnalyzerCommon.js";
+import { analyzerItems } from "./AccessAnalyzerCost.js";
 
 const buildArn = () => get("arn");
 
@@ -13,8 +14,9 @@ const decorate =
   () =>
   ({ name, ...other }) => ({ analyzerName: name, ...other });
 
-export const AccessAnalyzerAnalyzer = ({ compare }) => ({
+export const AccessAnalyzerAnalyzer = ({ compare, cost }) => ({
   type: "Analyzer",
+  cost: cost.costOf(analyzerItems),
   package: "accessanalyzer",
   client: "AccessAnalyzer",
   inferName: () =>

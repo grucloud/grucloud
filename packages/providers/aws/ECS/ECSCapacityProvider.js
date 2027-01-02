@@ -65,8 +65,9 @@ const deleteAutoScalingGroup = ({ lives, config }) =>
     )
   );
 
-export const ECSCapacityProvider = ({ compare }) => ({
+export const ECSCapacityProvider = ({ compare, cost }) => ({
   type: "CapacityProvider",
+  cost: cost.free,
   package: "ecs",
   client: "ECS",
   inferName: findName,

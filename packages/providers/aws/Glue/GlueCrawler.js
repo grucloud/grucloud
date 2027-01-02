@@ -14,6 +14,7 @@ import {
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
+import { crawlerItems } from "./GlueCost.js";
 
 const buildArn = () =>
   pipe(
@@ -68,8 +69,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueCrawler = () => ({
+export const GlueCrawler = ({ cost }) => ({
   type: "Crawler",
+  cost: cost.costOf(crawlerItems),
   package: "glue",
   client: "Glue",
   propertiesDefault: {
@@ -191,7 +193,8 @@ export const GlueCrawler = () => ({
     pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: pipe(eq(get("State"), "READY")),
     shouldRetryOnExceptionMessages: [
-      "Service is unable to assume role",
+      // "assume role", "assume provided role" or "assume the role"
+      "Service is unable to assume",
       // S3 does not know the credentials of a new role yet
       "The AWS Access Key Id you provided does not exist",
     ],

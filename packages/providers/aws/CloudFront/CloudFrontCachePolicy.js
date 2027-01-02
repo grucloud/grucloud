@@ -14,8 +14,9 @@ const decorate = ({ endpoint, live }) =>
 const managedByOther = () => pipe(eq(get("Type"), "managed"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontCachePolicy = ({ compare }) => ({
+export const CloudFrontCachePolicy = ({ compare, cost }) => ({
   type: "CachePolicy",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>

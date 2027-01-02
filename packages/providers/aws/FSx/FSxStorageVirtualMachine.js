@@ -50,8 +50,10 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
-export const FSxStorageVirtualMachine = () => ({
+export const FSxStorageVirtualMachine = ({ cost }) => ({
   type: "StorageVirtualMachine",
+  // In the storage of its file system
+  cost: cost.free,
   package: "fsx",
   client: "FSx",
   propertiesDefault: {},

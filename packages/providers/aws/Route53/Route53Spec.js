@@ -38,6 +38,7 @@ import {
   replaceAccountAndRegion,
   replaceRegion,
 } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { Route53CidrCollection } from "./Route53CidrCollection.js";
 
@@ -62,10 +63,12 @@ import { Route53TrafficPolicy } from "./Route53TrafficPolicy.js";
 import { Route53TrafficPolicyInstance } from "./Route53TrafficPolicyInstance.js";
 import { Route53VpcAssociationAuthorization } from "./Route53VpcAssociationAuthorization.js";
 import { Route53ZoneVpcAssociation } from "./Route53ZoneVpcAssociation.js";
+import { hostedZoneItems } from "./Route53Cost.js";
 
 const GROUP = "Route53";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 const omitHostedZoneConfigComment = pipe(
   omitIfEmpty(["HostedZoneConfig.Comment"]),
@@ -142,13 +145,14 @@ const createResource = pipe(
 
 export default pipe(
   () => [
-    createResource(Route53CidrCollection({ compare })),
-    //createResource(Route53CidrLocation({ compare })),
-    createResource(Route53DelegationSet({ compare })),
-    createResource(Route53DNSSEC({ compare })),
-    createResource(Route53HealthCheck({ compare })),
+    createResource(Route53CidrCollection({ compare, cost })),
+    //createResource(Route53CidrLocation({ compare, cost })),
+    createResource(Route53DelegationSet({ compare, cost })),
+    createResource(Route53DNSSEC({ compare, cost })),
+    createResource(Route53HealthCheck({ compare, cost })),
     {
       type: "HostedZone",
+      cost: cost.costOf(hostedZoneItems),
       dependencies: {
         delegationSet: {
           type: "DelegationSet",
@@ -227,10 +231,11 @@ export default pipe(
           })
         ),
     },
-    createResource(Route53KeySigningKey({ compare })),
-    createResource(Route53QueryLog({ compare })),
+    createResource(Route53KeySigningKey({ compare, cost })),
+    createResource(Route53QueryLog({ compare, cost })),
     {
       type: "Record",
+      cost: cost.free,
       dependencies: {
         hostedZone: {
           type: "HostedZone",
@@ -353,10 +358,10 @@ export default pipe(
       //TODO remove ?
       ignoreResource: () => get("cannotBeDeleted"),
     },
-    createResource(Route53TrafficPolicy({ compare })),
-    createResource(Route53TrafficPolicyInstance({ compare })),
-    createResource(Route53ZoneVpcAssociation({ compare })),
-    createResource(Route53VpcAssociationAuthorization({ compare })),
+    createResource(Route53TrafficPolicy({ compare, cost })),
+    createResource(Route53TrafficPolicyInstance({ compare, cost })),
+    createResource(Route53ZoneVpcAssociation({ compare, cost })),
+    createResource(Route53VpcAssociationAuthorization({ compare, cost })),
   ],
   map(defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion }))
 );

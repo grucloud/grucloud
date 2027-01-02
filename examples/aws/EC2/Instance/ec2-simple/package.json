@@ -11,6 +11,7 @@
     "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "destroy-all": "gc destroy -f -a",

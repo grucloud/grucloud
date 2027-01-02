@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 const GROUP = "SecurityHub";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost();
 
 import { SecurityHubAccount } from "./SecurityHubAccount.js";
 import { SecurityHubActionTarget } from "./SecurityHubActionTarget.js";
@@ -29,19 +31,20 @@ import { SecurityHubStandardsControl } from "./SecurityHubStandardsControl.js";
 import { SecurityHubStandardsSubscription } from "./SecurityHubStandardsSubscription.js";
 
 export default pipe(
-  () => [
-    SecurityHubAccount({}),
-    SecurityHubActionTarget({}),
-    SecurityHubFindingAggregator({}),
-    SecurityHubInsight({}),
-    SecurityHubInviteAccepter({}),
-    SecurityHubMember({}),
-    SecurityHubOrganizationAdminAccount({}),
-    SecurityHubOrganizationConfiguration({}),
-    SecurityHubProductSubscription({}),
-    SecurityHubStandardsControl({}),
-    SecurityHubStandardsSubscription({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    SecurityHubAccount,
+    SecurityHubActionTarget,
+    SecurityHubFindingAggregator,
+    SecurityHubInsight,
+    SecurityHubInviteAccepter,
+    SecurityHubMember,
+    SecurityHubOrganizationAdminAccount,
+    SecurityHubOrganizationConfiguration,
+    SecurityHubProductSubscription,
+    SecurityHubStandardsControl,
+    SecurityHubStandardsSubscription,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

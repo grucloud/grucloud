@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 const GROUP = "Lightsail";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost(import.meta.dirname);
 import { LightsailBucket } from "./LightsailBucket.js";
 
 import { LightsailCertificate } from "./LightsailCertificate.js";
@@ -31,25 +33,26 @@ import { LightsailStaticIp } from "./LightsailStaticIp.js";
 import { LightsailStaticIpAttachment } from "./LightsailStaticIpAttachment.js";
 
 export default pipe(
-  () => [
-    LightsailBucket({}),
-    LightsailCertificate({ compare }),
-    LightsailContainerService({ compare }),
-    LightsailDatabase({ compare }),
-    LightsailDatabaseSnapshot({ compare }),
-    LightsailDisk({ compare }),
-    LightsailDiskAttachment({ compare }),
+  () => ({ compare, cost }),
+  all([
+    LightsailBucket,
+    LightsailCertificate,
+    LightsailContainerService,
+    LightsailDatabase,
+    LightsailDatabaseSnapshot,
+    LightsailDisk,
+    LightsailDiskAttachment,
     //LightsailDomain({ compare }),
-    LightsailInstance({ compare }),
-    LightsailInstancePublicPorts({ compare }),
-    LightsailKeyPair({ compare }),
-    LightsailLoadBalancer(),
-    LightsailLoadBalancerAttachment({ compare }),
-    LightsailLoadBalancerCertificate({ compare }),
-    LightsailLoadBalancerCertificateAttachment({ compare }),
-    LightsailStaticIp({ compare }),
-    LightsailStaticIpAttachment({ compare }),
-  ],
+    LightsailInstance,
+    LightsailInstancePublicPorts,
+    LightsailKeyPair,
+    LightsailLoadBalancer,
+    LightsailLoadBalancerAttachment,
+    LightsailLoadBalancerCertificate,
+    LightsailLoadBalancerCertificateAttachment,
+    LightsailStaticIp,
+    LightsailStaticIpAttachment,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

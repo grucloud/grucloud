@@ -32,8 +32,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-export const Route53DNSSEC = () => ({
+export const Route53DNSSEC = ({ cost }) => ({
   type: "DNSSEC",
+  cost: cost.free,
   package: "route-53",
   client: "Route53",
   // AWS accepts it in another operation, or under another name

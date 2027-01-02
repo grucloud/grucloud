@@ -32,8 +32,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html
-export const MediaLiveMultiplexProgram = () => ({
+export const MediaLiveMultiplexProgram = ({ cost }) => ({
   type: "MultiplexProgram",
+  cost: cost.free,
   package: "medialive",
   client: "MediaLive",
   propertiesDefault: {},

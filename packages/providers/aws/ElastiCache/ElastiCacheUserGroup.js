@@ -19,16 +19,20 @@ import {
   tagResource,
   untagResource,
   assignTags,
+  isCreatedByAws,
 } from "./ElastiCacheCommon.js";
 
 const pickId = pipe(pick(["UserGroupId"]));
 const buildArn = () => pipe(get("ARN"));
 
+const managedByOther = () => pipe(get("UserGroupId", ""), isCreatedByAws);
+
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const ElastiCacheUserGroup = () => ({
+export const ElastiCacheUserGroup = ({ cost }) => ({
   type: "UserGroup",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   omitProperties: ["PendingChanges"],
@@ -36,6 +40,8 @@ export const ElastiCacheUserGroup = () => ({
   inferName: () => get("UserGroupId"),
   findName: () => pipe(get("UserGroupId")),
   findId: () => pipe(get("UserGroupId")),
+  managedByOther,
+  cannotBeDeleted: managedByOther,
   dependencies: {
     users: {
       type: "User",

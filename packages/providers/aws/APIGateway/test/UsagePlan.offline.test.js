@@ -6,9 +6,10 @@ import { all, get, identity, map, noop, pick, pipe, tap } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { UsagePlan } from "../UsagePlan.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
-  ...UsagePlan({ compare: () => noop }),
+  ...UsagePlan({ cost: createCost(), compare: () => noop }),
   group: "APIGateway",
   groupType: "APIGateway::UsagePlan",
 };
@@ -58,6 +59,7 @@ const filterStages = (apiStages) =>
   );
 
 const { compare } = UsagePlan({
+  cost: createCost(),
   compare: compareAws({ tagsKey: "tags", key: "key" }),
 });
 

@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => () => "default";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-export const FMSNotificationChannel = () => ({
+export const FMSNotificationChannel = ({ cost }) => ({
   type: "NotificationChannel",
+  cost: cost.free,
   package: "fms",
   client: "FMS",
   propertiesDefault: {},

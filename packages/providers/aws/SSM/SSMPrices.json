@@ -1,0 +1,7 @@
+{
+  "us-east-1": {
+    "hour": {
+      "SsmAdvancedParameter": 0.00007
+    }
+  }
+}
