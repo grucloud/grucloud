@@ -19,8 +19,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubActionTarget = () => ({
+export const SecurityHubActionTarget = ({ cost }) => ({
   type: "ActionTarget",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

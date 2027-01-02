@@ -30,8 +30,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-export const GuardDutyFilter = () => ({
+export const GuardDutyFilter = ({ cost }) => ({
   type: "Filter",
+  cost: cost.free,
   package: "guardduty",
   client: "GuardDuty",
   propertiesDefault: {},

@@ -58,8 +58,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-export const GuardDutyThreatIntelSet = () => ({
+export const GuardDutyThreatIntelSet = ({ cost }) => ({
   type: "ThreatIntelSet",
+  cost: cost.free,
   package: "guardduty",
   client: "GuardDuty",
   // AWS accepts it in another operation, or under another name

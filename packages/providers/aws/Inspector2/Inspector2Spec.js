@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, omit, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { Inspector2DelegatedAdminAccount } from "./Inspector2DelegatedAdminAccount.js";
@@ -13,13 +14,15 @@ const GROUP = "Inspector2";
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
+const cost = createCost();
 
 export default pipe(
-  () => [
-    Inspector2DelegatedAdminAccount({ compare }),
-    Inspector2Enabler({ compare }),
-    Inspector2OrganizationConfiguration({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    Inspector2DelegatedAdminAccount,
+    Inspector2Enabler,
+    Inspector2OrganizationConfiguration,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

@@ -25,8 +25,9 @@ const decorate = () =>
 
 const filterPayload = pipe(evolve({ Policy: JSON.stringify }));
 
-export const BackupBackupVaultPolicy = ({}) => ({
+export const BackupBackupVaultPolicy = ({ cost }) => ({
   type: "BackupVaultPolicy",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),

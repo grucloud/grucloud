@@ -131,7 +131,7 @@ const RESOURCES = [
   },
 ];
 
-const TEMPLATE_SPEC = QuickSightTemplate({});
+const TEMPLATE_SPEC = QuickSightTemplate({ cost: createCost() });
 
 const TEMPLATE_OPERATIONS = {
   listTemplates: answer({ TemplateSummaryList: [{ TemplateId: "t" }] }),

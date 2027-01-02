@@ -21,8 +21,9 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("jobQueueArn");
 
-export const BatchJobQueue = ({}) => ({
+export const BatchJobQueue = ({ cost }) => ({
   type: "JobQueue",
+  cost: cost.free,
   package: "batch",
   client: "Batch",
   inferName: () => get("jobQueueName"),

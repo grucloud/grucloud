@@ -65,8 +65,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMSAMLProvider = () => ({
+export const IAMSAMLProvider = ({ cost }) => ({
   type: "SAMLProvider",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesDefault: {},

@@ -5,8 +5,9 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const pickId = pipe(pick(["delegatedAdminAccountId"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html
-export const Inspector2DelegatedAdminAccount = () => ({
+export const Inspector2DelegatedAdminAccount = ({ cost }) => ({
   type: "DelegatedAdminAccount",
+  cost: cost.free,
   package: "inspector2",
   client: "Inspector2",
   ignoreErrorCodes: ["ResourceNotFoundException"],

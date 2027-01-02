@@ -60,8 +60,9 @@ const findName = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontFunction = ({ compare }) => ({
+export const CloudFrontFunction = ({ compare, cost }) => ({
   type: "Function",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   ignoreErrorCodes: ["NoSuchFunctionExists"],

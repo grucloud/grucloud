@@ -29,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
-export const DetectiveInvitationAccepter = () => ({
+export const DetectiveInvitationAccepter = ({ cost }) => ({
   type: "InvitationAccepter",
+  cost: cost.free,
   package: "detective",
   client: "Detective",
   propertiesDefault: {},

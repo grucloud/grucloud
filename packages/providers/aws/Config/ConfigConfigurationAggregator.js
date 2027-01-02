@@ -51,8 +51,9 @@ const decorate = ({ endpoint, config }) =>
 //   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
-export const ConfigConfigurationAggregator = () => ({
+export const ConfigConfigurationAggregator = ({ cost }) => ({
   type: "ConfigurationAggregator",
+  cost: cost.free,
   package: "config-service",
   client: "ConfigService",
   propertiesDefault: {},

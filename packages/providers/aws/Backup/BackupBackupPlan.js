@@ -16,8 +16,9 @@ const managedByOther = () => pipe(managedByEFS);
 
 const pickId = pipe(pick(["BackupPlanId"]));
 
-export const BackupBackupPlan = ({}) => ({
+export const BackupBackupPlan = ({ cost }) => ({
   type: "BackupPlan",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: () => get("BackupPlanName"),

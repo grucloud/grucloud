@@ -45,8 +45,9 @@ const putComponentPolicy = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-export const ImagebuilderComponent = () => ({
+export const ImagebuilderComponent = ({ cost }) => ({
   type: "Component",
+  cost: cost.free,
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},

@@ -55,8 +55,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-export const CloudTrailOrganizationDelegatedAdmin = () => ({
+export const CloudTrailOrganizationDelegatedAdmin = ({ cost }) => ({
   type: "OrganizationDelegatedAdmin",
+  cost: cost.free,
   package: "cloudtrail",
   client: "CloudTrail",
   propertiesDefault: {},

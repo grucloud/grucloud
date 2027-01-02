@@ -33,8 +33,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightRefreshSchedule = () => ({
+export const QuickSightRefreshSchedule = ({ cost }) => ({
   type: "RefreshSchedule",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

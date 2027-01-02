@@ -26,8 +26,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightTemplateAlias = () => ({
+export const QuickSightTemplateAlias = ({ cost }) => ({
   type: "TemplateAlias",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

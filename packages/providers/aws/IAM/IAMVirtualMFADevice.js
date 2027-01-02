@@ -49,8 +49,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMVirtualMFADevice = () => ({
+export const IAMVirtualMFADevice = ({ cost }) => ({
   type: "VirtualMFADevice",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesDefault: {},

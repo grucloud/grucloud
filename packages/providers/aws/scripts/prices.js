@@ -175,6 +175,7 @@ const UNITS = {
     "Alarms",
     "Dashboards",
     "Runs",
+    "User",
     "ReachabilityAnalyses",
     "Bundles",
     "Reserved Slots",

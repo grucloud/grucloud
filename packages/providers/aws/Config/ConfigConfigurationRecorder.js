@@ -33,8 +33,9 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(), endpoint })
   );
 
-export const ConfigConfigurationRecorder = ({}) => ({
+export const ConfigConfigurationRecorder = ({ cost }) => ({
   type: "ConfigurationRecorder",
+  cost: cost.free,
   package: "config-service",
   client: "ConfigService",
   findName: () => pipe(get("name")),

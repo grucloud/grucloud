@@ -31,8 +31,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubOrganizationAdminAccount = () => ({
+export const SecurityHubOrganizationAdminAccount = ({ cost }) => ({
   type: "OrganizationAdminAccount",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

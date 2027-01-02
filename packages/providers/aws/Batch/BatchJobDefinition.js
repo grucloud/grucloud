@@ -47,8 +47,9 @@ const decorate = () =>
     ])
   );
 
-export const BatchJobDefinition = ({}) => ({
+export const BatchJobDefinition = ({ cost }) => ({
   type: "JobDefinition",
+  cost: cost.free,
   package: "batch",
   client: "Batch",
   inferName: () => get("jobDefinitionName"),

@@ -46,6 +46,7 @@ import {
   resolveIn,
   saveCertificate,
 } from "./certificateFiles.js";
+import { certificateItems } from "./ACMCost.js";
 
 //const buildArn = () => get("CertificateArn");
 
@@ -170,8 +171,9 @@ const requestedProperties = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html
-export const AwsCertificate = ({ compare }) => ({
+export const AwsCertificate = ({ compare, cost }) => ({
   type: "Certificate",
+  cost: cost.costOf(certificateItems),
   package: "acm",
   client: "ACM",
   findName: () => get("DomainName"),

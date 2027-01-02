@@ -42,8 +42,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-export const S3ControlObjectLambdaAccessPoint = () => ({
+export const S3ControlObjectLambdaAccessPoint = ({ cost }) => ({
   type: "ObjectLambdaAccessPoint",
+  cost: cost.free,
   package: "s3-control",
   client: "S3Control",
   propertiesDefault: {},

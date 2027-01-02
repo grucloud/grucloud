@@ -20,8 +20,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-export const SecurityHubInviteAccepter = () => ({
+export const SecurityHubInviteAccepter = ({ cost }) => ({
   type: "InviteAccepter",
+  cost: cost.free,
   package: "securityhub",
   client: "SecurityHub",
   propertiesDefault: {},

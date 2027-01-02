@@ -22,8 +22,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-export const QuickSightGroupMembership = () => ({
+export const QuickSightGroupMembership = ({ cost }) => ({
   type: "GroupMembership",
+  cost: cost.free,
   package: "quicksight",
   client: "QuickSight",
   propertiesDefault: {},

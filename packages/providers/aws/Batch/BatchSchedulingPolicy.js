@@ -6,8 +6,9 @@ import { Tagger } from "./BatchCommon.js";
 
 const buildArn = () => get("arn");
 
-export const BatchSchedulingPolicy = ({}) => ({
+export const BatchSchedulingPolicy = ({ cost }) => ({
   type: "SchedulingPolicy",
+  cost: cost.free,
   package: "batch",
   client: "Batch",
   inferName: () => get("name"),

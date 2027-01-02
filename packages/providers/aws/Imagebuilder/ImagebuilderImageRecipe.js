@@ -68,8 +68,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-export const ImagebuilderImageRecipe = () => ({
+export const ImagebuilderImageRecipe = ({ cost }) => ({
   type: "ImageRecipe",
+  cost: cost.free,
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},

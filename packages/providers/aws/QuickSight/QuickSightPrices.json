@@ -1,0 +1,12 @@
+{
+  "us-east-1": {
+    "month": {
+      "QuickSightUser": {
+        "AUTHOR": 24,
+        "AUTHOR_PRO": 40,
+        "READER": 3,
+        "READER_PRO": 20
+      }
+    }
+  }
+}

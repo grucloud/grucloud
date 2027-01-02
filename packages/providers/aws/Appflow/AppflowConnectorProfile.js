@@ -111,8 +111,9 @@ const rejectEnvironmentVariable = (service) => () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
-export const AppflowConnectorProfile = ({ compare }) => ({
+export const AppflowConnectorProfile = ({ compare, cost }) => ({
   type: "ConnectorProfile",
+  cost: cost.free,
   package: "appflow",
   client: "Appflow",
   propertiesDefault: {},

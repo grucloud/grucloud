@@ -21,8 +21,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-export const AuditManagerOrganizationAdminAccount = () => ({
+export const AuditManagerOrganizationAdminAccount = ({ cost }) => ({
   type: "OrganizationAdminAccount",
+  cost: cost.free,
   package: "auditmanager",
   client: "AuditManager",
   propertiesDefault: {},

@@ -14,8 +14,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontKeyGroup = ({ compare }) => ({
+export const CloudFrontKeyGroup = ({ compare, cost }) => ({
   type: "KeyGroup",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { all, assign, forEach, get, has, map, objOf, pipe } from "riocuru";
 
 import { assignOptional } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { CloudTrailChannel } from "../CloudTrail/CloudTrailChannel.js";
 import { GlacierVault } from "../Glacier/GlacierVault.js";
 import { ImagebuilderComponent } from "../Imagebuilder/ImagebuilderComponent.js";
@@ -12,6 +13,8 @@ import { ImagebuilderImageRecipe } from "../Imagebuilder/ImagebuilderImageRecipe
 import { S3ControlAccessPoint } from "../S3Control/S3ControlAccessPoint.js";
 
 const config = { region: "us-east-1" };
+
+const cost = createCost();
 
 const TEXT = '{"Version":"2012-10-17","Statement":[]}';
 
@@ -101,7 +104,10 @@ const toEndpoint = ({ method, respond }) => ({
 });
 
 const toDecorate = ({ createResource, endpoint }) =>
-  createResource({}).getById.decorate({ endpoint: () => endpoint, config });
+  createResource({ cost }).getById.decorate({
+    endpoint: () => endpoint,
+    config,
+  });
 
 // Reads the resource when AWS answers with "respond"
 const readResource = pipe(

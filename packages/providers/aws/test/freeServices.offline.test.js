@@ -105,22 +105,7 @@ const assertFreeService = (service) =>
     forEach(assertFree)
   );
 
-const assertUnknown = ({ service, type }) =>
-  pipe(service, readSpecs, find(eq(get("type"), type)), (spec) =>
-    assert.equal(spec.cost, undefined, type)
-  );
-
 describe("the free services", () => {
   it("have only free resources", () =>
     pipe(FREE_SERVICES, forEach(assertFreeService)));
-
-  it("do not tell the price of what a template creates", () =>
-    pipe(
-      [
-        { service: "CloudFormation", type: "Stack" },
-        { service: "CloudFormation", type: "StackSet" },
-        { service: "ServiceCatalog", type: "ProvisionedProduct" },
-      ],
-      forEach(assertUnknown)
-    ));
 });

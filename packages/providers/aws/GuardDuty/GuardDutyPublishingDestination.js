@@ -51,8 +51,9 @@ const findDestinationName = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-export const GuardDutyPublishingDestination = () => ({
+export const GuardDutyPublishingDestination = ({ cost }) => ({
   type: "PublishingDestination",
+  cost: cost.free,
   package: "guardduty",
   client: "GuardDuty",
   propertiesDefault: { DestinationType: "S3" },

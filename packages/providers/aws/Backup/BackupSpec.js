@@ -1,9 +1,10 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { BackupBackupPlan } from "./BackupBackupPlan.js";
 import { BackupBackupSelection } from "./BackupBackupSelection.js";
@@ -18,21 +19,23 @@ import { BackupReportPlan } from "./BackupReportPlan.js";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost();
 
 export default pipe(
-  () => [
-    BackupBackupPlan({}),
-    BackupBackupSelection({}),
-    BackupBackupVault({}),
-    BackupBackupVaultLockConfiguration({}),
-    BackupBackupVaultNotification({}),
-    BackupBackupVaultPolicy({}),
-    BackupFramework({}),
-    BackupGlobalSettings({}),
-    BackupRegionSettings({}),
-    BackupRegionSettings({}),
-    BackupReportPlan({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    BackupBackupPlan,
+    BackupBackupSelection,
+    BackupBackupVault,
+    BackupBackupVaultLockConfiguration,
+    BackupBackupVaultNotification,
+    BackupBackupVaultPolicy,
+    BackupFramework,
+    BackupGlobalSettings,
+    BackupRegionSettings,
+    BackupRegionSettings,
+    BackupReportPlan,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

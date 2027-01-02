@@ -32,8 +32,9 @@ const managedByOther = () =>
     managedByEFS
   );
 
-export const BackupBackupVault = ({ spec, config }) => ({
+export const BackupBackupVault = ({ spec, config, cost }) => ({
   type: "BackupVault",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: () => get("BackupVaultName"),

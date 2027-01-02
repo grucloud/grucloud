@@ -43,8 +43,9 @@ const filterPayload = pipe(({ AccountId, ...Details }) => ({
 }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-export const S3ControlMultiRegionAccessPoint = () => ({
+export const S3ControlMultiRegionAccessPoint = ({ cost }) => ({
   type: "MultiRegionAccessPoint",
+  cost: cost.free,
   package: "s3-control",
   client: "S3Control",
   //region: "us-west-1",

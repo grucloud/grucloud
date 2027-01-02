@@ -20,6 +20,7 @@ import { retryCall } from "@grucloud/core/Retry.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { Tagger } from "./BatchCommon.js";
+import { computeEnvironmentItems } from "./BatchCost.js";
 
 const buildArn = () => get("computeEnvironmentArn");
 
@@ -32,8 +33,9 @@ const decorate = () =>
     ])
   );
 
-export const BatchComputeEnvironment = ({}) => ({
+export const BatchComputeEnvironment = ({ cost }) => ({
   type: "ComputeEnvironment",
+  cost: cost.costOf(computeEnvironmentItems),
   package: "batch",
   client: "Batch",
   inferName: () => get("computeEnvironmentName"),

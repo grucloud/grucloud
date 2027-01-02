@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 const GROUP = "Config";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost();
 //
 import { ConfigAggregationAuthorization } from "./ConfigAggregationAuthorization.js";
 
@@ -22,18 +24,19 @@ import { ConfigOrganizationConformancePack } from "./ConfigOrganizationConforman
 import { ConfigRemediationConfiguration } from "./ConfigRemediationConfiguration.js";
 
 export default pipe(
-  () => [
-    ConfigAggregationAuthorization({}),
-    ConfigConfigRule({}),
-    ConfigConfigurationAggregator({}),
-    ConfigConfigurationRecorder({}),
-    ConfigConfigurationRecorderStatus({}),
-    ConfigConformancePack({}),
-    ConfigDeliveryChannel({}),
-    ConfigOrganizationConfigRule({}),
-    ConfigOrganizationConformancePack({}),
-    ConfigRemediationConfiguration({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    ConfigAggregationAuthorization,
+    ConfigConfigRule,
+    ConfigConfigurationAggregator,
+    ConfigConfigurationRecorder,
+    ConfigConfigurationRecorderStatus,
+    ConfigConformancePack,
+    ConfigDeliveryChannel,
+    ConfigOrganizationConfigRule,
+    ConfigOrganizationConformancePack,
+    ConfigRemediationConfiguration,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

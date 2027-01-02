@@ -27,8 +27,9 @@ const ignoreErrorMessages = [
 ];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
-export const DetectiveOrganizationAdminAccount = () => ({
+export const DetectiveOrganizationAdminAccount = ({ cost }) => ({
   type: "OrganizationAdminAccount",
+  cost: cost.free,
   package: "detective",
   client: "Detective",
   propertiesDefault: {},

@@ -41,8 +41,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-export const ImagebuilderDistributionConfiguration = () => ({
+export const ImagebuilderDistributionConfiguration = ({ cost }) => ({
   type: "DistributionConfiguration",
+  cost: cost.free,
   package: "imagebuilder",
   client: "Imagebuilder",
   propertiesDefault: {},

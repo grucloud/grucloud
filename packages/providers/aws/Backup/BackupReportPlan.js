@@ -37,8 +37,9 @@ const decorate = ({ endpoint, live }) =>
 
 const pickId = pipe(pick(["ReportPlanName"]));
 
-export const BackupReportPlan = ({}) => ({
+export const BackupReportPlan = ({ cost }) => ({
   type: "ReportPlan",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   inferName: () => get("ReportPlanName"),

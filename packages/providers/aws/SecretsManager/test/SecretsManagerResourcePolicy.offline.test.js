@@ -17,10 +17,13 @@ import {
 import { createSpec } from "@grucloud/core/SpecDefault.js";
 import { AwsClient } from "../../AwsClient.js";
 import { generateCode } from "../../gencodeTester.js";
+import { createCost } from "../../AwsCost.js";
 import { SecretsManagerResourcePolicy } from "../SecretsManagerResourcePolicy.js";
 
+const cost = createCost();
+
 const spec = pipe(
-  {},
+  { cost },
   SecretsManagerResourcePolicy,
   assign({
     group: () => "SecretsManager",

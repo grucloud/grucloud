@@ -49,8 +49,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMGroupPolicy = () => ({
+export const IAMGroupPolicy = ({ cost }) => ({
   type: "GroupPolicy",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesDefault: {},

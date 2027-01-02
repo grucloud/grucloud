@@ -18,8 +18,9 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => () => "default";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-export const Macie2ClassificationExportConfiguration = () => ({
+export const Macie2ClassificationExportConfiguration = ({ cost }) => ({
   type: "ClassificationExportConfiguration",
+  cost: cost.free,
   package: "macie2",
   client: "Macie2",
   propertiesDefault: {},

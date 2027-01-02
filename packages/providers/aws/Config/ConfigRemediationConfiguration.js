@@ -23,8 +23,9 @@ const filterPayload = pipe((RemediationConfiguration) => ({
 }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
-export const ConfigRemediationConfiguration = () => ({
+export const ConfigRemediationConfiguration = ({ cost }) => ({
   type: "RemediationConfiguration",
+  cost: cost.free,
   package: "config-service",
   client: "ConfigService",
   propertiesDefault: {},

@@ -8,8 +8,9 @@ const pickId = pipe(
   })
 );
 
-export const BackupRegionSettings = ({}) => ({
+export const BackupRegionSettings = ({ cost }) => ({
   type: "RegionSettings",
+  cost: cost.free,
   package: "backup",
   client: "Backup",
   cannotBeDeleted: () => () => true,

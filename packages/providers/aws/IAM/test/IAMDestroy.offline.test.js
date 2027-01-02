@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { defaultsDeep, get, map, pipe, tap, reject } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { iamRolePreDestroy } from "../IAMRole.js";
 import { IAMUser } from "../IAMUser.js";
 
@@ -56,7 +57,9 @@ const createEndpoint = ({ calls, onDelete }) =>
     (client) => () => client
   );
 
-const userPreDestroy = pipe({}, IAMUser, get("destroy.preDestroy"));
+const cost = createCost();
+
+const userPreDestroy = pipe({ cost }, IAMUser, get("destroy.preDestroy"));
 
 // Resolves to the deletions which are complete when preDestroy ends
 const run = ({ preDestroy, live, onDelete = () => undefined }) =>

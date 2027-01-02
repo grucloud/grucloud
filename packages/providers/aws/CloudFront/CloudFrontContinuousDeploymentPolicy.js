@@ -45,8 +45,9 @@ const findName = ({ lives, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-export const CloudFrontContinuousDeploymentPolicy = ({ compare }) => ({
+export const CloudFrontContinuousDeploymentPolicy = ({ compare, cost }) => ({
   type: "ContinuousDeploymentPolicy",
+  cost: cost.free,
   package: "cloudfront",
   client: "CloudFront",
   inferName:
