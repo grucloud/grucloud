@@ -34,8 +34,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-export const OpenSearchServerlessAccessPolicy = () => ({
+export const OpenSearchServerlessAccessPolicy = ({ cost }) => ({
   type: "AccessPolicy",
+  cost: cost.free,
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},

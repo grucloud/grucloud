@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 const GROUP = "OpenSearchServerless";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost(import.meta.dirname);
 
 import { OpenSearchServerlessAccessPolicy } from "./OpenSearchServerlessAccessPolicy.js";
 import { OpenSearchServerlessCollection } from "./OpenSearchServerlessCollection.js";
@@ -16,13 +18,14 @@ import { OpenSearchServerlessSecurityPolicy } from "./OpenSearchServerlessSecuri
 import { OpenSearchServerlessVpcEndpoint } from "./OpenSearchServerlessVpcEndpoint.js";
 
 export default pipe(
-  () => [
-    OpenSearchServerlessAccessPolicy({ compare }),
-    OpenSearchServerlessCollection({ compare }),
-    OpenSearchServerlessSecurityConfig({ compare }),
-    OpenSearchServerlessSecurityPolicy({ compare }),
-    OpenSearchServerlessVpcEndpoint({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    OpenSearchServerlessAccessPolicy,
+    OpenSearchServerlessCollection,
+    OpenSearchServerlessSecurityConfig,
+    OpenSearchServerlessSecurityPolicy,
+    OpenSearchServerlessVpcEndpoint,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

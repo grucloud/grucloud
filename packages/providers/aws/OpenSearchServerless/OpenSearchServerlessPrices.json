@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Indexing": 0.24,
+      "Search": 0.24
+    }
+  }
+}

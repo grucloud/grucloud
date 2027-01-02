@@ -18,8 +18,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
+export const OpenSearchServerlessSecurityConfig = ({ compare, cost }) => ({
   type: "SecurityConfig",
+  cost: cost.free,
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},

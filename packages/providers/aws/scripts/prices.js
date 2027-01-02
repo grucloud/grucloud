@@ -135,7 +135,7 @@ const addPath = (rules) => (line) =>
   );
 
 const UNITS = {
-  hour: ["Hrs", "hours", "ACU-Hr", "NCU-hr", "vCPU-hour"],
+  hour: ["Hrs", "hours", "ACU-Hr", "NCU-hr", "vCPU-hour", "OCU-hours"],
   month: ["GB-Mo", "GB-month", "IOPS-Mo", "MiBps-Mo", "Secrets", "Keys"],
 };
 

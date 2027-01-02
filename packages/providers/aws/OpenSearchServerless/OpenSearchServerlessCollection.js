@@ -19,6 +19,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./OpenSearchServerlessCommon.js";
+import { collectionItems } from "./OpenSearchServerlessCost.js";
 
 const buildArn = () =>
   pipe(
@@ -44,8 +45,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-export const OpenSearchServerlessCollection = ({ compare }) => ({
+export const OpenSearchServerlessCollection = ({ compare, cost }) => ({
   type: "Collection",
+  cost: cost.costOf(collectionItems),
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {
