@@ -11,6 +11,7 @@ import {
   pick,
   pipe,
 } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { EKSAddon } from "../EKSAddon.js";
 import { EKSNodeGroup } from "../EKSNodeGroup.js";
 import EKSSpec from "../EKSSpec.js";
@@ -36,11 +37,13 @@ const dependencies = {
 
 const compareNothing = () => identity;
 
+const FUNCTIONS = { compare: compareNothing, cost: createCost() };
+
 const RESOURCES = { NodeGroup: EKSNodeGroup, Addon: EKSAddon };
 
 const toPayload = ({ type, properties }) =>
   pipe(
-    { compare: compareNothing },
+    FUNCTIONS,
     RESOURCES[type],
     callProp("configDefault", {
       name: "my-resource",

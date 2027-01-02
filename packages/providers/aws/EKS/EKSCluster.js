@@ -30,6 +30,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
+import { clusterItems } from "./EKSCost.js";
 import {
   Tagger,
   kubeConfigUpdate,
@@ -67,8 +68,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-export const EKSCluster = ({ compare }) => ({
+export const EKSCluster = ({ compare, cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(clusterItems),
   package: "eks",
   client: "EKS",
   findName: () =>

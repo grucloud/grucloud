@@ -1,0 +1,13 @@
+{
+  "us-east-1": {
+    "hour": {
+      "ControlPlane": {
+        "tier-2xl": 3.4,
+        "tier-4xl": 6.9,
+        "tier-8xl": 13.9,
+        "tier-xl": 1.65
+      },
+      "KubernetesCluster": 0.1
+    }
+  }
+}

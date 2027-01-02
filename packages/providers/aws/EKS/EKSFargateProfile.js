@@ -41,8 +41,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-export const EKSFargateProfile = () => ({
+export const EKSFargateProfile = ({ cost }) => ({
   type: "FargateProfile",
+  cost: cost.free,
   package: "eks",
   client: "EKS",
   propertiesDefault: {},

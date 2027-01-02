@@ -140,6 +140,7 @@ export default pipe(
     //createResource(EC2LocalGatewayRoute),
     {
       type: "LaunchTemplate",
+      cost: cost.free,
       Client: EC2LaunchTemplate,
       compare: compareEC2({
         filterTarget: () => pipe(omit(["LaunchTemplateData"])),

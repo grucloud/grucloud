@@ -97,8 +97,9 @@ describe("EC2Prices", () => {
     });
   });
 
-  it("Vpc is free", () => {
+  it("Vpc and LaunchTemplate are free", () => {
     assertPriced({ type: "Vpc", expected: [] });
+    assertPriced({ type: "LaunchTemplate", expected: [] });
   });
 
   it("keeps the on-demand prices of Linux, in any region", () => {
