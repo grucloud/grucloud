@@ -17,6 +17,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./MemoryDBCommon.js";
+import { clusterItems } from "./MemoryDBCost.js";
 
 const pickId = pipe(
   tap(({ Name }) => {
@@ -53,8 +54,9 @@ const filterPayloadCreate = pipe(
   assign({ DataTiering: eq(get("DataTiering"), "true") })
 );
 
-export const MemoryDBCluster = ({}) => ({
+export const MemoryDBCluster = ({ cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(clusterItems),
   package: "memorydb",
   client: "MemoryDB",
   inferName: () =>

@@ -435,8 +435,9 @@ const findName = () =>
     })
   );
 
-export const MemoryDBParameterGroup = ({}) => ({
+export const MemoryDBParameterGroup = ({ cost }) => ({
   type: "ParameterGroup",
+  cost: cost.free,
   package: "memorydb",
   client: "MemoryDB",
   inferName: findName,

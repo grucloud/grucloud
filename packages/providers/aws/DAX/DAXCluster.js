@@ -20,6 +20,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./DAXCommon.js";
+import { clusterItems } from "./DAXCost.js";
 
 const pickId = pipe(
   tap(({ ClusterName }) => {
@@ -62,8 +63,9 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
-export const DAXCluster = ({ compare }) => ({
+export const DAXCluster = ({ compare, cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(clusterItems),
   package: "dax",
   client: "DAX",
   ignoreErrorCodes: ["ClusterNotFound", "ClusterNotFoundFault"],

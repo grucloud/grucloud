@@ -41,8 +41,9 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
-export const MemoryDBSubnetGroup = ({ compare }) => ({
+export const MemoryDBSubnetGroup = ({ compare, cost }) => ({
   type: "SubnetGroup",
+  cost: cost.free,
   package: "memorydb",
   client: "MemoryDB",
   inferName: () => get("Name"),

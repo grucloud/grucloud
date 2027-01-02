@@ -32,8 +32,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html
-export const DAXSubnetGroup = ({ compare }) => ({
+export const DAXSubnetGroup = ({ compare, cost }) => ({
   type: "SubnetGroup",
+  cost: cost.free,
   package: "dax",
   client: "DAX",
   propertiesDefault: {},

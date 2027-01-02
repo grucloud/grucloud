@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
-export const MemoryDBUser = ({ compare }) => ({
+export const MemoryDBUser = ({ compare, cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "memorydb",
   client: "MemoryDB",
   inferName: () => get("Name"),

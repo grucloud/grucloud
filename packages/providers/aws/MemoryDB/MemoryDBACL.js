@@ -15,10 +15,11 @@ const buildArn = () => pipe(get("ARN"));
 const decorate = ({ endpoint, config }) =>
   pipe(assignTags({ buildArn: buildArn(config), endpoint }));
 
-export const MemoryDBACL = ({}) => ({
+export const MemoryDBACL = ({ cost }) => ({
   package: "memorydb",
   client: "MemoryDB",
   type: "ACL",
+  cost: cost.free,
   inferName: () => get("Name"),
   findName: () => pipe(get("Name")),
   findId: () => pipe(get("Name")),
