@@ -21,6 +21,7 @@ import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./OpenSearchCommon.js";
+import { domainItems } from "./OpenSearchCost.js";
 
 const buildArn = () =>
   pipe(
@@ -72,8 +73,9 @@ const rejectEnvironmentVariable = () =>
   pipe(get("AdvancedSecurityOptions.MasterUserOptions.MasterUserARN"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-export const OpenSearchDomain = ({ compare }) => ({
+export const OpenSearchDomain = ({ compare, cost }) => ({
   type: "Domain",
+  cost: cost.costOf(domainItems),
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {

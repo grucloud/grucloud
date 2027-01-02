@@ -18,8 +18,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-export const OpenSearchOutboundConnection = () => ({
+export const OpenSearchOutboundConnection = ({ cost }) => ({
   type: "OutboundConnection",
+  cost: cost.free,
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {},
