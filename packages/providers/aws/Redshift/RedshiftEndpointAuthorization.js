@@ -36,8 +36,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftEndpointAuthorization = () => ({
+export const RedshiftEndpointAuthorization = ({ cost }) => ({
   type: "EndpointAuthorization",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},

@@ -33,8 +33,9 @@ const buildArn = ({ config: { accountId, region, partition } }) =>
       `arn:${partition}:redshift:${region}:${accountId()}:subnetgroup:${ClusterSubnetGroupName}`
   );
 
-export const RedshiftClusterSubnetGroup = ({ compare }) => ({
+export const RedshiftClusterSubnetGroup = ({ compare, cost }) => ({
   type: "ClusterSubnetGroup",
+  cost: cost.free,
   package: "redshift",
   client: "Redshift",
   ignoreErrorCodes: ["ClusterSubnetGroupNotFoundFault"],

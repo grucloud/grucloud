@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 const GROUP = "Redshift";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost(import.meta.dirname);
 import { RedshiftCluster } from "./RedshiftCluster.js";
 
 import { RedshiftClusterParameterGroup } from "./RedshiftClusterParameterGroup.js";
@@ -23,17 +25,18 @@ import { RedshiftUsageLimit } from "./RedshiftUsageLimit.js";
 
 //
 export default pipe(
-  () => [
-    RedshiftCluster({ compare }),
-    RedshiftClusterParameterGroup({ compare }),
-    RedshiftClusterSubnetGroup({ compare }),
-    RedshiftEndpointAccess({}),
-    RedshiftEndpointAuthorization({}),
-    RedshiftEventSubscription({ compare }),
-    RedshiftPartner({}),
-    RedshiftScheduledAction({}),
-    RedshiftUsageLimit({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    RedshiftCluster,
+    RedshiftClusterParameterGroup,
+    RedshiftClusterSubnetGroup,
+    RedshiftEndpointAccess,
+    RedshiftEndpointAuthorization,
+    RedshiftEventSubscription,
+    RedshiftPartner,
+    RedshiftScheduledAction,
+    RedshiftUsageLimit,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),
