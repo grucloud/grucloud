@@ -24,6 +24,28 @@ describe("EC2Prices", () => {
     });
   });
 
+  it("uses the same standalone volume defaults as deployment", () => {
+    assertPriced({ type: "Volume", expected: [month.Volume.standard * 10] });
+    assertPriced({
+      type: "Volume",
+      properties: { Size: 5 },
+      expected: [month.Volume.standard * 5],
+    });
+  });
+
+  it("prices compute and storage at the upper instance count", () => {
+    assertPriced({
+      type: "Instance",
+      properties: {
+        InstanceType: "t3.micro",
+        MinCount: 1,
+        MaxCount: 3,
+        BlockDeviceMappings: [{ Ebs: { VolumeSize: 10 } }],
+      },
+      expected: [hour.Instance["t3.micro"] * 730 * 3, month.Volume.gp2 * 30],
+    });
+  });
+
   it("Instance with its volume", () => {
     assertPriced({
       type: "Instance",

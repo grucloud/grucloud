@@ -251,25 +251,26 @@ const WAIT_FOR_EVER =
 // "gc price" writes the costs of the example in its last argument: nothing when it fails.
 const PRICES = `
 case "$PWD" in
-  *free|*paid-update) costs='{ "cost": [] }';;
+  *free|*paid-update|*failed-json|*space-update) costs='{ "cost": [] }';;
   *unknown) costs='{ "cost": [] }, {}';;
   *paid) costs='{ "cost": [{ "name": "a", "monthly": 1 }] }';;
   *nothing) costs='';;
   *) exit 1;;
 esac
-case "$*" in *resourcesUpdate1*) costs='{}';; esac
+case "$3" in test/resourcesUpdate1.js|"test/resources update.js") costs='{}';; esac
 for file; do :; done
 echo "{ \\"result\\": { \\"results\\": [{ \\"resources\\": [$costs] }] } }" > "$file"
+case "$PWD" in *failed-json) exit 1;; esac
 `;
 
-const addUpdate = (name) =>
+const addUpdate = ({ name, file = "resourcesUpdate1.js" }) =>
   tap(({ root }) =>
     pipe(
       ["examples", name, "test"],
       join(path.sep),
       joinTo(root),
       tap(createDirectory),
-      writeTo("resourcesUpdate1.js")("")
+      writeTo(file)("")
     )
   );
 
@@ -598,14 +599,21 @@ describe("gc-test", () => {
   it("only runs the free examples with --free", () =>
     pipe(
       {
-        names: ["RDS/free", "unknown", "paid", "nothing", "price-fails"],
+        names: [
+          "RDS/free",
+          "unknown",
+          "paid",
+          "nothing",
+          "price-fails",
+          "failed-json",
+        ],
         command: "true",
         onCleanup: PRICES,
         args: ["--free"],
       },
       runApp,
       assertCode(0),
-      assertOutput(/Skipping 4 examples which are not free/),
+      assertOutput(/Skipping 5 examples which are not free/),
       assertStatuses({ "RDS/free": "passed" })
     ));
 
@@ -618,7 +626,22 @@ describe("gc-test", () => {
         args: ["--free"],
       },
       assign({ root: createRoot }),
-      addUpdate("paid-update"),
+      addUpdate({ name: "paid-update" }),
+      runIn,
+      assertCode(1),
+      assertOutput(/no examples in/)
+    ));
+
+  it("passes an update filename with spaces as one argument", () =>
+    pipe(
+      {
+        names: ["space-update"],
+        command: "true",
+        onCleanup: PRICES,
+        args: ["--free"],
+      },
+      assign({ root: createRoot }),
+      addUpdate({ name: "space-update", file: "resources update.js" }),
       runIn,
       assertCode(1),
       assertOutput(/no examples in/)

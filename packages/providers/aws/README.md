@@ -40,6 +40,7 @@ The first one is for all the services in us-east-1, the only region in the files
 - Priced: `EC2::Instance` as a shared Linux one, so a Windows one costs more than displayed, `EC2::Volume`, `EC2::NatGateway`, `EC2::ElasticIpAddress`, `ElasticLoadBalancingV2::LoadBalancer`, `RDS::DBInstance`, `DocDB::DBInstance`, `SecretsManager::Secret` and `KMS::Key`.
 - The plan lists the other resources under "Unknown price", unless they are declared free, such as a VPC or a role.
 - Not included: the traffic, the requests, the storage which grows such as the one of Aurora and DocumentDB, the surcharges of the I/O-Optimized clusters and of the extended support, the public address that a subnet gives to an instance, the additional IOPS and throughput, the free tier and the taxes.
+- For an EC2 instance count range, the estimate uses `MaxCount` for both compute and attached volumes.
 - The plan only counts the resources to create, not the ones to update or to destroy.
 
 To add a resource: the path of its price in the price lists of the service, such as [EC2PriceLists.js](./EC2/EC2PriceLists.js), then `cost` in its definition, with the functions of [AwsCost.js](./AwsCost.js) that the `Spec.js` gives it beside `compare`. A service without price lists also needs `createCost(import.meta.dirname)` in the `Spec.js`, and the command above to write its prices.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, every, first, flatMap, forEach, get, join, lte, map, pipe, size, slice, split } from "riocuru";
+import { callProp, every, first, flatMap, forEach, get, gte, join, map, pipe, size, slice, split } from "riocuru";
 import {
   displayListSummary,
   displayLive,
@@ -169,7 +169,7 @@ describe("displayUtils", () => {
   it("displayPlanCost fits in the terminal", () => {
     displayCost({ resultCreate: [paid] });
     assertPrinted([/TOTAL +│ \$32\.85\/month/]);
-    assert(pipe(printed, every(pipe(size, lte(40))))());
+    assert(pipe(printed, every(pipe(size, gte(40))))());
   });
 
   it("displayPlanDestroySummary", () => {

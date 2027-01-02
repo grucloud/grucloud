@@ -13,11 +13,11 @@ const HOURS_PER_MONTH = 730;
 const toMonthly = ({ prices, region }) =>
   switchCase(
     get("hour"),
-    ({ hour }) =>
+    ({ hour, quantity = 1 }) =>
       pipe(
         prices,
         get([region, "hour", ...hour], NaN),
-        (price) => price * HOURS_PER_MONTH
+        (price) => price * HOURS_PER_MONTH * quantity
       ),
     ({ month, quantity = 1 }) =>
       pipe(
@@ -45,10 +45,10 @@ const createCostOf =
 export const free = () => () => [];
 
 // AWS gives gp2 by default. Without size, for the volume of an image, the price is not known.
-const volumeItem = ({ VolumeType = "gp2", size = NaN }) => ({
+const volumeItem = ({ VolumeType = "gp2", size = NaN, count = 1 }) => ({
   name: "volume",
   month: ["Volume", VolumeType],
-  quantity: size,
+  quantity: size * count,
 });
 
 // "EC2" => "EC2/EC2Prices.json"

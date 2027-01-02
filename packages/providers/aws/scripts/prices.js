@@ -15,6 +15,10 @@ import {
   excludes,
   forEach,
   get,
+  lte,
+  isNotEmpty,
+  trim,
+  switchCase,
   includes,
   isIn,
   map,
@@ -103,9 +107,17 @@ const toLine = (indexes) =>
     (cells) => pipe(indexes, map(valueIn(cells))),
     evolve({
       usage: withoutRegion,
-      price: Number,
     })
   );
+
+const parsePrice = pipe(
+  trim,
+  tap((text) => assert(isNotEmpty(text), "missing price")),
+  Number,
+  tap((price) =>
+    assert(pipe(price, and(Number.isFinite, lte(0))), "invalid price")
+  )
+);
 
 const isOfRule = (line) =>
   and(
@@ -145,6 +157,7 @@ export const toPrices =
       map(addPath(rules)),
       filter(get("path")),
       tap(forEach(assertUnit)),
+      map(evolve({ price: parsePrice })),
       map(pick(["path", "price"]))
     );
 
@@ -176,8 +189,8 @@ const readSize = (url) =>
     ),
   });
 
-const toRange = (part) =>
-  `bytes=${part * PART_BYTES}-${(part + 1) * PART_BYTES + LINE_BYTES}`;
+const endByte = (part) => (part + 1) * PART_BYTES + LINE_BYTES;
+const toRange = (part) => `bytes=${part * PART_BYTES}-${endByte(part)}`;
 
 // latin1: a part can start in the middle of a character, and the prices are in ASCII.
 const readPart = (url) => (part) =>
@@ -198,18 +211,28 @@ const readPart = (url) => (part) =>
 const isKept = (words) =>
   or(startsWith('"SKU"'), and(includes('"OnDemand"'), contains(words)));
 
-// The first and the last lines are cut, or are not prices.
-const keepLines = (words) =>
-  pipe(split("\n"), slice(1, -1), filter(isKept(words)));
+// The overlap supplies cut records. A range reaching EOF has a complete last
+// record even if the CSV has no trailing newline.
+const readChunk =
+  ({ url, words, size }) =>
+  (part) =>
+    pipe(
+      part,
+      readPart(url),
+      split("\n"),
+      slice(1, pipe(part, endByte, switchCase(lte(size - 1), undefined, -1))),
+      filter(isKept(words))
+    );
 
 const readLines = ({ url, words }) =>
-  pipe(
-    url,
-    readSize,
-    (size) => Math.ceil(size / PART_BYTES),
-    range(0),
-    map.pool(CONNECTIONS, pipe(readPart(url), keepLines(words))),
-    flatten
+  pipe(url, readSize, (size) =>
+    pipe(
+      size,
+      (bytes) => Math.ceil(bytes / PART_BYTES),
+      range(0),
+      map.pool(CONNECTIONS, readChunk({ url, words, size })),
+      flatten
+    )
   );
 
 // The prices of a price list. Those of the lines which are in two parts are there twice.

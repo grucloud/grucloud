@@ -167,12 +167,17 @@ const decorate = ({ endpoint, config }) =>
     assignArn({ config })
   );
 
+// For the deployment, and for the cost
+const volumeDefaults = defaultsDeep({ Size: 10, VolumeType: "standard" });
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2Volume = ({ cost }) => ({
   type: "Volume",
-  cost: cost.costOf(({ VolumeType, Size }) => [
-    cost.volumeItem({ VolumeType, size: Size }),
-  ]),
+  cost: cost.costOf(
+    pipe(volumeDefaults, ({ VolumeType, Size }) => [
+      cost.volumeItem({ VolumeType, size: Size }),
+    ])
+  ),
   package: "ec2",
   client: "EC2",
   findName,
@@ -259,11 +264,10 @@ export const EC2Volume = ({ cost }) => ({
   }) =>
     pipe(
       () => otherProps,
+      volumeDefaults,
       defaultsDeep({
-        Size: 10,
         Device: "/dev/sdf",
         AvailabilityZone: `${config.region}a`,
-        VolumeType: "standard",
         TagSpecifications: [
           {
             ResourceType: "volume",

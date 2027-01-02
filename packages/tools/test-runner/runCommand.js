@@ -12,12 +12,15 @@ import {
   forEach,
   get,
   identity,
+  map,
   not,
+  isNil,
   or,
   pipe,
   switchCase,
   tap,
   tryCatch,
+  unless,
   when,
   join,
 } from "riocuru";
@@ -69,9 +72,24 @@ const searchPath = pipe(
   join(path.delimiter)
 );
 
-const start = ({ command, directory, env, file }) =>
-  spawn(command, {
-    shell: true,
+// On Windows, gc is a .cmd file, which only a shell can start: its arguments need quotes.
+const toArguments = pipe(
+  get("argv", []),
+  unless(
+    () => isPosix,
+    map((argument) => `"${argument}"`)
+  )
+);
+
+const needsShell = or(
+  pipe(get("argv"), isNil),
+  not(() => isPosix)
+);
+
+// argv: the arguments of the command, which is a command line for the shell without them
+const start = ({ command, argv, directory, env, file }) =>
+  spawn(command, toArguments({ argv }), {
+    shell: needsShell({ argv }),
     detached: isPosix,
     cwd: directory,
     // The output goes straight to the log, there is nobody to answer the questions.

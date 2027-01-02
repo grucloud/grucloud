@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   all,
   and,
-  assign,
+  eq,
   every,
   filter,
   flatMap,
@@ -18,7 +18,8 @@ import {
   pipe,
   pluck,
   prepend,
-  tap,
+  switchCase,
+  isNil,
   tryCatch,
 } from "riocuru";
 import { runCommand } from "./runCommand.js";
@@ -37,9 +38,9 @@ const findUpdates = tryCatch(
     ({ directory }) => path.join(directory, "test"),
     readdir,
     filter(match(IS_UPDATE)),
-    map(prepend("-r test/"))
+    map((name) => ["-r", path.join("test", name)])
   ),
-  () => []
+  switchCase(eq(get("code"), "ENOENT"), [], undefined)
 );
 
 const readUtf8 = (file) => readFile(file, "utf-8");
@@ -51,33 +52,37 @@ const readResources = pipe(
   flatMap(get("resources"))
 );
 
-// "gc price" needs neither an account nor the network. It fails when it has no file to read.
+const priceFile = (output) => path.join(output, "price.json");
+
+// "gc price" needs neither an account nor the network.
+// Only trust the JSON after a successful command. Pass paths as literal arguments.
 const priceOf =
   ({ directory }) =>
-  (option) =>
+  (options) =>
     pipe(
       () => mkdtemp(PREFIX),
-      (output) => ({
-        output,
-        file: path.join(output, "price.json"),
-      }),
-      tap(
-        pipe(
-          ({ output, file }) => ({
-            command: `gc price ${option} --json "${file}"`,
-            directory,
-            log: path.join(output, "price.log"),
-            timeout: TIMEOUT,
-            children: new Set(),
-          }),
-          runCommand
-        )
-      ),
-      assign({
-        resources: tryCatch(pipe(get("file"), readResources), () => undefined),
-      }),
-      tap(({ output }) => rm(output, { recursive: true })),
-      get("resources")
+      tryCatch(
+        (output) =>
+          pipe(
+            output,
+            (folder) => ({
+              command: "gc",
+              argv: ["price", ...options, "--json", priceFile(folder)],
+              directory,
+              log: path.join(folder, "price.log"),
+              timeout: TIMEOUT,
+              children: new Set(),
+            }),
+            runCommand,
+            switchCase(
+              isNil,
+              () => pipe(output, priceFile, readResources),
+              undefined
+            )
+          ),
+        () => undefined,
+        (output) => rm(output, { recursive: true, force: true })
+      )
     )();
 
 // An empty cost is free. An unknown price has no cost, see cost.js in @grucloud/core.
@@ -91,7 +96,16 @@ const areFree = and(
 );
 
 const isFree = (example) =>
-  pipe(example, findUpdates, prepend([""]), map(priceOf(example)), areFree);
+  pipe(
+    example,
+    findUpdates,
+    switchCase(
+      Array.isArray,
+      // Each pool slot owns at most one subprocess, even with many updates.
+      pipe(prepend([[]]), map.series(priceOf(example)), areFree),
+      false
+    )
+  );
 
 // The examples whose resources are all known to be free
 export const selectFree = pipe(
