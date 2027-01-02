@@ -1,15 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  defaultsDeep,
-  eq,
-  evolve,
-  get,
-  map,
-  pick,
-  pipe,
-  sort,
-} from "riocuru";
+import { defaultsDeep, eq, evolve, get, map, pick, pipe, sort } from "riocuru";
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -99,8 +89,7 @@ export const BackupReportPlan = ({ cost }) => ({
   create: {
     method: "createReportPlan",
     pickCreated: ({ payload }) => pipe(() => payload),
-    filterPayload: ({ Tags, ...other }) =>
-      pipe(other, assign({ ReportPlanTags: Tags }))(),
+    filterPayload: ({ Tags, ...other }) => ({ ...other, ReportPlanTags: Tags }),
     isInstanceUp: pipe(eq(get("DeploymentStatus"), "COMPLETED")),
     isInstanceError: pipe(eq(get("DeploymentStatus"), "FAILED")),
   },

@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   get,
@@ -69,8 +68,10 @@ export const BackupBackupVault = ({ spec, config, cost }) => ({
   create: {
     method: "createBackupVault",
     pickCreated: ({ payload }) => pipe(identity),
-    filterPayload: ({ Tags, ...other }) =>
-      pipe(other, assign({ BackupVaultTags: Tags }))(),
+    filterPayload: ({ Tags, ...other }) => ({
+      ...other,
+      BackupVaultTags: Tags,
+    }),
   },
   update:
     ({ endpoint }) =>
