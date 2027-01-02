@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { forEach } from "riocuru";
+import { forEach, pipe } from "riocuru";
 import {
   assertPrices,
   costAssertions,
@@ -22,6 +22,7 @@ const serverless = {
 };
 
 const clusterOf = (MinCapacity) => ({
+  findLive: () => undefined,
   getProperties: () => ({
     ServerlessV2ScalingConfiguration: { MinCapacity, MaxCapacity: 16 },
   }),
@@ -253,6 +254,44 @@ describe("RDSPrices", () => {
           price: 1,
         },
       ],
+    });
+  });
+
+  it("a Multi-AZ cluster has io1 by default", () => {
+    assertPriced({
+      type: "DBCluster",
+      properties: { ...multiAzCluster.properties, StorageType: undefined },
+      expected: [
+        hour.Database.postgres.cluster["db.m5d.large"] * 730,
+        month.DatabaseStorage.cluster.io1 * 100,
+        month.DatabaseIops.cluster.io1 * 1000,
+      ],
+    });
+  });
+
+  it("a serverless instance is billed by the second", () =>
+    pipe(
+      ["aurora-mysql", "aurora-postgresql", "neptune"],
+      forEach((Engine) =>
+        assertMinimum({
+          type: "DBInstance",
+          properties: { Engine, DBInstanceClass: "db.serverless" },
+          dependencies: () => ({ dbCluster: clusterOf(2) }),
+          expected: [(hour.ServerlessCapacity[Engine] * 2) / 3600],
+        })
+      )
+    ));
+
+  it("reads the capacity of an existing cluster on AWS", () => {
+    assertPriced({
+      ...serverless,
+      dependencies: () => ({
+        dbCluster: {
+          findLive: clusterOf(4).getProperties,
+          getProperties: () => ({}),
+        },
+      }),
+      expected: [hour.ServerlessCapacity["aurora-mysql"] * 730 * 4],
     });
   });
 });

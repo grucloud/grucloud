@@ -1,17 +1,23 @@
 // What the resources cost: cost in their definition gives the items to pay, from their properties.
 // The prices are in the files such as EC2/EC2Prices.json, which scripts/fetchPrices.js writes: no
 // request is sent to AWS.
+import assert from "node:assert";
 import { createRequire } from "node:module";
 import path from "node:path";
 import {
   all,
   assign,
   defaultsDeep,
+  flatMap,
   get,
+  keys,
   map,
   pipe,
   reduce,
   switchCase,
+  tap,
+  uniq,
+  values,
 } from "riocuru";
 
 const require = createRequire(import.meta.url);
@@ -78,9 +84,17 @@ const toPricesFile = (directory) =>
 
 const readPrices = pipe(toPricesFile, require);
 
-const mergePrices = reduce(
-  (all, prices) => pipe(all, defaultsDeep(prices)),
-  {}
+// The regions of a file => the names of its prices: ["Instance", "Volume"]
+const toNames = pipe(values, flatMap(values), flatMap(keys), uniq);
+
+// Otherwise the price of a service hides the one of another.
+const assertOwnNames = pipe(flatMap(toNames), (names) =>
+  assert.deepEqual(names, uniq(names), "several services have the same price")
+);
+
+const mergePrices = pipe(
+  tap(assertOwnNames),
+  reduce((all, prices) => pipe(all, defaultsDeep(prices)), {})
 );
 
 // createCost(import.meta.dirname), in the Spec.js of a service which has prices: the functions

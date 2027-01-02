@@ -120,4 +120,12 @@ describe("MSKPrices", () => {
       expected: [{ path: ["hour", "Broker", "express.m7g.large"], price: 1 }],
     });
   });
+
+  it("does not know the price without an instance type", () => {
+    assertMonthly({
+      type,
+      properties: { Provisioned: {} },
+      expected: [NaN, NaN],
+    });
+  });
 });

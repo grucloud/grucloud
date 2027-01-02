@@ -24,6 +24,13 @@ describe("DataSyncCost", () => {
       properties: { Name: "my-task" },
       expected: [],
     });
+    assertPriced({
+      type: "Task",
+      properties: {
+        Schedule: { ScheduleExpression: "rate(1 day)", Status: "DISABLED" },
+      },
+      expected: [],
+    });
     assertMonthly({
       type: "Task",
       properties: { Schedule: { ScheduleExpression: "rate(1 day)" } },

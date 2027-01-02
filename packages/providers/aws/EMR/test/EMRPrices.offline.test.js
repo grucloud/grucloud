@@ -151,4 +151,35 @@ describe("EMRPrices", () => {
       expected: [{ path: ["hour", "EMR", "m5.xlarge"], price: 1 }],
     });
   });
+
+  it("does not count a group without instances", () => {
+    assertPriced({
+      type,
+      properties: cluster({
+        InstanceGroups: [
+          primary,
+          { InstanceRole: "TASK", InstanceType: "m5.xlarge", InstanceCount: 0 },
+        ],
+      }),
+      expected: [
+        feeOf("m5.xlarge"),
+        instanceOf("m5.xlarge"),
+        Volume.gp2 * 15,
+        Volume.gp2 * 64,
+      ],
+    });
+  });
+
+  it("does not know the volumes of an unknown release, nor without a size", () => {
+    assertMonthly({
+      type,
+      properties: cluster({
+        ReleaseLabel: "",
+        InstanceGroups: [
+          { ...primary, EbsConfiguration: { EbsBlockDeviceConfigs: [{}] } },
+        ],
+      }),
+      expected: [feeOf("m5.xlarge"), instanceOf("m5.xlarge"), NaN, NaN],
+    });
+  });
 });

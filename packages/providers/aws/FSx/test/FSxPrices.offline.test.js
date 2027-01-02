@@ -231,4 +231,19 @@ describe("FSxPrices", () => {
       ],
     });
   });
+
+  it("does not know the provisioned IOPS without their number", () => {
+    assertMonthly({
+      type,
+      properties: openzfs({
+        DeploymentType: "SINGLE_AZ_1",
+        DiskIopsConfiguration: { Mode: "USER_PROVISIONED" },
+      }),
+      expected: [
+        Storage.OPENZFS.SAZ.SSD * 64,
+        Throughput.OPENZFS.SAZ * 160,
+        NaN,
+      ],
+    });
+  });
 });

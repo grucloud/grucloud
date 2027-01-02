@@ -6,7 +6,7 @@ const SECONDS = { minimumSeconds: 1 };
 
 const brokerItem = ({
   NumberOfBrokerNodes = NaN,
-  BrokerNodeGroupInfo: { InstanceType },
+  BrokerNodeGroupInfo: { InstanceType } = {},
 }) => ({
   name: InstanceType,
   hour: ["Broker", InstanceType],
@@ -38,7 +38,7 @@ const throughputItem = ({ NumberOfBrokerNodes, ...provisioned }) =>
   );
 
 const isExpress = pipe(
-  get("BrokerNodeGroupInfo.InstanceType"),
+  get("BrokerNodeGroupInfo.InstanceType", ""),
   startsWith("express.")
 );
 
@@ -60,5 +60,5 @@ const provisionedItems = switchCase(
 export const clusterItems = switchCase(
   get("Serverless"),
   [{ name: "serverless", hour: ["Serverless"] }],
-  pipe(get("Provisioned"), provisionedItems)
+  pipe(get("Provisioned", {}), provisionedItems)
 );

@@ -3,22 +3,24 @@
 import {
   all,
   eq,
+  filter,
   flatMap,
   get,
   identity,
   isEmpty,
   lte,
   map,
+  not,
   pipe,
   switchCase,
 } from "riocuru";
 
 const MINIMUM = { minimumSeconds: 60 };
 
-// "emr-6.10.0" => 6010
+// "emr-6.10.0" => 6010, and NaN for another label
 const toRelease = pipe(
   get("ReleaseLabel", "emr-7.0.0"),
-  (label) => /^emr-(\d+)\.(\d+)/.exec(label),
+  (label) => /^emr-(\d+)\.(\d+)/.exec(label) ?? [],
   ([, major, minor]) => Number(major) * 1000 + Number(minor)
 );
 
@@ -27,7 +29,7 @@ const toRootVolume = pipe(
   toRelease,
   all({
     VolumeType: switchCase(lte(6015), "gp3", "gp2"),
-    size: switchCase(lte(6010), 15, 10),
+    size: switchCase(Number.isNaN, NaN, lte(6010), 15, 10),
   })
 );
 
@@ -40,7 +42,7 @@ const attachedVolumes =
     pipe(
       EbsConfiguration,
       get("EbsBlockDeviceConfigs", []),
-      map(({ VolumeSpecification, VolumesPerInstance = 1 }) => ({
+      map(({ VolumeSpecification = {}, VolumesPerInstance = 1 }) => ({
         ...volumeItem({
           VolumeType: VolumeSpecification.VolumeType,
           size: VolumeSpecification.SizeInGB,
@@ -84,6 +86,9 @@ const groupItems =
     ),
   ];
 
+// A task group often starts without instances, and grows with the load.
+const hasInstances = not(eq(get("InstanceCount"), 0));
+
 // The instance fleets choose their instances when they start.
 const UNKNOWN = [{ name: "instances", hour: ["EMR", "fleet"] }];
 
@@ -94,6 +99,7 @@ export const clusterItems =
     pipe(
       Instances,
       get("InstanceGroups", []),
+      filter(hasInstances),
       flatMap(
         groupItems({
           volumeItem,

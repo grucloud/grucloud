@@ -2,7 +2,7 @@
 import {
   all,
   applyTo,
-  callProp,
+  assign,
   eq,
   get,
   isIn,
@@ -73,12 +73,17 @@ const hasClusterStorage = or(
 
 const isServerless = eq(get("DBInstanceClass"), "db.serverless");
 
-// The cluster is a name when it is not in the infrastructure code.
+// The cluster is a name when it is not in the infrastructure code. The plan also knows what an existing one is
+// on AWS: the code does not tell it with useResource.
 const toClusterProperties = pipe(
   get("dependencies"),
   applyTo(),
   get("dbCluster"),
-  switchCase(get("getProperties"), callProp("getProperties"), {})
+  switchCase(
+    get("getProperties"),
+    ({ getProperties, findLive }) => ({ ...findLive({}), ...getProperties() }),
+    {}
+  )
 );
 
 // The capacity grows with the load: this is the minimum of the cluster.
@@ -105,13 +110,21 @@ export const instanceItems = (context) =>
     provisionedItems(INSTANCE)
   );
 
+// AWS gives io1 to a Multi-AZ cluster by default, which has no gp2.
+const withClusterStorageType = assign({
+  StorageType: get("StorageType", "io1"),
+});
+
 // An Aurora or Neptune cluster is free, its instances are not. A Multi-AZ cluster has no instance of its own:
 // its price includes the ones of its three zones.
 export const clusterItems = switchCase(
   get("DBClusterInstanceClass"),
-  provisionedItems({
-    classField: "DBClusterInstanceClass",
-    toDeployment: () => "cluster",
-  }),
+  pipe(
+    withClusterStorageType,
+    provisionedItems({
+      classField: "DBClusterInstanceClass",
+      toDeployment: () => "cluster",
+    })
+  ),
   []
 );

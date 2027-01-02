@@ -7,6 +7,7 @@ import {
   isIn,
   lt,
   map,
+  or,
   pipe,
   startsWith,
   switchCase,
@@ -98,7 +99,7 @@ const iopsItem = ({
   FileSystemType,
   StorageCapacity,
   deployment,
-  DiskIopsConfiguration: { Iops = 0 },
+  DiskIopsConfiguration: { Iops = NaN },
 }) => ({
   name: "IOPS",
   month: ["Iops", FileSystemType, deployment],
@@ -107,7 +108,8 @@ const iopsItem = ({
 
 const isProvisioned = eq(get("DiskIopsConfiguration.Mode"), "USER_PROVISIONED");
 
-const isBilled = pipe(get("quantity"), lt(0));
+// Keeps NaN, for an unknown price
+const isBilled = pipe(get("quantity"), or(Number.isNaN, lt(0)));
 
 const paidIops = switchCase(
   isProvisioned,
