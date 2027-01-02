@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import path from "node:path";
 import { all, defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
@@ -9,7 +10,11 @@ const GROUP = "OpenSearchServerless";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
-const cost = createCost(import.meta.dirname);
+// The VPC endpoints have the prices of EC2.
+const cost = createCost(
+  import.meta.dirname,
+  path.join(import.meta.dirname, "../EC2")
+);
 
 import { OpenSearchServerlessAccessPolicy } from "./OpenSearchServerlessAccessPolicy.js";
 import { OpenSearchServerlessCollection } from "./OpenSearchServerlessCollection.js";

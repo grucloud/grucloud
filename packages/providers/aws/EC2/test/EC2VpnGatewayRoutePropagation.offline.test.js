@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, get, pipe, tryCatch, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
+import { createCost } from "../../AwsCost.js";
 import { EC2VpnGatewayRoutePropagation } from "../EC2VpnGatewayRoutePropagation.js";
 
 const compare = () => () => ({});
 
 const spec = {
-  ...EC2VpnGatewayRoutePropagation({ compare }),
+  ...EC2VpnGatewayRoutePropagation({ compare, cost: createCost() }),
   groupType: "EC2::VpnGatewayRoutePropagation",
 };
 

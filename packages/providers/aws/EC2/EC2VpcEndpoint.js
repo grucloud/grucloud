@@ -38,6 +38,7 @@ import {
   getResourceNameFromTag,
   destroyAfterNetworkUsers,
 } from "./EC2Common.js";
+import { vpcEndpointItems } from "./EC2NetworkCost.js";
 
 const pickId = pipe(
   tap(({ VpcEndpointId }) => {
@@ -146,8 +147,9 @@ const defaultsOfType = ({ VpcEndpointType }) =>
   pipe(DEFAULTS_BY_TYPE, get([VpcEndpointType], {}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpcEndpoint = ({ compare }) => ({
+export const EC2VpcEndpoint = ({ compare, cost }) => ({
   type: "VpcEndpoint",
+  cost: cost.costWith(vpcEndpointItems),
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

@@ -9,6 +9,20 @@ const VOLUMES = {
   "EBS:VolumeUsage.st1": "st1",
 };
 
+// The usages of the price list => TunnelBandwidth
+const VPN = {
+  "VPN-Usage-Hours:ipsec.1": "standard",
+  "VPN-large-Usage-Hours:ipsec.1": "large",
+  "VPN-concentrator-site-Usage-Hours:ipsec.1": "concentrator",
+};
+
+// The usages of the price list => VpcEndpointType
+const ENDPOINTS = {
+  "VpcEndpoint-Hours": "Interface",
+  "VpcEndpoint-GWLBE-Hours": "GatewayLoadBalancer",
+  "VpcEndpoint-Resource-Hours": "Resource",
+};
+
 export default [
   {
     offer: "AmazonEC2",
@@ -37,11 +51,51 @@ export default [
   },
   {
     offer: "AmazonVPC",
-    words: /PublicIPv4:InUseAddress/,
+    words:
+      /PublicIPv4:InUseAddress|TransitGatewayVPC|VpnConnection|ClientVPN-EndpointHours|VpcEndpoint-/,
     rules: [
       {
         usage: /^PublicIPv4:InUseAddress$/,
         toPath: () => ["hour", "PublicAddress"],
+      },
+      // The other attachments have the same price.
+      {
+        usage: /^TransitGateway-Hours$/,
+        operation: /^TransitGatewayVPC$/,
+        toPath: () => ["hour", "TransitGatewayAttachment"],
+      },
+      {
+        usage: /^VPN-(large-|concentrator-site-)?Usage-Hours:ipsec\.1$/,
+        operation: /^CreateVpnConnection$/,
+        toPath: ({ usage }) => [
+          "hour",
+          "VpnConnection",
+          pipe(VPN, get([usage])),
+        ],
+      },
+      {
+        usage: /^ClientVPN-EndpointHours$/,
+        toPath: () => ["hour", "ClientVpnAssociation"],
+      },
+      {
+        usage: /^VpcEndpoint-(GWLBE-|Resource-)?Hours$/,
+        toPath: ({ usage }) => [
+          "hour",
+          "VpcEndpoint",
+          pipe(ENDPOINTS, get([usage])),
+        ],
+      },
+    ],
+  },
+  // For the accelerated VPN
+  {
+    offer: "AWSGlobalAccelerator",
+    region: "aws-other",
+    words: /Global-Accelerator-fixed-fee/,
+    rules: [
+      {
+        usage: /^Global-Accelerator-fixed-fee$/,
+        toPath: () => ["hour", "VpnAccelerator"],
       },
     ],
   },

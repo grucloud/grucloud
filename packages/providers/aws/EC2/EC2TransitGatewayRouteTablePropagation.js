@@ -33,8 +33,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
+export const EC2TransitGatewayRouteTablePropagation = ({ compare, cost }) => ({
   type: "TransitGatewayRouteTablePropagation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   inferName: inferNameRouteTableArm({ prefix: "tgw-rtb-propagation" }),

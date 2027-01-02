@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import path from "node:path";
 import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 import { createCost } from "../AwsCost.js";
@@ -19,8 +20,8 @@ const GROUP = "RedshiftServerless";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
-// No price list: AWS only bills the queries, and what is stored
-const cost = createCost();
+// No price list: AWS only bills the queries, and what is stored. The VPC endpoints have the prices of EC2.
+const cost = createCost(path.join(import.meta.dirname, "../EC2"));
 
 export default pipe(
   () => ({ compare, cost }),

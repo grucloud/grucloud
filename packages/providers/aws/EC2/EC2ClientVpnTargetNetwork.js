@@ -4,6 +4,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import Logger from "@grucloud/core/logger.js";
+import { clientVpnItems } from "./EC2NetworkCost.js";
 const logger = Logger({
   prefix: "ClientVpnEndpoint",
 });
@@ -11,8 +12,9 @@ const logger = Logger({
 const findId = () => pipe(get("AssociationId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
+export const EC2ClientVpnTargetNetwork = ({ compare, cost }) => ({
   type: "ClientVpnTargetNetwork",
+  cost: cost.costOf(clientVpnItems),
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidClientVpnEndpointId.NotFound"],

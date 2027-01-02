@@ -3,6 +3,7 @@ import { all, defaultsDeep, eq, get, map, not, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { interfaceEndpointItems } from "../EC2/EC2NetworkCost.js";
 
 const pickId = pipe(
   tap(({ VpcEndpointId }) => {
@@ -28,8 +29,9 @@ const managedByOtherAccount = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-export const OpenSearchVpcEndpoint = ({ compare }) => ({
+export const OpenSearchVpcEndpoint = ({ compare, cost }) => ({
   type: "VpcEndpoint",
+  cost: cost.costWith(interfaceEndpointItems),
   package: "opensearch",
   client: "OpenSearch",
   propertiesDefault: {},

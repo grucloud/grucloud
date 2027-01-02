@@ -53,8 +53,9 @@ const decorate = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpcEndpointService = () => ({
+export const EC2VpcEndpointService = ({ cost }) => ({
   type: "VpcEndpointService",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

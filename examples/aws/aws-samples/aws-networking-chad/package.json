@@ -13,6 +13,7 @@
     "list-s3": "gc list -t S3::Bucket -t S3::Object",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "destroy-regionB": "gc destroy -f -p aws-secondary",

@@ -19,6 +19,7 @@ import { buildTags, findNameInTagsOrId, arnFromId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 import Logger from "@grucloud/core/logger.js";
+import { vpnConnectionItems } from "./EC2NetworkCost.js";
 const logger = Logger({ prefix: "VpnConnection" });
 
 const findId = () => pipe(get("VpnConnectionId"));
@@ -35,8 +36,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VpnConnection = ({ compare }) => ({
+export const EC2VpnConnection = ({ compare, cost }) => ({
   type: "VpnConnection",
+  cost: cost.costWith(vpnConnectionItems),
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidVpnConnectionID.NotFound"],

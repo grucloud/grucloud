@@ -27,6 +27,6 @@ describe("RedshiftServerlessCost", () => {
       applyTo({ config: { region: "us-east-1" } }),
       filterOut(get("cost")),
       pluck("type"),
-      (types) => assert.deepEqual(types, ["EndpointAccess", "Snapshot"])
+      (types) => assert.deepEqual(types, ["Snapshot"])
     ));
 });

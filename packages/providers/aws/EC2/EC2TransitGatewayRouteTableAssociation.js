@@ -41,8 +41,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
+export const EC2TransitGatewayRouteTableAssociation = ({ compare, cost }) => ({
   type: "TransitGatewayRouteTableAssociation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   omitProperties: ["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"],

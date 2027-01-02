@@ -3,6 +3,7 @@ import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { interfaceEndpointItems } from "../EC2/EC2NetworkCost.js";
 
 const pickId = pipe(
   tap(({ id }) => {
@@ -19,8 +20,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-export const OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
+export const OpenSearchServerlessVpcEndpoint = ({ compare, cost }) => ({
   type: "VpcEndpoint",
+  cost: cost.costWith(interfaceEndpointItems),
   package: "opensearchserverless",
   client: "OpenSearchServerless",
   propertiesDefault: {},

@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import path from "node:path";
 import { all, defaultsDeep, map, pipe } from "riocuru";
 
 import { createCost } from "../AwsCost.js";
@@ -9,7 +10,11 @@ const GROUP = "OpenSearch";
 
 const compare = compareAws({});
 
-const cost = createCost(import.meta.dirname);
+// The VPC endpoints have the prices of EC2.
+const cost = createCost(
+  import.meta.dirname,
+  path.join(import.meta.dirname, "../EC2")
+);
 
 import { OpenSearchDomain } from "./OpenSearchDomain.js";
 //const { OpenSearchInboundConnectionAccepter } = require("./OpenSearchInboundConnectionAccepter");

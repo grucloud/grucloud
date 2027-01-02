@@ -141,6 +141,8 @@ const UNITS = {
     "NCU-hr",
     "vCPU-hour",
     "OCU-hours",
+    "hour",
+    "Accelerator-Hours",
   ],
   month: [
     "GB-Mo",

@@ -15,6 +15,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
+import { attachmentItems } from "./EC2NetworkCost.js";
 
 const isInstanceDown = pipe(eq(get("State"), "deleted"));
 const isInstanceError = pipe(eq(get("State"), "failed"));
@@ -74,8 +75,9 @@ const pickId = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
+export const EC2TransitGatewayVpcAttachment = ({ compare, cost }) => ({
   type: "TransitGatewayVpcAttachment",
+  cost: cost.costOf(attachmentItems),
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidTransitGatewayAttachmentID.NotFound"],

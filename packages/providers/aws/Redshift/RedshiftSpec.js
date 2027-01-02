@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import path from "node:path";
 import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
@@ -9,7 +10,11 @@ import { createCost } from "../AwsCost.js";
 const GROUP = "Redshift";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
-const cost = createCost(import.meta.dirname);
+// The VPC endpoints have the prices of EC2.
+const cost = createCost(
+  import.meta.dirname,
+  path.join(import.meta.dirname, "../EC2")
+);
 import { RedshiftCluster } from "./RedshiftCluster.js";
 
 import { RedshiftClusterParameterGroup } from "./RedshiftClusterParameterGroup.js";

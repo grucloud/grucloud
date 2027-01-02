@@ -27,8 +27,9 @@ import { tagResource, untagResource } from "./EC2Common.js";
 const findId = () => pipe(get("CustomerGatewayId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2CustomerGateway = ({ compare }) => ({
+export const EC2CustomerGateway = ({ compare, cost }) => ({
   type: "CustomerGateway",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidCustomerGatewayID.NotFound"],

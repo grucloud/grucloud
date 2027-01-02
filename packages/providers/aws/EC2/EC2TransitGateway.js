@@ -69,8 +69,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGateway = ({ compare }) => ({
+export const EC2TransitGateway = ({ compare, cost }) => ({
   type: "TransitGateway",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   // AWS accepts it in another operation, or under another name

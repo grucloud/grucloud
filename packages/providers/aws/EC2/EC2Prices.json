@@ -1,6 +1,7 @@
 {
   "us-east-1": {
     "hour": {
+      "ClientVpnAssociation": 0.1,
       "Instance": {
         "a1.2xlarge": 0.204,
         "a1.4xlarge": 0.408,
@@ -1440,7 +1441,19 @@
         "z1d.xlarge": 0.372
       },
       "NatGateway": 0.045,
-      "PublicAddress": 0.005
+      "PublicAddress": 0.005,
+      "TransitGatewayAttachment": 0.05,
+      "VpcEndpoint": {
+        "GatewayLoadBalancer": 0.01,
+        "Interface": 0.01,
+        "Resource": 0.02
+      },
+      "VpnAccelerator": 0.025,
+      "VpnConnection": {
+        "concentrator": 0.01,
+        "large": 0.6,
+        "standard": 0.05
+      }
     },
     "month": {
       "Volume": {

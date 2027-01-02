@@ -61,8 +61,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayVpnAttachment = ({}) => ({
+export const EC2TransitGatewayVpnAttachment = ({ cost }) => ({
   type: "TransitGatewayVpnAttachment",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName: findNameInTagsOrId({ findId: findNameInDependency }),

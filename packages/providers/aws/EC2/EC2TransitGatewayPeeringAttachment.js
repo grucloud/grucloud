@@ -22,6 +22,7 @@ const logger = Logger({
 
 import { buildTags } from "../AwsCommon.js";
 import { tagResource, untagResource, replacePeeringInfo } from "./EC2Common.js";
+import { peeringItems } from "./EC2NetworkCost.js";
 
 const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
@@ -81,8 +82,9 @@ const findNamePeeringAttachment =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
+export const EC2TransitGatewayPeeringAttachment = ({ compare, cost }) => ({
   type: "TransitGatewayPeeringAttachment",
+  cost: cost.costOf(peeringItems),
   package: "ec2",
   client: "EC2",
   managedByOther,

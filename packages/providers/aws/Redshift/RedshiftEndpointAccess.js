@@ -13,6 +13,7 @@ import {
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { singleEndpointItems } from "../EC2/EC2NetworkCost.js";
 
 const pickId = pipe(
   tap(({ EndpointName }) => {
@@ -33,8 +34,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-export const RedshiftEndpointAccess = () => ({
+export const RedshiftEndpointAccess = ({ cost }) => ({
   type: "EndpointAccess",
+  cost: cost.costOf(singleEndpointItems),
   package: "redshift",
   client: "Redshift",
   propertiesDefault: {},
