@@ -45,7 +45,7 @@ const basicItems = switchCase(get("Schedule"), UNKNOWN, []);
 
 const isGenAI = eq(get("Edition"), "GEN_AI_ENTERPRISE_EDITION");
 
-// cost: (context) => pipe(context, cost.costOf(dataSourceItems(context)))
+// cost: cost.costWith(dataSourceItems)
 export const dataSourceItems = (context) => (dataSource) =>
   pipe(
     context,

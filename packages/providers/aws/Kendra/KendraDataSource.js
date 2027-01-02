@@ -63,7 +63,7 @@ const decorate = ({ endpoint, config }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
 export const KendraDataSource = ({ cost }) => ({
   type: "DataSource",
-  cost: (context) => pipe(context, cost.costOf(dataSourceItems(context))),
+  cost: cost.costWith(dataSourceItems),
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},

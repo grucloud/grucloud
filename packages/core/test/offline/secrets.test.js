@@ -57,6 +57,15 @@ describe("hideSecrets", () => {
     );
   });
 
+  it("hides the secrets of an array without [] in the path", () => {
+    assert.deepEqual(
+      hideSecrets({ environmentVariables: [{ path: "Users.Login.Password" }] })(
+        { Users: [{ Name: "a", Login: { Password: "secret" } }] }
+      ),
+      { Users: [{ Name: "a", Login: { Password: "********" } }] }
+    );
+  });
+
   it("hides a whole object", () => {
     assert.deepEqual(
       hideSecrets({ environmentVariables: [{ path: "Secret" }] })({

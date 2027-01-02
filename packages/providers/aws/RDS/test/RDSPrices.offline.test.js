@@ -287,6 +287,7 @@ describe("RDSPrices", () => {
       ...serverless,
       dependencies: () => ({
         dbCluster: {
+          readOnly: true,
           findLive: clusterOf(4).getProperties,
           getProperties: () => ({}),
         },

@@ -59,6 +59,13 @@ describe("RedshiftPrices", () => {
     });
   });
 
+  it("does not know the nodes that a multi-node cluster misses", () => {
+    assertMonthly({
+      ...cluster({ ClusterType: "multi-node" }),
+      expected: [NaN],
+    });
+  });
+
   it("does not know another type of node", () => {
     assertMonthly({
       ...cluster({ NodeType: "ra9.huge" }),

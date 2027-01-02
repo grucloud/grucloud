@@ -9,6 +9,6 @@ const toHsmType = pipe(
   switchCase(Boolean, get("HsmType", "hsm2m.medium"), "unknown")
 );
 
-// cost: (context) => pipe(context, cost.costOf(hsmItems(context)))
+// cost: cost.costWith(hsmItems)
 export const hsmItems = (context) => () =>
   pipe(context, toHsmType, (hsmType) => [{ name: hsmType, hour: [hsmType] }]);

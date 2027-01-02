@@ -13,6 +13,7 @@ import {
   get,
   keys,
   map,
+  or,
   pipe,
   reduce,
   switchCase,
@@ -68,19 +69,31 @@ const createCostOf =
   ({ config: { region } }) =>
     pipe(toItems, map(toItem({ prices, region })));
 
-// The properties of a dependency, or undefined when it is a name: it is not in the infrastructure code. The plan
-// also knows what an existing one is on AWS, which the code does not tell with useResource.
+// When the items also depend on the dependencies: cost: cost.costWith((context) => (properties) => [item])
+const createCostWith = (costOf) => (toItems) => (context) =>
+  pipe(context, costOf(toItems(context)));
+
+// What useResource and the default resources are on AWS, which only the plan knows: the code does not tell it, and
+// their default properties are not the real ones.
+const liveProperties = ({ findLive }) => findLive({});
+
+const targetProperties = ({ findLive, getProperties }) => ({
+  ...findLive?.({}),
+  ...getProperties(),
+});
+
+// The properties of a dependency, or undefined when they are not known: with a name, it is not in the
+// infrastructure code.
 export const dependencyProperties = (name) =>
   pipe(
     get("dependencies"),
     applyTo(),
     get(name),
     switchCase(
+      or(get("readOnly"), get("isDefault")),
+      liveProperties,
       get("getProperties"),
-      ({ getProperties, findLive }) => ({
-        ...findLive({}),
-        ...getProperties(),
-      }),
+      targetProperties,
       undefined
     )
   );
@@ -118,8 +131,10 @@ const mergePrices = pipe(
 // createCost(import.meta.dirname), in the Spec.js of a service which has prices: the functions
 // that it gives to its resources, beside compare. The other directories are the ones of the
 // services whose prices it also needs: an EMR cluster has EC2 instances.
-export const createCost = (...directories) => ({
-  costOf: pipe(directories, map(readPrices), mergePrices, createCostOf),
-  free,
-  volumeItem,
-});
+export const createCost = (...directories) =>
+  pipe(directories, map(readPrices), mergePrices, createCostOf, (costOf) => ({
+    costOf,
+    costWith: createCostWith(costOf),
+    free,
+    volumeItem,
+  }));

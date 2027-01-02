@@ -40,7 +40,7 @@ const decorate = ({ endpoint, config }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
 export const CloudHSMV2Hsm = ({ cost }) => ({
   type: "Hsm",
-  cost: (context) => pipe(context, cost.costOf(hsmItems(context))),
+  cost: cost.costWith(hsmItems),
   package: "cloudhsm-v2",
   client: "CloudHSMV2",
   propertiesDefault: {},

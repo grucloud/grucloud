@@ -59,7 +59,7 @@ const decorate = ({ endpoint, config }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
 export const DirectConnectLag = ({ compare, cost }) => ({
   type: "Lag",
-  cost: (context) => pipe(context, cost.costOf(lagItems(context))),
+  cost: cost.costWith(lagItems),
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

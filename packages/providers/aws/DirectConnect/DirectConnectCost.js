@@ -6,7 +6,7 @@ import { applyTo, eq, get, pipe, size, switchCase } from "riocuru";
 // deleted before is free.
 // https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html
 const portItem = ({ billingMode = "PayAsYouGo", bandwidth, quantity }) => ({
-  name: bandwidth,
+  name: "port",
   hour: ["Port", billingMode, bandwidth],
   quantity,
   minimumSeconds: 0,
@@ -28,7 +28,7 @@ const toCreated =
   ({ numberOfConnections = NaN }) =>
     Math.max(0, numberOfConnections - countConnections(context));
 
-// cost: (context) => pipe(context, cost.costOf(lagItems(context)))
+// cost: cost.costWith(lagItems)
 export const lagItems = (context) => (lag) =>
   pipe(
     lag,

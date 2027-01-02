@@ -89,7 +89,7 @@ const serverlessItem =
     minimumSeconds: 1,
   });
 
-// cost: (context) => pipe(context, cost.costOf(instanceItems(context)))
+// cost: cost.costWith(instanceItems)
 export const instanceItems = (context) =>
   switchCase(
     isServerless,

@@ -18,6 +18,18 @@ const hsm = (properties) => ({
   }),
 });
 
+// With useResource, getProperties gives the default ones
+const existing = (live) => ({
+  type: "Hsm",
+  dependencies: () => ({
+    cluster: {
+      readOnly: true,
+      findLive: () => live,
+      getProperties: () => ({ HsmType: "hsm2m.medium" }),
+    },
+  }),
+});
+
 describe("CloudHSMV2Prices", () => {
   it("a module by the type of its cluster", () => {
     assertPriced({
@@ -40,6 +52,14 @@ describe("CloudHSMV2Prices", () => {
       dependencies: () => ({ cluster: "not-in-the-code" }),
       expected: [NaN],
     });
+  });
+
+  it("only knows an existing cluster from AWS", () => {
+    assertPriced({
+      ...existing({ HsmType: "hsm1.medium" }),
+      expected: [hour["hsm1.medium"] * 730],
+    });
+    assertMonthly({ ...existing(undefined), expected: [NaN] });
   });
 
   it("has a free cluster", () => {

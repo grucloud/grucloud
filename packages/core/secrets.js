@@ -2,7 +2,9 @@
 // They are the environmentVariables of its definition, unless their isSecret tells otherwise.
 import {
   and,
+  eq,
   filter,
+  first,
   get,
   isDeepEqual,
   isEmpty,
@@ -12,8 +14,10 @@ import {
   pluck,
   reduce,
   replaceAll,
+  slice,
   split,
   switchCase,
+  when,
 } from "riocuru";
 
 const HIDDEN = "********";
@@ -29,9 +33,12 @@ const toKeys = pipe(replaceAll("[]", ".[]"), split("."));
 
 const isMissing = pipe(get("value"), isIn([undefined, null]));
 
-const hideItems = ({ keys: [, ...keys], value, from }) =>
+// A path without "[]" also hides the secrets of an array.
+const toItemKeys = when(eq(first, "[]"), slice(1));
+
+const hideItems = ({ keys, value, from }) =>
   value.map((item, index) =>
-    hideAt({ keys, value: item, from: from?.[index] })
+    hideAt({ keys: toItemKeys(keys), value: item, from: from?.[index] })
   );
 
 const hideKey = ({ keys: [key, ...keys], value, from }) => ({

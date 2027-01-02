@@ -12,9 +12,11 @@ const toZones = switchCase(
   1
 );
 
-// A single-node cluster has no NumberOfNodes.
-const toNodes = ({ NumberOfNodes = 1, ...cluster }) =>
-  NumberOfNodes * toZones(cluster);
+// AWS creates 1 node without NumberOfNodes, and refuses a multi-node cluster without it.
+const defaultNodes = switchCase(eq(get("ClusterType"), "multi-node"), NaN, 1);
+
+const toNodes = (cluster) =>
+  (cluster.NumberOfNodes ?? defaultNodes(cluster)) * toZones(cluster);
 
 // Billed by the second
 export const clusterItems = (cluster) => [

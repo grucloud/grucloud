@@ -645,9 +645,14 @@ const makeFindLive =
 const displayProperties = ({ spec }) =>
   pipe(spec.displayResource(), hideSecrets(spec));
 
-// Only for the display: the update computes its own diff.
-const hideDiffSecrets = ({ environmentVariables }) =>
-  assign({
+// Only what is displayed, without the secrets: the update computes its own diff.
+const toDisplayedDiff = ({ environmentVariables }) =>
+  all({
+    hasDataDiff: get("hasDataDiff"),
+    hasTagsDiff: get("hasTagsDiff"),
+    updateNeedDestroy: get("updateNeedDestroy"),
+    updateNeedRestart: get("updateNeedRestart"),
+    tags: get("tags"),
     jsonDiff: diffJson({
       from: pipe(get("live"), hideSecrets({ environmentVariables })),
       to: ({ live, target }) =>
@@ -695,12 +700,12 @@ const makePlanUpdate =
                 action: "UPDATE",
                 resource: resource.toJSON(),
                 target: displayProperties(resource)(target),
-                live: resource.spec.displayResource()(live),
+                live: displayProperties(resource)(live),
                 id: getClient().findId({
                   lives: provider.lives,
                   config: provider.getConfig(),
                 })(live),
-                diff: hideDiffSecrets(spec)(diff),
+                diff: toDisplayedDiff(spec)(diff),
                 providerName: resource.toJSON().providerName,
               },
             ],

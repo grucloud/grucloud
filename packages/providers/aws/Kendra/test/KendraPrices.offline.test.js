@@ -95,6 +95,16 @@ describe("KendraPrices", () => {
     });
   });
 
+  it("does not know one of an existing index without AWS", () => {
+    assertMonthly({
+      type: "DataSource",
+      dependencies: () => ({
+        index: { ...index(), readOnly: true },
+      }),
+      expected: [NaN],
+    });
+  });
+
   it("has free resources", () =>
     pipe(
       ["Experience", "Faq", "QuerySuggestionsBlockList", "Thesaurus"],

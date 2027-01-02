@@ -136,12 +136,7 @@ export const displayListSummary = pipe(
 const resourcesPerTypeRow = ({ colorName }) =>
   all([
     pipe(displayType, style([colorName, "bold"])),
-    pipe(
-      get("resources"),
-      pluck("displayName"),
-      join(", "),
-      style(colorName)
-    ),
+    pipe(get("resources"), pluck("displayName"), join(", "), style(colorName)),
   ]);
 
 const resourcesPerTypeRows = ({ title, providerName, plans, colorName }) =>
@@ -216,8 +211,7 @@ const missingItems = pipe(
 const typeAndName = (resource) =>
   `${displayType(resource)} ${resource.displayName}`;
 
-const paidName = (paid) =>
-  `${typeAndName(paid.resource)}${missingItems(paid)}`;
+const paidName = (paid) => `${typeAndName(paid.resource)}${missingItems(paid)}`;
 
 // $12345.67/month
 const MONTHLY_COLUMN = {
@@ -244,9 +238,7 @@ const resourcesRows = ({ title, toName, resources, toRow }) =>
     resources,
     map(toName),
     uniq,
-    switchCase(isEmpty, [], (names) => [
-      toRow(`${title}: ${names.join(", ")}`),
-    ])
+    switchCase(isEmpty, [], (names) => [toRow(`${title}: ${names.join(", ")}`)])
   );
 
 const totalTitle = switchCase(
@@ -265,12 +257,13 @@ const headerRows = switchCase(
   []
 );
 
-const costRows = ({
-  title,
-  columns,
-  toRow = spanRow(columns.length + 1),
-  toCells = priceCells(columns),
-}) =>
+const costRows =
+  ({
+    title,
+    columns,
+    toRow = spanRow(columns.length + 1),
+    toCells = priceCells(columns),
+  }) =>
   ({ paid, free, unknown, total, minimum }) => [
     toRow(yellow(title)),
     ...resourcesRows({
@@ -436,10 +429,7 @@ const stringifyLimit = tryCatch(
   pipe(
     stringify,
     split("\n"),
-    when(
-      gt(size, MaxLine),
-      pipe(slice(0, MaxLine), append("[TRUNCATED]"))
-    ),
+    when(gt(size, MaxLine), pipe(slice(0, MaxLine), append("[TRUNCATED]"))),
     join("\n")
   ),
   (error, toFormat) =>
@@ -498,9 +488,6 @@ const updateRows = ({ diff, resource, id, action }) => [
   wideRow(green(`${action}: name: ${resource.displayName}, id: ${id}`)),
   ...pipe(
     diff,
-    tap(() => {
-      assert(diff.liveDiff);
-    }),
     switchCase(
       get("updateNeedDestroy"),
       () => [wideRow(red("REQUIRES DESTROYING AND CREATING"))],

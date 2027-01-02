@@ -137,7 +137,7 @@ const writeInEnvFile = () => () => false;
 
 export const RDSDBInstance = ({ compare, cost }) => ({
   type: "DBInstance",
-  cost: (context) => pipe(context, cost.costOf(instanceItems(context))),
+  cost: cost.costWith(instanceItems),
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

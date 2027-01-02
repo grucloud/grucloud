@@ -64,6 +64,10 @@ describe("DirectConnectPrices", () => {
       ...lag({ numberOfConnections: 3, connections: ["one"] }),
       expected: [PORT * 730 * 2],
     });
+    assertPriced({
+      ...lag({ numberOfConnections: 1, connections: ["one", "two"] }),
+      expected: [],
+    });
     assertMonthly({ ...lag({ connections: ["one"] }), expected: [NaN] });
   });
 

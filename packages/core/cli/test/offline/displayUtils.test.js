@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, every, first, flatMap, forEach, get, gte, join, map, pipe, size, slice, split } from "riocuru";
+import {
+  callProp,
+  every,
+  first,
+  flatMap,
+  forEach,
+  get,
+  gte,
+  join,
+  map,
+  pipe,
+  size,
+  slice,
+  split,
+} from "riocuru";
 import {
   displayListSummary,
   displayLive,
@@ -33,7 +47,6 @@ const update = {
   id: "vpc-1",
   resource: vpc,
   diff: {
-    liveDiff: {},
     updateNeedRestart: true,
     hasDataDiff: true,
     jsonDiff: [
@@ -68,10 +81,7 @@ const address = { name: "address", monthly: 3.65, minimum: 0.00008 };
 const paid = { ...create, cost: [nat] };
 
 const displayCost = ({ resultCreate }) =>
-  displayPlanCost([
-    { error: "error" },
-    { providerName: "aws", resultCreate },
-  ]);
+  displayPlanCost([{ error: "error" }, { providerName: "aws", resultCreate }]);
 
 const printedText = pipe(printed, join("\n"));
 
