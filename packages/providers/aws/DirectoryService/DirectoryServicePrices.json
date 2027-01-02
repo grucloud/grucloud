@@ -5,6 +5,10 @@
         "Enterprise": 0.2,
         "Standard": 0.06
       },
+      "SharedMicrosoftAD": {
+        "Enterprise": 0.06,
+        "Standard": 0.018
+      },
       "SimpleAD": {
         "Large": 0.15,
         "Small": 0.05

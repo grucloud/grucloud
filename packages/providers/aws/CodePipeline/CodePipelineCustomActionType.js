@@ -78,8 +78,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-export const CodePipelineCustomActionType = () => ({
+export const CodePipelineCustomActionType = ({ cost }) => ({
   type: "CustomActionType",
+  cost: cost.free,
   package: "codepipeline",
   client: "CodePipeline",
   propertiesDefault: {},

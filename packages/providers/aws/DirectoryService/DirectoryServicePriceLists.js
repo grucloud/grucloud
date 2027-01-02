@@ -2,7 +2,7 @@
 export default [
   {
     offer: "AWSDirectoryService",
-    words: /SimpleAD|MicrosoftAD/,
+    words: /SimpleAD|MicrosoftAD|SharedMsftAD/,
     rules: [
       // For each domain controller
       {
@@ -12,6 +12,15 @@ export default [
       {
         usage: /^Std-MicrosoftAD-DC-Usage$/,
         toPath: () => ["hour", "MicrosoftAD", "Standard"],
+      },
+      // For each account which uses the directory
+      {
+        usage: /^SharedMsftAD-Usage$/,
+        toPath: () => ["hour", "SharedMicrosoftAD", "Enterprise"],
+      },
+      {
+        usage: /^Std-SharedMsftAD-Usage$/,
+        toPath: () => ["hour", "SharedMicrosoftAD", "Standard"],
       },
       // For the whole directory
       {

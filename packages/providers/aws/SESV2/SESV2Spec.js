@@ -1,13 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 const GROUP = "SESV2";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost(import.meta.dirname);
 
 import { SESV2ConfigurationSet } from "./SESV2ConfigurationSet.js";
 import { SESV2ConfigurationSetEventDestination } from "./SESV2ConfigurationSetEventDestination.js";
@@ -18,15 +20,16 @@ import { SESV2EmailIdentity } from "./SESV2EmailIdentity.js";
 import { SESV2EmailTemplate } from "./SESV2EmailTemplate.js";
 
 export default pipe(
-  () => [
-    SESV2ConfigurationSet({}),
-    SESV2ConfigurationSetEventDestination({}),
-    SESV2ContactList({}),
-    SESV2DedicatedIpPool({}),
-    SESV2DedicatedIp({}),
-    SESV2EmailIdentity({}),
-    SESV2EmailTemplate({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    SESV2ConfigurationSet,
+    SESV2ConfigurationSetEventDestination,
+    SESV2ContactList,
+    SESV2DedicatedIpPool,
+    SESV2DedicatedIp,
+    SESV2EmailIdentity,
+    SESV2EmailTemplate,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

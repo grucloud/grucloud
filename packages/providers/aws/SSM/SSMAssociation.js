@@ -54,8 +54,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMAssociation = () => ({
+export const SSMAssociation = ({ cost }) => ({
   type: "Association",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   findName: () => get("AssociationName"),

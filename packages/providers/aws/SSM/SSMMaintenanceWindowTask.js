@@ -74,8 +74,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMMaintenanceWindowTask = () => ({
+export const SSMMaintenanceWindowTask = ({ cost }) => ({
   type: "MaintenanceWindowTask",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   findName:

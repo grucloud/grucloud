@@ -58,8 +58,9 @@ const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-export const SESV2EmailIdentity = ({ compare }) => ({
+export const SESV2EmailIdentity = ({ compare, cost }) => ({
   type: "EmailIdentity",
+  cost: cost.free,
   package: "sesv2",
   client: "SESv2",
   // AWS accepts it in another operation, or under another name

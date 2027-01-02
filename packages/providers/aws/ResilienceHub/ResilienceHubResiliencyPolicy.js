@@ -29,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html
-export const ResilienceHubResiliencyPolicy = () => ({
+export const ResilienceHubResiliencyPolicy = ({ cost }) => ({
   type: "ResiliencyPolicy",
+  cost: cost.free,
   package: "resiliencehub",
   client: "Resiliencehub",
   propertiesDefault: {},

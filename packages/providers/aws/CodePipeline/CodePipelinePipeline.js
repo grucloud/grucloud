@@ -18,6 +18,7 @@ import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./CodePipelineCommon.js";
+import { pipelineItems } from "./CodePipelineCost.js";
 
 const buildArn = () =>
   pipe(
@@ -36,8 +37,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-export const CodePipelinePipeline = ({}) => ({
+export const CodePipelinePipeline = ({ cost }) => ({
   type: "Pipeline",
+  cost: cost.costOf(pipelineItems),
   package: "codepipeline",
   client: "CodePipeline",
   inferName: () =>

@@ -143,6 +143,7 @@ const UNITS = {
     "vCPU-hour",
     "OCU-hours",
     "hour",
+    "Hour",
     "Accelerator-Hours",
     "GB-Hours",
     "ReadCapacityUnit-Hrs",
@@ -172,6 +173,8 @@ const UNITS = {
     "Alarms",
     "Dashboards",
     "Runs",
+    "Months",
+    "Application",
   ],
 };
 

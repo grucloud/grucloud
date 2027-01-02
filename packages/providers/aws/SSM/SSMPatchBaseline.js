@@ -107,8 +107,9 @@ const registerDefaultPatchBaselineDefault = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-export const SSMPatchBaseline = () => ({
+export const SSMPatchBaseline = ({ cost }) => ({
   type: "PatchBaseline",
+  cost: cost.free,
   package: "ssm",
   client: "SSM",
   managedByOther,

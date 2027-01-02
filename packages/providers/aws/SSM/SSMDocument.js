@@ -56,10 +56,11 @@ const decorate =
       assignTags({ endpoint, ResourceType: "Document" })
     )();
 
-export const SSMDocument = () => ({
+export const SSMDocument = ({ cost }) => ({
   package: "ssm",
   client: "SSM",
   type: "Document",
+  cost: cost.free,
   inferName: () =>
     pipe(
       get("Name"),

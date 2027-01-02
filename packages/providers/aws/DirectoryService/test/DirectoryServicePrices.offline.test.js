@@ -8,7 +8,8 @@ import {
 import createSpecs from "../DirectoryServiceSpec.js";
 import priceLists from "../DirectoryServicePriceLists.js";
 
-const { MicrosoftAD, SimpleAD } = readPrices("DirectoryService").hour;
+const { MicrosoftAD, SharedMicrosoftAD, SimpleAD } =
+  readPrices("DirectoryService").hour;
 const { assertMinimum, assertPriced } = costAssertions(createSpecs);
 
 const type = "Directory";
@@ -41,6 +42,16 @@ describe("DirectoryServicePrices", () => {
       )
     ));
 
+  it("a shared one, by the edition of its directory", () => {
+    assertPriced({
+      type: "SharedDirectory",
+      dependencies: () => ({
+        directory: { getProperties: () => ({ Edition: "Standard" }) },
+      }),
+      expected: [SharedMicrosoftAD.Standard * 730],
+    });
+  });
+
   it("is billed for 1 hour at least", () => {
     assertMinimum({
       type,
@@ -55,15 +66,19 @@ describe("DirectoryServicePrices", () => {
       forEach((type) => assertPriced({ type, expected: [] }))
     ));
 
-  it("does not take the hybrid and the shared directories", () => {
+  it("does not take the hybrid directories", () => {
     assertPrices({
       priceLists,
       lines: [
         { usage: "Std-MicrosoftAD-DC-Usage", unit: "Hrs" },
         { usage: "Hyb-MicrosoftAD-DC-Usage", unit: "Hrs", price: 2 },
         { usage: "Std-SharedMsftAD-Usage", unit: "Hrs", price: 3 },
+        { usage: "Hyb-SharedMsftAD-Usage", unit: "Hrs", price: 4 },
       ],
-      expected: [{ path: ["hour", "MicrosoftAD", "Standard"], price: 1 }],
+      expected: [
+        { path: ["hour", "MicrosoftAD", "Standard"], price: 1 },
+        { path: ["hour", "SharedMicrosoftAD", "Standard"], price: 3 },
+      ],
     });
   });
 });

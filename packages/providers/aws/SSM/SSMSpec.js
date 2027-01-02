@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -16,26 +17,28 @@ import { SSMResourceDataSync as resourceDataItem } from "./SSMResourceDataSync.j
 import { SSMServiceSetting } from "./SSMServiceSetting.js";
 
 const GROUP = "SSM";
-const compareSSM = compareAws({});
+const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    SSMActivation({}),
-    SSMAssociation({}),
-    SSMDocument({}),
-    SSMMaintenanceWindow({}),
-    SSMMaintenanceWindowTarget({}),
-    SSMMaintenanceWindowTask({}),
-    SSMParameter({}),
-    SSMPatchBaseline({}),
-    resourceDataItem({}),
-    SSMServiceSetting({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    SSMActivation,
+    SSMAssociation,
+    SSMDocument,
+    SSMMaintenanceWindow,
+    SSMMaintenanceWindowTarget,
+    SSMMaintenanceWindowTask,
+    SSMParameter,
+    SSMPatchBaseline,
+    resourceDataItem,
+    SSMServiceSetting,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compareSSM({}) })
+      defaultsDeep({ group: GROUP, compare: compare({}) })
     )
   )
 );

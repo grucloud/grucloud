@@ -5,9 +5,10 @@ import { describe, it } from "node:test";
 import { all, noop, pipe, tap } from "riocuru";
 import { generateCode } from "../../gencodeTester.js";
 import { SSMParameter } from "../SSMParameter.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
-  ...SSMParameter({}),
+  ...SSMParameter({ cost: createCost() }),
   group: "SSM",
   type: "Parameter",
   groupType: "SSM::Parameter",

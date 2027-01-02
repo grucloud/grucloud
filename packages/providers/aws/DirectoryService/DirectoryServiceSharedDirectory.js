@@ -4,6 +4,7 @@ import { all, defaultsDeep, get, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
+import { sharedDirectoryItems } from "./DirectoryServiceCost.js";
 
 const decorate = ({ endpoint, config }) =>
   pipe(
@@ -13,8 +14,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-export const DirectoryServiceSharedDirectory = () => ({
+export const DirectoryServiceSharedDirectory = ({ cost }) => ({
   type: "SharedDirectory",
+  cost: cost.costWith(sharedDirectoryItems),
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {
