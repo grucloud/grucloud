@@ -109,6 +109,8 @@ const spawnApp = ({
   input = "examples",
   config = "config.json",
   onCleanup = "",
+  // Without the prices, except in the tests of the free examples
+  selection = ["--paid"],
   args = [],
 }) =>
   spawn(
@@ -119,6 +121,7 @@ const spawnApp = ({
       ...["--command", command],
       ...["--logs", `${root}/logs`],
       ...["--config", `${root}/${config}`],
+      ...selection,
       ...args,
     ],
     {
@@ -589,14 +592,14 @@ describe("gc-test", () => {
       {
         names: ["RDS/postgres", "Lambda/simple"],
         command: "true",
-        args: ["--expensive"],
+        selection: ["--expensive"],
       },
       runApp,
       assertCode(0),
       assertStatuses({ "Lambda/simple": "passed", "RDS/postgres": "passed" })
     ));
 
-  it("only runs the free examples with --free", () =>
+  it("only runs the free examples by default", () =>
     pipe(
       {
         names: [
@@ -609,11 +612,25 @@ describe("gc-test", () => {
         ],
         command: "true",
         onCleanup: PRICES,
-        args: ["--free"],
+        selection: [],
       },
       runApp,
       assertCode(0),
-      assertOutput(/Skipping 5 examples which are not free/),
+      assertOutput(/Skipping 5 examples which are not free.*use --paid/),
+      assertStatuses({ "RDS/free": "passed" })
+    ));
+
+  it("only runs the free examples of --services", () =>
+    pipe(
+      {
+        names: ["RDS/free", "RDS/paid"],
+        command: "true",
+        onCleanup: PRICES,
+        selection: [],
+        args: ["--services", "RDS"],
+      },
+      runApp,
+      assertCode(0),
       assertStatuses({ "RDS/free": "passed" })
     ));
 
@@ -623,7 +640,7 @@ describe("gc-test", () => {
         names: ["paid-update"],
         command: "true",
         onCleanup: PRICES,
-        args: ["--free"],
+        selection: [],
       },
       assign({ root: createRoot }),
       addUpdate({ name: "paid-update" }),
@@ -638,7 +655,7 @@ describe("gc-test", () => {
         names: ["space-update"],
         command: "true",
         onCleanup: PRICES,
-        args: ["--free"],
+        selection: [],
       },
       assign({ root: createRoot }),
       addUpdate({ name: "space-update", file: "resources update.js" }),

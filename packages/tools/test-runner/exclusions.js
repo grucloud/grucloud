@@ -76,6 +76,15 @@ export const EXCLUDED = [
   "s3-multiregion-accesspoint",
   "cloud-wan",
   "next-sst-grucloud",
+  // They read an account, a unit or the root of an organization, which the accounts of the tests do not have
+  "auditmanager-simple",
+  "resource-share",
+  "ssoadmin-simple",
+  "servicecatalog-simple",
+  // AWS no longer accepts new customers
+  "glacier-simple", // NoLongerSupportedException
+  "workspaces-web-simple", // "Amazon WorkSpaces Secure Browser is in maintenance mode"
+  "licensemanager-simple", // "Service role not found": the console creates it
 ];
 
 // The groups of examples which only run with --expensive (sorted least -> most expensive per run, > $0.07/run)

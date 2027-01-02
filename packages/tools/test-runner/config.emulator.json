@@ -2,7 +2,6 @@
   "exclude": [
     "AppConfig/appconfig-feature-flag-sam",
     "ApplicationInsights/application-insights-simple",
-    "AuditManager/auditmanager-simple",
     "AutoScaling/autoScalingGroup",
     "CodeCommit/codecommit-simple",
     "Comprehend/comprehend-simple",
@@ -22,20 +21,16 @@
     "ECS/ecs-simple",
     "ECS/ecs-taskset",
     "FSx/fsx-ontap",
-    "Glacier/glacier-simple",
     "GuardDuty/guardduty-simple",
     "Imagebuilder/imagebuilder-docker",
     "Imagebuilder/imagebuilder-win",
     "Inspector2/inspector2-simple",
     "Kendra/kendra-simple",
-    "KinesisVideo/kinesis-video-rekognition-lambda",
     "Lambda/lambda-web-adapter-cdk",
     "Lex/lex-simple",
-    "LicenseManager/licensemanager-simple",
     "Location/location-simple",
     "MQ/mq-simple",
     "QuickSight/quicksight-simple",
-    "RAM/resource-share",
     "RedshiftServerless/redshiftserverless-simple",
     "ResourceExplorer2/resourceexplorer2-simple",
     "Route53/routing-failover-policy",
@@ -43,13 +38,10 @@
     "S3/s3-lambda-dynamodb-cdk",
     "SSM/ssm-activation",
     "SSM/ssm-association",
-    "SSOAdmin/ssoadmin-simple",
     "SecurityHub/securityhub-simple",
-    "ServiceCatalog/servicecatalog-simple",
     "Transfer/transfer-sftp-efs",
     "VpcLattice/vpc-lattice-cousous",
     "VpcLattice/vpc-lattice-simple",
-    "WorkSpaces/workspaces-simple",
-    "WorkSpacesWeb/workspaces-web-simple"
+    "WorkSpaces/workspaces-simple"
   ]
 }

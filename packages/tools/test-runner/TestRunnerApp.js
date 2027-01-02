@@ -102,13 +102,16 @@ const toMilliseconds = pipe(
   (minutes) => minutes * MINUTE
 );
 
+// An emulator costs nothing.
+const withPaid = or(get("paid"), get("expensive"), get("emulator"));
+
 const selectExamples = pipe(
   all({
     root: get("input"),
     services: get("services"),
     exclude: get("exclude"),
-    // An emulator costs nothing, and --free looks at the prices
-    withExpensive: or(get("expensive"), get("emulator"), get("free")),
+    // Without the paid ones, the prices decide
+    withExpensive: or(get("expensive"), get("emulator"), not(withPaid)),
   }),
   findExamples,
   tap.if(pipe(get("skipped"), isNotEmpty), ({ skipped }) =>
@@ -138,7 +141,7 @@ const keepFree = pipe(
         console.log(
           `Skipping ${
             size(examples) - size(free)
-          } examples which are not free, or have a resource without a known price`
+          } examples which are not free, or have a resource without a known price, use --paid to run them`
         )
       )
     )
@@ -302,7 +305,7 @@ const main = pipe(
     cleanup: selectCleanup,
     isKept: not(get("cleanup")),
   }),
-  when(get("free"), evolve({ examples: keepFree })),
+  unless(withPaid, evolve({ examples: keepFree })),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
@@ -376,14 +379,14 @@ const program = {
         'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"], "exclude": ["EC2/my-example"] } (default: config.json next to TestRunnerApp.js, or config.emulator.json with --emulator)',
     },
     {
-      flags: "--expensive",
+      flags: "--paid",
       description:
-        "run the expensive examples too, for instance RDS or MSK. Always the case with --emulator",
+        'run the examples which are not free too, except the expensive ones. By default, only the ones which cost nothing according to "gc price" are run on AWS. Always the case with --emulator',
     },
     {
-      flags: "--free",
+      flags: "--expensive",
       description:
-        'only run the examples which cost nothing according to "gc price": the ones with a resource whose price is not known are skipped too',
+        "run all the examples, also the expensive ones, for instance RDS or MSK. Always the case with --emulator",
     },
     {
       flags: "--timeout <minutes>",
