@@ -19,6 +19,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { decorateCluster } from "./CloudHSMV2Common.js";
+import { hsmItems } from "./CloudHSMV2Cost.js";
 import { updateByOperations } from "../updateFields.js";
 
 const pickId = pipe(
@@ -37,8 +38,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
-export const CloudHSMV2Hsm = () => ({
+export const CloudHSMV2Hsm = ({ cost }) => ({
   type: "Hsm",
+  cost: (context) => pipe(context, cost.costOf(hsmItems(context))),
   package: "cloudhsm-v2",
   client: "CloudHSMV2",
   propertiesDefault: {},

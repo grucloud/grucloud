@@ -56,8 +56,10 @@ const toModifyParams = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
-export const CloudHSMV2Cluster = () => ({
+export const CloudHSMV2Cluster = ({ cost }) => ({
   type: "Cluster",
+  // Its modules are not
+  cost: cost.free,
   package: "cloudhsm-v2",
   client: "CloudHSMV2",
   propertiesDefault: {
