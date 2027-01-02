@@ -41,8 +41,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeServiceNetwork = () => ({
+export const VpcLatticeServiceNetwork = ({ cost }) => ({
   type: "ServiceNetwork",
+  cost: cost.free,
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},

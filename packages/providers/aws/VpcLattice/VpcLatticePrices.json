@@ -1,0 +1,7 @@
+{
+  "us-east-1": {
+    "hour": {
+      "VpcLatticeService": 0.025
+    }
+  }
+}

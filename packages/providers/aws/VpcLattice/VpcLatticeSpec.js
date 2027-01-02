@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { VpcLatticeAccessLogSubscription } from "./VpcLatticeAccessLogSubscription.js";
 
@@ -19,23 +20,25 @@ const GROUP = "VpcLattice";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
+const cost = createCost(import.meta.dirname);
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 export default pipe(
-  () => [
+  () => ({ compare, cost }),
+  all([
     //
-    VpcLatticeAccessLogSubscription({ compare }),
-    VpcLatticeAuthPolicy({ compare }),
-    VpcLatticeListener({ compare }),
-    VpcLatticeRule({ compare }),
-    VpcLatticeResourcePolicy({ compare }),
-    VpcLatticeService({ compare }),
-    VpcLatticeServiceNetwork({ compare }),
-    VpcLatticeServiceNetworkServiceAssociation({ compare }),
-    VpcLatticeServiceNetworkVpcAssociation({ compare }),
-    VpcLatticeTargetGroup({ compare }),
-  ],
+    VpcLatticeAccessLogSubscription,
+    VpcLatticeAuthPolicy,
+    VpcLatticeListener,
+    VpcLatticeRule,
+    VpcLatticeResourcePolicy,
+    VpcLatticeService,
+    VpcLatticeServiceNetwork,
+    VpcLatticeServiceNetworkServiceAssociation,
+    VpcLatticeServiceNetworkVpcAssociation,
+    VpcLatticeTargetGroup,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

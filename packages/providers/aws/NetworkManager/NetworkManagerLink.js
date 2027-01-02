@@ -18,8 +18,9 @@ const buildArn = () =>
 const findId = () => pipe(get("LinkId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerLink = () => ({
+export const NetworkManagerLink = ({ cost }) => ({
   type: "Link",
+  cost: cost.free,
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],

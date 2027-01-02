@@ -18,8 +18,9 @@ const buildArn = () =>
 const findId = () => pipe(get("DeviceId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerDevice = () => ({
+export const NetworkManagerDevice = ({ cost }) => ({
   type: "Device",
+  cost: cost.free,
   package: "networkmanager",
   client: "NetworkManager",
   findName: findNameInTagsOrId({ findId }),

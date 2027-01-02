@@ -24,8 +24,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerSite = () => ({
+export const NetworkManagerSite = ({ cost }) => ({
   type: "Site",
+  cost: cost.free,
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],

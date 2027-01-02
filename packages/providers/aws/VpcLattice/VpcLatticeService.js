@@ -25,6 +25,7 @@ const toServiceIdentifier = pipe(
 );
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
+import { serviceItems } from "./VpcLatticeCost.js";
 
 const buildArn = () =>
   pipe(
@@ -51,8 +52,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-export const VpcLatticeService = () => ({
+export const VpcLatticeService = ({ cost }) => ({
   type: "Service",
+  cost: cost.costOf(serviceItems),
   package: "vpc-lattice",
   client: "VPCLattice",
   propertiesDefault: {},

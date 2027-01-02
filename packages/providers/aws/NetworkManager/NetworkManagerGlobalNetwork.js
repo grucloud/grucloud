@@ -16,8 +16,9 @@ const buildArn = () =>
 const findId = () => pipe(get("GlobalNetworkId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-export const NetworkManagerGlobalNetwork = () => ({
+export const NetworkManagerGlobalNetwork = ({ cost }) => ({
   type: "GlobalNetwork",
+  cost: cost.free,
   package: "networkmanager",
   client: "NetworkManager",
   ignoreErrorCodes: ["ResourceNotFoundException"],
