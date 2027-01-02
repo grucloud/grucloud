@@ -35,7 +35,7 @@ const assertCalls = (expected) => (send) =>
   assert.equal(send.mock.callCount(), expected);
 
 const testCreate = (params) =>
-  it(`${params.attributeName} is created once SQS returns it`, (t) =>
+  it(`${params.attributeName} is created once SQS returns it twice`, (t) =>
     pipe(
       { ...params, t },
       tap(pipe(get("t"), mockTimer)),
@@ -43,7 +43,8 @@ const testCreate = (params) =>
       assign({ client: createClient }),
       tap(create),
       get("getQueueAttributes"),
-      assertCalls(2)
+      // missing, found, and found again a minute later
+      assertCalls(3)
     ));
 
 const attributes = [

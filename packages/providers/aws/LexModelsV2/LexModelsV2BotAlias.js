@@ -52,12 +52,16 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+// AWS creates TestBotAlias with each bot, always with this id, and deletes it with the bot
+const managedByOther = () => eq(get("botAliasId"), "TSTALIASID");
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html
 export const LexModelsV2BotAlias = () => ({
   type: "BotAlias",
   package: "lex-models-v2",
   client: "LexModelsV2",
   propertiesDefault: {},
+  managedByOther,
   omitProperties: ["botId", "botAliasHistoryEvents", "parentBotNetworks"],
   inferName: () =>
     pipe(

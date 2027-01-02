@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./CodeCommitCommon.js";
@@ -32,6 +33,7 @@ export const CodeCommitRepository = () => ({
   // AWS accepts it in another operation, or under another name
   keepProperties: ["defaultBranch"],
   propertiesDefault: {},
+  omitProperties: ["kmsKeyId"],
   inferName: () =>
     pipe(
       get("repositoryName"),
@@ -54,6 +56,15 @@ export const CodeCommitRepository = () => ({
       })
     ),
   ignoreErrorCodes: ["RepositoryDoesNotExistException"],
+  dependencies: {
+    kmsKey: {
+      type: "Key",
+      group: "KMS",
+      // Without a key, AWS uses its own: alias/aws/codecommit
+      excludeDefaultDependencies: true,
+      dependencyId: () => get("kmsKeyId"),
+    },
+  },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getRepository-property
   getById: {
     method: "getRepository",
@@ -95,13 +106,14 @@ export const CodeCommitRepository = () => ({
     name,
     namespace,
     properties: { tags, ...otherProps },
-    dependencies: {},
+    dependencies: { kmsKey },
     config,
   }) =>
     pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      })
+      }),
+      when(() => kmsKey, defaultsDeep({ kmsKeyId: getField(kmsKey, "Arn") }))
     )(),
 });

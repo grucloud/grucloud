@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { get, pipe } from "riocuru";
+import { get, omit, pipe } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { BudgetsBudget } from "../BudgetsBudget.js";
 
@@ -25,6 +25,8 @@ const hasDiff = (target) =>
   pipe({ ...spec, target, live: LIVE }, spec.compare, get("hasDataDiff"));
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
+const assertDeepEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
 
 describe("Budgets Budget", () => {
   it("ignores the order of the notifications and subscribers", () =>
@@ -33,6 +35,17 @@ describe("Budgets Budget", () => {
       createBudget,
       hasDiff,
       assertEqual(false)
+    ));
+
+  it("omits the state of a notification", () =>
+    pipe(
+      {
+        Notifications: [
+          { Threshold: 70, NotificationState: "OK", InAlarmCount: 0 },
+        ],
+      },
+      omit(spec.omitProperties),
+      assertDeepEqual({ Notifications: [{ Threshold: 70 }] })
     ));
 
   it("finds a subscriber to add", () =>

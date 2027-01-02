@@ -215,6 +215,7 @@ export const BudgetsBudget = ({ compare }) => ({
     "CalculatedSpend",
     "TimePeriod",
     "Notifications[].NotificationState",
+    "Notifications[].InAlarmCount",
     "Actions[].ActionId",
     "Actions[].AccountId",
     "Actions[].BudgetName",

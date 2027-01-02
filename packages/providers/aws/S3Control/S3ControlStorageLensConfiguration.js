@@ -68,6 +68,8 @@ export const S3ControlStorageLensConfiguration = ({ cost }) => ({
   omitProperties: ["AwsOrg", "AccountId", "StorageLensArn"],
   isDefault,
   cannotBeDeleted: isDefault,
+  // AWS creates the default dashboard in each account
+  ignoreResource: () => pipe(get("live"), isDefault()),
   inferName: () =>
     pipe(
       get("ConfigId"),
