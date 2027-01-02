@@ -20,8 +20,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-export const DirectoryServiceConditionalForwarder = () => ({
+export const DirectoryServiceConditionalForwarder = ({ cost }) => ({
   type: "ConditionalForwarder",
+  cost: cost.free,
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},

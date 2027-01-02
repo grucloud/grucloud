@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -20,17 +21,19 @@ import { DirectoryServiceTrust } from "./DirectoryServiceTrust.js";
 const GROUP = "DirectoryService";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    DirectoryServiceConditionalForwarder({}),
-    DirectoryServiceDirectory({ compare }),
+  () => ({ compare, cost }),
+  all([
+    DirectoryServiceConditionalForwarder,
+    DirectoryServiceDirectory,
     // DirectoryServiceLogSubscription({})
-    DirectoryServiceRegion({}),
-    DirectoryServiceSharedDirectory({}),
-    DirectoryServiceTrust({}),
+    DirectoryServiceRegion,
+    DirectoryServiceSharedDirectory,
+    DirectoryServiceTrust,
     // DirectoryServiceSharedDirectoryAccepter({})
-  ],
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

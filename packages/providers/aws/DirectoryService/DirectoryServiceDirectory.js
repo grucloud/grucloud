@@ -30,6 +30,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { Tagger } from "./DirectoryServiceCommon.js";
+import { directoryItems } from "./DirectoryServiceCost.js";
 
 // const managedByOther = ({ config }) =>
 //   pipe([
@@ -130,8 +131,9 @@ const disableRadius = ({ endpoint, live }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
 const getFieldByKey = (key) => (resource) => getField(resource, key);
 
-export const DirectoryServiceDirectory = ({ compare }) => ({
+export const DirectoryServiceDirectory = ({ compare, cost }) => ({
   type: "Directory",
+  cost: cost.costOf(directoryItems),
   package: "directory-service",
   client: "DirectoryService",
   propertiesDefault: {},

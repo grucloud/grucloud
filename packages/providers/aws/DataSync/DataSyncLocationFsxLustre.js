@@ -41,8 +41,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-export const DataSyncLocationFsxLustre = () => ({
+export const DataSyncLocationFsxLustre = ({ cost }) => ({
   type: "LocationFsxLustre",
+  cost: cost.free,
   package: "datasync",
   client: "DataSync",
   propertiesDefault: {},
