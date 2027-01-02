@@ -64,8 +64,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-export const AutoScalingLaunchConfiguration = ({}) => ({
+export const AutoScalingLaunchConfiguration = ({ cost }) => ({
   type: "LaunchConfiguration",
+  cost: cost.free,
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},

@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { has, pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { AutoScalingAutoScalingGroup } from "../AutoScalingAutoScalingGroup.js";
 
-const { getById, dependencies } = AutoScalingAutoScalingGroup({});
+const { getById, dependencies } = AutoScalingAutoScalingGroup({
+  cost: createCost(),
+});
 
 const decorate = getById.decorate({});
 

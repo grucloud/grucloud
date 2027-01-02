@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-export const AutoScalingScheduledAction = () => ({
+export const AutoScalingScheduledAction = ({ cost }) => ({
   type: "ScheduledAction",
+  cost: cost.free,
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},

@@ -13,6 +13,7 @@ import {
   tap,
 } from "riocuru";
 import { RestApi } from "../APIGateway/RestApi.js";
+import { createCost } from "../AwsCost.js";
 import { AutoScalingNotification } from "../AutoScaling/AutoScalingNotification.js";
 import { EC2ManagedPrefixList } from "../EC2/EC2ManagedPrefixList.js";
 import { deleteRecords } from "../Route53/Route53HostedZone.js";
@@ -35,7 +36,7 @@ const answerPages =
     Promise.resolve(pages[params[input] ?? "first"]);
 
 const list = ({ createSpec, operations, live }) =>
-  createSpec({}).getList({
+  createSpec({ cost: createCost() }).getList({
     config,
     endpoint: () => operations,
     getById: () => identity,

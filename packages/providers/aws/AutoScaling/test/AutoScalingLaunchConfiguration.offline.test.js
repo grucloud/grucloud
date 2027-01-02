@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { AutoScalingLaunchConfiguration } from "../AutoScalingLaunchConfiguration.js";
 
-const { configDefault } = AutoScalingLaunchConfiguration({});
+const { configDefault } = AutoScalingLaunchConfiguration({
+  cost: createCost(),
+});
 
 const toUserData = (properties) =>
   pipe(

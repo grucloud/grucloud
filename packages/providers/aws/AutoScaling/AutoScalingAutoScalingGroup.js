@@ -31,6 +31,7 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
+import { groupItems } from "./AutoScalingCost.js";
 
 const ResourceType = "auto-scaling-group";
 
@@ -85,8 +86,9 @@ const decorate = () =>
     omitIfEmpty(["TrafficSources"])
   );
 
-export const AutoScalingAutoScalingGroup = ({}) => ({
+export const AutoScalingAutoScalingGroup = ({ cost }) => ({
   type: "AutoScalingGroup",
+  cost: cost.costWith(groupItems(cost)),
   package: "auto-scaling",
   client: "AutoScaling",
   findName,

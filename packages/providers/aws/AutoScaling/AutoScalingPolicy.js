@@ -25,17 +25,15 @@ const pickId = pipe(
 
 // Created by ECS for the capacity providers with managed scaling
 const managedByOther = () =>
-  pipe(
-    get("PolicyName"),
-    startsWith("ECSManagedAutoScalingPolicy-")
-  );
+  pipe(get("PolicyName"), startsWith("ECSManagedAutoScalingPolicy-"));
 
 const decorate = ({ endpoint, config }) =>
   pipe(omitIfEmpty(["StepAdjustments"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-export const AutoScalingPolicy = () => ({
+export const AutoScalingPolicy = ({ cost }) => ({
   type: "Policy",
+  cost: cost.free,
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},
