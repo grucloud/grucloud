@@ -21,7 +21,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-database-migration-service": "^0.2.2",
+    "@grucloud/aws-client-database-migration-service": "^0.2.3",
     "@grucloud/aws-client-sns": "^0.3.1",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"

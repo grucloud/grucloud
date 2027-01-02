@@ -21,11 +21,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@grucloud/aws-client-cloudwatch": "^0.2.2",
+    "@grucloud/aws-client-cloudwatch": "^0.2.3",
     "@grucloud/aws-client-cloudwatch-logs": "^0.3.0",
     "@grucloud/aws-client-ec2": "^0.4.0",
     "@grucloud/aws-client-scheduler": "^0.3.0",
-    "@grucloud/aws-client-sqs": "^0.2.2",
+    "@grucloud/aws-client-sqs": "^0.2.3",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"
   }

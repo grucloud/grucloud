@@ -24,7 +24,7 @@
   "dependencies": {
     "@grucloud/aws-client-auto-scaling": "^0.3.0",
     "@grucloud/aws-client-ec2": "^0.4.0",
-    "@grucloud/aws-client-ecr": "^0.2.2",
+    "@grucloud/aws-client-ecr": "^0.2.3",
     "@grucloud/core": "^14.8.1",
     "@grucloud/provider-aws": "^14.8.1"
   }
