@@ -10,7 +10,6 @@ import {
   find,
   first,
   get,
-  isEmpty,
   isIn,
   map,
   not,
@@ -22,6 +21,7 @@ import {
   when,
   startsWith,
   isNil,
+  isNotEmpty,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -108,7 +108,7 @@ const findNames = [
 ];
 
 export const findName = () => (live) =>
-  pipe(() => findNames, map(applyTo(live)), find(not(isEmpty)))();
+  pipe(() => findNames, map(applyTo(live)), find(isNotEmpty))();
 
 const isInstanceUp = and(
   eq(get("KeyState"), "Enabled"),

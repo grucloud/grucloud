@@ -32,6 +32,7 @@ import {
   when,
   split,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -213,7 +214,7 @@ const revokeIngressRules =
       }),
       () => live,
       get("IpPermissions"),
-      filter(pipe(get("UserIdGroupPairs"), not(isEmpty))),
+      filter(pipe(get("UserIdGroupPairs"), isNotEmpty)),
       map(
         pipe(
           omit(["IpRanges", "Ipv6Ranges", "PrefixListIds"]),

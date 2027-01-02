@@ -32,6 +32,7 @@ import {
   replaceAll,
   slice,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 import { run } from "@grucloud/commander";
 import {
@@ -108,14 +109,14 @@ const selectExamples = pipe(
     withExpensive: or(get("expensive"), get("emulator")),
   }),
   findExamples,
-  tap.if(pipe(get("skipped"), not(isEmpty)), ({ skipped }) =>
+  tap.if(pipe(get("skipped"), isNotEmpty), ({ skipped }) =>
     console.log(
       `Skipping ${size(
         skipped
       )} expensive examples, use --expensive to run them`
     )
   ),
-  tap.if(pipe(get("excluded"), not(isEmpty)), ({ excluded }) =>
+  tap.if(pipe(get("excluded"), isNotEmpty), ({ excluded }) =>
     console.log(
       `Skipping ${size(excluded)} examples which the config file excludes`
     )

@@ -45,6 +45,7 @@ import {
   join,
   slice,
   toUpperCase,
+  isNotEmpty,
 } from "riocuru";
 import { envLoader } from "./EnvLoader.js";
 import createLogger from "../logger.js";
@@ -110,8 +111,8 @@ const countDeployResources = pipe(
         all({
           providerDelta: pipe(
             or(
-              pipe(get("resultCreate"), not(isEmpty)),
-              pipe(get("resultDestroy"), not(isEmpty))
+              pipe(get("resultCreate"), isNotEmpty),
+              pipe(get("resultDestroy"), isNotEmpty)
             ),
             Number
           ),
@@ -141,8 +142,8 @@ const hasPlans = pipe(
   //filter(not(get("error"))),
   some(
     or(
-      pipe(get("resultCreate"), not(isEmpty)),
-      pipe(get("resultDestroy"), not(isEmpty))
+      pipe(get("resultCreate"), isNotEmpty),
+      pipe(get("resultDestroy"), isNotEmpty)
     )
   )
 );
@@ -222,7 +223,7 @@ const displayErrorResults = ({ results = [], name }) =>
   pipe(
     results,
     tap.if(
-      not(isEmpty),
+      isNotEmpty,
       pipe(
         filter(get("error")),
         forEach(
@@ -349,7 +350,7 @@ const doPlanQuery = ({ commandOptions } = {}) =>
       //logger.debug("doPlanQuery");
       assert(input.providerGru);
       assert(
-        pipe(input, get("providerGru"), callProp("getProviders"), not(isEmpty))
+        pipe(input, get("providerGru"), callProp("getProviders"), isNotEmpty)
       );
     }),
     ({ providerGru }) =>
@@ -885,7 +886,7 @@ const countDestroyed = reduce(
       }),
       get("plans"),
       all({
-        providerDelta: pipe(not(isEmpty), Number),
+        providerDelta: pipe(isNotEmpty, Number),
         resourceCount: size,
         typesCount: pipe(pluck("resource.type"), uniq, size),
       }),
@@ -940,7 +941,7 @@ const promptConfirmDestroy = (result) =>
 
 const displayDestroyErrors = identity;
 
-const hasPlansToDestroy = pipe(get("plans"), not(isEmpty));
+const hasPlansToDestroy = pipe(get("plans"), isNotEmpty);
 
 // With the option onlyProvidersWithPlans, the providers without anything to destroy are left out:
 // they are not started again, their onDestroyed hooks do not run, and they are not listed at the end.
@@ -1137,7 +1138,7 @@ const planDestroy = ({
                 () => resultQueryDestroy,
                 get("results"),
                 switchCase(
-                  find(pipe(get("plans"), not(isEmpty))),
+                  find(pipe(get("plans"), isNotEmpty)),
                   pipe(
                     () => ({
                       ws,
@@ -1254,7 +1255,7 @@ const filterShow = pipe(
                 pipe(() => resources, filter(get("show")))(),
             })
           ),
-          filter(or(get("error"), pipe(get("resources"), not(isEmpty))))
+          filter(or(get("error"), pipe(get("resources"), isNotEmpty)))
         ),
       })
     ),
@@ -1782,7 +1783,7 @@ export const Cli = ({
       );
     }),
     () => promptsInject,
-    tap.if(not(isEmpty), () => {
+    tap.if(isNotEmpty, () => {
       injectAnswers(promptsInject);
     }),
     all({

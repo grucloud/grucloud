@@ -1,5 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { and, every, isEmpty, not, pipe, tryCatch, endsWith, replace } from "riocuru";
+import {
+  and,
+  every,
+  pipe,
+  tryCatch,
+  endsWith,
+  replace,
+  isNotEmpty,
+} from "riocuru";
 
 const COLORS = /\x1b\[[0-9;?]*[A-Za-z]/g;
 
@@ -18,7 +26,7 @@ export const isSkipped = tryCatch(
   pipe(
     readLog,
     (text) => text.match(PASSED) ?? [],
-    and(not(isEmpty), every(isNone))
+    and(isNotEmpty, every(isNone))
   ),
   () => false
 );

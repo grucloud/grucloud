@@ -29,6 +29,7 @@ import {
   uniq,
   unless,
   when,
+  isNotEmpty,
 } from "riocuru";
 
 const isStructure = eq(get("type"), "structure");
@@ -214,7 +215,7 @@ const findMember =
 
 const canSearch = and(
   pipe(get("live"), isStructure),
-  pipe(get("inputs"), not(isEmpty)),
+  pipe(get("inputs"), isNotEmpty),
   pipe(get("depth"), gt(MAX_DEPTH))
 );
 

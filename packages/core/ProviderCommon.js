@@ -32,6 +32,7 @@ import {
   unless,
   when,
   join,
+  isNotEmpty,
 } from "riocuru";
 import createLogger from "./logger.js";
 const logger = createLogger({ prefix: "ProviderCommon" });
@@ -71,7 +72,7 @@ const notAvailable = pipe(
 export const hasResultError = some(get("error"));
 export const nextStateOnError = switchCase(identity, "ERROR", "DONE");
 
-export const isValidPlan = not(isEmpty);
+export const isValidPlan = isNotEmpty;
 
 export const mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
   pipe(

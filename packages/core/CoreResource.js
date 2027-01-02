@@ -35,6 +35,7 @@ import {
   when,
   applyTo,
   join,
+  isNotEmpty,
 } from "riocuru";
 import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
@@ -309,7 +310,7 @@ const makeResolveDependencies =
         assert(isFunction(dependencies));
       }),
       dependencies,
-      filter(or(not(isEmpty) /*, not(isString)*/)),
+      filter(or(isNotEmpty /*, not(isString)*/)),
       map(
         switchCase(
           isEmpty,
@@ -675,7 +676,7 @@ const makeGetDependencyList =
     pipe(
       getDependencies,
       applyTo(),
-      filter(and(not(isString), not(isEmpty))),
+      filter(and(not(isString), isNotEmpty)),
       values,
       flatten,
       //TODO filter(not(isEmpty))
@@ -732,7 +733,7 @@ const makeCreate =
         name: `getLive ${toString()}`,
         fn: pipe(() => ({ deep: true, resolvedDependencies }), getLive),
         config: { retryCount: 10, retryDelay: 5e3 },
-        isExpectedResult: not(isEmpty),
+        isExpectedResult: isNotEmpty,
       }),
       retryCall,
       tap((live) => {
@@ -997,7 +998,7 @@ const makeWaitForResourceUp =
             reject
           )
         ),
-        isExpectedResult: not(isEmpty),
+        isExpectedResult: isNotEmpty,
         config: client.retryConfigs.isUp,
       }),
       retryCall,

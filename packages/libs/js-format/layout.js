@@ -41,6 +41,8 @@ import {
   replaceAll,
   slice,
   split,
+  isNotEmpty,
+  compact,
 } from "riocuru";
 import {
   afterSpace,
@@ -280,8 +282,8 @@ const inlinesRight = and(
   pipe(
     get("right"),
     or(
-      and(isType(["ObjectExpression"]), pipe(get("properties"), not(isEmpty))),
-      and(isType(["ArrayExpression"]), pipe(get("elements"), not(isEmpty)))
+      and(isType(["ObjectExpression"]), pipe(get("properties"), isNotEmpty)),
+      and(isType(["ArrayExpression"]), pipe(get("elements"), isNotEmpty))
     )
   )
 );
@@ -356,7 +358,7 @@ const isListOfCollections = pipe(
   )
 );
 
-const hasTrailingHole = and(not(isEmpty), pipe(last, eq(null)));
+const hasTrailingHole = and(isNotEmpty, pipe(last, eq(null)));
 
 const arrayParts = switchCase(
   isListOfNumbers,
@@ -390,7 +392,7 @@ const formatDanglingComments = map((c, i) => [
 
 const printDangling = ({ open, close }) =>
   switchCase(
-    pipe(get("danglingComments"), not(isEmpty)),
+    pipe(get("danglingComments"), isNotEmpty),
     pipe(get("danglingComments"), formatDanglingComments, (comments) => [
       open,
       indent([hardline, comments]),
@@ -1072,14 +1074,14 @@ const isCollectionWithItems = or(
     isType(["ObjectExpression"]),
     or(
       not(pipe(get("properties"), isEmpty)),
-      pipe(get("danglingComments", []), not(isEmpty))
+      pipe(get("danglingComments", []), isNotEmpty)
     )
   ),
   and(
     isType(["ArrayExpression"]),
     or(
       not(pipe(get("elements"), isEmpty)),
-      pipe(get("danglingComments", []), not(isEmpty))
+      pipe(get("danglingComments", []), isNotEmpty)
     )
   )
 );
@@ -1233,7 +1235,7 @@ const hasEmptyLine = pipe(dropLast(1), some(get("isBeforeEmptyLine")));
 const isLongCurriedCall = and(
   eq(get("role"), "callee"),
   pipe(get("parent"), isType(["CallExpression"])),
-  pipe(get("parent.arguments"), not(isEmpty)),
+  pipe(get("parent.arguments"), isNotEmpty),
   gt(pipe(get("arguments"), size), pipe(get("parent.arguments"), size))
 );
 
@@ -1702,7 +1704,7 @@ const isLookupInline = or(
     pipe(get("parent"), isType(["AssignmentExpression", "VariableDeclarator"])),
     pipe(
       get("object"),
-      or(and(isCall, pipe(get("arguments"), not(isEmpty))), isLongChain)
+      or(and(isCall, pipe(get("arguments"), isNotEmpty)), isLongChain)
     )
   )
 );
@@ -2147,7 +2149,7 @@ const printImportParts = pipe(
     pipe(
       filter(isType(["ImportSpecifier"])),
       switchCase(
-        not(isEmpty),
+        isNotEmpty,
         printNamedSpecifiers({
           getFirst: get("imported"),
           getSecond: get("local"),
@@ -2156,7 +2158,7 @@ const printImportParts = pipe(
       )
     ),
   ]),
-  filter(Boolean),
+  compact,
   joinWithCommaSpace
 );
 
@@ -2409,7 +2411,7 @@ const printSwitchCase = all([
       pipe(get("consequent"), first, isType(["BlockStatement"]))
     ),
     all([" ", pipe(get("consequent"), first, printNode)]),
-    pipe(get("consequent"), not(isEmpty)),
+    pipe(get("consequent"), isNotEmpty),
     pipe(get("consequent"), joinStatements, (body) => [hardline, body], indent),
     ""
   ),
@@ -2459,9 +2461,9 @@ const printProgram = all([
     ""
   ),
   switchCase(
-    pipe(get("body"), not(isEmpty)),
+    pipe(get("body"), isNotEmpty),
     all([pipe(get("body"), joinStatements), hardline]),
-    pipe(get("danglingComments"), not(isEmpty)),
+    pipe(get("danglingComments"), isNotEmpty),
     all([
       pipe(
         get("danglingComments"),

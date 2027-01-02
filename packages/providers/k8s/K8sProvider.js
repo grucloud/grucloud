@@ -31,6 +31,7 @@ import {
   unless,
   when,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 import os from "node:os";
 import path from "node:path";
@@ -407,7 +408,7 @@ export const fnSpecs = pipe(
           }),
           get("loadBalancer.ingress"),
           first,
-          not(isEmpty)
+          isNotEmpty
         ),
         findDependencies: ({ live }) => [
           {

@@ -14,7 +14,6 @@ import {
   includes,
   isEmpty,
   map,
-  not,
   omit,
   or,
   pick,
@@ -26,6 +25,7 @@ import {
   unless,
   when,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
@@ -110,7 +110,7 @@ const assignResourceRecords = ({ lives, providerConfig }) =>
       pipe(
         () => dependenciesRecord,
         map(findRecordByValue({ resourceRecord, lives })),
-        find(not(isEmpty)),
+        find(isNotEmpty),
         switchCase(
           isEmpty,
           () => resourceRecord,

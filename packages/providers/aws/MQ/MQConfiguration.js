@@ -10,9 +10,9 @@ import {
   not,
   pick,
   pipe,
-  some,
   tap,
   when,
+  none,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -104,12 +104,10 @@ export const MQConfiguration = ({}) => ({
     ({ live }) =>
       pipe(
         () => lives,
-        not(
-          some(
-            and(
-              eq(get("groupType"), "MQ::Broker"),
-              eq(get("live.Configuration.Id"), live.Id)
-            )
+        none(
+          and(
+            eq(get("groupType"), "MQ::Broker"),
+            eq(get("live.Configuration.Id"), live.Id)
           )
         )
       )(),

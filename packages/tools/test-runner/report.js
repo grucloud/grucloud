@@ -22,6 +22,7 @@ import {
   trim,
   flatten,
   filterMap,
+  compact,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
 import { toDurations } from "./durations.js";
@@ -61,7 +62,7 @@ const failureLines = pipe(
   ({ title, logged = "(no output)", log, cleanupLog }) =>
     pipe(
       [logged, log, cleanupLog],
-      filter(Boolean),
+      compact,
       map(prepend("      ")),
       prepend([title])
     )

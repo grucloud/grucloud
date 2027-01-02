@@ -10,12 +10,10 @@ import {
   find,
   flatten,
   get,
-  includes,
   isEmpty,
   isIn,
   keys,
   map,
-  not,
   omit,
   or,
   pick,
@@ -28,6 +26,7 @@ import {
   tap,
   tryCatch,
   unless,
+  isNotEmpty,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -314,7 +313,7 @@ const disksAttach =
         )
       ),
       filter(get("error")),
-      tap.if(not(isEmpty), (errors) =>
+      tap.if(isNotEmpty, (errors) =>
         Promise.reject(Error(`cannot attach volume: ${tos(errors)}`))
       )
     )();

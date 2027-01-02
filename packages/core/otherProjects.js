@@ -10,7 +10,6 @@ import {
   flatMap,
   get,
   identity,
-  isEmpty,
   isIn,
   map,
   not,
@@ -22,6 +21,7 @@ import {
   tap,
   uniq,
   join,
+  isNotEmpty,
 } from "riocuru";
 import { configProviderDefault } from "./Common.js";
 
@@ -123,7 +123,7 @@ export const omitOtherProjects =
     pipe(
       resources,
       findSkipped({ projectName, providerName }),
-      tap.if(pipe(get("skipped"), not(isEmpty)), logSkipped),
+      tap.if(pipe(get("skipped"), isNotEmpty), logSkipped),
       ({ skipped }) =>
         pipe(resources, filterOut(pipe(get("uri"), isIn(uris(skipped)))))
     );

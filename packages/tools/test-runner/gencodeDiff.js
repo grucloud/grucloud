@@ -5,7 +5,6 @@ import { promisify } from "node:util";
 import {
   all,
   eq,
-  filter,
   filterOut,
   get,
   isEmpty,
@@ -17,6 +16,7 @@ import {
   tap,
   tryCatch,
   unless,
+  compact,
 } from "riocuru";
 import { exists } from "./exists.js";
 
@@ -46,7 +46,7 @@ const diffExample = pipe(
 export const collectGencodeDiffs = pipe(
   filterOut(eq(get("status"), "skipped")),
   map.series(diffExample),
-  filter(Boolean)
+  compact
 );
 
 const saveAndPrint = ({ logs }) =>

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import {
-  filter,
   forEach,
   get,
   noop,
@@ -13,6 +12,7 @@ import {
   replaceAll,
   slice,
   split,
+  compact,
 } from "riocuru";
 import { parse, run } from "../commander.js";
 
@@ -61,7 +61,7 @@ const program = {
 
 const toArgv = pipe(
   split(" "),
-  filter(Boolean),
+  compact,
   prepend(["node", "gc.js"])
 );
 

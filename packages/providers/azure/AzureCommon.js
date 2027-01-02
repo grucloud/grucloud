@@ -14,7 +14,6 @@ import {
   keys,
   last,
   map,
-  not,
   or,
   pipe,
   reduce,
@@ -30,6 +29,7 @@ import {
   split,
   startsWith,
   toUpperCase,
+  isNotEmpty,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildGetId } from "@grucloud/core/Common.js";
@@ -185,7 +185,7 @@ const isInstanceUp = switchCase(
   get("properties.state"),
   pipe(get("properties.state"), isIn(["Ready", "Running"])),
   // Network::VirtualNetworkGatewayConnectionSharedKey
-  not(isEmpty) // Last resort
+  isNotEmpty // Last resort
 );
 
 export { isInstanceUp };

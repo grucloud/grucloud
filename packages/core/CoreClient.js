@@ -7,16 +7,15 @@ import {
   flatten,
   get,
   identity,
-  includes,
   isEmpty,
   isIn,
   map,
-  not,
   pipe,
   switchCase,
   tap,
   tryCatch,
   unless,
+  isNotEmpty,
 } from "riocuru";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
@@ -49,7 +48,7 @@ const CoreClient = ({
   verbList = "GET",
   verbCreate = "POST",
   verbUpdate = "PATCH",
-  isInstanceUp = not(isEmpty),
+  isInstanceUp = isNotEmpty,
   isInstanceDown = isEmpty,
   listIsExpectedException = () => false,
   configDefault = ({ name, properties }) => ({

@@ -3,21 +3,20 @@ import {
   and,
   every,
   get,
-  isEmpty,
   isString,
-  not,
   pipe,
   prepend,
   tryCatch,
   unless,
   reject,
+  isNotEmpty,
 } from "riocuru";
 
 const readText = (file) => readFile(file, "utf-8");
 
 const failWith = pipe(Error, reject);
 
-const isValid = and(Array.isArray, not(isEmpty), every(isString));
+const isValid = and(Array.isArray, isNotEmpty, every(isString));
 
 const checkProfileNames = unless(
   isValid,

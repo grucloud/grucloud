@@ -19,6 +19,7 @@ import {
   unless,
   join,
   split,
+  excludes,
 } from "riocuru";
 
 import {
@@ -34,7 +35,7 @@ import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 const ResourceType = "auto-scaling-group";
 
 const filterTags = filter((tag) =>
-  pipe(() => ["AmazonECSManaged"], not(includes(tag.Key)))()
+  pipe(() => ["AmazonECSManaged"], excludes(tag.Key))()
 );
 
 const findId = () =>

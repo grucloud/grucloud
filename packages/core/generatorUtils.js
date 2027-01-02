@@ -59,6 +59,8 @@ import {
   startsWith,
   toUpperCase,
   trim,
+  isNotEmpty,
+  excludes,
 } from "riocuru";
 import { addTaggedProject, omitOtherProjects } from "./otherProjects.js";
 import { diffHunks } from "@grucloud/diff";
@@ -243,7 +245,7 @@ const addEnvironmentVariables =
       }),
       () => environmentVariables,
       filterOut(rejectEnvironmentVariable({ resource, props, lives })),
-      tap.if(not(isEmpty), (params) => {
+      tap.if(isNotEmpty, (params) => {
         assert(true);
       }),
       reduce(
@@ -367,7 +369,7 @@ const buildProperties = ({
   )();
 
 const isNumeric = and(
-  or(Number.isFinite, and(isString, pipe(trim, not(isEmpty)))),
+  or(Number.isFinite, and(isString, pipe(trim, isNotEmpty))),
   not(pipe(Number, Number.isNaN))
 );
 
@@ -386,7 +388,7 @@ const printProperties = ({ accountId }) =>
     applyTo(),
     isString,
     switchCase(
-      and(includes("\n"), includes("${"), not(includes("/**"))),
+      and(includes("\n"), includes("${"), excludes("/**")),
       (value) => `multiline(()=>{/*\n${value}\n*/})`,
       includes("\n"),
       pipe(replaceAll("`", "\\`"), (value) => `\`${value}\``),
@@ -436,7 +438,7 @@ const configBuildPropertiesDefault = ({
     providerConfig.transformResource({ resource }),
     switchCase(
       and(
-        not(isEmpty),
+        isNotEmpty,
         not(() => resource.isDefault),
         not(() => hasNoProperty)
       ),
@@ -460,7 +462,7 @@ export const hasDependency = ({ type, group }) =>
     get("dependencies"),
     filter(and(eq(get("type"), type), eq(get("group"), group))),
     flatMap(get("ids")),
-    not(isEmpty)
+    isNotEmpty
   );
 
 const envTpl = ({ resource, environmentVariables = [], lives }) =>
@@ -1464,7 +1466,7 @@ const writeResources =
       }),
       () => lives,
       filter(and(eq(get("type"), type), eq(get("group"), group))),
-      tap.if(not(isEmpty), (resources) => {
+      tap.if(isNotEmpty, (resources) => {
         console.log(`Resources ${group}::${type} #${size(resources)}`);
       }),
       map(

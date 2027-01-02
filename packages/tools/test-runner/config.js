@@ -20,6 +20,7 @@ import {
   when,
   reject,
   join,
+  isNotEmpty,
 } from "riocuru";
 import { readProfilesFile } from "@grucloud/provider-aws/awsProfilesFile.js";
 import { exists } from "./exists.js";
@@ -70,7 +71,7 @@ const failWith = pipe(Error, reject);
 const isNames = and(Array.isArray, every(isString));
 
 const checkServices = unless(
-  or(not(Boolean), and(isNames, not(isEmpty))),
+  or(not(Boolean), and(isNames, isNotEmpty)),
   pipe(
     () => '"services" must be a list of directories of examples/aws',
     failWith

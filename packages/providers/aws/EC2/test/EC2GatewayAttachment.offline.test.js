@@ -4,7 +4,6 @@ import { setTimeout } from "node:timers/promises";
 import {
   all,
   callProp,
-  filter,
   get,
   identity,
   isIn,
@@ -12,6 +11,7 @@ import {
   pipe,
   switchCase,
   tap,
+  intersection,
 } from "riocuru";
 import { Planner } from "@grucloud/core/Planner.js";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
@@ -83,7 +83,7 @@ const assertStartsAfter = ({ type, attachment }) =>
   pipe(
     [type, attachment],
     listEvents,
-    filter(isIn([`${type} RUNNING`, `${attachment} DONE`])),
+    intersection([`${type} RUNNING`, `${attachment} DONE`]),
     assertEqual([`${attachment} DONE`, `${type} RUNNING`])
   );
 

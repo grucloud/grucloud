@@ -1,7 +1,6 @@
 import { emitKeypressEvents } from "node:readline";
 import { styleText } from "node:util";
 import {
-  sum,
   all,
   assign,
   callProp,
@@ -11,7 +10,6 @@ import {
   isEmpty,
   last,
   lt,
-  map,
   pipe,
   set,
   switchCase,
@@ -20,6 +18,7 @@ import {
   when,
   join,
   split,
+  sumBy,
 } from "riocuru";
 import { toAction } from "./keys.js";
 import { textWidth, truncate } from "./width.js";
@@ -49,8 +48,7 @@ const splitLines = split("\n");
 const lineCount = ({ columns }) =>
   pipe(
     splitLines,
-    map((line) => Math.max(1, Math.ceil(textWidth(line) / columns))),
-    sum
+    sumBy((line) => Math.max(1, Math.ceil(textWidth(line) / columns)))
   );
 
 const lastColumn = ({ columns }) =>

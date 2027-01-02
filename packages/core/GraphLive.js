@@ -28,6 +28,7 @@ import {
   unless,
   startsWith,
   toUpperCase,
+  isNotEmpty,
 } from "riocuru";
 import createLogger from "./logger.js";
 import {
@@ -285,7 +286,7 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
     () => resourcesPerType,
     flatMap(get("resources")),
     filterResources(options),
-    filter(pipe(get("dependencies"), not(isEmpty))),
+    filter(pipe(get("dependencies"), isNotEmpty)),
     flatMap(
       ({ providerName, type, group, namespace, id, name, dependencies }) =>
         pipe(

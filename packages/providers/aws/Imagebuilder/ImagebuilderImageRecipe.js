@@ -5,14 +5,13 @@ import {
   defaultsDeep,
   evolve,
   get,
-  isEmpty,
   map,
-  not,
   or,
   objOf,
   pipe,
   pluck,
   tap,
+  isNotEmpty,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
 
@@ -149,7 +148,7 @@ export const ImagebuilderImageRecipe = () => ({
         pipe(
           () => payload,
           tap.if(
-            pipe(get("policy"), not(isEmpty)),
+            pipe(get("policy"), isNotEmpty),
             pipe(putImageRecipePolicy({ endpoint, live }))
           )
         )(),

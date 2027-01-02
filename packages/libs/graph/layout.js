@@ -24,6 +24,7 @@ import {
   slice,
   flatten,
   reverse,
+  clamp,
 } from "riocuru";
 import { setColumns } from "./columns.js";
 import { measure, measureBold } from "./measure.js";
@@ -124,8 +125,11 @@ const addArrow = (arrow) => arrow.from.arrows.push(arrow);
 const heightOfLinks = (item) =>
   maxOf(item.right.map(({ y }) => Math.abs(y - item.y)));
 
-const spaceAfter = pipe(map(heightOfLinks), maxOf, (height) =>
-  Math.min(MAX_SPACE, Math.max(MIN_SPACE, height / SLOPE))
+const spaceAfter = pipe(
+  map(heightOfLinks),
+  maxOf,
+  (height) => height / SLOPE,
+  clamp(MIN_SPACE, MAX_SPACE)
 );
 
 // Gives its place to every column: { items, width, left }

@@ -13,7 +13,6 @@ import {
   isFunction,
   isIn,
   map,
-  not,
   omit,
   pipe,
   size,
@@ -21,6 +20,7 @@ import {
   tap,
   tryCatch,
   reject,
+  isNotEmpty,
 } from "riocuru";
 
 import { retryCall, retryCallOnError } from "@grucloud/core/Retry.js";
@@ -122,7 +122,7 @@ export default ({
   pathUpdate,
   displayNameResource = displayNameResourceNamespace,
   displayName = displayNameNamespace,
-  isInstanceUp = not(isEmpty),
+  isInstanceUp = isNotEmpty,
   cannotBeDeleted = () => () => false,
   findDependencies,
 }) =>

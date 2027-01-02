@@ -18,6 +18,7 @@ import {
   switchCase,
   tap,
   reject,
+  isNotEmpty,
 } from "riocuru";
 import {
   checkWithSpinner,
@@ -57,7 +58,7 @@ const displaySkipped = forEach(({ profile, status }) =>
   console.log(`Skipping ${profile}: ${status}`)
 );
 
-const failWhenSkipped = tap.if(not(isEmpty), (skipped) =>
+const failWhenSkipped = tap.if(isNotEmpty, (skipped) =>
   failWith(`${size(skipped)} AWS profiles are not done`)
 );
 
@@ -97,7 +98,7 @@ export const nukeProfiles = ({ run = nukeTargets, ...options }) =>
     selectTargets(options),
     tap(pipe(get("skipped"), displaySkipped)),
     tap.if(
-      pipe(get("targets"), not(isEmpty)),
+      pipe(get("targets"), isNotEmpty),
       pipe(({ targets }) => ({ ...options, targets }), run)
     ),
     get("skipped"),

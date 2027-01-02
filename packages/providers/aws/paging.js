@@ -1,7 +1,6 @@
 import {
   and,
   eq,
-  filter,
   find,
   flatten,
   get,
@@ -10,6 +9,7 @@ import {
   pipe,
   pluck,
   switchCase,
+  compact,
 } from "riocuru";
 
 // Where AWS gives the token of the next page, and where it wants it back. The first one found is
@@ -91,6 +91,6 @@ export const listAll = ({ list, getParam, paging }) =>
     }),
     readPages,
     pluck(getParam),
-    filter(Boolean),
+    compact,
     flatten
   );

@@ -4,13 +4,13 @@ import {
   eq,
   get,
   gt,
-  includes,
   not,
   objOf,
   or,
   pipe,
   switchCase,
   tap,
+  excludes,
 } from "riocuru";
 import { expect, fail, isAt, match, take } from "./cursor.js";
 import { isFlowNode, readFlowNode } from "./flow.js";
@@ -196,7 +196,7 @@ export const readAfter = ({
       // "- a: 1" is a mapping in a sequence, but not with a tab.
       allowsCollection: pipe(
         spaces,
-        and(() => allowsCollection, not(includes("\t")))
+        and(() => allowsCollection, excludes("\t"))
       ),
       column: currentColumn(cursor),
     }),

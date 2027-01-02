@@ -13,7 +13,6 @@ import {
   assign,
   defaultsDeep,
   get,
-  isEmpty,
   lte,
   not,
   pipe,
@@ -24,6 +23,7 @@ import {
   tryCatch,
   unless,
   when,
+  isNotEmpty,
 } from "riocuru";
 
 const DEFAULT_PART_SIZE = 5 * 1024 * 1024;
@@ -109,7 +109,7 @@ const finishUpload = ({ s3Client, Bucket, Key, ContentType, partSize }) =>
     get("uploadId"),
     pipe(
       when(
-        pipe(get("buffer"), not(isEmpty)),
+        pipe(get("buffer"), isNotEmpty),
         pipe(
           assign({ part: uploadPart({ s3Client, Bucket, Key, partSize }) }),
           assign({ parts: ({ parts, part }) => [...parts, part] })

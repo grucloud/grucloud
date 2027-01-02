@@ -36,6 +36,7 @@ import {
   reject,
   endsWith,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 import { compareAws, findFirstName } from "../AwsCommon.js";
 
@@ -392,7 +393,7 @@ const route53RecordFindNameInDependencies =
         )()
       ),
 
-      find(pipe(get("id"), not(isEmpty))),
+      find(pipe(get("id"), isNotEmpty)),
       unless(
         isEmpty,
         pipe(
@@ -529,7 +530,7 @@ const route53RecordDestroy =
       }),
       () => live,
       switchCase(
-        not(isEmpty),
+        isNotEmpty,
         tryCatch(
           pipe(
             (live) => ({

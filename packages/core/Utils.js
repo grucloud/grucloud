@@ -1,10 +1,10 @@
 import assert from "assert";
-import { filterOut, get, isEmpty, not, pipe, tap } from "riocuru";
+import { filterOut, get, pipe, tap, isNotEmpty } from "riocuru";
 export const checkEnv = (mandatoryEnv = []) =>
   pipe(
     mandatoryEnv,
     filterOut((env) => pipe(process.env, get([env]))),
-    tap.if(not(isEmpty), (missingEnv) => {
+    tap.if(isNotEmpty, (missingEnv) => {
       assert(
         false,
         Error(
@@ -22,7 +22,7 @@ export const checkConfig = ({ config, mandatoryConfigKeys = [] }) =>
   pipe(
     mandatoryConfigKeys,
     filterOut((key) => pipe(config, get([key]))),
-    tap.if(not(isEmpty), (missingKeys) => {
+    tap.if(isNotEmpty, (missingKeys) => {
       assert(
         false,
         Error(

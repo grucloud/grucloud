@@ -11,7 +11,6 @@ import {
   get,
   includes,
   isEmpty,
-  isIn,
   lt,
   map,
   not,
@@ -26,6 +25,8 @@ import {
   join,
   slice,
   toLowerCase,
+  intersection,
+  clamp,
 } from "riocuru";
 
 // A question answered by one or several choices of a list: [{ title, value, description }]
@@ -108,9 +109,11 @@ const paint = (format) => (text) => styleText(format, text);
 
 // The visible choices are around the active one.
 const startOf = ({ matches, position, limit }) =>
-  Math.max(
-    0,
-    Math.min(position - Math.floor(limit / 2), matches.length - limit)
+  pipe(
+    position,
+    (index) => index - Math.floor(limit / 2),
+    // With less choices than lines, the list starts at the first one.
+    clamp(0, Math.max(0, matches.length - limit))
   );
 
 // An arrow on the first and the last visible lines tells that the list goes on.
@@ -204,7 +207,7 @@ const createList = ({ mark, hint: defaultHint, ...prompt }) => ({
     position: initial,
     selected: pipe(choices, filter(get("selected"))),
     // The list must fit in the terminal.
-    limit: Math.max(1, Math.min(limit, rows - OTHER_LINES)),
+    limit: pipe(limit, clamp(1, Math.max(1, rows - OTHER_LINES))),
     hint,
   }),
   render: all({
@@ -235,7 +238,7 @@ export const select = createList({
 
 // The answer has the values in the order of the choices.
 const selectedChoices = ({ choices, selected }) =>
-  pipe(choices, filter(isIn(selected)));
+  pipe(choices, intersection(selected));
 
 export const multiselect = createList({
   hint: "Type to filter. Space to select. Return to submit.",

@@ -19,7 +19,6 @@ import {
   isString,
   last,
   map,
-  not,
   objOf,
   omit,
   pick,
@@ -33,6 +32,7 @@ import {
   unless,
   when,
   split,
+  isNotEmpty,
 } from "riocuru";
 import {
   getByNameCore,
@@ -815,7 +815,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
             logger.info(`distribution Items ${JSON.stringify({ Items })}`);
           }),
           tap.if(
-            not(isEmpty),
+            isNotEmpty,
             pipe(
               (Items) => ({
                 DistributionId: distribution.Id,

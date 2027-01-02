@@ -37,6 +37,7 @@ import {
   count,
   max,
   maxBy,
+  sumBy,
 } from "riocuru";
 import { endsOf } from "./columns.js";
 
@@ -186,8 +187,7 @@ const sortColumn = (column) => {
 const countPairs = ({ above, below }) =>
   pipe(
     above,
-    map(({ position }) => pipe(below, count(lt(get("position"), position)))),
-    sum
+    sumBy(({ position }) => pipe(below, count(lt(get("position"), position))))
   );
 
 const countOnRight = ({ above, below }) =>
@@ -284,7 +284,7 @@ const countCrossings = (column) =>
   );
 
 const takeOrder = all({
-  crossings: pipe(map(countCrossings), sum),
+  crossings: sumBy(countCrossings),
   columns: map((column) => [...column]),
 });
 

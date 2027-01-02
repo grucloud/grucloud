@@ -16,6 +16,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  isNotEmpty,
 } from "riocuru";
 import { formatWith } from "./jsFormat.js";
 
@@ -64,7 +65,7 @@ const runAction = ({ values, positionals }) =>
             })
           )
         ),
-        tap.if(not(isEmpty), () => {
+        tap.if(isNotEmpty, () => {
           process.exit(1);
         })
       ),

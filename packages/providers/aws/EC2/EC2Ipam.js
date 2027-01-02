@@ -5,11 +5,10 @@ import {
   evolve,
   find,
   get,
-  isEmpty,
   map,
-  not,
   pick,
   pipe,
+  isNotEmpty,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -29,7 +28,7 @@ const findName =
         () => "ipam",
       ],
       map(applyTo(live)),
-      find(not(isEmpty))
+      find(isNotEmpty)
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html

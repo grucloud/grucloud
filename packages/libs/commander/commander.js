@@ -24,6 +24,7 @@ import {
   switchCase,
   tap,
   slice,
+  isNotEmpty,
 } from "riocuru";
 import { commandHelp, programHelp } from "./help.js";
 import { toOptions, withDefaults } from "./options.js";
@@ -49,7 +50,7 @@ const findCommand = (name) =>
 
 const isHelpAsked = pipe(get("unknown"), some(or(eq("-h"), eq("--help"))));
 
-const hasUnknown = pipe(get("unknown"), not(isEmpty));
+const hasUnknown = pipe(get("unknown"), isNotEmpty);
 
 const fail = (message) => ({ error: `error: ${message}` });
 
@@ -202,7 +203,7 @@ const failUnknownCommand = pipe(
 // such as a value whose option was forgotten.
 const isUnexpected = and(
   pipe(get("program.commands"), isEmpty),
-  pipe(get("operands"), not(isEmpty))
+  pipe(get("operands"), isNotEmpty)
 );
 
 const argumentHint = ({ program, operands: [argument] }) =>
@@ -236,7 +237,7 @@ const parseProgram = switchCase(
   failUnexpected,
   defaultCommand,
   parseDefault,
-  pipe(get("operands"), not(isEmpty)),
+  pipe(get("operands"), isNotEmpty),
   failUnknownCommand,
   hasUnknown,
   failUnknownOption,

@@ -6,13 +6,11 @@ import {
   assign,
   eq,
   filter,
-  filterOut,
   flatMap,
   get,
   gt,
   identity,
   isEmpty,
-  isIn,
   lt,
   map,
   pipe,
@@ -27,6 +25,8 @@ import {
   split,
   flatten,
   count,
+  difference,
+  intersection,
 } from "riocuru";
 
 // Turns the spinners into the text to write on the terminal.
@@ -154,7 +154,7 @@ const pickLines = (count) => (lines) =>
       (kept, branch) =>
         pipe(
           branch,
-          filterOut(isIn(kept)),
+          difference(kept),
           (added) => [...kept, ...added],
           when(gt(size, count), () => kept)
         ),
@@ -198,10 +198,10 @@ const keepLines =
       lines,
       pickLines(count),
       (kept) => [
-        pipe(lines, filter(isIn(kept))),
+        pipe(lines, intersection(kept)),
         pipe(
           lines,
-          filterOut(isIn(kept)),
+          difference(kept),
           toMoreText({ canScroll }),
           toStatusLine({ width })
         ),

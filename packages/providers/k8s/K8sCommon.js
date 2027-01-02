@@ -23,6 +23,7 @@ import {
   switchCase,
   tap,
   when,
+  isNotEmpty,
 } from "riocuru";
 
 import fs from "node:fs/promises";
@@ -289,7 +290,7 @@ export const isOurMinion = ({ live, lives, config }) =>
       }),
       () => first(live.metadata.ownerReferences),
       switchCase(
-        not(isEmpty),
+        isNotEmpty,
         ({ kind, uid }) =>
           pipe(
             lives.getByType({

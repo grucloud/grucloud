@@ -7,9 +7,7 @@ import {
   evolve,
   flatMap,
   get,
-  isEmpty,
   map,
-  not,
   objOf,
   pick,
   pipe,
@@ -17,6 +15,7 @@ import {
   tap,
   tryCatch,
   unless,
+  isNotEmpty,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -74,7 +73,7 @@ const hasOrganisation =
       { type: "Organisation", group: "Organisations", providerName },
       lives.getByType,
       applyTo(),
-      not(isEmpty)
+      isNotEmpty
     );
 
 export const OrganisationsPolicy = ({}) => ({

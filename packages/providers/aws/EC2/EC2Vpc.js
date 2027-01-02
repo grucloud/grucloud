@@ -24,6 +24,7 @@ import {
   tap,
   tryCatch,
   when,
+  isNotEmpty,
 } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "Vpc" });
@@ -314,7 +315,7 @@ export const EC2Vpc = ({ compare }) => ({
           () => resource.dependencies,
           find(eq(get("groupType"), "EC2::IpamPool")),
           get("ids"),
-          not(isEmpty)
+          isNotEmpty
         ),
         pipe(
           when(

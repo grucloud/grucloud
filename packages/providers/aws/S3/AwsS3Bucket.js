@@ -29,6 +29,7 @@ import {
   unless,
   when,
   reject,
+  isNotEmpty,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -993,7 +994,7 @@ const s3BucketDeleteObjectVersionsAll =
       }),
       tap(
         switchCase(
-          pipe(get("Versions"), not(isEmpty)),
+          pipe(get("Versions"), isNotEmpty),
           pipe(
             get("Versions"),
             map(pick(["Key", "VersionId"])),
@@ -1007,7 +1008,7 @@ const s3BucketDeleteObjectVersionsAll =
       ),
       tap(
         switchCase(
-          pipe(get("DeleteMarkers"), not(isEmpty)),
+          pipe(get("DeleteMarkers"), isNotEmpty),
           pipe(
             get("DeleteMarkers"),
             map(pick(["Key", "VersionId"])),

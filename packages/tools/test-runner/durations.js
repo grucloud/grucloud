@@ -1,5 +1,4 @@
 import {
-  sum,
   all,
   filter,
   get,
@@ -8,9 +7,9 @@ import {
   map,
   pick,
   pipe,
-  pluck,
   size,
   sort,
+  sumBy,
 } from "riocuru";
 
 // The examples whose tests are skipped take no time
@@ -34,7 +33,7 @@ export const toDurations = pipe(
   map(pick(["name", "seconds", "status", "profile"])),
   all({
     examples: size,
-    totalSeconds: pipe(pluck("seconds"), sum),
+    totalSeconds: sumBy(get("seconds")),
     medianSeconds: pipe(
       medianOf,
       ({ values, middle }) => values[middle]?.seconds

@@ -1,12 +1,10 @@
 import { stripVTControlCharacters } from "node:util";
 import {
-  sum,
   append,
   filter,
   flatMap,
   get,
   lte,
-  map,
   objOf,
   or,
   pipe,
@@ -15,6 +13,7 @@ import {
   unless,
   join,
   split,
+  sumBy,
 } from "riocuru";
 
 // The width of a text in columns of the terminal
@@ -37,8 +36,7 @@ const isInvisible = (grapheme) =>
 export const textWidth = pipe(
   stripVTControlCharacters,
   toGraphemes,
-  map(switchCase(isWide, 2, isInvisible, 0, 1)),
-  sum
+  sumBy(switchCase(isWide, 2, isInvisible, 0, 1))
 );
 
 const isColor = (text) => /^\x1b\[[\d;]*m$/.test(text);

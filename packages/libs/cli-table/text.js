@@ -1,7 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import {
   dropLast,
-  sum,
   all,
   append,
   identity,
@@ -24,6 +23,7 @@ import {
   split,
   flatten,
   reverse,
+  sumBy,
 } from "riocuru";
 
 // Texts of a terminal: their width in columns, and the escape codes that color them.
@@ -50,7 +50,7 @@ const graphemeWidth = switchCase(isWide, 2, isInvisible, 0, 1);
 
 export const textWidth = pipe(
   stripVTControlCharacters,
-  switchCase(isNarrow, size, pipe(toGraphemes, map(graphemeWidth), sum))
+  switchCase(isNarrow, size, pipe(toGraphemes, sumBy(graphemeWidth)))
 );
 
 const fits = (width) => lte(textWidth, width);

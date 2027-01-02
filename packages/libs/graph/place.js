@@ -15,11 +15,11 @@ import {
   last,
   map,
   pipe,
-  pluck,
   reduce,
   switchCase,
   tap,
   count,
+  sumBy,
 } from "riocuru";
 
 // Gives its height in the frame to every item: `y`, the middle of the item.
@@ -73,7 +73,7 @@ const setPulls = (item) => {
   );
 };
 
-const sumWeights = pipe(pluck("weight"), sum);
+const sumWeights = sumBy(get("weight"));
 
 // Where the links pull the item: the mean height of its neighbors
 const pullOf = ({ pulls }) => ({

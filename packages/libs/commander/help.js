@@ -5,7 +5,6 @@ import {
   assign,
   callProp,
   eq,
-  filter,
   flatMap,
   get,
   gt,
@@ -21,6 +20,7 @@ import {
   unless,
   join,
   max,
+  compact,
 } from "riocuru";
 
 // The text of the help
@@ -79,7 +79,7 @@ const optionItem = all({ term: get("flags"), description: describeOption });
 
 // The name and the first alias
 const nameOf = ({ name, aliases: [alias] = [] }) =>
-  pipe([name, alias], filter(Boolean), join("|"));
+  pipe([name, alias], compact, join("|"));
 
 const commandTerm = switchCase(
   pipe(get("options"), isEmpty),
@@ -128,7 +128,7 @@ const drawHelp = ({ usage, description, sections }) =>
     sections,
     drawSections,
     prepend([usage, description]),
-    filter(Boolean),
+    compact,
     join("\n\n")
   );
 

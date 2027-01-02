@@ -7,7 +7,6 @@ import {
   forEach,
   get,
   isEmpty,
-  not,
   omit,
   or,
   pick,
@@ -17,6 +16,7 @@ import {
   tap,
   unless,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -166,7 +166,7 @@ export const IAMInstanceProfile = ({ compare }) => ({
         () => ({
           name: `create instance profile, getById: ${name}`,
           fn: pipe(() => ({ InstanceProfileName: name }), getById({})),
-          isExpectedResult: pipe(get("Roles"), not(isEmpty)),
+          isExpectedResult: pipe(get("Roles"), isNotEmpty),
           config: { retryDelay: 2e3 },
         }),
         retryCall,

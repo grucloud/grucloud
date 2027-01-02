@@ -17,7 +17,6 @@ import {
   isEmpty,
   keys,
   map,
-  not,
   objOf,
   omit,
   or,
@@ -30,6 +29,8 @@ import {
   when,
   lt,
   startsWith,
+  excludes,
+  isNotEmpty,
 } from "riocuru";
 import querystring from "node:querystring";
 import Logger from "@grucloud/core/logger.js";
@@ -159,7 +160,7 @@ const findDependencyRole =
         }) => [...statementInPolicies, ...statementInAssumeRolePolicyDocument],
         flatMap(findInStatement({ type, group, lives, config, pathLive })),
         filterOut(isEmpty),
-        tap.if(not(isEmpty), (id) => {
+        tap.if(isNotEmpty, (id) => {
           assert(id);
         })
       ),
@@ -324,10 +325,7 @@ const iamRoleGetList = ({ client }) =>
         ),
         pipe(
           get("RoleName"),
-          or(
-            includes("AWSServiceRoleForLexV2Bots"),
-            not(includes("AWSServiceRole"))
-          )
+          or(includes("AWSServiceRoleForLexV2Bots"), excludes("AWSServiceRole"))
         )
       )
     ),

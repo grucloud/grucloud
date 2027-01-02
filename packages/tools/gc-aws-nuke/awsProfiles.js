@@ -10,12 +10,12 @@ import {
   identity,
   isEmpty,
   map,
-  not,
   pipe,
   size,
   switchCase,
   tap,
   join,
+  isNotEmpty,
 } from "riocuru";
 import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 import {
@@ -90,7 +90,7 @@ export const selectProfile = ({ profile, isInteractive = isTerminal }) =>
   pipe(
     profile,
     switchCase(
-      not(isEmpty),
+      isNotEmpty,
       identity,
       isInteractive,
       pipe(

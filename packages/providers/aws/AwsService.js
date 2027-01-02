@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { assign, filterOut, isIn, pipe, tap, uniq } from "riocuru";
+import { assign, pipe, tap, uniq, difference } from "riocuru";
 
 import { createAwsResource } from "./AwsClient.js";
 
@@ -19,7 +19,7 @@ export const withReadOnlyFields = pipe(toFieldsFile, require, ({ resources }) =>
 const toOmitProperties = ({ readOnlyFields, keepProperties, omitProperties }) =>
   pipe(
     readOnlyFields,
-    filterOut(isIn(keepProperties)),
+    difference(keepProperties),
     (readOnly) => [...readOnly, ...omitProperties],
     uniq
   );

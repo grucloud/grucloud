@@ -11,13 +11,13 @@ import {
   get,
   isEmpty,
   map,
-  not,
   pipe,
   pluck,
   sort,
   tap,
   unless,
   when,
+  isNotEmpty,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ipToInt32 } from "@grucloud/cidr";
@@ -145,7 +145,7 @@ export const Route53ResolverEndpoint = ({}) => ({
     isInstanceUp: pipe(
       and(
         eq(get("Status"), "OPERATIONAL"),
-        pipe(get("IpAddresses"), pluck("Ip"), not(isEmpty))
+        pipe(get("IpAddresses"), pluck("Ip"), isNotEmpty)
       )
     ),
     isInstanceError: pipe(eq(get("Status"), "ACTION_NEEDED")),

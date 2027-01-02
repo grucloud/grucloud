@@ -23,7 +23,6 @@ import {
   keys,
   last,
   map,
-  not,
   objOf,
   omit,
   or,
@@ -34,7 +33,6 @@ import {
   reduce,
   set,
   size,
-  some,
   switchCase,
   tap,
   tryCatch,
@@ -47,6 +45,8 @@ import {
   split,
   startsWith,
   toLowerCase,
+  isNotEmpty,
+  none,
 } from "riocuru";
 import { deepDiff } from "@grucloud/deep-object-diff";
 import { diffJson } from "@grucloud/diff";
@@ -119,15 +119,14 @@ export const jsonParsePaths = (paths) => (obj) =>
     reduce((acc, path) => pipe(() => acc, jsonParsePath(path))(), obj)
   )();
 
-const isMissingIn = (list) => (item) =>
-  pipe(list, not(some(isDeepEqual(item))));
+const isMissingIn = (list) => (item) => pipe(list, none(isDeepEqual(item)));
 
 // In any order
 const hasSameItems = (list) =>
   and(
     () => Array.isArray(list),
     (items) => eq(size(items), size(list))(),
-    not(some(isMissingIn(list)))
+    none(isMissingIn(list))
   );
 
 const differenceObject =
@@ -245,7 +244,7 @@ const extractHttpErrorDetail = pipe(
   get("response.data"),
   safeJsonParse,
   all(httpErrorGetters),
-  find(and(isString, not(isEmpty))),
+  find(and(isString, isNotEmpty)),
   when(isEmpty, "")
 );
 
@@ -512,9 +511,9 @@ const assignHasDiff = pipe(
       gte(pipe(get("jsonDiff"), size), 2),
       or(
         pipe(get("liveDiff.needUpdate")),
-        pipe(get("liveDiff.added"), not(isEmpty)),
-        pipe(get("liveDiff.updated"), not(isEmpty)),
-        pipe(get("liveDiff.deleted"), not(isEmpty))
+        pipe(get("liveDiff.added"), isNotEmpty),
+        pipe(get("liveDiff.updated"), isNotEmpty),
+        pipe(get("liveDiff.deleted"), isNotEmpty)
       )
     ),
   }),

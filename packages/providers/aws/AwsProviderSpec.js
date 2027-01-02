@@ -24,6 +24,8 @@ import {
   uniq,
   unless,
   applyTo,
+  difference,
+  intersection,
 } from "riocuru";
 
 import assert from "node:assert";
@@ -357,10 +359,10 @@ const doExcludeGroups = ({
       () => includeAllResources,
       identity,
       () => isEmpty(includeGroups),
-      filterOut(isIn(defaultExcludes)),
-      filter(isIn([...defaultIncludes, ...includeGroups]))
+      difference(defaultExcludes),
+      intersection([...defaultIncludes, ...includeGroups])
     ),
-    filterOut(isIn(excludeGroups))
+    difference(excludeGroups)
   );
 
 const excludeResources = ({ config }) =>

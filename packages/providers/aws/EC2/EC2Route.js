@@ -25,6 +25,7 @@ import {
   unless,
   when,
   startsWith,
+  isNotEmpty,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -307,7 +308,7 @@ const createRouteVpcEndpoint =
           getById({})
         ),
         config: { retryCount: 12 * 5, retryDelay: 5e3 },
-        isExpectedResult: not(isEmpty),
+        isExpectedResult: isNotEmpty,
       }),
       retryCall,
       () => ({
@@ -321,7 +322,7 @@ const createRouteVpcEndpoint =
           findRoute({ RouteTableId, GatewayId: VpcEndpointId })
         ),
         config: { retryCount: 12 * 5, retryDelay: 5e3 },
-        isExpectedResult: not(isEmpty),
+        isExpectedResult: isNotEmpty,
       }),
       retryCall
     )();
@@ -605,7 +606,7 @@ export const EC2Route = ({ compare }) => ({
                   findRoute(payload)
                 ),
                 config: { retryCount: 12 * 5, retryDelay: 5e3 },
-                isExpectedResult: not(isEmpty),
+                isExpectedResult: isNotEmpty,
               }),
               retryCall
             ),

@@ -7,14 +7,13 @@ import {
   evolve,
   find,
   get,
-  isEmpty,
   map,
-  not,
   omit,
   pick,
   pipe,
   tap,
   when,
+  isNotEmpty,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -42,7 +41,7 @@ const findName =
         pipe(({ live }) => "ipam-pool"),
       ],
       map(applyTo(live)),
-      find(not(isEmpty))
+      find(isNotEmpty)
     )();
 
 const findId = () => pipe(get("IpamPoolId"));

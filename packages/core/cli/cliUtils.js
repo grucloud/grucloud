@@ -25,6 +25,7 @@ import {
   reject,
   join,
   split,
+  isNotEmpty,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { tos } from "../tos.js";
@@ -341,7 +342,7 @@ export const saveToJson =
       () => programOptions,
       get("json", commandOptions.inventory),
       when(
-        not(isEmpty),
+        isNotEmpty,
         pipe(
           (filename) => path.resolve(programOptions.workingDirectory, filename),
           tap((fullPath) => {

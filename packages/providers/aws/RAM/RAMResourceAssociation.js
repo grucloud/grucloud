@@ -8,13 +8,12 @@ import {
   find,
   first,
   get,
-  isEmpty,
   map,
-  not,
   pipe,
   prepend,
   switchCase,
   tap,
+  isNotEmpty,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -155,7 +154,7 @@ const findResourceName =
       }),
       () => RamResourceDependencies,
       map(pipe(findNameByDependency({ lives, config })(live))),
-      find(not(isEmpty))
+      find(isNotEmpty)
     )();
 
 const associatedEntityArn = ({ resourceDependencies }) =>

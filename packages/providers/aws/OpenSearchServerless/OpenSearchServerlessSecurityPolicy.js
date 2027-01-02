@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   evolve,
-  filter,
   filterOut,
   flatMap,
   get,
@@ -13,6 +12,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  compact,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -61,7 +61,7 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
           get("policy"),
           switchCase(
             Array.isArray,
-            pipe(flatMap(get("SourceVPCEs", [])), filter(Boolean)),
+            pipe(flatMap(get("SourceVPCEs", [])), compact),
             []
           )
         ),

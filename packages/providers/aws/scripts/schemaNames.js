@@ -13,7 +13,6 @@ import {
   identity,
   isEmpty,
   isFunction,
-  isIn,
   join,
   keys,
   last,
@@ -27,6 +26,7 @@ import {
   tryCatch,
   uniq,
   when,
+  difference,
 } from "riocuru";
 import { PAGING } from "../paging.js";
 import { findOperation, followTarget, readOutput } from "./readOnlyFields.js";
@@ -148,7 +148,7 @@ export const findUnknownErrors = ({ shapes, model }) =>
     switchCase(
       canCheck,
       pipe(flatMap(toErrorNames), (errors) =>
-        pipe(model, findIgnored, filterOut(isIn([...errors, ...COMMON_ERRORS])))
+        pipe(model, findIgnored, difference([...errors, ...COMMON_ERRORS]))
       ),
       () => []
     )

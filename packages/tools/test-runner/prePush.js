@@ -23,6 +23,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  isNotEmpty,
 } from "riocuru";
 import { findDocker } from "@grucloud/docker-client/findDocker.js";
 import { readConfigExclude } from "./config.js";
@@ -116,7 +117,7 @@ const runWithDocker = pipe(
   switchCase(
     not(get("docker")),
     say("WARNING: Docker does not run, the examples are not tested"),
-    pipe(get("docker"), listRunning, not(isEmpty)),
+    pipe(get("docker"), listRunning, isNotEmpty),
     say(
       "WARNING: an AWS Emulator is already used, the examples are not tested"
     ),

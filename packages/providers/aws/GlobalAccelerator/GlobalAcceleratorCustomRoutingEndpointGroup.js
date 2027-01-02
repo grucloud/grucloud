@@ -9,9 +9,7 @@ import {
   filterOut,
   get,
   identity,
-  isEmpty,
   map,
-  not,
   pick,
   pipe,
   pluck,
@@ -21,6 +19,7 @@ import {
   switchCase,
   tap,
   when,
+  isNotEmpty,
 } from "riocuru";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -203,7 +202,7 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
     operations: [
       {
         fields: ["EndpointConfigurations"],
-        isUsed: pipe(getAddedEndpoints, not(isEmpty)),
+        isUsed: pipe(getAddedEndpoints, isNotEmpty),
         method: "addCustomRoutingEndpoints",
         toParams: all({
           EndpointGroupArn: get("live.EndpointGroupArn"),
@@ -212,7 +211,7 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = ({ compare }) => ({
       },
       {
         fields: ["EndpointConfigurations"],
-        isUsed: pipe(getRemovedEndpoints, not(isEmpty)),
+        isUsed: pipe(getRemovedEndpoints, isNotEmpty),
         method: "removeCustomRoutingEndpoints",
         toParams: all({
           EndpointGroupArn: get("live.EndpointGroupArn"),

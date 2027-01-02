@@ -7,10 +7,8 @@ import {
   find,
   first,
   get,
-  isEmpty,
   keys,
   map,
-  not,
   objOf,
   omit,
   pipe,
@@ -20,6 +18,7 @@ import {
   values,
   when,
   replace,
+  isNotEmpty,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -132,7 +131,7 @@ const findNameInDependencies =
       () => FlowLogsDependencies,
       values,
       map(findNameInDependency({ live, lives, config })),
-      find(not(isEmpty)),
+      find(isNotEmpty),
       tap((name) => {
         assert(name, `cannot find flowlog dependency name`);
       }),

@@ -3,7 +3,6 @@ import {
   and,
   callProp,
   eq,
-  filter,
   first,
   get,
   identity,
@@ -22,6 +21,7 @@ import {
   at,
   startsWith,
   indexOf,
+  compact,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 import {
@@ -830,7 +830,7 @@ const readClass = (isDecl) =>
           tap(expectPunct("{")),
           classMembers,
           Array.from,
-          filter(Boolean)
+          compact
         ),
       })
     )

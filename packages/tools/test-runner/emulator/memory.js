@@ -14,6 +14,7 @@ import {
   unless,
   join,
   sort,
+  isNotEmpty,
 } from "riocuru";
 
 const MIB = 1024 ** 2;
@@ -80,5 +81,5 @@ export const toMemoryText = unless(
 // Nothing when no value could be read
 export const showMemory = pipe(
   toMemoryText,
-  tap.if(not(isEmpty), (text) => console.log(text))
+  tap.if(isNotEmpty, (text) => console.log(text))
 );

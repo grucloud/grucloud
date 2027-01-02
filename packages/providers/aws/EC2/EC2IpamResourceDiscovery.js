@@ -5,13 +5,12 @@ import {
   eq,
   find,
   get,
-  isEmpty,
   map,
-  not,
   pick,
   pipe,
   switchCase,
   tap,
+  isNotEmpty,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -29,7 +28,7 @@ const findName =
         () => "ipam-resourcediscovery",
       ],
       map(applyTo(live)),
-      find(not(isEmpty))
+      find(isNotEmpty)
     )();
 
 const findId = () =>

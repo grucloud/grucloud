@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filter, get, join, pipe, tap } from "riocuru";
+import { get, join, pipe, tap, compact } from "riocuru";
 import { fetchServiceAvailability } from "../AwsServiceAvailability.js";
 
 const root = "/aws/service/global-infrastructure/regions";
@@ -25,7 +25,7 @@ const answer = (...[url, { body, headers }]) =>
     }),
     JSON.parse,
     ({ Path, NextToken }) =>
-      pipe([Path, NextToken], filter(Boolean), join("/"), (key) =>
+      pipe([Path, NextToken], compact, join("/"), (key) =>
         pipe(pages, get([key]))
       ),
     Response.json.bind(Response)

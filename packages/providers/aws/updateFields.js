@@ -2,7 +2,6 @@ import assert from "node:assert";
 import {
   and,
   filter,
-  filterOut,
   first,
   flatMap,
   forEach,
@@ -21,12 +20,13 @@ import {
   tap,
   unless,
   when,
+  difference,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 const checkModifiable = ({ name, modifiable }) =>
   pipe(
-    filterOut(isIn(modifiable)),
+    difference(modifiable),
     join(", "),
     tap((fields) => {
       assert(

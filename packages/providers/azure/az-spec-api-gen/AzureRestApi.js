@@ -47,6 +47,7 @@ import {
   toUpperCase,
   isNil,
   count,
+  excludes,
 } from "riocuru";
 
 import path from "node:path";
@@ -1134,7 +1135,7 @@ const filterExclusion = ({ group, type }) =>
       assert(type);
     }),
     () => ResourcesExcludes,
-    not(includes(`${group}::${type}`))
+    excludes(`${group}::${type}`)
   )();
 
 //TODO

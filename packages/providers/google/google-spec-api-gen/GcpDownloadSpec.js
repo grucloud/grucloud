@@ -33,6 +33,7 @@ import {
   replace,
   split,
   startsWith,
+  excludes,
 } from "riocuru";
 import { pascalCase } from "@grucloud/change-case";
 import { singular } from "@grucloud/pluralize";
@@ -301,7 +302,7 @@ const processSchema = pipe(
         assert(groupType);
       }),
       () => ResourcesExcludes,
-      not(includes(groupType))
+      excludes(groupType)
     )()
   ),
   addDependencies

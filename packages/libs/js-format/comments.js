@@ -11,7 +11,6 @@ import {
   get,
   gte,
   identity,
-  includes,
   isEmpty,
   isIn,
   isObject,
@@ -28,6 +27,7 @@ import {
   match,
   slice,
   sort,
+  excludes,
 } from "riocuru";
 import { lazy } from "./lazy.js";
 
@@ -90,7 +90,7 @@ const findEnclosing = (comment) => (node) =>
 const isBlank = match(/^(?:[^\S\n]|\()*$/);
 
 const isOnSameLine = ({ text, comment, following }) =>
-  pipe(text, slice(comment.end, following.start), not(includes("\n")));
+  pipe(text, slice(comment.end, following.start), excludes("\n"));
 
 // The comment between the two nodes is after a comma, or there is none.
 const isNextToFollowing = ({ text, comment, following }) =>
@@ -177,7 +177,7 @@ const attachOne = (root) => (text) => (comment) =>
         pipe(
           get("preceding.end"),
           (from) => pipe(text, slice(from, comment.start)),
-          not(includes("\n"))
+          excludes("\n")
         ),
         or(
           not(get("comment.isBlock")),

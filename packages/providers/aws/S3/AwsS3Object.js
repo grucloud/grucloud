@@ -11,7 +11,6 @@ import {
   includes,
   isEmpty,
   map,
-  not,
   objOf,
   pick,
   pipe,
@@ -22,6 +21,7 @@ import {
   reject,
   join,
   replaceAll,
+  isNotEmpty,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -212,7 +212,7 @@ const s3ObjectHeadObject =
     )();
 
 const s3ObjectIsUpById = ({ s3 }) =>
-  pipe(s3ObjectHeadObject({ s3 }), not(isEmpty));
+  pipe(s3ObjectHeadObject({ s3 }), isNotEmpty);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putObject-property
 const s3ObjectCreate =

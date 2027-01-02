@@ -6,7 +6,6 @@ import {
   get,
   isEmpty,
   map,
-  not,
   or,
   pipe,
   prepend,
@@ -15,6 +14,7 @@ import {
   unless,
   when,
   join,
+  isNotEmpty,
 } from "riocuru";
 
 export const findDependenciesTransitGateway = ({ live }) => ({
@@ -46,7 +46,7 @@ export const findDependenciesTgwAttachment = ({ live, lives, config }) =>
         unless(isEmpty, (id) => ({ type, group: "EC2", ids: [id] }))
       )()
     ),
-    find(not(isEmpty))
+    find(isNotEmpty)
   )();
 
 const findNameById =
@@ -69,7 +69,7 @@ const findNameAttachment = (context) => (id) =>
     TgwAttachmentDependencies,
     map((type) => ({ type, id })),
     map(findNameById(context)),
-    find(not(isEmpty)),
+    find(isNotEmpty),
     when(isEmpty, () => id)
   );
 

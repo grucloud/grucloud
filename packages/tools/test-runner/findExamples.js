@@ -25,6 +25,7 @@ import {
   uniq,
   unless,
   split,
+  difference,
 } from "riocuru";
 import { EXCLUDED, EXPENSIVE } from "./exclusions.js";
 import { exists } from "./exists.js";
@@ -38,7 +39,7 @@ const subDirectories = (directory) =>
   pipe(
     filter(callProp("isDirectory")),
     pluck("name"),
-    filterOut(isIn(EXCLUDED)),
+    difference(EXCLUDED),
     flatMap((name) => findDirectories(path.join(directory, name)))
   );
 

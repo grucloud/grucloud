@@ -17,6 +17,7 @@ import {
   switchCase,
   tap,
   uniq,
+  difference,
 } from "riocuru";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
 import { fnSpecs } from "../AwsProviderSpec.js";
@@ -31,7 +32,7 @@ const findSpec = (groupType) =>
 const collectDependencies = ({ pending, seen = [] }) =>
   pipe(
     pending,
-    filterOut(isIn(seen)),
+    difference(seen),
     uniq,
     switchCase(
       isEmpty,

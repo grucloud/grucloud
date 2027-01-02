@@ -32,6 +32,7 @@ import {
   when,
   reject,
   isNil,
+  isNotEmpty,
 } from "riocuru";
 import util from "node:util";
 
@@ -441,7 +442,7 @@ const clientCreate =
     pickCreated = () => identity,
     pickId,
     getById,
-    isInstanceUp = not(isEmpty),
+    isInstanceUp = isNotEmpty,
     isInstanceError = () => false,
     getErrorMessage = () => "error",
     shouldRetryOnExceptionCodes = [],

@@ -32,6 +32,7 @@ import {
   endsWith,
   replaceAll,
   startsWith,
+  chunk,
 } from "riocuru";
 
 import { AwsClient } from "../AwsClient.js";
@@ -384,10 +385,7 @@ const hostedZoneCreate =
 // AWS limits the size of a change
 const BATCH_SIZE = 300;
 
-const toBatches = (changes) =>
-  Array.from({ length: Math.ceil(changes.length / BATCH_SIZE) }, (_, index) =>
-    changes.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE)
-  );
+const toBatches = chunk(BATCH_SIZE);
 
 export const deleteRecords =
   ({ endpoint }) =>

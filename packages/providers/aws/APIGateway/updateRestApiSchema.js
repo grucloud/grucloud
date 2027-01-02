@@ -22,6 +22,7 @@ import {
   unless,
   startsWith,
   toUpperCase,
+  difference,
 } from "riocuru";
 import { listAll } from "../paging.js";
 
@@ -160,7 +161,7 @@ const deleteModels =
       filterOut(isUsedByOther(models)),
       tap(map.series(([modelName]) => deleteModel(modelName))),
       unless(isEmpty, (deleted) =>
-        pipe(models, filterOut(isIn(deleted)), deleteModels({ deleteModel }))
+        pipe(models, difference(deleted), deleteModels({ deleteModel }))
       )
     );
 

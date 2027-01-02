@@ -35,6 +35,7 @@ import {
   join,
   slice,
   split,
+  isNotEmpty,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
@@ -47,8 +48,8 @@ const yellow = style("yellow");
 const logger = createLogger({ prefix: "Display" });
 
 const hasPlan = or(
-  pipe(get("newOrUpdate"), not(isEmpty)),
-  pipe(get("destroy"), not(isEmpty))
+  pipe(get("newOrUpdate"), isNotEmpty),
+  pipe(get("destroy"), isNotEmpty)
 );
 
 const displayManagedByUs = switchCase(

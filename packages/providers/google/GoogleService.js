@@ -3,10 +3,8 @@ import assert from "node:assert";
 import {
   all,
   filter,
-  filterOut,
   get,
   isEmpty,
-  isIn,
   keys,
   map,
   not,
@@ -14,6 +12,9 @@ import {
   pluck,
   switchCase,
   tap,
+  intersection,
+  isNotEmpty,
+  difference,
 } from "riocuru";
 
 import HttpClient from "@grucloud/core/HttpClient.js";
@@ -85,9 +86,9 @@ export const serviceEnable = ({
         }),
         pluck("config.name"),
         (servicesEnabled = []) =>
-          pipe(servicesApis, filterOut(isIn(servicesEnabled))),
+          pipe(servicesApis, difference(servicesEnabled)),
         switchCase(
-          not(isEmpty),
+          isNotEmpty,
           pipe(
             tap((serviceIds) => {
               logger.info(`Enabling ${serviceIds.length} services`);
@@ -159,7 +160,7 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
         }),
         pluck("config.name"),
         (servicesEnabled = []) =>
-          pipe(servicesApis, filter(isIn(servicesEnabled))),
+          pipe(servicesApis, intersection(servicesEnabled)),
         switchCase(
           not((serviceIds) => isEmpty(serviceIds)),
           pipe(

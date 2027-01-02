@@ -9,7 +9,6 @@ import {
   assign,
   evolve,
   filter,
-  filterOut,
   first,
   flatMap,
   get,
@@ -29,6 +28,8 @@ import {
   tryCatch,
   uniq,
   values,
+  intersection,
+  difference,
 } from "riocuru";
 import { readInput } from "./readOnlyFields.js";
 
@@ -174,7 +175,7 @@ const isRequired = get(["traits", "smithy.api#required"]);
 const findUnknown = ({ names, given, path }) =>
   pipe(
     given,
-    filterOut(isIn(names)),
+    difference(names),
     map((name) => `${path}${name} is not one of ${names.join(", ")}`)
   );
 
@@ -182,14 +183,14 @@ const findMissing = ({ names, given, members, path }) =>
   pipe(
     names,
     filter((name) => pipe(members, get([name]), isRequired)),
-    filterOut(isIn(given)),
+    difference(given),
     map((name) => `${path}${name} is missing`)
   );
 
 const checkMembers = ({ shapes, names, given, members, value, path }) =>
   pipe(
     names,
-    filter(isIn(given)),
+    intersection(given),
     flatMap((name) =>
       checkValue({
         shapes,

@@ -16,12 +16,12 @@ import {
   pipe,
   pluck,
   set,
-  some,
   switchCase,
   tap,
   when,
   match,
   toUpperCase,
+  none,
 } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -60,7 +60,7 @@ const roleAssignmentManagedByOther = ({ lives, config }) =>
           () => lives.getByProvider(config),
           pluck("resources"),
           flatten,
-          not(some(eq(pipe(get("id"), toUpperCase), scope)))
+          none(eq(pipe(get("id"), toUpperCase), scope))
         )()
       )
     )

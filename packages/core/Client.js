@@ -32,6 +32,8 @@ import {
   uniq,
   unless,
   when,
+  isNotEmpty,
+  excludes,
 } from "riocuru";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
@@ -50,12 +52,12 @@ const showLive =
           pipe(
             () => options.types,
             switchCase(
-              not(isEmpty),
+              isNotEmpty,
               some((type) => pipe(() => resource.groupType, includes(type))()),
               true
             )
           )(),
-        pipe(get("groupType"), not(includes(options.typesExclude))),
+        pipe(get("groupType"), excludes(options.typesExclude)),
         switchCase(() => options.defaultExclude, not(get("isDefault")), true),
         not(
           and(
@@ -69,7 +71,7 @@ const showLive =
         switchCase(
           and(
             () => options.providerName,
-            pipe(() => options.providerNames, not(isEmpty))
+            pipe(() => options.providerNames, isNotEmpty)
           ),
           pipe(get("providerName"), isIn(options.providerNames)),
           true
@@ -173,7 +175,7 @@ const decorateLive =
             }),
             filterOut(isEmpty),
             when(
-              pipe(() => client.spec.dependencies, not(isEmpty)),
+              pipe(() => client.spec.dependencies, isNotEmpty),
               (deps = []) =>
                 pipe(
                   () => client.spec,
@@ -208,11 +210,11 @@ const decorateLive =
                         (ids) => ({ type, group, dependencyKey, ids })
                       )()
                   ),
-                  filter(pipe(get("ids"), not(isEmpty))),
+                  filter(pipe(get("ids"), isNotEmpty)),
                   (additionalDeps) => [...deps, ...additionalDeps]
                 )()
             ),
-            filter(pipe(get("ids", []), not(isEmpty))),
+            filter(pipe(get("ids", []), isNotEmpty)),
             map(
               pipe(
                 tap(({ type }) => {
@@ -415,7 +417,7 @@ const createClient = ({
         (live) =>
           pipe(() => resource, getResource, Boolean)(),
       configDefault: get("properties"),
-      isInstanceUp: not(isEmpty),
+      isInstanceUp: isNotEmpty,
       isInstanceError: () => false,
       providerName,
     }),

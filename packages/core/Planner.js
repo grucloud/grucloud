@@ -35,6 +35,7 @@ import {
   values,
   when,
   split,
+  isNotEmpty,
 } from "riocuru";
 import { logError, convertError } from "./Common.js";
 const logger = createLogger({ prefix: "Planner" });
@@ -567,7 +568,7 @@ export const Planner = ({
                 logger.debug(
                   `Planner run: start ${x.length} resource(s) in parallel`
                 );
-                assert(pipe(x, not(isEmpty)), `all resources has dependsOn`);
+                assert(pipe(x, isNotEmpty), `all resources has dependsOn`);
               }),
               map(
                 tryCatch(

@@ -3,13 +3,12 @@ import {
   defaultsDeep,
   find,
   get,
-  isEmpty,
   map,
-  not,
   objOf,
   pick,
   pipe,
   tap,
+  isNotEmpty,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -25,7 +24,7 @@ const getName = (live) =>
   pipe(
     () => classiferNames,
     map((path) => pipe(live, get(`${path}.Name`))),
-    find(not(isEmpty))
+    find(isNotEmpty)
   )();
 
 const pickId = pipe(

@@ -39,6 +39,7 @@ import {
   values,
   when,
   reject,
+  isNotEmpty,
 } from "riocuru";
 import { EOL } from "os";
 import createLogger from "./logger.js";
@@ -267,7 +268,7 @@ const makeValidate = ({ getTargetResources }) =>
     ),
     filter(get("error")),
     tap.if(
-      not(isEmpty),
+      isNotEmpty,
       pipe(
         tap((errors) => {
           logger.error(`validate errors ${tos(errors)}`);
