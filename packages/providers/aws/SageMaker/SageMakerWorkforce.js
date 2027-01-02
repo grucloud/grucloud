@@ -53,8 +53,9 @@ const getFields = ({ resources = [], field }) =>
 // The people of a workforce sign in with a Cognito user pool, or with your OIDC provider.
 // AWS only accepts one workforce for each region.
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerWorkforce = () => ({
+export const SageMakerWorkforce = ({ cost }) => ({
   type: "Workforce",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

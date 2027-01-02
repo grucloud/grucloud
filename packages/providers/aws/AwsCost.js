@@ -42,6 +42,13 @@ const toMonthly = ({ prices, region }) =>
         get([region, "hour", ...hour], NaN),
         (price) => price * HOURS_PER_MONTH * quantity
       ),
+    get("second"),
+    ({ second, quantity = 1 }) =>
+      pipe(
+        prices,
+        get([region, "second", ...second], NaN),
+        (price) => price * SECONDS_PER_HOUR * HOURS_PER_MONTH * quantity
+      ),
     ({ month, quantity = 1 }) =>
       pipe(
         prices,
@@ -55,7 +62,7 @@ const toMonthly = ({ prices, region }) =>
 const toMinimum = ({ monthly, minimumSeconds = SECONDS_PER_HOUR }) =>
   (monthly / HOURS_PER_MONTH / SECONDS_PER_HOUR) * minimumSeconds;
 
-// { name, hour | month: the path of the price, quantity, minimumSeconds }
+// { name, second | hour | month: the path of the price, quantity, minimumSeconds }
 const toItem = ({ prices, region }) =>
   pipe(
     assign({ monthly: toMonthly({ prices, region }) }),

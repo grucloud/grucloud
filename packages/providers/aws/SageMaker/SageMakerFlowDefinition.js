@@ -32,8 +32,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerFlowDefinition = () => ({
+export const SageMakerFlowDefinition = ({ cost }) => ({
   type: "FlowDefinition",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

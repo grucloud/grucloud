@@ -54,8 +54,9 @@ const filterPayload = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerNotebookInstanceLifecycleConfig = () => ({
+export const SageMakerNotebookInstanceLifecycleConfig = ({ cost }) => ({
   type: "NotebookInstanceLifecycleConfig",
+  cost: cost.free,
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

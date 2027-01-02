@@ -7,6 +7,7 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 import { updateByOperations } from "../updateFields.js";
+import { appItems } from "./SageMakerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -35,8 +36,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerApp = () => ({
+export const SageMakerApp = ({ cost }) => ({
   type: "App",
+  cost: cost.costOf(appItems),
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

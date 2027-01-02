@@ -11,6 +11,7 @@ import {
   ignoreErrorCodes,
   arnToId,
 } from "./SageMakerCommon.js";
+import { spaceItems } from "./SageMakerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -37,8 +38,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerSpace = () => ({
+export const SageMakerSpace = ({ cost }) => ({
   type: "Space",
+  cost: cost.costOf(spaceItems),
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},

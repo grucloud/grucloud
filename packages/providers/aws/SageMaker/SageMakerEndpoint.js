@@ -5,6 +5,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./SageMakerCommon.js";
+import { endpointItems } from "./SageMakerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -30,8 +31,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerEndpoint = () => ({
+export const SageMakerEndpoint = ({ cost }) => ({
   type: "Endpoint",
+  cost: cost.costWith(endpointItems),
   package: "sagemaker",
   client: "SageMaker",
   omitProperties: [

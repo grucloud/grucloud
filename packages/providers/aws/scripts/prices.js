@@ -132,6 +132,7 @@ const addPath = (rules) => (line) =>
   );
 
 const UNITS = {
+  second: ["seconds"],
   hour: [
     "Hrs",
     "Hourly",
@@ -143,6 +144,9 @@ const UNITS = {
     "OCU-hours",
     "hour",
     "Accelerator-Hours",
+    "GB-Hours",
+    "ReadCapacityUnit-Hours",
+    "WriteCapacityUnit-Hours",
   ],
   month: [
     "GB-Mo",

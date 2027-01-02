@@ -6,6 +6,7 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { featureGroupItems } from "./SageMakerCost.js";
 
 const buildArn = () =>
   pipe(
@@ -31,8 +32,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-export const SageMakerFeatureGroup = () => ({
+export const SageMakerFeatureGroup = ({ cost }) => ({
   type: "FeatureGroup",
+  cost: cost.costOf(featureGroupItems),
   package: "sagemaker",
   client: "SageMaker",
   propertiesDefault: {},
