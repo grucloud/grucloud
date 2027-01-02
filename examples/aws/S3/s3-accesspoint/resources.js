@@ -24,7 +24,6 @@ export const createResources = () => [
     properties: ({ config }) => ({
       Bucket: `gc-buclet-accesspoint-test-${config.accountId()}`,
       Name: "my-accesspoint",
-      NetworkOrigin: "Internet",
       Policy: {
         Version: "2012-10-17",
         Statement: [

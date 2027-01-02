@@ -17,7 +17,6 @@ export const createResources = () => [
       Configuration: {
         Style: "VectorEsriTopographic",
       },
-      DataSource: "Esri",
       Description: "Created by Amazon Location Service explore",
       MapName: "explore.map",
     }),
@@ -29,7 +28,6 @@ export const createResources = () => [
       Configuration: {
         Style: "VectorEsriTopographic",
       },
-      DataSource: "Esri",
       MapName: "my-map",
     }),
   },

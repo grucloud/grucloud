@@ -123,7 +123,6 @@ export const createResources = () => [
         minvCpus: 0,
         type: "EC2",
       },
-      containerOrchestrationType: "ECS",
       serviceRole: `arn:aws:iam::${config.accountId()}:role/sam-app-BatchServiceRole-1NEHP2HZWO2GS`,
       type: "MANAGED",
     }),

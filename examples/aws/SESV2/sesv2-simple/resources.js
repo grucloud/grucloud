@@ -34,7 +34,6 @@ export const createResources = () => [
       },
       EmailIdentity: "hello@grucloud.com",
       FeedbackForwardingStatus: true,
-      IdentityType: "EMAIL_ADDRESS",
       MailFromAttributes: {
         BehaviorOnMxFailure: "USE_DEFAULT_VALUE",
       },
@@ -45,7 +44,6 @@ export const createResources = () => [
           Value: "myvalue",
         },
       ],
-      VerifiedForSendingStatus: false,
     }),
     dependencies: ({}) => ({
       configurationSet: "my-configuration-set",

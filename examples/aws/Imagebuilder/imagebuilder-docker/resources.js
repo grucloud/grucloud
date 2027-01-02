@@ -72,7 +72,6 @@ export const createResources = () => [
       dockerfileTemplateData: `FROM {{{ imagebuilder:parentImage }}}
 {{{ imagebuilder:environments }}}
 {{{ imagebuilder:components }}}`,
-      encrypted: true,
       instanceConfiguration: {
         blockDeviceMappings: [],
         image: "ami-00eb0dc604a8124fd",
