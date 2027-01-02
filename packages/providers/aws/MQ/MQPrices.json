@@ -1,0 +1,66 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Broker": {
+        "activemq": {
+          "ACTIVE_STANDBY_MULTI_AZ": {
+            "mq.m4.large": 0.6,
+            "mq.m5.2xlarge": 2.304,
+            "mq.m5.4xlarge": 4.608,
+            "mq.m5.large": 0.576,
+            "mq.m5.xlarge": 1.152,
+            "mq.t2.micro": 0.06,
+            "mq.t3.micro": 0.05408
+          },
+          "SINGLE_INSTANCE": {
+            "mq.m4.large": 0.3,
+            "mq.m5.2xlarge": 1.152,
+            "mq.m5.4xlarge": 2.304,
+            "mq.m5.large": 0.288,
+            "mq.m5.xlarge": 0.576,
+            "mq.t2.micro": 0.03,
+            "mq.t3.micro": 0.02704
+          }
+        },
+        "rabbitmq": {
+          "CLUSTER_MULTI_AZ": {
+            "mq.m5.2xlarge": 3.456,
+            "mq.m5.4xlarge": 6.912,
+            "mq.m5.large": 0.864,
+            "mq.m5.xlarge": 1.728,
+            "mq.m7g.2xlarge": 3.2803,
+            "mq.m7g.4xlarge": 6.5606,
+            "mq.m7g.8xlarge": 13.1213,
+            "mq.m7g.12xlarge": 19.6819,
+            "mq.m7g.16xlarge": 26.2426,
+            "mq.m7g.large": 0.8201,
+            "mq.m7g.medium": 0.41,
+            "mq.m7g.xlarge": 1.6402
+          },
+          "SINGLE_INSTANCE": {
+            "mq.m5.2xlarge": 1.152,
+            "mq.m5.4xlarge": 2.304,
+            "mq.m5.large": 0.288,
+            "mq.m5.xlarge": 0.576,
+            "mq.m7g.2xlarge": 1.0934,
+            "mq.m7g.4xlarge": 2.1869,
+            "mq.m7g.8xlarge": 4.3738,
+            "mq.m7g.12xlarge": 6.5606,
+            "mq.m7g.16xlarge": 8.7475,
+            "mq.m7g.large": 0.2734,
+            "mq.m7g.medium": 0.1367,
+            "mq.m7g.xlarge": 0.5467,
+            "mq.t3.micro": 0.02704
+          }
+        }
+      },
+      "Replication": 0.1
+    },
+    "month": {
+      "Storage": {
+        "activemq": 0.1,
+        "rabbitmq": 0.1
+      }
+    }
+  }
+}

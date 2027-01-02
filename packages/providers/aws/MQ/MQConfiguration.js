@@ -74,8 +74,9 @@ const decorate =
       )
     )();
 
-export const MQConfiguration = ({}) => ({
+export const MQConfiguration = ({ cost }) => ({
   type: "Configuration",
+  cost: cost.free,
   package: "mq",
   client: "Mq",
   inferName: () =>

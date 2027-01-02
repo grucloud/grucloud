@@ -18,14 +18,16 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { envVarName } from "@grucloud/core/generatorUtils.js";
 
 import { Tagger } from "./MQCommon.js";
+import { brokerItems } from "./MQCost.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("BrokerArn");
 
 const pickId = pipe(pick(["BrokerId"]));
 
-export const MQBroker = ({ compare }) => ({
+export const MQBroker = ({ compare, cost }) => ({
   type: "Broker",
+  cost: cost.costOf(brokerItems),
   package: "mq",
   client: "Mq",
   inferName: () => get("BrokerName"),

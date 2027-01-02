@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe, tryCatch } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { MQConfiguration } from "../MQConfiguration.js";
 
 const {
   create: { filterPayload },
-} = MQConfiguration({});
+} = MQConfiguration({ cost: createCost() });
 
 const toData = pipe(filterPayload, get("Data"));
 
