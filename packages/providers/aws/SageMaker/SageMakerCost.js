@@ -8,6 +8,7 @@ import {
   flatMap,
   get,
   isIn,
+  isNotEmpty,
   or,
   pipe,
   sortBy,
@@ -29,7 +30,7 @@ export const notebookItems = ({
 
 // SageMaker takes the first pool as long as AWS has its instances.
 const toInstanceType = switchCase(
-  get("InstancePools"),
+  pipe(get("InstancePools"), isNotEmpty),
   pipe(get("InstancePools"), sortBy(get("Priority")), get("[0].InstanceType")),
   get("InstanceType")
 );

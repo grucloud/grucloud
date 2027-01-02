@@ -99,14 +99,38 @@ const USAGES = [
     service: "S3Control",
     type: "StorageLensConfiguration",
     properties: {
-      StorageLensConfiguration: {
-        AccountLevel: { ActivityMetrics: { IsEnabled: true } },
+      AccountLevel: { ActivityMetrics: { IsEnabled: true }, BucketLevel: {} },
+    },
+  },
+  {
+    service: "S3Control",
+    type: "StorageLensConfiguration",
+    properties: {
+      AccountLevel: {
+        BucketLevel: { PrefixLevel: { StorageMetrics: { IsEnabled: true } } },
       },
+    },
+  },
+  {
+    service: "S3Control",
+    type: "StorageLensConfiguration",
+    properties: {
+      AccountLevel: { BucketLevel: {}, StorageLensGroupLevel: {} },
     },
   },
 ];
 
 const FREE = [
+  {
+    service: "S3Control",
+    type: "StorageLensConfiguration",
+    properties: {
+      AccountLevel: {
+        ActivityMetrics: { IsEnabled: false },
+        BucketLevel: {},
+      },
+    },
+  },
   {
     service: "AccessAnalyzer",
     type: "Analyzer",

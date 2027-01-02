@@ -1,6 +1,17 @@
 // What the cache nodes cost: AWS bills each partial hour as a full one
 // https://aws.amazon.com/elasticache/pricing
-import { all, assign, eq, get, lt, or, pipe, sumBy, switchCase } from "riocuru";
+import {
+  all,
+  assign,
+  eq,
+  get,
+  isNotEmpty,
+  lt,
+  or,
+  pipe,
+  sumBy,
+  switchCase,
+} from "riocuru";
 import { dependencyProperties } from "../AwsCost.js";
 
 const nodeItem = ({ Engine, CacheNodeType, count }) => ({
@@ -35,7 +46,7 @@ const hasShards = or(
 
 // The primary nodes and their replicas
 const toNodeCount = switchCase(
-  get("NodeGroupConfiguration"),
+  pipe(get("NodeGroupConfiguration"), isNotEmpty),
   configuredNodes,
   hasShards,
   shardNodes,

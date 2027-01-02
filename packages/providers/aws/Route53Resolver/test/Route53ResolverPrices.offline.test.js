@@ -47,6 +47,25 @@ describe("Route53ResolverPrices", () => {
     });
   });
 
+  it("FirewallDomainList, from the number that AWS gives", () => {
+    assertPriced({
+      type: "FirewallDomainList",
+      properties: { DomainCount: 4 },
+      expected: [month.FirewallDomain * 4],
+    });
+    assertPriced({
+      type: "FirewallDomainList",
+      properties: { Domains: [] },
+      expected: [0],
+    });
+    assertPriced({
+      type: "FirewallDomainList",
+      properties: { DomainCount: 4, ManagedOwnerName: "AWS" },
+      expected: [],
+    });
+    assertMonthly({ type: "FirewallDomainList", expected: [NaN] });
+  });
+
   it("does not know the price without the addresses, nor the one of an advanced rule", () => {
     assertMonthly({ type: "Endpoint", expected: [NaN] });
     assertMonthly({

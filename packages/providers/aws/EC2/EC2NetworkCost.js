@@ -10,6 +10,9 @@ import {
   flatten,
   get,
   isIn,
+  isNil,
+  noop,
+  or,
   pipe,
   switchCase,
 } from "riocuru";
@@ -23,19 +26,27 @@ export const attachmentItems = () => [
   { name: "attachment", hour: ["TransitGatewayAttachment"] },
 ];
 
-const hasOneOwner = eq(
-  get("RequesterTgwInfo.OwnerId"),
-  get("AccepterTgwInfo.OwnerId")
+// The requester is this account.
+const toOwners = ({ accountId = noop }) =>
+  all({
+    requester: get("RequesterTgwInfo.OwnerId", accountId()),
+    accepter: get("AccepterTgwInfo.OwnerId"),
+  });
+
+const toAttachmentCount = switchCase(
+  pipe(get("accepter"), isNil),
+  NaN,
+  eq(get("requester"), get("accepter")),
+  2,
+  1
 );
 
 // The owner of each of the two gateways pays an attachment.
-export const peeringItems = (properties) => [
-  {
-    name: "attachments",
-    hour: ["TransitGatewayAttachment"],
-    quantity: pipe(properties, switchCase(hasOneOwner, 2, 1)),
-  },
-];
+// cost: cost.costWith(peeringItems)
+export const peeringItems = ({ config }) =>
+  pipe(toOwners(config), toAttachmentCount, (quantity) => [
+    { name: "attachments", hour: ["TransitGatewayAttachment"], quantity },
+  ]);
 
 const connectionItems = (properties) => [
   {
@@ -116,20 +127,24 @@ export const trafficMirrorItems = () => [
   { name: "mirrored interface", hour: ["TrafficMirror"] },
 ];
 
-const isHttp = pipe(
+// The endpoints to a CIDR or to a database only have TCP.
+const toProtocol = switchCase(
+  or(get("CidrOptions"), get("RdsOptions")),
+  "tcp",
   ({ LoadBalancerOptions, NetworkInterfaceOptions }) =>
-    LoadBalancerOptions?.Protocol ?? NetworkInterfaceOptions?.Protocol,
-  isIn(["http", "https"])
+    LoadBalancerOptions?.Protocol ?? NetworkInterfaceOptions?.Protocol
+);
+
+const toApplication = pipe(
+  toProtocol,
+  switchCase(isIn(["http", "https"]), "http", eq("tcp"), "tcp", "unknown")
 );
 
 // cost: cost.costOf(verifiedAccessEndpointItems)
 export const verifiedAccessEndpointItems = (endpoint) => [
   {
     name: "application",
-    hour: [
-      "VerifiedAccessEndpoint",
-      pipe(endpoint, switchCase(isHttp, "http", "tcp")),
-    ],
+    hour: ["VerifiedAccessEndpoint", toApplication(endpoint)],
   },
 ];
 

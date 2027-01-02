@@ -8,6 +8,14 @@ const { assertPriced } = costAssertions(createSpecs);
 
 const type = "Parameter";
 
+const advanced = [SsmAdvancedParameter * 730];
+
+const INTELLIGENT = [
+  { Value: "small", expected: [] },
+  { Value: "a".repeat(4097), expected: advanced },
+  { Policies: "[]", expected: advanced },
+];
+
 describe("SSMPrices", () => {
   it("Parameter, when it is an advanced one", () => {
     assertPriced({
@@ -18,6 +26,18 @@ describe("SSMPrices", () => {
     assertPriced({ type, properties: { Tier: "Standard" }, expected: [] });
     assertPriced({ type, expected: [] });
   });
+
+  it("is an advanced one when its tier is intelligent, and the standard one is not enough", () =>
+    pipe(
+      INTELLIGENT,
+      forEach(({ expected, ...properties }) =>
+        assertPriced({
+          type,
+          properties: { Tier: "Intelligent-Tiering", ...properties },
+          expected,
+        })
+      )
+    ));
 
   it("has free resources", () =>
     pipe(

@@ -17,6 +17,11 @@ describe("QuickSightPrices", () => {
       ...user("ADMIN_PRO"),
       expected: [QuickSightUser.AUTHOR_PRO],
     });
+    assertPriced({
+      type: "User",
+      properties: { Role: "ADMIN" },
+      expected: [QuickSightUser.AUTHOR],
+    });
     assertMonthly({ type: "User", expected: [NaN] });
   });
 

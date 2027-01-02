@@ -1,6 +1,16 @@
 // What a domain costs: its nodes, and the volumes of the data nodes. AWS bills each partial hour as a full one.
 // https://aws.amazon.com/opensearch-service/pricing
-import { all, eq, filter, flatten, get, map, pipe, switchCase } from "riocuru";
+import {
+  all,
+  eq,
+  filter,
+  flatten,
+  get,
+  map,
+  not,
+  pipe,
+  switchCase,
+} from "riocuru";
 
 const nodeItem = ({ name, Type, Count = NaN }) => ({
   name,
@@ -69,9 +79,9 @@ const iopsItem = ({
   quantity: InstanceCount * Iops,
 });
 
-// Some instances have their own disks instead.
+// Some instances have their own disks instead, as by default.
 const volumes = switchCase(
-  eq(get("EBSOptions.EBSEnabled"), false),
+  not(get("EBSOptions.EBSEnabled")),
   [],
   eq(get("EBSOptions.VolumeType"), "io1"),
   all([volumeItem, iopsItem]),

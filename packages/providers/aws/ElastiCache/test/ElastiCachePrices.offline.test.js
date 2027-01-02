@@ -87,6 +87,13 @@ describe("ElastiCachePrices", () => {
       )
     ));
 
+  it("ignores an empty configuration of the shards", () => {
+    assertPriced({
+      ...group({ NodeGroupConfiguration: [], NumCacheClusters: 2 }),
+      expected: [redis * 2],
+    });
+  });
+
   it("Valkey is cheaper, and its synchronous writes are an addition", () => {
     assertPriced({ ...group(VALKEY), expected: [valkey] });
     assertPriced({

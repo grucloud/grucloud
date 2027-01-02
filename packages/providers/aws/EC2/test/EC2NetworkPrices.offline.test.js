@@ -57,6 +57,8 @@ const peering = ({ requester, accepter }) => ({
   },
 });
 
+const config = { region: "us-east-1", accountId: () => "111111111111" };
+
 describe("EC2NetworkPrices", () => {
   it("TransitGatewayVpcAttachment, whatever its subnets are", () => {
     assertPriced({
@@ -194,6 +196,20 @@ describe("EC2NetworkPrices", () => {
     });
   });
 
+  it("the requester of a peering is this account by default", () => {
+    assertPriced({
+      ...peering({ accepter: "111111111111" }),
+      config,
+      expected: [attachment * 2],
+    });
+    assertPriced({
+      ...peering({ accepter: "222222222222" }),
+      config,
+      expected: [attachment],
+    });
+    assertMonthly({ ...peering({}), config, expected: [NaN] });
+  });
+
   it("VerifiedAccessEndpoint, by the protocol of its application", () => {
     assertPriced({
       type: "VerifiedAccessEndpoint",
@@ -204,6 +220,19 @@ describe("EC2NetworkPrices", () => {
       type: "VerifiedAccessEndpoint",
       properties: { NetworkInterfaceOptions: { Protocol: "tcp" } },
       expected: [hour.VerifiedAccessEndpoint.tcp * 730],
+    });
+  });
+
+  it("VerifiedAccessEndpoint, to a CIDR, or without its protocol", () => {
+    assertPriced({
+      type: "VerifiedAccessEndpoint",
+      properties: { CidrOptions: { Cidr: "10.0.0.0/16" } },
+      expected: [hour.VerifiedAccessEndpoint.tcp * 730],
+    });
+    assertMonthly({
+      type: "VerifiedAccessEndpoint",
+      properties: { LoadBalancerOptions: { Port: 80 } },
+      expected: [NaN],
     });
   });
 

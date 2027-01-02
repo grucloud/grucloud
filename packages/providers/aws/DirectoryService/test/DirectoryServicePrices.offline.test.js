@@ -10,7 +10,8 @@ import priceLists from "../DirectoryServicePriceLists.js";
 
 const { MicrosoftAD, SharedMicrosoftAD, SimpleAD } =
   readPrices("DirectoryService").hour;
-const { assertMinimum, assertPriced } = costAssertions(createSpecs);
+const { assertMinimum, assertMonthly, assertPriced } =
+  costAssertions(createSpecs);
 
 const type = "Directory";
 
@@ -49,6 +50,15 @@ describe("DirectoryServicePrices", () => {
         directory: { getProperties: () => ({ Edition: "Standard" }) },
       }),
       expected: [SharedMicrosoftAD.Standard * 730],
+    });
+  });
+
+  it("does not know the edition of a directory which is not in the code", () => {
+    assertMonthly({ type: "SharedDirectory", expected: [NaN] });
+    assertPriced({
+      type: "SharedDirectory",
+      dependencies: () => ({ directory: { getProperties: () => ({}) } }),
+      expected: [SharedMicrosoftAD.Enterprise * 730],
     });
   });
 

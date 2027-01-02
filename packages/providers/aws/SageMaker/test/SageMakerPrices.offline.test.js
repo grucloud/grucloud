@@ -136,6 +136,13 @@ describe("SageMakerPrices", () => {
       )
     ));
 
+  it("ignores an empty list of pools", () => {
+    assertPriced({
+      ...endpoint({ ProductionVariants: [variant({ InstancePools: [] })] }),
+      expected: [hour.Host[M5] * 730 * 2],
+    });
+  });
+
   it("is supposed to be billed for 1 hour at least", () => {
     assertMinimum({
       ...endpoint({ ProductionVariants: [variant()] }),

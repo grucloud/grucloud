@@ -63,6 +63,11 @@ describe("CloudWatchPrices", () => {
       properties: { Metrics: [{ Expression: "SELECT AVG(CPU) FROM EC2" }] },
       expected: [NaN],
     });
+    assertMonthly({
+      type,
+      properties: { Metrics: [{ Expression: "select avg(CPU) from EC2" }] },
+      expected: [NaN],
+    });
   });
 
   it("CompositeAlarm", () => {

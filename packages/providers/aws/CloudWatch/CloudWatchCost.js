@@ -4,7 +4,6 @@ import {
   filterMap,
   get,
   gt,
-  includes,
   isEmpty,
   pipe,
   pluck,
@@ -35,10 +34,9 @@ const toResolution = switchCase(
 );
 
 // AWS bills each metric that a Metrics Insights query reads, which the code does not tell.
-const hasQuery = pipe(
-  get("Metrics", []),
-  some(pipe(get("Expression", ""), includes("SELECT")))
-);
+const isQuery = ({ Expression }) => /\bselect\b/i.test(Expression);
+
+const hasQuery = pipe(get("Metrics", []), some(isQuery));
 
 // The upper and the lower bands of an anomaly detection
 const toBands = switchCase(get("ThresholdMetricId"), 2, 0);

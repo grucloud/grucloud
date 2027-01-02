@@ -84,7 +84,7 @@ const findNamePeeringAttachment =
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGatewayPeeringAttachment = ({ compare, cost }) => ({
   type: "TransitGatewayPeeringAttachment",
-  cost: cost.costOf(peeringItems),
+  cost: cost.costWith(peeringItems),
   package: "ec2",
   client: "EC2",
   managedByOther,

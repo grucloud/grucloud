@@ -1,6 +1,6 @@
 // What the directories cost
 // https://aws.amazon.com/directoryservice/pricing
-import { all, defaultsDeep, eq, get, pipe, switchCase } from "riocuru";
+import { eq, get, pipe, switchCase } from "riocuru";
 import { dependencyProperties } from "../AwsCost.js";
 
 const DOMAIN_CONTROLLERS = 2;
@@ -20,16 +20,13 @@ export const directoryItems = switchCase(
   ({ Type, Size }) => [{ name: "directory", hour: [Type, Size] }]
 );
 
-const toSharedItem = ({ Edition }) => ({
-  name: "shared directory",
-  hour: ["SharedMicrosoftAD", Edition],
-});
+// Without the directory in the infrastructure code, its edition is not known.
+const toEdition = pipe(
+  dependencyProperties("directory"),
+  switchCase(Boolean, get("Edition", "Enterprise"), "Unknown")
+);
 
 // cost: cost.costWith(sharedDirectoryItems)
-export const sharedDirectoryItems = (context) => () =>
-  pipe(
-    context,
-    dependencyProperties("directory"),
-    defaultsDeep({ Edition: "Enterprise" }),
-    all([toSharedItem])
-  );
+export const sharedDirectoryItems = (context) => () => [
+  { name: "shared directory", hour: ["SharedMicrosoftAD", toEdition(context)] },
+];

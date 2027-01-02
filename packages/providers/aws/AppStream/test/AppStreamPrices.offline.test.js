@@ -53,6 +53,16 @@ describe("AppStreamPrices", () => {
     });
   });
 
+  it("has no instance to pay with none", () => {
+    assertPriced({
+      ...fleet({
+        FleetType: "ALWAYS_ON",
+        ComputeCapacity: { DesiredInstances: 0 },
+      }),
+      expected: [0],
+    });
+  });
+
   it("is free when it is elastic", () => {
     assertPriced({ ...fleet({ FleetType: "ELASTIC" }), expected: [] });
   });

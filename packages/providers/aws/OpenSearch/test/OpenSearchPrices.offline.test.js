@@ -121,7 +121,15 @@ describe("OpenSearchPrices", () => {
     assertMonthly({
       type: "Domain",
       properties: { DomainName: "my-domain" },
-      expected: [NaN, NaN],
+      expected: [NaN],
+    });
+  });
+
+  it("has no volume without EBSOptions", () => {
+    assertPriced({
+      type: "Domain",
+      properties: { ClusterConfig: { InstanceType: "i3.large.search" } },
+      expected: [nodes({ type: "i3.large.search", count: 1 })],
     });
   });
 
