@@ -66,8 +66,9 @@ const isInstanceDisassociated = pipe(eq(get("state"), "disassociated"));
 const cannotBeDeleted = () => isInstanceDisassociated;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
+export const DirectConnectMacSecKeyAssociation = ({ compare, cost }) => ({
   type: "MacSecKeyAssociation",
+  cost: cost.free,
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

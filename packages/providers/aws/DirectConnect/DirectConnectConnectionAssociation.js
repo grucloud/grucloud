@@ -38,8 +38,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectConnectionAssociation = ({ compare }) => ({
+export const DirectConnectConnectionAssociation = ({ compare, cost }) => ({
   type: "ConnectionAssociation",
+  cost: cost.free,
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

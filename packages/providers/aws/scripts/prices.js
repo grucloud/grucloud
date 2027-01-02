@@ -139,6 +139,7 @@ const UNITS = {
     "Hrs",
     "Hourly",
     "hours",
+    "Hours",
     "ACU-Hr",
     "NCU-hr",
     "vCPU-hour",

@@ -1,0 +1,39 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Port": {
+        "FlatRateTier1": {
+          "10Gbps": 10.96,
+          "100Gbps": 102.74
+        },
+        "FlatRateTier2": {
+          "10Gbps": 17.12,
+          "100Gbps": 160.96
+        },
+        "FlatRateTier3": {
+          "10Gbps": 23.29,
+          "100Gbps": 219.18
+        },
+        "PayAsYouGo": {
+          "1Gbps": 0.3,
+          "10Gbps": 2.25,
+          "100Gbps": 22.5,
+          "400Gbps": 85
+        },
+        "PortPairFlatRateTier1": {
+          "10Gbps": 5.48,
+          "100Gbps": 51.37
+        },
+        "PortPairFlatRateTier2": {
+          "10Gbps": 8.56,
+          "100Gbps": 80.48
+        },
+        "PortPairFlatRateTier3": {
+          "10Gbps": 11.64,
+          "100Gbps": 109.59
+        }
+      },
+      "SiteLink": 0.5
+    }
+  }
+}

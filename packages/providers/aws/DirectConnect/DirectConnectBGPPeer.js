@@ -45,8 +45,9 @@ const findName = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectBGPPeer = ({ compare }) => ({
+export const DirectConnectBGPPeer = ({ compare, cost }) => ({
   type: "BGPPeer",
+  cost: cost.free,
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

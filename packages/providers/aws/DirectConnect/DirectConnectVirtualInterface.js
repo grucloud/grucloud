@@ -21,6 +21,7 @@ import { buildTags } from "../AwsCommon.js";
 
 import { pickModifiable } from "../updateFields.js";
 import { Tagger } from "./DirectConnectCommon.js";
+import { virtualInterfaceItems } from "./DirectConnectCost.js";
 
 const isInstanceDown = pipe(eq(get("virtualInterfaceState"), "deleted"));
 
@@ -60,8 +61,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectVirtualInterface = ({ compare }) => ({
+export const DirectConnectVirtualInterface = ({ compare, cost }) => ({
   type: "VirtualInterface",
+  cost: cost.costOf(virtualInterfaceItems),
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},

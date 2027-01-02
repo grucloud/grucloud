@@ -29,8 +29,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-export const DirectConnectGateway = () => ({
+export const DirectConnectGateway = ({ cost }) => ({
   type: "Gateway",
+  cost: cost.free,
   package: "direct-connect",
   client: "DirectConnect",
   propertiesDefault: {},
