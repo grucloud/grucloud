@@ -5125,30 +5125,6 @@ importers:
         specifier: ^14.8.1
         version: link:../../../../packages/providers/aws
 
-  examples/aws/KinesisVideo/kinesis-video-rekognition-lambda:
-    dependencies:
-      '@grucloud/aws-client-kinesis-video':
-        specifier: ^0.2.1
-        version: 0.2.1(@grucloud/credential-providers@0.3.0)
-      '@grucloud/aws-client-lambda':
-        specifier: ^0.3.0
-        version: 0.3.0(@grucloud/credential-providers@0.3.0)
-      '@grucloud/aws-client-rekognition':
-        specifier: ^0.3.0
-        version: 0.3.0(@grucloud/credential-providers@0.3.0)
-      '@grucloud/aws-client-s3':
-        specifier: ^0.4.0
-        version: 0.4.0(@grucloud/credential-providers@0.3.0)
-      '@grucloud/aws-client-sns':
-        specifier: ^0.3.1
-        version: 0.3.1(@grucloud/credential-providers@0.3.0)
-      '@grucloud/core':
-        specifier: ^14.8.1
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^14.8.1
-        version: link:../../../../packages/providers/aws
-
   examples/aws/LakeFormation/lake-formation:
     dependencies:
       '@grucloud/aws-client-lakeformation':
