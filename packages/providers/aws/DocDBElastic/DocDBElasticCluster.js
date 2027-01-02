@@ -46,9 +46,21 @@ const decorate = ({ endpoint, config }) =>
     )
   );
 
+// The vCPUs of all the instances. The storage is billed by what it contains.
+// https://aws.amazon.com/documentdb/pricing
+const costItems = ({ shardCount, shardCapacity, shardInstanceCount = 2 }) => [
+  {
+    name: "vCPUs",
+    hour: ["Vcpu"],
+    quantity: shardCount * shardInstanceCount * shardCapacity,
+    minimumSeconds: 600,
+  },
+];
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html
-export const DocDBElasticCluster = ({ compare }) => ({
+export const DocDBElasticCluster = ({ compare, cost }) => ({
   type: "Cluster",
+  cost: cost.costOf(costItems),
   package: "docdb-elastic",
   client: "DocDBElastic",
   propertiesDefault: { authType: "PLAIN_TEXT" },
