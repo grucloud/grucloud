@@ -23,6 +23,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./MSKCommon.js";
+import { clusterItems } from "./MSKCost.js";
 
 const buildArn = () => get("ClusterArn");
 
@@ -47,8 +48,9 @@ const decorate = () =>
     )
   );
 
-export const MSKClusterV2 = ({}) => ({
+export const MSKClusterV2 = ({ cost }) => ({
   type: "ClusterV2",
+  cost: cost.costOf(clusterItems),
   package: "kafka",
   client: "Kafka",
   inferName: () => get("ClusterName"),

@@ -46,8 +46,9 @@ const decorate =
       omitIfEmpty(["KafkaVersions"])
     )();
 
-export const MSKConfiguration = ({}) => ({
+export const MSKConfiguration = ({ cost }) => ({
   type: "Configuration",
+  cost: cost.free,
   package: "kafka",
   client: "Kafka",
   inferName: () => get("Name"),
