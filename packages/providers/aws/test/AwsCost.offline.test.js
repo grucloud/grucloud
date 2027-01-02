@@ -7,7 +7,7 @@ import kmsPriceLists from "../KMS/KMSPriceLists.js";
 import { readPrices, toPrices } from "../scripts/prices.js";
 import { assertPrices, costAssertions } from "./costAssertions.js";
 
-const { assertMonthly } = costAssertions(createEC2Specs);
+const { assertMonthly, assertMinimum } = costAssertions(createEC2Specs);
 
 const usage = "BoxUsage:t3.micro";
 const checkPrice = (price) =>
@@ -31,6 +31,11 @@ const csv = pipe(
 describe("AwsCost", () => {
   it("does not know the prices of a region which was not fetched", () => {
     assertMonthly({
+      type: "NatGateway",
+      config: { region: "mars-east-1" },
+      expected: [NaN],
+    });
+    assertMinimum({
       type: "NatGateway",
       config: { region: "mars-east-1" },
       expected: [NaN],

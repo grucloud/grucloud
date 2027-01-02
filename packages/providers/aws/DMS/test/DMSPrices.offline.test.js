@@ -9,13 +9,28 @@ import createSpecs from "../DMSSpec.js";
 import priceLists from "../DMSPriceLists.js";
 
 const { hour, month } = readPrices("DMS");
-const { assertMonthly, assertPriced } = costAssertions(createSpecs);
+const { assertMonthly, assertPriced, assertMinimum } =
+  costAssertions(createSpecs);
 
 const type = "ReplicationInstance";
 
 const assertFree = forEach((type) => assertPriced({ type, expected: [] }));
 
 describe("DMSPrices", () => {
+  it("bills 1 hour at least", () => {
+    assertMinimum({
+      type,
+      properties: {
+        ReplicationInstanceClass: "dms.t3.micro",
+        AllocatedStorage: 150,
+      },
+      expected: [
+        hour.Instance.single["dms.t3.micro"],
+        (month.Storage.single * 100) / 730,
+      ],
+    });
+  });
+
   it("ReplicationInstance with the storage that its price includes", () => {
     assertPriced({
       type,

@@ -9,11 +9,20 @@ import createSpecs from "../DocDBSpec.js";
 import priceLists from "../DocDBPriceLists.js";
 
 const { hour } = readPrices("DocDB");
-const { assertMonthly, assertPriced } = costAssertions(createSpecs);
+const { assertMonthly, assertPriced, assertMinimum } =
+  costAssertions(createSpecs);
 
 const assertFree = forEach((type) => assertPriced({ type, expected: [] }));
 
 describe("DocDBPrices", () => {
+  it("bills 10 minutes at least", () => {
+    assertMinimum({
+      type: "DBInstance",
+      properties: { DBInstanceClass: "db.t4g.medium" },
+      expected: [hour.Instance["db.t4g.medium"] / 6],
+    });
+  });
+
   it("DBInstance", () => {
     assertPriced({
       type: "DBInstance",

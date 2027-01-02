@@ -8,9 +8,24 @@ import createSpecs from "../RdsSpec.js";
 import priceLists from "../RDSPriceLists.js";
 
 const { hour, month } = readPrices("RDS");
-const { assertPriced } = costAssertions(createSpecs);
+const { assertPriced, assertMinimum } = costAssertions(createSpecs);
 
 describe("RDSPrices", () => {
+  it("bills 10 minutes at least", () => {
+    assertMinimum({
+      type: "DBInstance",
+      properties: {
+        Engine: "postgres",
+        DBInstanceClass: "db.t3.micro",
+        AllocatedStorage: 200,
+      },
+      expected: [
+        hour.Database.postgres.single["db.t3.micro"] / 6,
+        (month.DatabaseStorage.single.gp2 * 200) / 730 / 6,
+      ],
+    });
+  });
+
   it("DBInstance with its storage", () => {
     assertPriced({
       type: "DBInstance",

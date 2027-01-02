@@ -45,7 +45,11 @@ const decorate = ({ endpoint, config }) =>
 export const DocDBDBInstance = ({ cost }) => ({
   type: "DBInstance",
   cost: cost.costOf(({ DBInstanceClass }) => [
-    { name: "instance", hour: ["Instance", DBInstanceClass] },
+    {
+      name: "instance",
+      hour: ["Instance", DBInstanceClass],
+      minimumSeconds: 600,
+    },
   ]),
   package: "docdb",
   client: "DocDB",

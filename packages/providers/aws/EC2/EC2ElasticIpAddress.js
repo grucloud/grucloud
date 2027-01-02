@@ -100,7 +100,7 @@ const decorate = ({ endpoint, lives, config }) =>
 export const EC2ElasticIpAddress = ({ compare, cost }) => ({
   type: "ElasticIpAddress",
   cost: cost.costOf(() => [
-    { name: "public address", hour: ["PublicAddress"] },
+    { name: "public address", hour: ["PublicAddress"], minimumSeconds: 60 },
   ]),
   package: "ec2",
   client: "EC2",

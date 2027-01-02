@@ -751,7 +751,10 @@ const providerCosts = pipe(
       )
     ),
   }),
-  assign({ total: pipe(get("resources"), toCosts, get("total")) })
+  assign({
+    total: pipe(get("resources"), toCosts, get("total")),
+    minimum: pipe(get("resources"), toCosts, get("minimum")),
+  })
 );
 
 const makeStartProvider =

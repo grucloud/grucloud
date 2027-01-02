@@ -487,6 +487,7 @@ export const EC2Instance = ({ cost }) => ({
       {
         name: "instance",
         quantity: MaxCount,
+        minimumSeconds: 60,
         hour: [
           pipe(
             Placement,

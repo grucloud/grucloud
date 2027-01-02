@@ -40,10 +40,11 @@ The first one is for all the services in us-east-1, the only region in the files
 - Priced: `EC2::Instance` as a shared Linux one, so a Windows one costs more than displayed, `EC2::Volume`, `EC2::NatGateway`, `EC2::ElasticIpAddress`, `ElasticLoadBalancingV2::LoadBalancer`, `RDS::DBInstance`, `DocDB::DBInstance`, `MWAA::Environment`, `DMS::ReplicationInstance`, `SecretsManager::Secret` and `KMS::Key`.
 - The plan lists the other resources under "Unknown price", unless they are declared free, such as a VPC or a role.
 - Not included: the traffic, the requests, the storage which grows such as the one of Aurora, DocumentDB and MWAA, the workers and the web servers that MWAA adds with the load, the surcharges of the I/O-Optimized clusters and of the extended support, the public address that a subnet gives to an instance, the additional IOPS and throughput, the free tier and the taxes.
+- `gc price` also gives the minimum cost, beside the one per month, and `minimum` in the file of `--json`: what AWS bills in USD when the resources are destroyed as soon as they are created. An EC2 instance, a volume or a public address is billed for 1 minute at least, a database for 10 minutes, MWAA by the second, and the others for 1 hour. AWS does not tell the minimum of DMS, which is supposed to be 1 hour.
 - For an EC2 instance count range, the estimate uses `MaxCount` for both compute and attached volumes.
 - The plan only counts the resources to create, not the ones to update or to destroy.
 
-To add a resource: the path of its price in the price lists of the service, such as [EC2PriceLists.js](./EC2/EC2PriceLists.js), then `cost` in its definition, with the functions of [AwsCost.js](./AwsCost.js) that the `Spec.js` gives it beside `compare`. A service without price lists also needs `createCost(import.meta.dirname)` in the `Spec.js`, and the command above to write its prices.
+To add a resource: the path of its price in the price lists of the service, such as [EC2PriceLists.js](./EC2/EC2PriceLists.js), then `cost` in its definition, with the functions of [AwsCost.js](./AwsCost.js) that the `Spec.js` gives it beside `compare`. Set `minimumSeconds` when AWS bills for less than 1 hour. A service without price lists also needs `createCost(import.meta.dirname)` in the `Spec.js`, and the command above to write its prices.
 
 ### Names in the schemas
 

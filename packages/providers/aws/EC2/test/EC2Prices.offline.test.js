@@ -8,9 +8,29 @@ import createSpecs from "../EC2Spec.js";
 import priceLists from "../EC2PriceLists.js";
 
 const { hour, month } = readPrices("EC2");
-const { assertMonthly, assertPriced } = costAssertions(createSpecs);
+const { assertMonthly, assertPriced, assertMinimum } =
+  costAssertions(createSpecs);
 
 describe("EC2Prices", () => {
+  it("bills the instances, volumes and addresses for 1 minute at least, a NAT gateway for 1 hour", () => {
+    assertMinimum({ type: "NatGateway", expected: [hour.NatGateway] });
+    assertMinimum({
+      type: "ElasticIpAddress",
+      expected: [hour.PublicAddress / 60],
+    });
+    assertMinimum({
+      type: "Instance",
+      properties: {
+        InstanceType: "m5.24xlarge",
+        BlockDeviceMappings: [{ Ebs: { VolumeSize: 2000 } }],
+      },
+      expected: [
+        hour.Instance["m5.24xlarge"] / 60,
+        (month.Volume.gp2 * 2000) / 730 / 60,
+      ],
+    });
+  });
+
   it("NatGateway, ElasticIpAddress and Volume", () => {
     assertPriced({ type: "NatGateway", expected: [hour.NatGateway * 730] });
     assertPriced({

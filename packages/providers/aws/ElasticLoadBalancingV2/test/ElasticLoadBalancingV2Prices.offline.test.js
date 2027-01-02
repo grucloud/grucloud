@@ -8,9 +8,16 @@ import createSpecs from "../ELBSpec.js";
 import priceLists from "../ElasticLoadBalancingV2PriceLists.js";
 
 const { hour } = readPrices("ElasticLoadBalancingV2");
-const { assertPriced } = costAssertions(createSpecs);
+const { assertPriced, assertMinimum } = costAssertions(createSpecs);
 
 describe("ElasticLoadBalancingV2Prices", () => {
+  it("bills 1 hour at least", () => {
+    assertMinimum({
+      type: "LoadBalancer",
+      expected: [hour.LoadBalancer.application],
+    });
+  });
+
   it("LoadBalancer", () => {
     assertPriced({
       type: "LoadBalancer",

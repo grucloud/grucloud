@@ -76,6 +76,7 @@ const costItems = ({ EnvironmentClass = "mw1.small", ...counts }) =>
       name,
       hour: [item, EnvironmentClass],
       quantity: count(counts) - included,
+      minimumSeconds: 1,
     })),
     filter(pipe(get("quantity"), lt(0)))
   );

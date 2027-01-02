@@ -56,7 +56,9 @@ const printed = () =>
 // The printed lines without the outer table
 const printedItem = pipe(printed, slice(3, -3));
 
-const nat = { name: "NAT gateway", monthly: 32.85 };
+const nat = { name: "NAT gateway", monthly: 32.85, minimum: 0.045 };
+
+const address = { name: "address", monthly: 3.65, minimum: 0.00008 };
 
 const paid = { ...create, cost: [nat] };
 
@@ -164,6 +166,37 @@ describe("displayUtils", () => {
   it("displayPrices, even without any known price", () => {
     displayPrices([{ providerName: "aws", resources: [create] }]);
     assertPrinted([/Cost of all the/, /Unknown price: EC2::Vpc vpc /]);
+  });
+
+  it("displayPrices with the minimum", () => {
+    process.stdout.columns = 80;
+    displayPrices([
+      {
+        providerName: "aws",
+        resources: [paid, { ...create, cost: [address] }],
+      },
+    ]);
+    process.stdout.columns = 40;
+    assertPrinted([
+      /Resource +│ Cost +│ Minimum /,
+      /EC2::Vpc vpc +│ \$32\.85\/month +│ \$0\.0450 /,
+      /EC2::Vpc vpc +│ \$3\.65\/month +│ <\$0\.0001 /,
+      /TOTAL +│ \$36\.50\/month +│ \$0\.0451 /,
+      /Minimum: what is billed/,
+    ]);
+    assert(pipe(printed, every(pipe(size, gte(80))))());
+  });
+
+  it("displayPrices of free resources", () => {
+    displayPrices([
+      { providerName: "aws", resources: [{ ...create, cost: [] }] },
+    ]);
+    assertPrinted([/\$0\.00\/month +│ \$0\.00 /]);
+  });
+
+  it("displayPlanCost does not display the minimum", () => {
+    displayCost({ resultCreate: [paid] });
+    assert.doesNotMatch(printedText(), /Minimum|0\.0450/);
   });
 
   it("displayPlanCost fits in the terminal", () => {

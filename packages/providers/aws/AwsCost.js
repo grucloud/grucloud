@@ -3,11 +3,13 @@
 // request is sent to AWS.
 import { createRequire } from "node:module";
 import path from "node:path";
-import { all, get, map, pipe, switchCase } from "riocuru";
+import { all, assign, get, map, pipe, switchCase } from "riocuru";
 
 const require = createRequire(import.meta.url);
 
 const HOURS_PER_MONTH = 730;
+
+const SECONDS_PER_HOUR = 3600;
 
 // NaN when the price, or the quantity, is not known
 const toMonthly = ({ prices, region }) =>
@@ -27,12 +29,21 @@ const toMonthly = ({ prices, region }) =>
       )
   );
 
-// { name, hour | month: the path of the price, quantity }
+// What AWS bills when the resource is destroyed at once: a full hour, unless its pricing page tells
+// another minimum.
+const toMinimum = ({ monthly, minimumSeconds = SECONDS_PER_HOUR }) =>
+  (monthly / HOURS_PER_MONTH / SECONDS_PER_HOUR) * minimumSeconds;
+
+// { name, hour | month: the path of the price, quantity, minimumSeconds }
 const toItem = ({ prices, region }) =>
-  all({
-    name: get("name"),
-    monthly: toMonthly({ prices, region }),
-  });
+  pipe(
+    assign({ monthly: toMonthly({ prices, region }) }),
+    all({
+      name: get("name"),
+      monthly: get("monthly"),
+      minimum: toMinimum,
+    })
+  );
 
 // cost: cost.costOf((properties) => [item])
 const createCostOf =
@@ -49,6 +60,7 @@ const volumeItem = ({ VolumeType = "gp2", size = NaN, count = 1 }) => ({
   name: "volume",
   month: ["Volume", VolumeType],
   quantity: size * count,
+  minimumSeconds: 60,
 });
 
 // "EC2" => "EC2/EC2Prices.json"

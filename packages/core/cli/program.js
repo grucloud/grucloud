@@ -220,7 +220,7 @@ export const runProgram = run({
     {
       name: "price",
       description:
-        "Display what all the resources cost per month, without any request",
+        "Display what all the resources cost per month, and at least, without any request",
       options: [optionFilteredByProvider],
       run: runCommand("price"),
     },

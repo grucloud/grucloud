@@ -139,6 +139,7 @@ const deploymentOf = switchCase(get("MultiAZ"), "multi", "single");
 const instanceItem = ({ Engine, DBInstanceClass, ...others }) => ({
   name: "instance",
   hour: ["Database", Engine, deploymentOf(others), DBInstanceClass],
+  minimumSeconds: 600,
 });
 
 const storageItem = ({
@@ -149,6 +150,7 @@ const storageItem = ({
   name: "storage",
   month: ["DatabaseStorage", deploymentOf(others), StorageType],
   quantity: AllocatedStorage,
+  minimumSeconds: 600,
 });
 
 // The storage of Aurora is billed by what it contains.

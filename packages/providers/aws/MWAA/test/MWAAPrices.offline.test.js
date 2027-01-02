@@ -8,11 +8,16 @@ import createSpecs from "../MWAASpec.js";
 import priceLists from "../MWAAPriceLists.js";
 
 const { hour } = readPrices("MWAA");
-const { assertMonthly, assertPriced } = costAssertions(createSpecs);
+const { assertMonthly, assertPriced, assertMinimum } =
+  costAssertions(createSpecs);
 
 const type = "Environment";
 
 describe("MWAAPrices", () => {
+  it("bills by the second", () => {
+    assertMinimum({ type, expected: [hour.Environment["mw1.small"] / 3600] });
+  });
+
   it("Environment with what its price includes", () => {
     assertPriced({
       type,

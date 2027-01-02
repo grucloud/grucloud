@@ -27,6 +27,7 @@ import {
   reduce,
   size,
   some,
+  sum,
   switchCase,
   tap,
   tryCatch,
@@ -76,8 +77,10 @@ const summaryColWidths = pipe(
   (typeLength) => [typeLength, getColumnSize() - typeLength - 6]
 );
 
+const spanRow = (colSpan) => (content) => [{ colSpan, content }];
+
 // A row whose only cell spans the two columns
-const wideRow = (content) => [{ colSpan: 2, content }];
+const wideRow = spanRow(2);
 
 const printTable = ({ rows, colWidths, wordWrap }) =>
   pipe(rows, drawTable({ colWidths, wordWrap }), tap(console.log));
@@ -194,7 +197,16 @@ export const displayPlanSummary = pipe(
   )
 );
 
-const formatPrice = (monthly) => `$${monthly.toFixed(2)}/month`;
+const formatMonthly = (monthly) => `$${monthly.toFixed(2)}/month`;
+
+// Often less than one cent
+const formatMinimum = switchCase(
+  eq(0),
+  "$0.00",
+  gt(0.0001),
+  "<$0.0001",
+  (minimum) => `$${minimum.toFixed(4)}`
+);
 
 const missingItems = pipe(
   get("missing"),
@@ -204,21 +216,36 @@ const missingItems = pipe(
 const typeAndName = (resource) =>
   `${displayType(resource)} ${resource.displayName}`;
 
-const paidRow = all([
-  (paid) => `${typeAndName(paid.resource)}${missingItems(paid)}`,
-  pipe(get("monthly"), formatPrice),
-]);
+const paidName = (paid) =>
+  `${typeAndName(paid.resource)}${missingItems(paid)}`;
 
 // $12345.67/month
-const PRICE_WIDTH = 18;
+const MONTHLY_COLUMN = {
+  title: "Cost",
+  width: 18,
+  toCell: pipe(get("monthly"), formatMonthly),
+};
 
-const resourcesRows = ({ title, toName, resources }) =>
+// $1234.5678
+const MINIMUM_COLUMN = {
+  title: "Minimum",
+  width: 12,
+  toCell: pipe(get("minimum"), formatMinimum),
+};
+
+const priceCells = (columns) => (prices) =>
+  pipe(
+    columns,
+    map(({ toCell }) => toCell(prices))
+  );
+
+const resourcesRows = ({ title, toName, resources, toRow }) =>
   pipe(
     resources,
     map(toName),
     uniq,
     switchCase(isEmpty, [], (names) => [
-      wideRow(`${title}: ${names.join(", ")}`),
+      toRow(`${title}: ${names.join(", ")}`),
     ])
   );
 
@@ -231,28 +258,51 @@ const totalTitle = switchCase(
   "TOTAL"
 );
 
-const costRows = (title) =>
-  ({ paid, free, unknown, total }) => [
-    wideRow(yellow(title)),
+// A single price needs no header
+const headerRows = switchCase(
+  pipe(size, lt(1)),
+  pipe(pluck("title"), prepend(["Resource"]), (header) => [header]),
+  []
+);
+
+const NOT_INCLUDED =
+  "Without the traffic, the requests, the free tier and the taxes";
+
+const costRows = ({
+  title,
+  columns,
+  notes,
+  toRow = spanRow(columns.length + 1),
+  toCells = priceCells(columns),
+}) =>
+  ({ paid, free, unknown, total, minimum }) => [
+    toRow(yellow(title)),
     ...resourcesRows({
       title: "Free",
       toName: displayType,
       resources: free,
+      toRow,
     }),
-    ...pipe(paid, map(paidRow)),
-    [totalTitle({ paid, unknown }), formatPrice(total)],
-    wideRow("Without the traffic, the requests, the free tier and the taxes"),
+    ...headerRows(columns),
+    ...pipe(
+      paid,
+      map((resource) => [paidName(resource), ...toCells(resource)])
+    ),
+    [totalTitle({ paid, unknown }), ...toCells({ monthly: total, minimum })],
+    ...pipe(notes, map(toRow)),
     ...resourcesRows({
       title: "Unknown price",
       toName: typeAndName,
       resources: unknown,
+      toRow,
     }),
   ];
 
-const costColWidths = () => [
-  Math.max(16, getColumnSize() - PRICE_WIDTH - 3),
-  PRICE_WIDTH,
-];
+// The name takes what the prices and the borders leave.
+const costColWidths = pipe(pluck("width"), (widths) => [
+  Math.max(16, getColumnSize() - sum(widths) - size(widths) - 2),
+  ...widths,
+]);
 
 const hasCost = pipe(
   toCosts,
@@ -260,13 +310,13 @@ const hasCost = pipe(
 );
 
 // resources: [{ resource, cost }]
-const displayCost = ({ title, resources }) =>
+const displayCost = ({ resources, ...table }) =>
   pipe(
     resources,
     toCosts,
     all({
-      rows: costRows(title),
-      colWidths: costColWidths,
+      rows: costRows(table),
+      colWidths: () => costColWidths(table.columns),
       wordWrap: () => true,
     }),
     printTable
@@ -276,6 +326,8 @@ export const displayPlanCost = pipe(
   filterOut(get("error")),
   map(({ providerName, resultCreate }) => ({
     title: `Cost of the resources to deploy for provider ${providerName}`,
+    columns: [MONTHLY_COLUMN],
+    notes: [NOT_INCLUDED],
     resources: pipe(resultCreate, filter(eq(get("action"), "CREATE"))),
   })),
   // Nothing for the providers whose resources have no cost
@@ -286,6 +338,11 @@ export const displayPlanCost = pipe(
 export const displayPrices = forEach(({ providerName, resources }) =>
   displayCost({
     title: `Cost of all the resources for provider ${providerName}`,
+    columns: [MONTHLY_COLUMN, MINIMUM_COLUMN],
+    notes: [
+      NOT_INCLUDED,
+      "Minimum: what is billed when the resources are destroyed as soon as they are created",
+    ],
     resources,
   })
 );
