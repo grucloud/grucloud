@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueSecurityConfiguration = () => ({
+export const GlueSecurityConfiguration = ({ cost }) => ({
   type: "SecurityConfiguration",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

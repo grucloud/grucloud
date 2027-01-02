@@ -29,6 +29,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./FirehoseCommon.js";
+import { deliveryStreamItems } from "./FirehoseCost.js";
 
 const pickId = pipe(pick(["DeliveryStreamName"]));
 
@@ -160,8 +161,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html
-export const FirehoseDeliveryStream = ({ compare }) => ({
+export const FirehoseDeliveryStream = ({ compare, cost }) => ({
   type: "DeliveryStream",
+  cost: cost.costOf(deliveryStreamItems),
   package: "firehose",
   client: "Firehose",
   inferName: () => get("DeliveryStreamName"),

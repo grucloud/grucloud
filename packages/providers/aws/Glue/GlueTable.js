@@ -44,8 +44,9 @@ const filterPayload = ({ CatalogId, DatabaseName, Tags, ...other }) =>
   pipe(() => ({ TableInput: other, CatalogId, DatabaseName, Tags }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueTable = () => ({
+export const GlueTable = ({ cost }) => ({
   type: "Table",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {

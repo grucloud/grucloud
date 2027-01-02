@@ -1,0 +1,7 @@
+{
+  "us-east-1": {
+    "hour": {
+      "FirehoseVpcDelivery": 0.01
+    }
+  }
+}

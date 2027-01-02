@@ -64,8 +64,9 @@ const filterPayload = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueSchema = () => ({
+export const GlueSchema = ({ cost }) => ({
   type: "Schema",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

@@ -43,8 +43,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueClassifier = () => ({
+export const GlueClassifier = ({ cost }) => ({
   type: "Classifier",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

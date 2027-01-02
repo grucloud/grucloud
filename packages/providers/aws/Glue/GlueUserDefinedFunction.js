@@ -39,8 +39,9 @@ const filterPayload = pipe(({ DatabaseName, CatalogId, ...FunctionInput }) =>
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueUserDefinedFunction = () => ({
+export const GlueUserDefinedFunction = ({ cost }) => ({
   type: "UserDefinedFunction",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

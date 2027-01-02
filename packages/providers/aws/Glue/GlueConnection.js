@@ -54,8 +54,9 @@ const filterPayload = pipe(({ CatalogId, Tags, ...ConnectionInput }) => ({
 }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueConnection = () => ({
+export const GlueConnection = ({ cost }) => ({
   type: "Connection",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   propertiesDefault: {},

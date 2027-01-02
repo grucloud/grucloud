@@ -19,8 +19,9 @@ const buildArn = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-export const EFSAccessPoint = ({ compare }) => ({
+export const EFSAccessPoint = ({ compare, cost }) => ({
   type: "AccessPoint",
+  cost: cost.free,
   package: "efs",
   client: "EFS",
   findName: findNameInTagsOrId({ findId: () => get("AccessPointId") }),

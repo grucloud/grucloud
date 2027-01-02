@@ -3,8 +3,9 @@ import { describe, it } from "node:test";
 import { identity, pipe, reject } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { GlueDevEndpoint } from "../GlueDevEndpoint.js";
+import { createCost } from "../../AwsCost.js";
 
-const spec = GlueDevEndpoint({ compare: identity });
+const spec = GlueDevEndpoint({ cost: createCost(), compare: identity });
 
 // The answer of AWS to listDevEndpoints is the error with this name
 const listDevEndpoints = (name) =>

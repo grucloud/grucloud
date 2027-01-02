@@ -63,8 +63,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-export const GlueJob = () => ({
+export const GlueJob = ({ cost }) => ({
   type: "Job",
+  cost: cost.free,
   package: "glue",
   client: "Glue",
   ignoreErrorCodes: ["EntityNotFoundException"],

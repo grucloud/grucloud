@@ -17,6 +17,7 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./EFSCommon.js";
+import { fileSystemItems } from "./EFSCost.js";
 
 const pickId = pipe(pick(["FileSystemId"]));
 
@@ -29,8 +30,9 @@ const buildArn = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-export const EFSFileSystem = ({ compare }) => ({
+export const EFSFileSystem = ({ compare, cost }) => ({
   type: "FileSystem",
+  cost: cost.costOf(fileSystemItems),
   package: "efs",
   client: "EFS",
   findName: findNameInTagsOrId({ findId: () => get("FileSystemId") }),

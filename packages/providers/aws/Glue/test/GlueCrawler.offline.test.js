@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { assign, get, pipe, tap } from "riocuru";
 import { AwsClient } from "../../AwsClient.js";
 import { GlueCrawler } from "../GlueCrawler.js";
+import { createCost } from "../../AwsCost.js";
 
 const mockTimer = (t) =>
   t.mock.method(globalThis, "setTimeout", queueMicrotask);
@@ -26,7 +27,7 @@ const OTHER_ERROR = {
   message: "Another invalid input",
 };
 
-const spec = GlueCrawler({ compare: () => () => ({}) });
+const spec = GlueCrawler({ cost: createCost(), compare: () => () => ({}) });
 
 const create = ({ send }) =>
   AwsClient({ spec, config: { region: "us-east-1" } })(() => ({

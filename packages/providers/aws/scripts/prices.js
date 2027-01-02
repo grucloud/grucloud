@@ -144,6 +144,7 @@ const UNITS = {
     "OCU-hours",
     "hour",
     "Hour",
+    "DPU-Hour",
     "Accelerator-Hours",
     "GB-Hours",
     "ReadCapacityUnit-Hrs",
