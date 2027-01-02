@@ -24,6 +24,7 @@ import { buildTags } from "../AwsCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./TransferCommon.js";
+import { serverItems } from "./TransferCost.js";
 
 const buildArn = () =>
   pipe(
@@ -74,8 +75,9 @@ const onUpload = ({ providerConfig, lives }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-export const TransferServer = () => ({
+export const TransferServer = ({ cost }) => ({
   type: "Server",
+  cost: cost.costOf(serverItems),
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {

@@ -37,8 +37,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-export const TransferAccess = () => ({
+export const TransferAccess = ({ cost }) => ({
   type: "Access",
+  cost: cost.free,
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},

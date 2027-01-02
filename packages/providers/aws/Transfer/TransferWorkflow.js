@@ -29,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-export const TransferWorkflow = () => ({
+export const TransferWorkflow = ({ cost }) => ({
   type: "Workflow",
+  cost: cost.free,
   package: "transfer",
   client: "Transfer",
   propertiesDefault: {},
