@@ -7,10 +7,13 @@ import {
   eq,
   find,
   get,
+  join,
+  keys,
   map,
   pipe,
   pluck,
   prepend,
+  values,
 } from "riocuru";
 import { toPrices } from "../scripts/prices.js";
 
@@ -71,15 +74,29 @@ export const costAssertions = all({
 const HEADER =
   '"SKU","TermType","Unit","PricePerUnit","Currency","PriceDescription","Group","usageType","operation"';
 
-// The group is empty, without quotes.
-const toLine = ({
-  term = "OnDemand",
-  unit = "Hrs",
-  price = 1,
-  usage,
-  operation = "",
-}) =>
-  `"ABC","${term}","${unit}","${price}","USD","a ""quoted"", text",,"${usage}","${operation}"`;
+const quote = (text) => `,"${text}"`;
+
+const toHeader = pipe(values, map(quote), join(""), (names) => [
+  `${HEADER}${names}`,
+]);
+
+// The group is empty, without quotes. The other columns are the ones of the price list.
+const toLine =
+  (columns) =>
+  ({
+    term = "OnDemand",
+    unit = "Hrs",
+    price = 1,
+    usage,
+    operation = "",
+    ...others
+  }) =>
+    `"ABC","${term}","${unit}","${price}","USD","a ""quoted"", text",,"${usage}","${operation}"${pipe(
+      columns,
+      keys,
+      map((name) => quote(others[name])),
+      join("")
+    )}`;
 
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
@@ -88,8 +105,8 @@ const assertEqual = (expected) => (actual) =>
 export const assertPrices = ({ priceLists: [priceList], lines, expected }) =>
   pipe(
     lines,
-    map(toLine),
-    prepend([HEADER]),
+    map(toLine(priceList.columns ?? {})),
+    prepend(toHeader(priceList.columns ?? {})),
     toPrices(priceList),
     assertEqual(expected)
   );

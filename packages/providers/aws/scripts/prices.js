@@ -49,8 +49,9 @@ const TIMEOUT = 120e3;
 // The parts overlap: a line cut at the end of a part is whole in this part or in the next one.
 const LINE_BYTES = 10_000;
 
-// The price lists of a service, such as EC2/EC2PriceLists.js: [{ offer, region, words, rules: [{ usage, operation, toPath }] }]
+// The price lists of a service, such as EC2/EC2PriceLists.js: [{ offer, region, columns, words, rules: [{ usage, operation, toPath }] }]
 // offer: a price list of AWS, words: what its lines to keep contain, to skip the other ones quickly
+// columns: the other ones that toPath needs, { root: "rootvolume" }, in lower case
 // A line whose usage and operation match a rule gives the price at toPath in the prices of the service.
 
 const ANY = /^/;
@@ -81,19 +82,15 @@ const assertColumns = (indexes) =>
     `a column is missing: ${JSON.stringify(indexes)}`
   );
 
-const toIndexes = (header) =>
+const toIndexes = (columns) => (header) =>
   pipe(
-    COLUMNS,
+    { ...COLUMNS, ...columns },
     map((name) => header.indexOf(name)),
     tap(assertColumns)
   );
 
-const readHeader = pipe(
-  find(startsWith('"SKU"')),
-  toLowerCase,
-  toCells,
-  toIndexes
-);
+const readHeader = (columns) =>
+  pipe(find(startsWith('"SKU"')), toLowerCase, toCells, toIndexes(columns));
 
 // "USE1-KMS-Keys", "us-east-1-KMS-Keys" or "EU-KMS-Keys" => "KMS-Keys"
 const withoutRegion = replace(
@@ -148,6 +145,8 @@ const UNITS = {
   month: [
     "GB-Mo",
     "GB-month",
+    "GB-Month",
+    "Month",
     "IOPS-Mo",
     "MiBps-Mo",
     "Secrets",
@@ -164,12 +163,12 @@ const assertUnit = ({ path: [period, ...names], unit }) =>
 
 // The lines of a price list => [{ path: ["hour", "NatGateway"], price: 0.045 }]
 export const toPrices =
-  ({ rules }) =>
+  ({ rules, columns }) =>
   (lines) =>
     pipe(
       lines,
       filter(includes('"OnDemand"')),
-      map(toLine(readHeader(lines))),
+      map(toLine(pipe(lines, readHeader(columns)))),
       filter(and(eq(get("term"), "OnDemand"), eq(get("currency"), "USD"))),
       map(addPath(rules)),
       filter(get("path")),
@@ -259,7 +258,8 @@ export const readPrices = ({ region }) =>
       url: ({ offer }) => `${OFFERS}/${offer}/current/${region}/index.csv`,
       words: get("words"),
       rules: get("rules"),
+      columns: get("columns"),
     }),
-    all({ lines: readLines, rules: get("rules") }),
-    ({ lines, rules }) => toPrices({ rules })(lines)
+    all({ lines: readLines, rules: get("rules"), columns: get("columns") }),
+    ({ lines, rules, columns }) => toPrices({ rules, columns })(lines)
   );
