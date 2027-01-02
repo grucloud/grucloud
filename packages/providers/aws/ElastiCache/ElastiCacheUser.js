@@ -41,8 +41,9 @@ const nestPasswords = when(
   })
 );
 
-export const ElastiCacheUser = () => ({
+export const ElastiCacheUser = ({ cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   inferName: () => get("UserName"),

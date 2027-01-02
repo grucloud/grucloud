@@ -27,8 +27,9 @@ const buildArn = () => pipe(get("ARN"));
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const ElastiCacheUserGroup = () => ({
+export const ElastiCacheUserGroup = ({ cost }) => ({
   type: "UserGroup",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   omitProperties: ["PendingChanges"],

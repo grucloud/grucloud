@@ -26,8 +26,9 @@ const managedByOther = () => pipe(eq(get("CacheSubnetGroupName"), "default"));
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const ElastiCacheCacheSubnetGroup = () => ({
+export const ElastiCacheCacheSubnetGroup = ({ cost }) => ({
   type: "CacheSubnetGroup",
+  cost: cost.free,
   package: "elasticache",
   client: "ElastiCache",
   ignoreErrorCodes: ["CacheSubnetGroupNotFoundFault"],

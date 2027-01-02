@@ -29,6 +29,7 @@ import {
   cloudWatchLogGroupsDeps,
   firehoseDeliveryStreamsDeps,
 } from "./ElastiCacheCommon.js";
+import { replicationGroupItems } from "./ElastiCacheCost.js";
 
 const omitIfFalse = (prop) => when(eq(get(prop), false), omit([prop]));
 
@@ -94,8 +95,9 @@ const decorate =
         )()
     )();
 
-export const ElastiCacheReplicationGroup = () => ({
+export const ElastiCacheReplicationGroup = ({ cost }) => ({
   type: "ReplicationGroup",
+  cost: cost.costWith(replicationGroupItems),
   package: "elasticache",
   client: "ElastiCache",
   ignoreErrorCodes: ["ReplicationGroupNotFoundFault"],
