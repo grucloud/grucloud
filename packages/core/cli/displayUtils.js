@@ -535,8 +535,8 @@ const headerRow =
   ({ action, resource }) =>
     wideRow(style(color)(`${action}: ${resource.displayName}`));
 
-const contentRow = ({ color, field }) =>
-  pipe(get(field), stringifyLimit, style(color), wideRow);
+const contentRow = ({ color, content }) =>
+  pipe(content, stringifyLimit, style(color), wideRow);
 
 const planItemRows = switchCase(
   eq(get("action"), "UPDATE"),
@@ -544,12 +544,12 @@ const planItemRows = switchCase(
   eq(get("action"), "CREATE"),
   all([
     headerRow({ color: "green" }),
-    contentRow({ color: "green", field: "target" }),
+    contentRow({ color: "green", content: get("target") }),
   ]),
   eq(get("action"), "DESTROY"),
   all([
     headerRow({ color: "red" }),
-    contentRow({ color: "red", field: "live" }),
+    contentRow({ color: "red", content: get("liveDisplayed") }),
   ]),
   eq(get("action"), "WAIT_CREATION"),
   all([headerRow({ color: "green" })]),

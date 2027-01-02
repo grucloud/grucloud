@@ -42,7 +42,9 @@ import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall } from "./Retry.js";
+import { diffJson } from "@grucloud/diff";
 import { convertError } from "./Common.js";
+import { hideSecrets } from "./secrets.js";
 import { decorateLive } from "./Client.js";
 import { deepDefaults } from "./utils/deepDefault.js";
 import { multiline } from "./multiline.js";
@@ -640,6 +642,19 @@ const makeFindLive =
       })
     )();
 
+const displayProperties = ({ spec }) =>
+  pipe(spec.displayResource(), hideSecrets(spec));
+
+// Only for the display: the update computes its own diff.
+const hideDiffSecrets = ({ environmentVariables }) =>
+  assign({
+    jsonDiff: diffJson({
+      from: pipe(get("live"), hideSecrets({ environmentVariables })),
+      to: ({ live, target }) =>
+        hideSecrets({ environmentVariables, from: live })(target),
+    }),
+  });
+
 const makePlanUpdate =
   ({ spec, provider, config, programOptions, getClient }) =>
   ({ resource, target, live, targetResources }) =>
@@ -679,13 +694,13 @@ const makePlanUpdate =
               {
                 action: "UPDATE",
                 resource: resource.toJSON(),
-                target: resource.spec.displayResource()(target),
+                target: displayProperties(resource)(target),
                 live: resource.spec.displayResource()(live),
                 id: getClient().findId({
                   lives: provider.lives,
                   config: provider.getConfig(),
                 })(live),
-                diff,
+                diff: hideDiffSecrets(spec)(diff),
                 providerName: resource.toJSON().providerName,
               },
             ],
@@ -931,7 +946,7 @@ const makePlanUpsert =
               {
                 action: "CREATE",
                 resource: resource.toJSON(),
-                target: resource.spec.displayResource()(target),
+                target: displayProperties(resource)(target),
                 live: resource.spec.displayResource()(live),
                 cost: spec.cost({
                   config,

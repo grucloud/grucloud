@@ -37,6 +37,7 @@ import {
 } from "riocuru";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
+import { hideSecrets } from "./secrets.js";
 const logger = createLogger({ prefix: "Client" });
 
 const showLive =
@@ -271,7 +272,11 @@ const decorateLive =
           //return memoFindNamespace();
         },
         displayResource() {
-          return client.spec.displayResource({ lives, config })(live);
+          return pipe(
+            live,
+            client.spec.displayResource({ lives, config }),
+            hideSecrets(client.spec)
+          );
         },
         hideResource() {
           return client.spec.hideResource({ lives, config })(live);

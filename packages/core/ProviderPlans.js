@@ -29,6 +29,7 @@ import createLogger from "./logger.js";
 import { retryCall } from "./Retry.js";
 import { mapPoolSize, TitleQuery, TitleDestroying } from "./Common.js";
 import { Planner, mapToGraph } from "./Planner.js";
+import { hideSecrets } from "./secrets.js";
 import {
   nextStateOnError,
   hasResultError,
@@ -165,6 +166,13 @@ const makePlanFindDestroy =
                   resource,
                   action: "DESTROY",
                   live: client.spec.displayResource()(resource.live),
+                  // live is also what destroys the resource: it keeps its secrets.
+                  liveDisplayed: pipe(
+                    resource,
+                    get("live"),
+                    client.spec.displayResource(),
+                    hideSecrets(client.spec)
+                  ),
                   providerName: resource.providerName,
                 }))
               )

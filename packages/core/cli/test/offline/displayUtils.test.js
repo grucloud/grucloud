@@ -21,7 +21,12 @@ const vpc = {
 };
 
 const create = { action: "CREATE", resource: vpc, target: { Size: 1 } };
-const destroy = { action: "DESTROY", resource: vpc, live: { Size: 1 } };
+const destroy = {
+  action: "DESTROY",
+  resource: vpc,
+  live: { Size: 1, Password: "secret" },
+  liveDisplayed: { Size: 1 },
+};
 
 const update = {
   action: "UPDATE",

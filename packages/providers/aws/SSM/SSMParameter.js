@@ -80,6 +80,7 @@ export const SSMParameter = () => ({
     {
       path: "Value",
       suffix: "VALUE",
+      isSecret: isSecure,
       rejectEnvironmentVariable: () => not(isSecure),
       writeInEnvFile: () => isSecure,
     },
