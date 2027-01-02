@@ -1453,7 +1453,13 @@
         "concentrator": 0.01,
         "large": 0.6,
         "standard": 0.05
-      }
+      },
+      "IpamPublicAddress": 0.008,
+      "VerifiedAccessEndpoint": {
+        "http": 0.27,
+        "tcp": 0.2
+      },
+      "TrafficMirror": 0.015
     },
     "month": {
       "Volume": {
@@ -1462,7 +1468,8 @@
         "sc1": 0.015,
         "st1": 0.045,
         "standard": 0.05
-      }
+      },
+      "NetworkInsightsAnalysis": 0.1
     }
   }
 }

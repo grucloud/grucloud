@@ -4,6 +4,7 @@
 // https://aws.amazon.com/privatelink/pricing
 import {
   all,
+  and,
   applyTo,
   eq,
   flatten,
@@ -12,7 +13,7 @@ import {
   pipe,
   switchCase,
 } from "riocuru";
-import { subnetCount } from "../AwsCost.js";
+import { dependencyProperties, subnetCount } from "../AwsCost.js";
 
 const findDependency = (name) =>
   pipe(get("dependencies"), applyTo(), get(name));
@@ -109,3 +110,70 @@ export const vpcEndpointItems = (context) =>
       (type) => [endpointItem({ type, quantity: 1 })]
     )
   );
+
+// cost: cost.costOf(trafficMirrorItems)
+export const trafficMirrorItems = () => [
+  { name: "mirrored interface", hour: ["TrafficMirror"] },
+];
+
+const isHttp = pipe(
+  ({ LoadBalancerOptions, NetworkInterfaceOptions }) =>
+    LoadBalancerOptions?.Protocol ?? NetworkInterfaceOptions?.Protocol,
+  isIn(["http", "https"])
+);
+
+// cost: cost.costOf(verifiedAccessEndpointItems)
+export const verifiedAccessEndpointItems = (endpoint) => [
+  {
+    name: "application",
+    hour: [
+      "VerifiedAccessEndpoint",
+      pipe(endpoint, switchCase(isHttp, "http", "tcp")),
+    ],
+  },
+];
+
+const MONTH_SECONDS = 730 * 3600;
+
+// Billed once, when it runs
+// cost: cost.costOf(networkAnalysisItems)
+export const networkAnalysisItems = () => [
+  {
+    name: "analysis",
+    month: ["NetworkInsightsAnalysis"],
+    minimumSeconds: MONTH_SECONDS,
+  },
+];
+
+// The advanced tier, the default one, bills each active address of the operating regions.
+// cost: cost.costOf(ipamItems)
+export const ipamItems = switchCase(
+  eq(get("Tier"), "free"),
+  [],
+  [{ name: "active addresses", hour: ["Unknown"] }]
+);
+
+const toMask = ({ NetmaskLength, Cidr = "" }) =>
+  Number(NetmaskLength ?? Cidr.split("/")[1]);
+
+const publicAddressItem = (cidr) => ({
+  name: "public addresses",
+  hour: ["IpamPublicAddress"],
+  quantity: 2 ** (32 - toMask(cidr)),
+});
+
+const isAmazonPool = pipe(
+  dependencyProperties("ipamPool"),
+  and(
+    eq(get("PublicIpSource"), "amazon"),
+    eq(get("AddressFamily", "ipv4"), "ipv4")
+  )
+);
+
+// Only the public addresses that AWS provides are billed.
+// cost: cost.costWith(ipamPoolCidrItems)
+export const ipamPoolCidrItems = switchCase(
+  isAmazonPool,
+  () => all([publicAddressItem]),
+  () => () => []
+);

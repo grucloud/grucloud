@@ -23,8 +23,9 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const managedByOther = () => get("IsDefault");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
+export const EC2IpamResourceDiscoveryAssociation = ({ compare, cost }) => ({
   type: "IpamResourceDiscoveryAssociation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamResourceDiscoveryAssociationId.NotFound"],

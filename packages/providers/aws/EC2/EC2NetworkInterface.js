@@ -36,8 +36,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2NetworkInterface = ({ compare }) => ({
+export const EC2NetworkInterface = ({ compare, cost }) => ({
   type: "NetworkInterface",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   managedByOther: () => () => true,

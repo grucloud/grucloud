@@ -8,13 +8,14 @@ import { generateCode } from "../../gencodeTester.js";
 import { readOmitted } from "../../omittedTester.js";
 import createEC2 from "../EC2Spec.js";
 import { EC2TrafficMirrorSession } from "../EC2TrafficMirrorSession.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
   omitPropertiesExtra: [],
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
   compare: compareAws({})({}),
-  ...EC2TrafficMirrorSession(),
+  ...EC2TrafficMirrorSession({ cost: createCost() }),
   ...readOmitted({ createSpecs: createEC2, type: "TrafficMirrorSession" }),
   findName: () => get("TrafficMirrorSessionId"),
   group: "EC2",

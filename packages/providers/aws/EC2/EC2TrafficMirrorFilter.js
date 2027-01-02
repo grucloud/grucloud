@@ -80,8 +80,9 @@ const deleteTrafficMirrorFilterRule =
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2TrafficMirrorFilter = () => ({
+export const EC2TrafficMirrorFilter = ({ cost }) => ({
   type: "TrafficMirrorFilter",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

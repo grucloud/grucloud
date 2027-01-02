@@ -22,8 +22,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2DhcpOptionsAssociation = ({ compare }) => ({
+export const EC2DhcpOptionsAssociation = ({ compare, cost }) => ({
   type: "DhcpOptionsAssociation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidVpcID.NotFound"],

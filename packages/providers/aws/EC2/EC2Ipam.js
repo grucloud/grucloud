@@ -14,6 +14,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags, findNameInTags, replaceRegion } from "../AwsCommon.js";
 import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
+import { ipamItems } from "./EC2NetworkCost.js";
 
 const findId = () => pipe(get("IpamId"));
 
@@ -32,8 +33,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2Ipam = ({ compare }) => ({
+export const EC2Ipam = ({ compare, cost }) => ({
   type: "Ipam",
+  cost: cost.costOf(ipamItems),
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamId.NotFound"],

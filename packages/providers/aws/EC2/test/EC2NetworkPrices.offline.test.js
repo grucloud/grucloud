@@ -7,7 +7,7 @@ import createRedshiftSpecs from "../../Redshift/RedshiftSpec.js";
 import createRedshiftServerlessSpecs from "../../RedshiftServerless/RedshiftServerlessSpec.js";
 import createSpecs from "../EC2Spec.js";
 
-const { hour } = readPrices("EC2");
+const { hour, month } = readPrices("EC2");
 const { assertMinimum, assertMonthly, assertPriced } =
   costAssertions(createSpecs);
 
@@ -15,6 +15,20 @@ const attachment = hour.TransitGatewayAttachment * 730;
 const connection = hour.VpnConnection.standard * 730;
 const association = hour.ClientVpnAssociation * 730;
 const interfaceEndpoint = hour.VpcEndpoint.Interface * 730;
+
+const ANALYSIS = "NetworkInsightsAnalysis";
+
+const publicCidr = {
+  type: "IpamPoolCidr",
+  dependencies: () => ({
+    ipamPool: {
+      getProperties: () => ({
+        AddressFamily: "ipv4",
+        PublicIpSource: "amazon",
+      }),
+    },
+  }),
+};
 
 const SUBNETS = ["subnet-a", "subnet-b"];
 
@@ -173,12 +187,81 @@ describe("EC2NetworkPrices", () => {
       )
     ));
 
+  it("TrafficMirrorSession", () => {
+    assertPriced({
+      type: "TrafficMirrorSession",
+      expected: [hour.TrafficMirror * 730],
+    });
+  });
+
+  it("VerifiedAccessEndpoint, by the protocol of its application", () => {
+    assertPriced({
+      type: "VerifiedAccessEndpoint",
+      properties: { LoadBalancerOptions: { Protocol: "https" } },
+      expected: [hour.VerifiedAccessEndpoint.http * 730],
+    });
+    assertPriced({
+      type: "VerifiedAccessEndpoint",
+      properties: { NetworkInterfaceOptions: { Protocol: "tcp" } },
+      expected: [hour.VerifiedAccessEndpoint.tcp * 730],
+    });
+  });
+
+  it("bills a network analysis once", () => {
+    assertPriced({ type: ANALYSIS, expected: [month.NetworkInsightsAnalysis] });
+    assertMinimum({
+      type: ANALYSIS,
+      expected: [month.NetworkInsightsAnalysis],
+    });
+  });
+
+  it("Ipam, free in its free tier only", () => {
+    assertPriced({ type: "Ipam", properties: { Tier: "free" }, expected: [] });
+    assertMonthly({ type: "Ipam", expected: [NaN] });
+  });
+
+  it("IpamPoolCidr, for the public addresses of AWS", () => {
+    assertPriced({
+      ...publicCidr,
+      properties: { NetmaskLength: 29 },
+      expected: [hour.IpamPublicAddress * 730 * 8],
+    });
+    assertPriced({
+      ...publicCidr,
+      properties: { Cidr: "3.0.0.0/28" },
+      expected: [hour.IpamPublicAddress * 730 * 16],
+    });
+  });
+
   it("the gateways, the routes and the peerings of VPC are free", () =>
     pipe(
       [
         "ClientVpnAuthorizationRule",
         "ClientVpnEndpoint",
         "CustomerGateway",
+        "CoipPool",
+        "DhcpOptions",
+        "DhcpOptionsAssociation",
+        "EgressOnlyInternetGateway",
+        "IpamPool",
+        "IpamPoolCidr",
+        "IpamResourceDiscovery",
+        "IpamResourceDiscoveryAssociation",
+        "IpamScope",
+        "LocalGatewayRouteTable",
+        "ManagedPrefixList",
+        "NetworkAcl",
+        "NetworkInsightsAccessScope",
+        "NetworkInsightsPath",
+        "NetworkInterface",
+        "PlacementGroup",
+        "PublicIpv4Pool",
+        "TrafficMirrorFilter",
+        "TrafficMirrorTarget",
+        "VerifiedAccessGroup",
+        "VerifiedAccessInstance",
+        "VerifiedAccessTrustProvider",
+        "VpcIpv4CidrBlockAssociation",
         "TransitGateway",
         "TransitGatewayAttachment",
         "TransitGatewayRoute",

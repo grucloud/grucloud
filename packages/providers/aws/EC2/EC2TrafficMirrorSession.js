@@ -7,6 +7,7 @@ import { buildTags } from "../AwsCommon.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
 
 import { tagResource, untagResource } from "./EC2Common.js";
+import { trafficMirrorItems } from "./EC2NetworkCost.js";
 
 const findId = () =>
   pipe(
@@ -26,8 +27,9 @@ const decorate = ({ endpoint, config }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 const pickId = pick(["TrafficMirrorSessionId"]);
 
-export const EC2TrafficMirrorSession = () => ({
+export const EC2TrafficMirrorSession = ({ cost }) => ({
   type: "TrafficMirrorSession",
+  cost: cost.costOf(trafficMirrorItems),
   package: "ec2",
   client: "EC2",
   // AWS gives 8500 when the whole packets are mirrored.

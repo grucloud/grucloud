@@ -43,8 +43,9 @@ const findId = () =>
 const managedByOther = () => get("IsDefault");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2IpamResourceDiscovery = ({ compare }) => ({
+export const EC2IpamResourceDiscovery = ({ compare, cost }) => ({
   type: "IpamResourceDiscovery",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   // AWS accepts it in another operation, or under another name

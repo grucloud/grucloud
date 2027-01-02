@@ -56,8 +56,9 @@ const decorate = ({ endpoint, lives, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
+export const EC2VpcIpv4CidrBlockAssociation = ({ compare, cost }) => ({
   type: "VpcIpv4CidrBlockAssociation",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

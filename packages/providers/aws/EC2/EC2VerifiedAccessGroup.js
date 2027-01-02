@@ -32,8 +32,9 @@ const managedByOther = ({ config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VerifiedAccessGroup = () => ({
+export const EC2VerifiedAccessGroup = ({ cost }) => ({
   type: "VerifiedAccessGroup",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: {},

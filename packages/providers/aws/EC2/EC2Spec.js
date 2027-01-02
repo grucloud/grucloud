@@ -304,6 +304,7 @@ export default pipe(
     createResource(EC2NatGateway),
     {
       type: "NetworkAcl",
+      cost: cost.free,
       Client: EC2NetworkAcl,
       listOnly: true,
       ignoreResource: () => pipe(() => true),

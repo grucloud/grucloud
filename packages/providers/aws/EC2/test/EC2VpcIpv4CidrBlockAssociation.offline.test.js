@@ -2,8 +2,10 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { identity, map, objOf, pipe } from "riocuru";
 import { EC2VpcIpv4CidrBlockAssociation } from "../EC2VpcIpv4CidrBlockAssociation.js";
+import { createCost } from "../../AwsCost.js";
 
 const { create, getById } = EC2VpcIpv4CidrBlockAssociation({
+  cost: createCost(),
   compare: identity,
 });
 

@@ -1,5 +1,5 @@
 // The prices of AWS that scripts/fetchPrices.js writes in EC2Prices.json
-import { get, last, pipe, split } from "riocuru";
+import { eq, get, last, pipe, split, switchCase } from "riocuru";
 
 const VOLUMES = {
   "EBS:VolumeUsage": "standard",
@@ -84,6 +84,38 @@ export default [
           "VpcEndpoint",
           pipe(ENDPOINTS, get([usage])),
         ],
+      },
+    ],
+  },
+  {
+    offer: "AmazonVPC",
+    columns: { from: "startingrange" },
+    words:
+      /PublicIPv4:ContiguousBlock|ENI-Mirror|Analysis-Runs|VerifiedAccess-(non-HTTP-)?App-Hours/,
+    rules: [
+      // For each address
+      {
+        usage: /^PublicIPv4:ContiguousBlock$/,
+        toPath: () => ["hour", "IpamPublicAddress"],
+      },
+      { usage: /^ENI-Mirror$/, toPath: () => ["hour", "TrafficMirror"] },
+      // For a single run
+      {
+        usage: /^Analysis-Runs$/,
+        toPath: () => ["month", "NetworkInsightsAnalysis"],
+      },
+      // The next hours, above 200 endpoints, cost less
+      {
+        usage: /^VerifiedAccess-App-Hours$/,
+        toPath: switchCase(
+          eq(get("from"), "0"),
+          () => ["hour", "VerifiedAccessEndpoint", "http"],
+          undefined
+        ),
+      },
+      {
+        usage: /^VerifiedAccess-non-HTTP-App-Hours$/,
+        toPath: () => ["hour", "VerifiedAccessEndpoint", "tcp"],
       },
     ],
   },
