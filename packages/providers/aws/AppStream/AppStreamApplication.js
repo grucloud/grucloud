@@ -33,8 +33,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamApplication = () => ({
+export const AppStreamApplication = ({ cost }) => ({
   type: "Application",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: { Enabled: true },

@@ -28,8 +28,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailCertificate = () => ({
+export const LightsailCertificate = ({ cost }) => ({
   type: "Certificate",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

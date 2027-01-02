@@ -44,8 +44,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamUser = () => ({
+export const AppStreamUser = ({ cost }) => ({
   type: "User",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: { Enabled: true, AuthenticationType: "USERPOOL" },

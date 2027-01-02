@@ -4,6 +4,7 @@ import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./LightsailCommon.js";
+import { bucketItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -28,8 +29,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailBucket = () => ({
+export const LightsailBucket = ({ cost }) => ({
   type: "Bucket",
+  cost: cost.costOf(bucketItems),
   package: "lightsail",
   client: "Lightsail",
   ignoreErrorCodes: ["NotFoundException"],

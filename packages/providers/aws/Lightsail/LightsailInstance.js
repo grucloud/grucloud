@@ -16,6 +16,7 @@ import {
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
+import { instanceItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -46,8 +47,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailInstance = ({ compare }) => ({
+export const LightsailInstance = ({ compare, cost }) => ({
   type: "Instance",
+  cost: cost.costOf(instanceItems),
   package: "lightsail",
   client: "Lightsail",
   // AWS accepts it in another operation, or under another name

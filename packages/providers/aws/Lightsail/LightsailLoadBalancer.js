@@ -15,6 +15,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./LightsailCommon.js";
+import { loadBalancerItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -43,8 +44,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailLoadBalancer = () => ({
+export const LightsailLoadBalancer = ({ cost }) => ({
   type: "LoadBalancer",
+  cost: cost.costOf(loadBalancerItems),
   package: "lightsail",
   client: "Lightsail",
   // AWS accepts it in another operation, or under another name

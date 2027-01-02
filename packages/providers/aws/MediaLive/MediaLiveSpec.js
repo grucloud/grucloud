@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -15,15 +16,17 @@ import { MediaLiveMultiplexProgram } from "./MediaLiveMultiplexProgram.js";
 const GROUP = "MediaLive";
 
 const compare = compareAws({});
+const cost = createCost();
 
 export default pipe(
-  () => [
-    MediaLiveChannel({}),
-    MediaLiveInput({}),
-    MediaLiveInputSecurityGroup({}),
-    MediaLiveMultiplex({}),
-    MediaLiveMultiplexProgram({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    MediaLiveChannel,
+    MediaLiveInput,
+    MediaLiveInputSecurityGroup,
+    MediaLiveMultiplex,
+    MediaLiveMultiplexProgram,
+  ]),
   map(pipe(withReadOnlyFields(import.meta.dirname), createAwsService)),
   map(
     defaultsDeep({

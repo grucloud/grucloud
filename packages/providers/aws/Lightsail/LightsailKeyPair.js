@@ -33,8 +33,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailKeyPair = () => ({
+export const LightsailKeyPair = ({ cost }) => ({
   type: "KeyPair",
+  cost: cost.free,
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: {},

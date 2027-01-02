@@ -24,8 +24,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamDirectoryConfig = ({ compare }) => ({
+export const AppStreamDirectoryConfig = ({ compare, cost }) => ({
   type: "DirectoryConfig",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},

@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, identity, pipe } from "riocuru";
 import { LightsailDatabase } from "../LightsailDatabase.js";
+import { createCost } from "../../AwsCost.js";
 
-const { create, destroy } = LightsailDatabase({ compare: identity });
+const { create, destroy } = LightsailDatabase({
+  cost: createCost(),
+  compare: identity,
+});
 
 const MINUTE = 60e3;
 

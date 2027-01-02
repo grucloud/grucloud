@@ -1,0 +1,71 @@
+{
+  "us-east-1": {
+    "hour": {
+      "LightsailContainer": {
+        "large": 0.107526882,
+        "medium": 0.053763441,
+        "micro": 0.01344086,
+        "nano": 0.009408602,
+        "small": 0.02016129,
+        "xlarge": 0.215053763
+      },
+      "LightsailDatabase": {
+        "2xlarge": 0.6586,
+        "2xlarge_ha": 1.3172,
+        "large": 0.15457,
+        "large_ha": 0.30914,
+        "medium": 0.08065,
+        "medium_ha": 0.16129,
+        "micro": 0.02016,
+        "micro_ha": 0.04032,
+        "small": 0.04032,
+        "small_ha": 0.08065,
+        "xlarge": 0.3293,
+        "xlarge_ha": 0.6586
+      },
+      "LightsailInstance": {
+        "2xlarge": 0.22043,
+        "2xlarge_ipv6": 0.21505,
+        "2xlarge_win": 0.32795,
+        "2xlarge_win_ipv6": 0.32258,
+        "4xlarge": 0.51612,
+        "4xlarge_ipv6": 0.51075,
+        "4xlarge_win": 0.7715,
+        "4xlarge_win_ipv6": 0.76612,
+        "large": 0.05913,
+        "large_ipv6": 0.05376,
+        "large_win": 0.09946,
+        "large_win_ipv6": 0.09408,
+        "medium": 0.03225,
+        "medium_ipv6": 0.02688,
+        "medium_win": 0.05913,
+        "medium_win_ipv6": 0.05376,
+        "micro": 0.0094,
+        "micro_ipv6": 0.00672,
+        "micro_win": 0.01881,
+        "micro_win_ipv6": 0.01612,
+        "nano": 0.00672,
+        "nano_ipv6": 0.0047,
+        "nano_win": 0.01276,
+        "nano_win_ipv6": 0.01075,
+        "small": 0.01612,
+        "small_ipv6": 0.01344,
+        "small_win": 0.02956,
+        "small_win_ipv6": 0.02688,
+        "xlarge": 0.1129,
+        "xlarge_ipv6": 0.10752,
+        "xlarge_win": 0.16666,
+        "xlarge_win_ipv6": 0.16129
+      },
+      "LightsailLoadBalancer": 0.024193548
+    },
+    "month": {
+      "LightsailBucket": {
+        "large": 5,
+        "medium": 3,
+        "small": 1
+      },
+      "LightsailDisk": 0.1
+    }
+  }
+}

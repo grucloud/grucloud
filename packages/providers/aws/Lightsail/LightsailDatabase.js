@@ -4,6 +4,7 @@ import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
+import { databaseItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -28,8 +29,9 @@ const decorate = ({ endpoint }) =>
   }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailDatabase = ({ compare }) => ({
+export const LightsailDatabase = ({ compare, cost }) => ({
   type: "Database",
+  cost: cost.costOf(databaseItems),
   package: "lightsail",
   client: "Lightsail",
   // AWS accepts it in another operation, or under another name

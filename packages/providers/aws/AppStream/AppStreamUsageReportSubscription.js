@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
 const inferName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamUsageReportSubscription = () => ({
+export const AppStreamUsageReportSubscription = ({ cost }) => ({
   type: "UsageReportSubscription",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {},

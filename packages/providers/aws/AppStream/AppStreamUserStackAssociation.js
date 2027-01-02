@@ -25,8 +25,9 @@ const filterPayload = (UserStackAssociation) => ({
   UserStackAssociations: [UserStackAssociation],
 });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamUserStackAssociation = () => ({
+export const AppStreamUserStackAssociation = ({ cost }) => ({
   type: "UserStackAssociation",
+  cost: cost.free,
   package: "appstream",
   client: "AppStream",
   propertiesDefault: { AuthenticationType: "USERPOOL" },

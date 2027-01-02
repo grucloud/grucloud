@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -20,20 +21,22 @@ const GROUP = "AppStream";
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    AppStreamAppBlock({ compare }),
-    AppStreamApplication({ compare }),
-    AppStreamDirectoryConfig({ compare }),
-    AppStreamEntitlement({ compare }),
-    AppStreamFleet({}),
-    AppStreamImageBuilder({}),
-    AppStreamStack({}),
-    AppStreamUser({}),
-    AppStreamUsageReportSubscription({}),
-    AppStreamUserStackAssociation({}),
-  ],
+  () => ({ compare, cost }),
+  all([
+    AppStreamAppBlock,
+    AppStreamApplication,
+    AppStreamDirectoryConfig,
+    AppStreamEntitlement,
+    AppStreamFleet,
+    AppStreamImageBuilder,
+    AppStreamStack,
+    AppStreamUser,
+    AppStreamUsageReportSubscription,
+    AppStreamUserStackAssociation,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

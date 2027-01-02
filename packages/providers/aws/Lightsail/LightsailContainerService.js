@@ -4,6 +4,7 @@ import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./LightsailCommon.js";
+import { containerServiceItems } from "./LightsailCost.js";
 
 const buildArn = () =>
   pipe(
@@ -32,8 +33,9 @@ const decorate = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-export const LightsailContainerService = () => ({
+export const LightsailContainerService = ({ cost }) => ({
   type: "ContainerService",
+  cost: cost.costOf(containerServiceItems),
   package: "lightsail",
   client: "Lightsail",
   propertiesDefault: { isDisabled: false },

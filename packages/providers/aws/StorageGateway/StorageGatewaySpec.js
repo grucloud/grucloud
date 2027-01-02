@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -14,14 +15,16 @@ import { StorageGatewayVolume } from "./StorageGatewayVolume.js";
 const GROUP = "StorageGateway";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    StorageGatewayCache({ compare }),
-    StorageGatewayGateway({ compare }),
-    StorageGatewayTapePool({ compare }),
-    StorageGatewayVolume({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([
+    StorageGatewayCache,
+    StorageGatewayGateway,
+    StorageGatewayTapePool,
+    StorageGatewayVolume,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

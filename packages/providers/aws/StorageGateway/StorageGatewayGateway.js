@@ -6,6 +6,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./StorageGatewayCommon.js";
+import { gatewayItems } from "./StorageGatewayCost.js";
 
 const buildArn = () =>
   pipe(
@@ -33,8 +34,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
-export const StorageGatewayGateway = () => ({
+export const StorageGatewayGateway = ({ cost }) => ({
   type: "Gateway",
+  cost: cost.costOf(gatewayItems),
   package: "storage-gateway",
   client: "StorageGateway",
   propertiesDefault: {},

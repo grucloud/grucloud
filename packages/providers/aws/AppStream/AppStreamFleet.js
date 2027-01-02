@@ -20,6 +20,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 import { Tagger, assignTags } from "./AppStreamCommon.js";
+import { fleetItems } from "./AppStreamCost.js";
 
 const buildArn = () =>
   pipe(
@@ -97,8 +98,9 @@ const disassociateApplicationFleet =
 const isInstanceUp = pipe(eq(get("State"), "RUNNING"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-export const AppStreamFleet = () => ({
+export const AppStreamFleet = ({ cost }) => ({
   type: "Fleet",
+  cost: cost.costOf(fleetItems),
   package: "appstream",
   client: "AppStream",
   propertiesDefault: {
