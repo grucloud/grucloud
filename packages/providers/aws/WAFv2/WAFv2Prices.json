@@ -1,0 +1,8 @@
+{
+  "us-east-1": {
+    "month": {
+      "WafRule": 1,
+      "WebAcl": 5
+    }
+  }
+}

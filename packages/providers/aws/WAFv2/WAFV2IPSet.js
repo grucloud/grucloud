@@ -56,8 +56,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-export const WAFV2IPSet = () => ({
+export const WAFV2IPSet = ({ cost }) => ({
   type: "IPSet",
+  cost: cost.free,
   package: "wafv2",
   client: "WAFV2",
   propertiesDefault: {},

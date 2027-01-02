@@ -23,6 +23,7 @@ import {
   filterLiveRuleGroup,
 } from "./WAFV2Common.js";
 import { listAll } from "../paging.js";
+import { ruleGroupItems } from "./WAFv2Cost.js";
 
 const findId = () =>
   pipe(
@@ -62,8 +63,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-export const WAFV2RuleGroup = () => ({
+export const WAFV2RuleGroup = ({ cost }) => ({
   type: "RuleGroup",
+  cost: cost.costOf(ruleGroupItems),
   package: "wafv2",
   client: "WAFV2",
   propertiesDefault: {},

@@ -34,8 +34,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-export const WAFV2LoggingConfiguration = () => ({
+export const WAFV2LoggingConfiguration = ({ cost }) => ({
   type: "LoggingConfiguration",
+  cost: cost.free,
   package: "wafv2",
   client: "WAFV2",
   propertiesDefault: {

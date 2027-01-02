@@ -20,6 +20,7 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { createTagger } from "../AwsTagger.js";
+import { webAclItems } from "./WAFv2Cost.js";
 
 const filterDescription = omitIfEmpty(["Description"]);
 
@@ -123,8 +124,9 @@ const filterLiveRuleGroup = ({ providerConfig, lives }) =>
 
 export { filterLiveRuleGroup };
 
-export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
+export const createModelWebAcls = ({ compare, cost, type, region, Scope }) => ({
   type,
+  cost: cost.costOf(webAclItems),
   package: "wafv2",
   client: "WAFV2",
   region,

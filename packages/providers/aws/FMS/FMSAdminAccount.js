@@ -19,8 +19,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-export const FMSAdminAccount = () => ({
+export const FMSAdminAccount = ({ cost }) => ({
   type: "AdminAccount",
+  cost: cost.free,
   package: "fms",
   client: "FMS",
   propertiesDefault: {},
