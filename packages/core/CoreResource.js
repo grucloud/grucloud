@@ -1001,6 +1001,12 @@ const makeWaitForResourceUp =
           client.createReadOnly
         )
       ),
+      // It takes 25 minutes by default, when nothing creates it
+      tap(() => {
+        logger.info(
+          `waiting for ${toString()}: it is read only, something else must create it`
+        );
+      }),
       (client) => ({
         name: `waitForResourceUp ${toString()}`,
         fn: tryCatch(

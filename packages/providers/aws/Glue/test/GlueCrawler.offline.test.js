@@ -60,6 +60,22 @@ describe("Glue::Crawler create", () => {
       assertCalls(2)
     ));
 
+  it("is sent again until Glue can assume the role", (t) =>
+    pipe(
+      {
+        t,
+        error: {
+          name: "InvalidInputException",
+          message:
+            "Service is unable to assume provided role. Please verify role's TrustPolicy",
+        },
+      },
+      setup,
+      tap(create),
+      get("send"),
+      assertCalls(2)
+    ));
+
   it("reports the other errors", (t) =>
     pipe(
       { t, error: OTHER_ERROR },

@@ -194,6 +194,7 @@ export const GlueCrawler = ({ cost }) => ({
     isInstanceUp: pipe(eq(get("State"), "READY")),
     shouldRetryOnExceptionMessages: [
       "Service is unable to assume role",
+      "Service is unable to assume provided role",
       // S3 does not know the credentials of a new role yet
       "The AWS Access Key Id you provided does not exist",
     ],

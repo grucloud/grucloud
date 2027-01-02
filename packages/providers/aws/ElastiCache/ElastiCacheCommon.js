@@ -1,5 +1,16 @@
 import assert from "node:assert";
-import { assign, get, map, objOf, pipe, tap, tryCatch } from "riocuru";
+import {
+  assign,
+  eq,
+  get,
+  map,
+  objOf,
+  or,
+  pipe,
+  startsWith,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -54,6 +65,9 @@ export const assignTags = ({ endpoint, buildArn }) =>
       ),
     })
   );
+
+// "default", and the ones with a dot such as "default.iam-user", which AWS creates: the ids of the others cannot have any dot.
+export const isCreatedByAws = or(eq("default"), startsWith("default."));
 
 export const cloudWatchLogGroupsDeps = {
   cloudWatchLogGroups: {
