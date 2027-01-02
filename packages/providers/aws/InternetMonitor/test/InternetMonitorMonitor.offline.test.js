@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 import { get, objOf, pipe } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { InternetMonitorMonitor } from "../InternetMonitorMonitor.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
   compare: compareAws({})({}),
-  ...InternetMonitorMonitor({ compare: compareAws({}) }),
+  ...InternetMonitorMonitor({ cost: createCost(), compare: compareAws({}) }),
 };
 
 const hasDiff = pipe(

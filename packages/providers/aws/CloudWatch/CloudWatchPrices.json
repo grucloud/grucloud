@@ -1,0 +1,12 @@
+{
+  "us-east-1": {
+    "month": {
+      "CompositeAlarm": 0.5,
+      "Dashboard": 3,
+      "MetricAlarm": {
+        "HighResolution": 0.3,
+        "Standard": 0.1
+      }
+    }
+  }
+}

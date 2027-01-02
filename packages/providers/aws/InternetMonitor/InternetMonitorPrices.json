@@ -1,0 +1,7 @@
+{
+  "us-east-1": {
+    "hour": {
+      "InternetMonitorResource": 0.01
+    }
+  }
+}

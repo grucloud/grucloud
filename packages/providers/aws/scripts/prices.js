@@ -148,6 +148,7 @@ const UNITS = {
     "ReadCapacityUnit-Hrs",
     "WriteCapacityUnit-Hrs",
     "ShardHour",
+    "Internet Monitor - Monitored Resource",
     "ConsumerShardHour",
     "StreamHr",
     "ReadCapacityUnit-Hours",
@@ -168,6 +169,9 @@ const UNITS = {
     "Count",
     "HostedZone",
     "CloudMapResource",
+    "Alarms",
+    "Dashboards",
+    "Runs",
   ],
 };
 

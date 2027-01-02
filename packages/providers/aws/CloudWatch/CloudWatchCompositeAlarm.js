@@ -10,6 +10,7 @@ import {
   assignTags,
   dependenciesSnsAlarms,
 } from "./CloudWatchCommon.js";
+import { compositeAlarmItems } from "./CloudWatchCost.js";
 
 const buildArn = () =>
   pipe(
@@ -28,8 +29,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-export const CloudWatchCompositeAlarm = () => ({
+export const CloudWatchCompositeAlarm = ({ cost }) => ({
   type: "CompositeAlarm",
+  cost: cost.costOf(compositeAlarmItems),
   package: "cloudwatch",
   client: "CloudWatch",
   propertiesDefault: {
