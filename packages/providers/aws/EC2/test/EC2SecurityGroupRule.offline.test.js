@@ -1,11 +1,15 @@
+import path from "node:path";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { forEach, get, objOf, pipe } from "riocuru";
 import { createLives } from "@grucloud/core/Lives.js";
+import { createCost } from "../../AwsCost.js";
 import {
   EC2SecurityGroupRuleEgress,
   EC2SecurityGroupRuleIngress,
 } from "../EC2SecurityGroupRule.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const config = { providerName: "aws" };
 
@@ -76,7 +80,7 @@ describe("EC2SecurityGroupRule getByName", () => {
         pipe(
           rule,
           toParams,
-          createSpec({}).getByName({ endpoint, config }),
+          createSpec({ cost }).getByName({ endpoint, config }),
           assertDeepEqual(expected)
         )
       )

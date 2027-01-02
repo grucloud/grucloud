@@ -63,8 +63,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2VolumeAttachment = () => ({
+export const EC2VolumeAttachment = ({ cost }) => ({
   type: "VolumeAttachment",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName,

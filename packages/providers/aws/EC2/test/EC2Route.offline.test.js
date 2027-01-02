@@ -1,9 +1,13 @@
+import path from "node:path";
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { assign, get, identity, pipe, pluck, tap } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { EC2Route } from "../EC2Route.js";
 
-const { create } = EC2Route({ compare: identity });
+const cost = createCost(path.join(import.meta.dirname, ".."));
+
+const { create } = EC2Route({ compare: identity, cost });
 
 const VpcEndpointId = "vpce-1";
 const RouteTableId = "rtb-1";

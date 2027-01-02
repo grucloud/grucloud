@@ -1,10 +1,16 @@
+import path from "node:path";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { assign, pipe, tap } from "riocuru";
 import { createLives } from "@grucloud/core/Lives.js";
+import { createCost } from "../../AwsCost.js";
 import { EC2ElasticIpAddress } from "../EC2ElasticIpAddress.js";
 
-const { getList, managedByOther, cannotBeDeleted } = EC2ElasticIpAddress({});
+const cost = createCost(path.join(import.meta.dirname, ".."));
+
+const { getList, managedByOther, cannotBeDeleted } = EC2ElasticIpAddress({
+  cost,
+});
 
 const config = {
   providerName: "aws",

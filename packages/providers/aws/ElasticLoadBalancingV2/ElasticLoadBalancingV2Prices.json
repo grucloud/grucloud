@@ -1,0 +1,11 @@
+{
+  "us-east-1": {
+    "hour": {
+      "LoadBalancer": {
+        "application": 0.0225,
+        "gateway": 0.0125,
+        "network": 0.0225
+      }
+    }
+  }
+}

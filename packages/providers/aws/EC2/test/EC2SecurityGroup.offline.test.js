@@ -1,14 +1,18 @@
+import path from "node:path";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import vm from "node:vm";
 import * as riocuru from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { compareAws } from "../../AwsCommon.js";
 import { EC2SecurityGroup } from "../EC2SecurityGroup.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const { all, applyTo, flatten, forEach, get, identity, map, pipe, reverse } =
   riocuru;
 
-const { addCode } = EC2SecurityGroup({ compare: identity });
+const { addCode } = EC2SecurityGroup({ compare: identity, cost });
 
 const lives = [{ id: "arn:cluster", name: "my-cluster" }];
 
@@ -29,7 +33,7 @@ const run = (code) => vm.runInNewContext(`({${code}})`, { ...riocuru });
 const assertEqual = (expected) => (actual) =>
   assert.strictEqual(actual, expected);
 
-const securityGroup = EC2SecurityGroup({ compare: compareAws({}) });
+const securityGroup = EC2SecurityGroup({ compare: compareAws({}), cost });
 
 const group = { GroupName: "web", VpcId: "vpc-1" };
 

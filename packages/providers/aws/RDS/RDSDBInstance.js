@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -133,8 +134,33 @@ const omitClusterStorage = when(isInCluster, omit(["StorageType"]));
 // The rejected environment variables are not written in the env file either.
 const writeInEnvFile = () => () => false;
 
-export const RDSDBInstance = ({ compare }) => ({
+const deploymentOf = switchCase(get("MultiAZ"), "multi", "single");
+
+const instanceItem = ({ Engine, DBInstanceClass, ...others }) => ({
+  name: "instance",
+  hour: ["Database", Engine, deploymentOf(others), DBInstanceClass],
+});
+
+const storageItem = ({
+  StorageType = "gp2",
+  AllocatedStorage = NaN,
+  ...others
+}) => ({
+  name: "storage",
+  month: ["DatabaseStorage", deploymentOf(others), StorageType],
+  quantity: AllocatedStorage,
+});
+
+// The storage of Aurora is billed by what it contains.
+const costItems = switchCase(
+  pipe(get("Engine", ""), startsWith("aurora")),
+  all([instanceItem]),
+  all([instanceItem, storageItem])
+);
+
+export const RDSDBInstance = ({ compare, cost }) => ({
   type: "DBInstance",
+  cost: cost.costOf(costItems),
   package: "rds",
   client: "RDS",
   // AWS accepts it in another operation, or under another name

@@ -26,12 +26,32 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `--emulator <ports...>`      | run on AWS Emulators on these ports, or `auto`, instead of AWS |                                                            |
 | `--config <file>`            | the config file                                                | `config.json`, or `config.emulator.json` with `--emulator` |
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK        |                                                            |
+| `--free`                     | only run the examples which cost nothing, see below            |                                                            |
 | `--timeout <minutes>`        | kill the command of an example after this time                 | 120, or 3 with `--emulator`                                |
 | `--no-cleanup`               | keep the resources of the examples whose tests fail            |                                                            |
 | `--failed`                   | only run the examples which failed in the previous run         |                                                            |
 | `--logs <directory>`         | where to write the logs                                        | `logs`, next to `TestRunnerApp.js`                         |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js). The expensive ones are always run on the emulator, which costs nothing.
+
+## Free examples
+
+`--free` only runs the examples whose resources are all known to be free, according to `gc price`:
+
+```sh
+# In all of examples/aws, on the AWS accounts
+pnpm run aws:free
+
+# Only in some services
+node TestRunnerApp.js -c "npm t" --free --services EC2 IAM
+```
+
+- An example with a resource whose price is not known is skipped. Declare the price, or `cost: cost.free`, in the definition of the resource to run it: see [Prices](../../providers/aws/README.md#prices).
+- The updates of the tests, `test/resourcesUpdate1.js` for instance, must be free too.
+- The traffic and the requests are not counted, nor what the hooks of an example create.
+- `--expensive` is not needed: the prices decide, not the list of the expensive services.
+
+Finding the free ones of all the examples takes about 30 seconds.
 
 ## Services
 

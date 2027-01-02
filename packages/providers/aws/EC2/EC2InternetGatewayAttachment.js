@@ -28,8 +28,9 @@ const findId = () =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2InternetGatewayAttachment = () => ({
+export const EC2InternetGatewayAttachment = ({ cost }) => ({
   type: "InternetGatewayAttachment",
+  cost: cost.free,
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

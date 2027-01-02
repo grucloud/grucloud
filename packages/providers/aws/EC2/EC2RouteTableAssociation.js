@@ -79,8 +79,9 @@ const findName =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2RouteTableAssociation = ({ compare }) => ({
+export const EC2RouteTableAssociation = ({ compare, cost }) => ({
   type: "RouteTableAssociation",
+  cost: cost.free,
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

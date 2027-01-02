@@ -12,6 +12,7 @@
     "start": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'gc plan'",
     "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'",
     "aws": "node ./TestRunnerApp.js -c 'npm t'",
+    "aws:free": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'npm t' --free",
     "aws:failed": "node ./TestRunnerApp.js -c 'npm t' --failed",
     "emulator": "node ./TestRunnerApp.js -c 'npm t' --emulator auto",
     "emulator:failed": "node ./TestRunnerApp.js -c 'npm t' --emulator auto --failed",

@@ -1,3 +1,4 @@
+import path from "node:path";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
@@ -13,7 +14,10 @@ import {
 } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import { createLives } from "@grucloud/core/Lives.js";
+import { createCost } from "../../AwsCost.js";
 import { EC2Subnet } from "../EC2Subnet.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const {
   configDefault,
@@ -22,7 +26,7 @@ const {
   findName,
   getList,
   getResourceName,
-} = EC2Subnet({ compare: identity });
+} = EC2Subnet({ compare: identity, cost });
 
 const vpcLive = { VpcId: "vpc-1", CidrBlock: "10.0.0.0/24" };
 

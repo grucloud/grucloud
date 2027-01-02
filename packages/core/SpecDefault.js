@@ -58,6 +58,8 @@ const SpecDefault = ({ providerName }) => ({
   create: { postCreate: () => identity },
   destroy: { postDestroy: () => identity },
   displayResource: () => identity,
+  // ({ config }) => (properties) => what the resource costs, see cost.js: undefined when not known
+  cost: () => () => undefined,
   hideResource: () => () => false,
   findResource: ({ resources, name, lives }) =>
     pipe(

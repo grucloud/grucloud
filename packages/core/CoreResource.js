@@ -4,6 +4,7 @@ import {
   and,
   append,
   assign,
+  callProp,
   eq,
   filter,
   filterOut,
@@ -436,6 +437,31 @@ const mergeProperties = mergeWith({
   customizer: switchCase(Array.isArray, (_, incoming) => incoming, undefined),
 });
 
+const withDefaultProperties = (spec) =>
+  pipe(
+    (properties) => [spec.propertiesDefault, properties],
+    mergeProperties,
+    deepDefaults(spec.propertiesDefaultArray)
+  );
+
+// Offline: from the properties of the infrastructure code, unlike the cost of a plan
+const makeGetCost =
+  ({ spec, provider, config, properties, getId }) =>
+  () =>
+    pipe(
+      provider,
+      all({
+        config: callProp("getConfig"),
+        getId: () => getId,
+        generatePassword: () => generatePassword,
+        multiline: () => multiline,
+      }),
+      properties,
+      (properties = {}) => properties,
+      withDefaultProperties(spec),
+      spec.cost({ config })
+    );
+
 const makeResolveConfig =
   ({
     getClient,
@@ -520,12 +546,7 @@ const makeResolveConfig =
                 resourceName: resourceNameToString(resourceName),
                 meta,
                 namespace,
-                properties: pipe(
-                  properties,
-                  (value) => [spec.propertiesDefault, value],
-                  mergeProperties,
-                  deepDefaults(spec.propertiesDefaultArray)
-                ),
+                properties: withDefaultProperties(spec)(properties),
                 dependencies: resolvedDependencies,
                 spec,
                 live,
@@ -861,7 +882,7 @@ const makeUpdate =
     )();
 
 const makePlanUpsert =
-  ({ planUpdate }) =>
+  ({ planUpdate, spec, config }) =>
   ({ resource, lives, targetResources }) =>
     pipe(
       tap((params) => {
@@ -907,6 +928,7 @@ const makePlanUpsert =
                 resource: resource.toJSON(),
                 target: resource.spec.displayResource()(target),
                 live: resource.spec.displayResource()(live),
+                cost: spec.cost({ config })(target),
                 providerName: resource.toJSON().providerName,
               },
             ],
@@ -1063,6 +1085,7 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getCost,
   create,
   update,
   planUpsert,
@@ -1093,6 +1116,7 @@ const buildResourceObject = ({
   attributes,
   properties,
   resolveConfig,
+  getCost,
   create,
   update,
   planUpsert,
@@ -1192,6 +1216,7 @@ export const ResourceMaker = ({
     }),
     assign({
       resolveConfig: makeResolveConfig,
+      getCost: makeGetCost,
     }),
     assign({
       getLive: makeGetLive,

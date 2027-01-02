@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 
+import { createCost } from "../AwsCost.js";
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -9,16 +10,15 @@ import { KmsReplicaKey } from "./KmsReplicaKey.js";
 
 const GROUP = "KMS";
 
+const cost = createCost(import.meta.dirname);
+
 const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
 export default pipe(
-  () => [
-    //
-    KmsKey({ compare }),
-    KmsReplicaKey({ compare }),
-  ],
+  () => ({ compare, cost }),
+  all([KmsKey, KmsReplicaKey]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

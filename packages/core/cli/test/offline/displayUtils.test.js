@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, first, flatMap, get, map, pipe, size, slice, split } from "riocuru";
+import { callProp, every, first, flatMap, forEach, get, join, lte, map, pipe, size, slice, split } from "riocuru";
 import {
   displayListSummary,
   displayLive,
   displayPlan,
+  displayPlanCost,
   displayPlanDestroySummary,
   displayPlanSummary,
+  displayPrices,
 } from "../../displayUtils.js";
 
 const vpc = {
@@ -53,6 +55,22 @@ const printed = () =>
 
 // The printed lines without the outer table
 const printedItem = pipe(printed, slice(3, -3));
+
+const nat = { name: "NAT gateway", monthly: 32.85 };
+
+const paid = { ...create, cost: [nat] };
+
+const displayCost = ({ resultCreate }) =>
+  displayPlanCost([
+    { error: "error" },
+    { providerName: "aws", resultCreate },
+  ]);
+
+const printedText = pipe(printed, join("\n"));
+
+const assertPrinted = forEach((expected) =>
+  assert.match(printedText(), expected)
+);
 
 describe("displayUtils", () => {
   before(() => {
@@ -117,6 +135,41 @@ describe("displayUtils", () => {
       "│ EC2::Vpc │ vpc                    │",
       "└──────────┴────────────────────────┘",
     ]);
+  });
+
+  it("displayPlanCost", () => {
+    displayCost({
+      resultCreate: [
+        paid,
+        { ...create, cost: [nat, { ...nat, name: "disk", monthly: NaN }] },
+        { ...create, cost: [] },
+        create,
+        update,
+      ],
+    });
+    assertPrinted([
+      /EC2::Vpc vpc +│ \$32\.85\/month/,
+      /disk not/,
+      /TOTAL of the +│ \$65\.70\/month/,
+      /Free: EC2::Vpc [^]*32\.85[^]*TOTAL/,
+      /Unknown price: EC2::Vpc vpc /,
+    ]);
+  });
+
+  it("displayPlanCost without cost", () => {
+    displayCost({ resultCreate: [create] });
+    assert.deepEqual(printed(), []);
+  });
+
+  it("displayPrices, even without any known price", () => {
+    displayPrices([{ providerName: "aws", resources: [create] }]);
+    assertPrinted([/Cost of all the/, /Unknown price: EC2::Vpc vpc /]);
+  });
+
+  it("displayPlanCost fits in the terminal", () => {
+    displayCost({ resultCreate: [paid] });
+    assertPrinted([/TOTAL +│ \$32\.85\/month/]);
+    assert(pipe(printed, every(pipe(size, lte(40))))());
   });
 
   it("displayPlanDestroySummary", () => {

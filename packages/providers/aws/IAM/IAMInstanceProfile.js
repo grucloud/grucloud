@@ -104,8 +104,9 @@ const decorate = ({ endpoint }) =>
     })
   );
 
-export const IAMInstanceProfile = ({ compare }) => ({
+export const IAMInstanceProfile = ({ compare, cost }) => ({
   type: "InstanceProfile",
+  cost: cost.free,
   package: "iam",
   client: "IAM",
   propertiesDefault: {},

@@ -26,6 +26,24 @@ Read the changes before committing them. When a resource needs one of these fiel
 
 To add a service, create its `readOnlyFields.json` with the path of its schema, `{ "model": "efs/service/2015-02-01/efs-2015-02-01.json" }` for EFS, call `withReadOnlyFields(import.meta.dirname)` in its `Spec.js`, and run the command.
 
+### Prices
+
+`gc plan` displays what the resources to deploy cost per month, and `gc price` what all the resources cost, without any request nor AWS account. The prices are the on-demand ones in a file of each service, such as [EC2Prices.json](./EC2/EC2Prices.json), so the plan sends no other request for them. This command updates them from the [public price lists of AWS](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html), without an AWS account:
+
+```sh
+pnpm run prices
+pnpm run prices KMS RDS eu-west-1
+```
+
+The first one is for all the services in us-east-1, the only region in the files for now. It downloads 300 MB for EC2, which takes several minutes. The second one is for these services and regions, and keeps the other regions.
+
+- Priced: `EC2::Instance` as a shared Linux one, so a Windows one costs more than displayed, `EC2::Volume`, `EC2::NatGateway`, `EC2::ElasticIpAddress`, `ElasticLoadBalancingV2::LoadBalancer`, `RDS::DBInstance`, `DocDB::DBInstance`, `SecretsManager::Secret` and `KMS::Key`.
+- The plan lists the other resources under "Unknown price", unless they are declared free, such as a VPC or a role.
+- Not included: the traffic, the requests, the storage which grows such as the one of Aurora and DocumentDB, the surcharges of the I/O-Optimized clusters and of the extended support, the public address that a subnet gives to an instance, the additional IOPS and throughput, the free tier and the taxes.
+- The plan only counts the resources to create, not the ones to update or to destroy.
+
+To add a resource: the path of its price in the price lists of the service, such as [EC2PriceLists.js](./EC2/EC2PriceLists.js), then `cost` in its definition, with the functions of [AwsCost.js](./AwsCost.js) that the `Spec.js` gives it beside `compare`. A service without price lists also needs `createCost(import.meta.dirname)` in the `Spec.js`, and the command above to write its prices.
+
 ### Names in the schemas
 
 This command downloads the schemas of all the services, and compares them with the `getParam`, `getField` and `ignoreErrorCodes` of the resources, and with the names of the tokens in [paging.js](./paging.js). A resource whose tokens have other names has its own `paging`. It needs the network, and no AWS account:

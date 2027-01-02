@@ -97,8 +97,11 @@ const ignoreErrorCodes = [
 // });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-export const ElasticLoadBalancingV2LoadBalancer = ({ compare }) => ({
+export const ElasticLoadBalancingV2LoadBalancer = ({ compare, cost }) => ({
   type: "LoadBalancer",
+  cost: cost.costOf(({ Type = "application" }) => [
+    { name: "load balancer", hour: ["LoadBalancer", Type] },
+  ]),
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   // AWS accepts it in another operation, or under another name

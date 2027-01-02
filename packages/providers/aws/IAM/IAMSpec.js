@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -21,6 +22,7 @@ import {
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
+import { free } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { IAMGroup } from "./IAMGroup.js";
@@ -50,21 +52,26 @@ import {
 
 const GROUP = "IAM";
 
+// Nothing to pay in IAM
+const cost = { free };
+
 const compare = compareAws({});
 
 const createResource = pipe(
+  applyTo({ compare, cost }),
   withReadOnlyFields(import.meta.dirname),
   createAwsService
 );
 
 export default pipe(
   () => [
-    createResource(IAMGroup({ compare })),
-    createResource(IAMGroupPolicy({ compare })),
-    createResource(IAMInstanceProfile({ compare })),
-    createResource(IAMOpenIDConnectProvider({ compare })),
+    createResource(IAMGroup),
+    createResource(IAMGroupPolicy),
+    createResource(IAMInstanceProfile),
+    createResource(IAMOpenIDConnectProvider),
     {
       type: "Policy",
+      cost: cost.free,
       Client: IAMPolicy,
       inferName: () =>
         pipe(
@@ -97,6 +104,7 @@ export default pipe(
     },
     {
       type: "Role",
+      cost: cost.free,
       Client: IAMRole,
       inferName: () => get("RoleName"),
       propertiesDefault: { Path: "/", MaxSessionDuration: 3600 },
@@ -222,10 +230,10 @@ export default pipe(
         ...findDependenciesRole(),
       },
     },
-    createResource(IAMSAMLProvider({ compare })),
-    createResource(IAMUser({ compare })),
-    createResource(IAMUserPolicy({ compare })),
-    createResource(IAMVirtualMFADevice({ compare })),
+    createResource(IAMSAMLProvider),
+    createResource(IAMUser),
+    createResource(IAMUserPolicy),
+    createResource(IAMVirtualMFADevice),
   ],
   map(defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) }))
 );

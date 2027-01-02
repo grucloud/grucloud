@@ -328,8 +328,9 @@ const createRouteVpcEndpoint =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2Route = ({ compare }) => ({
+export const EC2Route = ({ compare, cost }) => ({
   type: "Route",
+  cost: cost.free,
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

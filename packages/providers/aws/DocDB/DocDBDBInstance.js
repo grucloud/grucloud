@@ -42,8 +42,11 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBDBInstance = () => ({
+export const DocDBDBInstance = ({ cost }) => ({
   type: "DBInstance",
+  cost: cost.costOf(({ DBInstanceClass }) => [
+    { name: "instance", hour: ["Instance", DBInstanceClass] },
+  ]),
   package: "docdb",
   client: "DocDB",
   propertiesDefault: { Engine: "docdb" },

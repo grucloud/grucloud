@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  applyTo,
   all,
   defaultsDeep,
   evolve,
@@ -13,6 +14,7 @@ import {
   tap,
   when,
 } from "riocuru";
+import { createCost } from "../AwsCost.js";
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import { isOurMinion } from "../AwsCommon.js";
 
@@ -103,38 +105,39 @@ import { EC2VpnConnectionRoute } from "./EC2VpnConnectionRoute.js";
 
 const GROUP = "EC2";
 
+const cost = createCost(import.meta.dirname);
+
 const createResource = pipe(
+  applyTo({ compare: compareEC2, cost }),
   withReadOnlyFields(import.meta.dirname),
   createAwsService
 );
 
 export default pipe(
   () => [
-    createResource(EC2ClientVpnAuthorizationRule({ compare: compareEC2 })),
-    createResource(EC2ClientVpnEndpoint({ compare: compareEC2 })),
-    createResource(EC2ClientVpnTargetNetwork({ compare: compareEC2 })),
-    createResource(EC2CoipPool({ compare: compareEC2 })),
-    createResource(EC2CustomerGateway({ compare: compareEC2 })),
-    createResource(EC2DhcpOptions({ compare: compareEC2 })),
-    createResource(EC2DhcpOptionsAssociation({ compare: compareEC2 })),
-    createResource(EC2EgressOnlyInternetGateway({})),
-    createResource(EC2ElasticIpAddress({ compare: compareEC2 })),
-    createResource(EC2ElasticIpAddressAssociation({ compare: compareEC2 })),
-    createResource(EC2Fleet({ compare: compareEC2 })),
-    createResource(EC2FlowLogs({ compare: compareEC2 })),
-    createResource(EC2Instance({ compare: compareEC2 })),
-    createResource(EC2InternetGateway({ compare: compareEC2 })),
-    createResource(EC2InternetGatewayAttachment({})),
-    createResource(EC2Ipam({ compare: compareEC2 })),
-    createResource(EC2IpamPool({ compare: compareEC2 })),
-    createResource(EC2IpamPoolCidr({ compare: compareEC2 })),
-    createResource(EC2IpamResourceDiscovery({ compare: compareEC2 })),
-    createResource(
-      EC2IpamResourceDiscoveryAssociation({ compare: compareEC2 })
-    ),
-    createResource(EC2IpamScope({ compare: compareEC2 })),
-    createResource(EC2KeyPair({ compare: compareEC2 })),
-    //createResource(EC2LocalGatewayRoute({ compare: compareEC2 })),
+    createResource(EC2ClientVpnAuthorizationRule),
+    createResource(EC2ClientVpnEndpoint),
+    createResource(EC2ClientVpnTargetNetwork),
+    createResource(EC2CoipPool),
+    createResource(EC2CustomerGateway),
+    createResource(EC2DhcpOptions),
+    createResource(EC2DhcpOptionsAssociation),
+    createResource(EC2EgressOnlyInternetGateway),
+    createResource(EC2ElasticIpAddress),
+    createResource(EC2ElasticIpAddressAssociation),
+    createResource(EC2Fleet),
+    createResource(EC2FlowLogs),
+    createResource(EC2Instance),
+    createResource(EC2InternetGateway),
+    createResource(EC2InternetGatewayAttachment),
+    createResource(EC2Ipam),
+    createResource(EC2IpamPool),
+    createResource(EC2IpamPoolCidr),
+    createResource(EC2IpamResourceDiscovery),
+    createResource(EC2IpamResourceDiscoveryAssociation),
+    createResource(EC2IpamScope),
+    createResource(EC2KeyPair),
+    //createResource(EC2LocalGatewayRoute),
     {
       type: "LaunchTemplate",
       Client: EC2LaunchTemplate,
@@ -295,9 +298,9 @@ export default pipe(
         },
       },
     },
-    createResource(EC2LocalGatewayRouteTable({ compare: compareEC2 })),
-    createResource(EC2ManagedPrefixList({ compare: compareEC2 })),
-    createResource(EC2NatGateway({})),
+    createResource(EC2LocalGatewayRouteTable),
+    createResource(EC2ManagedPrefixList),
+    createResource(EC2NatGateway),
     {
       type: "NetworkAcl",
       Client: EC2NetworkAcl,
@@ -313,60 +316,54 @@ export default pipe(
         },
       },
     },
-    createResource(EC2NetworkInsightsAccessScope({ compare: compareEC2 })),
-    createResource(EC2NetworkInsightsAnalysis({ compare: compareEC2 })),
-    createResource(EC2NetworkInsightsPath({ compare: compareEC2 })),
-    createResource(EC2NetworkInterface({ compare: compareEC2 })),
-    createResource(
-      EC2NetworkPerformanceMetricSubscription({ compare: compareEC2 })
-    ),
-    createResource(EC2PlacementGroup({ compare: compareEC2 })),
-    createResource(EC2PublicIpv4Pool({ compare: compareEC2 })),
-    createResource(EC2Route({ compare: compareEC2 })),
-    createResource(EC2RouteTable({ compare: compareEC2 })),
-    createResource(EC2RouteTableAssociation({ compare: compareEC2 })),
-    createResource(EC2SecurityGroup({ compare: compareEC2 })),
-    createResource(EC2SecurityGroupRuleIngress({ compare: compareEC2 })),
-    createResource(EC2SecurityGroupRuleEgress({ compare: compareEC2 })),
-    createResource(EC2Subnet({ compare: compareEC2 })),
+    createResource(EC2NetworkInsightsAccessScope),
+    createResource(EC2NetworkInsightsAnalysis),
+    createResource(EC2NetworkInsightsPath),
+    createResource(EC2NetworkInterface),
+    createResource(EC2NetworkPerformanceMetricSubscription),
+    createResource(EC2PlacementGroup),
+    createResource(EC2PublicIpv4Pool),
+    createResource(EC2Route),
+    createResource(EC2RouteTable),
+    createResource(EC2RouteTableAssociation),
+    createResource(EC2SecurityGroup),
+    createResource(EC2SecurityGroupRuleIngress),
+    createResource(EC2SecurityGroupRuleEgress),
+    createResource(EC2Subnet),
 
-    createResource(EC2TrafficMirrorFilter({ compare: compareEC2 })),
-    // createResource(EC2TrafficMirrorFilterRule({ compare: compareEC2 })),
-    createResource(EC2TrafficMirrorSession({ compare: compareEC2 })),
-    createResource(EC2TrafficMirrorTarget({ compare: compareEC2 })),
+    createResource(EC2TrafficMirrorFilter),
+    // createResource(EC2TrafficMirrorFilterRule),
+    createResource(EC2TrafficMirrorSession),
+    createResource(EC2TrafficMirrorTarget),
 
-    createResource(EC2TransitGateway({ compare: compareEC2 })),
-    createResource(EC2TransitGatewayAttachment({ compare: compareEC2 })),
-    createResource(EC2TransitGatewayPeeringAttachment({ compare: compareEC2 })),
-    createResource(EC2TransitGatewayRoute({ compare: compareEC2 })),
-    createResource(EC2TransitGatewayRouteTable({ compare: compareEC2 })),
-    createResource(
-      EC2TransitGatewayRouteTableAssociation({ compare: compareEC2 })
-    ),
-    createResource(
-      EC2TransitGatewayRouteTablePropagation({ compare: compareEC2 })
-    ),
-    createResource(EC2TransitGatewayVpcAttachment({ compare: compareEC2 })),
-    createResource(EC2TransitGatewayVpnAttachment({ compare: compareEC2 })),
+    createResource(EC2TransitGateway),
+    createResource(EC2TransitGatewayAttachment),
+    createResource(EC2TransitGatewayPeeringAttachment),
+    createResource(EC2TransitGatewayRoute),
+    createResource(EC2TransitGatewayRouteTable),
+    createResource(EC2TransitGatewayRouteTableAssociation),
+    createResource(EC2TransitGatewayRouteTablePropagation),
+    createResource(EC2TransitGatewayVpcAttachment),
+    createResource(EC2TransitGatewayVpnAttachment),
 
-    createResource(EC2VerifiedAccessEndpoint({ compare: compareEC2 })),
-    createResource(EC2VerifiedAccessGroup({ compare: compareEC2 })),
-    createResource(EC2VerifiedAccessInstance({ compare: compareEC2 })),
-    createResource(EC2VerifiedAccessTrustProvider({ compare: compareEC2 })),
+    createResource(EC2VerifiedAccessEndpoint),
+    createResource(EC2VerifiedAccessGroup),
+    createResource(EC2VerifiedAccessInstance),
+    createResource(EC2VerifiedAccessTrustProvider),
 
-    createResource(EC2Volume({ compare: compareEC2 })),
-    createResource(EC2VolumeAttachment({ compare: compareEC2 })),
-    createResource(EC2Vpc({ compare: compareEC2 })),
-    createResource(EC2VpcEndpoint({ compare: compareEC2 })),
-    createResource(EC2VpcEndpointService({ compare: compareEC2 })),
-    createResource(EC2VpcIpv4CidrBlockAssociation({ compare: compareEC2 })),
-    createResource(EC2VpcPeeringConnection({ compare: compareEC2 })),
-    createResource(EC2VpcPeeringConnectionAccepter({ compare: compareEC2 })),
-    createResource(EC2VpnConnection({ compare: compareEC2 })),
-    createResource(EC2VpnConnectionRoute({ compare: compareEC2 })),
-    createResource(EC2VpnGateway({ compare: compareEC2 })),
-    createResource(EC2VpnGatewayAttachment({ compare: compareEC2 })),
-    createResource(EC2VpnGatewayRoutePropagation({ compare: compareEC2 })),
+    createResource(EC2Volume),
+    createResource(EC2VolumeAttachment),
+    createResource(EC2Vpc),
+    createResource(EC2VpcEndpoint),
+    createResource(EC2VpcEndpointService),
+    createResource(EC2VpcIpv4CidrBlockAssociation),
+    createResource(EC2VpcPeeringConnection),
+    createResource(EC2VpcPeeringConnectionAccepter),
+    createResource(EC2VpnConnection),
+    createResource(EC2VpnConnectionRoute),
+    createResource(EC2VpnGateway),
+    createResource(EC2VpnGatewayAttachment),
+    createResource(EC2VpnGatewayRoutePropagation),
   ],
   map(defaultsDeep({ group: GROUP, compare: compareEC2({}), isOurMinion }))
 );

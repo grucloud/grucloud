@@ -26,6 +26,7 @@ import {
   prepend,
   reduce,
   size,
+  some,
   switchCase,
   tap,
   tryCatch,
@@ -36,9 +37,11 @@ import {
   slice,
   split,
   isNotEmpty,
+  uniq,
 } from "riocuru";
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
+import { toCosts } from "../cost.js";
 import { displayType } from "../ProviderCommon.js";
 const style = (format) => (value) => util.styleText(format, String(value));
 const red = style("red");
@@ -189,6 +192,102 @@ export const displayPlanSummary = pipe(
       printTable
     )
   )
+);
+
+const formatPrice = (monthly) => `$${monthly.toFixed(2)}/month`;
+
+const missingItems = pipe(
+  get("missing"),
+  switchCase(isEmpty, "", (names) => `, ${names.join(" and ")} not included`)
+);
+
+const typeAndName = (resource) =>
+  `${displayType(resource)} ${resource.displayName}`;
+
+const paidRow = all([
+  (paid) => `${typeAndName(paid.resource)}${missingItems(paid)}`,
+  pipe(get("monthly"), formatPrice),
+]);
+
+// $12345.67/month
+const PRICE_WIDTH = 18;
+
+const resourcesRows = ({ title, toName, resources }) =>
+  pipe(
+    resources,
+    map(toName),
+    uniq,
+    switchCase(isEmpty, [], (names) => [
+      wideRow(`${title}: ${names.join(", ")}`),
+    ])
+  );
+
+const totalTitle = switchCase(
+  or(
+    pipe(get("unknown"), isNotEmpty),
+    pipe(get("paid"), some(pipe(get("missing"), isNotEmpty)))
+  ),
+  "TOTAL of the known prices",
+  "TOTAL"
+);
+
+const costRows = (title) =>
+  ({ paid, free, unknown, total }) => [
+    wideRow(yellow(title)),
+    ...resourcesRows({
+      title: "Free",
+      toName: displayType,
+      resources: free,
+    }),
+    ...pipe(paid, map(paidRow)),
+    [totalTitle({ paid, unknown }), formatPrice(total)],
+    wideRow("Without the traffic, the requests, the free tier and the taxes"),
+    ...resourcesRows({
+      title: "Unknown price",
+      toName: typeAndName,
+      resources: unknown,
+    }),
+  ];
+
+const costColWidths = () => [
+  Math.max(16, getColumnSize() - PRICE_WIDTH - 3),
+  PRICE_WIDTH,
+];
+
+const hasCost = pipe(
+  toCosts,
+  or(pipe(get("paid"), isNotEmpty), pipe(get("free"), isNotEmpty))
+);
+
+// resources: [{ resource, cost }]
+const displayCost = ({ title, resources }) =>
+  pipe(
+    resources,
+    toCosts,
+    all({
+      rows: costRows(title),
+      colWidths: costColWidths,
+      wordWrap: () => true,
+    }),
+    printTable
+  );
+
+export const displayPlanCost = pipe(
+  filterOut(get("error")),
+  map(({ providerName, resultCreate }) => ({
+    title: `Cost of the resources to deploy for provider ${providerName}`,
+    resources: pipe(resultCreate, filter(eq(get("action"), "CREATE"))),
+  })),
+  // Nothing for the providers whose resources have no cost
+  filter(pipe(get("resources"), hasCost)),
+  forEach(displayCost)
+);
+
+export const displayPrices = forEach(({ providerName, resources }) =>
+  displayCost({
+    title: `Cost of all the resources for provider ${providerName}`,
+    resources,
+  })
 );
 
 export const displayPlanDestroySummary = forEach(

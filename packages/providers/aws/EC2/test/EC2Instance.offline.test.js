@@ -3,13 +3,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { get, noop, pipe, tap } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { generateCode } from "../../gencodeTester.js";
 import { EC2Instance } from "../EC2Instance.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const spec = {
   omitPropertiesExtra: [],
   propertiesDefaultArray: [],
-  ...EC2Instance(),
+  ...EC2Instance({ cost }),
   // The one of EC2Instance needs the other resources
   findName: () => get("InstanceId"),
   group: "EC2",

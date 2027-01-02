@@ -105,8 +105,9 @@ const routesDelete = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2RouteTable = ({ compare }) => ({
+export const EC2RouteTable = ({ compare, cost }) => ({
   type: "RouteTable",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   inferName:

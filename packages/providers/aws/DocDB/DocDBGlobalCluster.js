@@ -18,8 +18,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBGlobalCluster = () => ({
+export const DocDBGlobalCluster = ({ cost }) => ({
   type: "GlobalCluster",
+  cost: cost.free,
   package: "docdb",
   client: "DocDB",
   omitProperties: ["TagList"],

@@ -7,7 +7,7 @@ import { injectAnswers } from "@grucloud/prompts";
 
 import { MockProvider } from "../MockProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
-import { callProp, get, identity, pipe, pluck, tap } from "riocuru";
+import { callProp, get, identity, pipe, pluck, tap, unless } from "riocuru";
 import { command, force, expectFailure, checkSuccess } from "./commands.js";
 
 const createCli =
@@ -107,6 +107,31 @@ describe("MockProviderCli", function () {
       )
     );
   });
+  it(
+    "price does not start the provider",
+    pipe(
+      createCli(
+        tap((provider) => {
+          provider.start = unless(get("offline"), failure);
+          provider.getTargetResources = () => [
+            {
+              toJSON: () => ({ groupType: "Compute::Server", displayName: "a" }),
+              getCost: () => [{ name: "server", monthly: 2 }],
+            },
+            { isDefault: true },
+          ];
+        })
+      ),
+      command("price")(),
+      get("results.0"),
+      ({ resources, total }) => {
+        assert.deepEqual(pipe(resources, pluck("cost")), [
+          [{ name: "server", monthly: 2 }],
+        ]);
+        assert.equal(total, 2);
+      }
+    )
+  );
   it(
     "delete with multiple ids",
     pipe(createCli(), (cli) =>

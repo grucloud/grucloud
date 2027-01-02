@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import {
+  all,
+  applyTo,
+  callProp,
+  eq,
+  find,
+  get,
+  map,
+  pipe,
+  pluck,
+  prepend,
+} from "riocuru";
+import { toPrices } from "../scripts/prices.js";
+
+const require = createRequire(import.meta.url);
+
+export const readPrices = (service) =>
+  require(`../${service}/${service}Prices.json`)["us-east-1"];
+
+const monthlyOf = ({
+  createSpecs,
+  type,
+  properties = {},
+  config = { region: "us-east-1" },
+}) =>
+  pipe(
+    { config },
+    createSpecs,
+    find(eq(get("type"), type)),
+    callProp("cost", { config }),
+    applyTo(properties),
+    pluck("monthly")
+  );
+
+const assertMonthly =
+  (createSpecs) =>
+  ({ expected, ...input }) =>
+    assert.deepEqual(
+      monthlyOf({ createSpecs, ...input }),
+      expected,
+      input.type
+    );
+
+// Without any unknown price
+const assertPriced =
+  (createSpecs) =>
+  ({ expected, ...input }) => {
+    assert(expected.every(Number.isFinite), input.type);
+    assertMonthly(createSpecs)({ expected, ...input });
+  };
+
+// What a resource costs, from the specs of its service: costAssertions(createSpecs)
+export const costAssertions = all({ assertMonthly, assertPriced });
+
+const HEADER =
+  '"SKU","TermType","Unit","PricePerUnit","Currency","PriceDescription","Group","usageType","operation"';
+
+// The group is empty, without quotes.
+const toLine = ({
+  term = "OnDemand",
+  unit = "Hrs",
+  price = 1,
+  usage,
+  operation = "",
+}) =>
+  `"ABC","${term}","${unit}","${price}","USD","a ""quoted"", text",,"${usage}","${operation}"`;
+
+const assertEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
+
+// The prices that a price list keeps from its lines
+export const assertPrices = ({ priceLists: [priceList], lines, expected }) =>
+  pipe(
+    lines,
+    map(toLine),
+    prepend([HEADER]),
+    toPrices(priceList),
+    assertEqual(expected)
+  );

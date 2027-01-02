@@ -218,6 +218,13 @@ export const runProgram = run({
       run: runCommand("planQuery"),
     },
     {
+      name: "price",
+      description:
+        "Display what all the resources cost per month, without any request",
+      options: [optionFilteredByProvider],
+      run: runCommand("price"),
+    },
+    {
       name: "run",
       aliases: ["r"],
       description: "run onDeployed or onDestroy",

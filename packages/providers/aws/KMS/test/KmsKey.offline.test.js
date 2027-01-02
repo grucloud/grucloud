@@ -1,10 +1,14 @@
+import path from "node:path";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { assign, get, identity, pipe, tap } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { KmsKey } from "../KmsKey.js";
 import { findName } from "../KMSCommon.js";
 
-const { getByName } = KmsKey({ compare: identity });
+const cost = createCost(path.join(import.meta.dirname, ".."));
+
+const { getByName } = KmsKey({ compare: identity, cost });
 
 const XRAY = "alias/aws/xray";
 

@@ -56,8 +56,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBDBClusterParameterGroup = () => ({
+export const DocDBDBClusterParameterGroup = ({ cost }) => ({
   type: "DBClusterParameterGroup",
+  cost: cost.free,
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {},

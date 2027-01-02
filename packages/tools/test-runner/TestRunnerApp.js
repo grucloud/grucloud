@@ -7,6 +7,7 @@ import {
   assign,
   eq,
   every,
+  evolve,
   filter,
   first,
   flatMap,
@@ -63,6 +64,7 @@ import {
 import { showMemory } from "./emulator/memory.js";
 import { reserveEmulators } from "./emulator/reserveEmulators.js";
 import { findExamples } from "./findExamples.js";
+import { selectFree } from "./freeExamples.js";
 import { FAILED_FILE, report } from "./report.js";
 import { showGencodeDiffs } from "./gencodeDiff.js";
 import { createTestRunner } from "./TestRunner.js";
@@ -105,8 +107,8 @@ const selectExamples = pipe(
     root: get("input"),
     services: get("services"),
     exclude: get("exclude"),
-    // An emulator costs nothing
-    withExpensive: or(get("expensive"), get("emulator")),
+    // An emulator costs nothing, and --free looks at the prices
+    withExpensive: or(get("expensive"), get("emulator"), get("free")),
   }),
   findExamples,
   tap.if(pipe(get("skipped"), isNotEmpty), ({ skipped }) =>
@@ -122,6 +124,24 @@ const selectExamples = pipe(
     )
   ),
   get("examples")
+);
+
+const keepFree = pipe(
+  tap((examples) =>
+    console.log(`Looking for the free ones of ${size(examples)} examples`)
+  ),
+  (examples) =>
+    pipe(
+      examples,
+      selectFree,
+      tap((free) =>
+        console.log(
+          `Skipping ${
+            size(examples) - size(free)
+          } examples which are not free, or have a resource without a known price`
+        )
+      )
+    )
 );
 
 const listTestProfiles = pipe(
@@ -282,6 +302,7 @@ const main = pipe(
     cleanup: selectCleanup,
     isKept: not(get("cleanup")),
   }),
+  when(get("free"), evolve({ examples: keepFree })),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
@@ -358,6 +379,11 @@ const program = {
       flags: "--expensive",
       description:
         "run the expensive examples too, for instance RDS or MSK. Always the case with --emulator",
+    },
+    {
+      flags: "--free",
+      description:
+        'only run the examples which cost nothing according to "gc price": the ones with a resource whose price is not known are skipped too',
     },
     {
       flags: "--timeout <minutes>",

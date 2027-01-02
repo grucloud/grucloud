@@ -239,8 +239,9 @@ const updateVpcProperty = ({ path, propertyKey }) =>
     onUpdated: onUpdated({ path, propertyKey }),
   });
 
-export const EC2Vpc = ({ compare }) => ({
+export const EC2Vpc = ({ compare, cost }) => ({
   type: "Vpc",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   findName,

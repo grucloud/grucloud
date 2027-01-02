@@ -88,8 +88,9 @@ const createReadOnly = ({ endpoint }) =>
     )
   );
 
-export const KmsKey = () => ({
+export const KmsKey = ({ cost }) => ({
   type: "Key",
+  cost: cost.costOf(() => [{ name: "key", month: ["Key"] }]),
   package: "kms",
   client: "KMS",
   cannotBeDeleted,

@@ -100,8 +100,9 @@ const decorate = ({ endpoint, lives, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-export const EC2NatGateway = () => ({
+export const EC2NatGateway = ({ cost }) => ({
   type: "NatGateway",
+  cost: cost.costOf(() => [{ name: "NAT gateway", hour: ["NatGateway"] }]),
   destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",

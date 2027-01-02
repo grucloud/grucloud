@@ -39,8 +39,9 @@ const saveKeyToFile =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2KeyPair = () => ({
+export const EC2KeyPair = ({ cost }) => ({
   type: "KeyPair",
+  cost: cost.free,
   package: "ec2",
   client: "EC2",
   propertiesDefault: { KeyType: "rsa" },

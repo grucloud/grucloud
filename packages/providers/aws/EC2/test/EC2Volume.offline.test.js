@@ -1,8 +1,12 @@
+import path from "node:path";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { get, pipe } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
+import { createCost } from "../../AwsCost.js";
 import { EC2Volume } from "../EC2Volume.js";
+
+const cost = createCost(path.join(import.meta.dirname, ".."));
 
 const config = {
   ...configProviderDefault,
@@ -15,7 +19,7 @@ const config = {
 const getZone = (properties) =>
   pipe(
     { name: "volume", properties, dependencies: {}, config },
-    EC2Volume().configDefault,
+    EC2Volume({ cost }).configDefault,
     get("AvailabilityZone")
   );
 

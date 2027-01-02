@@ -479,8 +479,29 @@ const getLaunchTemplateVersionFromTags = pipe(
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2Instance = () => ({
+export const EC2Instance = ({ cost }) => ({
   type: "Instance",
+  cost: cost.costOf(({ InstanceType, Placement, BlockDeviceMappings = [{}] }) => [
+    // The prices are the ones of the shared instances: "dedicated" and "host" are not known.
+    {
+      name: "instance",
+      hour: [
+        pipe(
+          Placement,
+          get("Tenancy", "default"),
+          switchCase(eq("default"), "Instance", identity)
+        ),
+        InstanceType,
+      ],
+    },
+    // Without mapping, the image gives the size of the volume.
+    ...pipe(
+      BlockDeviceMappings,
+      map(({ Ebs: { VolumeType, VolumeSize } = {} }) =>
+        cost.volumeItem({ VolumeType, size: VolumeSize })
+      )
+    ),
+  ]),
   package: "ec2",
   client: "EC2",
   findName,

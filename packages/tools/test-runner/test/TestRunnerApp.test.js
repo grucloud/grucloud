@@ -22,6 +22,7 @@ import {
   forEach,
   get,
   includes,
+  join,
   map,
   or,
   pipe,
@@ -147,10 +148,7 @@ const collectOutput = (app) =>
 const readText = (file) => readFile(file, "utf-8");
 
 const findFile = (name) =>
-  pipe(
-    (logs) => readdir(logs, { recursive: true }),
-    find(endsWith(name))
-  );
+  pipe((logs) => readdir(logs, { recursive: true }), find(endsWith(name)));
 
 // The content of a file of the logs, or undefined when nothing was run
 const readLogs = (name) =>
@@ -166,12 +164,13 @@ const readLogs = (name) =>
 // { results, dropped }
 const readReport = readLogs("results.json");
 
-const start = pipe(
-  assign({ root: createRoot }),
+const startIn = pipe(
   assign({ endpoint: pipe(get("root"), startFakeAws) }),
   assign({ child: spawnApp, output: () => "" }),
   tap(collectOutput)
 );
+
+const start = pipe(assign({ root: createRoot }), startIn);
 
 const isClosed = pipe(get("child.exitCode"), Number.isInteger);
 
@@ -192,6 +191,8 @@ const waitForEnd = pipe(
 );
 
 const runApp = pipe(start, waitForEnd);
+
+const runIn = pipe(startIn, waitForEnd);
 
 const interrupt = tap(({ child }) => child.kill("SIGINT"));
 
@@ -246,6 +247,31 @@ const assertCleanups = (expected) =>
 
 const WAIT_FOR_EVER =
   'sleep 60 & echo $! > "$ROOT/tmp"; mv "$ROOT/tmp" "$ROOT/pid"; wait';
+
+// "gc price" writes the costs of the example in its last argument: nothing when it fails.
+const PRICES = `
+case "$PWD" in
+  *free|*paid-update) costs='{ "cost": [] }';;
+  *unknown) costs='{ "cost": [] }, {}';;
+  *paid) costs='{ "cost": [{ "name": "a", "monthly": 1 }] }';;
+  *nothing) costs='';;
+  *) exit 1;;
+esac
+case "$*" in *resourcesUpdate1*) costs='{}';; esac
+for file; do :; done
+echo "{ \\"result\\": { \\"results\\": [{ \\"resources\\": [$costs] }] } }" > "$file"
+`;
+
+const addUpdate = (name) =>
+  tap(({ root }) =>
+    pipe(
+      ["examples", name, "test"],
+      join(path.sep),
+      joinTo(root),
+      tap(createDirectory),
+      writeTo("resourcesUpdate1.js")("")
+    )
+  );
 
 const assertLog = ({ log, profile }) =>
   pipe(log, readText, assertEqual(`${profile} true\n`));
@@ -567,6 +593,35 @@ describe("gc-test", () => {
       runApp,
       assertCode(0),
       assertStatuses({ "Lambda/simple": "passed", "RDS/postgres": "passed" })
+    ));
+
+  it("only runs the free examples with --free", () =>
+    pipe(
+      {
+        names: ["RDS/free", "unknown", "paid", "nothing", "price-fails"],
+        command: "true",
+        onCleanup: PRICES,
+        args: ["--free"],
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/Skipping 4 examples which are not free/),
+      assertStatuses({ "RDS/free": "passed" })
+    ));
+
+  it("does not run an example whose update is not free", () =>
+    pipe(
+      {
+        names: ["paid-update"],
+        command: "true",
+        onCleanup: PRICES,
+        args: ["--free"],
+      },
+      assign({ root: createRoot }),
+      addUpdate("paid-update"),
+      runIn,
+      assertCode(1),
+      assertOutput(/no examples in/)
     ));
 
   it("runs the services of the config file without --input", () =>

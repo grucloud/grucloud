@@ -168,8 +168,11 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-export const EC2Volume = () => ({
+export const EC2Volume = ({ cost }) => ({
   type: "Volume",
+  cost: cost.costOf(({ VolumeType, Size }) => [
+    cost.volumeItem({ VolumeType, size: Size }),
+  ]),
   package: "ec2",
   client: "EC2",
   findName,

@@ -35,6 +35,7 @@ Commands:
   init|i                         Initialise the cloud providers
   uninit|u                       Un-initialise the cloud providers
   plan|p [options]               Find out which resources need to be deployed or destroyed
+  price [options]                Display what all the resources cost per month, without any request
   run|r [options]                run onDeployed or onDestroy
   apply|a [options]              Apply the plan, a.k.a deploy the resources
   destroy|d [options]            Destroy the resources

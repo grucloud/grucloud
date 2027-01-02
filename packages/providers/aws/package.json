@@ -11,6 +11,7 @@
   "scripts": {
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
     "read-only-fields": "node scripts/generateReadOnlyFields.js",
+    "prices": "node scripts/fetchPrices.js",
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-isolation=none --test-timeout=1200000 './{,!(node_modules)/**}/*.test.js'",
     "test:schemas": "node --test --test-force-exit test/schemaNames.test.js",
     "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",

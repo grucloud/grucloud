@@ -51,8 +51,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-export const DocDBDBSubnetGroup = () => ({
+export const DocDBDBSubnetGroup = ({ cost }) => ({
   type: "DBSubnetGroup",
+  cost: cost.free,
   package: "docdb",
   client: "DocDB",
   propertiesDefault: {},
