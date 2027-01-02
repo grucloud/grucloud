@@ -2,10 +2,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { all, forEach, identity, map, noop, objOf, pipe, set, tap } from "riocuru";
+import {
+  all,
+  forEach,
+  identity,
+  map,
+  noop,
+  objOf,
+  pipe,
+  set,
+  tap,
+} from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { generateCode } from "../../gencodeTester.js";
 import { RestApi } from "../RestApi.js";
+import { createCost } from "../../AwsCost.js";
 
 const compare = compareAws({ tagsKey: "tags" });
 
@@ -13,7 +24,7 @@ const spec = {
   omitPropertiesExtra: [],
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
-  ...RestApi({ compare }),
+  ...RestApi({ cost: createCost(), compare }),
   group: "APIGateway",
   groupType: "APIGateway::RestApi",
 };

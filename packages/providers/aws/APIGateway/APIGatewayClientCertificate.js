@@ -52,8 +52,9 @@ const assignArn = ({ config }) =>
 const decorate = ({ config }) => pipe(assignArn({ config }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const APIGatewayClientCertificate = ({}) => ({
+export const APIGatewayClientCertificate = ({ cost }) => ({
   type: "ClientCertificate",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: findName,

@@ -791,8 +791,9 @@ const createDeployment = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const RestApi = ({ compare }) => ({
+export const RestApi = ({ compare, cost }) => ({
   type: "RestApi",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: () => get("name"),

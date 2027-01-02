@@ -19,8 +19,9 @@ const decorate = () =>
   pipe(({ value, ...other }) => ({ keyId: value, ...other }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const UsagePlanKey = ({}) => ({
+export const UsagePlanKey = ({ cost }) => ({
   type: "UsagePlanKey",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   // AWS accepts it in another operation, or under another name

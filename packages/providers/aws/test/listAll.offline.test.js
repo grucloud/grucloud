@@ -145,7 +145,7 @@ const deleteZoneRecords = tap((operations) =>
 
 // The details of a resource: decorate reads them
 const readDetails = ({ createSpec, operations, live }) =>
-  createSpec({ compare: () => identity }).getById.decorate({
+  createSpec({ compare: () => identity, cost: createCost() }).getById.decorate({
     config: { ...config, partition: "aws", accountId: () => "1" },
     endpoint: () => operations,
   })(live);

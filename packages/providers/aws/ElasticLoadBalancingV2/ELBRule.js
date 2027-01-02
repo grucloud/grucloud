@@ -168,8 +168,9 @@ const targetGroupProperties = ({ targetGroup }) =>
   )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
+export const ElasticLoadBalancingV2Rule = ({ compare, cost }) => ({
   type: "Rule",
+  cost: cost.free,
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   inferName:

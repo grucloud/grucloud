@@ -64,8 +64,9 @@ const decorate = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
+export const ElasticLoadBalancingV2TargetGroupAttachments = ({ cost }) => ({
   type: "TargetGroupAttachments",
+  cost: cost.free,
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
   propertiesDefault: {},

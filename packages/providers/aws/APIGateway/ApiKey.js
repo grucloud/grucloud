@@ -20,8 +20,9 @@ const buildArn =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
-export const ApiKey = ({}) => ({
+export const ApiKey = ({ cost }) => ({
   type: "ApiKey",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   inferName: () => get("name"),

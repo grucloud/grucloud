@@ -14,12 +14,13 @@ import {
 } from "riocuru";
 import { compareAws } from "../../AwsCommon.js";
 import { RestApi } from "../RestApi.js";
+import { createCost } from "../../AwsCost.js";
 
 const spec = {
   omitPropertiesExtra: [],
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
-  ...RestApi({ compare: compareAws({ tagsKey: "tags" }) }),
+  ...RestApi({ cost: createCost(), compare: compareAws({ tagsKey: "tags" }) }),
 };
 
 const RESULTS = {

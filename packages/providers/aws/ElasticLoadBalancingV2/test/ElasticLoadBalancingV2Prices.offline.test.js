@@ -1,4 +1,5 @@
 import { describe, it } from "node:test";
+import { forEach, pipe } from "riocuru";
 import {
   assertPrices,
   costAssertions,
@@ -25,6 +26,12 @@ describe("ElasticLoadBalancingV2Prices", () => {
       expected: [hour.LoadBalancer.network * 730],
     });
   });
+
+  it("has free resources", () =>
+    pipe(
+      ["Listener", "Rule", "TargetGroup", "TargetGroupAttachments"],
+      forEach((type) => assertPriced({ type, expected: [] }))
+    ));
 
   it("does not take a trust store for a load balancer", () => {
     assertPrices({

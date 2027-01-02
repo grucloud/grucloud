@@ -41,8 +41,9 @@ const assignPolicy = () =>
 const decorate = ({ endpoint, live }) => pipe(assignPolicy());
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-export const APIGatewayRestApiPolicy = () => ({
+export const APIGatewayRestApiPolicy = ({ cost }) => ({
   type: "RestApiPolicy",
+  cost: cost.free,
   package: "api-gateway",
   client: "APIGateway",
   // AWS accepts it in another operation, or under another name
