@@ -144,7 +144,15 @@ const UNITS = {
     "vCPU-hour",
     "OCU-hours",
   ],
-  month: ["GB-Mo", "GB-month", "IOPS-Mo", "MiBps-Mo", "Secrets", "Keys"],
+  month: [
+    "GB-Mo",
+    "GB-month",
+    "IOPS-Mo",
+    "MiBps-Mo",
+    "Secrets",
+    "Keys",
+    "Count",
+  ],
 };
 
 const assertUnit = ({ path: [period, ...names], unit }) =>

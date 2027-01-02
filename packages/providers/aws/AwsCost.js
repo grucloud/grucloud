@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import {
   all,
+  applyTo,
   assign,
   defaultsDeep,
   flatMap,
@@ -66,6 +67,23 @@ const createCostOf =
   (toItems) =>
   ({ config: { region } }) =>
     pipe(toItems, map(toItem({ prices, region })));
+
+// The properties of a dependency, or undefined when it is a name: it is not in the infrastructure code. The plan
+// also knows what an existing one is on AWS, which the code does not tell with useResource.
+export const dependencyProperties = (name) =>
+  pipe(
+    get("dependencies"),
+    applyTo(),
+    get(name),
+    switchCase(
+      get("getProperties"),
+      ({ getProperties, findLive }) => ({
+        ...findLive({}),
+        ...getProperties(),
+      }),
+      undefined
+    )
+  );
 
 // Never billed
 export const free = () => () => [];

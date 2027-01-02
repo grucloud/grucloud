@@ -58,8 +58,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
-export const KendraThesaurus = () => ({
+export const KendraThesaurus = ({ cost }) => ({
   type: "Thesaurus",
+  cost: cost.free,
   package: "kendra",
   client: "Kendra",
   propertiesDefault: {},

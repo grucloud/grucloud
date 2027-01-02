@@ -1,7 +1,6 @@
 // What the databases cost: the instances, and the storage which is provisioned
 import {
   all,
-  applyTo,
   assign,
   eq,
   get,
@@ -11,6 +10,7 @@ import {
   startsWith,
   switchCase,
 } from "riocuru";
+import { dependencyProperties } from "../AwsCost.js";
 
 const MINIMUM = { minimumSeconds: 600 };
 
@@ -73,18 +73,7 @@ const hasClusterStorage = or(
 
 const isServerless = eq(get("DBInstanceClass"), "db.serverless");
 
-// The cluster is a name when it is not in the infrastructure code. The plan also knows what an existing one is
-// on AWS: the code does not tell it with useResource.
-const toClusterProperties = pipe(
-  get("dependencies"),
-  applyTo(),
-  get("dbCluster"),
-  switchCase(
-    get("getProperties"),
-    ({ getProperties, findLive }) => ({ ...findLive({}), ...getProperties() }),
-    {}
-  )
-);
+const toClusterProperties = dependencyProperties("dbCluster");
 
 // The capacity grows with the load: this is the minimum of the cluster.
 const serverlessItem =
