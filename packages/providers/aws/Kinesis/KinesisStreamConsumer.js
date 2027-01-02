@@ -5,6 +5,7 @@ import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ConsumerTagger, assignConsumerTags } from "./KinesisCommon.js";
+import { consumerItems } from "./KinesisCost.js";
 
 const buildArn = () => get("ConsumerARN");
 
@@ -27,8 +28,9 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
-export const KinesisStreamConsumer = ({}) => ({
+export const KinesisStreamConsumer = ({ cost }) => ({
   type: "StreamConsumer",
+  cost: cost.costWith(consumerItems),
   package: "kinesis",
   client: "Kinesis",
   inferName:

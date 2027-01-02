@@ -1,6 +1,7 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { createCost } from "../AwsCost.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { DynamoDBTable } from "./DynamoDBTable.js";
@@ -10,14 +11,11 @@ import { DynamoDBKinesisStreamingDestination } from "./DynamoDBKinesisStreamingD
 const GROUP = "DynamoDB";
 
 const compare = compareAws({});
+const cost = createCost(import.meta.dirname);
 
 export default pipe(
-  () => [
-    //
-    DynamoDBTable({}),
-    DynamoDBTableItem({}),
-    DynamoDBKinesisStreamingDestination({}),
-  ],
+  () => ({ cost }),
+  all([DynamoDBTable, DynamoDBTableItem, DynamoDBKinesisStreamingDestination]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

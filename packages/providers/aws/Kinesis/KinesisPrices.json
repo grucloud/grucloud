@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "hour": {
+      "KinesisConsumer": 0.015,
+      "KinesisExtendedRetention": 0.02,
+      "KinesisOnDemandStream": 0.04,
+      "KinesisShard": 0.015
+    }
+  }
+}

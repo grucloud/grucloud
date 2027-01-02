@@ -19,6 +19,7 @@ import { buildTags } from "../AwsCommon.js";
 import { updateByOperations } from "../updateFields.js";
 
 import { tagResource, untagResource, assignTags } from "./KinesisCommon.js";
+import { streamItems } from "./KinesisCost.js";
 
 const pickId = pipe(pick(["StreamName"]));
 
@@ -59,8 +60,9 @@ const toRetentionParams = all({
 const isEncrypted = eq(get("payload.EncryptionType"), "KMS");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
-export const KinesisStream = ({ compare }) => ({
+export const KinesisStream = ({ compare, cost }) => ({
   type: "Stream",
+  cost: cost.costOf(streamItems),
   package: "kinesis",
   client: "Kinesis",
   inferName: () => get("StreamName"),

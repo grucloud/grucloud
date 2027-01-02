@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { applyTo, assign, callProp, forEach, get, pipe, tap } from "riocuru";
+import { createCost } from "../../AwsCost.js";
 import { DynamoDBTable } from "../DynamoDBTable.js";
 
 const mockTimer = (t) =>
@@ -32,9 +33,12 @@ const OTHER_LIMIT = {
 
 const live = { TableArn: "arn:my-table" };
 
+const CONTEXT = { cost: createCost() };
+
 const changeTags = ({ method, send, tags }) =>
   pipe(
-    DynamoDBTable(),
+    CONTEXT,
+    DynamoDBTable,
     get("tagger"),
     applyTo({ config: {} }),
     callProp(method, { endpoint: () => ({ [method]: send }) }),
