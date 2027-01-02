@@ -28,8 +28,9 @@ const findName = () =>
     })
   );
 
-export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
+export const AppRunnerObservabilityConfiguration = ({ compare, cost }) => ({
   type: "ObservabilityConfiguration",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

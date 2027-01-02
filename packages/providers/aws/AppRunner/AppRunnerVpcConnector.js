@@ -14,8 +14,9 @@ const pickId = pipe(pick(["VpcConnectorArn"]));
 const decorate = ({ endpoint }) =>
   pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
-export const AppRunnerVpcConnector = () => ({
+export const AppRunnerVpcConnector = ({ cost }) => ({
   type: "VpcConnector",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

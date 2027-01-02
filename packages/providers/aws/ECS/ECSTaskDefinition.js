@@ -137,8 +137,9 @@ const deregisterAndDeleteFamilyRevisions =
       )
     )();
 
-export const ECSTaskDefinition = ({ compare }) => ({
+export const ECSTaskDefinition = ({ compare, cost }) => ({
   type: "TaskDefinition",
+  cost: cost.free,
   package: "ecs",
   client: "ECS",
   inferName: () => pipe(get("family")),

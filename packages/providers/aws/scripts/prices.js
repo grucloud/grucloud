@@ -157,6 +157,7 @@ const UNITS = {
     "MiBps-Mo",
     "Mo",
     "CertificateAuthorities",
+    "pipelines",
     "Secrets",
     "Keys",
     "Count",

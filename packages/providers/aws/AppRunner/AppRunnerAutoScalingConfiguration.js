@@ -33,8 +33,9 @@ const findName = () =>
     })
   );
 
-export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
+export const AppRunnerAutoScalingConfiguration = ({ compare, cost }) => ({
   type: "AutoScalingConfiguration",
+  cost: cost.free,
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],

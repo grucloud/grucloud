@@ -12,6 +12,7 @@
     "list-s3": "node --env-file-if-exists=env ./node_modules/@grucloud/core/cli/cliEntry.js list -g --s3-bucket grucloud-console-dev --s3-key my-org/my-project/my-workspace/1",
     "list-graph": "gc list -g",
     "plan": "gc plan",
+    "price": "gc price",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",

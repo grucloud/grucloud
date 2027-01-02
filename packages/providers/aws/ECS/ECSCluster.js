@@ -98,8 +98,9 @@ const deregisterContainerInstance =
       throwIfNotAwsError("ClusterNotFoundException")
     )();
 
-export const ECSCluster = ({ compare }) => ({
+export const ECSCluster = ({ compare, cost }) => ({
   type: "Cluster",
+  cost: cost.free,
   package: "ecs",
   client: "ECS",
   inferName: findName,
