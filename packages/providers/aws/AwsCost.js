@@ -3,7 +3,16 @@
 // request is sent to AWS.
 import { createRequire } from "node:module";
 import path from "node:path";
-import { all, assign, get, map, pipe, switchCase } from "riocuru";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pipe,
+  reduce,
+  switchCase,
+} from "riocuru";
 
 const require = createRequire(import.meta.url);
 
@@ -67,10 +76,18 @@ const volumeItem = ({ VolumeType = "gp2", size = NaN, count = 1 }) => ({
 const toPricesFile = (directory) =>
   path.join(directory, `${path.basename(directory)}Prices.json`);
 
+const readPrices = pipe(toPricesFile, require);
+
+const mergePrices = reduce(
+  (all, prices) => pipe(all, defaultsDeep(prices)),
+  {}
+);
+
 // createCost(import.meta.dirname), in the Spec.js of a service which has prices: the functions
-// that it gives to its resources, beside compare
-export const createCost = (directory) => ({
-  costOf: pipe(directory, toPricesFile, require, createCostOf),
+// that it gives to its resources, beside compare. The other directories are the ones of the
+// services whose prices it also needs: an EMR cluster has EC2 instances.
+export const createCost = (...directories) => ({
+  costOf: pipe(directories, map(readPrices), mergePrices, createCostOf),
   free,
   volumeItem,
 });

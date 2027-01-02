@@ -4,7 +4,10 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { applyTo, get, noop, pick, pipe, set, tap } from "riocuru";
 import { generateCode } from "../../gencodeTester.js";
+import { createCost } from "../../AwsCost.js";
 import { EMRCluster } from "../EMRCluster.js";
+
+const cost = createCost();
 
 const CLUSTER = {
   Id: "j-1",
@@ -52,7 +55,7 @@ const endpoint = () => ({
 
 const decorate = (cluster) =>
   pipe(
-    EMRCluster({}),
+    EMRCluster({ cost }),
     get("getById.decorate"),
     applyTo({ endpoint }),
     applyTo(cluster),
@@ -77,12 +80,12 @@ const lives = {
       ({
         "Role::my-role": { id: ROLE },
         "InstanceProfile::my-profile": { id: PROFILE },
-      }[`${type}::${name}`]),
+      })[`${type}::${name}`],
 };
 
 const dependencyId = ({ name, live }) =>
   pipe(
-    EMRCluster({}),
+    EMRCluster({ cost }),
     get(`dependencies.${name}.dependencyId`),
     applyTo({ lives, config: {} }),
     applyTo(live)
@@ -100,7 +103,7 @@ const TAG_KEYS = {
 };
 
 const createConfig = (dependencies) =>
-  EMRCluster({}).configDefault({
+  EMRCluster({ cost }).configDefault({
     name: "my-cluster",
     properties: { Name: "my-cluster" },
     dependencies,
@@ -108,11 +111,11 @@ const createConfig = (dependencies) =>
   });
 
 const createPayload = (payload) =>
-  pipe(EMRCluster({}), get("create.filterPayload"), applyTo(payload));
+  pipe(EMRCluster({ cost }), get("create.filterPayload"), applyTo(payload));
 
 const isUp = (State) =>
   pipe(
-    EMRCluster({}),
+    EMRCluster({ cost }),
     get("create.isInstanceUp"),
     applyTo({ Status: { State } })
   );
@@ -121,7 +124,7 @@ const spec = {
   omitPropertiesExtra: [],
   omitPropertiesDiff: [],
   propertiesDefaultArray: [],
-  ...EMRCluster({}),
+  ...EMRCluster({ cost }),
   group: "EMR",
   groupType: "EMR::Cluster",
 };
@@ -219,7 +222,7 @@ describe("EMR::Cluster", () => {
 
   it("reads the id of the created cluster", () =>
     pipe(
-      EMRCluster({}),
+      EMRCluster({ cost }),
       get("create.pickCreated"),
       applyTo({}),
       applyTo({ JobFlowId: "j-1", ClusterArn: "arn:cluster/j-1" }),

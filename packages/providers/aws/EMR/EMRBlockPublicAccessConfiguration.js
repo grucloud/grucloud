@@ -30,8 +30,9 @@ const isDisabled = pipe(
 const cannotBeDeleted = () => pipe(isDisabled);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-export const EMRBlockPublicAccessConfiguration = () => ({
+export const EMRBlockPublicAccessConfiguration = ({ cost }) => ({
   type: "BlockPublicAccessConfiguration",
+  cost: cost.free,
   package: "emr",
   client: "EMR",
   propertiesDefault: {},
