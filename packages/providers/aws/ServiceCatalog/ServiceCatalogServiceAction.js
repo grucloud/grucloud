@@ -41,8 +41,9 @@ const decorate =
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogServiceAction = () => ({
+export const ServiceCatalogServiceAction = ({ cost }) => ({
   type: "ServiceAction",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

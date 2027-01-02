@@ -27,8 +27,9 @@ const decorate = ({}) =>
   }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogPortfolioShare = () => ({
+export const ServiceCatalogPortfolioShare = ({ cost }) => ({
   type: "PortfolioShare",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

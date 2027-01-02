@@ -3,6 +3,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { CognitoIdentityServiceProviderGroup } from "./CognitoIdentityServiceProviderGroup.js";
 
@@ -41,6 +42,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compareCognitoIdentityServiceProvider({}),
+        cost: free,
       })
     )
   )

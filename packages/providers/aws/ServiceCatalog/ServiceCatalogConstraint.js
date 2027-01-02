@@ -28,8 +28,9 @@ const toConstraintId = ({ ConstraintId, ...other }) => ({
 const filterPayload = pipe(evolve({ Parameters: JSON.stringify }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogConstraint = () => ({
+export const ServiceCatalogConstraint = ({ cost }) => ({
   type: "Constraint",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: {},

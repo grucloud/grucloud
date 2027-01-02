@@ -4,6 +4,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 import { AppConfigApplication } from "./AppConfigApplication.js";
 import { AppConfigDeployment } from "./AppConfigDeployment.js";
@@ -37,6 +38,7 @@ export default pipe(
       defaultsDeep({
         group: "AppConfig",
         compare: compareAppConfig(),
+        cost: free,
       })
     )
   )

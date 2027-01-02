@@ -4,6 +4,7 @@ import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 const GROUP = "Athena";
 
@@ -32,6 +33,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
         tagsKey,
       })
     )

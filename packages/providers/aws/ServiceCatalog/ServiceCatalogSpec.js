@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, map, pipe, tap } from "riocuru";
+import { all, defaultsDeep, map, pipe } from "riocuru";
 import { compare } from "@grucloud/core/Common.js";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
@@ -17,26 +17,29 @@ import { ServiceCatalogServiceAction } from "./ServiceCatalogServiceAction.js";
 import { ServiceCatalogServiceActionAssociation } from "./ServiceCatalogServiceActionAssociation.js";
 import { ServiceCatalogTagOption } from "./ServiceCatalogTagOption.js";
 import { ServiceCatalogTagOptionResourceAssociation } from "./ServiceCatalogTagOptionResourceAssociation.js";
+import { createCost } from "../AwsCost.js";
 
 const GROUP = "ServiceCatalog";
+const cost = createCost();
 
 export default pipe(
-  () => [
-    ServiceCatalogBudgetResourceAssociation({}),
-    ServiceCatalogConstraint({}),
-    ServiceCatalogOrganizationsAccess({}),
-    ServiceCatalogPortfolio({}),
-    ServiceCatalogPortfolioShare({}),
-    ServiceCatalogProduct({}),
-    ServiceCatalogProductPortfolioAssociation({}),
-    ServiceCatalogPrincipalPortfolioAssociation({}),
-    ServiceCatalogProvisionedProduct({}),
-    ServiceCatalogProvisioningArtifact({}),
-    ServiceCatalogServiceAction({}),
-    ServiceCatalogServiceActionAssociation({}),
-    ServiceCatalogTagOption({}),
-    ServiceCatalogTagOptionResourceAssociation({}),
-  ],
+  () => ({ cost }),
+  all([
+    ServiceCatalogBudgetResourceAssociation,
+    ServiceCatalogConstraint,
+    ServiceCatalogOrganizationsAccess,
+    ServiceCatalogPortfolio,
+    ServiceCatalogPortfolioShare,
+    ServiceCatalogProduct,
+    ServiceCatalogProductPortfolioAssociation,
+    ServiceCatalogPrincipalPortfolioAssociation,
+    ServiceCatalogProvisionedProduct,
+    ServiceCatalogProvisioningArtifact,
+    ServiceCatalogServiceAction,
+    ServiceCatalogServiceActionAssociation,
+    ServiceCatalogTagOption,
+    ServiceCatalogTagOptionResourceAssociation,
+  ]),
   map(
     pipe(
       withReadOnlyFields(import.meta.dirname),

@@ -4,6 +4,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { CodeCommitApprovalRuleTemplate } from "./CodeCommitApprovalRuleTemplate.js";
 import { CodeCommitApprovalRuleTemplateAssociation } from "./CodeCommitApprovalRuleTemplateAssociation.js";
 import { CodeCommitRepository } from "./CodeCommitRepository.js";
@@ -34,6 +35,7 @@ export default pipe(
         group: GROUP,
         tagsKey,
         compare: compare({}),
+        cost: free,
       })
     )
   )

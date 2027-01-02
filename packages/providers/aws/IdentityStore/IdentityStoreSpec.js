@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 
 const GROUP = "IdentityStore";
 
@@ -25,6 +26,7 @@ export default pipe(
     defaultsDeep({
       group: GROUP,
       compare: compare({}),
+      cost: free,
       tagsKey,
     })
   )

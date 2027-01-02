@@ -21,8 +21,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html
-export const CloudFormationType = () => ({
+export const CloudFormationType = ({ cost }) => ({
   type: "Type",
+  cost: cost.free,
   package: "cloudformation",
   client: "CloudFormation",
   propertiesDefault: {},

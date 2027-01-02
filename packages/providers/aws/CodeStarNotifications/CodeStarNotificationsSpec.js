@@ -3,6 +3,7 @@ import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { CodeStarNotificationsNotificationRule } from "./CodeStarNotificationsNotificationRule.js";
 
 const GROUP = "CodeStarNotifications";
@@ -22,6 +23,7 @@ export default pipe(
         group: GROUP,
         tagsKey,
         compare: compare({}),
+        cost: free,
       })
     )
   )

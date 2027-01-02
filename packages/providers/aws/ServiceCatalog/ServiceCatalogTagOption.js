@@ -18,8 +18,9 @@ const decorate = ({ endpoint, config }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-export const ServiceCatalogTagOption = () => ({
+export const ServiceCatalogTagOption = ({ cost }) => ({
   type: "TagOption",
+  cost: cost.free,
   package: "service-catalog",
   client: "ServiceCatalog",
   propertiesDefault: { Active: true },

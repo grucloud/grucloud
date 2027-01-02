@@ -4,6 +4,7 @@ import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService, withReadOnlyFields } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
+import { free } from "../AwsCost.js";
 import { GlacierVault } from "./GlacierVault.js";
 //const { GlacierVaultLock } = require("./GlacierVaultLock");
 
@@ -24,6 +25,7 @@ export default pipe(
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
+        cost: free,
         tagsKey,
       })
     )
