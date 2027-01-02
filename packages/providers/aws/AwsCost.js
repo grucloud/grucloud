@@ -18,6 +18,7 @@ import {
   or,
   pipe,
   reduce,
+  size,
   switchCase,
   tap,
   uniq,
@@ -100,6 +101,14 @@ export const dependencyProperties = (name) =>
       undefined
     )
   );
+
+// For what is billed in each of the subnets
+export const subnetCount = pipe(
+  get("dependencies"),
+  applyTo(),
+  get("subnets"),
+  switchCase(isEmpty, NaN, size)
+);
 
 // Never billed
 export const free = () => () => [];

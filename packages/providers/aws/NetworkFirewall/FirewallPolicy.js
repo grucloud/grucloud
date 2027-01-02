@@ -12,8 +12,9 @@ import {
 const pickId = pipe(pick(["FirewallPolicyArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewallPolicy.html
-export const FirewallPolicy = ({ compare }) => ({
+export const FirewallPolicy = ({ compare, cost }) => ({
   type: "Policy",
+  cost: cost.free,
   package: "network-firewall",
   client: "NetworkFirewall",
   findName: () => pipe(get("FirewallPolicyName")),

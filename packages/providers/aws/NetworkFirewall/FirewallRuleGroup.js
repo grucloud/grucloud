@@ -23,8 +23,9 @@ import {
 const pickId = pipe(pick(["RuleGroupArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkRuleGroup.html
-export const FirewallRuleGroup = ({ compare }) => ({
+export const FirewallRuleGroup = ({ compare, cost }) => ({
   type: "RuleGroup",
+  cost: cost.free,
   package: "network-firewall",
   client: "NetworkFirewall",
   inferName: () => pipe(get("RuleGroupName")),

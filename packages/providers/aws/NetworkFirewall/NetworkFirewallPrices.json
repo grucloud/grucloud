@@ -1,0 +1,10 @@
+{
+  "us-east-1": {
+    "hour": {
+      "Firewall": {
+        "advancedInspection": 0.38,
+        "endpoint": 0.395
+      }
+    }
+  }
+}

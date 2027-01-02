@@ -8,12 +8,11 @@ import {
   eq,
   flatten,
   get,
-  isEmpty,
   isIn,
   pipe,
-  size,
   switchCase,
 } from "riocuru";
+import { subnetCount } from "../AwsCost.js";
 
 const findDependency = (name) =>
   pipe(get("dependencies"), applyTo(), get(name));
@@ -81,11 +80,6 @@ export const clientVpnItems = () => [
   { name: "association", hour: ["ClientVpnAssociation"] },
 ];
 
-const toSubnetCount = pipe(
-  findDependency("subnets"),
-  switchCase(isEmpty, NaN, size)
-);
-
 // An interface endpoint has a network interface in each of its subnets.
 const endpointItem = ({ type, quantity }) => ({
   name: "endpoint",
@@ -95,7 +89,7 @@ const endpointItem = ({ type, quantity }) => ({
 
 // cost: cost.costWith(interfaceEndpointItems), for the endpoints of the other services
 export const interfaceEndpointItems = (context) => () => [
-  endpointItem({ type: "Interface", quantity: toSubnetCount(context) }),
+  endpointItem({ type: "Interface", quantity: subnetCount(context) }),
 ];
 
 // cost: cost.costOf(singleEndpointItems), when the service chooses one of the subnets
@@ -111,7 +105,7 @@ export const vpcEndpointItems = (context) =>
       eq("Gateway"),
       [],
       isIn(["Interface", "GatewayLoadBalancer"]),
-      (type) => [endpointItem({ type, quantity: toSubnetCount(context) })],
+      (type) => [endpointItem({ type, quantity: subnetCount(context) })],
       (type) => [endpointItem({ type, quantity: 1 })]
     )
   );
